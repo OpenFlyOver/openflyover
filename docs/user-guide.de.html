@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenFlyover-Benutzerhandbuch</title>
+<link rel="alternate" hreflang="en" href="user-guide.html">
+<link rel="alternate" hreflang="fr" href="user-guide.fr.html">
+<link rel="alternate" hreflang="es" href="user-guide.es.html">
+<link rel="alternate" hreflang="it" href="user-guide.it.html">
+<link rel="alternate" hreflang="de" href="user-guide.de.html">
+<meta name="description" content="So nutzen Sie OpenFlyover: einen Track importieren, eine Tour planen, den Look wählen, den Film in der Zeitleiste schneiden, ein Video oder ein Poster exportieren und offline arbeiten.">
+<style>
+/* The project's bundled faces (public/fonts, SIL OFL), read from the repository when this page is opened from a clone; anything else falls back to the system faces. */
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 600; font-display: swap;
+  src: local('IBM Plex Sans Condensed'), url('../public/fonts/ibm-plex-sans-condensed-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url('../public/fonts/ibm-plex-sans-condensed-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 700; font-display: swap;
+  src: local('IBM Plex Sans Condensed'), url('../public/fonts/ibm-plex-sans-condensed-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../public/fonts/ibm-plex-sans-condensed-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 100 700; font-display: swap;
+  src: local('IBM Plex Sans'), url('../public/fonts/ibm-plex-sans-variable-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 100 700; font-display: swap;
+  src: url('../public/fonts/ibm-plex-sans-variable-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+
+/* « Atelier », the charter of the project (docs/charter.md) and of src/ui/theme.css: cool blue-grey neutrals, graphite, one blue accent. */
+:root {
+  --paper: #f5f6f8;
+  --card: #eaedf1;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #14171c;
+  --ink-soft: #465061;
+  --line: #dde2e9;
+  --accent: #2557d6;
+  --accent-ink: #2557d6;
+  --glacier: #aebfdd;
+  --glacier-ink: #28489a;
+  --moss: #1d7a52;
+  --contour: rgb(20 23 28 / 0.07);
+  --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --step--1: 0.85rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.6rem;
+  --step-3: clamp(2rem, 1.4rem + 2.6vw, 2.8rem);
+  --measure: 66ch;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1217;
+    --card: #181c23;
+    --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+    --ink: #eef1f6;
+    --ink-soft: #9ba6b8;
+    --line: #242a33;
+    --accent: #7aa5ff;
+    --accent-ink: #7aa5ff;
+    --glacier: #9db8ee;
+    --glacier-ink: #9db8ee;
+    --moss: #72d6a4;
+    --contour: rgb(238 241 246 / 0.05);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1217;
+  --card: #181c23;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #eef1f6;
+  --ink-soft: #9ba6b8;
+  --line: #242a33;
+  --accent: #7aa5ff;
+  --accent-ink: #7aa5ff;
+  --glacier: #9db8ee;
+  --glacier-ink: #9db8ee;
+  --moss: #72d6a4;
+  --contour: rgb(238 241 246 / 0.05);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  padding: 0 16px 64px;
+  overflow-wrap: break-word;
+}
+a { color: var(--accent-ink); text-underline-offset: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+code, kbd {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--band);
+  padding: 0.06em 0.32em;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+kbd { border: 1px solid var(--line); }
+pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  background: var(--band);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; text-wrap: balance; margin: 0; }
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); font-weight: 500; }
+h4 { font-family: var(--font-body); font-size: var(--step-0); font-weight: 600; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.25em; display: grid; gap: 0.35em; }
+strong { font-weight: 600; }
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+@media (min-width: 1040px) {
+  .page { grid-template-columns: 220px minmax(0, 1fr); gap: 56px; }
+}
+
+/* masthead: contour lines, like a topographic map */
+.masthead {
+  grid-column: 1 / -1;
+  position: relative;
+  padding-block: 48px 28px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 14px;
+  overflow: hidden;
+}
+.masthead::before {
+  content: "";
+  position: absolute;
+  inset: -40% -10% -40% 40%;
+  background: repeating-radial-gradient(ellipse at 60% 55%, transparent 0 22px, var(--contour) 22px 23px);
+  pointer-events: none;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  position: relative;
+}
+.masthead h1 { font-size: var(--step-3); max-width: 20ch; position: relative; }
+.masthead h1 em { font-style: normal; color: var(--accent-ink); }
+.lede { max-width: var(--measure); font-size: var(--step-1); color: var(--ink-soft); position: relative; }
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  position: relative;
+}
+.facts b { color: var(--ink); font-weight: 500; }
+
+/* contents: a compact list on top on small screens, a sticky rail on wide ones */
+.toc { font-size: 0.93rem; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); }
+.toc h2 { font-family: var(--font-mono); font-size: var(--step--1); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
+.toc ol { list-style: none; padding: 0; gap: 0; counter-reset: toc; }
+.toc li { counter-increment: toc; }
+.toc a { display: flex; gap: 8px; padding: 4px 0; color: var(--ink); text-decoration: none; }
+.toc a::before { content: counter(toc, decimal-leading-zero); font-family: var(--font-mono); font-size: 0.8em; color: var(--ink-soft); padding-top: 0.15em; }
+.toc a:hover { color: var(--accent-ink); }
+@media (min-width: 620px) and (max-width: 1039px) {
+  .toc ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+}
+@media (min-width: 1040px) {
+  .toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; background: none; border: 0; padding: 0; }
+  .toc a { padding: 4px 0 4px 10px; border-left: 2px solid var(--line); }
+  .toc a:hover { border-left-color: var(--accent); }
+}
+
+main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; scroll-margin-top: 24px; min-width: 0; }
+.faq { grid-template-columns: minmax(0, 1fr); }
+section > p, section > ul, section > ol, .prose { max-width: var(--measure); }
+.sec-head { display: grid; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.sec-head .num { font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent-ink); letter-spacing: 0.06em; }
+h3.sub { margin-top: 10px; }
+
+/* figures that may be wider than the column scroll inside their own box */
+.figure { display: grid; gap: 8px; margin: 0; min-width: 0; }
+.figure .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 12px; }
+.figure svg { display: block; min-width: 680px; width: 100%; height: auto; }
+.figure figcaption { font-size: var(--step--1); color: var(--ink-soft); max-width: var(--measure); }
+.scroll-hint { display: none; }
+@media (max-width: 720px) { .scroll-hint { display: inline; } }
+
+/* ordered pipelines: the order is the information */
+.steps { list-style: none; padding: 0; counter-reset: step; display: grid; gap: 14px; max-width: var(--measure); }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); gap: 12px; }
+.steps > li::before {
+  content: counter(step);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  width: 1.9em; height: 1.9em;
+  display: grid; place-items: center;
+  margin-top: 0.1em;
+}
+.steps .who { display: block; font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-soft); margin-top: 2px; }
+
+/* tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--font-mono); font-size: var(--step--1); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); background: var(--card); }
+td:first-child { white-space: nowrap; }
+table.wide { min-width: 640px; }
+
+.note {
+  max-width: var(--measure);
+  border-left: 3px solid var(--glacier);
+  padding: 4px 0 4px 14px;
+  color: var(--ink-soft);
+}
+.key {
+  max-width: var(--measure);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+}
+.key h3 { font-size: var(--step-1); }
+.tag { font-family: var(--font-mono); font-size: 0.78rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); white-space: nowrap; }
+.tag.warn { border-color: var(--accent); color: var(--accent-ink); }
+.tag.ok { border-color: var(--moss); color: var(--moss); }
+
+.cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.cols > div { min-width: 0; display: grid; gap: 8px; align-content: start; }
+
+.limits { list-style: none; padding: 0; display: grid; gap: 10px; max-width: var(--measure); }
+.limits li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: baseline; }
+
+/* FAQ */
+.faq { display: grid; gap: 8px; max-width: calc(var(--measure) + 40px); }
+.faq details { border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.faq summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 8px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: "+"; font-family: var(--font-mono); color: var(--accent-ink); }
+.faq details[open] summary::before { content: "−"; }
+.faq .answer { padding: 0 16px 14px calc(16px + 1.2em + 8px); display: grid; gap: 8px; }
+
+footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16px; font-size: var(--step--1); color: var(--ink-soft); }
+/* screenshots */
+.shot img { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+/* the guide in the other languages of the app */
+.langs { position: relative; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-mono); font-size: var(--step--1); }
+.langs a { color: var(--ink-soft); }
+.langs a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <nav class="langs" aria-label="Sprachen"><a href="user-guide.html" hreflang="en" lang="en">English</a><a href="user-guide.fr.html" hreflang="fr" lang="fr">Français</a><a href="user-guide.es.html" hreflang="es" lang="es">Español</a><a href="user-guide.it.html" hreflang="it" lang="it">Italiano</a><a href="user-guide.de.html" hreflang="de" lang="de" aria-current="page">Deutsch</a></nav>
+  <p class="eyebrow">Benutzerhandbuch · mit der App abgeglichen am 15. Oktober 2026</p>
+  <h1>Ihr erster <em>Überflugfilm</em></h1>
+  <p class="lede">Alles, was Sie brauchen, um den Track einer Tour in einen 3D-Film zu verwandeln: Import, Schnitt in der Zeitleiste, Wahl des Looks, Export als Video oder Poster und Arbeiten ohne Internet. Technische Vorkenntnisse sind nicht nötig.</p>
+  <div class="facts">
+    <span><b>GPX · FIT</b> oder Strava</span>
+    <span><b>9</b> Reiter, <b>1</b> Zeitleiste</span>
+    <span>Export <b>720p → 4K</b>, 24 / 30 / 60 fps</span>
+    <span><b>0</b> Konto, <b>0</b> API-Schlüssel</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Inhalt">
+  <h2>Inhalt</h2>
+  <ol>
+    <li><a href="#start">Bevor Sie beginnen</a></li>
+    <li><a href="#screen">Der Bildschirm</a></li>
+    <li><a href="#import">Einen Track importieren</a></li>
+    <li><a href="#plan">Eine Tour planen</a></li>
+    <li><a href="#view">Umsehen und abspielen</a></li>
+    <li><a href="#look">Den Look wählen</a></li>
+    <li><a href="#edit">Den Film schneiden</a></li>
+    <li><a href="#format">Ausgabeformat</a></li>
+    <li><a href="#export">Exportieren</a></li>
+    <li><a href="#offline">Offline arbeiten</a></li>
+    <li><a href="#save">Speichern und wiederverwenden</a></li>
+    <li><a href="#mobile">Auf Smartphone oder Tablet</a></li>
+    <li><a href="#desktop">Extras der Desktop-App</a></li>
+    <li><a href="#keys">Tastenkürzel</a></li>
+    <li><a href="#privacy">Daten, Datenschutz und Quellenangaben</a></li>
+    <li><a href="#faq">Fragen und Antworten</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ================================================================== 1 -->
+<section id="start">
+  <div class="sec-head"><span class="num">01</span><h2>Bevor Sie beginnen</h2></div>
+  <p>OpenFlyover legt den Track einer Tour (Wanderung, Trailrun, Radtour, Skitour…) auf echtes 3D-Gelände mit Luftbildern, lässt eine Kamera daran entlangfliegen und speichert das Ergebnis als Video. Alles läuft auf Ihrem Computer: Es gibt kein Konto, und Ihr Track wird nie hochgeladen.</p>
+  <div class="cols">
+    <div>
+      <h3>Was Sie brauchen</h3>
+      <ul>
+        <li>Ein aktuelles <strong>Chrome oder Edge</strong> oder die Desktop-App. Der Videoexport wurde in Firefox und Safari nicht getestet.</li>
+        <li>Eine <strong>ordentliche Grafikkarte</strong>: Sie bestimmt das Exporttempo.</li>
+        <li>Eine <strong>Internetverbindung</strong> für die Kartenkacheln, außer Sie haben den <a href="#offline">Track für die Offline-Nutzung vorbereitet</a>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Zwei Arten, die App zu nutzen</h3>
+      <ul>
+        <li>Als <strong>Website</strong>, auf Ihrem eigenen Rechner oder bei einem Webhoster (über HTTPS ausgeliefert).</li>
+        <li>Als <strong>Desktop-App</strong> für Windows, macOS und Linux. Es ist dieselbe App, mit den Dateidialogen des Systems und <a href="#desktop">Stapel-Rendering</a>.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Die Oberfläche gibt es auf Französisch, Englisch, Spanisch, Italienisch und Deutsch: Der Flaggen-Button in der oberen Leiste oder der Abschnitt „Sprache“ unter „Einstellungen“ (auf dem Smartphone die einzige Stelle) wählt die Sprache der Oberfläche und der Texte, die in Filme und Poster gezeichnet werden. Beim ersten Start folgt die App der Sprache des Browsers, wenn sie eine dieser Sprachen ist (sonst Französisch). Dieses Handbuch zitiert die Beschriftungen so, wie sie in der deutschen Oberfläche erscheinen.</p>
+</section>
+
+<!-- ================================================================== 2 -->
+<section id="screen">
+  <div class="sec-head"><span class="num">02</span><h2>Der Bildschirm</h2></div>
+  <figure class="figure shot">
+    <img src="images/interface.jpg" alt="Die Oberfläche: obere Leiste, Reiter links, 3D-Ansicht einer Wanderung in den Pyrenäen, Zeitleiste unten" loading="lazy" width="1440" height="900">
+    <figcaption>Die Oberfläche mit dem Beispieltrack: Reiter links, die 3D-Ansicht im Videoformat, darunter die Zeitleiste.</figcaption>
+  </figure>
+  <p>Der Bildschirm ist aufgebaut wie ein Videoschnittprogramm:</p>
+  <ul>
+    <li><strong>Obere Leiste</strong>: Projektname, Rückgängig / Wiederholen, „Öffnen“ und „Speichern“ als Symbole (ein kleiner Punkt am Speichern-Symbol bedeutet ungespeicherte Änderungen; nach dem Speichern nimmt es für ein paar Sekunden die Akzentfarbe an), in der Mitte das Ausgabeformat und rechts <strong>„Exportieren“</strong>. Das Logo links mit seinem kleinen Pfeil öffnet das „OpenFlyover-Menü“: „Meine Projekte“ (zurück zum Startbildschirm), „Neuheiten“ (ein Punkt am Logo zeigt an, dass es Neuigkeiten gibt, die Sie noch nicht gesehen haben), „Benutzerhandbuch“, „Tastenkürzel“ und „Info und Updates“ (die Version, die Quellen und Lizenzen und in der Desktop-App „Nach Updates suchen“). Der Flaggen-Button wählt die Sprache. In der Desktop-App ist diese Leiste zugleich die Titelleiste des Fensters: Ziehen Sie einen leeren Bereich, um das Fenster zu verschieben, doppelklicken Sie, um es zu vergrößern oder wiederherzustellen, und nutzen Sie die drei Schaltflächen nach „Exportieren“ (minimieren, vergrößern oder wiederherstellen, schließen). Auf dem Mac bleiben die drei gewohnten Schaltflächen links in der Leiste.</li>
+    <li><strong>Linke Leiste</strong>: fünf Gruppen von Reitern, „Track“, „Szene“, „Kamera“, „Overlay“ und „Projekt“, die neun beschriftete Reiter enthalten: „Track“, „Karte“, „Wetter“, „Licht“, „Überflug“, „Objektiv“, „Overlay“, „Projekt“ und „Einstellungen“ (Einstellungen der App auf diesem Gerät). Klicken Sie erneut auf den aktiven Reiter oder drücken Sie <kbd>[</kbd>, um das Panel einzuklappen.</li>
+    <li><strong>Mitte</strong>: die 3D-Ansicht, genau wie das Video zugeschnitten. <strong>Darunter</strong>: die Zeitleiste des Films.</li>
+    <li><strong>Unten</strong>: eine schmale, ruhige Statusleiste. Solange die aktuelle Ansicht auf Kartenbilder wartet, füllt sich neben „Karte wird geladen… 72 %“ ein kleiner Ring; ist alles im Blickfeld geladen, verschwindet die Meldung, sodass eine Vorschau ab hier ohne unscharfe Flecken läuft. Wetter, Landmarken, Region, Wasser, Wälder und Gletscher, die noch laden, teilen sich eine Anzeige („Wird geladen: Wetter, Landmarken“). Ist alles geladen, bleibt die linke Seite der Leiste leer. Was fehlgeschlagen ist, bleibt gelb und in Worten auf der Leiste: „N Kartenbilder mit Fehler“ bei Kartenbildern (sie werden automatisch erneut angefordert) und „Laden fehlgeschlagen: Wälder“ bei einer Ebene; fahren Sie darüber, um den Grund zu lesen. Rechts stehen immer die kurzen Quellenangaben der Datenquellen, und die vollständigen Quellen, Lizenzen, das Aktualisierungsdatum des IGN und die Leistungswerte (Bilder pro Sekunde, Kartenbilder, Speicher, Prozessor) stehen unter „À propos et mises à jour“ im OpenFlyover-Menü unter dem Logo. „Einstellungen“ legt fest, welche Ebenen die Ladeanzeige nennt und welche Werte „À propos“ zeigt.</li>
+  </ul>
+  <p>Meldungen (Track importiert, Projekt gespeichert, Video fertig…) erscheinen unten in der Ansicht; Fehler bleiben stehen, bis Sie sie schließen. Die App merkt sich den geöffneten Reiter und ob das Panel eingeklappt ist.</p>
+  <p>Beim ersten Start zeigt eine kurze geführte Tour den Import, die Tabs, die Zeitleiste und den Export; Sie können sie jederzeit beenden. „Revoir la visite guidée“ in der Hilfe (<kbd>?</kbd>) startet sie erneut.</p>
+  <h3 class="sub">Drei Modi der Oberfläche</h3>
+  <p>Der Modus legt fest, wie viele Einstellungen angezeigt werden: <strong>Einsteiger</strong>, <strong>Fortgeschritten</strong> oder <strong>Experte</strong> (Experte zeigt alles, wie bisher). Die Frage wird beim ersten Start gestellt; die Wahl lässt sich jederzeit unter „Einstellungen“, Abschnitt „Modus der Oberfläche“, ändern. Sie gilt für dieses Gerät, nicht für das Projekt.</p>
+  <ul>
+    <li>Ein Modus blendet Einstellungen aus, er ändert nichts: Der Film ist in den drei Modi derselbe, und eine ausgeblendete Einstellung behält ihren Wert.</li>
+    <li>Eine Einstellung, die Sie geändert haben, bleibt in jedem Modus sichtbar, mit der Markierung „geändert“ (↺).</li>
+    <li><kbd>Ctrl+K</kbd> findet auch ausgeblendete Abschnitte. Wer einen wählt, schaltet den Modus ein, der ihn zeigt, und es wird gesagt.</li>
+    <li>Am Ende jedes Bereichs sagt ein Hinweis, was der Modus ausblendet und in welchem Modus man es findet.</li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Reiter</th><th>Einsteiger</th><th>Fortgeschritten</th><th>Experte</th></tr></thead>
+      <tbody>
+        <tr><td>Track</td><td>Trackliste, Breite und Farbe der Linie, Form der Markierung</td><td>+ alle Einstellungen von Track und Markierung, „Tour planen“, „Zahlen korrigieren“, Track-Werkzeuge</td><td>+ erweiterte Optionen und Keyframes der Markierung</td></tr>
+        <tr><td>Karte</td><td>Hintergrund als zwei Kacheln (Satellit, Karte), betontes Relief, Stimmung</td><td>+ Bildauswahl, Wasser, Wald, Höhenlinien, Orientierungspunkte</td><td>+ Datum und Detail der Bilder, Reliefquelle, DGM-Bereinigung</td></tr>
+        <tr><td>Wetter, Licht</td><td>Ausgeblendet: Wetter des Tages und Sonne stellen sich selbst ein, oder mit der Stimmung</td><td>Wetter der Tour, Wolken, Schnee, Sonne, Tage und Nächte, Farben</td><td>+ Regen und Dunst, Atmosphäre, Wolkenschatten, Nachthelligkeit</td></tr>
+        <tr><td>Überflug</td><td>Automatischer Film, Kamerastile als Kacheln, Dauer</td><td>+ Stil, Abstand, Neigung, Übergänge</td><td>+ Blickrichtung, Vorlauf, Glättungen</td></tr>
+        <tr><td>Objektiv</td><td>Ausgeblendet</td><td>Ausgeblendet</td><td>Objektiveffekte</td></tr>
+        <tr><td>Overlay</td><td>Overlay an / aus, Stil, Titel</td><td>+ 3D-Beschriftungen, Zähler, Profil und Minikarte, Wetter, Logo und Text</td><td>+ vorgegebene Farben und Schriften, Quellenangaben</td></tr>
+        <tr><td>Zeitleiste</td><td>Stopps, Texte, Medien, Musik</td><td>+ Einstellungen, Geschwindigkeit, Wiedergabebereich</td><td>+ Etappen, Keyframe-Spuren, Markierung</td></tr>
+        <tr><td>Export</td><td>„Für eine Plattform“, dann „Exportieren“</td><td>+ Seitenverhältnis, Auflösung, Bilder pro Sekunde, Qualität, mehrere Formate, Poster</td><td>+ Kodierung, PNG-Sequenz, Overlay allein, direkte Aufnahme</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Im Modus Einsteiger stellt der Abschnitt „Stimmung“ des Reiters Karte Wolken und Sonne mit einem Klick ein: „Wetter des Tages“ (die Wolken des Wetters, die Sonne zur Zeit des Tracks), „Klarer Himmel“ (ohne Wolken, die Sonne mittags) oder „Sonnenuntergang“ (die Wolken des Wetters, die Sonne beim Untergang). Er stellt nur vorhandene Einstellungen ein, die die Reiter Wetter und Licht ab dem Modus Fortgeschritten im Detail zeigen. Solange die Werte die einer Schaltfläche sind, bleiben diese Reiter ausgeblendet; anders eingestellt, lassen sie die Reiter erscheinen, auch im Modus Einsteiger.</p>
+</section>
+
+<!-- ================================================================== 3 -->
+<section id="import">
+  <div class="sec-head"><span class="num">03</span><h2>Einen Track importieren</h2></div>
+  <ol class="steps">
+    <li><div><strong>Eine Datei ablegen.</strong> Ziehen Sie eine oder mehrere <code>.gpx</code>- oder <code>.fit</code>-Dateien irgendwo ins Fenster. Der Startbildschirm („Die Tour von oben gesehen“) sagt in einem Satz, was die App macht, zeigt, was in der neuesten Version neu ist („Neu in …“, ein Klick öffnet „Neuheiten“), verlinkt auf der Website auf die Desktop-App; außerdem bietet er „Datei wählen“, „Mit dem Beispiel testen“ (eine echte Wanderung in den Pyrenäen der Ariège, zum Étang d'Ayguelongue und zum Pic de l'Homme), „Projekt öffnen…“ und unter „Zuletzt geöffnet“ Ihre letzten Projekte. Solange kein Track geladen ist, zeigt die Leiste nur „Projekt“; die anderen Reiter und „Exportieren“ erscheinen mit dem ersten Track.</div></li>
+    <li><div><strong>Die Ansicht ausrichten lassen.</strong> Die Kamera rahmt den Track ein. In Frankreich oder der Schweiz wechseln die Luftbilder zu IGN oder swisstopo, außer Sie haben bereits eine Quelle gewählt.</div></li>
+    <li><div><strong>Bei Bedarf weitere hinzufügen.</strong> „+ Hinzufügen“ in der Trackliste fügt Tracks hinzu: „GPX-, FIT-, IGC- oder KML-Dateien…“ oder „Strava-Aktivitäten…“. „Öffnen“ (<kbd>Strg+O</kbd>) nimmt einen Track oder ein gespeichertes Projekt an; ist ein Projekt mit Tracks geöffnet, fragt das Öffnen oder Ablegen einer GPX-, FIT-, IGC- oder KML-Datei „Was soll mit dieser Datei geschehen?“: den Track zu diesem Projekt hinzufügen, damit ein neues Projekt beginnen oder abbrechen.</div></li>
+  </ol>
+  <h3 class="sub">Mehrere Tracks</h3>
+  <p>Überflug, Wetter, Landmarken und Anstiege folgen dem <strong>ersten</strong> Track; der Pfeil an einem anderen Track macht ihn zum überflogenen, und sein Farb-Chip ändert seine Farbe. Ab zwei Tracks legt „Mehrere Tracks“ fest, wie der Film sie abspielt:</p>
+  <ul>
+    <li>„Der erste“ (Standard): Der erste Track wird überflogen, die anderen werden nur gezeichnet;</li>
+    <li>„Nacheinander“: Der Film überfliegt alle Tracks in der Reihenfolge der Liste, jeden als <strong>Etappe</strong> mit eigener Farbe, eigenem Namen und eigenen Zahlen (die Zähler, das Profil und die Minikarte des Overlays sind die der Etappe). Vier Dinge sind gut zu wissen:
+      <ul>
+        <li><strong>Ein Ort für alles, was alle Etappen teilen</strong>: Track › „Mehrere Tracks“ legt den Übergang zwischen zwei Etappen und die Karte am Anfang jeder Etappe für alle fest. Jeder Übergang trifft drei Entscheidungen: „Wechsel“ ist ein „Schnitt“, eine „Schwarzblende“ (Standard) oder eine „Weißblende“ (der Film verweilt für ihre „Dauer“, standardmäßig 1,5 s, zusätzlich zum Flug); „Die Nacht vergehen lassen“ (standardmäßig an) zeigt die Nacht zwischen zwei Tagen, mit Abend- und Morgendämmerung, wenn die beiden Etappen an zwei Tagen liegen (sonst nur den Wechsel); „Die beendete Etappe noch einmal zeigen“ lässt die Kamera am Ende der Etappe für ein paar Sekunden aufsteigen, um sie vor dem Wechsel ganz zu zeigen (mit der Nacht: während der Nacht). Unter „Karte am Anfang jeder Etappe“ (das alle Karten ein- oder ausblendet) legen Sie fest, was die Karten zeigen: „Automatisch“ (den Namen der Etappe, „Etappe 2 von 3“ und die Angaben, die Sie ankreuzen: Datum, Distanz, Aufstieg, Dauer, Startzeit, Wetter) oder „Eigener Text“ mit {name} {n} {count} {date} {distance} {ascent}, dazu ihre Position, Größe, Farben und wie lange sie stehen bleiben.</li>
+        <li><strong>Ein einzelner Übergang oder eine einzelne Karte</strong>: Die Zeitleiste hat eine Spur „Etappen“ (ein Block pro Etappe und zwischen zwei Etappen der Block des Übergangs), und jede Karte ist ein Block der Spur „Texte“. Klicken Sie auf einen Block, um nur diesen zu ändern: Sein Panel zeigt „Gemeinsame Einstellung …“ oder „Eigene Einstellung …“, und „Gemeinsame Einstellung übernehmen“ macht die Änderung rückgängig. „Für alle Übergänge verwenden“ macht einen Übergang zum gemeinsamen. „Mehrere Tracks“ zählt die einzeln eingestellten Übergänge und Karten und kann sie alle zurücksetzen. Ziehen Sie den rechten Rand einer Blende, um ihre Länge einzustellen, den rechten Rand einer Karte für ihre Anzeigedauer; <kbd>Entf</kbd> auf einer Karte blendet sie aus, „Karte der Etappe n einstellen“ im Panel des Übergangs führt zu ihr, um sie wieder einzublenden. Eine Karte erscheint während des Übergangs vor ihrer Etappe und bleibt in den ersten Sekunden der Etappe stehen. Die erste Etappe beginnt statt mit ihrer Karte mit der Titelkarte, solange diese angezeigt wird (Overlay › Titel); die Panels weisen darauf hin.</li>
+        <li><strong>Nächte</strong>: Es wird abgespielt, was Sie gewählt haben. Die Sekunden für Abenddämmerung, Nacht und Morgengrauen werden in Licht › „Tage und Nächte“ für alle Nächte eingestellt; „Nächte zeigen“ betrifft dort nur die Nächte innerhalb einer Etappe. Steht die Sonne weit unter dem Horizont, erscheint mit der Atmosphäre ein Sternenhimmel: Er blendet in der Dämmerung ein und im Morgengrauen aus, hinter Relief und Wolken, und sieht in der Vorschau und im Export gleich aus.</li>
+        <li><strong>Reihenfolge und Dauer</strong>: Ziehen Sie einen Track an seinem Griff (mit dem Finger zuerst kurz gedrückt halten), verschieben Sie ihn mit <kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, drücken Sie den Pfeil nach oben, um ihn eine Etappe nach vorn zu setzen, drücken Sie „Nach Datum ordnen“ oder ziehen Sie einen Etappenblock in der Zeitleiste. Alles, was auf einer Etappe liegt (Stopps, Tempoabschnitte, Kamera-, Parameter- und Marker-Keyframes, ihr Übergang und ihre Karte), folgt ihr; Texte und Fotos bleiben auf ihrer Zeit, außer sie sind an einen Stopp angehängt, und ein einziges Rückgängig (<kbd>Strg</kbd>+<kbd>Z</kbd>) stellt alles wieder her. Wählen Sie einen Etappenblock, um seine „Flugdauer“ einzustellen (oder ziehen Sie seinen rechten Rand, oder <kbd>←</kbd> <kbd>→</kbd>): Die Etappe fliegt dann so lange, ihre Stopps eingeschlossen, die Übergänge nicht; die anderen behalten ihren Anteil an der „Überflugdauer“, und der Film ändert sich um die Differenz; „Automatische Dauer“ setzt das zurück. Wetter und Wolken folgen dem ersten Track; die Sonne folgt jeder Etappe und geht in den Übergängen fließend über (siehe „Licht“).</li>
+      </ul>
+    </li>
+    <li>„Parallel“ (das Geisterrennen) spielt die Tracks gleichzeitig ab: „Synchronisierung“ (gleiche verstrichene Zeit, gleiche Uhrzeit oder gleiche Distanz), „Kamera auf“ dem ersten Track, einem anderen Track (er wird dann zum ersten), „Der führende“ oder „Alle Tracks“ (alle im Bild), und die Rangliste am Marker, angezeigt und eingestellt in „Overlay“ › „Zähler“ (ihr einziger Ort);</li>
+    <li>„Jahresrückblick“ macht <strong>einen Film aus einer ganzen Saison oder einem ganzen Jahr voller Touren</strong>. Importieren Sie alle Tracks (mehrere Dateien auf einmal oder die „Strava-Aktivitäten…“ eines Zeitraums) und wählen Sie dann „Jahresrückblick“: Die Tracks zeichnen sich nacheinander, nach Datum geordnet, über einer hohen, festen Ansicht ihrer Region; die bereits gezeichneten bleiben in einem gedämpfteren Ton stehen, und ein Datumsstempel unten links nennt die Tour, die gerade gezeichnet wird. Jede Tour bekommt gleich viel Zeit, die „Überflugdauer“ wird unter ihnen aufgeteilt (mindestens 2 s pro Tour, ein Film mit 60 Touren dauert also mindestens 2 Minuten). Gut zu wissen:
+      <ul>
+        <li><strong>Regionen</strong>: Tracks, die mehr als 50 km voneinander entfernt sind, bilden getrennte Regionen, jede ein eigenes Kapitel mit eigener hoher Ansicht, einem Schnitt zwischen zwei Touren einer Region, einer Schwarzblende von einer Region zur nächsten und, unter „Eine Karte am Anfang jeder Region“, einer Karte am Anfang jeder Region („Region 2 von 3“, ihre Anzahl an Touren, Distanz, Aufstieg und Monate). Eine einzelne Region hat keine Karte.</li>
+        <li><strong>Zähler, die mitwachsen</strong>: Mit eingeschaltetem Overlay (Overlay › Zähler) summieren die Zähler die bisher gezeichneten Touren: „Touren“, „Distanz“, „Aufstieg“ und „Zeit“ (die anderen Zähler sind dort ausgegraut). Die Schlusskarte zeigt standardmäßig die Jahressummen: Touren, Distanz, Aufstieg, Zeit und höchster Punkt (ihre Chips stehen im Inspektor des Blocks „Schlusskarte“; „Touren“ erscheint dort nur bei einem Jahresrückblick).</li>
+        <li><strong>Was der Film von selbst macht</strong>: Die Kamera bleibt über der Region (die Anfangs- und Schlusseinstellung fügen nur ihre Sekunden hinzu: Sie halten die erste und die letzte Region), die Linien zeichnen sich immer eine nach der anderen (ohne Schweif), und die Reihenfolge ist die der Daten: Eine Tour ohne Datum kommt nach den anderen ihrer Region, und die Liste lässt sich nicht von Hand umordnen. Landmarken, Wasser, Wälder, Gletscher, Start- und Zielmarkierungen sowie Wetter werden nicht gezeigt (eine Anfrage pro Tour wären zu viele; ihre Schalter sind ausgegraut, und das Kamera-Panel zeigt „Fest im Jahresrückblick“); der Schnee folgt nur seiner manuellen Grenze, und Kamera-Keyframes, Stopps und Etappenblöcke der Zeitleiste gelten nicht. Das Licht folgt weiterhin der eigenen Uhrzeit jeder Tour: Für ein Licht, das sich von Tour zu Tour nicht ändert, wählen Sie „Feste Uhrzeit“ unter Licht.</li>
+        <li><strong>Noch nicht möglich</strong>: kein niedriger Überflug jeder Tour, kein Mosaik-Poster des Jahres, kein Wetter pro Tour.</li>
+      </ul>
+    </li>
+    <li>„Zu einer einzigen Strecke verketten“ fügt die Tracks nach Startzeit geordnet zusammen, für eine mehrtägige Tour oder eine Aufzeichnung, die auf zwei Dateien verteilt ist. Die Meldung bietet „Rückgängig“ an. Anders als bei „Nacheinander“ werden die Tracks zu einem einzigen (eine Farbe, ein Satz Zahlen).</li>
+  </ul>
+  <h3 class="sub">Von Strava</h3>
+  <p>„+ Hinzufügen“ › „Strava-Aktivitäten…“ in der Trackliste (oder „Von Strava importieren“ auf dem Startbildschirm) importiert Ihre Aktivitäten. OpenFlyover liefert keinen Strava-Schlüssel mit, deshalb legen Sie einmalig Ihre eigene Strava-Anwendung an:</p>
+  <ol class="steps">
+    <li><div>Legen Sie auf <a href="https://www.strava.com/settings/api">strava.com/settings/api</a> eine Anwendung an (kostenlos). Tragen Sie unter „Authorization Callback Domain“ <code>localhost</code> ein (lokale Website oder Desktop-App) oder die Adresse Ihrer Website.</div></li>
+    <li><div>Fügen Sie ihre <strong>Client ID</strong> und ihr <strong>Client Secret</strong> in OpenFlyover ein. Sie bleiben in diesem Browser (oder in der Desktop-App) und werden nur an Strava gesendet.</div></li>
+    <li><div>Klicken Sie auf „Verbinden“ und erlauben Sie das Lesen Ihrer Aktivitäten.</div></li>
+    <li><div>Kreuzen Sie die Aktivitäten an („Mehr“ lädt ältere), dann „Importieren“.</div></li>
+  </ol>
+  <p class="note">Der Zugriff ist nur lesend, umfasst aber private Aktivitäten und den vollständigen Track, Privatsphäre-Zonen eingeschlossen: Denken Sie daran, bevor Sie einen Film veröffentlichen. Strava erlaubt 100 Anfragen pro 15 Minuten und 1.000 pro Tag und Anwendung. „Strava trennen“ vergisst die Verbindung.</p>
+  <h3 class="sub">Eine Route auf der Karte zeichnen</h3>
+  <p>Keine Datei zur Hand? „+ Ajouter“ › „Tracer sur la carte…“ öffnet eine Karte. Wählen Sie die Aktivität („Randonnée“, „Trail“ oder „Vélo“) und klicken Sie dann die Punkte Ihrer Tour: Die Linie zwischen zwei Punkten folgt den Wegen (IGN in Frankreich für Fußgänger, sonst und für Fahrräder OpenStreetMap). Wählen Sie „Ligne droite“, um ein Stück ohne Weg zu überqueren; ein Stück, das kein Dienst routen kann, bleibt ebenfalls gerade, und das Fenster sagt es. Ziehen Sie die Karte, um sie zu verschieben, das Mausrad zoomt. „Annuler le dernier point“ entfernt den letzten Punkt, „Tout effacer“ beginnt von vorn. „Créer la trace“ fügt die Route wie eine importierte Datei zur Liste hinzu: Ihre Höhe wird aus dem Gelände gelesen, und sie hat keine Zeiten, sodass „Eine Tour planen“ weiter unten ihr ein Datum und ein Tempo geben kann.</p>
+  <h3 class="sub">Die Aktivität, beim Import vorgeschlagen</h3>
+  <p>Nach der ersten Spur eines Projekts fragt ein Fenster „Welche Aktivität?“ in einer Dropdown-Liste der 17 Aktivitäten der Marker. Die aus der Datei gelesene ist gewählt: Behalten Sie sie oder wählen Sie eine andere, dann stellt „Appliquer“ einen Film dafür ein (Kamerastil und -höhe, Marker, Einblendungsstil und Flugdauer), oder „Passer“ ändert nichts. Danach bleibt alles änderbar und erscheint in den Einstellungen als geändert. Bei später hinzugefügten Spuren und beim Öffnen eines gespeicherten Projekts wird nicht erneut gefragt.</p>
+</section>
+
+<!-- ================================================================== 4 -->
+<section id="plan">
+  <div class="sec-head"><span class="num">04</span><h2>Eine Tour planen</h2></div>
+  <p>Sie können eine Route überfliegen, <strong>bevor</strong> Sie sie gehen: Importieren Sie sie wie jeden anderen Track (ein GPX, das auf Komoot, Visorando, IGNrando… vorbereitet wurde).</p>
+  <h3 class="sub">Durchgangszeiten und Wettervorhersage</h3>
+  <p>Ein Track ohne Zeiten (meist einer, der auf Komoot, Visorando… vorbereitet wurde) hat einen Abschnitt <strong>„Tour planen“</strong>: Wählen Sie Datum, Startzeit, Aktivität und Tempo, dann „Zeiten berechnen“. Sonne, Zähler und Wettervorhersage (bis zu 16 Tage im Voraus) folgen dann der geplanten Tour.</p>
+  <p>Ein Track ohne Höhenangaben (eine auf einer Karte gezeichnete Route) bekommt sie aus dem Gelände: automatisch beim Import für eine übliche Tour, sonst mit <strong>„Höhe berechnen“</strong> in seiner Karte. Der Chip „Höhe berechnet“ zeigt das an; „Ergänzte Höhe löschen“ kehrt zum Track der Datei zurück, auch wenn nur seine Lücken gefüllt wurden (ab dieser Version). Brücken und Tunnel folgen dem Boden. Berechnen Sie die Höhe vor „Tour planen“, damit Anstiege in die Zeiten einfließen.</p>
+  <h3 class="sub">Die Zahlen korrigieren</h3>
+  <p>Das GPS liegt manchmal ein paar Meter daneben (ein Gipfel auf 2001 m, aufgezeichnet auf 1992 m). Öffnen Sie <strong>„Zahlen korrigieren“</strong> in der Karte des Tracks und geben Sie die richtige Distanz, den Aufstieg, den höchsten Punkt, die Dauer (als 5:30) oder die Höchstgeschwindigkeit ein, dann „Übernehmen“. Ein leeres Feld behält den Wert der Datei, grau angezeigt. Die Titel- und Schlusskarte sowie das Poster zeigen dann Ihre Zahlen, und die Karte des Tracks zeigt „Zahlen korrigiert“. „Zurück zu den GPX-Werten“ entfernt sie. Der 3D-Flug selbst ändert sich nicht.</p>
+  <h3 class="sub">Den Track bearbeiten: „Werkzeuge für die Strecke“</h3>
+  <p>Klicken Sie auf <strong>„Werkzeuge für die Strecke…“</strong> in der Karte des Tracks (unter „Zahlen korrigieren“), um ein eigenes Fenster zu öffnen, damit die Bearbeitungspanels beim Film bleiben. Das Fenster zeigt oben das Profil und die Draufsicht des Tracks mit dem betroffenen Teil hervorgehoben, links die Liste der Werkzeuge und rechts die Einstellungen des gewählten Werkzeugs, mit Distanz, Aufstieg, Dauer und Anzahl der Punkte vorher → nachher. „Anwenden“ bearbeitet den im Projekt geladenen Track (nie die Originaldatei), und ein Button <strong>„Rückgängig“</strong> im Fenster und in der folgenden Meldung stellt den Track wieder her. Was der Film entlang des Tracks platziert (Stopps, Kamera-Keyframes, Tempoabschnitte), folgt dem Track, und was auf einem entfernten Teil lag, wird gelöscht (das Fenster sagt, wie viel). Zahlen, die Sie in „Zahlen korrigieren“ eingegeben haben und die ein Werkzeug falsch machen würde, werden gelöscht. Ein Werkzeug, das nichts ändern würde, sagt das. „Strecke als GPX exportieren“ und „Schließen“ stehen unten.</p>
+  <ul>
+    <li><strong>Anfang und Ende kürzen</strong>: Ziehen Sie auf dem Profil (oder nutzen Sie die beiden Schieberegler), um abzuschneiden, was vor dem eigentlichen Start oder nach dem Ziel liegt. Die Zeiten der verbleibenden Punkte bleiben erhalten.</li>
+    <li><strong>Abschnitt entfernen</strong>: entfernt ein Stück in der Mitte. „Mit einer geraden Linie verbinden“ verbindet beide Seiten mit einer geraden Linie (die Zeit behält ihre Lücke); „In zwei Teile trennen“ lässt zwei Stücke übrig, zwischen denen nichts gezeichnet oder gezählt wird.</li>
+    <li><strong>GPS-Ausreißer entfernen</strong>: entfernt die Punkte, die das GPS für eine einzelne Messung weit weggeworfen hat (mindestens 100 m, schneller als das Vierfache Ihres üblichen Tempos). Das Fenster sagt, wie viele Punkte wegfallen; „Schwelle“ macht es strenger oder toleranter.</li>
+    <li><strong>Pausen entfernen</strong>: entfernt die Pausen (standardmäßig mehr als 2 Minuten innerhalb von 15 m; das Umherwandern des GPS in Ruhe spielt keine Rolle), listet sie auf (wo, wie lange) und zieht die späteren Zeiten vor, sodass Dauer und Durchschnittsgeschwindigkeit sie nicht mehr mitzählen. Benötigt Zeiten.</li>
+    <li><strong>Vereinfachen</strong>: entfernt die Punkte, die innerhalb einer Toleranz (standardmäßig 2 m) auf einer geraden Linie liegen. Das Fenster zeigt die Punkte vorher → nachher und warnt ab 8 m, wo enge Kurven sich zu runden beginnen.</li>
+    <li><strong>Richtung umkehren</strong>: lässt den Track rückwärts laufen; die Zeiten steigen weiterhin an (der erste Zeitpunkt bleibt erhalten).</li>
+    <li><strong>Uhrzeit verschieben</strong>: verschiebt alle Zeiten um eine Anzahl Stunden und Minuten (negativ, um zurückzugehen) oder setzt ein neues Startdatum mit Startzeit. Wetter und Schnee folgen. Benötigt Zeiten.</li>
+    <li><strong>Strecke als GPX exportieren</strong>: speichert den Track im aktuellen Zustand, Bearbeitungen eingeschlossen, mit Herzfrequenz, Trittfrequenz, Leistung und Temperatur, falls er sie enthielt.</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 5 -->
+<section id="view">
+  <div class="sec-head"><span class="num">05</span><h2>Umsehen und abspielen</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Aktion</th><th>So geht's</th></tr></thead>
+      <tbody>
+        <tr><td>Drehen · verschieben · zoomen</td><td>Linke Maustaste ziehen · rechte Maustaste ziehen · Mausrad</td></tr>
+        <tr><td>Zurück zur Übersicht</td><td>Fadenkreuz-Button oben rechts in der Ansicht, oder <kbd>F</kbd></td></tr>
+        <tr><td>Abspielen / Pause</td><td>▶ in der Zeitleiste, oder <kbd>Leertaste</kbd>; ■ springt zum Anfang zurück</td></tr>
+        <tr><td>In der Zeit springen</td><td>Auf das Profil klicken oder darauf ziehen; <kbd>←</kbd> <kbd>→</kbd> (1 s, 5 s mit <kbd>Umschalt</kbd>), <kbd>Pos1</kbd>, <kbd>Ende</kbd></td></tr>
+        <tr><td>Zu einem Ort springen</td><td>In der 3D-Ansicht auf den Track klicken</td></tr>
+        <tr><td>Wiedergabetempo</td><td>×0,5 bis ×4</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Im Pausenmodus können Sie frei um den Marker kreisen.</p>
+</section>
+
+<!-- ================================================================== 6 -->
+<section id="look">
+  <div class="sec-head"><span class="num">06</span><h2>Den Look wählen</h2></div>
+  <p>Neun Reiter, in der Reihenfolge, in der Sie einen Film machen: ein Reiter, eine Frage. Jeder fasst seine Einstellungen in kurzen, einklappbaren Abschnitten zusammen. Die zwei oder drei wichtigen Einstellungen bleiben offen; jede andere ist eine einzelne Zeile mit Namen und aktuellem Wert, etwa „Belichtung · 0 EV ›“: Klicken oder tippen Sie auf die Zeile (oder drücken Sie <kbd>Enter</kbd>), um den Schieberegler oder die Buttons direkt darunter anzuzeigen, und noch einmal, um sie auszublenden. Ein Doppelklick (ein doppeltes Tippen auf einem Touchscreen) auf einen Schieberegler stellt seinen Standardwert wieder her. Ein fett gedruckter Wert weicht vom Standard ab. Jede Funktion wird mit einem Schalter ein- oder ausgeschaltet; was ausgewählt ist, erscheint in Blau. Die Leiste zeigt die Reiter in fünf Gruppen, auf dem Computer wie auf dem Smartphone: „Track“, „Szene“ (Karte, Wetter, Licht), „Kamera“ (Überflug, Objektiv), „Overlay“ und „Projekt“ (Projekt, und auf dem Smartphone Einstellungen). Auf dem Computer sind „Einstellungen“ ein Zahnrad-Button am Fuß der Leiste, direkt über dem Button, der das Panel einklappt. Eine Gruppe öffnet den zuletzt gezeigten ihrer Reiter, und ein Umschalter oben im Panel wechselt zwischen ihren Reitern. Ein eingeklappter Abschnitt zeigt unter seinem Titel, was darin eingestellt ist, etwa „Einfarbig · 4 px · Durchgezogen“ bei der Track-Linie; auf dem Computer öffnet sich ein Reiter nur mit seinem ersten Abschnitt, und die App merkt sich, welche Abschnitte Sie öffnen oder einklappen.</p>
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th>Reiter</th><th>Was Sie dort einstellen</th></tr></thead>
+      <tbody>
+        <tr><td>„Track“</td><td>Ihre Tracks, „Mehrere Tracks“ (nacheinander oder parallel), das Aussehen der Linie („Track-Stil“, mit der Einfärbung des Tracks: Geschwindigkeit, Steigung, Höhe, Herzfrequenz, Trittfrequenz, Leistung, Temperatur), den Marker („Marker“)</td></tr>
+        <tr><td>„Karte“</td><td>Grundkarte (Luftbilder: beim Import werden die offenen Luftbilder des Landes gewählt, in dem der Track liegt (IGN in Frankreich, swisstopo in der Schweiz, PNOA in Spanien, und die von Tschechien, den Niederlanden, Luxemburg, Nordrhein-Westfalen, Bayern, Österreich, Japan und den Vereinigten Staaten), sonst Esri World Imagery, mit einem Hinweis: Die Bedingungen von Esri behalten seine Luftbilder seinen Kunden vor; dazu topografische Karten; Sentinel-2 2016 (EOX) wählen Sie für weite Ansichten, ein Hinweis sagt, dass es aus der Nähe unscharf ist und dass die Kamera bei der Wahl in die Ansicht „Satellit“ wechselt; mit IGN oder Esri listet „Aufnahmedatum“ › „Verfügbare Daten hier suchen“ die älteren Aufnahmen des Ortes auf, ein Winterdatum für Schnee, ein Sommerdatum ohne; bei den Fotos des IGN BD ORTHO macht „Lebhafte Farben“ (standardmäßig 100 %, ab dem Modus Fortgeschritten) sie lebendiger und kontrastreicher, mit etwas grünerem gelbem Gras, und 0 % zeigt sie unverändert) und „Spiegelndes Wasser (Seen und Flüsse)“ (zeichnet das OpenStreetMap-Wasser rund um den Track mit Spiegelungen von Himmel und Sonne: die Seen und die Flüsse und Bäche, auch solche, die die Karte nur als Linie zeichnet, als schmale Wasserbänder; es braucht einmal pro Track eine Internetverbindung, und sein Schieberegler „Intensität der Seen und Flüsse“ legt fest, wie stark Seen und Flüsse wirken; das Meer wird nicht gezeichnet: es bleibt wie auf den Luftbildern; mit IGN stammt es aus dessen Übersichtsbildern, glatt bis aufs offene Meer, und die feinen Luftbilder blenden einige hundert Meter vor der Küste aus, ohne Treppenstufen), Wälder („Wälder“, standardmäßig aus: einfache 3D-Bäume dort, wo OpenStreetMap Wald verzeichnet, weiter vom Track entfernt lichter, mit „Baumdichte“, 20 bis 150 Bäume pro Hektar; sie brauchen eine Internetverbindung, der exportierte Film zeigt dieselben Bäume wie die Vorschau; sie werfen keinen Schatten, empfangen aber die des Geländes), Geländeüberhöhung und „Gelände im Meer bereinigen“ (entfernt die einzelnen Spitzen, die die Höhendaten manchmal über dem Meer hinterlassen, z. B. vor Korsika; standardmäßig aus; seine Option „Meer auf 0 m setzen“ ebnet auch echte Senken ein), OpenStreetMap-Landmarken und Points of Interest („Landmarken und POI“)</td></tr>
+        <tr><td>„Karte“</td><td>Grundkarte, aufgeteilt in „Luftbilder“, „Karten“ und „Decken den Track nicht ab“ (die nationalen Quellen, die dort, wo Ihr Track liegt, nichts zeigen) (Luftbilder: beim Import werden die offenen Luftbilder des Landes gewählt, in dem der Track liegt (IGN in Frankreich, swisstopo in der Schweiz, PNOA in Spanien, und die von Tschechien, den Niederlanden, Luxemburg, Nordrhein-Westfalen, Bayern, Österreich, Japan und den Vereinigten Staaten), sonst Esri World Imagery, mit einem Hinweis: Die Bedingungen von Esri behalten seine Luftbilder seinen Kunden vor; dazu topografische Karten; Sentinel-2 2016 (EOX) wählen Sie für weite Ansichten, ein Hinweis sagt, dass es aus der Nähe unscharf ist und dass die Kamera bei der Wahl in die Ansicht „Satellit“ wechselt) und „Spiegelndes Wasser (Seen und Flüsse)“ (zeichnet das OpenStreetMap-Wasser rund um den Track mit Spiegelungen von Himmel und Sonne: die Seen und die Flüsse und Bäche, auch solche, die die Karte nur als Linie zeichnet, als schmale Wasserbänder; es braucht einmal pro Track eine Internetverbindung, und sein Schieberegler „Intensität der Seen und Flüsse“ legt fest, wie stark Seen und Flüsse wirken; das Meer wird nicht gezeichnet: es bleibt wie auf den Luftbildern; mit IGN stammt es aus dessen Übersichtsbildern, glatt bis aufs offene Meer, und die feinen Luftbilder blenden einige hundert Meter vor der Küste aus, ohne Treppenstufen), Wälder („Wälder“, standardmäßig aus: einfache 3D-Bäume dort, wo OpenStreetMap Wald verzeichnet, weiter vom Track entfernt lichter, mit „Baumdichte“, 20 bis 150 Bäume pro Hektar; sie brauchen eine Internetverbindung, der exportierte Film zeigt dieselben Bäume wie die Vorschau; sie werfen keinen Schatten, empfangen aber die des Geländes), Geländeüberhöhung und „Gelände im Meer bereinigen“ (entfernt die einzelnen Spitzen, die die Höhendaten manchmal über dem Meer hinterlassen, z. B. vor Korsika; standardmäßig aus; seine Option „Meer auf 0 m setzen“ ebnet auch echte Senken ein), OpenStreetMap-Landmarken und Points of Interest („Landmarken und POI“) „Höhenlinien“ zeichnet Linien auf das Gelände bei jeder Höhenstufe („Äquidistanz“, von 10 bis 500 m, in echten Metern, unabhängig von der Überhöhung); jede fünfte Linie ist stärker. Stärke und Farbe sind einstellbar. Standardmäßig aus.</td></tr>
+        <tr><td>„Wetter“</td><td>Wetter der Tour („Wetter der Tour“), Wolken („Wetter“, „Manuell“, „Wolkenmeer“; mit „Manuell“ oder „Wolkenmeer“ legt „Wind“ fest, wie schnell sie ziehen, 0 = still, und „Windrichtung“, woher er weht; unter „Wetter“ kreuzen Sie „Wind von Hand wählen“ an, um dieselben Regler zu bekommen), Regen, Schnee und Dunst im Bild und ihre Intensität („Regen und Dunst“), Schnee auf dem Gelände („Schnee“)</td></tr>
+        <tr><td>„Licht“</td><td>Atmosphäre, Schatten und Helligkeit der Nacht, Uhrzeit und Datum der Sonne („Sonne“), Farbkorrektur („Farben“)</td></tr>
+        <tr><td>„Überflug“</td><td>Unter „Kamera“ gibt es zwei Fragen. „Bewegung“: sechs Möglichkeiten, jede mit ihrem Bild, „Folgen“ (hinter dem Marker), „Schwanken“ (zur Kurvenaußenseite), „Umkreisen“ (um den Marker), „Kino“ (weiter weg, mit langsamer Seitwärtsbewegung), „Von oben“ (fast senkrecht) und „Frei“ (die Kamera folgt nichts). Ein Satz darunter beschreibt die gewählte Bewegung. „Höhe“: ein einziger Regler mit sechs Stufen, von nah bis weit, der Abstand und Neigung zusammen einstellt. Die Stufen tragen die Namen von Fahrzeugen: „Bodennah“, „Nah“ (die Standardeinstellung), „Hubschrauber“, „Hohe Drohne“, „Flugzeug“ und „Satellit“. Der Name der Stufe und ein Satz erscheinen neben dem Regler. Passen Abstand und Neigung zu keiner Stufe, von Hand eingestellt oder aus einem älteren Projekt übernommen, zeigt der Regler „Eigene“ und ändert nichts, bis Sie ihn bewegen. Jede Frage ändert nur ihre eigenen Einstellungen: Die Bewegung lässt Abstand und Glättungen unberührt, die Höhe lässt Bewegung und Glättungen unberührt. Im Modus Einsteiger sind das die einzigen beiden Kameraeinstellungen; die Zeilen „Abstand“ und „Neigung“ weiter unten bieten das Detail ab dem Modus Fortgeschritten. Mit „Umkreisen“ legt „Orbit-Runden“ fest, wie viele volle Runden die Kamera während des Flugs um den Marker dreht (standardmäßig 1). Die Bewegung „Frei“ folgt nichts: Ohne Keyframes bleibt die Kamera fest auf einer Ansicht des ganzen Tracks; setzen Sie Keyframes in der Zeitleiste, um sie zu bewegen (sie hält die Ansicht des ersten, gleitet von einem zum nächsten, auch während eines Stopps, und hält den letzten). Bei „Frei“ sind die Zeile „Höhe“ und die Schieberegler für den Bildausschnitt ausgeblendet. Filmdauer oder Tempo des Markers (15 s bis 10 min), Übersichtseinstellungen. Die Kameraglättung steht in Zeilen unter „Kamera“: „Kurvenglättung“ (Meter Track, standardmäßig „Auto“), „Zielglättung“ und „Kameraglättung“ (Sekunden: Die Ansicht gleitet in Stopps und Tempowechsel hinein und dreht sich, statt zu ruckeln), „Sanftes Ende“ (die Kamera bremst in den letzten Sekunden bis zum Stillstand ab und schaut dem Marker beim Zieleinlauf zu). Unter „Dauer und Tempo“ legt „Dauer der Tempowechsel“ fest, wie sanft der Marker an Stopps, Pausen und Tempoabschnitten abbremst und wieder anfährt (in jedem Kamerastil). „Kameraglättung“ glättet auch den Weg der Kamera: Kleine Zickzacks und GPS-Rauschen lassen sie nicht mehr wackeln. „Raum voraus“ (standardmäßig 15 %) setzt den Marker etwas hinter die Bildmitte, damit auf der Seite, in die er fährt, mehr Platz bleibt; steht der Marker still, kehrt er in die Mitte zurück, bei 0 % bleibt er immer dort. „Neigung in Kurven“ (standardmäßig 3°, höchstens 10°) neigt den Horizont in einer Kurve sanft, wie eine Drohne, die sich in die Kurve legt, und richtet ihn auf Geraden und im Stillstand wieder auf; bei 0° bleibt das Bild immer gerade. Bei „Umkreisen“ wirkt keiner der beiden Regler, bei „Von oben“ wirkt die Neigung nicht. Die Anfangs- und Schlusseinstellung und die Keyframes richten den Horizont sanft wieder auf. Ein früher gespeichertes Projekt öffnet sich mit diesen Werten, sein Film ändert sich also etwas: Setzen Sie beide auf 0, um den alten Bildausschnitt zurückzubekommen. Das Gelände verdeckt den Marker wie ein echtes Objekt: Ein Grat davor deckt ihn dort ab, wo er verläuft, ohne Flackern, und der Hang unter ihm schneidet ihn nie an; vom Gelände verdeckte Beschriftungen verschwinden ganz (nie halbtransparent); die Kamera gleitet über das Gelände, statt über jeden Grat zu steigen: Der Marker kann kurz hinter einem Grat verschwinden, und die Kamera steigt nur, wenn er länger als anderthalb Sekunden verdeckt bliebe.</td></tr>
+        <tr><td>„Objektiv“</td><td>Objektiveffekte: Bewegungsunschärfe, Leuchten, Tiefenschärfe und Linsenreflex</td></tr>
+        <tr><td>„Overlay“</td><td>Overlay auf dem Film. „Overlay anzeigen“ zeigt Zähler, Profil, Minikarte, Wetter, Logo und freien Text; Titelkarte und Schlusskarte haben eigene Schalter (sie erscheinen auch, wenn es aus ist), und die Texte und Fotos der Zeitleiste werden immer angezeigt. Stil („Editorial“, „Broadcast“, „App“, „Neon Nacht“ (mit „Neonfarbe“: die Farbe seines Scheins, Cyan, solange Sie sie nicht ändern), „Kino“ (Letterbox-Balken, Zahlen als Untertitelzeile), „Logbuch“ (ein Papierblatt links mit den Zahlen als Liste, der Karte und dem Profil), „Sporttafel“ (ein dunkles Band mit großen Zahlen über dem Profil); jeder der letzten drei platziert die Widgets selbst, wenn er gewählt wird, Sie können sie danach trotzdem verschieben; alle auch für das Poster, jeder mit eigener Anordnung), Farben und Schriften, „Texthintergrund“ für Stile ohne Panel („Rahmen aus Milchglas“, „Nur Textschatten“, „Nur Textkontur“), „Farben der Beschriftungen“ (eine Liste, um die Art der Beschriftung zu wählen, dann ihre Farbe; Beschriftungen übernehmen Schrift und Panel des Stils), Titel (die Schalter der Titelkarte und der Schlusskarte, immer vorhanden; ihre Einstellungen stehen im Inspektor, siehe „Zeitleiste“), Zähler (Distanz, Höhe, Aufstieg, Steigung, verstrichene Zeit, Uhrzeit, Geschwindigkeit, Pace in min/km, Herzfrequenz, Leistung, Temperatur: die, die der Track nicht aufzeichnet, sind ausgegraut), Profil und Minikarte (der Positionspunkt hat jeweils eine eigene Farbe, standardmäßig die des 3D-Markers), Wetter, Logo und Text, Quellenangaben</td></tr>
+        <tr><td>„Overlay“</td><td>Overlay auf dem Film. „Overlay anzeigen“ zeigt Zähler, Profil, Minikarte, Wetter, Logo und freien Text; Titelkarte und Schlusskarte haben eigene Schalter (sie erscheinen auch, wenn es aus ist), und die Texte und Fotos der Zeitleiste werden immer angezeigt. Stil („Editorial“, „Broadcast“, „App“, „Neon Nacht“ (mit „Neonfarbe“: die Farbe seines Scheins, Cyan, solange Sie sie nicht ändern), „Kino“ (Letterbox-Balken, Zahlen als Untertitelzeile), „Logbuch“ (ein Papierblatt links mit den Zahlen als Liste, der Karte und dem Profil), „Sporttafel“ (ein dunkles Band mit großen Zahlen über dem Profil); jeder der letzten drei platziert die Widgets selbst, wenn er gewählt wird, Sie können sie danach trotzdem verschieben; alle auch für das Poster, jeder mit eigener Anordnung), Farben und Schriften, „Texthintergrund“ für Stile ohne Panel („Rahmen aus Milchglas“, „Nur Textschatten“, „Nur Textkontur“), „3D-Beschriftungen“ (alle Einstellungen der Beschriftungen in der 3D-Ansicht in einem Abschnitt: was angezeigt wird (benannte GPX-Punkte, Start und Ziel, Fotos und „Fotos im Gelände“, die Pins der Fotos aus der Zeitleiste), „Kilometersteine“, Größe (×0,6 bis ×3; in einem Hochformat, gemacht fürs Handy, werden die Beschriftungen zusätzlich von selbst vergrößert: ×1,5 bei 9:16, ×1,2 bei 4:5) und Reichweite, „Farben der Beschriftungen“ (eine Liste, um die Art der Beschriftung zu wählen, dann ihre Farbe; Beschriftungen übernehmen Schrift und Panel des Stils) und die Keyframes, die sie unterwegs aus- oder einblenden), Titel (die Schalter der Titelkarte und der Schlusskarte, immer vorhanden; ihre Einstellungen stehen im Inspektor, siehe „Zeitleiste“), Zähler, Profil und Minikarte (der Positionspunkt hat jeweils eine eigene Farbe, standardmäßig die des 3D-Markers), Wetter, Logo und Text, Quellenangaben</td></tr>
+        <tr><td>„Projekt“</td><td>Projektaktionen („Neues Projekt“, „Öffnen…“, „Speichern“, „Speichern unter…“), „Meine Projekte“, Voreinstellungen für Einstellungen, Offline-Vorbereitung („Offline“)</td></tr>
+        <tr><td>„Einstellungen“</td><td>Einstellungen der App auf diesem Gerät: die Darstellung („Darstellung“: Design „Hell“ / „Dunkel“ / „System“, Akzentfarbe, Farbe der oberen Leiste und der Reiterleiste; eine Farbe, die für den weißen Text zu hell ist, wird automatisch abgedunkelt; „Standarddarstellung wiederherstellen“ macht das rückgängig; 3D-Ansicht und Film sind nicht betroffen), die Sprache, den Modus der Oberfläche, die aufgezeichnete Uhrzeit in der Zeitleiste, der Diagnosebericht</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Licht</h3>
+      <p>Standardmäßig steht die Sonne dort, wo sie zur Zeit der Tour stand. Im Reiter „Licht“, Abschnitt „Sonne“ (er braucht den Schalter „Atmosphäre“ darüber), wählt „Lichtquelle“ zwischen „Uhrzeit des Tracks“ (die aufgezeichnete Uhrzeit: Bei Tracks „Nacheinander“ wird jede Etappe zu ihrer eigenen Uhrzeit beleuchtet) und „Feste Uhrzeit“ (eine feste Uhrzeit für den ganzen Film, alle Etappen eingeschlossen), die die Sonne an eine beliebige Tageszeit setzt, mit den Ein-Klick-Optionen „Aufgang“, „Morgen“, „Mittag“, „Goldene Stunde“, „Untergang“ oder „Nacht“. Die Zeile „Tag“ beleuchtet die Szene an einem anderen Datum: Die Jahreszeit ändert den Sonnenstand. Mit „Uhrzeit des Tracks“ und Tracks „Nacheinander“ geht das Licht an jeder Nahtstelle, die eine Blende ist, fließend über (die Tageszeit läuft vom Ende einer Etappe bis zum Anfang der nächsten weiter, durch Abenddämmerung, Nacht und Morgengrauen), statt beim Schnitt umzuspringen; eine Nahtstelle „Nacht“ hat ihre eigene Abenddämmerung, Nacht und ihr eigenes Morgengrauen, und Keyframes auf der Sonnenuhrzeit ersetzen den Übergang.</p>
+      <p>„Tage und Nächte“ (Reiter „Licht“): ein Schalter, „Nächte zeigen“. Bei einem über mehrere Tage aufgezeichneten Track hält der Film an jeder Nacht inne, während die Sonne untergeht, die Nacht vergeht (mondbeschienene Wolken) und die Sonne wieder aufgeht; die Sekunden für „Abenddämmerung“, „Nacht“ und „Morgengrauen“ stellen Sie dort ein (bei Tracks „Nacheinander“ gelten sie für die Nahtstellen „Nacht“, deren Inspektor sie ebenfalls zeigt). Unter dem Schalter listet „Pause in jeder Nacht“ die Nächte des Tracks auf, mit der in der Nacht zurückgelegten Strecke. Standardmäßig ist alles automatisch: Der Film hält für eine Nacht in Ruhe an, und der Flug durchquert eine durchfahrene Nacht im Dunkeln. Haken Sie eine Nacht an oder ab, um diese Wahl zu ändern; „Alles wieder automatisch“ nimmt diese Änderungen zurück. Eine Nacht mit Pause ist auch ein Block der Zeitleiste, auf ihrer eigenen Spur „Nächte“ unter „Einstellungen“: <kbd>Entf</kbd> (oder „Diese Nacht entfernen“) nimmt ihr die Pause. Bei einem einzelnen, über mehrere Tage aufgezeichneten Track schaltet „Tageskarten“ eine Karte am Anfang jedes Tages ein, erstellt aus dem Track, den Nächten und dem Wetter (sie passt sich an, wenn Sie den Track ändern). Was sie zeigt, wählen Sie mit den Chips unter „Angaben“ (Datum, Distanz, Aufstieg, Dauer, Startzeit, Wetter), dazu ihren „Titel“ (standardmäßig „Tag {n}“; {n} ist die Nummer des Tages, {count} die Anzahl der Tage, {date} das Datum), ihre Position (mit „Freie Position“, um sie prozentgenau zu verschieben), ihre Größe, ihre „Farben und Schriften“ (dieselbe Auswahl wie bei Eröffnungs- und Schlusskarte: Farben, Schriften und der Hintergrund des Textes oder sein Schatten, für alle Tage zugleich) und wie lange sie stehen bleibt. Die Karte jedes Tages ist auch ein Block auf der Spur „Texte“ der Zeitleiste: Klicken Sie darauf, um dieselben Einstellungen zu öffnen (sie gelten für alle Tage gemeinsam), ziehen Sie ihren rechten Rand, um festzulegen, wie lange die Karten stehen bleiben, <kbd>Entf</kbd> schaltet sie aus. „Hohe Ansicht in der Nacht“ hebt die Kamera in der Nacht vor jedem Tag an, um die Route dieses Tages von oben zu zeigen, hält sie dort und bringt sie im Morgengrauen zum Marker zurück, mit der Karte im Bild (die Länge der Nacht ist die oben eingestellte). Karten „Tag n“, die eine frühere Version hinzugefügt hat, werden entfernt, wenn Sie dies einschalten. Tracks „Nacheinander“ haben stattdessen ihre Etappenkarten, und jeder Übergang wählt „Die Nacht vergehen lassen“ und „Die beendete Etappe noch einmal zeigen“ (Track › „Mehrere Tracks“). Ist die Nacht zu dunkel, um etwas zu sehen? Erhöhen Sie „Helligkeit der Nacht“ (Licht › „Atmosphäre“): Sie beleuchtet Gelände und Wolken nachts wie Mondlicht, von 0 EV (sehr dunkel, wie bisher) bis +4 EV, und ändert tagsüber nichts.</p>
+    </div>
+    <div>
+      <h3>Wetter</h3>
+      <p>Das Wetter des Tages (oder die Vorhersage für eine geplante Tour) speist den Dunst, den Sonnenschleier und die volumetrischen Wolken. Die Bewölkung wird etwa alle 10 km entlang des Tracks an einem Ort abgefragt, sodass sich der Himmel unterwegs ändert, und die Wolken werfen Schatten auf das Gelände („Wolkenschatten“, unter „Licht“ › „Atmosphäre“, standardmäßig an). Wolken lassen sich auch von Hand einstellen oder in ein „Wolkenmeer“ verwandeln: ein flaches Meer aus tiefen Wolken, das die Täler füllt, dessen Oberkante Sie mit „Oberkante des Wolkenmeers“ festlegen und aus dem die Gipfel darüber herausragen. „Darstellung des Wolkenmeers“ wählt zwischen „Volumetrisch“ (Wolken mit Volumen, aufwendiger) und „Fläche“ (eine beleuchtete Fläche wogender Wolkenobergrenzen, ohne Körnung und leichter zu berechnen). Im Reiter „Wetter“ passt das Wetter der Tour in zwei Zeilen: die Tour, dann der Moment am Marker.</p>
+      <p><strong>Schnee.</strong> Eine Wintertour sollte nicht wie das sommerliche Luftbild aussehen. Im Reiter „Wetter“ legt „Schnee“ oberhalb einer Grenze Schnee auf das Gelände: „Nach dem Wetter des Tages“ (Standard) berechnet sie aus dem Wetter des Tages, „Manuell“ lässt Sie sie mit „Schneegrenze“ einstellen (von 0 bis 4.500 m), und „Kein“ lässt das Luftbild, wie es ist. Mit dem Wetter des Tages ist die Grenze die Höhe, in der die Tagesmitteltemperatur 0 °C erreicht (6,5 °C weniger pro 1.000 m), aber nur, wenn an diesem Tag Schnee liegt oder fällt; sonst gibt es keinen Schnee. Das Panel nennt das Ergebnis in einer Zeile („Schnee oberhalb von 1.400 m“ oder warum es keinen gibt: Das Wetter des Tages ist ausgeschaltet oder nicht geladen, oder es meldet für diesen Tag keinen Schnee). Die Grenze ist keine gerade Linie: Sie ist ausgefranst, das Luftbild bleibt dort, wo der Schnee dünn ist, schwach sichtbar, und die sehr steilen Hänge behalten ihren Fels. Bei „Nacheinander“ folgt jede Etappe ihrem eigenen Wetter; die im Panel angezeigte Zeile ist die am Anfang des ersten Tracks. Ein Track ohne Höhe bekommt keinen Schnee aus dem Wetter (die manuelle Grenze funktioniert weiterhin). Die von OpenStreetMap kartierten Gletscher sind immer weiß, unabhängig von der Grenze, sodass ein Gletscher auch im Sommer seinen Schnee behält (mit seinen Spalten und im Schatten etwas blauer; die sehr steilen Wände behalten etwas Fels); „Kein“ entfernt sie zusammen mit dem übrigen Schnee. Sie brauchen einmal pro Track eine Internetverbindung, und die Statusleiste nennt „Gletscher“ während des Ladens und meldet es, wenn es fehlschlägt. Der Schnee stammt aus derselben Open-Meteo-Anfrage wie das übrige Wetter, es wird also nichts zusätzlich heruntergeladen. Seen oberhalb der Grenze frieren zu: Das Wasser wird zu mattweißem Eis ohne Wellen, mit demselben Übergang wie der Boden (Flüsse und Meer fließen weiter). Von hoch oben gesehen behalten Bäche eine dünne Wasserlinie, statt zu verschwinden.</p>
+    </div>
+    <div>
+      <h3>Track und Marker</h3>
+      <p>„Marker“ (Reiter „Track“) wählt eine Kugel, eine Figur oder Ihr Foto in einem Kreis. Die Kugel hat einen „Stil“ (Scheibe, Halo, Puls) und eine „Farbe“ (frei oder „Wie der Track“); bei mehreren parallelen Tracks behält jeder Marker die Farbe seines Tracks. Die „Form“ des Markers, sein „Stil“ und die „Linienart“ des Tracks zeigen jeweils ein kleines Bild über ihrem Namen, auf einer Reihe, in der das gewählte Feld erhöht ist, damit man die Auswahl auf einen Blick unterscheidet. Die Figur wird standardmäßig „Nach Aktivität“ gewählt oder aus Wanderer, Läufer, Radfahrer, Skifahrer, Gleitschirmflieger, Trailläufer, E-Bike, Skitour, Schwimmer, Kajak, Reiter… ausgesucht, mit einer „Badge-Farbe“ und der Farbe ihres Randes (oder ihres Umrisses beim Badge „Silhouette“). „Mehr Optionen“ legt das „Badge“ fest (Rund, Pin, Abgerundetes Quadrat, Silhouette), einen „Text unter dem Marker“ (keinen, den Namen des Tracks oder einen freien Text). „Stiel und Bodenschatten“, direkt unter „Größe des Markers“, stellt den Marker auf einen Stiel über dem Track, mit seinem Schatten am Boden. Mit „Figur animieren (Schritte und Schwingen)“ läuft die Figur im Tempo des Markers: schneller, wenn der Film schneller wird, ruhig stehend, wenn der Marker anhält oder die Nacht vergeht. Animiert oder nicht, sie schaut in die Richtung, in die der Track auf dem Bildschirm verläuft (auf einer Serpentine, die gerade nach oben im Bild führt, behält sie ihre Seite) und dreht sich weich um, ohne dass der Text unter dem Marker je gespiegelt wird. Alle Marker nehmen außerdem ein wenig vom Licht der Szene an, ohne dass etwas einzustellen ist: warm bei Sonnenaufgang und Sonnenuntergang, leicht bläulich und weicher in der Nacht, immer gut lesbar. Alle Marker haben eine reale Größe. Aus der Ferne, in der Übersicht der Eröffnung, sind sie winzig und wachsen wie das Relief, wenn die Kamera hinabgeht; im Flug behalten sie ungefähr ihre gewohnte Größe. Eine Figur kann auch ein kleiner 3D-Charakter sein: Haken Sie „Modèle 3D“ unter der Figurenauswahl an. Er hat flache Farben, eine klare Kontur und Gelenke, die sich beugen, schaut in Fahrtrichtung und behält seine reale Größe; bei mehreren gleichzeitig abgespielten Tracks hat jeder seinen eigenen. Die Fahrräder (Rennrad, Mountainbike, E-Bike, Bikepacking) erscheinen ohne Fahrer, mit Speichen, Kurbeln und Kette. „Wert über dem Marker“ (unter „Weitere Optionen“) zeigt einen Wert der Zähler des Overlays (Höhe, Steigung, Tempo, Herzfrequenz, Zeit …) als große, schwebende Zahl über dem Marker, mit weichem Schatten, in den Schriften und Farben des Overlays. Immer nur ein Wert; die Zahl verschwindet, wenn der Track ihn nicht aufzeichnet. Beim Gleitschirm in 3D ändert „Akzentfarbe des Schirms“ die Flügelspitzen (standardmäßig Limette).</p>
+      <p>Der Abschnitt „Track-Stil“ hat zwei Teile: <strong>„Linie“</strong> (wie die Linie gezeichnet wird: „Track zeichnet sich“, „Schweif“, „Einfärben nach“, Glättung, Breite, Striche) und <strong>„Leuchten“</strong> („Leuchten des Tracks“ und seine Intensität, Breite und Farbe). Unter „Linie“ zeichnet „Track zeichnet sich“ (in einem neuen Projekt standardmäßig an) nur den bereits zurückgelegten Teil; ist es eingeschaltet, behält „Schweif“ nur das letzte Stück hinter jedem Marker, seine „Länge des Schweifs“ in Metern oder Kilometern, sodass eine Runde oder ein Hin- und Rückweg lesbar bleibt; „Leuchten des Tracks“ (in einem neuen Projekt standardmäßig eingeschaltet) legt einen Schein um die Linie, mit den Zeilen „Leuchtintensität“, „Leuchtbreite“ und „Leuchtfarbe“ (standardmäßig die Farbe des Tracks); das Gelände verdeckt es wie die Linie. „Einfärben nach“ färbt die Linie nach einer aufgezeichneten Größe (Geschwindigkeit, Steigung, Höhe…) und zeigt eine Legende über der Ansicht; „Position der Legende“ platziert sie wie die Overlay-Widgets (standardmäßig unten links). Die Legende ist Teil des Bildes: Sie ist auch im exportierten Video, selbst wenn „Overlay“ aus ist, und stapelt sich mit den Widgets, die an derselben Stelle stehen. „Glättung des Tracks“ mittelt die Positionen über eine Distanz: Nutzen Sie sie, wenn der Track zickzackt oder die Kamera wackelt. Ein Flug (Gleitschirm, Kitesprung, Seilbahn: ein in der Luft gezeichneter Abschnitt) fügt einen dritten Teil hinzu, <strong>„Flug“</strong>, der nur erscheint, wenn ein geladener Track einen enthält: „Vorhang unter dem Flug“ lässt einen durchscheinenden Vorhang von der Linie bis zum Gelände fallen (unter einer Spirale endet er an der Runde darunter, sodass sich die Runden wie ein Stapel lesen; „Länge des Vorhangs“, 20 m bis 1000 m oder „Bis zum Boden“, kürzt ihn), „Schatten des Flugs am Boden“ legt einen weichen Schatten direkt darunter auf das Gelände (beides standardmäßig an), und die Linie wird von allein dicker, wenn sie sich der Kamera nähert, und dünner, wenn sie sich entfernt. Für einen Track mit Zeiten bietet „Einfärben nach“ außerdem „Vertikalgeschwindigkeit“: gelb, wo man steigt, violett, wo man sinkt, die Mitte der Legende ist 0 m/s. Bei eingeschaltetem „Track zeichnet sich“ fügt „Komet“ einen leuchtenden Schweif hinzu, der jedem Marker folgt und hinter ihm ausläuft: ein Geschwindigkeitseffekt. Die bereits gezeichnete Linie bleibt sichtbar; „Länge des Kometen“ und „Intensität des Kometen“ stellen ihn ein. „Datenband“ fügt dem Track entlang eine durchscheinende Wand hinzu, deren Höhe und Farbe einer Größe folgen („Größe des Bands“: Tempo, Steigung, Höhe, Herzfrequenz …), auf der gemeinsamen Skala der Tracks; „Höhe des Bands“ stellt ihre Höhe ein. Mit „Track zeichnet sich“ wird sie am Marker aufgedeckt. Unter dem Band blendet „Legende anzeigen“ die Legende von „Einfärben nach“ und des Bands ein oder aus; „Position der Legende“ setzt sie an einen von neun Plätzen (Ecken, Ränder, Mitte), und „Freie Position“ verschiebt sie beliebig, als Anteil des Bildes, beide Legenden zusammen.</p>
+    </div>
+    <div>
+      <h3>Landmarken</h3>
+      <p>„Landmarken und POI“ (Reiter „Karte“) findet Gipfel, Pässe, Hütten, Seen, Städte und Dörfer entlang des Tracks und listet Ihre eigenen Points of Interest auf. Unter „Typen“ wählen die Chips „Städte“, „Dörfer“ und „Weiler“, welche Orte angezeigt werden. „Auf Karte und Profil wählen“ öffnet ein Fenster mit dem Höhenprofil und einer Karte des Tracks, die jede gefundene Landmarke zeigt (das helle Band ist der „Abstand zum Track“): Klicken Sie auf das Profil, um den Film dorthin zu bringen, klicken Sie in einem der beiden auf eine Landmarke, um sie vollständig zu sehen und einzustellen. Darüber legt „Ein Klick auf eine Landmarke“ fest, was ein Klick bewirkt: „Einstellen“ (Standard; die Taste <kbd>M</kbd> blendet dann die gewählte Landmarke aus und springt zur nächsten), „Ausblenden“ (jeder Klick blendet eine Landmarke aus oder eine ausgeblendete wieder ein) oder „Bereich wählen“ (ziehen Sie ein Rechteck auf der Karte oder über ein Stück des Profils, dann „Ausblenden“ oder „Anzeigen“ für alle Landmarken darin, in einem Schritt). Die Pfeile legen den Rang der Landmarke fest: Die höhere behält ihre Beschriftung, wenn sich zwei in der Ansicht überlappen. „Dichte“ („Wenige“, „Normal“, „Viele“) legt fest, wie viele behalten werden, die wichtigsten zuerst. Der Button einer Landmarke hat drei Zustände: „Auto“ (die Dichte entscheidet), „Immer“ (immer behalten, und ihre Beschriftung gewinnt, wenn sich zwei überlappen) und „Nie“ (keine Beschriftung in Ansicht und Film, und ihr Stopp wird entfernt). Der Film verlangsamt an Landmarken nicht von selbst: Nur ihre Stopps („Stopp“ oder die automatischen) halten ihn dort an. „Stopp“ lässt den Film dort anhalten; das Feld daneben legt die Dauer in Sekunden fest. Die Zeile über der Liste fasst zusammen („14 angezeigt · 3 immer · 2 nie“). „Nur „Immer“ behalten“ verwirft alle anderen aus der Liste; „Suche neu starten“ fragt OpenStreetMap erneut und holt die verworfenen zurück. „Alle ausblenden“ setzt jede Beschriftung auf „Nie“; „Alle auf Auto zurücksetzen“ löscht jede Wahl. Später gefundene Landmarken (größerer Abstand, anderer Typ) werden angezeigt und als „neu“ markiert; klicken Sie auf das Badge „N neu“, sobald Sie sie gesehen haben. Die Liste enthält auch die „Rekorde“ der Tour, aus dem Track selbst berechnet: den steilsten Anstieg („18 % auf 400 m“), die schnellste Abfahrt, den höchsten und den tiefsten Punkt, den schnellsten und den langsamsten Kilometer, den längsten Anstieg sowie Höchstpuls und Höchstleistung, wenn der Track die Höhen, Zeiten oder Sensordaten dafür hat (keiner unter 1 km). Ein Rekord ist eine Landmarke wie die anderen (eine Pokal-Beschriftung in der Ansicht, „Auto“, „Immer“ oder „Nie“, „Stopp“) und wird standardmäßig angezeigt; „Automatische Stopps“ hält am steilsten Anstieg, am höchsten Punkt, an der schnellsten Abfahrt und, bei einem Flug, am besten Aufwind an (die anderen Rekorde bleiben Beschriftungen, und „Stopp“ fügt jedem von ihnen einen Stopp hinzu), mit dem Rekord und seinem Wert auf der Karte. Das Korrigieren der Zahlen von Hand ändert sie nicht. Auf den Flugabschnitten eines Tracks (Gleitschirm) lassen die Rekorde für Anstieg, Abfahrt und Kilometer den Flug aus, wo eine Steigung nichts bedeutet; ein Flug hat seine eigenen Rekorde: den „Besten Aufwind“ (den stetigsten Anstieg, in m/s, über etwa dreißig Sekunden) und die „Größte Höhe über Grund“ (nur eine Beschriftung; ein vor dieser Version aufgezeichneter Track erhält sie erst nach erneutem Import). Der Schalter „Rekorde der Tour“ in „Landmarken und POI“ blendet alle Rekorde (Beschriftungen und automatische Stopps) ein oder aus, ohne etwas zu löschen, und „Rekorde neu berechnen“ liest den Track erneut und gleicht die automatischen Stopps des Films mit den Rekorden ab: Es entfernt die, deren Rekord nicht mehr existiert, ergänzt die fehlenden und rührt Ihre eigenen Stopps nie an, in einem einzigen rückgängig zu machenden Schritt mit einer Meldung, was sich geändert hat.</p>
+    </div>
+    <div>
+      <h3>Farben</h3>
+      <p>„Farben“ korrigiert das Bild in Vorschau und Export: „Natürlich“, „Leuchtend“, „Sanft“, „Kontrastreich“, „Abendwärme“, „Höhenkälte“, „Schwarzweiß“ (ein neues Projekt beginnt mit „Kontrastreich“); je eine Zeile verfeinert die Belichtung („Belichtung“, heller oder dunkler zusätzlich zur automatischen Belichtung nach der Sonne; bei eingeschalteter Atmosphäre), Kontrast, Sättigung, Temperatur und Vignettierung (Reiter „Licht“).</p>
+    </div>
+    <div>
+      <h3>Objektiv</h3>
+      <p>Der Reiter „Objektiv“ fügt Effekte eines Kameraobjektivs hinzu, alle aus („Aus“), bis Sie ihren Schieberegler bewegen, in Vorschau und Export gleich: „Bewegungsunschärfe (Verschluss)“ (Geschwindigkeitseffekt: Die Bildränder ziehen Streifen in Fahrtrichtung, während die Mitte scharf bleibt, stärker je schneller die Kamera fährt, keine während der Stopps; der Export rendert außerdem bis zu 8 Bilder pro Frame, während der Verschluss offen ist (weniger, wenn sich das Bild kaum bewegt, eins bei einem Stopp), er dauert also länger, während sich die Kamera bewegt, und die Vorschau fügt beim Abspielen eine Spur hinzu), „Leuchten“ (Bloom auf Sonne, Schnee und Wasser; sein Radius in der Zeile „Leuchtradius“), „Linsenreflex“ (eine Zeile) (Linsenreflexe, wenn die Sonne im Bild ist, nur mit Atmosphäre) und „Tiefenschärfe“ (scharf auf dem Marker, davor und dahinter unscharf).</p>
+    </div>
+  </div>
+  <div class="key">
+    <h3>Der Button ↺: zurück zum Standard</h3>
+    <p>Wenn ein Abschnitt von seinen Standardwerten abweicht, erscheint neben seinem Titel ein kleiner runder Button <strong>↺</strong> (sein Tooltip lautet „Geändert: zu den Standardeinstellungen zurückkehren“). Ein Klick darauf setzt den ganzen Abschnitt zurück; „Rückgängig“ in der Meldung oder <kbd>Strg+Z</kbd> macht das Zurücksetzen rückgängig. Die Bildquelle wird dabei nicht berücksichtigt: Der Import wählt sie nach Region.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section id="edit">
+  <div class="sec-head"><span class="num">07</span><h2>Den Film schneiden</h2></div>
+  <p>Beim Import wird der Film für Sie zusammengestellt: ein Auftakt über der Übersicht, der Überflug mit Stopps an Gipfeln, Pässen und Anstiegen und ein Abschluss. Mit der Zeitleiste unter der Ansicht können Sie all das ändern. Ziehen Sie die Leiste zwischen 3D-Ansicht und Zeitleiste (oder nutzen Sie darauf die Pfeiltasten nach oben / unten, <kbd>Umschalt</kbd> für schneller, <kbd>Pos1</kbd> / <kbd>Ende</kbd> für die äußersten Größen), um dem einen oder dem anderen mehr Platz zu geben; ein Doppelklick stellt die ursprüngliche Größe wieder her. Die Größe wird auf diesem Gerät gespeichert. Auf dem Smartphone nicht verfügbar.</p>
+  <h3 class="sub">Ein Film mit einem Klick: „Automatischer Film“</h3>
+  <p>Gleich nach dem Import eines ersten Tracks hat die Bestätigungsmeldung einen Button „Automatischer Film …“, der das hier beschriebene Fenster öffnet. Sie können es auch jederzeit öffnen: Im Reiter „Überflug“ hat sein erster Abschnitt, „Automatischer Film“, einen Button „Vorlage wählen …“. Er öffnet ein Fenster mit drei Karten nebeneinander (auf dem Smartphone untereinander). Jede Karte zeigt das Format des Films (9:16 oder 16:9), die Länge des ganzen Films als große Zahl und ein paar Eckdaten: die Kamera, die Titelkarte und die Schlusskarte, die Stopps, die Zähler und die Tageskarten. Klicken Sie auf eine Karte, um sie zu wählen:</p>
+  <ul>
+    <li><strong>„Reel 30 s“</strong>: hochkant 9:16, 30 Sekunden, für Reels / TikTok / Shorts. Eine Titelkarte mit Name und Datum der Tour, eine Schlusskarte mit drei Zahlen (Distanz, Aufstieg, höchster Punkt), keine Stopps und eine filmische Kamera.</li>
+    <li><strong>„Zusammenfassung 1 min“</strong>: 16:9, eine Minute, für YouTube HD. Eine filmische Kamera, Titelkarte, Stopps an Pässen und Gipfeln, die Zähler, eine Karte pro Tag (oder pro Etappe bei „Nacheinander“), wenn der Track mehrere hat, und eine Schlusskarte mit vier Zahlen.</li>
+    <li><strong>„Erinnerung 3 min“</strong>: 16:9, drei Minuten, für YouTube HD. Eine filmische Kamera, Stopps an Pässen, Gipfeln und durchquerten Orten (Dörfer, Hütten, Seen, Wasserfälle, Aussichtspunkte), Tages- oder Etappenkarten, die Zähler, die Titelkarte und die Schlusskarte.</li>
+  </ul>
+  <p>Die drei Vorlagen beginnen mit demselben Look: der Kamera „Kino“ und dem Overlay-Stil „Kino“, mit schwarzen Balken oben und unten und den Zahlen in einer Untertitelzeile. Einen anderen Stil wählen Sie danach unter „Overlay“.</p>
+  <p>Klicken Sie auf der gewählten Karte auf „Anwenden“. In einem Schritt legt das die Länge des Überflugs fest (Auftakt und Abschluss zählen zur angekündigten Länge; die Nächte und die Wechsel zwischen Etappen kommen hinzu), die Kamera und die Stopps, den Overlay-Stil und die Zähler, die Titelkarte (mit dem Datum) und die Schlusskarte mit ihren Zahlen, eine Linie, die sich mit dem Marker zeichnet, mit einem leichten Schein in ihrer Farbe sowie das Exportformat (dieselben Ein-Klick-Formate wie im Panel „Video“). Eine Meldung bietet „Rückgängig“ an, das alles wiederherstellt.</p>
+  <p>Alles bleibt danach bearbeitbar, in den Panels „Überflug“, „Overlay“ und „Video“ und in der Zeitleiste. Eine Vorlage erneut anzuwenden, oder eine andere, ersetzt, was die erste gewählt hat, aber nie Ihre eigenen Worte: Titel, Untertitel, Zeilen und Quellenangaben der Karten, der freie Text und das Logo bleiben, wie Sie sie eingegeben haben (eine leere Titelkarte trägt den Namen des Tracks), ebenso die Stopps, die Sie von Hand gesetzt haben, und die Plätze, die Sie den Karten in der Zeitleiste gegeben haben. Es wird keine Musik hinzugefügt; fügen Sie Ihre eigene über die Zeitleiste hinzu (⋯ › „Musik hinzufügen…“).</p>
+  <figure class="figure shot">
+    <img src="images/montage.jpg" alt="Ein in der Zeitleiste ausgewählter Stopp, seine Einstellungen im rechten Panel" loading="lazy" width="1440" height="900">
+    <figcaption>Klicken Sie auf einen Block in der Zeitleiste: Seine Einstellungen öffnen sich im rechten Panel. <kbd>Esc</kbd> schließt es.</figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th>Hinzufügen</th><th>So geht's</th><th>Danach</th></tr></thead>
+      <tbody>
+        <tr><td>Stopp</td><td>Das „+“ im Kopf der Spur „Einstellungen“ (ein Menü: ein Stopp am Marker oder an einem Highlight) oder <kbd>S</kbd>, am Marker</td><td>„Kamera während des Stopps“: wie der Film, langsame Drehung, weite Ansicht oder fest</td></tr>
+        <tr><td>Text</td><td>Das „+“ der Spur „Texte“ oder <kbd>T</kbd>, am Abspielkopf</td><td>Position, Dauer, eigene Farbe und Schrift („Farbe und Schrift“)</td></tr>
+        <tr><td>Foto oder Video</td><td>Das „+“ der Spur „Medien“ oder Dateien auf die Zeitleiste ziehen</td><td>Fotos werden dort platziert, wo sie aufgenommen wurden; Videos (MP4, WebM, MOV, höchstens 50 MB, mit höchstens 30 s hinzugefügt und kürzbar) behalten ihren Ton</td></tr>
+        <tr><td>Musik</td><td>Das „+“ der Spur „Musik“, „Filmoptionen“ › „Musik hinzufügen…“ oder die Datei ablegen (MP3, M4A, OGG, WAV, FLAC; höchstens 30 MB)</td><td>Lautstärke, Ein- und Ausblenden, „Filmdauer an die Musik anpassen“, „Am Rhythmus ausrichten“</td></tr>
+        <tr><td>Tempoabschnitt</td><td>Das „+“ der Spur „Tempo“ oder Rechtsklick auf den Track › „Hier beschleunigen / verlangsamen“</td><td>×0,25 bis ×4; die Ränder des Blocks ziehen</td></tr>
+        <tr><td>Musik</td><td>Das „+“ der Spur „Musik“, „Filmoptionen“ › „Musik hinzufügen…“ oder die Datei ablegen (MP3, M4A, OGG, WAV, FLAC; höchstens 30 MB)</td><td>Lautstärke, Ein- und Ausblenden und, in ihrem Panel unter „Ganzer Film“ zusammengefasst, weil sie auf den ganzen Film wirken: „Filmdauer an das Ende der Musik anpassen“, „Am Rhythmus ausrichten“</td></tr>
+        <tr><td>Tempoabschnitt</td><td>Das „+“ der Spur „Tempo“ oder Rechtsklick auf den Track › „Hier beschleunigen / verlangsamen“</td><td>×0,25 bis ×4; die Ränder des Blocks ziehen</td></tr>
+        <tr><td>Keyframe („Keyframe“)</td><td>Richten Sie die 3D-Ansicht aus (kreisen, zoomen, verschieben), dann ◇ im Kopf der Spur „Einstellungen“, am Marker (auf einem Keyframe entfernt derselbe Button ihn)</td><td>Der Film zeigt genau diese Ansicht zu diesem Zeitpunkt und bewegt sich fließend zwischen den Keyframes; Abstand, Neigung und Richtung bleiben einstellbar. Steht der Marker auf einem Keyframe, schreibt Kreisen, Zoomen oder Verschieben der Ansicht mit der Maus die neue Ansicht laufend in diesen Keyframe (ein Rückgängig-Schritt pro Geste)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">„Automatische Stopps“ („Filmoptionen“ der Zeitleiste) setzt einige Stopps (nicht mehr als vier pro Minute Überflug) an überquerten Pässen, Gipfeln nahe dem Track und Rekorden unter den angezeigten Landmarken (Karte › „Landmarken und POI“: Typen, Dichte, Abstand), die markantesten zuerst; zwei nahe beieinanderliegende ergeben einen Stopp. „Auch an durchquerten Orten“ darunter fügt Dörfer, Hütten, Seen, Wasserfälle und Aussichtspunkte am Track hinzu; Pässe und Gipfel kommen zuerst. „Erinnerung 3 min“ kreuzt es an, die anderen Vorlagen nicht. „Alle Musik unter Videos absenken“ steht in denselben „Filmoptionen“. Das Einschalten ersetzt die Stopps, die Sie von Hand gesetzt haben (eine Meldung sagt, wie viele; <kbd>Strg+Z</kbd> holt sie zurück). Ihre erste Änderung an einem Stopp friert sie ein. Wenn Sie einen Point of Interest umbenennen, wird auch sein Stopp umbenannt, außer Sie haben dem Stopp eine eigene Beschriftung gegeben.</p>
+  <p>Ein Stopp mit der Kamera „Panorama 360°“ dreht sich einmal um seinen Punkt und zeigt die Beschriftungen, die in „Landmarken und POI“ (Reiter „Karte“) gewählt sind, sonst nichts: Um eine aus dem Panorama zu nehmen, blenden Sie sie in dieser Liste aus. Planen Sie 10 Sekunden oder mehr ein. Die Zeile „Neigung“ jedes Stopps, gleich welcher Art (−40° bis +40°, standardmäßig 0) senkt die Kamera während der Drehung zum Horizont (negativ) oder hebt sie an (positiv), damit die Gipfel sicher zu sehen sind; sie blendet sanft mit der Drehung ein und aus.</p>
+  <ul>
+    <li><strong>Spuren und Blöcke</strong>: Jeder Block ist ein Clip, der seine Spur ausfüllt, mit einem farbigen Rand links je nach Art (blau für einen Stopp, grün für einen Text oder Titel, helles Graublau für ein Foto, bernsteinfarben für einen Tempoabschnitt). Der Name eines Blocks, der zu kurz dafür ist, hängt vollständig an einem Fähnchen direkt über ihm. Texte oder Medien zur selben Zeit liegen auf mehreren Reihen ihrer Spur, jedes Fähnchen nach seiner Reihe versetzt, sein Stiel bis zu seinem Block. Die Zeitleiste nimmt höchstens zwei Drittel des Fensters ein: darüber hinaus scrollen ihre Spuren. Eine Spur ohne Inhalt schrumpft zu einer schmalen Zeile mit Namen und „+“ und wird mit ihrem ersten Block wieder hoch. Ein Stopp erscheint nur einmal, auf der Flugleiste von „Einstellungen“. In „Débutant“, das keine Spur „Einstellungen“ hat, haben die Stopps eine eigene Spur „Stopps“.</li>
+    <li>Ziehen Sie einen Block, um ihn zu verschieben, ziehen Sie seine Ränder, um ihn zu dehnen. Die Zeitleiste ist magnetisch: Ränder und Mitten der anderen Blöcke, die Keyframes, die Nahtstellen, der Abspielkopf und die Linealmarken ziehen den gezogenen Block an, und eine Linie quer über die Spuren nennt, woran er ausgerichtet ist. Der Magnet-Button in der Leiste schaltet das aus; halten Sie beim Ziehen <kbd>Alt</kbd>, um es umzukehren. <kbd>Entf</kbd> entfernt den ausgewählten Block.</li>
+    <li>Der Zoom-Schieberegler und „Einpassen“ legen die Breite der Zeitleiste fest; <kbd>Strg</kbd> + Mausrad zoomt.</li>
+    <li><strong>Arbeitsbereich (Schleife)</strong>: <kbd>I</kbd> und <kbd>O</kbd> setzen am Abspielkopf einen Anfangs- und einen Endpunkt; ein Band zeigt sie auf dem Lineal, und die Vorschau läuft in einer Schleife dazwischen, während Sie dieses Stück bearbeiten. Ziehen Sie ein Ende des Bandes, um es zu verschieben; der Schleifen-Button in der Leiste (oder <kbd>Umschalt+X</kbd>) löscht es. Er wird nicht im Projekt gespeichert und ändert den Export nicht, der den ganzen Film rendert.</li>
+    <li><strong>Eine Spur einklappen oder sperren</strong>: Zeigen Sie auf den Namen einer Spur (oder springen Sie mit Tab dorthin), um zwei kleine Buttons zu erhalten: Der Winkel klappt die Spur zu einem schmalen Streifen ein, das Schloss sperrt sie, sodass sich ihre Blöcke nicht mehr bewegen (ein Klick darauf verschiebt dann den Abspielkopf). Jedes Gerät merkt sich das; es wird nicht im Projekt gespeichert. Die Namen sind breiter, mit dem vollständigen Namen im Tooltip, und Ränder und Keyframes lassen sich mit der Maus leichter greifen.</li>
+    <li><strong>Auf die Auswahl zoomen</strong>: Der Button neben dem Zoom (oder <kbd>Z</kbd>) zoomt die Zeitleiste auf den ausgewählten Block oder Keyframe, sonst auf den Arbeitsbereich, sonst zeigt er den ganzen Film. „Einstellungen“ › „Zeitleiste“ kann den Timecode in Frames anzeigen (Minuten : Sekunden : Frames, bei der Bildrate des Exports) und wählen, woran der Magnet einrastet: Abspielkopf, Blöcke und Keyframes, Linealmarken, Nahtstellen und Highlights.</li>
+    <li><strong>Frames entlang eines Videos</strong>: Ein ausreichend breiter Videoblock (hineinzoomen) zeigt hinter seinem Namen ein paar Frames des Clips, um einen Moment zu finden, ohne ihn abzuspielen. Sie werden gelesen, wenn der Block auf dem Bildschirm ist, und nicht im Projekt gespeichert.</li>
+    <li><strong>Mehrere Blöcke auf einmal</strong>: <kbd>Strg</kbd> (<kbd>Cmd</kbd> auf dem Mac) + Klick auf Texte, Fotos oder Musik nimmt einen Block in die Auswahl auf oder heraus; wenn Sie einen davon ziehen, verschieben sich alle um dieselbe Zeit, <kbd>Entf</kbd> entfernt alle. <kbd>Strg+C</kbd> kopiert sie, und <kbd>Strg+V</kbd> fügt sie am Abspielkopf mit denselben Abständen ein (ein Foto, dessen Datei nicht mehr im Projekt ist, oder ein mit dem Track abgeglichener Clip wird ausgelassen). <strong>Die Lücke schließen</strong>: <kbd>Umschalt+Entf</kbd> (oder „Entfernen und die Lücke schließen“ im Rechtsklick-Menü) entfernt die Blöcke und zieht die folgenden derselben Spur um ihre Länge vor; wenn Sie beim Ziehen des Endes eines Blocks <kbd>Umschalt</kbd> halten, bewegen sich die folgenden mit.</li>
+    <li><strong>Mehrere Keyframes auf einmal</strong>: Halten Sie <kbd>Strg</kbd> (<kbd>Cmd</kbd> auf dem Mac) und ziehen Sie ein Rechteck auf dem leeren Hintergrund einer Spur, um die Keyframes darin auszuwählen (Kamera-, Parameter- und Marker-Keyframes); <kbd>Strg</kbd> + Klick nimmt einen Keyframe in die Auswahl auf oder entfernt ihn. Wenn Sie einen ausgewählten Keyframe ziehen, bewegen sich alle, <kbd>Entf</kbd> löscht alle, und <kbd>Esc</kbd> leert die Auswahl.</li>
+    <li><strong>Rechtsklick auf die Zeitleiste</strong> (langes Drücken auf einem Touchscreen): Ein Menü bietet „Hier einen Keyframe hinzufügen“ auf einer Spur mit Keyframes (Kamera, Parameter, Marker), „Löschen“ auf einem Block, „Keyframe löschen“ auf einem Keyframe und „Die N ausgewählten Keyframes löschen“ auf einer Auswahl. Es ersetzt das Menü des Browsers; die 3D-Ansicht hat ein eigenes Menü (Stopp, Text, Tempo hier).</li>
+    <li><strong>Texte, Fotos und Videos folgen der Route</strong>: Wenn Sie einen Abschnitt verlangsamen oder beschleunigen oder einen Stopp verschieben, behalten die auf der Route platzierten Texte, Fotos und Videos ihren Platz darauf (Musik bleibt, wo sie ist).</li>
+    <li><strong>Fotos im Gelände</strong> („Overlay“ › „3D-Beschriftungen“ › „Fotos im Gelände“, standardmäßig an): Jedes Foto oder Video der Zeitleiste steht als Pin auf dem Gelände, ein Pfosten mit seinem gerahmten Vorschaubild, immer der Ansicht zugewandt und in der Ferne etwas kleiner. Der Pin steht dort, wo das Foto aufgenommen wurde, wenn die Datei eine GPS-Position hat (innerhalb von 2 km um den Track und innerhalb von 500 m um die Stelle, an der der Marker ist, wenn das Foto in der Zeitleiste erscheint), sonst dort, wo der Marker ist, wenn es erscheint. Etwa 15 Sekunden bevor das Foto erscheint, beginnt die Kamera, sich zu seinem Pin zu drehen, ohne sich fortzubewegen; der Pin leuchtet auf (gelbgrüner Rahmen, etwas größer), solange das Foto im Bild ist, und die Kamera dreht sich in den folgenden sechs Sekunden zurück. Ein von Hand gesetzter Kamera-Keyframe hat Vorrang vor der Drehung, und Auftakt und Abschluss blenden sie sanft ein und aus. Pins, die auf dem Bildschirm nahe beieinander liegen, werden auf höheren Pfosten gestapelt, statt einander zu verdecken, und weichen den 3D-Beschriftungen, wo darüber Platz ist (der leuchtende Pin nicht). Der exportierte Film zeigt dieselben Pins und dieselbe Drehung wie die Vorschau (die Pins behalten bei jeder Auflösung ihren Anteil an der Bildhöhe); das Poster der 3D-Ansicht zeigt sie nicht. Verwechseln Sie das nicht mit „Fotos, dort wo sie aufgenommen wurden“, das nur einen Namen an der GPS-Position des Fotos auf die Karte setzt. Projekte, die vor dieser Version gespeichert wurden, öffnen sich mit ausgeschalteten Pins, damit sich ihre Filme nicht ändern.</li>
+    <li>Auftakt und Abschluss: „Aus der Region“ beginnt sehr hoch über der Region und taucht zum Track hinab; „Rundschwenk“ dreht die Übersicht, bevor die Kamera absteigt. „Übergang“ wählt „Fließend“, „Schnitt“ oder eine Schwarz- oder Weißblende.</li>
+    <li>„Überflugdauer“ (Reiter „Überflug“ › „Dauer und Tempo“): „Einstellen nach“ wählt, wie Sie sie festlegen. Mit „Dauer“ bewegt sich der Schieberegler in Schritten von einer Sekunde (15 s bis 10 min), und Sie können den Wert darunter in Sekunden eingeben. Mit „Tempo des Markers“ legt ein Schieberegler die Durchschnittsgeschwindigkeit des Markers fest, in „× Ihr echtes Tempo“ (wie viel schneller als das Tempo, das Sie wirklich gegangen sind) und km/h, und Sie können den Wert in beiden Einheiten eingeben; ein Track ohne Zeiten (eine geplante Tour) hat nur km/h. Was Sie auch nutzen, das andere steht darunter („Tempo des Markers im Film: 300 km/h, also × 240 Ihr echtes Tempo (Sie waren mit 1,3 km/h unterwegs: 4 h 00 in Bewegung, Pausen und Nächte abgezogen)“). „× Ihr echtes Tempo“ zählt die Zeit, in der Sie sich wirklich bewegt haben: Die Pausen des Tracks (2 Minuten innerhalb von 15 m, wie bei „Pausen entfernen“), eine Mittagspause, ein Biwak oder eine Nacht werden nicht mitgezählt, sodass 100 km/h an einem Tag, der mit 2 km/h gegangen wurde, etwa × 50 ergeben, nicht die × 150, die die 24 h der Datei ergeben würden. Bei mehreren Etappen addieren sich die Bewegungszeiten (die Nächte zwischen den Tagen zählen nicht). Mit angekreuztem „Überflugdauer beibehalten“ (Standard) werden Stopps und Tempoabschnitte von der Dauer abgezogen, sodass der Block „Überflug“ der Zeitleiste genau die eingestellte Dauer hat; nicht angekreuzt kommen sie hinzu. Die als Pausen gezeigten Nächte und die Übergänge zwischen Etappen kommen immer hinzu: Unter der Filmdauer („Film: 44 s · 1 Stopp“) zeigt das Panel „Eröffnung 5 s + Überflug 33 s + Abschluss 6 s. Über die eingestellten 25 s hinaus enthält der Überflug: 1 Nacht (8 s).“ Bei mehreren Etappen ist die Länge die der ganzen Route, und eine Etappe mit eigener Dauer behält diese.</li>
+    <li>Der Reiter „Überflug“ › „Dauer und Tempo“ nennt den Stil von Auftakt und Abschluss; „Einstellen“ öffnet das Panel der Einstellung, den einzigen Ort, an dem ihr Stil (darunter „Aus der Region“), ihre Region, Dauer und ihr Bildausschnitt festgelegt werden. „Überflugdauer beibehalten“ steht direkt unter „Überflugdauer“, da es für jeden Stopp und jeden Tempoabschnitt gilt.</li>
+    <li>Mit „Aus der Region“ wählt „Starthöhe“ zwischen „Region“ und „Land“, und „Region hervorheben“ rahmt die ganze Verwaltungsregion der Tour ein (Kanton, Département…, aus OpenStreetMap): Das Äußere wird abgedunkelt, die Grenze leuchtet, der Name steht in der Mitte, und ein Punkt in der Farbe des Tracks markiert die Tour und sendet etwa einmal pro Sekunde einen Ring aus (eine Bake: Sie sehen, wo Sie sind, solange die Ansicht gehalten wird); dann blendet alles während des Sinkflugs aus. Offline oder wenn keine Region den ganzen Track enthält, hat die Einstellung einfach keine Hervorhebung.</li>
+    <li>Darunter, gruppiert: „Ort“ wählt ein anderes Gebiet, das den ganzen Track enthält, das kleinste zuerst: einen Nationalpark, ein Schutzgebiet oder einen Naturpark, eine Insel, ein Gebirge oder eine andere Verwaltungsebene („Automatisch“ behält die Verwaltungsregion). „Dauern“: „Halten“ lässt die Ansicht der Region ein paar Sekunden stillstehen, dann ist „Sinkflug“ („Steigflug“ beim Abschluss) die Bewegung; die Einstellung dauert beides zusammen. „Bildausschnitt“: „Starthöhe“, „Abstand“ („Auto“ ganz links; bis 12 000 km: ab 500 km sieht man die runde Erde, aus dem All den ganzen Planeten, wie ein Satellitenfoto), „Abweichung von der Senkrechten“ (Neigung gegenüber dem Blick senkrecht von oben), „Kurs“ „Frei“ (die Seite des Flugs) oder „Kompass“ (Norden oben, gedreht durch „Ausrichtung“), „Abstand oben“ (Platz über dem Ort) und „Aktuelle Ansicht übernehmen“, um Neigung, Abstand und Kurs der 3D-Ansicht so zu übernehmen, wie Sie sie verlassen haben. „Sonne“: „Sonne“ beleuchtet die Einstellung: „Volles Tageslicht“ (Standard) zeigt die Region bei Tageslicht, unabhängig von der Uhrzeit der Tour, dann geht die Sonne während des Sinkflugs in das eigene Licht des Flugs über; „Uhrzeit des Überflugs“ behält das Licht des Flugs; „Beschleunigt“ lässt ein paar Stunden Tageslicht im Zeitraffer durch die Einstellung laufen (standardmäßig 4; „Sonnenstunden“, 1 bis 12 h, legt fest, wie viele, Einstellung für Einstellung: je mehr Stunden, desto mehr bewegen sich die Schatten). „Sonne“ gibt es für jeden Stil von Auftakt und Abschluss außer „Keine“: Wählen Sie „Volles Tageslicht“, um einen Nacht-Track bei Tageslicht enden zu lassen; „Uhrzeit des Überflugs“ ist der Standard für die anderen Stile.</li>
+    <li>Ein während der Tour gefilmtes Video lässt sich <strong>mit der Route abgleichen</strong>: „Mit der Strecke abgleichen“ setzt es dorthin, wo der Marker zu der Zeit vorbeikommt, zu der es gefilmt wurde. „Versatz der Uhr“ korrigiert eine falsch gehende Kamerauhr; „Dem Überflugtempo folgen“ spielt es im Tempo des Markers ab (es ist dann stumm).</li>
+    <li>„Alle Musik unter Videos absenken“ (im Panel jeder Musik, „Ganzer Film“) senkt jede Musik unter Videos mit Ton um 10 dB ab. Der Lautsprecher-Button schaltet nur die Wiedergabe stumm; der Export behält den Ton.</li>
+    <li><strong>Keyframes</strong> („Keyframes“, ◆ auf der Spur „Einstellungen“): Pausieren Sie, richten Sie die 3D-Ansicht nach Wunsch aus, dann den Button ◇ unter „Einstellungen“. Der Film zeigt genau diese Ansicht, wenn er diesen Punkt des Tracks erreicht, gleitet über etwa 3 Sekunden hinein, von einem Keyframe zum nächsten, und nach dem letzten zurück zur Kamera von „Überflug“. Das Panel des Keyframes passt von dieser Ansicht aus seinen „Abstand“, seine „Neigung“ und seine „Richtung“ an; um ihn neu zu setzen, drücken Sie mit dem Abspielkopf darauf ◇ (das entfernt ihn), richten die Ansicht aus und drücken erneut ◇. Wechseln Sie von einem Keyframe zum anderen mit den Buttons ◀ und ▶ daneben (auf dem Smartphone unter „Keyframes“), <kbd>Alt+←</kbd> / <kbd>Alt+→</kbd> oder einem Klick auf sein ◆; ziehen Sie das ◆, um ihn zu verschieben.</li>
+    <li>„Musik unter Videos absenken“ senkt die Musik unter Videos mit Ton um 10 dB ab. Der Lautsprecher-Button schaltet nur die Wiedergabe stumm; der Export behält den Ton.</li>
+    <li><strong>Keyframes</strong> („Keyframes“, ◆ auf der Spur „Einstellungen“): Pausieren Sie, richten Sie die 3D-Ansicht nach Wunsch aus, dann den Button ◇ unter „Einstellungen“. Der Film zeigt genau diese Ansicht, wenn er diesen Punkt des Tracks erreicht, gleitet über etwa 3 Sekunden hinein, von einem Keyframe zum nächsten, und nach dem letzten zurück zur Kamera von „Überflug“. Das Panel des Keyframes passt von dieser Ansicht aus seinen „Abstand“, seine „Abweichung von der Senkrechten“ (Neigung) und seine „Richtung“ an; um ihn neu zu setzen, drücken Sie mit dem Abspielkopf darauf ◇ (das entfernt ihn), richten die Ansicht aus und drücken erneut ◇. Wechseln Sie von einem Keyframe zum anderen mit den Buttons ◀ und ▶ daneben (auf dem Smartphone unter „Keyframes“), <kbd>Alt+←</kbd> / <kbd>Alt+→</kbd> oder einem Klick auf sein ◆; ziehen Sie das ◆, um ihn zu verschieben.</li>
+    <li><strong>Parameter-Keyframes</strong>: ◆-Keyframes, die Tempo, Belichtung, Sonnenuhrzeit und Farben (Sättigung, Kontrast, Temperatur, Vignettierung) entlang des Tracks variieren. Jede Einstellung mit einem Keyframe bekommt eine eigene Spur in der Zeitleiste („Tempo“, „Belichtung“, „Sonne“, „Sättigung“, „Kontrast“, „Temperatur“, „Vignettierung“; die Spur verschwindet mit ihrem letzten Keyframe). Setzen Sie den Abspielkopf und nutzen Sie dann die Buttons ◀ ◇ ▶: für das Tempo im Kopf der Spur „Tempo“; für die anderen unter dem Schieberegler der Einstellung (Reiter Licht für Belichtung und Sonnenuhrzeit, Abschnitt „Farben“ für die Farben). ◇ fügt einen Keyframe mit dem aktuellen Wert hinzu; ◀ und ▶ springen zum vorigen oder nächsten Keyframe. Wählen Sie einen Keyframe, um seinen Wert im Inspektor einzustellen. Der Wert gleitet von einem Keyframe zum nächsten, bleibt vor dem ersten auf dessen Wert und nach dem letzten auf dessen Wert und bewegt sich während eines Stopps nicht. Sobald eine Einstellung einen Keyframe hat, zeigt ihr Schieberegler den Wert am Abspielkopf und schreibt dort in den Keyframe (bei der ersten Änderung wird ein Keyframe erstellt); ein Sonnen-Keyframe ersetzt die aufgezeichnete Uhrzeit der Tour. ◇ auf einem Keyframe entfernt ihn. Die Spur „Beschriftungen“ enthält Keyframes für die Deckkraft der 3D-Beschriftungen („Overlay“ › „3D-Beschriftungen“). Die Spur „Wetter“ enthält Keyframes dafür, wie viel Wetter zu sehen ist (0 bis 100 %): das Wetter in der Szene (grauer Himmel, Dunst), die Wolken im Modus „Wetter“ und das Wetter-Feld des Overlays blenden gemeinsam aus oder wieder ein. Ihre Buttons ◀ ◇ ▶ sind im Reiter Wetter, unter „Wetter der Tour“. Sobald das Wetter einen Keyframe hat, zeigt der Schalter das Wetter am Abspielkopf und setzt den Keyframe dort auf 0 % oder 100 % (bei Bedarf wird einer angelegt). Um das Wetter am Ende auszublenden, setzen Sie einen Keyframe auf 100 % und dann einen auf 0 % kurz vor dem Ende des Tracks: Die Blende geschieht während des Flugs, und der letzte Keyframe gilt während der Schlusseinstellung. Löschen mit <kbd>Entf</kbd> oder dem Button im Inspektor.</li>
+    <li><strong>Marker-Keyframes</strong> (runde Punkte auf der Spur „Marker“, die es gibt, sobald der Film einen solchen Keyframe hat): ändern den Marker unterwegs. Setzen Sie den Abspielkopf und drücken Sie ◉ im Abschnitt „Marker“ des Reiters Track („Marker-Wechsel“, mit ◀ ▶, um zum vorigen oder nächsten Keyframe zu springen), wählen Sie dann im Inspektor die Form, die Figur oder ein Bild und nach Wunsch Farben, Größe, Kugelstil, Badge-Form und Animation (mit denselben Namen wie im Reiter Track; was ein Keyframe nicht festlegt, folgt dem Reiter Track). Der Marker blendet um diesen Punkt herum in weniger als einer Sekunde in das neue Aussehen über; vor dem ersten Keyframe behält er das Aussehen aus dem Reiter Track. Bei einem verketteten Track oder Tracks „Nacheinander“ fügt „Ein Marker pro Tag“ / „Ein Marker pro Etappe“ im selben Abschnitt einen Keyframe pro Nahtstelle hinzu, die Sie dann einzeln einstellen. Ziehen zum Verschieben, <kbd>Entf</kbd> zum Löschen.</li>
+    <li><strong>Titel in der Zeitleiste</strong>: Bei eingeschaltetem „Overlay anzeigen“ erscheinen „Titelkarte“ und „Schlusskarte“ (Schalter unter „Overlay“ › „Titel“) als Blöcke auf der Spur „Texte“, über die tatsächliche Zeit, in der sie jeweils zu sehen sind (standardmäßig der Titel ab dem ersten Bild, die Schlusskarte bis zum letzten). Klicken Sie auf einen Block (oder auf „Bearbeiten“ im Panel), um im Inspektor rechts Text, Datum / Wetter, Quellenangaben, Position, Größe und Farben zu bearbeiten; „Beginn (s)“ und „Dauer (s)“ platzieren sie dort wie einen Text. Bei beiden Karten können Sie außerdem ihre <strong>„Zahlen“</strong> wählen (Distanz, Aufstieg, Abstieg, höchste und tiefste Höhe, Dauer, Höchst- und Durchschnittsgeschwindigkeit, Datum: was der Track nicht aufzeichnet, wird ausgelassen), eine <strong>„Freie Zeile“</strong> (auf der Schlusskarte unter dem Titel, auf der Titelkarte unter Datum und Untertitel), das <strong>„Höhenprofil“</strong> und die <strong>„Minikarte der Route“</strong> der ganzen Tour sowie ein <strong>„Logo oder Bild“</strong> über dem Titel. Die Titelkarte zeigt keine Zahlen, bis Sie welche wählen, die Schlusskarte ihre üblichen fünf. Sie platzieren die Karte, wo Sie wollen: Ziehen Sie den Block, um ihn zu verschieben, oder einen seiner Ränder, um zu ändern, wie lange sie zu sehen ist (einen Schieberegler „Erscheinen“ gibt es nicht mehr; die Pfeiltasten verschieben ebenfalls den fokussierten Block, Umschalt für einen feineren Schritt); <kbd>Entf</kbd> (oder „Löschen“ im Inspektor) schaltet die Karte aus, und der Schalter unter „Overlay“ bringt sie mit ihren Einstellungen zurück. Die Blöcke „Auftakt“ und „Abschluss“ der Spur „Einstellungen“ (die Kameraeinstellungen) öffnen dasselbe Panel: <strong>ein Panel „Auftakt“</strong> enthält die Titelkarte und, unter „Kameraeinstellung“, die Kameraeinstellung; <strong>ein Panel „Abschluss“</strong> enthält die Schlusskarte und die Schlusseinstellung, egal ob Sie auf einen der Blöcke oder auf „Bearbeiten“ geklickt haben.</li>
+    <li>Im Panel eines Textes oder Fotos setzt „Kamera während dieses Elements einstellen“ einen Keyframe für dessen Dauer.</li>
+    <li>„Angehängt an“ im Panel eines Textes, Fotos oder Videos verknüpft es mit einem Ihrer Stopps: Es folgt dann dem Stopp, wenn Sie ihn verschieben, und wird wieder frei, wenn der Stopp entfernt wird. Ein Text, der mit <kbd>T</kbd> hinzugefügt wird, während ein Stopp ausgewählt ist, wird sofort an ihn angehängt.</li>
+    <li>Ein Text, Foto oder Video, das nicht angehängt ist, behält seinen Platz auf der Route: Wenn Sie einen Abschnitt verlangsamen oder beschleunigen, einen Stopp hinzufügen, den Auftakt verlängern oder die Flugdauer ändern, bewegt es sich mit der Stelle, an der es gezeigt wurde (seine eigene Dauer bleibt gleich). Was während des Auftakts oder des Abschlusses gezeigt wird, behält seine Zeit ab dem Anfang des Films oder ab dem Ende des Flugs, und Musik behält ihre Filmzeit: Sie ist nicht an einen Ort gebunden. Wenn Sie die Etappen umordnen, bleiben sie auf ihrer Filmzeit.</li>
+    <li>Wenn Sie einen Block nahe an den linken oder rechten Rand der Zeitleiste ziehen, scrollt die Zeitleiste von selbst. Eingeklappte Abschnitte der Panels bleiben beim nächsten Mal eingeklappt.</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 8 -->
+<section id="format">
+  <div class="sec-head"><span class="num">08</span><h2>Ausgabeformat</h2></div>
+  <p>Die Symbole in der Mitte der oberen Leiste wählen das Format: <strong>16:9, 9:16, 1:1, 4:5 oder 21:9</strong>. Die 3D-Ansicht ist genau wie das Video zugeschnitten: Was Sie sehen, wird exportiert. „Frei“ füllt zum Anschauen den ganzen Bildschirm und wird nicht gespeichert.</p>
+  <p>Im Reiter „Overlay“ zeigt jedes Element (außer Titelkarte und Schlusskarte, die über ihren Block in der Zeitleiste eingestellt werden) seine <strong>Position</strong> direkt unter seinem Schalter: Klicken Sie auf eine Zelle des kleinen 3 × 3-Rasters (oder nutzen Sie die Pfeiltasten). Elemente in derselben Zelle werden gestapelt. Kreuzen Sie „Freie Position“ an, um ein Element genau zu platzieren: Zwei Felder geben seinen Abstand in Prozent des Sicherheitsbereichs an (z. B. „Von links“, „Von unten“), gemessen von der Ecke seiner Position. Einfacher: Bei angehaltenem Film greifen Sie das Element direkt in der Vorschau und ziehen es; der weiße Punkt an seiner unteren rechten Ecke vergrößert oder verkleinert es (außer Profil und Legende, die keine Größe haben). Position und Größe werden erst beim Loslassen gespeichert, als ein einziger Rückgängig-Schritt; <kbd>Esc</kbd> während der Geste setzt das Element zurück. Das verschobene Element rastet an der Mitte der Vorschau, an den Rändern des sicheren Bereichs und an den Rändern und Mitten der anderen Elemente ein, und eine feine gestrichelte Linie zeigt, woran es ausgerichtet ist; die Magnet-Schaltfläche der Zeitleiste schaltet dieses Einrasten ein oder aus, und <kbd>Alt</kbd> beim Ziehen kehrt es um. Das gilt auch für die Texte und gerahmten Fotos der Zeitleiste, die ihre eigene „Freie Position“ haben, und für die Tageskarten. Das Element behält in jedem Format des Films denselben relativen Platz. Es verlässt den Stapel, überlappt aber die anderen nicht und bleibt im Sicherheitsbereich. Jedes Logo hat außerdem einen Schieberegler „Deckkraft“ in seinem Reiter „Stil“. „Logo hinzufügen“ (bis zu vier) setzt ein weiteres, zum Beispiel das des Vereins unten rechts und das eines Sponsors oben links; „Dieses Logo entfernen“ nimmt es wieder weg. Die Quellenangaben nutzen dasselbe Raster, nur die Ecken.</p>
+  <p>Das Overlay passt sich jedem Format selbst an („Mehrere Formate“ oder das in der oberen Leiste gewählte Format): Berühren sich zwei Elemente, wird eines am Rand entlang verschoben, dann etwas verkleinert, wenn der Platz noch nicht reicht. In den vertikalen Formaten (9:16 und 4:5) bleiben die Elemente frei von den Bereichen, die Reels, TikTok und Shorts überdecken (die der „Sicherheitszonen“), und die Quellenangaben wandern an den Rand. Die Vorschau jedes Formats zeigt, was sein Film haben wird. Diese Ränder folgen dem Kästchen „Sicherheitsränder“ des Exports: angehakt, sobald Sie eine Plattform wählen, sonst nicht. Ohne Haken rückt das Overlay an die Ränder (2 % statt 5 %) und meidet die Bereiche der sozialen Netzwerke nicht mehr: praktisch für einen Film, der anderswo geteilt wird.</p>
+  <p>Der gepunktete Button unter dem Fadenkreuz (oder <kbd>G</kbd>) zeigt die <strong>sicheren Bereiche</strong>: die Ränder „Action Safe 93 %“ und „Title Safe 90 %“ im Quer- und im quadratischen Format und die Bereiche, die in 9:16 und 4:5 von den Oberflächen von Reels, TikTok und Shorts verdeckt werden. Sie erscheinen nie im Export.</p>
+  <p>Zwei weitere Buttons stehen unter dem gepunkteten. „Dieses Bild aufnehmen“ (das Bildsymbol) speichert, was die Vorschau zeigt, in der Größe des Ausgabeformats und mit dem Overlay: das Bild des Films in diesem Moment oder Ihre eigene Ansicht, wenn Sie sie mit der Maus gedreht haben. In „Libre“ gibt es ihn nicht, weil dessen Ansicht nicht das Bild des Films ist. Haben Sie die Ansicht bei angehaltenem Film mit der Maus gedreht, erscheint „Zurück zur Filmansicht“ (die Filmklappe) und setzt die Kamera genau dorthin zurück, wo der Film sie in diesem Moment hat; ist die Ansicht wieder die des Films, verschwindet er.</p>
+</section>
+
+<!-- ================================================================== 9 -->
+<section id="export">
+  <div class="sec-head"><span class="num">09</span><h2>Exportieren</h2></div>
+  <figure class="figure shot">
+    <img src="images/habillage.jpg" alt="Der Film mit seinem Overlay und der geöffneten Export-Schublade" loading="lazy" width="1440" height="900">
+    <figcaption>Das Overlay (Titel, Datum, Quellenangaben) und die Export-Schublade: Format, Auflösung, geschätzte Dauer und Größe.</figcaption>
+  </figure>
+  <h3 class="sub">Ein Video</h3>
+  <ol class="steps">
+    <li><div>Klicken Sie auf <strong>„Exportieren“</strong> (<kbd>Strg+E</kbd>): Die Export-Schublade öffnet sich rechts.</div></li>
+    <li><div>Wählen Sie die Auflösung (720p bis 4K). Die Zeilen „Bilder pro Sekunde“ (24, 30, 60) und „Qualität“ legen den Rest fest: Die Qualität bestimmt im Export auch, wie fein Wolken und Bewegungsunschärfe berechnet werden (ein Etikett „Vorgegeben durch Hoch“ zeigt das an diesen Einstellungen an; ein Wert, den Sie selbst wählen, hat Vorrang, und „Zurück zur Voreinstellung“ überlässt die Wahl wieder der Qualität).</div></li>
+    <li><div>Lesen Sie die Zusammenfassung: Dauer, Bilder, Codec, geschätzte Größe. Das Video fügt am Anfang 1 s und am Ende 2 s hinzu. Nach dem ersten exportierten Film nennt die Zusammenfassung auch die Renderzeit. Liegt sie über dem Ziel (10 Minuten pro Filmminute auf einem Telefon oder Tablet, 30 auf einem Computer), sagt ein Satz es, und Schaltflächen senken die Exportqualität, die Größe oder die Wolkenqualität, nur solche, die den Export schneller machen würden.</div></li>
+    <li><div>Klicken Sie auf <strong>„Video exportieren“</strong>. In Chrome, Edge und der Desktop-App wählen Sie zuerst den Speicherort: Die Datei wird während des Exports geschrieben. Jedes Bild wartet, bis das sichtbare Gelände geladen ist. Der obere Button zeigt den Fortschritt („42 % · Abbrechen“); klicken Sie darauf, um abzubrechen. Die Fortschrittszeile beginnt mit der verstrichenen Zeit („4:12 vergangen“), dann folgen die Bildzahl, die Sekunden pro Bild und die Restzeit; die zwei Hinweise zur Vorschau und zum Minimieren des Fensters oder Ruhezustand des Geräts stehen im (i) daneben.</div></li>
+    <li><div>Am Ende zeigt das Panel „Gespeichert in …“. In anderen Browsern wird die Datei am Ende heruntergeladen.</div></li>
+  </ol>
+  <p>Das Panel Video ist gegliedert in „Format“ (Ein-Klick-Formate für eine Plattform — YouTube 4K oder HD, Reels / TikTok / Shorts, Instagram / Facebook, quadratisch —, die Seitenverhältnis, Größe, Bildrate, H.264 und eine Bitrate festlegen; dann Seitenverhältnis, Auflösung und Bilder pro Sekunde), „Kodierung“ (Video-Bitrate „Nach Qualität“ oder „Manuell“ mit einem Schieberegler von 1–80 Mbit/s; Codec und Container, nur die, die Ihr Gerät kodieren kann (H.264, HEVC, VP9 und AV1, wenn Ihr Gerät es kann: kleinere Dateien, langsamer zu kodieren, nie von „Automatisch“ gewählt); Keyframes alle 0,5 bis 10 s; Ton 96 bis 320 kbit/s; „Vorlage für den Dateinamen“: zum Beispiel <code>{project} – {format}-{resolution}</code>, mit <code>{project}</code>, <code>{track}</code>, <code>{format}</code>, <code>{resolution}</code>, <code>{fps}</code> und <code>{date}</code>, leer für den Namen des Tracks, bei einem einzelnen Film; „Lautstärke“: „Lautstärke normalisieren“ misst die Musik und den Videoton und stellt sie auf −14 LUFS (Web), −16 oder −23 LUFS (Fernsehen) ein, nie über −1 dB Spitzenpegel — die Vorschau ist nicht normalisiert, der exportierte Film kann also lauter oder leiser klingen)) und „Rendering“ („Renderqualität“: Wolken und Bewegungsunschärfe des Exports und die Bitrate, sofern sie nicht manuell ist).</p>
+  <p>Jedes Bild wartet auf seine Kartenkacheln. Wenn ein Kachelserver dauerhaft ausfällt (ein paar Minuten Wiederholungsversuche), bricht der Export mit einer Meldung ab, die den Server und das Kartenbild nennt; „Diagnosebericht“ liefert die Details. Versuchen Sie es später erneut oder wählen Sie eine andere Grundkarte.</p>
+  <p class="note">Lassen Sie den Tab während des Exports offen; Reiter und Format sind gesperrt, und die Vorschau bleibt bis zum Ende stehen. Ohne direktes Schreiben auf die Festplatte wird das Video im Arbeitsspeicher aufgebaut (etwa das Doppelte seiner Größe); ab einer geschätzten Größe von 1,5 GB warnt das Panel Sie.</p>
+  <h3 class="sub">Andere Ausgaben</h3>
+  <div class="cols">
+    <div>
+      <h4>Standbild</h4>
+      <p>Setzen Sie den Abspielkopf, dann „Standbild“ im Modus „Poster“ (PNG oder JPEG in seiner Zeile „Bildtyp“). Gleiche Größe wie das Video, Overlay inbegriffen.</p>
+    </div>
+    <div>
+      <h4>Nur Overlay</h4>
+      <p>„Nur Overlay (transparenter Hintergrund)“ exportiert Zähler, Profil, Karte, Titel und Quellenangaben als transparentes WebM, bildgenau mit dem normalen Video, für Ihr Schnittprogramm (unter Linux kodiert die Desktop-App es ebenfalls mit <code>ffmpeg</code>).</p>
+    </div>
+    <div>
+      <h4>Mehrere Formate</h4>
+      <p>„Mehrere Formate“ exportiert in einem Durchgang mehrere Paare aus Format × Auflösung, auf Wunsch dazu das Standbild und das Poster („Alles exportieren“). Chrome, Edge und die Desktop-App schreiben sie in einen Ordner. Dort erstellt „Ein Film pro Track“ mit „Ordner mit den Tracks wählen…“ die Filme für alle GPX-, FIT-, IGC- oder KML-Dateien eines Ordners.</p>
+    </div>
+    <div>
+      <h4>Render-Warteschlange</h4>
+      <p>„Render-Warteschlange“ unter „Mehrere Formate“ rendert mehrere Projekte nacheinander, während Sie weg sind. Öffnen Sie ein Projekt, kreuzen Sie seine Formate an, drücken Sie „Dieses Projekt zur Warteschlange hinzufügen“, öffnen Sie dann das nächste Projekt und fügen Sie es ebenfalls hinzu (die Liste zeigt jedes Projekt, seine Formate und „wartend“, „läuft…“, „fertig“ oder „fehlgeschlagen“, und „Entfernen“ nimmt jedes Projekt heraus, das gerade nicht gerendert wird, fertige oder fehlgeschlagene eingeschlossen; nur die noch wartenden Projekte zählen zur Obergrenze von 20). Ein Projekt wird beim Hinzufügen kopiert: Spätere Änderungen daran ändern seinen Film nicht. Sind oben „Standbild“ oder „Poster“ angekreuzt, werden sie mit dem Projekt eingereiht (das Standbild an der Stelle, an der die Wiedergabe beim Hinzufügen stand). Die kleinen Pfeile eines wartenden Projekts schieben es nach oben oder unten: Die Warteschlange rendert in dieser Reihenfolge.</p>
+      <p>„Warteschlange starten“ fragt einmal nach einem Ordner (Chrome, Edge und die Desktop-App; anderswo wird jede Datei heruntergeladen), öffnet nacheinander jedes Projekt, rendert es und geht zum nächsten über. Ein fehlgeschlagenes Projekt wird markiert, und die Warteschlange läuft weiter. Wenn die Warteschlange fertig ist, wird das Projekt, das Sie geöffnet hatten, wiederhergestellt, wie es war; hatte es ungespeicherte Änderungen, werden Sie vorher gefragt. „Laufendes Rendern abbrechen“ beendet den Durchlauf: Das gerade gerenderte Projekt kehrt zu „wartend“ zurück. Das Rendern läuft weiter, wenn das Fenster minimiert oder der Tab verborgen ist, aber nicht, wenn das Gerät in den Ruhezustand geht (auf dem Smartphone den Bildschirm eingeschaltet lassen). Im Browser werden Sie benachrichtigt, wenn die Warteschlange endet und das Fenster nicht im Vordergrund ist (der Browser fragt beim Start der Warteschlange um Erlaubnis); die Desktop-App zeigt keine Benachrichtigung.</p>
+      <p>Wenn Sie die App während eines Rendervorgangs schließen, bleibt die Warteschlange erhalten: Wenn Sie zurückkommen, zeigt das unterbrochene Projekt „unterbrochen“, und der Button lautet „Fortsetzen“. Im Web wird erneut nach dem Ordner gefragt (ein Browser kann ihn nicht behalten); die Desktop-App behält den Ordner des letzten Durchlaufs und fragt nicht erneut, solange die App geöffnet bleibt und der Ordner existiert (nach einem Neustart oder wenn der Ordner verschwunden ist, öffnet sich der Systemdialog in diesem Ordner); „Ordner ändern“ vergisst den Ordner, sodass der nächste Durchlauf ganz von vorn nach einem neuen fragt. Der Film beginnt wieder mit seinem ersten Bild: Ein Film wird nicht dort fortgesetzt, wo er angehalten hat. Ein sehr großes Projekt (zum Beispiel mit vielen Fotos oder Musik) wird nach dem Schließen nicht behalten und muss erneut hinzugefügt werden.</p>
+    </div>
+    <div>
+      <h4>Poster</h4>
+      <p>„Poster“: A4 oder A3 mit 300 dpi, hoch oder quer, oder quadratisch. Titel, Datum, Eckdaten, Profil, Wetter, Quellenangaben; mehrere Tracks jeweils in ihrer Farbe; „Flache Karte“ für eine Karte von oben. Sonst wählt „3D-Ansicht“ zwischen „Übersicht“ und „Aktuelle Kameraansicht“ (richten Sie die Kamera zuvor von Hand aus). „Bildtyp“: PNG oder JPEG. Das Vorschaubild ist eine Annäherung (flache Karte in niedriger Auflösung); ein Balken zeigt das Laden der Kartenbilder, und fehlende Kartenbilder der flachen Karte werden gemeldet.</p>
+    </div>
+  </div>
+  <p>Unten in der Schublade listet „Render-Verlauf“ Ihre letzten 20 Filme auf (fertig, abgebrochen oder fehlgeschlagen) mit der tatsächlichen Exportzeit, der Geschwindigkeit pro Bild, der Ausgabe und den Einstellungen, die ein Rendering verlangsamen (Wolken, Schatten, Objektiveffekte, Kartenstil, Wälder, Schnee). „Diese Einstellungen wiederverwenden“ stellt sie in einem Schritt wieder her, den Sie rückgängig machen können; die Liste bleibt auf diesem Gerät und enthält weder Track noch Video.</p>
+  <p>Wird ein Export abgebrochen (ein Smartphone mit zu wenig Speicher, ein gesperrter Bildschirm), meldet der nächste Start das; sein Button „Details“ und jederzeit „Diagnose“ › „Bericht anzeigen“ unten im Reiter „Einstellungen“ zeigen einen Diagnosebericht (Gerät, Export, Einstellungen, letzte Schritte) zum Kopieren in einen Fehlerbericht: Er enthält keine Position und keinen Track-, Orts- oder Projektnamen.</p>
+  <p>Wird ein Videoexport unterbrochen (gesperrter Bildschirm, geschlossener Tab, Absturz), bleiben die bereits kodierten Bilder im privaten Speicher des Browsers auf dem Gerät. Beim nächsten Öffnen desselben Projekts bietet ein Dialog „Export fortsetzen“ an: Er beginnt beim letzten gespeicherten Bild, höchstens zwei Sekunden vor dem Abbruch, und der Film ist derselbe wie bei einem Durchlauf. „Verwerfen“ löscht das Gespeicherte, ebenso das Ende des Exports und eine Frist von drei Tagen. Wo der Browser diesen Speicher nicht hat (oder er voll ist), läuft der Export wie bisher, ohne Fortsetzung. Die Desktop-App mit ffmpeg, die Bildsequenz und die reine Grafik werden nicht gespeichert. Bricht der Export mit einem Fehler ab (ein nicht auffindbares Kartenbild, eine zurückgesetzte Grafikkarte, ein Encoder, der nicht mehr antwortet), bietet die Fehlermeldung sofort „Reprendre à l’image N“ an: Der Film läuft von dort weiter, ohne auf das nächste Öffnen zu warten. Ein Schritt, der nicht endet (eine Schrift, ein 3D-Modell, ein Foto des Films, der Encoder), beendet den Export nach höchstens einigen Minuten mit einer Meldung, und „Annuler“ funktioniert jederzeit.</p>
+</section>
+
+<!-- ================================================================== 10 -->
+<section id="offline">
+  <div class="sec-head"><span class="num">10</span><h2>Offline arbeiten</h2></div>
+  <p>„Offline“ (Reiter „Projekt“) lädt die Kartenbilder des Tracks einmal herunter; Ansicht und Export funktionieren dann ohne Verbindung.</p>
+  <ol class="steps">
+    <li><div>Wählen Sie die Breite des Korridors um den Track: 2, 5 oder 10 km. Außerhalb davon bleibt das Gelände gröber.</div></li>
+    <li><div>Lesen Sie die Schätzung (Kartenbilder und Größe: Rechnen Sie bei 20 km mit mehreren hundert MB).</div></li>
+    <li><div>„Offline vorbereiten“ startet den Download, mit „Pause“, „Fortsetzen“ und „Abbrechen“. Ein erneuter Start vervollständigt ein unfertiges Paket.</div></li>
+  </ol>
+  <p>Das Paket gilt für den Track, die Geländequelle, die Luftbilder und die Detailstufe, die zu diesem Zeitpunkt gewählt sind. Mit den IGN-Luftbildern und einem älteren „Date des photos“ behält das Paket die Bilder jenes Jahres, die der Film zeigt; wo in jenem Jahr nicht fotografiert wurde, zeigt der Film die neuesten Bilder, die eine Verbindung brauchen. Die Esri-Luftbilder werden nie gespeichert, egal welches Datum. „Löschen“ gibt den Speicherplatz frei. Manche Quellen begrenzen die Zahl der pro Tag heruntergeladenen Kartenbilder (siehe <a href="sources.md#attributions-licenses-and-offline-use">Datenquellen</a>).</p>
+</section>
+
+<!-- ================================================================== 11 -->
+<section id="save">
+  <div class="sec-head"><span class="num">11</span><h2>Speichern und wiederverwenden</h2></div>
+  <ul>
+    <li>Benennen Sie das Projekt in der oberen Leiste (sonst übernimmt es den Namen des ersten Tracks). Ein Punkt am Speichern-Symbol zeigt ungespeicherte Änderungen an.</li>
+    <li>„Speichern“ (<kbd>Strg+S</kbd>) speichert eine Datei <code>&lt;name&gt;.opnflvr</code> (das eigene komprimierte Format von OpenFlyover; ältere <code>.json</code>-Projekte lassen sich weiterhin öffnen) mit den Tracks, Fotos, Videos, der Musik und allen Einstellungen. Nach dem ersten Speichern oder nach dem Öffnen einer Projektdatei überschreibt „Speichern“ dieselbe Datei ohne Rückfrage (Chrome, Edge und die Desktop-App; Firefox, Safari und iPhone laden jedes Mal eine neue Kopie herunter); „Speichern unter…“ (<kbd>Strg+Umschalt+S</kbd>, Reiter „Projekt“) fragt immer nach dem Speicherort. In der Desktop-App öffnet ein Doppelklick auf eine <code>.opnflvr</code>-Datei diese. „Öffnen“ (<kbd>Strg+O</kbd>) lädt sie wieder; eine ungültige Einstellung fällt auf ihren Standardwert zurück, und eine Meldung weist darauf hin.</li>
+    <li><strong>Meine Projekte</strong> (Reiter „Projekt“): Sobald ein Projekt einen Track hat, legt die App es dort von selbst ab und speichert es einige Sekunden nach jeder Änderung sowie sofort, wenn Sie die App verlassen oder zu einer anderen wechseln. Die Liste zeigt ein kleines Bild der 3D-Ansicht und öffnet ein Projekt mit einem Klick erneut. Beim nächsten Start der App (oder wenn ein Smartphone die Seite neu lädt, nachdem sie im Hintergrund geschlossen wurde) kommt das Projekt zurück, das Sie verlassen haben, mit der Meldung „Projekt „…“ erneut geöffnet“; entfernen Sie die Tracks oder öffnen Sie ein anderes Projekt, um neu anzufangen. Ein Projekt, das im geöffneten Zustand aus der Liste gelöscht wird, wird nicht mehr abgelegt („In „Meine Projekte“ ablegen“ bringt es zurück).</li>
+    <li><strong>Neues Projekt, schließen</strong>: „Meine Projekte“ im OpenFlyover-Menü unter dem Logo bringt Sie mit den Standardeinstellungen zum Startbildschirm zurück; ein in „Meine Projekte“ abgelegtes Projekt wird vorher gespeichert und erscheint unter „Zuletzt geöffnet“. Sind Ihre Änderungen nirgends gespeichert, fragt OpenFlyover zuerst: „Speichern“, „Ohne Speichern schließen“ oder „Abbrechen“. „Neues Projekt“ (Reiter „Projekt“) macht dasselbe und fragt dann nach GPX-, FIT-, IGC- oder KML-Dateien zum Importieren. Das Entfernen des letzten Tracks (das Kreuz auf seiner Karte) schließt das Projekt auf dieselbe Weise, mit derselben Frage, wenn Änderungen nirgends gespeichert sind, und „Rückgängig“ in der Meldung stellt Track und Projekt wieder her (der Verlauf von Strg+Z wird nicht wiederhergestellt, er beginnt leer).</li>
+    <li><strong>Voreinstellungen</strong> (Reiter „Projekt“) speichern eine Familie von Einstellungen unter einem Namen: Kartenstil, Track und Marker, Overlay und 3D-Beschriftungen oder Kameraeinstellung („Aufnahme“). Beim Anwenden bleiben Titel, Zeilen, Quellenangaben, Logo-Bilder, Sonnendatum und ausgeblendete oder angeheftete Orientierungspunkte des Projekts erhalten. Wer unter einem schon vergebenen Namen speichert, ersetzt diese Voreinstellung, und die Meldung bietet „Rückgängig“ an; beim Löschen ebenso.</li>
+    <li>Rückgängig und Wiederholen umfassen jede Einstellung: <kbd>Strg+Z</kbd>, <kbd>Strg+Umschalt+Z</kbd> oder <kbd>Strg+Y</kbd>. Ein Ziehen am Schieberegler ist ein Schritt.</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 12 -->
+<section id="mobile">
+  <div class="sec-head"><span class="num">12</span><h2>Auf Smartphone oder Tablet</h2></div>
+  <p>Die Website lässt sich wie eine App installieren: Sie öffnet sich dann im Vollbild, ohne Browserleiste, und startet ohne
+  Verbindung (die Kacheln brauchen weiterhin eine, oder ein Offline-Paket).</p>
+  <h3 class="sub">Installieren</h3>
+  <ul>
+    <li><strong>Android</strong> (Chrome): Menü <kbd>⋮</kbd> › „App installieren“ (oder „Zum Startbildschirm hinzufügen“).</li>
+    <li><strong>iPhone, iPad</strong> (Safari): „Teilen“ › „Zum Home-Bildschirm“. Die Website erinnert Sie einmal daran.</li>
+  </ul>
+  <p>Wenn eine neue Version online ist, erscheint „Neue Version verfügbar“: „Neu laden“ wechselt zu ihr.</p>
+  <h3 class="sub">Einen Track an die App senden</h3>
+  <ul>
+    <li><strong>Android</strong>, nach der Installation: Teilen Sie in Strava, Garmin Connect, Komoot oder Dateien die GPX-, FIT-, IGC- oder KML-Datei
+    („Teilen“) und wählen Sie OpenFlyover. Die App öffnet sich mit dem importierten Track.</li>
+    <li><strong>iPhone</strong>: iOS kann keine Datei an eine Web-App teilen. Sichern Sie die Datei zuerst in Dateien („In Dateien
+    sichern“), dann „Datei wählen“ in OpenFlyover.</li>
+  </ul>
+  <h3 class="sub">Wohin der Film geht</h3>
+  <p>Wo es einen Speichern-Dialog gibt (Desktop-App, Chrome, Edge), öffnet er sich im Ordner des zuletzt gespeicherten Films, und in der Desktop-App erscheint mit dem Ergebnis „Ordner öffnen“, das die Datei in Ihrem Dateimanager zeigt (eine Webseite kann das nicht). Schon vor Ihrem ersten Film einer Sitzung nennt die Zusammenfassung „≈ … Rendering“, berechnet aus dem Tempo Ihres letzten Renderings, etwas mehr, wenn Sie jetzt Wälder oder Schnee zeichnen (die ersten Minuten hängen auch davon ab, wie schnell die Geländekacheln ankommen, nehmen Sie es also als Schätzung).</p>
+  <h3 class="sub">Eine Bildsequenz</h3>
+  <p>„PNG-Bildsequenz“ (eine der drei Möglichkeiten unter „Ausgabe“ im Panel Video, neben „Video“ und „Nur Overlay“) schreibt ein nummeriertes PNG pro Bild des Films, <code>Name_00001.png</code>, <code>Name_00002.png</code>…, in einen Ordner Ihrer Wahl, für ein Schnitt- oder Compositing-Programm. Dafür braucht es einen Browser, der einen Ordner wählen kann (Chrome, Edge), oder die Desktop-App. Es gibt keinen Ton und kein gehaltenes Bild am Anfang oder am Ende; wenn Sie abbrechen, bleiben die bereits geschriebenen Bilder im Ordner. ProRes wird nicht angeboten: Ein Browser kann es nicht kodieren.</p>
+  <h3 class="sub">Einen Film auf dem iPhone speichern</h3>
+  <p>Ohne Speichern-Dialog (iPhone, iPad, ältere Android-Geräte) öffnen die Speichern-Buttons das Teilen-Menü, „Teilen /
+  Speichern“: „Video sichern“ legt den Film in Fotos ab, „In Dateien sichern“ an jedem anderen Ort. Dasselbe gilt
+  für das Standbild, das Poster und die Projektdatei („Speichern“).</p>
+  <h3 class="sub">Was sich auf dem Smartphone ändert</h3>
+  <ul>
+    <li>Die 3D-Ansicht ist leichter: schärfer erst, wenn sie stillsteht, gröbere Wolken, „Fläche“ für das Wolkenmeer,
+    Luftbilder bis „Fein“.</li>
+    <li>Filme werden auf dem Smartphone bis 1080p exportiert (1440p auf dem Tablet); eine größere Wahl wird in dieser Größe ausgegeben.</li>
+    <li>Exportierte Filme sparen ebenfalls Speicher: weniger dichte Wälder, Schatten und Geländedetails etwas weniger fein; das Exportfenster weist darauf hin.</li>
+    <li>Ton braucht Safari 26 auf iPhone und iPad; davor wird der Film ohne Ton exportiert, und das Ergebnis weist darauf hin
+    („ohne Ton“). Firefox für Android kann kein Video exportieren: Nutzen Sie Chrome. Das Standbild funktioniert überall.</li>
+    <li>Lassen Sie während eines Exports den Bildschirm an und die App im Vordergrund: Ein Smartphone pausiert eine Seite im Hintergrund.</li>
+  </ul>
+  <h3 class="sub">Aufbau und Gesten</h3>
+  <p>Die Web-App passt sich an kleine Bildschirme und Touchscreens an (gedacht für Safari ab iOS 16.4 und Chrome auf Android); jeder Button ist mindestens 44 px hoch, und Felder zoomen beim Tippen nicht heran.</p>
+  <ul>
+    <li><strong>Smartphone hochkant</strong> (aufgebaut wie eine Videoschnitt-App): Die 3D-Ansicht bleibt immer oben; darunter eine Zeile mit Wiedergabe, Zeit und drei Buttons: „Keyframes“ (die Keyframes von „Einstellungen“ und „Tempo“), „Hinzufügen“ (ein Stopp, ein Stopp an einem Highlight, ein Tempowechsel, ein Text, Fotos oder Videos, Musik) und „⋯“ („Filmoptionen“, mit Wiedergabetempo, Ton und Einrasten), dann die Zeitleiste, dann die fünf Reitergruppen. Der Button unten links in der Ansicht zeigt sie im Vollbild, mit Wiedergabe und „✕“ zum Zurückkehren; das Smartphone während der Wiedergabe quer zu drehen tut dasselbe, und es wieder hochkant zu drehen beendet es. Ein Reiter öffnet seine Einstellungen in einem halbhohen Panel über der Zeitleiste, nie über der Ansicht; die Reiterleiste bleibt darunter sichtbar, und ein Tippen auf einen anderen Reiter zeigt dessen Einstellungen im selben Panel. „✓“ (Fertig) oder ein Wischen nach unten an seinem oberen Rand schließt es. Die Export-Schublade öffnet sich genauso.</li>
+    <li><strong>Obere Leiste</strong> (auf dem Smartphone niedriger): der Projektname, „Rückgängig“ und „Wiederholen“, das Format, das Menü „Weitere Aktionen“ (⋯) mit „Öffnen…“ und „Speichern“ sowie „Exportieren“. Auf einem hochkant gehaltenen Smartphone fehlt das Logo: Die Einträge des OpenFlyover-Menüs stehen dann am Anfang des Menüs „Weitere Aktionen“, über einem Strich. Die Sprache wird unter „Einstellungen“ gewählt. Das Ausgabeformat wird mit der Schaltfläche nach dem Projektnamen gewählt (sie zeigt das aktuelle Format und öffnet die Liste) oder in der Export-Schublade.</li>
+    <li><strong>Zeitleiste</strong> (Smartphone hochkant): Der Abspielkopf bleibt in der Mitte; schieben Sie die Spuren mit einem Finger darunter hindurch, um sich durch den Film zu bewegen, ziehen Sie zwei Finger auseinander oder zusammen, um hinein- oder herauszuzoomen. Tippen Sie auf einen Block (einen Stopp, einen Text, eine Einstellung…), um ihn auszuwählen: Die Reiterleiste macht seinen Aktionen Platz, „Bearbeiten“ (seine Einstellungen im halben Panel), „Teilen“ (einen Text oder ein Foto, am Abspielkopf in zwei), „Duplizieren“ (einen Text, ein Foto oder ein Video), „Löschen“ („Ohne Einstellung“ für Auftakt und Abschluss) und „Fertig“, um die Auswahl aufzuheben. Der Flug und die Stopps werden nicht geteilt. Ein ausgewählter Block wird mit einem Finger gezogen und gedehnt; ein anderer wird zuerst durch Antippen ausgewählt. Nur die Spuren, auf denen etwas liegt, werden angezeigt; darunter öffnet „Text, Foto, Musik“ dasselbe Menü wie „Hinzufügen“. Smartphone quer: Die Zeitleiste ist zu einem Streifen eingeklappt (Wiedergabe, Zeit), und „Spuren ausklappen“ öffnet sie über der Ansicht.</li>
+    <li><strong>Smartphone quer</strong>: Die fünf Reitergruppen bleiben links, und das Panel öffnet sich daneben, über der Ansicht; der Umschalter einer Gruppe bleibt oben im Panel, während ihre Einstellungen scrollen.</li>
+    <li><strong>Tablet</strong>: Die Reiter bleiben links, das Panel und die Export-Schublade öffnen sich über der Ansicht, die Zeitleiste bleibt darunter offen.</li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Geste</th><th>In der 3D-Ansicht</th></tr></thead>
+      <tbody>
+        <tr><td>Ein Finger</td><td>Um die Szene drehen</td></tr>
+        <tr><td>Zwei Finger</td><td>Auseinanderziehen zum Zoomen, schieben zum Verschieben</td></tr>
+        <tr><td>Auf den Track tippen</td><td>Den Abspielkopf dorthin setzen</td></tr>
+        <tr><td>Doppeltippen</td><td>„Ansicht ausrichten“</td></tr>
+        <tr><td>Langes Drücken</td><td>Das Menü eines Rechtsklicks: „Hier einen Stopp hinzufügen“, „Hier einen Text hinzufügen“, „POI hier“…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Tippen Sie auf ein ⓘ, um seine Erklärung zu lesen; langes Drücken auf einen Symbol-Button zeigt seinen Namen.</p>
+</section>
+
+<!-- ================================================================== 13 -->
+<section id="desktop">
+  <div class="sec-head"><span class="num">13</span><h2>Extras der Desktop-App</h2></div>
+  <p>Die Desktop-App öffnet und speichert über die Dateidialoge des Systems, legt Offline-Pakete und „Meine Projekte“ in einem eigenen Ordner ab und kann <strong>einen Film pro Track eines Ordners</strong> ohne einen einzigen Klick rendern:</p>
+  <pre><code>openflyover --rendu ~/Traces/2026 --sortie ~/Films --prereglage "Montagne" --formats 16:9@1080p,9:16@1080p</code></pre>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Option</th><th>Bedeutung</th></tr></thead>
+      <tbody>
+        <tr><td><code>--rendu</code></td><td>Ordner mit GPX- und FIT-Tracks (nur Dateien direkt darin)</td></tr>
+        <tr><td><code>--sortie</code></td><td>Ausgabeordner, wird angelegt, falls er fehlt; standardmäßig der Ordner der Tracks</td></tr>
+        <tr><td><code>--prereglage</code></td><td>Eine in der App gespeicherte Voreinstellung; sonst die aktuellen Einstellungen der App</td></tr>
+        <tr><td><code>--formats</code></td><td>format@auflösung, durch Kommas getrennt (<code>16:9</code>, <code>9:16</code>, <code>1:1</code>, <code>4:5</code>, <code>21:9</code>; <code>720p</code>, <code>1080p</code>, <code>1440p</code>, <code>4k</code>)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Das Fenster rendert jeden Track, schreibt <code>rendu-en-lot.txt</code> neben die Filme und schließt sich dann. Exit-Code 0: alles erledigt; 1: ein Film ist fehlgeschlagen; 2: der Befehl konnte nicht ausgeführt werden.</p>
+  <p>Unter Windows fragt das Installationsprogramm, ob für den aktuellen Benutzer oder für alle Benutzer installiert werden soll (Windows zeigt dann eine Administrator-Abfrage). Die Desktop-App kann auch nach Updates suchen: OpenFlyover-Menü › „Info und Updates“.</p>
+  <p class="note">Unter Linux kodiert die Desktop-App Videos mit dem <code>ffmpeg</code> des Systems (<code>sudo apt install ffmpeg</code>); ohne es lassen sich nur Standbilder exportieren.</p>
+</section>
+
+<!-- ================================================================== 14 -->
+<section id="keys">
+  <div class="sec-head"><span class="num">14</span><h2>Tastenkürzel</h2></div>
+  <p>Dieselbe Liste gibt es in der App mit <kbd>?</kbd> oder im OpenFlyover-Menü („Tastenkürzel“).</p>
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th>Tasten</th><th>Aktion</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>Ctrl+K</kbd></td><td>Eine Einstellung suchen: Namen eingeben, der passende Abschnitt öffnet sich, auch wenn der Modus ihn ausblendet (<kbd>Cmd+K</kbd> am Mac)</td></tr>
+        <tr><td><kbd>Leertaste</kbd> · <kbd>K</kbd></td><td>Abspielen oder pausieren</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Eine Sekunde zurück oder vor; bei ausgewähltem Block diesen um eine Sekunde verschieben (eine Zehntelsekunde mit <kbd>Umschalt</kbd>)</td></tr>
+        <tr><td><kbd>Umschalt+←</kbd> <kbd>Umschalt+→</kbd></td><td>Fünf Sekunden zurück oder vor</td></tr>
+        <tr><td><kbd>Z</kbd></td><td>Die Zeitleiste auf die Auswahl zoomen (oder auf den Arbeitsbereich oder den ganzen Film)</td></tr>
+        <tr><td><kbd>I</kbd> · <kbd>O</kbd> · <kbd>Umschalt+X</kbd></td><td>Anfangspunkt · Endpunkt des Arbeitsbereichs setzen (die Vorschau läuft in einer Schleife dazwischen) · ihn löschen</td></tr>
+        <tr><td><kbd>J</kbd> <kbd>L</kbd></td><td>Ein Bild zurück oder vor (<kbd>Umschalt</kbd>: zehn Bilder)</td></tr>
+        <tr><td><kbd>Pos1</kbd> <kbd>Ende</kbd></td><td>Anfang oder Ende des Films</td></tr>
+        <tr><td><kbd>Alt+←</kbd> <kbd>Alt+→</kbd></td><td>Vorheriger oder nächster Keyframe</td></tr>
+        <tr><td><kbd>Alt</kbd> + Ziehen</td><td>Den Magneten der Zeitleiste beim Ziehen eines Blocks umkehren</td></tr>
+        <tr><td><kbd>S</kbd> · <kbd>T</kbd></td><td>Einen Stopp am Marker hinzufügen · einen Text am Abspielkopf</td></tr>
+        <tr><td><kbd>Entf</kbd> · <kbd>Umschalt+Entf</kbd></td><td>Den oder die ausgewählten Blöcke entfernen (wo auch immer der Fokus ist) oder alle ausgewählten Keyframes · und die entstehende Lücke schließen</td></tr>
+        <tr><td><kbd>Strg+C</kbd> · <kbd>Strg+V</kbd></td><td>Die ausgewählten Texte, Fotos und Musik kopieren · am Abspielkopf einfügen</td></tr>
+        <tr><td><kbd>Strg+D</kbd> · <kbd>X</kbd></td><td>Den ausgewählten Text oder das ausgewählte Foto direkt dahinter duplizieren · am Abspielkopf in zwei Teile schneiden (ein Video oder ein Musikclip lässt sich noch nicht schneiden)</td></tr>
+        <tr><td><kbd>Strg</kbd> + Ziehen auf einer Spur</td><td>Die Keyframes im Rechteck auswählen; <kbd>Strg</kbd> + Klick fügt einen Keyframe hinzu oder entfernt ihn</td></tr>
+        <tr><td><kbd>Strg+Z</kbd> · <kbd>Strg+Umschalt+Z</kbd> / <kbd>Strg+Y</kbd></td><td>Rückgängig · Wiederholen</td></tr>
+        <tr><td><kbd>Strg</kbd> + Mausrad</td><td>Die Zeitleiste zoomen; das Mausrad allein scrollt eine gezoomte Zeitleiste seitlich, und während der Wiedergabe folgt sie dem Abspielkopf</td></tr>
+        <tr><td><kbd>Strg+O</kbd> · <kbd>Strg+S</kbd> · <kbd>Strg+Umschalt+S</kbd> · <kbd>Strg+E</kbd></td><td>Öffnen · Speichern · Speichern unter · Export-Schublade</td></tr>
+        <tr><td><kbd>F</kbd> · <kbd>G</kbd></td><td>Die Ansicht auf den Track ausrichten · die sicheren Bereiche anzeigen</td></tr>
+        <tr><td><kbd>[</kbd></td><td>Das Panel ein- oder ausklappen</td></tr>
+        <tr><td><kbd>?</kbd></td><td>Die Tastenkürzel anzeigen</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Den Dialog schließen, dann die Export-Schublade, dann die Auswahl aufheben</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================================================================== 15 -->
+<section id="privacy">
+  <div class="sec-head"><span class="num">15</span><h2>Daten, Datenschutz und Quellenangaben</h2></div>
+  <ul>
+    <li><strong>Ihr Track verlässt nie Ihren Computer.</strong> Offene Dienste sehen nur eine ungefähre Position: den Kachelbereich, ein paar auf 1 km gerundete Punkte für das Wetter, das Rechteck um den Track für die Landmarken.</li>
+    <li>Wetter und Landmarken sind standardmäßig an; schalten Sie sie aus, werden keine Anfragen mehr gesendet.</li>
+    <li>Exportierte Videos, Bilder und Poster tragen die <strong>Quellenangaben</strong>. Unter „Overlay“ › „Quellenangaben“ wählt „Im Film“, was der Film während der Wiedergabe zeigt: <strong>„Dezent“</strong> (Standard: die Namen der Quellen in Kapitälchen in einer Ecke, so wenig, wie ihre Bedingungen verlangen), <strong>„Vollständig“</strong> (der ganze Satz in der Ecke) oder <strong>„Nur am Ende“</strong> (nichts, außer Open-Meteo, solange das Wetter angezeigt wird, und Esri, dessen Bedingungen verlangen, dass seine Angabe auf der Karte bleibt). In einem Hochformat-Film (9:16) laufen diese Quellenangaben am Rand entlang von unten nach oben, größer und in einer Zeile, statt sich unten über die Breite zu drängen. Was Sie auch wählen, der Film endet mit den vollständigen Quellenangaben (unter der Schlusskarte, am Ende ihres Abspanns, falls sie einen hat), und das Poster trägt sie vollständig, denn die Quellen müssen immer genannt werden. In der Export-Schublade kopiert „Quellenangaben kopieren“ die Angaben mit ihren Links, bereit zum Einfügen in die Beschreibung des Videos (verweigert der Browser die Zwischenablage, wird der Text zum Markieren und Kopieren von Hand angezeigt; manche Quellen wie Mapterhorn und OpenStreetMap verlangen, dass ihre Seite von dort aus erreichbar ist).</li>
+    <li>Manche Quellen verbieten die kommerzielle Nutzung (Open-Meteo) oder verlangen dieselbe Lizenz für abgeleitete Werke (OpenTopoMap). Prüfen Sie sie, bevor Sie einen Film kommerziell veröffentlichen: siehe <a href="sources.md#attributions-licenses-and-offline-use">Datenquellen</a>.</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 16 -->
+<section id="faq">
+  <div class="sec-head"><span class="num">16</span><h2>Fragen und Antworten</h2></div>
+  <div class="faq">
+    <details>
+      <summary>Der Export ist langsam. Stimmt etwas nicht?</summary>
+      <div class="answer"><p>Nein. Jedes Bild wartet, bis das sichtbare Gelände vollständig geladen ist, und wird dann in Videogröße gerendert. Eine Grafikkarte und eine gute Verbindung (oder ein Offline-Paket) beschleunigen das. Nach einem ersten Film schätzt die Zusammenfassung bei mehreren Formaten die Renderzeit.</p></div>
+    </details>
+    <details>
+      <summary>Import oder Export tut auf meiner gehosteten Website nichts.</summary>
+      <div class="answer"><p>Die Website muss über <strong>HTTPS</strong> ausgeliefert werden: Außerhalb von <code>localhost</code> stellen Browser den Video-Encoder und andere Funktionen nur sicheren Seiten zur Verfügung.</p></div>
+    </details>
+    <details>
+      <summary>Kann ich Firefox oder Safari nutzen?</summary>
+      <div class="answer"><p>Die Ansicht funktioniert, aber der Videoexport wurde dort nicht getestet, und lange Videos werden im Arbeitsspeicher aufgebaut. Nutzen Sie für Exporte Chrome, Edge oder die Desktop-App.</p></div>
+    </details>
+    <details>
+      <summary>Manches Gelände sieht unscharf oder flach aus.</summary>
+      <div class="answer"><p>Details laden rund um die Kamera, sobald die Kartenbilder ankommen. Beim Export wartet jedes Bild auf sie. Außerhalb eines Offline-Korridors bleibt das Gelände gröber, wenn Sie offline sind.</p></div>
+    </details>
+    <details>
+      <summary>Mein Video hat keinen Ton.</summary>
+      <div class="answer"><p>Wenn der Browser keinen Ton kodieren kann, wird das Video stumm ausgegeben, und das Export-Panel weist darauf hin. Videos, die mit „Dem Überflugtempo folgen“ abgeglichen sind, sind immer stumm.</p></div>
+    </details>
+    <details>
+      <summary>Wo werden meine Voreinstellungen und Projekte gespeichert?</summary>
+      <div class="answer"><p>Im Speicher des Browsers (oder im eigenen Ordner der Desktop-App). Um ein Projekt auf einen anderen Rechner zu bringen, nutzen Sie „Speichern“ und kopieren die <code>.opnflvr</code>-Datei.</p></div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>OpenFlyover-Benutzerhandbuch. Wie die App aufgebaut ist: <a href="how-it-works.html">Wissensdatenbank</a>. Code, Einrichtung und Lizenzen: <a href="../README.md">README</a>.</footer>
+</div>
+</body>
+</html>

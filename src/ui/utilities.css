@@ -1,0 +1,589 @@
+/*
+ * `@utility` classes of the shell: the window, the rail, the panels, the stage, and the few combinations of Tailwind utilities
+ * that repeat. A parent that sets defaults for its children (`:where(&) > *`) has no specificity, so the children's own utilities win.
+ * Imported by theme.css, after the tokens and the variants (`touch`, `phone`...) they use. Conventions: layout and spacing
+ * go in the `className` of the component, a state or a context that several components share goes here.
+ */
+
+/* The one transition of the interface: colour, border, shadow and opacity changes in 150 ms; none when motion is reduced. */
+@utility transition-ui {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Text roles: a label (a row, a field, a control) and a hint under it. */
+@utility type-label {
+  @apply text-body font-medium text-text-1;
+}
+
+@utility type-hint {
+  @apply text-hint text-text-2;
+}
+
+/*
+ * Header of a section of a panel (title, marker, chevron): a 48 px bar, sticky (`panel-head`) while the section scrolls
+ * under it; a title that wraps makes it taller instead of spilling over the content.
+ */
+@utility panel-bar {
+  @apply flex min-h-12 items-center gap-2 py-2;
+}
+
+@utility panel-head {
+  @apply panel-bar sticky top-0 z-2 bg-surface-panel;
+}
+
+/* The summary of a folded block inside a section (« Plus de réglages », « Prévoir la sortie »): name left, chevron right. */
+@utility fold-head {
+  @apply flex min-h-control-lg cursor-pointer list-none items-center justify-between gap-2 text-body font-medium text-text-2 transition-ui hover:text-text-1;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  details[open] > & {
+    @apply text-text-1;
+  }
+
+  details:not([open]) > & > svg:last-child {
+    @apply -rotate-90;
+  }
+}
+
+/* A native <progress> (export, offline packs): the width of its column, 10 px high, in the accent. */
+@utility progress-bar {
+  @apply h-2.5 w-full;
+  accent-color: var(--accent);
+}
+
+/* The written value at the end of a slider row (a number and its unit, kept in place while it changes); `-wide` for the longer ones (« 1 min 20 »). */
+@utility range-value {
+  @apply min-w-[3.5ch] flex-none text-right font-semibold text-text-1 tabular-nums;
+}
+
+@utility range-value-wide {
+  @apply range-value min-w-[7ch];
+}
+
+/* A section's title: Manrope bold in sentence case, the softer first of three levels (the charter). */
+@utility panel-title {
+  @apply font-heading text-title font-bold text-text-1;
+}
+
+/* A part of a section (« Ligne », « Halo », « Vol »): Manrope semi-bold, smaller and muted, between the section title and the row labels. */
+@utility panel-subtitle {
+  @apply font-heading text-[max(12px,0.8125rem)] font-semibold text-text-2;
+}
+
+/* On the ink chrome (top bar, rail): the focus ring is the light accent, which reads on ink (7.3:1). */
+@utility chrome-focus {
+  & :focus-visible {
+    outline: var(--focus-ring-on-dark);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+/*
+ * A bare icon button (`<Button variant="icon">`) on the ink chrome: glacier icon, white on hover, a veil for hover and
+ * pressed. HeroUI's button reads these variables; a disabled button keeps its resting colours.
+ */
+@utility btn-chrome {
+  --button-fg: var(--color-glacier);
+
+  &:not(:disabled, [aria-disabled='true']) {
+    --button-bg-hover: rgb(255 255 255 / 0.1);
+    --button-bg-pressed: rgb(255 255 255 / 0.16);
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      --button-fg: var(--color-white);
+    }
+  }
+}
+
+/* The close button of the window on the top bar: red under the pointer, as the system's own. After `btn-chrome`, which it overrides. */
+@utility btn-chrome-close {
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    --button-bg-hover: var(--status-error);
+    --button-bg-pressed: var(--status-error);
+  }
+}
+
+/* The rail: a column of tabs on the side; on a portrait phone, the bar under the timeline. */
+@utility rail-frame {
+  @apply relative z-9 flex w-(--rail-w) flex-none flex-col border-r border-white/10 bg-chrome py-2 text-glacier;
+
+  @variant phone {
+    @apply order-3 h-14 w-auto flex-row border-t border-r-0 py-0;
+  }
+}
+
+/* Any button of the rail. */
+@utility rail-button {
+  @apply relative flex flex-none cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-glacier transition-ui;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      @apply bg-white/10 text-white;
+    }
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    @apply cursor-not-allowed opacity-40;
+  }
+}
+
+/* A tab of the rail (or a button of the bar that takes its place): icon over its label; the open one is a pill of the accent. */
+@utility rail-tab {
+  @apply rail-button h-13 w-14 flex-col gap-0.5;
+
+  /* the open tab: a pill of the accent */
+  &[aria-selected='true'] {
+    @apply rounded-[12px] bg-[color-mix(in_srgb,var(--accent-on-dark)_20%,transparent)] text-white;
+  }
+
+  @variant phone {
+    /* the five groups of tabs across the screen (`TAB_GROUPS`) */
+    @apply w-[calc((100vw-0.5rem)/5)] min-w-0 flex-none px-1;
+  }
+
+  @variant phone-landscape {
+    @apply h-[2.875rem];
+  }
+}
+
+@utility rail-label {
+  @apply text-caption font-medium whitespace-nowrap;
+}
+
+/* « Replier / Déplier le panneau » under the tabs; a tap on the open tab does it on a phone. */
+@utility rail-toggle {
+  @apply rail-button size-10 self-center;
+
+  @variant phone {
+    @apply hidden;
+  }
+
+  @variant phone-landscape {
+    @apply hidden;
+  }
+}
+
+/* The window: top bar, body (rail, panel, view, dock), status strip, on one column as wide as the window (the dock shrinks the view, never widens the shell). */
+@utility shell-frame {
+  @apply grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[var(--topbar-h)_minmax(0,1fr)_var(--statusbar-h)] overflow-hidden bg-chrome;
+
+  /* components set their own display: the hidden attribute must still win */
+  & [hidden] {
+    display: none !important;
+  }
+
+  /* a phone, either way up: the notch and the home bar keep their room */
+  @variant phone-any {
+    @apply h-dvh grid-rows-[calc(var(--topbar-h)+var(--safe-top))_minmax(0,1fr)_calc(var(--statusbar-h)+env(safe-area-inset-bottom))] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)];
+  }
+}
+
+/* The 3D view framed to the output format: its canvases and overlays fill it; no callout or text selection under a long press. */
+@utility stage-frame {
+  @apply absolute inset-0 overflow-hidden;
+
+  :where(&) > * {
+    @apply absolute inset-0;
+  }
+
+  @media (pointer: coarse) {
+    & canvas {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
+}
+
+/* A veil in and a sheet up: 120 ms fade of what opens over the page, 160 ms rise of a half sheet. */
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* The panel of a tab: its sections one under the other, flat, a hairline between them; the panels of the other tabs (kept mounted) are not shown. */
+@utility tabpanel-frame {
+  @apply flex flex-col;
+
+  &[data-inert='true'] {
+    display: none;
+  }
+
+  :where(&) > * {
+    @apply border-b border-edge px-4 pt-0 pb-4;
+  }
+}
+
+/*
+ * The side panel (one tab at a time): beside the view; a drawer over it below 1024 px; a half sheet under the preview on a
+ * portrait phone. Each child but the sheet handle and the switch between the tabs of a group scrolls on its own, so that
+ * the switch stays at the top and the sticky section heads of the tab never cover it.
+ */
+@utility panel-frame {
+  @apply flex w-(--panel-w) flex-none flex-col overflow-hidden border-r border-edge bg-surface-panel text-text-1;
+
+  /* readouts */
+  & output {
+    font-variant-numeric: tabular-nums;
+  }
+
+  & > :not([data-sheet-handle], [data-sheet-fixed]) {
+    @apply min-h-0 flex-1 overflow-y-auto overscroll-contain;
+  }
+
+  @variant drawer {
+    @apply absolute top-0 bottom-0 left-(--rail-w) z-8 w-[min(var(--panel-w),calc(100%-var(--rail-w)-16px))] shadow-pop;
+  }
+
+  @variant phone {
+    /* it stops above the tab bar (`rail-frame`, 56 px): another tab is one touch away, the sheet then shows it */
+    @apply absolute inset-x-0 top-[calc(var(--phone-preview-h)+var(--phone-transport-h))] bottom-14 z-10 w-auto rounded-t-md border-t border-r-0 shadow-pop;
+    animation: sheet-in 160ms ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+
+    /* « Agrandir »: the sheet covers the view and the timeline, up to the top bar */
+    &[data-expanded] {
+      @apply top-0;
+    }
+  }
+}
+
+/*
+ * The right dock (export drawer, inspector): beside the view; a drawer over it below 1024 px; a half sheet under the
+ * preview on a portrait phone, where each child but the sheet handle scrolls on its own.
+ */
+@utility dock-frame {
+  @apply w-(--dock-w) flex-none overflow-y-auto overscroll-contain border-l border-edge bg-surface-panel text-text-1;
+
+  /* its sections, flat (the sheet handle has its own padding) */
+  :where(&) > :where(:not([data-sheet-handle])) {
+    @apply px-4 pt-0 pb-4;
+  }
+
+  @variant drawer {
+    @apply absolute top-0 right-0 bottom-0 z-8 w-[min(var(--dock-w),calc(100%-var(--rail-w)-16px))] shadow-pop;
+  }
+
+  @variant phone {
+    @apply absolute inset-x-0 top-[calc(var(--phone-preview-h)+var(--phone-transport-h))] bottom-0 z-10 flex w-auto flex-col overflow-hidden rounded-t-md border-t border-l-0 shadow-pop;
+    animation: sheet-in 160ms ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+
+    & > :not([data-sheet-handle]) {
+      @apply min-h-0 flex-1 overflow-y-auto overscroll-contain;
+    }
+
+    /* « Agrandir »: the sheet covers the view and the timeline, up to the top bar */
+    &[data-expanded] {
+      @apply top-0;
+    }
+  }
+}
+
+/*
+ * A section of the dock that brings its own head (the inspector, the poster panel): a grid whose first row is the sticky title,
+ * « modifié » marker and close (`dock-head` + a column), every other child on a full-width row of its own.
+ */
+@utility dock-section {
+  @apply relative grid grid-cols-[minmax(0,1fr)_auto_auto] content-start gap-x-0 gap-y-3;
+
+  :where(&) > * {
+    @apply col-span-full;
+  }
+
+  /* the heads leave gaps (a margin before the close button, which is also lower than the title): a strip of the panel behind the whole row hides what scrolls under them */
+  &::before {
+    content: '';
+    @apply sticky top-0 z-1 col-span-full row-1 bg-surface-panel;
+  }
+}
+
+@utility dock-head {
+  @apply sticky top-0 z-2 row-1 bg-surface-panel;
+}
+
+/*
+ * A bare icon button floating over the view (`<Button variant="icon">`): ink square, white glyph; lit white while pressed
+ * (a toggle). The focus ring is the light accent, which reads on ink.
+ */
+@utility btn-float {
+  @apply size-9 rounded-md shadow-pop touch:size-11;
+  --button-bg: var(--surface-chrome);
+  --button-bg-pressed: var(--color-ink-soft);
+  --button-fg: var(--color-white);
+
+  &:not(:disabled, [aria-disabled='true']) {
+    --button-bg-hover: var(--color-ink-soft);
+  }
+
+  &[aria-pressed='true'] {
+    --button-bg: var(--color-white);
+    --button-fg: var(--color-ink);
+  }
+
+  &[aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
+    --button-bg-hover: var(--color-glacier);
+  }
+
+  &:focus-visible,
+  &[data-focus-visible='true'] {
+    outline: var(--focus-ring-on-dark);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+/*
+ * The film timeline once its height was dragged (`TimelineResizer` sets `data-timeline-sized` on the view, wide layouts only):
+ * the timeline itself takes the height, its lanes scroll inside it. Never while it is folded.
+ */
+@custom-variant timeline-sized {
+  @media (min-width: 700px) and (min-height: 500px) {
+    [data-timeline-sized] > &:not([data-folded]) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * The film timeline at its own height (wide layouts, not folded): never more than the share of the view the drag allows
+ * (`STAGE_MIN_RATIO` of it kept for the 3D view, layoutSize.ts), its lanes scroll inside it. Without it a tall lane of
+ * texts pushed the lanes under it out of the window, with no way to scroll down to them.
+ */
+@custom-variant timeline-wide {
+  @media (min-width: 700px) and (min-height: 500px) {
+    &:not([data-folded]) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant timeline-wide-body {
+  @media (min-width: 700px) and (min-height: 500px) {
+    :not([data-folded]) > & {
+      @slot;
+    }
+  }
+}
+
+@custom-variant timeline-sized-body {
+  @media (min-width: 700px) and (min-height: 500px) {
+    [data-timeline-sized] > :not([data-folded]) > & {
+      @slot;
+    }
+  }
+}
+
+/* A fade of 120 ms for what opens over the page (tooltips, menus, dialogs); `tip-in` is declared above. */
+@utility fade-in {
+  animation: tip-in 120ms ease both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A section that the settings search just opened: an outline in the accent that fades out (not animated when motion is reduced). */
+@keyframes section-found {
+  to {
+    outline-color: transparent;
+  }
+}
+
+@utility section-found {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
+  animation: section-found 1.6s ease-out forwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A turn per second (spinner) or in 2.4 s (progress ring); still when motion is reduced. */
+@keyframes ui-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility spin-fast {
+  animation: ui-turn 0.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility spin-slow {
+  animation: ui-turn 2.4s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/*
+ * Floating panels (menus, popovers, the list of a select, the language list): the ink chrome in both themes, a hairline, the
+ * light focus ring. The panel's own size and scroll go next to it in the `className`.
+ */
+@utility overlay-frame {
+  @apply fade-in chrome-focus max-w-[calc(100vw_-_16px)] rounded-md border border-ink-soft bg-chrome-raised font-body text-white shadow-pop;
+}
+
+/* On a phone, either way up, a floating panel becomes a bottom sheet over the whole width (React Aria's own position is overridden). */
+@utility overlay-sheet {
+  @variant phone-any {
+    position: fixed !important;
+    top: auto !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+    border-radius: var(--radius-md) var(--radius-md) 0 0 !important;
+    transform: none !important;
+  }
+}
+
+/* A row of a floating panel (menu, language list): lit under the pointer, on the arrows' focus and when it is the checked one. */
+@utility overlay-item {
+  @apply flex min-h-control cursor-pointer items-center gap-2 rounded-sm px-3 text-left text-body font-medium whitespace-nowrap text-white select-none;
+
+  &:hover:not(:disabled, [data-disabled]) {
+    @media (hover: hover) {
+      @apply bg-white/10;
+    }
+  }
+
+  &:focus-visible,
+  &[data-focused],
+  &[data-focus-visible='true'] {
+    @apply bg-white/10;
+  }
+
+  &[data-focus-visible='true'] {
+    outline: var(--focus-ring-on-dark);
+    outline-offset: 2px;
+  }
+
+  &[aria-checked='true'] {
+    @apply bg-white/16;
+  }
+
+  &:disabled,
+  &[data-disabled] {
+    @apply cursor-not-allowed opacity-45;
+  }
+}
+
+/* What a point overlay (right click, long press) is positioned against: an empty box at that point. */
+@utility overlay-anchor {
+  @apply pointer-events-none absolute size-0;
+}
+
+/* The picture of a saved project (« Mes projets », the home screen): a 16:9 frame, a sky-to-paper placeholder when there is none. */
+@utility library-thumb {
+  @apply aspect-video w-full rounded-sm border border-edge bg-linear-to-b from-glacier to-paper object-cover;
+}
+
+/* The home screen: a paper page over the whole view with one centred column (also the card of the error screen). */
+@utility home-page {
+  @apply absolute inset-0 z-5 flex overflow-y-auto overscroll-contain bg-surface-panel px-4 py-6 text-center text-text-1;
+}
+
+@utility home-column {
+  @apply m-auto flex w-[min(400px,100%)] flex-col items-center gap-3;
+}
+
+@utility home-title {
+  @apply text-3xl leading-[1.15] font-semibold;
+}
+
+/* a row that scrolls sideways, scrollbar hidden: the sides where some of it is hidden fade out (`useScrollEdges`) */
+@utility scroll-fade-x {
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(to right, transparent, black var(--fade-start), black calc(100% - var(--fade-end)), transparent);
+
+  &[data-more-start] {
+    --fade-start: 28px;
+  }
+
+  &[data-more-end] {
+    --fade-end: 28px;
+  }
+}
+
+@utility home-actions {
+  @apply grid w-full grid-cols-2 gap-2 phone:grid-cols-1;
+}
+
+/* The guided tour (ui/Tour.tsx): a ring round what the bubble points at, and the bubble over the app. */
+.tour-ring {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--color-brand);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand) 25%, transparent);
+}
+
+.tour-bubble {
+  position: fixed;
+  z-index: 61;
+  padding: 16px;
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  color: var(--color-text-1);
+  box-shadow: var(--shadow-card);
+}
+
+/*
+ * The ◀ ◇ ▶ under a lane name (Plans, Vitesse) with a mouse: ◀ and ▶ show while the pointer is over the lane head or the
+ * focus is in it, like its fold and lock buttons; ◇ stays, it says whether a key is at the playhead. A finger sees all three.
+ */
+@utility lane-keys {
+  @media (pointer: fine) {
+    & [role='group'] > :is(:first-child, :last-child) {
+      opacity: 0;
+      transition: opacity 120ms ease-out;
+    }
+
+    :where(.group:hover, .group:focus-within) & [role='group'] > :is(:first-child, :last-child) {
+      opacity: 1;
+    }
+  }
+}

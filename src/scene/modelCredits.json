@@ -1,0 +1,133 @@
+[
+  {
+    "id": "adventurer",
+    "title": "Adventurer",
+    "author": "Quaternius",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://poly.pizza/m/5EGWBMpuXq",
+    "file": "models/adventurer.glb",
+    "figures": [
+      "randonneur",
+      "coureur",
+      "cycliste",
+      "vtt",
+      "vae",
+      "bikepacking",
+      "skieur",
+      "ski-rando",
+      "kayak",
+      "nageur",
+      "alpiniste",
+      "cavalier",
+      "parapente"
+    ],
+    "modifications": "Walk and Run animations only, geometry quantised, posed on the bikes, the skis, in the kayak, in the water, on the mountain and on the horse and in the paraglider's harness bone by bone, flat colours and outline added in the app"
+  },
+  {
+    "id": "adventurer-f",
+    "title": "Adventurer",
+    "author": "Quaternius",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://poly.pizza/m/ZwF0K7WBmu",
+    "file": "models/adventurer-f.glb",
+    "figures": [
+      "traileur"
+    ],
+    "modifications": "Walk and Run animations only, geometry quantised, flat colours and outline added in the app"
+  },
+  {
+    "id": "car",
+    "title": "Car",
+    "author": "Quaternius",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://poly.pizza/m/Cz6yDaUcM9",
+    "file": "models/car.glb",
+    "figures": [
+      "voiture"
+    ],
+    "modifications": "wheels turn with the phase, flat colours and outline added in the app"
+  },
+  {
+    "id": "motorcycle",
+    "title": "Cartoony Purple Motorcycle",
+    "author": "AliceCassie",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://poly.pizza/m/j20srJUjpB",
+    "file": "models/motorcycle.glb",
+    "figures": [
+      "moto"
+    ],
+    "modifications": "flat colours and outline added in the app"
+  },
+  {
+    "id": "plane",
+    "title": "Lowpoly light plane",
+    "author": "iPoly3D",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://opengameart.org/content/lowpoly-light-plane",
+    "file": "models/plane.glb",
+    "figures": [
+      "avion"
+    ],
+    "modifications": "converted from Blender to glTF, animation removed, propeller turns with the phase, flat colours and outline added in the app"
+  },
+  {
+    "id": "bicycle",
+    "title": "SquareFrameBicycle (Public Transport)",
+    "author": "Quaternius",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://opengameart.org/content/lowpoly-public-transport",
+    "file": "models/bicycle.glb",
+    "figures": [
+      "cycliste",
+      "vae",
+      "bikepacking"
+    ],
+    "modifications": "converted from Blender to glTF, wheels turn with the phase, flat colours and outline added in the app; the battery and the bags are made in code"
+  },
+  {
+    "id": "bicycle-round",
+    "title": "Bicycle (Public Transport)",
+    "author": "Quaternius",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://opengameart.org/content/lowpoly-public-transport",
+    "file": "models/bicycle-round.glb",
+    "figures": [
+      "vtt"
+    ],
+    "modifications": "converted from Blender to glTF, wheels turn with the phase and are made thicker, flat colours and outline added in the app"
+  },
+  {
+    "id": "canoe",
+    "title": "Canoe (Nature Kit)",
+    "author": "Kenney",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://kenney.nl/assets/nature-kit",
+    "file": "models/canoe.glb",
+    "figures": [
+      "kayak"
+    ],
+    "modifications": "flat colours and outline added in the app; the paddle, the skis and the poles are made in code"
+  },
+  {
+    "id": "horse",
+    "title": "Horse",
+    "author": "Quaternius",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://poly.pizza/m/qvTrSG9pZF",
+    "file": "models/horse.glb",
+    "figures": [
+      "cavalier"
+    ],
+    "modifications": "Gallop animation only, geometry quantised, flat colours and outline added in the app"
+  }
+]

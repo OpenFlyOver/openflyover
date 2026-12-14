@@ -1,0 +1,10 @@
+/* Interface appearance (« Réglages » > « Apparence »): the page background in the dark theme.
+   The dark theme and the accent colours are in theme.css; the attributes are set by `applyAppearance` (appearance.ts). */
+
+/* the page behind the panels follows the theme (index.css paints it with the palette) */
+@layer base {
+  body {
+    background: var(--surface-panel);
+    color: var(--text-1);
+  }
+}

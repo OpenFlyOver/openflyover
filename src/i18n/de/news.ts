@@ -1,0 +1,19 @@
+import type { Messages } from '../messages'
+
+const messages: Messages['news'] = {
+  title: 'Neuheiten',
+  hint: 'Was sich in OpenFlyover geändert hat, Version für Version.',
+  version: 'Version {version}',
+  'v10.film.title': "Ihre Tour als 3D-Film",
+  'v10.film.text': "Ziehen Sie einen GPX-, FIT-, IGC- oder KML-Track hinein: OpenFlyover überfliegt ihn in 3D, über dem echten Gelände und den offenen Luftbildern seines Landes. Sechs Kamerastile, ein Auftakt, ein Abschluss, Stopps und 360°-Panoramen.",
+  'v10.timeline.title': "Echter Schnitt auf der Zeitleiste",
+  'v10.timeline.text': "Einstellungen, Stopps, verlangsamte Abschnitte, Nächte, Texte, Fotos und Videos werden auf der Zeitleiste platziert. Jede Einstellung mit Schieberegler kann sich mit Keyframes im Lauf des Films ändern.",
+  'v10.light.title': "Licht und Wetter des Tages",
+  'v10.light.text': "Die Sonne steht zur echten Uhrzeit der Tour, mit den Schatten des Reliefs. Das Wetter des Tages bringt Wolken und ihre Schatten, und nachts füllt sich der Himmel mit Sternen.",
+  'v10.overlay.title': "Ein Overlay nach Ihrem Geschmack",
+  'v10.overlay.text': "Titel, Zähler, Profil, Minikarte, OpenStreetMap-Orientierungspunkte und Tageskarten werden direkt in der Vorschau verschoben und skaliert, mit Ausrichtungshilfen und den Sicherheitsrändern jeder Plattform.",
+  'v10.export.title': "Exportieren, ohne Konto",
+  'v10.export.text': "MP4- oder WebM-Video von 720p bis 4K, in 16:9, 9:16, 1:1, 4:5 oder 21:9, ein Standbild oder ein Poster zum Drucken. Kein Konto: Ihre Dateien bleiben auf Ihrem Gerät, im Browser wie in der Desktop-App.",
+}
+
+export default messages
