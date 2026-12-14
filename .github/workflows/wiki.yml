@@ -1,0 +1,43 @@
+# The GitHub wiki, rebuilt from the documentation of the repository (scripts/wiki.mjs) on every push to master that
+# touches it. Edit docs/ and the root Markdown files, never the wiki: this job overwrites it. One-time setting: the
+# wiki must exist (Settings › Features › Wikis, then create any first page), or the push has nothing to push to.
+name: Wiki
+
+on:
+  push:
+    branches: [master]
+    paths: ['docs/**', '*.md', 'scripts/wiki.mjs', '.github/workflows/wiki.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: wiki
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/wiki.mjs "$RUNNER_TEMP/pages"
+      - name: Push to the wiki
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone -q "https://x-access-token:$TOKEN@github.com/${{ github.repository }}.wiki.git" "$RUNNER_TEMP/wiki"
+          cd "$RUNNER_TEMP/wiki"
+          git rm -q -r --ignore-unmatch .
+          cp "$RUNNER_TEMP"/pages/*.md .
+          git add -A
+          git diff --cached --quiet && { echo "wiki unchanged"; exit 0; }
+          git -c user.name=OpenFlyOver -c user.email=369166706+OpenFlyOver@users.noreply.github.com \
+            commit -qm "Wiki from ${GITHUB_SHA::7}"
+          git push -q

@@ -1,0 +1,25 @@
+# Dependabot's minor and patch updates merge on their own once the checks required on master (lint, test, build,
+# rust) are green. A major version, or a group that holds one, stays open for a person: read its changelog first
+# (« Upgrade a dependency » in the handbook). One-time settings: Settings › General › Allow auto-merge, and a rule on
+# master that requires those checks, or the merge would not wait for them.
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --squash "$PR"
+        env:
+          PR: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
