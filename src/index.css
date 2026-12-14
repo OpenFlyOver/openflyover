@@ -1,0 +1,78 @@
+@layer base {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-body, 'IBM Plex Sans', system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-ink, #14171c);
+  background: var(--color-paper, #f5f6f8);
+  -webkit-font-smoothing: antialiased;
+  /* an application, not a page: a drag never highlights the interface */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* what is typed stays selectable (the diagnostic report, meant to be copied, sets it too) */
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * Preflight (Tailwind's reset) removes what the browser's own style sheet gives. The few pieces the existing screens
+ * rely on are put back here, so the move to Tailwind changes no pixel.
+ */
+a {
+  color: -webkit-link;
+  text-decoration: underline;
+}
+
+button,
+input,
+select,
+textarea {
+  font-weight: normal;
+  font-variant: normal;
+  line-height: normal;
+}
+
+button {
+  padding: 1px 6px;
+}
+
+legend {
+  padding-inline: 2px;
+}
+
+dialog {
+  margin: auto;
+}
+
+input[type='color'] {
+  background-color: ButtonFace;
+}
+}

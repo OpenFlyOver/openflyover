@@ -1,0 +1,58 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Main window: open and save dialogs; reading and writing only the files picked in those dialogs (the dialog plugin adds each picked path to the fs scope). A film is written through a file handle (open, seek, write) and removed when its export does not finish. Offline tile packs and « Mes projets »: files under $APPDATA/tiles and $APPDATA/projects only (mkdir, read_dir, exists, rename added, scope limited to those folders; a project is written to a .tmp file then renamed). Native video encoder (system ffmpeg, src/video.rs): its six commands, writing only a file picked in the save dialog. Batch rendering from the command line (src/cli.rs): its two commands; the input and output folders given on the command line are added to the fs scope at startup. Project files opened by the system (double-click on a .opnflvr file, « Ouvrir avec… », a path on the command line, the Finder on macOS; src/opened.rs): one command that hands over the queued paths once, each path being added to the fs scope when it is received (the frontend may then read it and write it again in place), and the event it emits on macOS (core:event, in core:default). Status bar: memory and processor load of the machine (src/system.rs, read only). Closing the window: a question (message dialog), then destroy once the last write is done (src/ui/library.ts, installCloseGuard). Title bar: the main window has none (decorations: false), the top bar of the app is it (src/ui/TopBar.tsx, `windowControls` in src/platform/desktop.ts): minimize, toggle-maximize and close for its three buttons, start-dragging for the bar (data-tauri-drag-region); is-maximized, internal-toggle-maximize (the double click on the bar) and the resize event come with core:default. The close button asks the window to close, so the close guard above runs as it does for Alt+F4. « File de rendus » (src/export/renderWindow.ts): the main window opens a second window of the same app (label file-de-rendus, the same permissions) that renders the queue while the main one stays free for editing; it is brought to the front and closes itself at the end. « Importer depuis Strava »: a one-shot listener on 127.0.0.1 for the redirect (oauth plugin), and the system browser opened on https URLs only (opener plugin: the Strava authorization page, and the links of the app that open in a new tab, src/platform/externalLinks.ts; and « Ouvrir le dossier » after an export: the file just written is shown in the system's file manager, src/platform/desktop.ts `revealFile`). « Rechercher une mise à jour » (src/platform/desktop.ts): the updater plugin's four commands (check, download, install, download_and_install: the endpoint is fixed in updater.conf.json, so the page cannot reach another host) and process:allow-restart to restart once installed; both plugins are registered at start-up only in a build made with updater.conf.json (src/lib.rs), without it these two entries are inert.",
+  "windows": ["main", "file-de-rendus"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-destroy",
+    "core:webview:allow-create-webview-window",
+    "core:window:allow-close",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-focus",
+    "core:window:allow-unminimize",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "dialog:allow-message",
+    "fs:allow-read-file",
+    "fs:allow-write-file",
+    "fs:allow-open",
+    "fs:allow-seek",
+    "fs:allow-write",
+    "fs:allow-remove",
+    "fs:allow-mkdir",
+    "fs:allow-read-dir",
+    "fs:allow-exists",
+    "fs:allow-rename",
+    "allow-video-available",
+    "allow-video-sound",
+    "allow-video-open",
+    "allow-video-frame",
+    "allow-video-finish",
+    "allow-video-cancel",
+    "allow-cli-render",
+    "allow-cli-exit",
+    "allow-opened-files",
+    "allow-system-stats",
+    "oauth:allow-start",
+    "oauth:allow-cancel",
+    "updater:default",
+    "process:allow-restart",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }]
+    },
+    "opener:allow-reveal-item-in-dir",
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        { "path": "$APPDATA/tiles" },
+        { "path": "$APPDATA/tiles/**" },
+        { "path": "$APPDATA/projects" },
+        { "path": "$APPDATA/projects/**" }
+      ]
+    }
+  ]
+}

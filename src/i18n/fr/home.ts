@@ -1,0 +1,18 @@
+export default {
+  'empty.title': 'Votre sortie, vue du ciel',
+  'empty.pitch': 'Transformez une trace GPS en film de survol en 3D, avec le relief, la météo du jour et votre musique.',
+  'empty.pointFree': 'Gratuit et libre',
+  'empty.pointNoAccount': 'Sans compte',
+  'empty.pointLocal': 'Votre trace ne quitte jamais votre appareil',
+  'empty.news': 'Nouveau en {version}',
+  'empty.links': 'Liens',
+  'empty.download': 'Appli de bureau (Windows, macOS, Linux)',
+  'empty.hint': 'Glissez une ou plusieurs traces GPX, FIT, IGC ou KML n’importe où dans la fenêtre.',
+  'empty.importing': 'Import en cours…',
+  'empty.chooseFile': 'Choisir un fichier',
+  'empty.sample': "Essayer avec l'exemple",
+  'empty.openProject': 'Ouvrir un projet…',
+  'empty.recent': 'Récents',
+  'empty.github': 'Projet libre sur GitHub',
+  'empty.autoFilm': 'Après l’import, « Film automatique » compose un film terminé en un clic.',
+}

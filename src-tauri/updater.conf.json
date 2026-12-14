@@ -1,0 +1,12 @@
+{
+  "bundle": {
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDU0NDgwNkEzQ0VBMkU5Q0UKUldUTzZhTE9vd1pJVkM1NUM0ci80cjhLUmVrTHNodGFvRE10SndrZTlMUXZpWWFQTGNpNVhUVWsK",
+      "endpoints": ["https://github.com/OpenFlyOver/openflyover/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  }
+}

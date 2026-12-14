@@ -1,0 +1,153 @@
+/// <reference types="vitest/config" />
+import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, type Plugin } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+
+/**
+ * Takram's precomputed atmosphere textures (EXR, ~9.5 MB), star catalogue and cloud textures (weather, shapes,
+ * turbulence, ~2.8 MB) live in the packages: serve them at /atmosphere/ and /clouds/ in dev and copy them into the
+ * build, so nothing is downloaded from a third party nor committed here.
+ */
+const PACKAGE_ASSETS = [
+  {
+    prefix: 'atmosphere',
+    dir: new URL('./node_modules/@takram/three-atmosphere/assets/', import.meta.url),
+    keep: (name: string) => name.endsWith('.exr') || name === 'stars.bin',
+  },
+  {
+    prefix: 'clouds',
+    dir: new URL('./node_modules/@takram/three-clouds/assets/', import.meta.url),
+    keep: (name: string) => name.endsWith('.png') || name.endsWith('.bin'),
+  },
+]
+
+const ASSET_TYPES: Record<string, string> = { exr: 'image/x-exr', png: 'image/png' }
+
+function atmosphereAssets(): Plugin {
+  const names = (dir: URL, keep: (name: string) => boolean) => readdirSync(dir).filter(keep)
+  const read = (dir: URL, name: string) => readFileSync(fileURLToPath(new URL(name, dir)))
+  return {
+    name: 'openflyover-atmosphere-assets',
+    configureServer(server) {
+      for (const { prefix, dir, keep } of PACKAGE_ASSETS) {
+        server.middlewares.use(`/${prefix}`, (req, res, next) => {
+          const name = (req.url ?? '').split('?')[0].replace(/^\//, '')
+          if (!names(dir, keep).includes(name)) return next()
+          res.setHeader('Content-Type', ASSET_TYPES[name.split('.').pop() ?? ''] ?? 'application/octet-stream')
+          res.end(read(dir, name))
+        })
+      }
+    },
+    generateBundle() {
+      for (const { prefix, dir, keep } of PACKAGE_ASSETS) {
+        for (const name of names(dir, keep)) {
+          this.emitFile({ type: 'asset', fileName: `${prefix}/${name}`, source: read(dir, name) })
+        }
+      }
+    },
+  }
+}
+
+/**
+ * Service worker of the website (`src/platform/serviceWorker.js`), emitted as `sw.js` with its precache list: every
+ * build file and public file except the sky and cloud textures (cached on first use) and the Strava callback page.
+ * Names are relative to the scope, so the same worker serves under /openflyover/ or at a root. Build only.
+ */
+function serviceWorker(): Plugin {
+  const publicDir = fileURLToPath(new URL('./public/', import.meta.url))
+  const hash = (files: [string, string | Uint8Array][]) => {
+    const h = createHash('sha256')
+    for (const [name, source] of [...files].sort(([a], [b]) => a.localeCompare(b))) h.update(name).update(source)
+    return h.digest('hex').slice(0, 12)
+  }
+  return {
+    name: 'openflyover-service-worker',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const built = Object.values(bundle).map((f): [string, string | Uint8Array] => [f.fileName, f.type === 'chunk' ? f.code : f.source])
+      const sky = built.filter(([name]) => /^(atmosphere|clouds)\//.test(name))
+      const publicFiles = readdirSync(publicDir, { recursive: true, withFileTypes: true })
+        .filter((d) => d.isFile())
+        .map((d): [string, Uint8Array] => {
+          const path = join(d.parentPath, d.name)
+          return [relative(publicDir, path).replaceAll('\\', '/'), readFileSync(path)]
+        })
+        .filter(([name]) => name !== 'oauth-callback.html')
+      const shell = [...built.filter(([name]) => !sky.some(([s]) => s === name)), ...publicFiles]
+      const precache = ['./', ...shell.map(([name]) => name).filter((name) => name !== 'index.html')]
+      const template = readFileSync(new URL('./src/platform/serviceWorker.js', import.meta.url), 'utf8')
+      const source = template
+        .replace('/* PRECACHE */ []', JSON.stringify(precache))
+        .replace("/* VERSION */ 'dev'", JSON.stringify(hash([...shell, ['sw.js', template]])))
+        .replace("/* SKY_VERSION */ 'dev'", JSON.stringify(hash(sky)))
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+    },
+  }
+}
+
+/**
+ * Dev proxy for tile sources that do not send CORS headers.
+ * A source whose `urlTemplate` starts with `/tiles/<id>/` is rewritten to the upstream below.
+ * Keep this list in sync with src/terrain/sources.ts.
+ */
+const TILE_PROXIES: Record<string, string> = {
+  // Empty on purpose: every catalogue source (Mapterhorn, AWS Terrain Tiles, IGN Géoplateforme,
+  // swisstopo, Esri World Imagery, basemap.at, GSI, USGS, OpenTopoMap) sent Access-Control-Allow-Origin for
+  // http://127.0.0.1:5173 on 2026-10-05 / 2026-10-07 (see docs/sources.md). If a provider drops CORS, add it here, e.g.
+  //   'ign-ortho': 'https://data.geopf.fr',
+  // and set that source's urlTemplate to '/tiles/ign-ortho/wmts?...' (the query string is preserved).
+}
+
+const proxy = Object.fromEntries(
+  Object.entries(TILE_PROXIES).map(([id, target]) => [
+    `/tiles/${id}`,
+    {
+      target,
+      changeOrigin: true,
+      rewrite: (path: string) => path.replace(new RegExp(`^/tiles/${id}`), ''),
+    },
+  ]),
+)
+
+/** shown by the diagnostic report (src/export/diagnostic.ts) */
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+
+export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(version) },
+  // GitHub Pages serves the site under /openflyover/ (pages.yml); '/' everywhere else, desktop app included
+  base: process.env.BASE_PATH ?? '/',
+  plugins: [react(), tailwindcss(), atmosphereAssets(), serviceWorker()],
+  // src-tauri/target (Rust build of the desktop app) is not watched
+  server: { port: 5173, proxy, watch: { ignored: ['**/src-tauri/**'] } },
+  // the terrain workers are module workers (`type: 'module'`, terrain/tileWorker.ts)
+  worker: { format: 'es' },
+  build: {
+    // the chunks above 500 kB are loaded on demand, one library each (three.js + fiber, Takram, mediabunny)
+    chunkSizeWarningLimit: 800,
+    rolldownOptions: {
+      // React changes less often than the app: its own file stays cached across releases. The heavy features
+      // (3D scene, export drawer, FIT decoder, mediabunny) are split by their dynamic import()s, see ARCHITECTURE.md.
+      output: { codeSplitting: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] } },
+    },
+  },
+  test: {
+    // files that need the DOM say so on their first line: // @vitest-environment jsdom
+    environment: 'node',
+    // one isolated worker thread per file: ~6 s faster than forked processes (105 files)
+    pool: 'threads',
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    // every catalog in memory, so that a test can setLanguage('en') at once (the app fetches them on demand)
+    setupFiles: ['src/i18n/testSetup.ts'],
+    // the camera replays (several seconds alone) ran past the default 5 s on a loaded CI runner, under coverage
+    testTimeout: 30_000,
+    // fonts.test.ts reads this stylesheet with ?raw (other CSS stays stubbed out in tests)
+    css: { include: [/src\/ui\/fonts\.css/] },
+    // `npm run coverage`; CI publishes the summary as the README badge
+    coverage: { provider: 'v8', include: ['src/**'], exclude: ['src/**/*.test.*', 'src/**/__fixtures__/**'], reporter: ['text-summary', 'json-summary'] },
+  },
+})

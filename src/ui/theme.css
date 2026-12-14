@@ -1,0 +1,495 @@
+/* OpenFlyover — charte graphique (variables, typographie, focus). */
+
+/*
+ * Tailwind CSS: theme, Preflight (the reset) and utilities, in the layer order theme < base < components < utilities.
+ * The hand-written CSS of the app lives in `base` and `components`, so a utility class wins where both apply.
+ */
+@import 'tailwindcss';
+
+/*
+ * Palette, fonts, radii and shadows as Tailwind tokens (`bg-ink`, `text-accent`, `font-heading`, `rounded-md`,
+ * `shadow-pop`...). `static` emits every variable even when no utility uses it: the CSS below reads them directly.
+ * Nothing of Tailwind's default palette, radii or shadows is kept.
+ */
+@theme static {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  /*
+   * The charter « Atelier »: cool blue-grey neutrals (no warm cast), graphite bars, one crisp blue accent
+   * (`--color-accent-light` on the graphite, `--color-accent` on the panels); moss and amber for the states.
+   */
+  --color-paper: #f5f6f8;
+  --color-card: #eaedf1;
+  --color-ink: #14171c;
+  --color-ink-raised: #232932;
+  --color-ink-soft: #465061;
+  --color-line: #dde2e9;
+  --color-line-strong: #8590a1;
+  --color-accent: #2557d6;
+  --color-accent-strong: #1a43b0;
+  --color-accent-tint: #dce7fd;
+  --color-accent-light: #7aa5ff;
+  --color-glacier: #aebfdd;
+  --color-glacier-deep: #28489a;
+  --color-moss: #1d7a52;
+  --color-moss-light: #72d6a4;
+  --color-amber: #86580a;
+  --color-amber-light: #f4c75a;
+  --color-white: #ffffff;
+  /* named for HeroUI's Switch stylesheet (`text-black` on its thumb); no skin of the app shows it */
+  --color-black: #000000;
+
+  /* the charter: IBM Plex in two widths, condensed for the titles (Fraunces stays among the fonts of the films' texts) */
+  --font-heading: 'Manrope', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+
+  /*
+   * One type scale (size / line height, on a 4 px grid) and three weights: 400 text and hints, 500 labels and controls,
+   * 600 headings. `text-caption` rail labels and badges, `text-hint` hints and units, `text-body` rows, labels, controls,
+   * `text-title` section titles (in the heading font). Tailwind's own sizes stay for HeroUI's stylesheets.
+   */
+  /* in rem, so they follow the size of the screen (the root of `:root`, below), each with a floor for legibility: 11, 12, 14
+     and 16 px on a computer or a tablet, down to 11, 11, 13 and 14 px on a small phone */
+  --text-caption: max(11px, 0.6875rem);
+  --text-caption--line-height: 1rem;
+  --text-hint: max(11px, 0.75rem);
+  --text-hint--line-height: 1rem;
+  --text-body: max(13px, 0.875rem);
+  --text-body--line-height: 1.25rem;
+  --text-title: max(14px, 1rem);
+  --text-title--line-height: 1.5rem;
+
+  /* control heights: `h-control` compact (32 px), `h-control-lg` comfortable (40 px); 44 px on a touch screen, see `--control-h` */
+  --spacing-control: var(--control-h);
+  --spacing-control-lg: var(--control-h-lg);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.07);
+  --shadow-pop: 0 4px 10px rgb(16 24 40 / 0.1), 0 16px 40px rgb(16 24 40 / 0.18);
+}
+
+/*
+ * HeroUI (React Aria components, MIT): the pieces the primitives in `src/ui/primitives/` use, imported one by one so the
+ * CSS holds only what is in use (add the `components/<name>.css` of a primitive when it is added). Its theme variables
+ * are mapped to the tokens of this file below; no HeroUI colour, radius or font is kept. Its tokens come after the
+ * palette above (`--color-*: initial`), and the few names both define keep the project's value (second `@theme`).
+ */
+@import '@heroui/styles/base' layer(base);
+@import '@heroui/styles/themes/shared/theme.css';
+@import '@heroui/styles/themes/default/variables.css' layer(theme);
+@import '@heroui/styles/utilities';
+@import '@heroui/styles/variants';
+@import '@heroui/styles/components/button.css' layer(components);
+@import '@heroui/styles/components/switch.css' layer(components);
+@import '@heroui/styles/components/checkbox.css' layer(components);
+@import '@heroui/styles/components/radio.css' layer(components);
+@import '@heroui/styles/components/radio-group.css' layer(components);
+@import '@heroui/styles/components/toggle-button.css' layer(components);
+@import '@heroui/styles/components/toggle-button-group.css' layer(components);
+@import '@heroui/styles/components/toast.css' layer(components);
+@import '@heroui/styles/components/slider.css' layer(components);
+@import '@heroui/styles/components/date-input-group.css' layer(components);
+@import '@heroui/styles/components/date-field.css' layer(components);
+@import '@heroui/styles/components/time-field.css' layer(components);
+@import '@heroui/styles/components/calendar.css' layer(components);
+/* the app's skin of each primitive, after HeroUI's own rules of the same layer (one file per primitive in `src/ui/primitives/`) */
+@import './primitives/button.css';
+@import './primitives/tabs.css';
+@import './primitives/disclosure.css';
+@import './primitives/color-field.css';
+@import './primitives/switch.css';
+@import './primitives/checkbox.css';
+@import './primitives/radio-group.css';
+@import './primitives/chip.css';
+@import './primitives/slider.css';
+@import './primitives/select.css';
+@import './primitives/date-field.css';
+/* the `@utility` classes the shell is built from (top bar, rail, panels); they use the variants declared below */
+@import './utilities.css';
+
+/* the project's own `dark:` variant (the theme attribute, never the system scheme) and the values HeroUI's theme overrode */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme static {
+  --color-accent: #2557d6;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+}
+
+/*
+ * Semantic roles as utilities (`bg-surface-card`, `text-text-2`, `border-edge`, `bg-brand`): `inline` reads the role
+ * variables of `:root` below at use, so the dark theme remaps them without a `dark:` variant. `brand` is the accent as
+ * text, border or mark on a panel (light in the dark theme); the filled accent is `bg-accent-fill`.
+ */
+@theme inline {
+  --color-chrome: var(--surface-chrome);
+  --color-chrome-raised: var(--surface-chrome-raised);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-card: var(--surface-card);
+  --color-surface-control: var(--surface-control);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-edge: var(--line);
+  --color-edge-strong: var(--line-strong);
+  --color-brand: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-fill-hover: var(--accent-fill-hover);
+}
+
+/*
+ * The breakpoints of the shell as variants. `touch`: finger, 44 px targets. `drawer`: the panel floats over the
+ * view. `phone`: the portrait phone layout (tab bar at the bottom, half sheets). `phone-any`: a phone either way up.
+ * `phone-landscape`: a phone on its side. `bar-condensed`: the top bar keeps the essentials (undo, redo, open, save move
+ * into « Plus d'actions »).
+ */
+@custom-variant touch (@media (pointer: coarse));
+@custom-variant drawer (@media (max-width: 1023px));
+/* (a phone on its side, 667 px wide or less, is a landscape phone: the portrait layout would leave its timeline no height) */
+@custom-variant phone {
+  @media (max-width: 699px) and (not ((max-height: 499px) and (min-aspect-ratio: 1/1))) {
+    @slot;
+  }
+}
+/* (the block form: the shorthand splits a list of queries at the comma and keeps only the first) */
+@custom-variant phone-any {
+  @media (max-width: 699px), (max-height: 499px) {
+    @slot;
+  }
+}
+@custom-variant phone-landscape (@media (max-height: 499px) and (min-aspect-ratio: 1/1));
+@custom-variant bar-condensed {
+  @media (max-width: 1023px) and (pointer: coarse), (max-width: 699px), (max-height: 499px) {
+    @slot;
+  }
+}
+
+/*
+ * Variables that are not Tailwind tokens. In `base`, so the `:root` rules of the components override them; the dark theme
+ * stay outside the layers (their higher specificity wins over both).
+ */
+@layer base {
+:root {
+  /*
+   * The scale of the whole interface: the root size grows with the shorter side of the screen, 13 px on a small phone (either
+   * way up), 16 px from 700 px on (a tablet, a computer). Every length in rem follows it: Tailwind's spacing, the bars, the
+   * controls, the text (with its floors). Only the 16 px of the fields (no zoom on focus in iOS) and the canvas stay in px.
+   */
+  font-size: clamp(13px, 10.85px + 0.735vmin, 16px);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* semantic roles, mapped to the palette above (the dark theme below only remaps these) */
+  --surface-chrome: var(--color-ink);
+  --surface-chrome-raised: var(--color-ink-raised);
+  --surface-panel: var(--color-paper);
+  --surface-card: var(--color-card);
+  --surface-control: var(--color-white);
+  --text-1: var(--color-ink);
+  --text-2: var(--color-ink-soft);
+  --text-on-dark: var(--color-white);
+  --text-on-dark-2: var(--color-glacier);
+  --text-info: var(--color-glacier-deep);
+  --line: var(--color-line);
+  --line-strong: var(--color-line-strong);
+  --accent: var(--color-accent);
+  --accent-hover: var(--color-accent-strong);
+  /* fill under white text (primary button) and its hover: unlike `--accent` they stay dark in the dark theme */
+  --accent-fill: var(--color-accent);
+  --accent-fill-hover: var(--color-accent-strong);
+  --accent-tint: var(--color-accent-tint);
+  --accent-on-dark: var(--color-accent-light);
+  /* status: attention (unsaved, tiles in error), ok (start, success), error (toasts); each with its on-dark variant */
+  --status-attention: var(--color-amber);
+  --status-attention-on-dark: var(--color-amber-light);
+  --status-ok: var(--color-moss);
+  --status-ok-on-dark: var(--color-moss-light);
+  /* fixed reds: an error stays red whatever the accent colour chosen in « Réglages » */
+  --status-error: #b42318;
+  --status-error-on-dark: #ff9b73;
+
+  /* shell layout, in rem: it follows the size of the screen with the root */
+  --topbar-h: 3rem;
+  --rail-w: 4rem;
+  --panel-w: 20rem;
+  --dock-w: 18.75rem;
+  --statusbar-h: 1.5rem;
+  /* room left above the top bar for the phone's status bar (`env(safe-area-inset-top)`, more on iOS below) */
+  --safe-top: env(safe-area-inset-top);
+  --control-h: 2rem;
+  --control-h-lg: 2.5rem;
+  /* rim of a colour swatch, visible on the panel */
+  --swatch-border: rgb(16 20 26 / 0.3);
+
+  --focus-ring: 2px solid var(--accent);
+  /* on the ink chrome: 7.3:1 against --color-ink */
+  --focus-ring-on-dark: 2px solid var(--accent-on-dark);
+}
+
+/*
+ * iOS 27 (beta), the app on the home screen, upright: a coloured shadow of the status bar spills about 16 px over the
+ * page. That much more room above the top bar, in its colour, covers it (`is-ios`: index.html).
+ */
+@media (display-mode: standalone) and (orientation: portrait) {
+  :root.is-ios {
+    --safe-top: calc(env(safe-area-inset-top) + 16px);
+  }
+}
+
+/*
+ * iOS 26 and later, the app on the home screen: WebKit blurs the top edge of the page (its scroll edge effect) unless a
+ * box fixed to that edge paints one solid colour over it. The top bar is part of the page flow, not fixed to the edge: this
+ * strip is that box, over the room left for the status bar, in the colour of the top bar (`is-ios`: index.html).
+ */
+.status-edge {
+  display: none;
+}
+
+@media (display-mode: standalone) {
+  :root.is-ios .status-edge {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--safe-top);
+    z-index: 100;
+    pointer-events: none;
+    background: var(--color-chrome);
+  }
+}
+}
+
+/*
+ * HeroUI theme variables, set from the roles above (light theme here, its few dark-only values in the dark block below).
+ * Outside the layers, so they win over HeroUI's default theme. HeroUI's `--accent` / `--accent-hover` are the project's
+ * own (same names, defined above: accent as text and border on a panel, light in the dark theme); a filled accent
+ * surface (the primary button) reads `--accent-fill` instead, see `primitives/primitives.css`.
+ */
+:root {
+  --background: var(--surface-panel);
+  --foreground: var(--text-1);
+  --surface: var(--surface-card);
+  --surface-foreground: var(--text-1);
+  --surface-secondary: var(--surface-control);
+  --surface-secondary-foreground: var(--text-1);
+  --surface-tertiary: color-mix(in srgb, var(--surface-card) 92%, var(--text-1));
+  --surface-tertiary-foreground: var(--text-1);
+  /* overlays (tooltips, menus, toasts) are the dark chrome in both themes, like the app's own */
+  --overlay: var(--surface-chrome-raised);
+  --overlay-foreground: var(--text-on-dark);
+  --muted: var(--text-2);
+  --default: var(--surface-card);
+  --default-foreground: var(--text-1);
+  --field-background: var(--surface-control);
+  --field-foreground: var(--text-1);
+  --field-placeholder: var(--text-2);
+  --field-border: var(--line-strong);
+  --field-border-width: 1px;
+  --segment: var(--surface-control);
+  --segment-foreground: var(--text-1);
+  --accent-foreground: var(--color-white);
+  --success: var(--status-ok);
+  --success-foreground: var(--color-white);
+  --warning: var(--status-attention);
+  --warning-foreground: var(--color-white);
+  --danger: var(--status-error);
+  --danger-foreground: var(--color-white);
+  --border: var(--line);
+  --separator: var(--line);
+  --focus: var(--accent);
+  --link: var(--text-1);
+  --backdrop: rgb(10 14 22 / 0.55);
+  --surface-shadow: var(--shadow-card);
+  --overlay-shadow: var(--shadow-pop);
+  --field-shadow: none;
+  --radius: var(--radius-md);
+  --field-radius: var(--radius-sm);
+  --disabled-opacity: 0.45;
+  --tooltip-delay: 450ms;
+  --tooltip-close-delay: 0ms;
+}
+
+/*
+ * Dark theme (`data-theme="dark"` on <html>, set by `applyAppearance`): remaps the roles of the panels; the bar, the rail
+ * and the status bar are dark in both themes. Contrast: see the table of colours in ARCHITECTURE.md (all computed on the values below).
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-panel: #0f1217;
+  --surface-card: #181c23;
+  --surface-control: #0a0c10;
+  --surface-chrome: #0a0c10;
+  --surface-chrome-raised: #1c222b;
+  --text-1: #eef1f6;
+  --text-2: #9ba6b8;
+  --text-info: #9db8ee;
+  --line: #242a33;
+  --line-strong: #5d6a7d;
+  /* the accent on a panel is its light variant; the tint is the accent in the panel colour (derived for another accent) */
+  --color-accent-tint: #142141;
+  --accent: var(--color-accent-light);
+  --accent-hover: #a6c2ff;
+  --status-attention: var(--color-amber-light);
+  --status-ok: var(--color-moss-light);
+  --status-error: #ff9b73;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 4px 10px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.6);
+  --swatch-border: rgb(255 255 255 / 0.4);
+  /* ink text on the light accent and status colours of the dark theme */
+  --accent-foreground: var(--color-ink);
+  --success-foreground: var(--color-ink);
+  --warning-foreground: var(--color-ink);
+  --danger-foreground: var(--color-ink);
+  --backdrop: rgb(0 0 0 / 0.6);
+}
+
+@layer base {
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--text-1);
+  margin: 0;
+  line-height: 1.2;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Accent ring with a white inner line so the indicator stays visible on paper and on ink. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 1px var(--color-white);
+}
+
+/*
+ * Thin scrollbars without arrows, the thumb a veil of the text colour: ink on the paper panels, white on the ink ones.
+ * The WebKit pseudo-elements wherever they exist (Chromium, so the desktop app on Windows, Safari, the desktop app on macOS
+ * and Linux); the standard properties only elsewhere (Firefox): with them Chromium ignores the pseudo-elements and keeps
+ * its arrows.
+ */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 30%, transparent) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+
+}
+
+@layer components {
+/* Buttons: `src/ui/primitives/button.css` */
+
+/* Form controls --------------------------------------------------------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field__label {
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: var(--text-body--line-height);
+  color: var(--text-1);
+}
+
+.select-field,
+.input {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-control);
+  color: var(--text-1);
+}
+}
+
+/*
+ * What the breakpoints change in the variables of `:root` and in the form controls; the rest of the responsive layout is in the
+ * `@utility` classes (`shell-frame`, `panel-frame`, `dock-frame`...) and the named variants above. In `components`, so these
+ * override the `base` defaults. Touch screens (phone, tablet): targets of 44 px at least (Apple HIG), 16 px text in fields (no
+ * zoom on focus in iOS). A phone, either way up: no pull-to-refresh or bounce of the page behind the sheets.
+ */
+@layer components {
+@media (max-width: 1280px) {
+  :root {
+    --panel-w: 17.5rem;
+    --dock-w: 17.5rem;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    /* two fingers on the interface do not zoom the page (it stayed zoomed, the bars out of reach): the 3D view and the timeline take the pinch for themselves */
+    touch-action: pan-x pan-y;
+    /* a finger: 56 and 44 px on a tablet, in proportion on a phone, never under 36 px for a target */
+    --topbar-h: 3.5rem;
+    --control-h: max(36px, 2.75rem);
+    --control-h-lg: max(36px, 2.75rem);
+  }
+
+  .btn,
+  .btn--small,
+  .select-field,
+  .input,
+  .select-bar {
+    min-height: var(--control-h);
+  }
+
+  .shell-frame :is(input:not([type='range'], [type='checkbox'], [type='radio'], [type='color']), select, textarea) {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 699px), (max-height: 499px) {
+  :root {
+    overscroll-behavior: none;
+  }
+}
+
+/* the portrait phone: the preview keeps the top of the screen, the transport row sits under it, the sheets start under both */
+@media (max-width: 699px) and (not ((max-height: 499px) and (min-aspect-ratio: 1/1))) {
+  :root {
+    --phone-preview-h: 42dvh;
+    --phone-transport-h: 3.25rem;
+  }
+}
+}

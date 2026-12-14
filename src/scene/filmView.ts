@@ -1,0 +1,107 @@
+import { appliedSmoothingM } from '../flyover/smooth'
+import type { Vector3 } from 'three'
+import type { LocalFrame, TerrainEngine } from '../core/types'
+import type { FilmClock } from '../film/clock'
+import { useMediaStore } from '../film/media'
+import { photoPins, type PhotoPin } from '../film/photoPins'
+import type { KeyFraming } from '../flyover/cameraKeys'
+import { stampSampler } from '../flyover/camera'
+import { computeFilmView, keyFramingAt, type FilmView, type FilmViewOptions } from '../flyover/filmCamera'
+import { filmFollowOf, type FollowFlight } from '../flyover/follow'
+import type { TrackPath } from '../flyover/path'
+import { useRegionStore } from '../osm/region'
+import { useAppStore } from '../state/store'
+import { LINE_LIFT_M, type HeightSampler } from './trackLineSet'
+
+/**
+ * Per engine, one height sampler for every view and how many times its terrain changed (tiles loaded or dropped): the
+ * film camera keeps what it computed with a sampler from frame to frame, up to date with the version (`computeFilmView`).
+ */
+const terrains = new WeakMap<TerrainEngine, { sampler: HeightSampler; version: number }>()
+
+function terrainOf(engine: TerrainEngine) {
+  let terrain = terrains.get(engine)
+  if (!terrain) {
+    const created = { sampler: (lon: number, lat: number) => engine.sampleHeight(lon, lat), version: 0 }
+    engine.onChange(() => created.version++)
+    stampSampler(created.sampler, () => created.version)
+    terrains.set(engine, created)
+    terrain = created
+  }
+  return terrain
+}
+
+/** How many times the terrain of `engine` changed (tiles loaded, dropped or swapped): a stamp for what is computed from `sampleHeight`. */
+export function terrainVersion(engine: TerrainEngine): number {
+  return terrainOf(engine).version
+}
+
+/** What the flight camera follows, the same function while the tracks and the race settings stay the same (as above). */
+let followed: { inputs: readonly unknown[]; follow: FollowFlight | null } | undefined
+
+export function filmFollow(tracks: Parameters<typeof filmFollowOf>[0], race: Parameters<typeof filmFollowOf>[1], smoothingM: number) {
+  const inputs = [tracks, race, smoothingM]
+  if (!followed || followed.inputs.some((input, i) => input !== inputs[i])) followed = { inputs, follow: filmFollowOf(tracks, race, smoothingM) }
+  return followed.follow
+}
+
+/** Terrain sampler and film view options from the settings and the terrain loaded now. */
+function viewInputs(engine: TerrainEngine | null, aspect: number, follow?: FollowFlight | null) {
+  const { settings, tracks } = useAppStore.getState()
+  const terrain = engine ? terrainOf(engine) : null
+  const options: FilmViewOptions = {
+    exaggeration: settings.exaggeration,
+    liftM: LINE_LIFT_M,
+    camera: settings.camera,
+    durationS: settings.flyoverDurationS,
+    aspect,
+    region: useRegionStore.getState().frame,
+    follow: follow === undefined ? filmFollow(tracks, settings.race, appliedSmoothingM({ tracks, settings })) : follow,
+    terrainVersion: terrain?.version,
+  }
+  return { sampler: terrain?.sampler ?? null, options }
+}
+
+/** The pins of the film's photos while « Photos sur le terrain » is on, the same array while nothing they come from changes. */
+let pinned: { inputs: readonly unknown[]; pins: PhotoPin[] } | undefined
+
+export function filmPins(path: TrackPath, clock: FilmClock): PhotoPin[] {
+  const { settings } = useAppStore.getState()
+  const table = useMediaStore.getState().table
+  // `path.dist` is the recorded track's, shared by every smoothed path of it (`smoothedTrackPath` makes a new path each time)
+  const inputs = [path.dist, settings.trackStyle.smoothingM, clock, settings.film.media, table]
+  if (!pinned || pinned.inputs.some((input, i) => input !== inputs[i])) pinned = { inputs, pins: photoPins(settings.film.media, path, clock, table) }
+  return pinned.pins
+}
+
+/** Camera placement of the film (preview and export) at `progress` and film time `timeS` with the terrain loaded now. */
+export function filmViewAt(
+  path: TrackPath,
+  clock: FilmClock,
+  progress: number,
+  timeS: number | null,
+  frame: LocalFrame,
+  engine: TerrainEngine | null,
+  aspect: number,
+  follow?: FollowFlight | null,
+): FilmView {
+  const { sampler, options } = viewInputs(engine, aspect, follow)
+  const pins = useAppStore.getState().settings.labels.photoPins ? filmPins(path, clock) : undefined
+  return computeFilmView(path, clock, timeS ?? clock.timeAtProgress(progress), progress, frame, sampler, { ...options, pins })
+}
+
+/** Keyframe pose of the camera at `position` looking toward `lookAt`, at `progress` and film time `timeS` (`keyFramingAt`). */
+export function keyFramingOfView(
+  path: TrackPath,
+  clock: FilmClock,
+  progress: number,
+  timeS: number | null,
+  frame: LocalFrame,
+  engine: TerrainEngine | null,
+  follow: FollowFlight | null,
+  position: Vector3,
+  lookAt: Vector3,
+): KeyFraming {
+  const { sampler, options } = viewInputs(engine, 1, follow)
+  return keyFramingAt(path, clock, timeS ?? clock.timeAtProgress(progress), progress, frame, sampler, options, position, lookAt)
+}

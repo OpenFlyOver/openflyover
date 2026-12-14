@@ -1,0 +1,37 @@
+import type { Messages } from '../messages'
+
+const messages: Messages['topbar'] = {
+  'format.aria': 'Formato di uscita',
+  'format.freeTip': 'Libero: la vista riempie lo schermo (anteprima)',
+  'format.free': 'Libero',
+  more: 'Altre azioni',
+  'window.minimize': 'Riduci a icona',
+  'window.maximize': 'Ingrandisci',
+  'window.restore': 'Ripristina',
+  'window.close': 'Chiudi',
+  projectName: 'Nome del progetto',
+  projectNameTip: 'Nome del progetto: clic per modificarlo',
+  undo: 'Annulla',
+  redo: 'Ripeti',
+  open: 'Apri',
+  openTip: 'Apri una traccia o un progetto',
+  openMore: 'Apri…',
+  save: 'Salva',
+  saveUnsavedAria: 'Salva (modifiche non salvate)',
+  saveUnsavedTip: 'Salva: modifiche non salvate',
+  saveTip: 'Salva il progetto',
+  shortcuts: 'Scorciatoie da tastiera',
+  menu: 'Menu di OpenFlyover',
+  'menu.guide': 'Guida utente',
+  cancelExportAria: 'Annulla l’esportazione ({percent}%)',
+  finalizingAria: 'Finalizzazione del file',
+  finalizing: 'Finalizzazione…',
+  cancelExport: '{percent}% · Annulla',
+  exportTip: 'Esporta un video o un’immagine',
+  export: 'Esporta',
+  'language.label': 'Lingua',
+  'language.aria': 'Lingua: {name}',
+  'language.menu': 'Scegli la lingua',
+}
+
+export default messages

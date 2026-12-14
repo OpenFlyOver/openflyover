@@ -1,0 +1,37 @@
+import type { Messages } from '../messages'
+
+const messages: Messages['topbar'] = {
+  'format.aria': 'Output format',
+  'format.freeTip': 'Free: the view fills the screen (preview)',
+  'format.free': 'Free',
+  more: 'More actions',
+  'window.minimize': 'Minimize',
+  'window.maximize': 'Maximize',
+  'window.restore': 'Restore',
+  'window.close': 'Close',
+  projectName: 'Project name',
+  projectNameTip: 'Project name: click to edit',
+  undo: 'Undo',
+  redo: 'Redo',
+  open: 'Open',
+  openTip: 'Open a track or a project',
+  openMore: 'Open…',
+  save: 'Save',
+  saveUnsavedAria: 'Save (unsaved changes)',
+  saveUnsavedTip: 'Save: unsaved changes',
+  saveTip: 'Save the project',
+  shortcuts: 'Keyboard shortcuts',
+  menu: 'OpenFlyover menu',
+  'menu.guide': 'User guide',
+  cancelExportAria: 'Cancel export ({percent}%)',
+  finalizingAria: 'Finalizing the file',
+  finalizing: 'Finalizing…',
+  cancelExport: '{percent}% · Cancel',
+  exportTip: 'Export a video or an image',
+  export: 'Export',
+  'language.label': 'Language',
+  'language.aria': 'Language: {name}',
+  'language.menu': 'Choose the language',
+}
+
+export default messages

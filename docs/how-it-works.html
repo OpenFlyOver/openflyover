@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenFlyover knowledge base</title>
+<meta name="description" content="How OpenFlyover is built and how it works, explained for readers who are new to web development: concepts, architecture, the path of one track, the main parts, the code map and how to work on it.">
+<style>
+/* The project's bundled faces (public/fonts, SIL OFL), read from the repository when this page is opened from a clone; anything else falls back to the system faces. */
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 600; font-display: swap;
+  src: local('IBM Plex Sans Condensed'), url('../public/fonts/ibm-plex-sans-condensed-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url('../public/fonts/ibm-plex-sans-condensed-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 700; font-display: swap;
+  src: local('IBM Plex Sans Condensed'), url('../public/fonts/ibm-plex-sans-condensed-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../public/fonts/ibm-plex-sans-condensed-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 100 700; font-display: swap;
+  src: local('IBM Plex Sans'), url('../public/fonts/ibm-plex-sans-variable-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 100 700; font-display: swap;
+  src: url('../public/fonts/ibm-plex-sans-variable-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* « Atelier », the charter of the project (docs/charter.md) and of src/ui/theme.css: cool blue-grey neutrals, graphite, one blue accent. */
+:root {
+  --paper: #f5f6f8;
+  --card: #eaedf1;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #14171c;
+  --ink-soft: #465061;
+  --line: #dde2e9;
+  --accent: #2557d6;
+  --accent-ink: #2557d6;
+  --glacier: #aebfdd;
+  --glacier-ink: #28489a;
+  --moss: #1d7a52;
+  --contour: rgb(20 23 28 / 0.07);
+  --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --step--1: 0.85rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.6rem;
+  --step-3: clamp(2rem, 1.4rem + 2.6vw, 2.8rem);
+  --measure: 66ch;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1217;
+    --card: #181c23;
+    --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+    --ink: #eef1f6;
+    --ink-soft: #9ba6b8;
+    --line: #242a33;
+    --accent: #7aa5ff;
+    --accent-ink: #7aa5ff;
+    --glacier: #9db8ee;
+    --glacier-ink: #9db8ee;
+    --moss: #72d6a4;
+    --contour: rgb(238 241 246 / 0.05);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1217;
+  --card: #181c23;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #eef1f6;
+  --ink-soft: #9ba6b8;
+  --line: #242a33;
+  --accent: #7aa5ff;
+  --accent-ink: #7aa5ff;
+  --glacier: #9db8ee;
+  --glacier-ink: #9db8ee;
+  --moss: #72d6a4;
+  --contour: rgb(238 241 246 / 0.05);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  padding: 0 16px 64px;
+  overflow-wrap: break-word;
+}
+a { color: var(--accent-ink); text-underline-offset: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+code, kbd {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--band);
+  padding: 0.06em 0.32em;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+kbd { border: 1px solid var(--line); }
+pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  background: var(--band);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; text-wrap: balance; margin: 0; }
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); font-weight: 500; }
+h4 { font-family: var(--font-body); font-size: var(--step-0); font-weight: 600; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.25em; display: grid; gap: 0.35em; }
+strong { font-weight: 600; }
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+@media (min-width: 1040px) {
+  .page { grid-template-columns: 220px minmax(0, 1fr); gap: 56px; }
+}
+
+/* masthead: contour lines, like a topographic map */
+.masthead {
+  grid-column: 1 / -1;
+  position: relative;
+  padding-block: 48px 28px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 14px;
+  overflow: hidden;
+}
+.masthead::before {
+  content: "";
+  position: absolute;
+  inset: -40% -10% -40% 40%;
+  background: repeating-radial-gradient(ellipse at 60% 55%, transparent 0 22px, var(--contour) 22px 23px);
+  pointer-events: none;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  position: relative;
+}
+.masthead h1 { font-size: var(--step-3); max-width: 20ch; position: relative; }
+.masthead h1 em { font-style: normal; color: var(--accent-ink); }
+.lede { max-width: var(--measure); font-size: var(--step-1); color: var(--ink-soft); position: relative; }
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  position: relative;
+}
+.facts b { color: var(--ink); font-weight: 500; }
+
+/* contents: a compact list on top on small screens, a sticky rail on wide ones */
+.toc { font-size: 0.93rem; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); }
+.toc h2 { font-family: var(--font-mono); font-size: var(--step--1); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
+.toc ol { list-style: none; padding: 0; gap: 0; counter-reset: toc; }
+.toc li { counter-increment: toc; }
+.toc a { display: flex; gap: 8px; padding: 4px 0; color: var(--ink); text-decoration: none; }
+.toc a::before { content: counter(toc, decimal-leading-zero); font-family: var(--font-mono); font-size: 0.8em; color: var(--ink-soft); padding-top: 0.15em; }
+.toc a:hover { color: var(--accent-ink); }
+@media (min-width: 620px) and (max-width: 1039px) {
+  .toc ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+}
+@media (min-width: 1040px) {
+  .toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; background: none; border: 0; padding: 0; }
+  .toc a { padding: 4px 0 4px 10px; border-left: 2px solid var(--line); }
+  .toc a:hover { border-left-color: var(--accent); }
+}
+
+main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; scroll-margin-top: 24px; min-width: 0; }
+.gloss-group, .parts, .part, .part dl, .faq { grid-template-columns: minmax(0, 1fr); }
+section > p, section > ul, section > ol, .prose { max-width: var(--measure); }
+.sec-head { display: grid; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.sec-head .num { font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent-ink); letter-spacing: 0.06em; }
+h3.sub { margin-top: 10px; }
+
+/* figures that may be wider than the column scroll inside their own box */
+.figure { display: grid; gap: 8px; margin: 0; min-width: 0; }
+.figure .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 12px; }
+.figure svg { display: block; min-width: 680px; width: 100%; height: auto; }
+.figure figcaption { font-size: var(--step--1); color: var(--ink-soft); max-width: var(--measure); }
+.scroll-hint { display: none; }
+@media (max-width: 720px) { .scroll-hint { display: inline; } }
+
+/* diagram parts, colored from the tokens so both themes read */
+.d-box { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
+.d-box-key { fill: var(--paper); stroke: var(--accent); stroke-width: 2; }
+.d-box-cool { fill: var(--paper); stroke: var(--glacier); stroke-width: 2; }
+.d-band { fill: var(--band); stroke: none; }
+.d-title { fill: var(--ink); font-family: var(--font-body); font-size: 14px; font-weight: 600; }
+.d-text { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 11.5px; }
+.d-label { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.d-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.d-arrow-key { stroke: var(--accent); stroke-width: 2; fill: none; }
+.d-arrow-dash { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+.d-head { fill: var(--ink-soft); }
+.d-head-key { fill: var(--accent); }
+
+/* the four-step picture at the top */
+.journey-strip { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); counter-reset: strip; }
+.journey-strip li { counter-increment: strip; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 14px; display: grid; gap: 8px; align-content: start; position: relative; }
+.journey-strip li::before { content: counter(strip); position: absolute; top: 10px; right: 12px; font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent-ink); }
+.journey-strip svg { width: 100%; max-width: 150px; height: auto; display: block; }
+.journey-strip h3 { font-size: var(--step-0); font-family: var(--font-body); font-weight: 600; }
+.journey-strip p { font-size: 0.93rem; color: var(--ink-soft); }
+.ic-line { stroke: var(--ink-soft); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.ic-fill { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 2; stroke-linejoin: round; }
+.ic-snow { fill: var(--glacier); stroke: none; }
+.ic-track { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ic-dots { stroke: var(--accent); stroke-width: 3; fill: none; stroke-linecap: round; stroke-dasharray: 0.1 7; }
+.ic-dash { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; stroke-dasharray: 4 4; }
+.ic-text { fill: var(--ink); font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+.ic-moss { fill: var(--moss); }
+
+/* glossary */
+.gloss-group { display: grid; gap: 12px; }
+.gloss-group > h3 { font-size: var(--step-1); }
+.gloss { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.term { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; background: var(--paper); }
+.term h4 { font-size: 1.02rem; }
+.term p { font-size: 0.95rem; }
+.term .here { font-size: 0.9rem; color: var(--ink-soft); border-top: 1px dashed var(--line); padding-top: 8px; }
+.term .here b { color: var(--moss); font-weight: 600; }
+
+/* ordered pipelines: the order is the information */
+.steps { list-style: none; padding: 0; counter-reset: step; display: grid; gap: 14px; max-width: var(--measure); }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); gap: 12px; }
+.steps > li::before {
+  content: counter(step);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  width: 1.9em; height: 1.9em;
+  display: grid; place-items: center;
+  margin-top: 0.1em;
+}
+.steps .who { display: block; font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-soft); margin-top: 2px; }
+
+/* main parts */
+.parts { display: grid; gap: 14px; }
+.part { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 16px 18px; display: grid; gap: 12px; min-width: 0; }
+.part > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.part > header .where { font-family: var(--font-mono); font-size: var(--step--1); color: var(--ink-soft); overflow-wrap: anywhere; }
+.part dl { margin: 0; display: grid; gap: 10px; }
+.part dl > div { display: grid; gap: 2px; }
+@media (min-width: 760px) {
+  .part dl > div { grid-template-columns: 8.5em minmax(0, 1fr); gap: 16px; }
+}
+.part dt { font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); padding-top: 0.2em; }
+.part dd { margin: 0; max-width: var(--measure); }
+
+/* tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--font-mono); font-size: var(--step--1); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); background: var(--card); }
+td:first-child { white-space: nowrap; }
+table.wide { min-width: 640px; }
+
+.note {
+  max-width: var(--measure);
+  border-left: 3px solid var(--glacier);
+  padding: 4px 0 4px 14px;
+  color: var(--ink-soft);
+}
+.key {
+  max-width: var(--measure);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+}
+.key h3 { font-size: var(--step-1); }
+.tag { font-family: var(--font-mono); font-size: 0.78rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); white-space: nowrap; }
+.tag.warn { border-color: var(--accent); color: var(--accent-ink); }
+.tag.ok { border-color: var(--moss); color: var(--moss); }
+
+.cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.cols > div { min-width: 0; display: grid; gap: 8px; align-content: start; }
+
+.limits { list-style: none; padding: 0; display: grid; gap: 10px; max-width: var(--measure); }
+.limits li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: baseline; }
+
+/* FAQ */
+.faq { display: grid; gap: 8px; max-width: calc(var(--measure) + 40px); }
+.faq details { border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.faq summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 8px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: "+"; font-family: var(--font-mono); color: var(--accent-ink); }
+.faq details[open] summary::before { content: "−"; }
+.faq .answer { padding: 0 16px 14px calc(16px + 1.2em + 8px); display: grid; gap: 8px; }
+
+footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16px; font-size: var(--step--1); color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <p class="eyebrow">Knowledge base · checked against the code on 20 October 2026</p>
+  <h1>OpenFlyover, <em>explained</em></h1>
+  <p class="lede">How a track recorded on a hike or a ride becomes a 3D flyover film, how the code is organized, and where to look when you want to change something. No prior knowledge of web development is assumed.</p>
+  <div class="facts">
+    <span><b>2</b> targets: static website, desktop app</span>
+    <span><b>0</b> servers or API keys shipped</span>
+    <span><b>4,028</b> unit tests in <b>247</b> files</span>
+    <span><b>21</b> end-to-end scenarios</span>
+    <span>export up to <b>4K · 60 fps</b></span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#what">What it does</a></li>
+    <li><a href="#concepts">Concepts in plain words</a></li>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#journey">One track, start to finish</a></li>
+    <li><a href="#parts">The main parts</a></li>
+    <li><a href="#code-map">Where to find things</a></li>
+    <li><a href="#working">How to work on it</a></li>
+    <li><a href="#sources">Data sources and licenses</a></li>
+    <li><a href="#limits">Known limits and open points</a></li>
+    <li><a href="#faq">Questions and answers</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ================================================================== 1 -->
+<section id="what">
+  <div class="sec-head"><span class="num">01</span><h2>What OpenFlyover does</h2></div>
+  <p>You give OpenFlyover the track of an outing: a hike, a trail run, a bike ride, a ski tour. The app lays that track on a 3D model of the real terrain, covered with aerial photos. A virtual camera then flies along the track, like a drone following you. You can edit the film on a timeline (stops, titles, photos, videos, music), then save it as a video file. Everything happens on your own computer: your track is never uploaded anywhere.</p>
+  <ol class="journey-strip" aria-label="From a track file to a film file">
+    <li>
+      <svg viewBox="0 0 150 90" role="img" aria-label="A file with a dotted track">
+        <path class="ic-fill" d="M38 8 H96 L116 28 V84 H38 Z"/>
+        <path class="ic-line" d="M96 8 V28 H116"/>
+        <path class="ic-dots" d="M50 72 L62 58 L72 64 L84 46 L94 52 L104 36"/>
+      </svg>
+      <h3>A track file</h3>
+      <p>A GPX, FIT, IGC or KML file from a GPS watch, phone or bike computer: a list of positions, often with heights and times.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 150 90" role="img" aria-label="Mountains with a red track on them">
+        <path class="ic-fill" d="M6 84 L48 26 L70 52 L92 18 L144 84 Z"/>
+        <path class="ic-snow" d="M92 18 L80 34 L88 32 L94 38 L100 30 L104 34 Z"/>
+        <path class="ic-track" d="M20 80 C40 70 46 58 58 56 S76 66 86 50 S104 40 122 74"/>
+      </svg>
+      <h3>3D terrain</h3>
+      <p>Height data and aerial photos, downloaded as small square "tiles" from open services, become a 3D landscape.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 150 90" role="img" aria-label="A camera flying along a curved path">
+        <path class="ic-fill" d="M6 84 L52 40 L78 62 L104 34 L144 84 Z"/>
+        <path class="ic-dash" d="M14 36 C44 10 92 6 132 26"/>
+        <rect class="ic-fill" x="98" y="14" width="22" height="15" rx="3"/>
+        <path class="ic-fill" d="M120 18 L130 13 V30 L120 25 Z"/>
+        <path class="ic-track" d="M20 80 C44 66 60 70 76 60 S110 52 128 76"/>
+      </svg>
+      <h3>A camera flight</h3>
+      <p>The camera follows the track, slows down at summits and passes, and can stop, turn or rise for wide views.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 150 90" role="img" aria-label="A film strip labelled MP4">
+        <rect class="ic-fill" x="14" y="16" width="122" height="62" rx="4"/>
+        <path class="ic-line" d="M14 28 H136 M14 66 H136"/>
+        <path class="ic-line" d="M24 20 v4 M40 20 v4 M56 20 v4 M72 20 v4 M88 20 v4 M104 20 v4 M120 20 v4 M24 70 v4 M40 70 v4 M56 70 v4 M72 70 v4 M88 70 v4 M104 70 v4 M120 70 v4"/>
+        <text class="ic-text" x="75" y="52" text-anchor="middle">MP4</text>
+      </svg>
+      <h3>A film file</h3>
+      <p>The film is computed one image at a time and written as an MP4 or WebM video, a still image or a printable poster.</p>
+    </li>
+  </ol>
+  <div class="cols">
+    <div>
+      <h3>Two ways to use it</h3>
+      <p>As a <strong>website</strong> you open in Chrome or Edge, served from any simple web host (or from your own computer). Or as a <strong>desktop application</strong> for Windows, macOS and Linux. Both run the same code.</p>
+    </div>
+    <div>
+      <h3>Try it with the sample</h3>
+      <p>The app ships with a sample track, <code>public/samples/etang-ayguelongue-pic-de-l-homme.gpx</code>: a real hike in the Pyrenees (Étang d'Ayguelongue and Pic de l'Homme, Ariège), a lighter copy of the recording (every 10th point, heart rate kept). The button "Essayer avec l'exemple" of the home screen loads it. This page uses the first stage of the Tour du Mont-Blanc, from Les Houches to Les Contamines, as its running example: a synthetic track (generated by <code>scripts/gen-sample-gpx.mjs</code>, kept as <code>src/import/__fixtures__/tour-du-mont-blanc-j1.gpx</code>), the fixture of the tests.</p>
+    </div>
+  </div>
+  <p class="note">The interface is available in French, English, Spanish, Italian and German (the flag button of the top bar); this page quotes its labels in French, the reference language, with a translation in brackets the first time.</p>
+</section>
+
+<!-- ================================================================== 2 -->
+<section id="concepts">
+  <div class="sec-head"><span class="num">02</span><h2>Concepts in plain words</h2></div>
+  <p>Each card explains one idea in a few sentences, then says where it shows up in OpenFlyover ("Here"). Paths such as <code>src/terrain/</code> are folders of the project; the <a href="#code-map">code map</a> lists them all.</p>
+
+  <div class="gloss-group">
+    <h3>The web platform</h3>
+    <div class="gloss">
+      <article class="term">
+        <h4>Browser</h4>
+        <p>A browser (Chrome, Edge, Firefox, Safari) downloads web pages and runs them on your computer. Modern browsers are complete application platforms: they can draw 3D graphics, encode video and save files. The part that does the work is called the browser engine.</p>
+        <p class="here"><b>Here:</b> the whole application runs inside the browser. Chrome or Edge are recommended, because the video export relies on features that Firefox and Safari have not been tested with.</p>
+      </article>
+      <article class="term">
+        <h4>HTML, CSS and JavaScript</h4>
+        <p>The three languages of a web page. HTML describes the structure (a heading, a button), CSS describes the look (colors, sizes, layout), and JavaScript is the programming language that makes the page react and compute.</p>
+        <p class="here"><b>Here:</b> <code>index.html</code> is almost empty; JavaScript builds the whole interface. The look is written mostly as Tailwind classes in the components (see below), with the color palette in <code>src/ui/theme.css</code> and a little plain CSS in <code>src/ui/*.css</code>.</p>
+      </article>
+      <article class="term">
+        <h4>TypeScript</h4>
+        <p>JavaScript with labels that say what kind of data each value holds ("a number", "a list of track points"). A checker reads these labels before the program runs and reports mistakes. The labels are removed when the code is built, so the browser still runs plain JavaScript.</p>
+        <p class="here"><b>Here:</b> every source file is <code>.ts</code>, or <code>.tsx</code> for files that also describe screen elements. Shared data shapes ("contracts") live in <code>src/core/types.ts</code>. <code>npm run typecheck</code> runs the checker in its strictest mode.</p>
+      </article>
+      <article class="term">
+        <h4>Node.js, npm and packages</h4>
+        <p>Node.js runs JavaScript outside a browser, which is handy for development tools. npm installs "packages" (code written by others) listed in <code>package.json</code> into a <code>node_modules/</code> folder.</p>
+        <p class="here"><b>Here:</b> Node 24 is needed to develop, test and build, never to run the app: the finished website is a folder of plain files. Main packages: React, three.js, zustand, mediabunny, HeroUI, Tailwind CSS and the Takram sky and cloud libraries.</p>
+      </article>
+      <article class="term">
+        <h4>React, components and state</h4>
+        <p>React builds an interface out of components: small functions that turn data into a piece of screen (a button, a panel, a timeline). The data a component shows is its state. When the state changes, React redraws only what changed.</p>
+        <p class="here"><b>Here:</b> React 19. The root component is <code>src/App.tsx</code>; panels and the timeline are in <code>src/ui/</code>; the 3D scene is also made of components, in <code>src/scene/</code>.</p>
+      </article>
+      <article class="term">
+        <h4>Tailwind CSS and HeroUI</h4>
+        <p>Tailwind CSS styles an element with small ready-made classes written next to it (<code>flex</code>, <code>gap-2</code>, <code>text-hint</code>) instead of a separate stylesheet; the finished CSS contains only the classes in use. HeroUI is a set of ready-made interface components (buttons, sliders, menus, dialogs) built on React Aria, which handles keyboard use and screen readers.</p>
+        <p class="here"><b>Here:</b> both are used at build time only; nothing is downloaded when the app runs. The colors, fonts, sizes and spacing are tokens in <code>src/ui/theme.css</code>; classes shared by several components are in <code>src/ui/utilities.css</code>. Screens never import HeroUI directly: each component is wrapped once in <code>src/ui/primitives/</code>. The rules are in <code>ARCHITECTURE.md</code> (&laquo; Primitives &raquo; and &laquo; Styling &raquo;).</p>
+      </article>
+      <article class="term">
+        <h4>Store</h4>
+        <p>A store is a shared box of state that any part of the program can read and change. Components that read it are redrawn when it changes. It avoids passing the same data by hand through dozens of components.</p>
+        <p class="here"><b>Here:</b> stores use the zustand library. The main one, <code>useAppStore</code> in <code>src/state/store.ts</code>, holds the tracks, all the settings (including the edited film) and the playback position. Smaller stores hold the weather, the landmarks, the export progress, the media files and more.</p>
+      </article>
+      <article class="term">
+        <h4>Pure function</h4>
+        <p>A function whose result depends only on what you give it, with no hidden memory and no side effects. Called twice with the same inputs, it returns the same answer. Such functions are easy to test and give reproducible results.</p>
+        <p class="here"><b>Here:</b> the key design rule. The camera, the overlay, the film clock, the clouds and the water are pure functions of two numbers: the position along the track and the film time. That is why the exported film matches the preview (see the <a href="#faq">FAQ</a>).</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="gloss-group">
+    <h3>Drawing in 3D</h3>
+    <div class="gloss">
+      <article class="term">
+        <h4>GPU, WebGL and shaders</h4>
+        <p>The GPU (graphics card) is a processor built to draw millions of triangles per second. WebGL is the browser's way of giving it work. Shaders are small programs that run on the GPU for every corner of a triangle and every pixel, to place and color them.</p>
+        <p class="here"><b>Here:</b> the 3D view uses WebGL 2. A weak GPU makes the export slower; without any GPU, rendering falls back to SwiftShader, a slow software imitation used in automated tests.</p>
+      </article>
+      <article class="term">
+        <h4>three.js and react-three-fiber</h4>
+        <p>three.js is a library that describes a 3D scene (shapes, materials, lights, a camera) and turns it into WebGL calls. react-three-fiber lets React components describe that scene, so the 3D view is built like the rest of the interface.</p>
+        <p class="here"><b>Here:</b> three.js r186 and fiber 9. The scene root is <code>src/scene/FlyoverCanvas.tsx</code>.</p>
+      </article>
+      <article class="term">
+        <h4>Mesh and texture</h4>
+        <p>A mesh is a 3D surface made of triangles. A texture is an image painted onto it, like wallpaper on a wall.</p>
+        <p class="here"><b>Here:</b> each piece of terrain is a grid of 65 × 65 points (64 squares per side, each cut into two triangles), wearing an aerial photo as its texture (<code>src/terrain/mesh.ts</code>, <code>imagery.ts</code>).</p>
+      </article>
+      <article class="term">
+        <h4>Frame and fps</h4>
+        <p>A video is a series of still images (frames) shown quickly one after another. The frame rate, in frames per second (fps), says how many. A 60-second film at 30 fps is 1,800 frames.</p>
+        <p class="here"><b>Here:</b> the export draws every frame of the film one by one, at 24, 30 or 60 fps. The on-screen preview only redraws when something changes, to save power (<code>src/scene/renderOnDemand.ts</code>).</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="gloss-group">
+    <h3>Maps and tracks</h3>
+    <div class="gloss">
+      <article class="term">
+        <h4>Tiles and zoom levels</h4>
+        <p>Online maps are cut into square images called tiles, 256 or 512 pixels wide. At zoom level 0 a single tile shows the whole Earth; each level splits every tile into four, so detail doubles. A tile is named by three numbers: zoom, column and row (<code>z/x/y</code>).</p>
+        <p class="here"><b>Here:</b> the tile maths is in <code>src/geo/mercator.ts</code>; the list of tile servers is in <code>src/terrain/sources.ts</code>. Terrain goes up to zoom 17; photos up to zoom 16 to 20, depending on the source.</p>
+      </article>
+      <article class="term">
+        <h4>Elevation tiles and imagery tiles</h4>
+        <p>Elevation tiles look like strange colored images, but each pixel's color encodes a height. With the "Terrarium" encoding, height in meters = red × 256 + green + blue / 256 − 32,768. Imagery tiles are ordinary pictures: aerial photos (orthophotos, corrected to line up with the map), satellite images or topographic maps.</p>
+        <p class="here"><b>Here:</b> heights come from Mapterhorn (default) or AWS Terrain Tiles and are decoded in <code>src/terrain/dem.ts</code>. Photos come from the open aerial photos of the track's country (IGN in France, swisstopo in Switzerland, and a dozen others), Esri elsewhere.</p>
+      </article>
+      <article class="term">
+        <h4>GPX and FIT files</h4>
+        <p>GPX is a text file (XML) listing points with latitude, longitude, and often height and time; almost every GPS app can export it. FIT is Garmin's compact binary format; it can also hold heart rate, cadence, power and temperature.</p>
+        <p class="here"><b>Here:</b> <code>src/import/gpx.ts</code> reads GPX; <code>src/import/fit.ts</code> reads FIT with a small decoder of its own, written from the public FIT protocol description and downloaded only when the first FIT file is opened.</p>
+      </article>
+      <article class="term">
+        <h4>Coordinates and the local frame</h4>
+        <p>A place on Earth is given by longitude (east–west) and latitude (north–south), in degrees. A 3D scene needs meters instead. Graphics cards compute with about seven significant digits, so coordinates measured from the center of the Earth (millions of meters) would lose centimeters.</p>
+        <p class="here"><b>Here:</b> the scene uses a local frame in meters centered near the tracks: +X east, +Y up, +Z south. Conversions are done in full precision before anything reaches the GPU (<code>src/geo/ellipsoid.ts</code>).</p>
+      </article>
+      <article class="term">
+        <h4>Open data services and caches</h4>
+        <p>Some websites answer questions from programs: "what was the weather here on that day?", "which summits are near this line?". A cache is a local copy of an answer, kept so the same question is not asked twice.</p>
+        <p class="here"><b>Here:</b> weather from Open-Meteo, landmarks and lakes from OpenStreetMap (Overpass). None needs a key or an account; answers are cached in the browser.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="gloss-group">
+    <h3>Video</h3>
+    <div class="gloss">
+      <article class="term">
+        <h4>Codec and container</h4>
+        <p>Raw frames are huge, so a codec compresses them (H.264, HEVC, VP9 or VP8 for images; AAC or Opus for sound). A container is the file format that stores the compressed streams side by side: MP4 or WebM.</p>
+        <p class="here"><b>Here:</b> the app picks the first codec the computer accepts, in this order: H.264 in MP4, HEVC in MP4, VP9 in WebM, VP8 in WebM (<code>src/export/encoder.ts</code>).</p>
+      </article>
+      <article class="term">
+        <h4>WebCodecs, mediabunny and ffmpeg</h4>
+        <p>WebCodecs is a browser feature that lets a page use the computer's video encoder. mediabunny is a library that writes the encoded frames and sound into a proper MP4 or WebM file. ffmpeg is a widely used command-line program that does the same outside the browser.</p>
+        <p class="here"><b>Here:</b> WebCodecs plus mediabunny everywhere it exists. The Linux desktop app has no WebCodecs, so it sends frames to the system's ffmpeg instead (<code>src-tauri/src/video.rs</code>).</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="gloss-group">
+    <h3>Building, shipping and checking</h3>
+    <div class="gloss">
+      <article class="term">
+        <h4>Bundler and build (Vite)</h4>
+        <p>The source code is hundreds of files written for humans. A bundler turns them into a few optimized files the browser can load quickly; this step is the build. During development, the same tool serves the app and reloads it on every change.</p>
+        <p class="here"><b>Here:</b> Vite 8. <code>npm run dev</code> serves the app at <code>http://127.0.0.1:5173</code>; <code>npm run build</code> writes the finished site to <code>dist/</code> (about 18 MB, mostly sky and cloud textures). The first screen loads about 1.5 MB (470 kB compressed); the 3D engine and the rest arrive just after.</p>
+      </article>
+      <article class="term">
+        <h4>Static website</h4>
+        <p>A static website is a folder of files that a web server sends as they are. All the logic runs in the visitor's browser. There is no application server and no database to install, secure or pay for.</p>
+        <p class="here"><b>Here:</b> copy <code>dist/</code> to any host that serves HTTPS. Each visitor's browser fetches tiles, weather and landmarks itself.</p>
+      </article>
+      <article class="term">
+        <h4>Desktop app (Tauri and Rust)</h4>
+        <p>Tauri wraps a website in a native window that uses the system's own web engine (Edge WebView2 on Windows, WebKit on macOS, WebKitGTK on Linux). A small program written in Rust, a compiled language, adds what a web page cannot do alone, such as running ffmpeg.</p>
+        <p class="here"><b>Here:</b> Tauri 2, in <code>src-tauri/</code>. It loads the same <code>dist/</code> as the website.</p>
+      </article>
+      <article class="term">
+        <h4>Tests and end-to-end tests</h4>
+        <p>Tests are small programs that check the code automatically. Unit tests call one module with known inputs and compare the answer. End-to-end (e2e) tests start the real app in a browser without a window and click through it like a user.</p>
+        <p class="here"><b>Here:</b> Vitest runs about 4,000 unit tests in 247 files, in Node, with a simulated browser called jsdom for the files that need one (the interface components included). <code>npm run e2e</code> drives the app in headless Chromium with puppeteer-core, through 21 scenarios. <code>cargo test</code> checks the Rust code.</p>
+      </article>
+      <article class="term">
+        <h4>Linting</h4>
+        <p>A linter reads the code without running it and flags risky or inconsistent patterns, a bit like a spelling and style checker for code.</p>
+        <p class="here"><b>Here:</b> oxlint, through <code>npm run lint</code>. Zero errors are expected before a commit.</p>
+      </article>
+      <article class="term">
+        <h4>Continuous integration (CI)</h4>
+        <p>CI is a service that runs the checks on a fresh machine every time code is pushed, so a mistake is caught even if someone forgot to run the tests.</p>
+        <p class="here"><b>Here:</b> GitHub Actions. <code>.github/workflows/ci.yml</code> runs lint, unit tests and the build (which includes the type check) on every pull request and on master, and <code>cargo test</code> only when the desktop code (<code>src-tauri/</code>) changed; on master it also updates the coverage badge. <code>pages.yml</code> publishes the website on GitHub Pages. <code>desktop.yml</code> builds the installers on demand or on a version tag.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section id="big-picture">
+  <div class="sec-head"><span class="num">03</span><h2>The big picture</h2></div>
+  <p>The code is organized in layers. At the bottom, the program talks to the outside world: files on disk and open data services. In the middle, plain computing modules do the maths, without any screen code. Above them, stores hold the state. At the top, the React interface and the 3D scene read the stores and call the computing modules.</p>
+
+  <figure class="figure">
+    <div class="scroll">
+      <svg viewBox="0 0 900 520" role="img" aria-labelledby="layers-title">
+        <title id="layers-title">Application layers: display on top, state, pure computation, then access to the world</title>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+          <marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head-key"/></marker>
+        </defs>
+        <rect class="d-band" x="10" y="10" width="880" height="110" rx="8"/>
+        <rect class="d-band" x="10" y="140" width="880" height="70" rx="8"/>
+        <rect class="d-band" x="10" y="230" width="880" height="130" rx="8"/>
+        <rect class="d-band" x="10" y="380" width="880" height="130" rx="8"/>
+        <text class="d-label" x="22" y="28">Display</text>
+        <text class="d-label" x="22" y="158">State</text>
+        <text class="d-label" x="22" y="248">Pure computation</text>
+        <text class="d-label" x="22" y="398">Access to the world</text>
+
+        <rect class="d-box" x="30" y="38" width="250" height="70" rx="6"/>
+        <text class="d-title" x="44" y="60">React interface</text>
+        <text class="d-text" x="44" y="78">src/ui/: panels, Timeline,</text>
+        <text class="d-text" x="44" y="94">FilmInspector, ExportPanel</text>
+
+        <rect class="d-box-key" x="300" y="38" width="300" height="70" rx="6"/>
+        <text class="d-title" x="314" y="60">3D scene (three.js + fiber)</text>
+        <text class="d-text" x="314" y="78">src/scene/: TerrainLayer, TrackLines,</text>
+        <text class="d-text" x="314" y="94">FlyoverRig, Labels, Atmosphere</text>
+
+        <rect class="d-box" x="620" y="38" width="250" height="70" rx="6"/>
+        <text class="d-title" x="634" y="60">2D overlay</text>
+        <text class="d-text" x="634" y="78">src/overlay/: drawOverlay()</text>
+        <text class="d-text" x="634" y="94">on a canvas above the 3D</text>
+
+        <rect class="d-box" x="30" y="152" width="840" height="46" rx="6"/>
+        <text class="d-title" x="44" y="180">Stores</text>
+        <text class="d-text" x="110" y="180">useAppStore (tracks, settings, film, playback) · export · media · weather · landmarks · …</text>
+
+        <rect class="d-box" x="30" y="260" width="190" height="86" rx="6"/>
+        <text class="d-title" x="44" y="282">Import</text>
+        <text class="d-text" x="44" y="300">src/import/: GPX, FIT</text>
+        <text class="d-text" x="44" y="316">→ Track, statistics</text>
+        <text class="d-text" x="44" y="332">src/geo/: coordinates</text>
+
+        <rect class="d-box-key" x="235" y="260" width="200" height="86" rx="6"/>
+        <text class="d-title" x="249" y="282">Film</text>
+        <text class="d-text" x="249" y="300">src/film/: model,</text>
+        <text class="d-text" x="249" y="316">clock, timeline, sound</text>
+
+        <rect class="d-box-key" x="450" y="260" width="200" height="86" rx="6"/>
+        <text class="d-title" x="464" y="282">Flyover</text>
+        <text class="d-text" x="464" y="300">src/flyover/: path,</text>
+        <text class="d-text" x="464" y="316">pacing, camera</text>
+
+        <rect class="d-box" x="665" y="260" width="205" height="86" rx="6"/>
+        <text class="d-title" x="679" y="282">Terrain</text>
+        <text class="d-text" x="679" y="300">src/terrain/: tiles,</text>
+        <text class="d-text" x="679" y="316">heights, photos, detail</text>
+
+        <rect class="d-box" x="30" y="410" width="260" height="86" rx="6"/>
+        <text class="d-title" x="44" y="432">Platform</text>
+        <text class="d-text" x="44" y="450">src/platform/: web | desktop</text>
+        <text class="d-text" x="44" y="466">files, storage, tile cache</text>
+
+        <rect class="d-box" x="305" y="410" width="260" height="86" rx="6"/>
+        <text class="d-title" x="319" y="432">Export</text>
+        <text class="d-text" x="319" y="450">src/export/: WebCodecs +</text>
+        <text class="d-text" x="319" y="466">mediabunny, or ffmpeg</text>
+
+        <rect class="d-box" x="580" y="410" width="290" height="86" rx="6"/>
+        <text class="d-title" x="594" y="432">Open data services</text>
+        <text class="d-text" x="594" y="450">tiles, Open-Meteo weather,</text>
+        <text class="d-text" x="594" y="466">OpenStreetMap (Overpass)</text>
+
+        <path class="d-arrow" d="M155 108 V150" marker-end="url(#ah)"/>
+        <path class="d-arrow-key" d="M450 150 V110" marker-end="url(#ahk)"/>
+        <path class="d-arrow" d="M745 150 V110" marker-end="url(#ah)"/>
+        <path class="d-arrow-key" d="M450 258 V200" marker-end="url(#ahk)"/>
+        <path class="d-arrow" d="M767 258 V200" marker-end="url(#ah)"/>
+        <path class="d-arrow" d="M125 258 V200" marker-end="url(#ah)"/>
+        <path class="d-arrow" d="M767 408 V348" marker-end="url(#ah)"/>
+        <path class="d-arrow" d="M160 408 V348" marker-end="url(#ah)"/>
+        <path class="d-arrow-key" d="M435 408 V348" marker-end="url(#ahk)"/>
+      </svg>
+    </div>
+    <figcaption>Arrows follow the data. In red, the heart of the rendering: the film and the camera, computed as pure functions, drive the 3D scene, which the export captures frame by frame. <span class="scroll-hint">Scroll sideways to see the whole diagram.</span></figcaption>
+  </figure>
+
+  <h3 class="sub">How the data flows</h3>
+  <p>Reading left to right: a file is imported into the store; the scene and the overlay read the store and draw; the export asks the scene for one frame after another and writes them into a video. Underneath, three supporting flows: the project file saves and restores the store, map tiles feed the terrain, and weather and landmarks arrive from open services.</p>
+  <figure class="figure">
+    <div class="scroll">
+      <svg viewBox="0 0 960 330" role="img" aria-labelledby="flow-title">
+        <title id="flow-title">Data flow: track file, import, store, 3D scene, overlay, export, with the project file, weather and landmarks, map tiles and the video file below</title>
+        <defs>
+          <marker id="fh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+          <marker id="fhk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head-key"/></marker>
+        </defs>
+        <rect class="d-box" x="10" y="20" width="140" height="150" rx="6"/>
+        <text class="d-title" x="22" y="44">Track file</text>
+        <text class="d-text" x="22" y="64">GPX, FIT, IGC or KML</text>
+        <text class="d-text" x="22" y="82">tour-du-mont-</text>
+        <text class="d-text" x="22" y="98">blanc-j1.gpx</text>
+
+        <rect class="d-box" x="170" y="20" width="140" height="150" rx="6"/>
+        <text class="d-title" x="182" y="44">Import</text>
+        <text class="d-text" x="182" y="64">src/import/</text>
+        <text class="d-text" x="182" y="82">read points</text>
+        <text class="d-text" x="182" y="98">statistics</text>
+        <text class="d-text" x="182" y="114">color</text>
+        <text class="d-text" x="182" y="130">→ Track</text>
+
+        <rect class="d-box" x="330" y="20" width="140" height="150" rx="6"/>
+        <text class="d-title" x="342" y="44">App store</text>
+        <text class="d-text" x="342" y="64">src/state/</text>
+        <text class="d-text" x="342" y="82">tracks</text>
+        <text class="d-text" x="342" y="98">settings</text>
+        <text class="d-text" x="342" y="114">(film, camera…)</text>
+        <text class="d-text" x="342" y="130">playback</text>
+
+        <rect class="d-box-key" x="490" y="20" width="140" height="150" rx="6"/>
+        <text class="d-title" x="502" y="44">3D scene</text>
+        <text class="d-text" x="502" y="64">src/scene/</text>
+        <text class="d-text" x="502" y="82">terrain</text>
+        <text class="d-text" x="502" y="98">track + marker</text>
+        <text class="d-text" x="502" y="114">camera</text>
+        <text class="d-text" x="502" y="130">labels, water</text>
+        <text class="d-text" x="502" y="146">sky, clouds</text>
+
+        <rect class="d-box" x="650" y="20" width="140" height="150" rx="6"/>
+        <text class="d-title" x="662" y="44">Overlay</text>
+        <text class="d-text" x="662" y="64">src/overlay/</text>
+        <text class="d-text" x="662" y="82">titles, counters</text>
+        <text class="d-text" x="662" y="98">profile, map</text>
+        <text class="d-text" x="662" y="114">texts, photos</text>
+        <text class="d-text" x="662" y="130">credits</text>
+
+        <rect class="d-box-key" x="810" y="20" width="140" height="150" rx="6"/>
+        <text class="d-title" x="822" y="44">Export</text>
+        <text class="d-text" x="822" y="64">src/export/</text>
+        <text class="d-text" x="822" y="82">one frame</text>
+        <text class="d-text" x="822" y="98">at a time</text>
+        <text class="d-text" x="822" y="114">+ sound mix</text>
+        <text class="d-text" x="822" y="130">→ encoder</text>
+
+        <path class="d-arrow" d="M150 95 H168" marker-end="url(#fh)"/>
+        <path class="d-arrow" d="M310 95 H328" marker-end="url(#fh)"/>
+        <path class="d-arrow-key" d="M470 95 H488" marker-end="url(#fhk)"/>
+        <path class="d-arrow-key" d="M630 95 H648" marker-end="url(#fhk)"/>
+        <path class="d-arrow-key" d="M790 95 H808" marker-end="url(#fhk)"/>
+
+        <rect class="d-box-cool" x="170" y="225" width="140" height="80" rx="6"/>
+        <text class="d-title" x="182" y="248">Project file</text>
+        <text class="d-text" x="182" y="268">.opnflvr</text>
+        <text class="d-text" x="182" y="286">src/project/</text>
+        <path class="d-arrow" d="M290 223 L350 172" marker-end="url(#fh)" marker-start="url(#fh)"/>
+
+        <rect class="d-box-cool" x="330" y="225" width="140" height="80" rx="6"/>
+        <text class="d-title" x="342" y="248">Weather, OSM</text>
+        <text class="d-text" x="342" y="268">src/weather/</text>
+        <text class="d-text" x="342" y="286">src/osm/</text>
+        <path class="d-arrow-dash" d="M430 223 L520 172" marker-end="url(#fh)"/>
+        <path class="d-arrow-dash" d="M460 223 L680 172" marker-end="url(#fh)"/>
+
+        <rect class="d-box-cool" x="490" y="225" width="140" height="80" rx="6"/>
+        <text class="d-title" x="502" y="248">Map tiles</text>
+        <text class="d-text" x="502" y="268">heights, photos</text>
+        <text class="d-text" x="502" y="286">src/terrain/</text>
+        <path class="d-arrow" d="M560 223 V172" marker-end="url(#fh)"/>
+
+        <rect class="d-box-cool" x="810" y="225" width="140" height="80" rx="6"/>
+        <text class="d-title" x="822" y="248">Video file</text>
+        <text class="d-text" x="822" y="268">MP4 or WebM</text>
+        <text class="d-text" x="822" y="286">disk or download</text>
+        <path class="d-arrow-key" d="M880 172 V223" marker-end="url(#fhk)"/>
+      </svg>
+    </div>
+    <figcaption>Solid arrows: data that the code passes along. Dashed: weather and landmarks are fetched in the background and reach the scene (sky, labels) and the overlay (weather widget, credits) through their own small stores.</figcaption>
+  </figure>
+
+  <div class="key">
+    <h3>The rule that holds it together: preview = export</h3>
+    <p>Two numbers describe any moment of the film: the <strong>progress</strong> (how far along the track the marker is, from 0 at the start to 1 at the end) and the <strong>film time</strong> (seconds since the first image). Everything that moves on screen (camera, overlay, labels, clouds, ripples on lakes, the sun, the self-drawing track) is computed from these two numbers only, never from the computer's clock. The preview calls those functions for each image it shows; the export calls the very same functions for each image it writes. So the film is exactly what you saw, and any single frame can be recomputed on its own.</p>
+  </div>
+
+  <h3 class="sub">The project document</h3>
+  <p>A project is one self-contained file named <code>&lt;name&gt;.opnflvr</code> (JSON, a simple text format for structured data, compressed and signed). The file holds everything needed to rebuild the film on another computer, including the tracks themselves and the photos, videos and music used:</p>
+  <pre><code>etang-ayguelongue-pic-de-l-homme.opnflvr
+├─ format: "openflyover-project", version: 8
+├─ name
+├─ settings        every setting of the app: map sources, light, camera, pacing,
+│                  the film (shots, stops, texts, media, music, points of interest),
+│                  overlay, video format, poster, landmarks, ghost race…
+├─ playback.speed
+├─ tracks          the points of each track, stored column by column
+└─ media           the photos, videos and music used by the film (embedded)</code></pre>
+  <p>The code is in <code>src/project/document.ts</code>. When a file is opened, every setting is checked against the type of its default value; anything wrong falls back to the default with a message, so an older or damaged project still opens. The landmarks from OpenStreetMap are not saved: they are fetched again.</p>
+
+  <h3 class="sub">The platform layer: website or desktop</h3>
+  <p>Opening a file, saving a file, writing a video to disk, remembering a preference and storing tiles all work differently in a browser and in the desktop app. The rest of the code never deals with that difference: it calls <code>getPlatform()</code> (<code>src/platform/index.ts</code>), which returns the right implementation.</p>
+  <figure class="figure">
+    <div class="scroll">
+      <svg viewBox="0 0 900 300" role="img" aria-labelledby="platform-title">
+        <title id="platform-title">The rest of the app calls getPlatform, which returns either the website implementation or the desktop implementation</title>
+        <defs>
+          <marker id="ph" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+        </defs>
+        <rect class="d-box" x="250" y="14" width="400" height="62" rx="6"/>
+        <text class="d-title" x="266" y="38">The rest of the app</text>
+        <text class="d-text" x="266" y="58">"open these files", "save this", "remember that"</text>
+        <rect class="d-box-key" x="330" y="104" width="240" height="44" rx="6"/>
+        <text class="d-title" x="346" y="131">getPlatform()</text>
+        <path class="d-arrow" d="M450 76 V102" marker-end="url(#ph)"/>
+        <path class="d-arrow" d="M400 148 L230 176" marker-end="url(#ph)"/>
+        <path class="d-arrow" d="M500 148 L670 176" marker-end="url(#ph)"/>
+
+        <rect class="d-box" x="20" y="178" width="420" height="112" rx="6"/>
+        <text class="d-title" x="36" y="200">Website · src/platform/web.ts</text>
+        <text class="d-text" x="36" y="220">open: a file picker created on the fly</text>
+        <text class="d-text" x="36" y="237">save: download link, or showSaveFilePicker</text>
+        <text class="d-text" x="36" y="254">preferences: the browser's localStorage</text>
+        <text class="d-text" x="36" y="271">tiles and "Mes projets": Cache Storage</text>
+
+        <rect class="d-box" x="460" y="178" width="420" height="112" rx="6"/>
+        <text class="d-title" x="476" y="200">Desktop · src/platform/desktop.ts</text>
+        <text class="d-text" x="476" y="220">open and save: native system dialogs</text>
+        <text class="d-text" x="476" y="237">files: Tauri file plugin, chosen files only</text>
+        <text class="d-text" x="476" y="254">tiles, projects: the app's data folder</text>
+        <text class="d-text" x="476" y="271">Linux video: ffmpeg, driven from Rust</text>
+      </svg>
+    </div>
+    <figcaption>The desktop app is detected when Tauri has marked the window; otherwise the website behavior applies. Tauri itself is loaded only on the desktop, so the website never downloads it.</figcaption>
+  </figure>
+</section>
+
+<!-- ================================================================== 4 -->
+<section id="journey">
+  <div class="sec-head"><span class="num">04</span><h2>One track, start to finish</h2></div>
+  <p>Here is what happens, module by module, when you drop <code>etang-ayguelongue-pic-de-l-homme.gpx</code> (the sample) on the window and end up with an MP4 file. Each step names the file where the work is done.</p>
+  <ol class="steps">
+    <li><span><strong>The drop is caught.</strong> The root component listens for files dropped anywhere on the window and asks the platform layer for them. A <code>.gpx</code> or <code>.fit</code> file is sent to the import, a <code>.json</code> file is opened as a project.
+      <span class="who">src/App.tsx → getPlatform().droppedFiles → src/ui/projectActions.ts (openFiles, importTrackFiles)</span></span></li>
+    <li><span><strong>The file is read.</strong> The GPX text is parsed into segments of points (longitude, latitude, height, time, and sensor values when present), plus the named waypoints. For the sample: 2,221 points, with times starting on 2 August 2026.
+      <span class="who">src/ui/importFlow.ts → src/import/index.ts (importFile) → src/import/gpx.ts (parseGpx)</span></span></li>
+    <li><span><strong>A track is built.</strong> Its distance, elevation gain and loss (heights smoothed, 3 m threshold against GPS noise), duration and bounding box are computed, and a color is chosen that stays readable on aerial photos.
+      <span class="who">src/import/stats.ts (buildTrack) · src/import/index.ts (assignColors)</span></span></li>
+    <li><span><strong>The store takes it.</strong> The track joins the list. The store computes the box around all tracks and the origin of the local frame. The imagery becomes the open photos of the country of the track, else Esri World Imagery (unless you chose a source). A message announces the import.
+      <span class="who">src/state/store.ts (addTracks) · src/ui/toast.ts</span></span></li>
+    <li><span><strong>The terrain loads.</strong> The scene creates a terrain engine over the track's box widened by 25 km. It downloads elevation and photo tiles, coarse ones first, then finer ones near the camera. The camera frames the whole track.
+      <span class="who">src/scene/TerrainLayer.tsx → src/terrain/engine.ts · src/scene/CameraRig.tsx</span></span></li>
+    <li><span><strong>The track is draped.</strong> The red line is laid on the terrain at the height of the loaded tiles, and laid again each time finer tiles arrive.
+      <span class="who">src/scene/TrackLines.tsx</span></span></li>
+    <li><span><strong>Weather and landmarks arrive.</strong> One request to Open-Meteo gets the hour-by-hour weather of that day along the track; one request to OpenStreetMap gets the summits, passes, huts and lakes around it. Both are cached.
+      <span class="who">src/ui/WeatherPanel.tsx → src/weather/store.ts · src/ui/LandmarkPanel.tsx → src/osm/store.ts</span></span></li>
+    <li><span><strong>The film assembles itself.</strong> Climbs are detected from the recorded heights. A 4-second orbit stop is placed at each pass crossed and each summit near the track ("Arrêts automatiques"); climbs slow the flight down. The "Repères et points d'intérêt" section of the "Carte" tab lists the landmarks with their stops, the same as the timeline (<code>filmStops</code>). The film has an opening shot, the flight and a closing shot.
+      <span class="who">src/flyover/climbs.ts · src/film/assemble.ts · src/scene/usePacing.ts</span></span></li>
+    <li><span><strong>The film clock is built.</strong> It answers, for any film time, "which phase are we in (opening, flight, stop, closing), and where is the marker?". By default the flight lasts 60 seconds, stops included; the opening and closing shots add a few seconds.
+      <span class="who">src/film/clock.ts (buildFilmClock, stateAt)</span></span></li>
+    <li><span><strong>You press play.</strong> On every screen refresh, the film time advances; the clock gives the progress; the camera function gives the camera position; the marker and the sun move; the overlay is drawn on top.
+      <span class="who">src/scene/FlyoverRig.tsx → src/flyover/filmCamera.ts (computeFilmView) · src/overlay/OverlayCanvas.tsx → draw.ts</span></span></li>
+    <li><span><strong>You click "Exporter" (export).</strong> The export drawer opens. You click "Exporter la vidéo" (export the video); in Chrome, Edge and the desktop app a dialog asks where to save the file. The drawer places an export request in the export store.
+      <span class="who">src/ui/ExportPanel.tsx → src/export/store.ts</span></span></li>
+    <li><span><strong>The frames are rendered.</strong> The export controller pauses playback and resizes the drawing area to the video size. It lists every frame of the film (with 1 s held at the start and 2 s at the end). For each frame it sets the progress and the film time, waits until the visible tiles are loaded (up to 5 minutes per image, then the export stops and names the tile), renders, and composes sky, 3D image and overlay on an off-screen canvas.
+      <span class="who">src/export/ExportController.tsx · schedule.ts (buildFrameSchedule) · capture.ts (renderSettledFrame, composeFrame)</span></span></li>
+    <li><span><strong>The file is written.</strong> Each composed frame goes to the encoder; mediabunny writes the MP4 to disk as it goes, in 4 MiB pieces. Music and video sound are mixed beforehand and added as an AAC or Opus track. At the end, the view is restored and a message says where the file was saved.
+      <span class="who">src/export/encoder.ts · src/export/nativeEncoder.ts · src/film/audio.ts (mixFilmAudio)</span></span></li>
+  </ol>
+
+  <figure class="figure">
+    <div class="scroll">
+      <svg viewBox="0 0 900 250" role="img" aria-labelledby="frame-title">
+        <title id="frame-title">Path of one frame: film time, clock, camera, WebGL scene, compositing with the overlay, then screen or encoder</title>
+        <defs>
+          <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head-key"/></marker>
+        </defs>
+        <rect class="d-box" x="10" y="20" width="130" height="80" rx="6"/>
+        <text class="d-title" x="22" y="44">Film time</text>
+        <text class="d-text" x="22" y="62">t = 12.4 s</text>
+        <text class="d-text" x="22" y="78">playback or export</text>
+
+        <rect class="d-box-key" x="160" y="20" width="140" height="80" rx="6"/>
+        <text class="d-title" x="172" y="44">Clock</text>
+        <text class="d-text" x="172" y="62">clock.stateAt(t)</text>
+        <text class="d-text" x="172" y="78">phase, progress</text>
+
+        <rect class="d-box-key" x="320" y="20" width="150" height="80" rx="6"/>
+        <text class="d-title" x="332" y="44">Camera</text>
+        <text class="d-text" x="332" y="62">computeFilmView()</text>
+        <text class="d-text" x="332" y="78">position, target</text>
+
+        <rect class="d-box" x="490" y="20" width="150" height="80" rx="6"/>
+        <text class="d-title" x="502" y="44">WebGL scene</text>
+        <text class="d-text" x="502" y="62">terrain, track, sky,</text>
+        <text class="d-text" x="502" y="78">clouds, water</text>
+
+        <rect class="d-box" x="660" y="20" width="110" height="80" rx="6"/>
+        <text class="d-title" x="672" y="44">Compose</text>
+        <text class="d-text" x="672" y="62">+ overlay</text>
+        <text class="d-text" x="672" y="78">drawOverlay()</text>
+
+        <rect class="d-box" x="790" y="20" width="100" height="80" rx="6"/>
+        <text class="d-title" x="802" y="44">Output</text>
+        <text class="d-text" x="802" y="62">screen, or</text>
+        <text class="d-text" x="802" y="78">encoder</text>
+
+        <path class="d-arrow-key" d="M140 60 H158" marker-end="url(#ah2)"/>
+        <path class="d-arrow-key" d="M300 60 H318" marker-end="url(#ah2)"/>
+        <path class="d-arrow-key" d="M470 60 H488" marker-end="url(#ah2)"/>
+        <path class="d-arrow-key" d="M640 60 H658" marker-end="url(#ah2)"/>
+        <path class="d-arrow-key" d="M770 60 H788" marker-end="url(#ah2)"/>
+
+        <text class="d-label" x="10" y="140">Export only</text>
+        <rect class="d-box" x="10" y="152" width="290" height="80" rx="6"/>
+        <text class="d-title" x="22" y="176">Schedule</text>
+        <text class="d-text" x="22" y="194">one frame every 1/fps,</text>
+        <text class="d-text" x="22" y="210">+1 s at the start, +2 s at the end</text>
+        <rect class="d-box" x="320" y="152" width="320" height="80" rx="6"/>
+        <text class="d-title" x="332" y="176">Settled frame</text>
+        <text class="d-text" x="332" y="194">visible tiles ready (5 min at most),</text>
+        <text class="d-text" x="332" y="210">track re-draped, then render</text>
+        <rect class="d-box" x="660" y="152" width="230" height="80" rx="6"/>
+        <text class="d-title" x="672" y="176">Encoding</text>
+        <text class="d-text" x="672" y="194">WebCodecs → mediabunny,</text>
+        <text class="d-text" x="672" y="210">written to disk as it goes</text>
+      </svg>
+    </div>
+    <figcaption>The path of one frame. The top row is shared by the preview and the export; the bottom row is what the export adds: it decides which frames to draw and waits for the terrain before each one.</figcaption>
+  </figure>
+</section>
+
+<!-- ================================================================== 5 -->
+<section id="parts">
+  <div class="sec-head"><span class="num">05</span><h2>The main parts</h2></div>
+  <p>Each card gives what the part does, the one idea to understand it, where its code lives, and how it is tested. Test files sit next to the code they check: <code>camera.ts</code> is tested by <code>camera.test.ts</code> in the same folder.</p>
+  <div class="parts">
+
+    <article class="part" id="part-terrain">
+      <header><h3>Terrain engine</h3><span class="where">src/terrain/ · src/scene/TerrainLayer.tsx</span></header>
+      <dl>
+        <div><dt>Does</dt><dd>Turns elevation and imagery tiles into the 3D ground, with more detail near the camera and less in the distance.</dd></div>
+        <div><dt>Key idea</dt><dd>A <strong>quadtree</strong>: each tile can be replaced by its four finer children. A tile splits when its triangles would look bigger than about 3 pixels on screen. The parent stays visible until all four children are ready, so the ground never shows holes. Tiles are downloaded 12 at a time; the last ~600 images are kept in memory; a failed download is retried three times. For each elevation tile, the matching photo tiles one zoom level deeper are stitched into a single texture. Only the tracks' box plus 25 km (at least 40 km across) is ever loaded.</dd></div>
+        <div><dt>Where</dt><dd><code>sources.ts</code> (catalog of tile servers, the single source of truth), <code>fetch.ts</code> (downloads, cache, retries), <code>dem.ts</code> (heights from colors), <code>imagery.ts</code> (stitched texture), <code>mesh.ts</code> (tile geometry), <code>quadtree.ts</code> and <code>engine.ts</code> (choosing and loading tiles), <code>heightField.ts</code> (height under any point).</dd></div>
+        <div><dt>Tested</dt><dd><code>src/terrain/*.test.ts</code>: the engine is tested with fake downloads injected in place of the network; <code>src/scene/TerrainLayer.test.tsx</code>.</dd></div>
+      </dl>
+    </article>
+
+    <article class="part" id="part-flyover">
+      <header><h3>Flyover camera and pacing</h3><span class="where">src/flyover/ · src/scene/FlyoverRig.tsx</span></header>
+      <dl>
+        <div><dt>Does</dt><dd>Decides where the camera is and where it looks at every instant, and how fast the marker moves along the track.</dd></div>
+        <div><dt>Key idea</dt><dd>The camera is a <strong>pure function</strong> of progress, film time, settings and terrain heights; it keeps no memory from one frame to the next. Six styles: chase, sway (helicopter-like swing in bends), orbit, top-down, cinematic and free (the camera follows nothing but the keyframes); two questions in the panel: "Mouvement" (the style, six choices) and "Hauteur" (one slider with six named stops, "Au ras" to "Satellite", each setting the distance and the tilt together); twelve named presets remain in the code (the gabarits of the automatic film use "Cinéma", the tests replay them all). The camera always stays at least 80 m above the ground with a clear view of the marker. The flight lasts 60 s by default (15 s to 10 min), whatever the track length. The camera and its aim point can also be smoothed in film time ("Lissage de la caméra", 3 s by default, "Lissage de la visée", "Fin en douceur"), by averaging the progress, and its heading is averaged over a length of track that grows with the speed of the film, so a long track flown fast stays as calm as a short one; the camera is still a pure function. Over steep mountains the opening and closing shots rise ahead of a ridge or a steep glide instead of jerking over it. A test replays these shots for all twelve presets at 30 images a second on three invented terrains and fails if the camera jolts, skims the ground or loses the marker (<code>filmAudit.ts</code>).</dd></div>
+        <div><dt>Where</dt><dd><code>path.ts</code> (the track as a measurable path), <code>camera.ts</code> and <code>cameraSettings.ts</code> (flight camera), <code>filmCamera.ts</code> (opening and closing shots, stops, framings), <code>pacing.ts</code>, <code>climbs.ts</code> (climbs, categories 4 to HC), <code>filmAudit.ts</code> (replays a film to measure the camera), <code>sun.ts</code>, <code>race.ts</code> (ghost race), <code>trackColor.ts</code> (track colored by speed, slope…).</dd></div>
+        <div><dt>Tested</dt><dd><code>src/flyover/*.test.ts</code>, including checks that the camera moves continuously as progress changes.</dd></div>
+      </dl>
+    </article>
+
+    <article class="part" id="part-film">
+      <header><h3>Film and timeline</h3><span class="where">src/film/ · src/ui/Timeline.tsx · src/ui/FilmInspector.tsx</span></header>
+      <dl>
+        <div><dt>Does</dt><dd>Holds the edited film and lets you change it like in video editing software: opening and closing shots, stops, titles and texts, photos and videos, music, speed sections, camera framings along the track, points of interest.</dd></div>
+        <div><dt>Key idea</dt><dd>"The track is the base": the continuous flight carries the film, and items on separate lanes are added to it. The film is assembled automatically when a track loads, then adjusted by hand. The opening and closing shots join the flight with a "Transition": "Enchaîné" (the camera glides into the flight), "Coupe" (a clean cut) or a fade to black or white; with a cut or a fade the wide view holds still until the boundary. The <strong>film clock</strong> converts film time into a phase and a progress. Every gesture on the timeline is computed by a pure function and recorded as one undo step. Music is analyzed to find its beats (60 to 180 beats per minute) so "Caler sur le rythme" (snap to the beat) can move titles, stops and speed sections onto them. On a track recorded over several days, each night is a pause of the film clock (dusk, night, dawn: the sun sets and rises while the film waits), each day can open with a card (date, distance, climb, weather: "Cartes de jour"), and the camera can rise during the night to show the next day's route from above ("Vue haute pendant la nuit"). The opening title and the closing card are blocks you drag to wherever you want them on the timeline. For editing, the timeline lets you pick several blocks at once and copy, paste or delete them (closing the gap if you wish), mark a work area with I and O that the preview plays in a loop, fold or lock a row, and see frames along a video block.</dd></div>
+        <div><dt>Where</dt><dd><code>model.ts</code> (what a film contains), <code>assemble.ts</code> (automatic stops and titles), <code>clock.ts</code>, <code>timeline.ts</code> (gestures, snapping), <code>audio.ts</code> and <code>beats.ts</code> (music), <code>exif.ts</code>, <code>media.ts</code>, <code>video.ts</code> (photos and videos), <code>pois.ts</code>, <code>days.ts</code> (the days of a long track), <code>cards.ts</code> (opening and closing cards on the timeline), <code>workArea.ts</code>; the pieces of the timeline in <code>src/ui/</code> (<code>laneState.ts</code>, <code>blockClipboard.ts</code>, <code>Filmstrip.tsx</code>); editing helpers in <code>src/scene/usePacing.ts</code> (<code>editFilm</code>).</dd></div>
+        <div><dt>Tested</dt><dd><code>src/film/*.test.ts</code>: the clock is checked against the flight pacing with the generated stops; beat detection is checked on click tracks at 90, 120 and 150 beats per minute, with noise and silence. The e2e scenario "timeline" adds a text and a stop.</dd></div>
+      </dl>
+    </article>
+
+    <article class="part" id="part-overlay">
+      <header><h3>Overlay ("Habillage")</h3><span class="where">src/overlay/ · src/ui/OverlayPanel.tsx</span></header>
+      <dl>
+        <div><dt>Does</dt><dd>Draws what sits on top of the 3D image: opening and closing cards, counters (distance, height, speed, heart rate…), elevation profile, mini-map, weather, logo, free text, timeline texts, photos and videos, ghost-race ranking and source credits.</dd></div>
+        <div><dt>Key idea</dt><dd>The overlay is not made of web page elements. One pure function, <code>drawOverlay</code>, paints it onto a 2D canvas. The preview calls it on a transparent canvas laid over the 3D view; the export calls it on each video frame. Sizes are in units of 1% of the shorter side of the image, so the layout is the same in 720p and 4K. Seven styles ("Éditorial", "Diffusion", "Application", "Néon nuit", "Cinéma", "Journal de bord", "Tableau sportif"), whose colors and fonts can be changed for the whole overlay or per element. The overlay is off by default; the source credits are on.</dd></div>
+        <div><dt>Where</dt><dd><code>draw.ts</code>, <code>data.ts</code> (values along the track), <code>settings.ts</code>, <code>themes.ts</code>, <code>exportOverlay.ts</code> (bridge to the export), <code>OverlayCanvas.tsx</code> (preview).</dd></div>
+        <div><dt>Tested</dt><dd><code>src/overlay/*.test.ts</code>.</dd></div>
+      </dl>
+    </article>
+
+    <article class="part" id="part-labels">
+      <header><h3>Labels, landmarks and points of interest</h3><span class="where">src/scene/Labels.tsx · src/osm/ · src/film/pois.ts</span></header>
+      <dl>
+        <div><dt>Does</dt><dd>Shows names floating over the terrain: tops of climbs, GPX waypoints, OpenStreetMap summits, passes, huts and lakes, kilometer markers, start and finish, your own points of interest ("Pique-nique", "Le chalet de Paul") and photos where they were taken.</dd></div>
+        <div><dt>Key idea</dt><dd>One OpenStreetMap request per track, for the box around it plus 3 km, cached for 30 days. The distance to the track is computed locally, so changing the types or the distance never sends a new request. Each landmark is shown "Auto" (a density, few to many, decides), "Toujours" or "Jamais", and a window with the map and the elevation profile helps to pick them (<code>src/ui/LandmarkMap.tsx</code>). Labels fade when the terrain hides them or when they are far away; when two overlap, the more important one wins. Their opacity depends only on the current view, so the export matches the preview.</dd></div>
+        <div><dt>Where</dt><dd><code>src/osm/overpass.ts</code> (requests), <code>landmarks.ts</code> (filtering, priorities), <code>store.ts</code>; <code>src/scene/Labels.tsx</code>, <code>labelModel.ts</code>, <code>labelSources.ts</code>; panel <code>src/ui/LandmarkPanel.tsx</code>.</dd></div>
+        <div><dt>Tested</dt><dd><code>src/osm/*.test.ts</code>, <code>src/scene/labelModel.test.ts</code>, <code>src/film/pois.test.ts</code>.</dd></div>
+      </dl>
+    </article>
+
+    <article class="part" id="part-light">
+      <header><h3>Light, weather and atmosphere</h3><span class="where">src/scene/AtmosphereLayer.tsx · src/weather/ · src/flyover/sun.ts</span></header>
+      <dl>
+        <div><dt>Does</dt><dd>Gives the scene a physically based sky and haze, the sun at the real time of the outing, terrain shadows, a starry night, automatic exposure, the historical weather of the day, volumetric clouds (or a sea of clouds filling the valleys), reflective lakes and rivers, color grading ("Couleurs") and lens effects ("Objectif": speed blur, bloom, lens flare, depth of field, all off by default).</dd></div>
+        <div><dt>Key idea</dt><dd>The Takram libraries model how sunlight scatters in the air. The sun is placed at the time recorded under the marker, so a sunrise outing is lit like a sunrise. In the opening and closing shots, "Accéléré" is a time lapse of the sun: 4 hours by default, 1 to 12 chosen shot by shot. The weather comes from one Open-Meteo request per track (2 to 12 points along it) and drives haze, veiled sun and softer shadows. The shadows of the relief are drawn from the tiles that can shade what the camera sees (a ridge behind the camera counts, a far tile whose shadow falls outside the picture does not). Clouds come from the recorded low, mid and high cloud cover (one station about every 10 km, so the sky changes along the track) and drift with the wind according to the film time; they cast shadows on the terrain ("Ombres des nuages"). In the export, clouds are rendered several times per frame (16, 24 or 32, by quality) so a frame never depends on the previous one. The sea of clouds ("Mer de nuages") can be drawn as volumetric clouds or as a lit surface ("Nappe").</dd></div>
+        <div><dt>Where</dt><dd><code>src/scene/AtmosphereLayer.tsx</code>, <code>CloudsLayer.tsx</code>, <code>CloudSeaSurface.tsx</code>, <code>WaterLayer.tsx</code>, <code>weatherEffect.ts</code>, <code>terrainShadow.ts</code>, <code>exposure.ts</code>, <code>grading.ts</code>, <code>lens.ts</code>; <code>src/weather/openMeteo.ts</code>, <code>series.ts</code>, <code>sceneWeather.ts</code>, <code>sceneClouds.ts</code>; <code>src/osm/water.ts</code>.</dd></div>
+        <div><dt>Tested</dt><dd><code>src/weather/*.test.ts</code>, <code>src/scene/exposure.test.ts</code>, <code>grading.test.ts</code>, <code>terrainShadow.test.ts</code>, <code>waterMesh.test.ts</code>, <code>src/flyover/sun.test.ts</code>. The look itself is checked by eye (see the manual checks in the <a href="handbook/index.html#manual-checks">developer handbook</a>).</dd></div>
+      </dl>
+    </article>
+
+    <article class="part" id="part-export">
+      <header><h3>Export</h3><span class="where">src/export/ · src/poster/ · src/ui/ExportPanel.tsx</span></header>
+      <dl>
+        <div><dt>Does</dt><dd>Produces the film (MP4 or WebM in 16:9, 9:16, 1:1, 4:5 or 21:9, from 720p to 4K, at 24, 30 or 60 fps), a still image (PNG or JPEG), the overlay alone on a transparent background, a folder of numbered PNG images (one per frame, for an editing application), several formats in one go, one film per track of a folder, and a printable poster (A4 or A3 at 300 dpi, or square).</dd></div>
+        <div><dt>Key idea</dt><dd>Because every frame is computed from progress and film time, the export simply walks through a list of frames. It never plays in real time: each frame waits for its terrain, so a slow computer gives the same film, only later. Where possible the file is written to disk while it is encoded (Chrome, Edge, desktop), otherwise it is kept in memory and downloaded at the end. The poster reuses the still-image path, then draws text and figures around the view. To save you choices, one click sets the format for a platform (YouTube, Reels / TikTok / Shorts, Instagram / Facebook, square), the file name follows a template (<code>{project}</code>, <code>{track}</code>, <code>{format}</code>…), the time the film will take is estimated from your last render, and on the desktop "Ouvrir le dossier" shows the finished file. The sound can be brought to a standard loudness (-14 LUFS for the web, -16 or -23 for television) with its peaks kept under -1 dB, so the film is neither quieter nor louder than others on a platform. AV1 is offered where the device can encode it. ProRes is not offered: a browser cannot encode it.</dd></div>
+        <div><dt>Where</dt><dd><code>ExportController.tsx</code> (runs a request), <code>schedule.ts</code> (frames, sizes), <code>capture.ts</code> (waiting, composing), <code>encoder.ts</code> (WebCodecs + mediabunny), <code>nativeEncoder.ts</code> (ffmpeg on Linux desktop), <code>store.ts</code>, <code>batch.ts</code> (several formats, one film per track), <code>cliRender.ts</code>, <code>sequenceEncoder.ts</code> (image sequence), <code>history.ts</code> (render times); <code>src/film/loudness.ts</code>; <code>src/poster/</code>.</dd></div>
+        <div><dt>Tested</dt><dd><code>src/export/*.test.ts</code> and <code>src/poster/*.test.ts</code> (the encoder and the network are replaced by fakes); the e2e scenario "export" renders a real 320 × 180 video and a still image.</dd></div>
+      </dl>
+    </article>
+
+    <article class="part" id="part-project">
+      <header><h3>Project file, undo and presets</h3><span class="where">src/project/ · src/platform/projectLibrary.ts</span></header>
+      <dl>
+        <div><dt>Does</dt><dd>Saves and reopens everything as one file, undoes and redoes setting changes, keeps named presets, and keeps projects inside the app ("Mes projets", my projects).</dd></div>
+        <div><dt>Key idea</dt><dd>Settings are checked <strong>generically</strong> against the default settings, so a new setting needs no extra code to be saved and loaded. A format change raises the version (currently 8) and adds a migration. The undo history keeps only what changed; changes less than 400 ms apart count as one step, and so does a whole slider drag. A preset stores either all settings or one family: "Style de carte" (map style), "Trace, marqueur et étiquettes" (track, marker and labels), "Habillage" (overlay) or "Prise de vue (caméra, cadrage, lumière)" (shot: camera, framing, light). Presets never carry stops, texts or media, which belong to a track. "Mes projets" saves automatically 3 s after the last change.</dd></div>
+        <div><dt>Where</dt><dd><code>document.ts</code> (file format, checks, migrations), <code>apply.ts</code>, <code>history.ts</code>, <code>presets.ts</code>; <code>src/ui/ProjectPanel.tsx</code>, <code>src/ui/library.ts</code>.</dd></div>
+        <div><dt>Tested</dt><dd><code>src/project/*.test.ts</code>, <code>src/ui/library.test.ts</code>; the e2e scenario "projet" saves a project and reopens it in a fresh page.</dd></div>
+      </dl>
+    </article>
+
+    <article class="part" id="part-offline">
+      <header><h3>Offline packs</h3><span class="where">src/offline/ · src/platform/tileCache.ts · src/ui/OfflinePanel.tsx</span></header>
+      <dl>
+        <div><dt>Does</dt><dd>"Préparer hors ligne" (prepare offline) downloads once all the tiles needed to fly over the loaded tracks, in a corridor 2, 5 or 10 km wide. The view and the export then work without a connection.</dd></div>
+        <div><dt>Key idea</dt><dd>The plan reproduces the terrain engine's own splitting rule, so the pack holds exactly what a flyover will ask for. A pack is identified by a fingerprint of its tile addresses: the same tracks with the same settings give the same pack, and running it again completes an unfinished one. Downloads go 4 at a time, with a daily limit per source that respects each provider's terms; above 150,000 tiles the pack is refused. The tile downloader always checks the packs before the network.</dd></div>
+        <div><dt>Where</dt><dd><code>plan.ts</code> (which tiles), <code>policy.ts</code> (what each source allows), <code>download.ts</code>, <code>packs.ts</code>, <code>store.ts</code>; storage in <code>src/platform/tileCache.ts</code>.</dd></div>
+        <div><dt>Tested</dt><dd><code>src/offline/offline.test.ts</code>.</dd></div>
+      </dl>
+    </article>
+
+    <article class="part" id="part-desktop">
+      <header><h3>Desktop app and command line</h3><span class="where">src-tauri/ · src/platform/desktop.ts · src/export/cliRender.ts</span></header>
+      <dl>
+        <div><dt>Does</dt><dd>Runs the same site in a native window for Windows, macOS and Linux, with system dialogs, direct file access, ffmpeg encoding on Linux, and batch rendering from a terminal: <code>openflyover --rendu &lt;tracks folder&gt; --sortie &lt;films folder&gt; --prereglage &lt;preset&gt; --formats 16:9@1080p,9:16@1080p</code>.</dd></div>
+        <div><dt>Key idea</dt><dd>Everything that differs goes through the platform layer. The Rust side is small and locked down: only listed commands can be called (ten of them: six for the ffmpeg encoder, two for the command line, one for the project files the system opens with the app, one for the load of the machine, plus the plugins for dialogs, files, the Strava sign-in and the system browser, and, in builds made for updates, the updater and process plugins behind « Rechercher une mise à jour »), and the app can read and write only the files you chose, its own <code>tiles/</code> and <code>projects/</code> folders, and the two folders given on the command line. A security policy lists every server the app may contact. The command line writes a report, <code>rendu-en-lot.txt</code>, and exits with 0 (all films done), 1 (a film failed) or 2 (the command could not run). Closing the window first finishes the last write of "Mes projets" and asks before losing unsaved changes; a running ffmpeg is stopped.</dd></div>
+        <div><dt>Where</dt><dd><code>src-tauri/src/lib.rs</code> (setup), <code>video.rs</code> (ffmpeg), <code>cli.rs</code> (arguments), <code>opened.rs</code> (project files opened by the system), <code>system.rs</code> (memory and processor load), <code>src-tauri/tauri.conf.json</code> (window, security policy), <code>src-tauri/capabilities/default.json</code> (permissions); <code>src/platform/desktop.ts</code>.</dd></div>
+        <div><dt>Tested</dt><dd><code>cargo test</code> in <code>src-tauri/</code> (20 tests: ffmpeg arguments, command-line parsing, opened files), <code>src/platform/platform.test.ts</code>, <code>src/export/nativeEncoder.test.ts</code> (with a fake Rust bridge), <code>src/export/cliRender.test.ts</code>. The app has been run on Windows; the macOS and Linux installers are built on GitHub but have not been run on a real machine.</dd></div>
+      </dl>
+    </article>
+
+    <article class="part" id="part-more">
+      <header><h3>Also in the code</h3><span class="where">src/plan/ · src/strava/ · src/import/chain.ts · src/flyover/race.ts</span></header>
+      <dl>
+        <div><dt>Planned outing</dt><dd>A track without times (usually one prepared on Komoot or Visorando) gets "Prévoir la sortie" (plan the outing): date, start time, activity and pace give estimated passing times, so the sun, the counters and the weather (Open-Meteo forecast instead of the archive) follow the planned day. (<code>src/plan/timing.ts</code>).</dd></div>
+        <div><dt>Strava import</dt><dd>"Importer depuis Strava" reads your activities through your own Strava application: you create it once on Strava and type its client ID and secret in the app, which keeps them in this browser or on this computer and sends them only to Strava. No key ships with the code and there is no server in between (<code>src/strava/</code>, <code>src/ui/StravaImport.tsx</code>, <code>src/platform/oauthRedirect.ts</code>).</dd></div>
+        <div><dt>Chaining</dt><dd>"Enchaîner en un seul parcours" merges several tracks (one per day, say) into one route; the jump between days is neither drawn nor counted (<code>src/import/chain.ts</code>).</dd></div>
+        <div><dt>Several tracks</dt><dd>"Plusieurs traces" chooses how the film plays two tracks or more. "En parallèle" is the ghost race: the tracks replayed together, synchronized by elapsed time, clock time or distance, with a live ranking (<code>src/flyover/race.ts</code>, <code>src/scene/RaceMarkers.tsx</code>). "À la suite" flies them one after the other: each track is a stage with its own color, name, figures, sun, clouds and weather, a card and a cut or a fade between stages (<code>src/flyover/sequence.ts</code>, <code>follow.ts</code>). The default, "La première", flies the first track and only draws the others.</dd></div>
+      </dl>
+    </article>
+
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section id="code-map">
+  <div class="sec-head"><span class="num">06</span><h2>Where to find things</h2></div>
+  <p>The source code is in <code>src/</code>. Entry point: <code>src/main.tsx</code> registers the offline tile reader and mounts <code>src/App.tsx</code>, the shell of the interface.</p>
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th>Folder</th><th>Role</th><th>Main files</th></tr></thead>
+      <tbody>
+        <tr><td><code>src/core/</code></td><td>shared contracts and small helpers</td><td><code>types.ts</code> (Track, LocalFrame, TileKey…), <code>math.ts</code>, <code>errors.ts</code></td></tr>
+        <tr><td><code>src/geo/</code></td><td>coordinates, local frame, tile maths, geoid</td><td><code>ellipsoid.ts</code>, <code>lonLat.ts</code>, <code>mercator.ts</code>, <code>geoid.ts</code></td></tr>
+        <tr><td><code>src/import/</code></td><td>GPX and FIT reading, statistics, chaining</td><td><code>index.ts</code>, <code>gpx.ts</code>, <code>fit.ts</code>, <code>stats.ts</code>, <code>chain.ts</code></td></tr>
+        <tr><td><code>src/terrain/</code></td><td>tile sources, downloads, heights, imagery, detail levels</td><td><code>sources.ts</code>, <code>fetch.ts</code>, <code>dem.ts</code>, <code>mesh.ts</code>, <code>engine.ts</code></td></tr>
+        <tr><td><code>src/flyover/</code></td><td>path, camera, pacing, climbs, sun, ghost race</td><td><code>path.ts</code>, <code>camera.ts</code>, <code>filmCamera.ts</code>, <code>pacing.ts</code>, <code>climbs.ts</code></td></tr>
+        <tr><td><code>src/film/</code></td><td>the edited film: model, assembly, clock, timeline, sound, media</td><td><code>model.ts</code>, <code>assemble.ts</code>, <code>clock.ts</code>, <code>timeline.ts</code>, <code>audio.ts</code></td></tr>
+        <tr><td><code>src/scene/</code></td><td>the 3D view (React components and helpers)</td><td><code>FlyoverCanvas.tsx</code>, <code>TerrainLayer.tsx</code>, <code>FlyoverRig.tsx</code>, <code>TrackLines.tsx</code>, <code>Labels.tsx</code>, <code>AtmosphereLayer.tsx</code></td></tr>
+        <tr><td><code>src/overlay/</code></td><td>the 2D overlay on top of the film</td><td><code>draw.ts</code>, <code>data.ts</code>, <code>themes.ts</code>, <code>OverlayCanvas.tsx</code></td></tr>
+        <tr><td><code>src/export/</code></td><td>video, still image, batch and command-line rendering</td><td><code>ExportController.tsx</code>, <code>capture.ts</code>, <code>encoder.ts</code>, <code>nativeEncoder.ts</code>, <code>batch.ts</code></td></tr>
+        <tr><td><code>src/poster/</code></td><td>printable poster</td><td><code>layout.ts</code>, <code>draw.ts</code>, <code>view.ts</code>, <code>export.ts</code></td></tr>
+        <tr><td><code>src/project/</code></td><td>project file, undo history, presets</td><td><code>document.ts</code>, <code>apply.ts</code>, <code>history.ts</code>, <code>presets.ts</code></td></tr>
+        <tr><td><code>src/platform/</code></td><td>website or desktop behind one interface</td><td><code>index.ts</code>, <code>platform.ts</code>, <code>web.ts</code>, <code>desktop.ts</code>, <code>tileCache.ts</code>, <code>projectLibrary.ts</code></td></tr>
+        <tr><td><code>src/offline/</code></td><td>offline tile packs</td><td><code>plan.ts</code>, <code>policy.ts</code>, <code>download.ts</code>, <code>store.ts</code></td></tr>
+        <tr><td><code>src/weather/</code></td><td>historical and forecast weather and its effect on the scene</td><td><code>openMeteo.ts</code>, <code>series.ts</code>, <code>sceneWeather.ts</code>, <code>sceneClouds.ts</code></td></tr>
+        <tr><td><code>src/osm/</code></td><td>OpenStreetMap: landmarks, water</td><td><code>overpass.ts</code>, <code>landmarks.ts</code>, <code>water.ts</code></td></tr>
+        <tr><td><code>src/plan/</code></td><td>planned outing: estimated passing times</td><td><code>timing.ts</code></td></tr>
+        <tr><td><code>src/strava/</code></td><td>Strava import through your own Strava application</td><td><code>api.ts</code>, <code>track.ts</code></td></tr>
+        <tr><td><code>src/i18n/</code></td><td>texts in five languages, number and date formats</td><td><code>index.ts</code> (<code>t</code>), <code>languages.ts</code>, <code>format.ts</code>, <code>fr/</code>, <code>en/</code>, <code>es/</code>, <code>it/</code>, <code>de/</code></td></tr>
+        <tr><td><code>src/state/</code></td><td>the main store</td><td><code>store.ts</code> (<code>useAppStore</code>, <code>Settings</code>, <code>Playback</code>)</td></tr>
+        <tr><td><code>src/ui/</code></td><td>interface: shell, panels, timeline, export drawer, styles</td><td><code>TopBar.tsx</code>, <code>Stage.tsx</code>, <code>Timeline.tsx</code>, <code>ExportPanel.tsx</code>, <code>projectActions.ts</code>, <code>primitives/</code> (HeroUI wrappers), <code>theme.css</code>, <code>utilities.css</code></td></tr>
+        <tr><td><code>src-tauri/</code></td><td>desktop app (Rust)</td><td><code>src/lib.rs</code>, <code>src/video.rs</code>, <code>src/cli.rs</code>, <code>src/opened.rs</code>, <code>tauri.conf.json</code></td></tr>
+        <tr><td><code>e2e/</code></td><td>end-to-end tests</td><td><code>run.mjs</code></td></tr>
+        <tr><td><code>public/</code></td><td>files served as they are</td><td><code>samples/</code>, <code>fonts/</code>, <code>favicon.svg</code></td></tr>
+        <tr><td><code>scripts/</code></td><td>generators for bundled data</td><td><code>gen-sample-gpx.mjs</code>, <code>gen-geoid.mjs</code></td></tr>
+        <tr><td><code>docs/</code></td><td>documentation</td><td><code>sources.md</code>, <code>installers.md</code>, <code>self-hosting.md</code>, this page</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 class="sub">A reading order for the code</h3>
+  <ol class="steps">
+    <li><span><code>src/core/types.ts</code>: what a track, a tile and a coordinate frame are.</span></li>
+    <li><span><code>src/state/store.ts</code>: all the application state and the actions that change it.</span></li>
+    <li><span><code>src/film/model.ts</code>, then <code>src/film/clock.ts</code>: what a film is, and how time runs through it.</span></li>
+    <li><span><code>src/flyover/filmCamera.ts</code>: where the camera is at every instant.</span></li>
+    <li><span><code>src/scene/FlyoverCanvas.tsx</code>: how the 3D scene is put together.</span></li>
+    <li><span><code>src/export/ExportController.tsx</code>, then <code>capture.ts</code>: how a film becomes a file.</span></li>
+    <li><span><a href="../ARCHITECTURE.md"><code>ARCHITECTURE.md</code></a>: every module in detail, with its figures and formulas.</span></li>
+  </ol>
+</section>
+
+<!-- ================================================================== 7 -->
+<section id="working">
+  <div class="sec-head"><span class="num">07</span><h2>How to work on it</h2></div>
+  <p>You need Node.js 24 and a recent Chrome or Edge. For the desktop app, also Rust 1.95 or later and the system libraries listed in the <a href="deploying.md#desktop-application">deployment guide</a>. Commands are typed in a terminal, in the project folder.</p>
+
+  <h3 class="sub">Install and run</h3>
+  <pre><code>git clone https://github.com/OpenFlyOver/openflyover.git
+cd openflyover
+npm ci            # install the exact package versions from package-lock.json
+npm run dev       # development server on http://127.0.0.1:5173</code></pre>
+
+  <h3 class="sub">Check</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>npm test</code></td><td>runs all unit tests (Vitest)</td></tr>
+        <tr><td><code>npx vitest run --maxWorkers=1</code></td><td>the same on one processor core, steadier on a busy machine</td></tr>
+        <tr><td><code>npm run typecheck</code></td><td>TypeScript type check</td></tr>
+        <tr><td><code>npm run lint</code></td><td>code analysis (oxlint)</td></tr>
+        <tr><td><code>npm run coverage</code></td><td>the unit tests with code coverage</td></tr>
+        <tr><td><code>npm run e2e</code></td><td>end-to-end tests in headless Chromium; needs Internet for tiles. <code>OPENFLYOVER_E2E_SKIP_EXPORT=1</code> skips the slow export scenario, <code>OPENFLYOVER_E2E_ONLY=accueil,export</code> runs only some scenarios, <code>OPENFLYOVER_CHROME</code> points to a browser</td></tr>
+        <tr><td><code>cargo test</code></td><td>Rust tests, run inside <code>src-tauri/</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Some things cannot be tested automatically: the look of the 3D rendering, the sound, and export speed. The checklist for a machine with a real graphics card is in the <a href="handbook/index.html#manual-checks">developer handbook</a>.</p>
+
+  <h3 class="sub">Build and release</h3>
+  <pre><code>npm run build         # type check, then the finished site in dist/
+npm run preview       # serve dist/ on http://localhost:4173
+npm run tauri:dev     # desktop app in development mode
+npm run tauri:build   # desktop app and its installers, in src-tauri/target/release/bundle/</code></pre>
+  <ul>
+    <li><strong>Website</strong>: copy the content of <code>dist/</code> to the root of a domain served over HTTPS. Outside <code>localhost</code>, browsers allow the video encoder and the creation of track identifiers only on HTTPS pages.</li>
+    <li><strong>Desktop installers</strong>: GitHub builds them for the three systems ("Desktop installers" workflow). For a release, set the same version in the five places that carry it (<code>package.json</code> and its lock file, <code>src-tauri/tauri.conf.json</code>, <code>src-tauri/Cargo.toml</code> and its lock file), update the changelog and the « Nouveautés » window, run <code>npm run notices</code> if a dependency changed, then push a tag such as <code>v1.0.0</code> (<code>v*</code>): a release with the installers is published once the three systems are built. Details and signing: <a href="installers.md"><code>docs/installers.md</code></a>.</li>
+  </ul>
+
+  <h3 class="sub">Conventions</h3>
+  <ul>
+    <li><strong>Language</strong>: the interface is in French (the reference), English, Spanish, Italian and German: no text in the code, every string goes through <code>t('domain.key')</code> with a message in each folder of <code>src/i18n/</code> (<code>fr/</code>, <code>en/</code>, <code>es/</code>, <code>it/</code>, <code>de/</code>). Documentation (README, ARCHITECTURE, <code>docs/</code>) is in English, quoting interface labels in French.</li>
+    <li><strong>Strict TypeScript</strong>: types are imported with <code>import type</code>; no <code>enum</code> and no constructor parameter properties (the compiler options <code>verbatimModuleSyntax</code> and <code>erasableSyntaxOnly</code> enforce this).</li>
+    <li><strong>No React</strong> in <code>src/geo/</code>, <code>src/import/</code> and <code>src/terrain/</code>: they stay plain computing modules.</li>
+    <li><strong>Files and storage</strong> always go through <code>getPlatform()</code>, never directly through the browser or Tauri.</li>
+    <li><strong>Data sources</strong>: open and keyless only. A new source goes into <code>src/terrain/sources.ts</code>, <code>docs/sources.md</code> and the security policy in <code>src-tauri/tauri.conf.json</code>.</li>
+    <li><strong>Two targets</strong>: the website and the desktop app must both keep working; no Node.js at run time.</li>
+    <li><strong>Look</strong>: the « Atelier » charter (<code>docs/charter.md</code>, values in <code>src/ui/theme.css</code>), Tailwind utilities for styling, HeroUI components behind <code>src/ui/primitives/</code> (never imported from a screen), bundled fonts (IBM Plex for the interface, Barlow Semi Condensed and Fraunces for the films), Lucide icons.</li>
+    <li><strong>Before each commit</strong>: types, lint and tests green; one commit per feature. Each test file sits next to its module.</li>
+  </ul>
+  <p class="note">On the development machines, Node is not on the default path: under WSL, run <code>source ~/.nvm/nvm.sh &amp;&amp; nvm use 24</code> first; on Windows, see the path given in the README.</p>
+</section>
+
+<!-- ================================================================== 8 -->
+<section id="sources">
+  <div class="sec-head"><span class="num">08</span><h2>Data sources and licenses</h2></div>
+  <p>All sources are open and need no key or account. Your track is never sent: services receive only approximate positions (the tile area, a few points rounded to 1 km for the weather, the box around the track for landmarks). The credits of the sources in use are shown in the status bar and burned into exported videos, images and posters. How each source was checked: <a href="sources.md"><code>docs/sources.md</code></a>.</p>
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th>Source</th><th>Used for</th><th>License, note</th></tr></thead>
+      <tbody>
+        <tr><td>Mapterhorn</td><td>terrain heights (default)</td><td>open data (CC BY 4.0, OGL, public domain…)</td></tr>
+        <tr><td>AWS Terrain Tiles</td><td>terrain heights</td><td>open data, public archive</td></tr>
+        <tr><td>IGN Géoplateforme</td><td>aerial photos and Plan IGN in France</td><td>Licence Ouverte Etalab 2.0</td></tr>
+        <tr><td>swisstopo</td><td>aerial photos and national map in Switzerland</td><td>open data (OGD), reasonable use</td></tr>
+        <tr><td>EOX Sentinel-2 cloudless 2016</td><td>world satellite photos, 10 m (to pick by hand, for distant views)</td><td>CC BY 4.0, credit EOX</td></tr>
+        <tr><td>PNOA, ČÚZK, PDOK, Luxembourg, Geobasis NRW, LDBV Bayern</td><td>aerial photos of Spain, Czechia, the Netherlands, Luxembourg, North Rhine-Westphalia, Bavaria</td><td>CC BY 4.0, CC0 or Datenlizenz Zero, credit each</td></tr>
+        <tr><td>Esri World Imagery</td><td>world aerial photos (outside the countries above)</td><td>Esri terms: « Powered by Esri », never offline; keyless use of the legacy host is not covered by Esri</td></tr>
+        <tr><td>basemap.at</td><td>aerial photos of Austria, 30 cm</td><td>CC BY 4.0, credit « Datenquelle: basemap.at »</td></tr>
+        <tr><td>GSI Japan</td><td>aerial photos of Japan</td><td>Public Data License 1.0, credit GSI</td></tr>
+        <tr><td>USGS The National Map</td><td>aerial photos of the United States</td><td>public domain, credit USGS</td></tr>
+        <tr><td>OpenTopoMap</td><td>world topographic map</td><td>CC BY-SA, volunteer-run server</td></tr>
+        <tr><td>Open-Meteo</td><td>historical weather</td><td>CC BY 4.0, free non-commercial use</td></tr>
+        <tr><td>OpenStreetMap (Overpass)</td><td>landmarks, lakes and rivers</td><td>ODbL, moderate use of public servers</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The code itself is under the MIT license, FIT reader included: the Garmin FIT SDK, whose license forbids redistribution, is not used. Fonts are under the SIL Open Font License; icons come from Lucide (ISC license).</p>
+</section>
+
+<!-- ================================================================== 9 -->
+<section id="limits">
+  <div class="sec-head"><span class="num">09</span><h2>Known limits and open points</h2></div>
+  <p>See also <a href="../ARCHITECTURE.md"><code>ARCHITECTURE.md</code></a>. What remains is mostly checking on real hardware.</p>
+  <ul class="limits">
+    <li><span class="tag warn">to check</span><span>Never seen on a real graphics card: export speed, smoothness, sound and the final look. Development uses software rendering. The checklist is in the <a href="handbook/index.html#manual-checks">developer handbook</a>.</span></li>
+    <li><span class="tag warn">to check</span><span>The desktop app has been run on Windows only; the macOS and Linux installers, built on GitHub, and command-line rendering have not been run on a real machine. Installers are not signed, so Windows and macOS warn on first launch.</span></li>
+    <li><span class="tag">licenses</span><span>Esri terms to re-read for online use (it is the imagery outside the countries with an open source); Open-Meteo is non-commercial; the license of the star catalog (Yale Bright Star Catalog) is not stated.</span></li>
+    <li><span class="tag">browsers</span><span>Export not tested in Firefox or Safari. Without direct writing to disk, the video is built in memory (about twice its size); the drawer warns above an estimated 1.5 GB. HTTPS is required outside <code>localhost</code>.</span></li>
+    <li><span class="tag">hosting</span><span>The website is built for the root of a domain; for a subfolder, build with <code>BASE_PATH=/subfolder/</code> (as the GitHub Pages workflow does). <a href="self-hosting.md">self-hosting.md</a> explains how to run your own copy, step by step.</span></li>
+    <li><span class="tag">Linux desktop</span><span>Video export, including the transparent "overlay only" one, needs the system ffmpeg.</span></li>
+    <li><span class="tag">media</span><span>Videos up to 50 MB, embedded in the project file (about 1.33 times their size). HEIC photos are refused; photo dates and positions are read only from JPEG files. Videos are synced to the track by time only, not by GPS.</span></li>
+    <li><span class="tag">rendering</span><span>Shadows only from the loaded area; the cloud cover follows the weather stations along the track (about one every 10 km, blended smoothly), but light, haze and rain still follow the marker alone; cloud shadows are soft, darken the whole picture under them (track and marker included) and stop 50 km from the camera; water reflects an average sky, not the mountains.</span></li>
+    <li><span class="tag">editing</span><span>After chaining tracks, stops and framings placed on the old first track are not moved to the new one.</span></li>
+    <li><span class="tag">tests</span><span>Component tests (jsdom) and the e2e scenarios cover behaviour, labels and the main flows, not the look: that is still checked by eye with screenshots.</span></li>
+  </ul>
+</section>
+
+<!-- ================================================================== 10 -->
+<section id="faq">
+  <div class="sec-head"><span class="num">10</span><h2>Questions and answers</h2></div>
+  <div class="faq">
+    <details>
+      <summary>Why does the export match the preview?</summary>
+      <div class="answer">
+        <p>Because both call the same functions with the same two numbers: the progress along the track and the film time. The camera (<code>computeFilmView</code>), the overlay (<code>drawOverlay</code>), the labels, the clouds, the water and the sun depend on nothing else: not on the computer's clock, not on what was drawn the frame before. The only difference is patience: the export waits for the terrain of each frame to load before drawing it.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Why is there no server?</summary>
+      <div class="answer">
+        <p>A server costs money, must be kept secure, and would see your tracks. Browsers can now do everything needed locally: 3D drawing (WebGL), video encoding (WebCodecs) and file saving. So the site is only a folder of files; each visitor's browser does the work and fetches open data directly from its providers.</p>
+      </div>
+    </details>
+    <details>
+      <summary>What happens offline?</summary>
+      <div class="answer">
+        <p>The app itself still runs, and so does anything already loaded. New terrain and photos cannot be downloaded: tiles that fail leave the coarser level visible, and the export waits for them as it would online. To work offline on purpose, prepare an offline pack first ("Hors ligne" section of the "Projet" tab): the tiles of a corridor around the track are stored on your computer and read before the network. Weather and landmarks already fetched stay in the cache.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Where are my projects stored?</summary>
+      <div class="answer">
+        <p>"Enregistrer" (save, Ctrl+S) writes a <code>&lt;name&gt;.opnflvr</code> file (compressed; older <code>.json</code> projects still open) wherever you choose (or into your downloads folder); once saved or opened, it rewrites the same file. It contains everything, tracks and media included.</p>
+        <p>"Garder dans Mes projets" (keep in my projects) keeps a copy inside the app, saved automatically: on the website in the browser's Cache Storage (cache <code>openflyover-projects-v1</code>), on the desktop in the <code>projects/</code> folder of the app's data folder. Presets, interface preferences and the weather cache are kept in the browser's local storage (inside the app folder on the desktop).</p>
+      </div>
+    </details>
+    <details>
+      <summary>Is my track sent anywhere?</summary>
+      <div class="answer">
+        <p>No. Tile servers only see which map squares are requested. The weather service receives a few points rounded to 1 km with their dates, and OpenStreetMap receives the box around the track. Weather and landmark requests can be turned off in the panels; then nothing is sent.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Why Chrome or Edge?</summary>
+      <div class="answer">
+        <p>They have WebCodecs, used to encode the video, and they can write the file to disk while it is being made. Firefox and Safari have not been tested for export; without writing to disk, a long film has to fit in memory.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Why does an export take longer than the film?</summary>
+      <div class="answer">
+        <p>Each frame is drawn at full size, waits until the visible terrain is loaded, and, with clouds on, is drawn several times to be clean. The speed depends mostly on the graphics card. The film is the same however long it takes.</p>
+      </div>
+    </details>
+    <details>
+      <summary>How would I add a new map source?</summary>
+      <div class="answer">
+        <p>Check that it is open and needs no key. Add it to <code>src/terrain/sources.ts</code>, document the checks in <code>docs/sources.md</code>, add its server to the security policy in <code>src-tauri/tauri.conf.json</code> (otherwise the desktop app blocks it), and decide whether it may go into offline packs in <code>src/offline/policy.ts</code> (a source missing from that table stays online only).</p>
+      </div>
+    </details>
+    <details>
+      <summary>What is the difference between a <code>.ts</code> and a <code>.tsx</code> file?</summary>
+      <div class="answer">
+        <p>Both are TypeScript. A <code>.tsx</code> file may also contain JSX, a notation that looks like HTML and is used by React components to describe what they show. Computing modules are <code>.ts</code>; interface and scene components are <code>.tsx</code>.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  OpenFlyover · code under the MIT license · this page summarizes <code>README.md</code>, <code>ARCHITECTURE.md</code> and the code as of December 2026, version 1.0.0 (React 19, three.js r186, Vite 8, Tailwind CSS 4, HeroUI 3, Vitest 5, TypeScript 6, Tauri 2, Node 24). When in doubt, the code and <code>ARCHITECTURE.md</code> are authoritative.
+</footer>
+
+</div>
+</body>
+</html>

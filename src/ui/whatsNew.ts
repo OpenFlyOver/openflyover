@@ -1,0 +1,36 @@
+/**
+ * « Nouveautés »: what changed, in the words of the people who use the application (features, not code), newest version
+ * first. A minor version stands for its patches, unless a patch has its own entry. Each item is an icon, a title and a
+ * sentence; the texts are in `i18n/<language>/news.ts`. Adding a version: its items first in `WHATS_NEW` and its keys
+ * in the five languages; the dot of the logo button shows again until the new version is opened
+ * (`Preferences.whatsNewSeen`).
+ */
+import { t } from '../i18n'
+import type { IconName } from './icons'
+
+export interface NewsItem {
+  icon: IconName
+  readonly title: string
+  readonly text: string
+}
+
+export interface NewsVersion {
+  version: string
+  items: readonly NewsItem[]
+}
+
+export const WHATS_NEW: readonly NewsVersion[] = [
+  {
+    version: '1.0',
+    items: [
+      { icon: 'mountain', get title() { return t('news.v10.film.title') }, get text() { return t('news.v10.film.text') } },
+      { icon: 'clapperboard', get title() { return t('news.v10.timeline.title') }, get text() { return t('news.v10.timeline.text') } },
+      { icon: 'cloud-sun', get title() { return t('news.v10.light.title') }, get text() { return t('news.v10.light.text') } },
+      { icon: 'layers', get title() { return t('news.v10.overlay.title') }, get text() { return t('news.v10.overlay.text') } },
+      { icon: 'download', get title() { return t('news.v10.export.title') }, get text() { return t('news.v10.export.text') } },
+    ],
+  },
+]
+
+/** The newest version of the list: what `Preferences.whatsNewSeen` is compared with. */
+export const LATEST_NEWS = WHATS_NEW[0].version
