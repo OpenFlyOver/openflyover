@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## 1.0.1 (December 2026)
+
+- **Dependencies of the app updated**, security fixes included: the list is in the commits since 1.0.0.
+
 ## 1.0.0 (December 2026)
 
 The first stable version of OpenFlyover: the track of an outing turned into a 3D flyover film, over the real terrain,

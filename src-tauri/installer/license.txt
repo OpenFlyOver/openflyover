@@ -25,28 +25,24 @@ OTHER DEALINGS IN THE SOFTWARE.
 LICENCES DES COMPOSANTS UTILISÉS
 ================================
 
-OpenFlyover redistribue 135 paquets npm et 493 bibliothèques Rust, ainsi que des polices
+OpenFlyover redistribue 105 paquets npm et 493 bibliothèques Rust, ainsi que des polices
 et des icônes, chacun sous sa propre licence. Les composants sont regroupés ci-dessous
 par licence ; une double licence est classée dans le premier des groupes ci-dessous
 qu’elle propose.
 
-MIT (seule, ou au choix avec une autre licence permissive) : 521 composants
+MIT (seule, ou au choix avec une autre licence permissive) : 505 composants
 
-npm : @babel/runtime, @monogrid/gainmap-js, @petamoriken/float16, @radix-ui/primitive,
-@radix-ui/react-avatar, @radix-ui/react-compose-refs, @radix-ui/react-context,
-@radix-ui/react-primitive, @radix-ui/react-slot, @radix-ui/react-use-callback-ref,
-@radix-ui/react-use-is-hydrated, @radix-ui/react-use-layout-effect, @react-three/drei,
+npm : @babel/runtime, @monogrid/gainmap-js, @petamoriken/float16, @react-three/drei,
 @react-three/fiber, @react-three/postprocessing, @takram/three-atmosphere,
 @takram/three-clouds, @takram/three-geospatial, @tauri-apps/api,
 @tauri-apps/plugin-dialog, @tauri-apps/plugin-fs, @tauri-apps/plugin-process,
 @tauri-apps/plugin-updater, @tweenjs/tween.js, @types/dom-mediacapture-transform,
 @types/dom-webcodecs, @types/draco3d, @types/offscreencanvas, @types/react,
-@types/react-dom, @types/react-reconciler, @types/stats.js, @types/three, @types/webxr,
-@use-gesture/core, @use-gesture/react, aria-hidden, astronomy-engine, base64-js,
-bidi-js, buffer, camera-controls, client-only, clsx, cross-env, cross-spawn, csstype,
-detect-gpu, dom-helpers, fflate, glsl-noise, immediate, input-otp, is-promise, its-fine,
-js-tokens, lie, loose-envify, maath, meshline, meshoptimizer, object-assign, path-key,
-prop-types, react, react-dom, react-is, react-merge-refs, react-use-measure,
+@types/react-reconciler, @types/stats.js, @types/three, @types/webxr, @use-gesture/core,
+@use-gesture/react, aria-hidden, astronomy-engine, base64-js, bidi-js, buffer,
+camera-controls, client-only, clsx, cross-env, cross-spawn, csstype, detect-gpu, fflate,
+glsl-noise, immediate, input-otp, is-promise, its-fine, lie, maath, meshline,
+meshoptimizer, path-key, react, react-dom, react-merge-refs, react-use-measure,
 require-from-string, scheduler, shebang-command, shebang-regex, stats-gl, stats.js,
 suspend-react, tagged-tag, tailwind-variants, tailwindcss, three, three-mesh-bvh,
 three-stdlib, tiny-invariant, troika-three-text, troika-three-utils,
@@ -122,16 +118,12 @@ windows-targets, windows-threading, windows-version, winnow, winreg, wit-bindgen
 x11, x11-dl, xattr, zbus, zbus_macros, zbus_names, zcheapstr, zeroize, zip, zmij,
 zvariant, zvariant_derive, zvariant_utils.
 
-Apache-2.0 : 32 composants
+Apache-2.0 : 19 composants
 
-npm : @adobe/react-spectrum, @adobe/react-spectrum-ui, @adobe/react-spectrum-workflow,
-@dimforge/rapier3d-compat, @heroui/react, @heroui/styles, @internationalized/date,
+npm : @dimforge/rapier3d-compat, @heroui/react, @heroui/styles, @internationalized/date,
 @internationalized/number, @internationalized/string, @mediapipe/tasks-vision,
-@react-aria/color, @react-aria/ssr, @react-aria/utils, @react-spectrum/color,
-@react-spectrum/provider, @react-stately/color, @react-stately/utils,
-@react-types/color, @react-types/shared, @spectrum-icons/ui, @spectrum-icons/workflow,
-@swc/helpers, draco3d, hls.js, promise-worker-transferable, react-aria,
-react-aria-components, react-stately.
+@react-types/shared, @swc/helpers, draco3d, hls.js, promise-worker-transferable,
+react-aria, react-aria-components, react-stately.
 
 Rust : dunce, sync_wrapper, tao, target-lexicon.
 
@@ -143,9 +135,9 @@ npm : isexe, n8ao, potpack, which.
 
 Rust : libloading, rustls-webpki, untrusted.
 
-BSD (2 ou 3 clauses) : 5 composants
+BSD (2 ou 3 clauses) : 4 composants
 
-npm : ieee754, react-transition-group.
+npm : ieee754.
 
 Rust : alloc-no-stdlib, alloc-stdlib, subtle.
 
