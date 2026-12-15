@@ -129,13 +129,21 @@ export function planImagerySubtiles(key: TileKey, source: ImagerySource, zoomOff
 type CompositeCanvas = OffscreenCanvas | HTMLCanvasElement
 type Canvas2D = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
 
+/**
+ * Wait before freeing an uploaded canvas. WebKit (every iOS browser) can read the canvas after `texImage2D` returns:
+ * a canvas emptied at once gave a black terrain on iPhone.
+ */
+const CANVAS_RELEASE_DELAY_MS = 1000
+
 /** The GPU has the pixels: free the canvas (WebKit keeps a canvas's backing store until the next GC otherwise). */
 function releaseCanvas(texture: Texture): void {
-  const canvas = texture.image as CompositeCanvas | null
-  if (!canvas) return
-  canvas.width = canvas.height = 0
-  texture.image = null
-  texture.userData.released = true
+  setTimeout(() => {
+    const canvas = texture.image as CompositeCanvas | null
+    if (!canvas) return
+    canvas.width = canvas.height = 0
+    texture.image = null
+    texture.userData.released = true
+  }, CANVAS_RELEASE_DELAY_MS)
 }
 
 function createTexture(canvas: CompositeCanvas, key: TileKey): Texture {

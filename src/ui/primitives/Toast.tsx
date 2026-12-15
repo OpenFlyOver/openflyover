@@ -41,9 +41,13 @@ const VARIANTS = { success: 'success', info: 'accent', error: 'danger' } as cons
 const TOASTER = 'pointer-events-none absolute bottom-4 left-1/2 z-6 w-[min(460px,calc(100%_-_32px))] -translate-x-1/2'
 /** HeroUI's region sits at the foot of the live region instead of the window. */
 const REGION = 'absolute inset-x-0 bottom-0 w-full min-w-0 translate-none'
-/** A message: the ink chrome in both themes like the tooltips and menus; an error has a bar of its colour on the left. */
+/**
+ * A message: the ink chrome in both themes like the tooltips and menus; an error has a bar of its colour on the left.
+ * `translate-none`: on iOS HeroUI shifts each message by half its width (`-translate-x-1/2`) to centre it on a region
+ * of no width; ours is as wide as the live region, so the message went off the left edge.
+ */
 const MESSAGE =
-  'group chrome-focus inset-x-0 mx-auto w-fit max-w-full items-start gap-2 rounded-md border border-ink-soft bg-chrome-raised py-1 pr-1 pl-3 text-body text-white shadow-pop ' +
+  'group chrome-focus inset-x-0 mx-auto w-fit max-w-full translate-none items-start gap-2 rounded-md border border-ink-soft bg-chrome-raised py-1 pr-1 pl-3 text-body text-white shadow-pop ' +
   'data-[kind=error]:border-l-4 data-[kind=error]:border-l-(--status-error-on-dark) ' +
   'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-light focus-visible:shadow-none'
 const INDICATOR = 'mt-1.5 p-0 text-glacier group-data-[kind=error]:text-(--status-error-on-dark)'

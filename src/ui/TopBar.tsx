@@ -17,9 +17,9 @@ import { withShortcut } from './shortcuts'
 import { Button, Menu, Radio, RadioGroup, TextField, Tip } from './primitives'
 import type { ButtonProps, MenuItem } from './primitives'
 
-/** Project name input: reads as text on the bar, a frame on hover, a light field while edited. */
+/** Project name input: reads as text on the bar, a frame on hover, a light field while edited. 16 px on a touch screen: iOS zooms into smaller fields. */
 const NAME_INPUT =
-  'h-control w-full rounded-sm border border-transparent bg-transparent px-2 text-body font-medium text-ellipsis text-white transition-ui ' +
+  'h-control w-full rounded-sm border border-transparent bg-transparent px-2 text-body touch:text-[16px] font-medium text-ellipsis text-white transition-ui ' +
   'placeholder:text-glacier hover:border-white/20 focus:bg-white focus:text-ink focus:placeholder:text-ink-soft'
 
 /** The save icon: a dot while changes are not saved, the light accent for a few seconds once they are (`data-save-state`). */

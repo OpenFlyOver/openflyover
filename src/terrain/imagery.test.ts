@@ -266,13 +266,17 @@ describe('loadImageryTexture', () => {
     expect(texture.version).toBeGreaterThan(0) // needsUpdate was set (write-only setter bumping version)
   })
 
-  it('releases the canvas once the GPU has the pixels (the renderer calls onUpdate after the upload)', async () => {
+  it('releases the canvas a second after the upload (the renderer calls onUpdate after it; WebKit still reads the canvas)', async () => {
     const fetcher = fakeFetcher((url) => Promise.resolve(bitmapFor(url)))
     const texture = await load(KEY, source(), fetcher, { zoomOffset: 1 })
     const canvas = texture.image as FakeOffscreenCanvas
     expect(canvas.width).toBe(512) // not uploaded yet: still needed
     expect(texture.userData.released).toBeUndefined()
+    vi.useFakeTimers()
     texture.onUpdate?.(texture)
+    expect(canvas.width).toBe(512) // just uploaded: WebKit may not have copied it yet
+    vi.advanceTimersByTime(1000)
+    vi.useRealTimers()
     expect(canvas.width).toBe(0)
     expect(canvas.height).toBe(0)
     expect(texture.image).toBeNull()
