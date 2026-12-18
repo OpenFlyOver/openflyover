@@ -1,6 +1,7 @@
 # Dependabot's minor and patch updates merge on their own once the checks required on master (lint, test, build,
 # rust) are green. A major version, or a group that holds one, stays open for a person: read its changelog first
-# (« Upgrade a dependency » in the handbook). One-time settings: Settings › General › Allow auto-merge, and a rule on
+# (« Upgrade a dependency » in the handbook), and so does the « rendering » group of .github/dependabot.yml (three.js,
+# the video encoder): run the e2e on it first (`gh workflow run e2e.yml --ref <branch>`). One-time settings: Settings › General › Allow auto-merge, and a rule on
 # master that requires those checks, or the merge would not wait for them.
 name: Dependabot auto-merge
 
@@ -18,7 +19,8 @@ jobs:
     steps:
       - id: meta
         uses: dependabot/fetch-metadata@v3
-      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
+      # the « rendering » group (.github/dependabot.yml) is checked by the e2e, by hand, before it merges
+      - if: steps.meta.outputs.update-type != 'version-update:semver-major' && steps.meta.outputs.dependency-group != 'rendering'
         run: gh pr merge --auto --squash "$PR"
         env:
           PR: ${{ github.event.pull_request.html_url }}
