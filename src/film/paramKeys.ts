@@ -32,7 +32,7 @@ export interface ParamSpec {
   format(value: number): string
 }
 
-const signed = (n: number, digits = 2) => `${n > 0 ? '+' : ''}${formatNumberIntl(n, digits)}`
+const signed = (n: number, digits = 2) => `${n > 0 ? '+' : ''}${formatNumberIntl(n, digits, Math.min(digits, 1))}`
 
 /** A colour setting as « Lumière › Couleurs » shows it, on its keys too: « −25 », « +30 », « 35 % » for the vignetting. */
 export function gradingText(key: keyof GradingValues, value: number): string {
@@ -70,8 +70,8 @@ export const PARAM_SPECS: Record<FilmParam, ParamSpec> = {
     },
     min: -4,
     max: 4,
-    step: 0.1,
-    format: (v) => t('film.param.exposureValue', { value: signed(v, 1) }),
+    step: 0.05,
+    format: (v) => t('film.param.exposureValue', { value: signed(v, 2) }),
   },
   sunHour: {
     get label() {
@@ -93,7 +93,7 @@ export const PARAM_SPECS: Record<FilmParam, ParamSpec> = {
     },
     min: 0,
     max: 1,
-    step: 0.05,
+    step: 0.01,
     format: (v) => t('film.param.percentValue', { value: Math.round(v * 100) }),
   },
   // how much of the weather shows: the scene's (grey sky, haze), the clouds of « Météo » and the overlay's weather panel; 0 fades them out
@@ -103,7 +103,7 @@ export const PARAM_SPECS: Record<FilmParam, ParamSpec> = {
     },
     min: 0,
     max: 1,
-    step: 0.05,
+    step: 0.01,
     format: (v) => t('film.param.percentValue', { value: Math.round(v * 100) }),
   },
 }

@@ -13,7 +13,7 @@ import type { JunctionCard, JunctionKind } from '../film/model'
 import { t, useT } from '../i18n'
 import { WIDGET_SIZE_MAX, WIDGET_SIZE_MIN } from '../overlay/settings'
 import { AnchorPicker } from './AnchorPicker'
-import { formatNumber } from './format'
+import { formatNumber, formatShort } from './format'
 import { FilmTextStyleFields } from './OverlayPanel'
 import { RangeField } from './PanelSection'
 import { Checkbox, Chip, Radio, RadioGroup, Select, TextField } from './primitives'
@@ -104,7 +104,7 @@ export function JunctionTransitionFields({
 }
 
 /** Range of the size of a stage card (×, as a text's). */
-const SIZE_RANGE = { min: WIDGET_SIZE_MIN, max: WIDGET_SIZE_MAX, step: 0.1 }
+const SIZE_RANGE = { min: WIDGET_SIZE_MIN, max: WIDGET_SIZE_MAX, step: 0.01 }
 
 /**
  * Settings of a stage card « À la suite », the common card's (Trace › Plusieurs traces) or one card's (the inspector of
@@ -160,7 +160,7 @@ export function StageCardFields({ card, onChange }: { card: JunctionCard; onChan
         label={t('inspector.junction.size')}
         {...SIZE_RANGE}
         value={card.size}
-        format={(v) => `×${formatNumber(v, 1)}`}
+        format={(v) => `×${formatShort(v)}`}
         onChange={(size) => onChange({ size })}
         wide={false}
       />

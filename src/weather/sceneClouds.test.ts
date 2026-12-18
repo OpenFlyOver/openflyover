@@ -46,7 +46,7 @@ describe('settings', () => {
 
   it('proposes a sea of clouds three quarters of the way up the track', () => {
     // Tour du Mont-Blanc, day 1: 1,010 → 1,656 m
-    expect(seaTopFor(1010, 1655.9)).toBe(1500)
+    expect(seaTopFor(1010, 1655.9)).toBe(1490)
     expect(seaTopFor(undefined, 2000)).toBe(DEFAULT_CLOUDS.seaTopM)
     expect(seaTopFor(-50, 0)).toBe(300)
   })

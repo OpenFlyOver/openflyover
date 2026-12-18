@@ -26,7 +26,7 @@ export const DEFAULT_PACING: PacingSettings = {
 
 /** Slider ranges (also the validity ranges of a loaded project). */
 export const PACING_RANGES = {
-  transitionS: { min: 0.5, max: 4, step: 0.25 },
+  transitionS: { min: 0.5, max: 4, step: 0.05 },
 } as const satisfies Partial<Record<keyof PacingSettings, { min: number; max: number; step: number }>>
 
 /** A peak at most this far from the track is a highlight (metres). */

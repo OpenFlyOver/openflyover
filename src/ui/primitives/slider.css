@@ -56,6 +56,36 @@
   background: var(--slider-accent, var(--accent));
 }
 
+/*
+ * With an `origin` (a signed setting) the fill is the Slider's own element, from the origin to the thumb, and a tick marks the
+ * origin. The fill has no rounded end at the origin and starts at the exact place (no half thumb to hide behind).
+ */
+.slider--field[data-orientation] .slider__fill.slider__fill--origin {
+  position: absolute;
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  border-radius: 0;
+}
+
+.slider--field .slider__origin {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 1px;
+  background: var(--text-1);
+}
+
+/* « Température »: the rail shows the way, cool blue to the left, warm amber to the right (the fill would hide it) */
+.slider--field.slider--warmth .slider__track::before {
+  background: linear-gradient(to right, var(--color-accent-light), var(--color-white), var(--color-amber-light));
+}
+
+.slider--field.slider--warmth[data-orientation] .slider__fill {
+  background: transparent;
+}
+
 .slider--field[data-orientation] .slider__thumb {
   top: 50%;
   width: 16px;

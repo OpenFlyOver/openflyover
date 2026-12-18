@@ -34,7 +34,7 @@ import { NightSettings } from './NightSettings'
 import { PanelKeys } from './KeyControls'
 import { InfoTip, ModeGate, PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
 import { CONTOUR_INTERVAL_RANGE, CONTOUR_OPACITY_RANGE } from '../terrain/contours'
-import { formatEv, formatNumber, formatPercent } from './format'
+import { formatEv, formatNumber, formatPercent, formatShort } from './format'
 import { Button, Checkbox, ColorField, DateField, Radio, RadioGroup, Select, Slider, Switch } from './primitives'
 
 const ZOOM_OFFSETS: { value: Settings['imageryZoomOffset']; label: string }[] = [
@@ -60,13 +60,13 @@ const ZOOM_OFFSETS: { value: Settings['imageryZoomOffset']; label: string }[] = 
 
 const EXAGGERATION_MIN = 1
 const EXAGGERATION_MAX = 3
-const EXAGGERATION_STEP = 0.1
+const EXAGGERATION_STEP = 0.01
 
 /** « Clarté des nuits »: stops added to the night fill light, none to a full moon's worth */
 const NIGHT_LIGHT_EV_MAX = 4
-const NIGHT_LIGHT_EV_STEP = 0.5
+const NIGHT_LIGHT_EV_STEP = 0.05
 
-const WEATHER_STRENGTH_STEP = 0.05
+const WEATHER_STRENGTH_STEP = 0.01
 
 /** 10.5 -> "10 h 30" */
 function formatHour(hour: number): string {
@@ -489,7 +489,7 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
           label={t('light.clouds.cover')}
           min={0}
           max={1}
-          step={0.05}
+          step={0.01}
           value={clouds.coverage}
           defaultValue={DEFAULT_SETTINGS.clouds.coverage}
           format={formatPercent}
@@ -619,7 +619,7 @@ function WaterControl() {
             label={t('light.water.strength')}
             min={0}
             max={1}
-            step={0.05}
+            step={0.01}
             value={water.strength}
             format={formatPercent}
             onChange={(strength) => setSetting('water', { ...water, strength })}
@@ -748,7 +748,7 @@ export function MapSettings() {
               tip={t('light.map.vividTip')}
               min={0}
               max={1}
-              step={0.05}
+              step={0.01}
               value={settings.imageryVivid}
               format={formatPercent}
               onChange={(vivid) => setSetting('imageryVivid', vivid)}
@@ -783,7 +783,7 @@ export function MapSettings() {
 
       <PanelSection
         title={t('light.map.terrain')}
-        summary={`${t('light.map.exaggeration')} ×${formatNumber(settings.exaggeration, 1)}`}
+        summary={`${t('light.map.exaggeration')} ×${formatShort(settings.exaggeration)}`}
         keys={['exaggeration', 'demClean', 'terrainSourceId']}
       >
         <SettingRow label={t('light.map.terrainSource')} value={terrainName} paths={['terrainSourceId']} min="expert">
@@ -808,7 +808,7 @@ export function MapSettings() {
           step={EXAGGERATION_STEP}
           value={settings.exaggeration}
           defaultValue={DEFAULT_SETTINGS.exaggeration}
-          format={(v) => `×${formatNumber(v, 1)}`}
+          format={(v) => `×${formatShort(v)}`}
           onChange={(exaggeration) => setSetting('exaggeration', exaggeration)}
           wide={false}
         />
