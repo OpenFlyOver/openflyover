@@ -92,7 +92,7 @@ const messages: Messages['film'] = {
   // ---- Película automática (src/film/autoFilm.ts, src/ui/AutoFilmDialog.tsx)
   'auto.title': 'Película automática',
   'auto.sectionHint': 'En un clic: la duración, la cámara, los títulos y el formato de exportación de una película lista para publicar. Todo se puede modificar después.',
-  'auto.needTrack': 'Importa un recorrido para crear una película automática.',
+  'auto.needTrack': 'Importa un track para crear una película automática.',
   'auto.open': 'Elegir una plantilla…',
   'express.length': 'Duración',
   'express.format': 'Formato',
@@ -100,7 +100,7 @@ const messages: Messages['film'] = {
   'express.vertical': 'Vertical 9:16',
   'express.activity': 'Actividad',
   'express.customize': 'Personalizar',
-  'express.customizeHint': 'Abre el editor completo con esta película: todas las pestañas de ajustes y la línea de tiempo. No se pierde nada. Para volver aquí: Ajustes › Modo de la interfaz › Principiante.',
+  'express.customizeHint': 'Abre el editor completo con esta película, sin perder nada. Para volver aquí: Ajustes › Modo de la interfaz › Principiante.',
   'auto.intro': 'Todo se puede modificar después, y «Deshacer» lo revierte.',
   'auto.apply': 'Aplicar',
   'auto.applyNamed': 'Aplicar la plantilla «{name}»',

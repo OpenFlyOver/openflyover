@@ -55,7 +55,7 @@ export default {
   'panel.title': 'Météo de la sortie',
   'panel.enable': 'Météo du jour de la sortie (Open-Meteo)',
   'panel.off': 'Désactivée : aucune demande envoyée.',
-  'panel.keyed': 'Des images clés de la ligne « Météo » de la timeline pilotent la météo le long de la trace : l’interrupteur modifie alors l’image clé placée au marqueur (elle est créée au besoin).',
+  'panel.keyed': 'Les images clés de la piste « Météo » pilotent la météo : l’interrupteur modifie l’image clé au marqueur.',
   'panel.loading': 'Chargement de la météo…',
   'panel.stageError': 'Météo des étapes suivantes : {reason}',
   'panel.forecast': 'Prévision',

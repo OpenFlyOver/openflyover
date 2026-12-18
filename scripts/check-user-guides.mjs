@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Checks that the user guide exists in every language of the interface (src/i18n/languages.ts) and that the
- * translations keep the structure of the English one (docs/user-guide.html): the same anchors, the same links inside
+ * Checks that the user guide exists in English and in French (the interface has more languages, the guide these two)
+ * and that the French one keeps the structure of the English one (docs/user-guide.html): the same anchors, the same links inside
  * the page, the same pictures, the right `lang`, and the language links to every other page. Run by the CI (lint job):
  * a section added to one guide and not to the others fails here.
  *
@@ -12,7 +12,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const codes = [...readFileSync(resolve(ROOT, 'src/i18n/languages.ts'), 'utf8').matchAll(/\{ code: '([a-z]{2})'/g)].map((m) => m[1])
+const codes = ['en', 'fr']
 const fileOf = (code) => `docs/user-guide${code === 'en' ? '' : `.${code}`}.html`
 
 /** The parts of a page that must not differ between languages. */
@@ -31,7 +31,7 @@ const english = skeleton(readFileSync(resolve(ROOT, fileOf('en')), 'utf8'))
 for (const code of codes) {
   const file = fileOf(code)
   if (!existsSync(resolve(ROOT, file))) {
-    problems.push(`${file}: missing (the interface is offered in « ${code} »)`)
+    problems.push(`${file}: missing`)
     continue
   }
   const html = readFileSync(resolve(ROOT, file), 'utf8')

@@ -99,7 +99,7 @@ describe('stored form', () => {
 /** what the other window's write looks like here (no StorageEvent outside a browser) */
 const storageEvent = (key: string, newValue: string) => Object.assign(new Event('storage'), { key, newValue })
 
-describe('two windows (desktop « File de rendus »)', () => {
+describe('two windows (desktop « File d’exports »)', () => {
   it('a snapshot kept in a file is not copied into the storage, and its item still waits after a restart', () => {
     const stored = item('a', { stored: true, snapshot: 'x'.repeat(MAX_SNAPSHOT_CHARS + 1) })
     expect(JSON.parse(serialiseQueue([stored])).items[0].snapshot).toBeNull()

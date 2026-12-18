@@ -2,10 +2,10 @@ import type { Messages } from '../messages'
 
 const messages: Messages['home'] = {
   'empty.title': 'Die Tour von oben gesehen',
-  'empty.pitch': 'Machen Sie aus einem GPS-Track einen 3D-Überflugfilm, mit dem Relief, dem Wetter des Tages und Ihrer Musik.',
+  'empty.pitch': 'Machen Sie aus einem GPS-Track einen 3D-Überflugfilm, mit dem Gelände, dem Wetter des Tages und Ihrer Musik.',
   'empty.pointFree': 'Kostenlos und quelloffen',
   'empty.pointNoAccount': 'Ohne Konto',
-  'empty.pointLocal': 'Ihre Strecke verlässt nie Ihr Gerät',
+  'empty.pointLocal': 'Ihr Track verlässt nie Ihr Gerät',
   'empty.news': 'Neu in {version}',
   'empty.links': 'Links',
   'empty.download': 'Desktop-App (Windows, macOS, Linux)',

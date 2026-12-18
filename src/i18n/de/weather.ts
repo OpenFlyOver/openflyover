@@ -57,7 +57,7 @@ const messages: Messages['weather'] = {
   'panel.title': 'Wetter der Tour',
   'panel.enable': 'Wetter am Tag der Tour (Open-Meteo)',
   'panel.off': 'Deaktiviert: keine Anfrage gesendet.',
-  'panel.keyed': 'Keyframes der Zeile „Wetter“ der Zeitleiste steuern das Wetter entlang der Strecke: Der Schalter ändert dann den Keyframe an der Marker-Position (bei Bedarf wird einer angelegt).',
+  'panel.keyed': 'Die Keyframes der Spur „Wetter“ steuern das Wetter: Der Schalter ändert den Keyframe am Marker.',
   'panel.loading': 'Wetter wird geladen…',
   'panel.stageError': 'Wetter der weiteren Etappen: {reason}',
   'panel.forecast': 'Vorhersage',

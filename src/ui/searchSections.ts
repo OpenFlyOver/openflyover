@@ -3,6 +3,7 @@
  * person types against their titles (no accents, no case, every word must be found). The section titles are the ones of
  * `PanelSection`, which carries them in `data-panel-section` so that `revealSection` can find the section on the screen.
  */
+import { createContext } from 'react'
 import { t } from '../i18n'
 import type { MessageKey } from '../i18n'
 import type { ShellTab, UiMode } from './shell'
@@ -71,6 +72,18 @@ function rank(title: string, word: string): number | null {
   return title.includes(word) ? 2 : null
 }
 
+function toMatch(entry: SectionEntry, mode: UiMode): SectionMatch {
+  // a section of the editor's tabs, which the express mode leaves out, needs the first mode of the editor at least
+  const min = entry.min ?? (EXPRESS_TABS.includes(entry.tab) ? undefined : 'confirme')
+  return { tab: entry.tab, title: t(entry.title), tabLabel: t(`shell.tab.${entry.tab}`), needs: min && !modeAtLeast(mode, min) ? min : undefined }
+}
+
+/** The section titled `title`, as the search offers it (a panel's link to another section, `SectionLink`). */
+export function sectionMatch(title: MessageKey, mode: UiMode): SectionMatch | undefined {
+  const entry = SECTIONS.find((e) => e.title === title)
+  return entry && toMatch(entry, mode)
+}
+
 /**
  * The sections of the `tabs` that match `query`: every word of the query must be in the title or in the name of the tab; best
  * matches first, then the order of the panels. An empty query lists every section, the ones the `mode` hides too.
@@ -80,10 +93,9 @@ export function searchSections(query: string, tabs: readonly ShellTab[], mode: U
   const found: { match: SectionMatch; score: number; order: number }[] = []
   SECTIONS.forEach((entry, order) => {
     if (!tabs.includes(entry.tab)) return
-    const title = t(entry.title)
-    const tabLabel = t(`shell.tab.${entry.tab}`)
-    const folded = foldText(title)
-    const foldedTab = foldText(tabLabel)
+    const match = toMatch(entry, mode)
+    const folded = foldText(match.title)
+    const foldedTab = foldText(match.tabLabel)
     const foldedAlso = foldText((entry.also ?? []).map((key) => t(key)).join(' '))
     let score = 0
     for (const word of words) {
@@ -96,9 +108,7 @@ export function searchSections(query: string, tabs: readonly ShellTab[], mode: U
       if (best === null) return
       score += best
     }
-    // a section of the editor's tabs, which the express mode leaves out, needs the first mode of the editor at least
-    const min = entry.min ?? (EXPRESS_TABS.includes(entry.tab) ? undefined : 'confirme')
-    found.push({ match: { tab: entry.tab, title, tabLabel, needs: min && !modeAtLeast(mode, min) ? min : undefined }, score, order })
+    found.push({ match, score, order })
   })
   return found.sort((a, b) => a.score - b.score || a.order - b.order).map((f) => f.match)
 }
@@ -107,6 +117,9 @@ export function searchSections(query: string, tabs: readonly ShellTab[], mode: U
 export function isSectionShown(title: string): boolean {
   return Array.from(document.querySelectorAll<HTMLElement>('details[data-panel-section]')).some((d) => d.dataset.panelSection === title)
 }
+
+/** Opens a section as the search does, for a panel's `SectionLink` (given by the shell, `App`). */
+export const SectionOpener = createContext<((match: SectionMatch) => void) | null>(null)
 
 /** How long the section found stays outlined (ms). */
 const FOUND_MS = 1600

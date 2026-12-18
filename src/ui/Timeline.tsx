@@ -2029,7 +2029,9 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
       data-centred={centred || undefined}
       data-timeline=""
       data-folded={collapsed || undefined}
-      className={`${ROOT} ${centred ? 'min-h-0 flex-auto' : 'flex-none'}${!collapsed && !centred ? ` ${PHONE_SHEET} ${WIDE_MAX} timeline-sized:h-(--timeline-h)` : ''}`}
+      // the export reads the film live: nothing on the timeline changes while it runs
+      inert={exporting}
+      className={`${ROOT}${centred ? 'min-h-0 flex-auto' : 'flex-none'}${!collapsed && !centred ? ` ${PHONE_SHEET} ${WIDE_MAX} timeline-sized:h-(--timeline-h)` : ''}`}
       role="group"
       aria-label={t('timeline.aria', { name: track.name })}
       onDragOver={(e) => {

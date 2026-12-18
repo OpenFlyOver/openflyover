@@ -127,6 +127,21 @@ describe('ExportPanel, the film once exported', () => {
   })
 })
 
+describe('ExportPanel, an export that failed', () => {
+  const button = (host: HTMLElement, label: string) => [...host.querySelectorAll('button')].find((b) => b.textContent?.startsWith(label))
+
+  it('offers « Réessayer » when nothing can be resumed, « Reprendre » when frames were kept', async () => {
+    const { host } = await mount()
+    await act(async () => useExportStore.getState().fail('disque plein'))
+    expect(host.textContent).toContain('disque plein')
+    expect(button(host, 'Réessayer')).toBeDefined()
+    expect(button(host, 'Reprendre')).toBeUndefined()
+    await act(async () => useExportStore.getState().fail('disque plein', 12))
+    expect(button(host, 'Réessayer')).toBeUndefined()
+    expect(button(host, 'Reprendre')).toBeDefined()
+  })
+})
+
 describe('ExportPanel, « Plusieurs formats »', () => {
   it('« Un film par trace » disabled says why in a visible sentence', async () => {
     device.folders = false

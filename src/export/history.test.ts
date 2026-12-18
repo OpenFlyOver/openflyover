@@ -314,13 +314,13 @@ describe('where the time went', () => {
 
   it('splits the render (GPU when measured), the tiles, the composing, the video frame and the encoder wait', () => {
     expect(timingsSummary(split)).toBe(
-      "rendu 50,0 s (GPU 21,0 s), 1,4 rendu par image, tuiles 3,0 s, composition 6,0 s, image vidéo 1,5 s, attente de l'encodeur 2,5 s",
+      "rendu 50,0 s (GPU 21,0 s), 1,4 rendu par image, images de carte 3,0 s, composition 6,0 s, image vidéo 1,5 s, attente de l'encodeur 2,5 s",
     )
     // a few queries lost: the average of the measured ones, marked as an estimate
     expect(timingsSummary({ ...split, gpuMs: 15_000, gpuRenders: 100 })).toContain('(GPU ≈ 21,0 s)')
     expect(timingsSummary({ ...split, gpuRenders: 0, gpuMs: 0 })).toMatch(/^rendu 50,0 s, /)
     // an entry recorded before the split: the composing and encoding together
-    expect(timingsSummary({ ...EMPTY_TIMINGS, renderMs: 1000, waitMs: 2000, encodeMs: 3000 })).toBe('rendu 1,0 s, tuiles 2,0 s, composition et encodage 3,0 s')
+    expect(timingsSummary({ ...EMPTY_TIMINGS, renderMs: 1000, waitMs: 2000, encodeMs: 3000 })).toBe('rendu 1,0 s, images de carte 2,0 s, composition et encodage 3,0 s')
   })
 
   it('keeps the tile preload, and counts as « autre » what no line counts, so that the lines add up to the total', () => {
@@ -329,7 +329,7 @@ describe('where the time went', () => {
     expect(parseHistory(serialiseHistory([e]))[0]).toEqual(e)
     // 90 s in all: 20 s of preload, 50 + 3 + 10 s in the lines, 7 s left
     expect(Object.fromEntries(entryDetails(e).map((r) => [r.label, r.value]))['Répartition']).toBe(
-      "rendu 50,0 s (GPU 21,0 s), 1,4 rendu par image, préchargement des tuiles 20,0 s, tuiles 3,0 s, composition 6,0 s, image vidéo 1,5 s, attente de l'encodeur 2,5 s, autre 7,0 s",
+      "rendu 50,0 s (GPU 21,0 s), 1,4 rendu par image, préchargement des images de carte 20,0 s, images de carte 3,0 s, composition 6,0 s, image vidéo 1,5 s, attente de l'encodeur 2,5 s, autre 7,0 s",
     )
     // nothing left over (rounding): no « autre »
     expect(timingsSummary(split, 63_050)).not.toContain('autre')
@@ -337,7 +337,7 @@ describe('where the time went', () => {
   })
 
   it('tells the wait for the graphics card apart, only where it was measured', () => {
-    expect(timingsSummary({ ...split, gpuWaitMs: 4_000 })).toContain('tuiles 3,0 s, attente de la carte graphique 4,0 s, composition 6,0 s')
+    expect(timingsSummary({ ...split, gpuWaitMs: 4_000 })).toContain('images de carte 3,0 s, attente de la carte graphique 4,0 s, composition 6,0 s')
     expect(timingsSummary({ ...split, gpuWaitMs: 0 })).not.toContain('carte graphique')
   })
 
@@ -365,7 +365,7 @@ describe('where the time went', () => {
     expect(e).toMatchObject({ renders: 140, gpuMs: 21_000, gpuRenders: 140, composeMs: 6000, frameMs: 1500, encodeWaitMs: 2500, givenUp: 1, hardware: true })
     expect(parseHistory(serialiseHistory([e]))[0]).toEqual(e)
     const rows = Object.fromEntries(entryDetails(e).map((r) => [r.label, r.value]))
-    expect(rows['Tuiles abandonnées']).toBe('1 image')
+    expect(rows['Images de carte abandonnées']).toBe('1 image')
     expect(rows['Encodeur']).toBe('WebCodecs (navigateur), encodeur matériel')
     // an entry stored before: zeros, nothing invented
     const { renders: _r, gpuMs: _g, givenUp: _u, ...older } = e
@@ -405,7 +405,7 @@ describe('formatting', () => {
   it('lists every recorded setting with a French label', () => {
     const rows = settingsDetails(summariseSettings(DEFAULT_SETTINGS))
     expect(rows.map((r) => r.label)).toEqual(
-      expect.arrayContaining(['Atmosphère', 'Ombres', 'Nuages', 'Flou de bougé', 'Soleil', 'Fond de carte', 'Relief', 'Caméra']),
+      expect.arrayContaining(['Atmosphère', 'Ombres', 'Nuages', 'Flou de bougé', 'Soleil', 'Imagerie', 'Relief', 'Caméra']),
     )
     expect(rows.every((r) => r.value !== '' && !r.value.includes('undefined'))).toBe(true)
   })

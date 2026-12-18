@@ -1,7 +1,7 @@
 export default {
   off: 'Non',
   'shutter.label': 'Flou de bougé (obturateur)',
-  'shutter.tip': 'Effet de vitesse : les bords de l’image filent vers la direction du mouvement, le centre reste net, selon la vitesse de la caméra. À l’export, chaque image moyenne aussi jusqu’à 8 rendus (4 en qualité Standard) pendant l’ouverture de l’obturateur (export plus long quand la caméra bouge vite, sans surcoût à l’arrêt). Dans l’aperçu, il n’apparaît que pendant la lecture.',
+  'shutter.tip': 'Les bords de l’image filent dans le sens du mouvement, le centre reste net. L’export est plus long.',
   'bloom.label': 'Halo lumineux',
   'bloom.tip': 'Les zones claires rayonnent : soleil, neige, reflets sur l’eau.',
   'dof.label': 'Profondeur de champ',

@@ -92,8 +92,7 @@ To run your own copy of the website, see [`docs/self-hosting.md`](docs/self-host
 
 The same documents, in English, are on the [wiki](https://github.com/OpenFlyOver/openflyover/wiki), rebuilt from these files on every push: edit the files, not the wiki.
 
-The user guide is also available in [French](docs/user-guide.fr.html), [Spanish](docs/user-guide.es.html),
-[Italian](docs/user-guide.it.html) and [German](docs/user-guide.de.html). It quotes the interface labels in French,
+The user guide is also available in [French](docs/user-guide.fr.html). It quotes the interface labels in French,
 the reference language.
 
 ## Data sources and licenses

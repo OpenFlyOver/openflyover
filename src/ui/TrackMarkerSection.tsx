@@ -225,7 +225,7 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
       title={t('marker.track.title')}
       summary={[trackColorBy === 'none' ? t('marker.track.solid') : TRACK_METRICS[trackColorBy].label, `${formatShort(style.width)} px`, TRACK_DASH_LABELS[style.dash]].join(' · ')}
       keys={['trackColorBy', 'trackLegendAnchor', 'trackLegendShown', 'trackLegendFree', 'trackStyle', 'trackTail', 'trackRibbon']} hidden={hidden}>
-      <h3 className={GROUP}>{t('marker.track.lineGroup')}</h3>
+      <h3 className={GROUP}>{t('marker.track.animationGroup')}</h3>
       <div className="flex items-center gap-1">
         <Switch checked={style.drawOn || bilan} disabled={bilan} onChange={(on) => updateStyle({ drawOn: on })}>{t('marker.track.drawOn')}</Switch>
         <InfoTip text={t('marker.track.drawOnTip')} />
@@ -276,6 +276,7 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
           )}
         </>
       )}
+      <h3 className={GROUP}>{t('marker.track.lineGroup')}</h3>
       <SettingRow label={t('marker.track.colorBy')} value={colorModes.find((m) => m.mode === trackColorBy)?.label} paths={['trackColorBy']}>
         <div className="field">
           <label className="type-label" htmlFor={`${id}-color`}>

@@ -18,8 +18,8 @@ const messages: Messages['platform'] = {
   'app.gotIt': 'Ho capito',
   shareSave: 'Condividi / Salva',
   encoderNative: 'installa ffmpeg (sudo apt install ffmpeg), che codifica il video su questo sistema, poi riavvia l’applicazione; l’immagine fissa resta disponibile qui.',
-  encoderTouch: 'questo browser non riesce a salvare il video. Su telefono o tablet, esporta da Chrome (Android) o Safari 16.4 o successivo (iPhone, iPad); l’immagine fissa resta disponibile qui.',
-  encoderMissing: 'questo browser non riesce a salvare il video. Esporta da Chrome, Edge o un Firefox recente; l’immagine fissa resta disponibile qui.',
+  encoderTouch: 'questo browser non riesce a codificare il video. Su telefono o tablet, esporta da Chrome (Android) o Safari 16.4 o successivo (iPhone, iPad); l’immagine fissa resta disponibile qui.',
+  encoderMissing: 'questo browser non riesce a codificare il video. Esporta da Chrome, Edge o un Firefox recente; l’immagine fissa resta disponibile qui.',
   'error.noUpdate': 'Nessun aggiornamento da installare: esegui prima la ricerca.',
 }
 

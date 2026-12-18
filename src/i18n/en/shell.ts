@@ -43,7 +43,7 @@ const messages: Messages['shell'] = {
   'mode.hint.survol.confirme': 'Heading, lead room and smoothings: in Expert mode.',
   'mode.hint.habillage.confirme': 'Forced colours and fonts, label keyframes, credits: in Expert mode.',
   'mode.hint.export.debutant': 'Aspect ratio, resolution, frames per second, quality, several formats and poster: in Intermediate mode.',
-  'mode.hint.export.confirme': 'Encoding, PNG sequence, transparent background and direct recording: in Expert mode.',
+  'mode.hint.export.confirme': 'Encoding, PNG sequence, transparent background and direct saving: in Expert mode.',
   'rail.aria': 'Panels',
   'rail.tablist': 'Settings panels',
   'rail.expand': 'Expand the panel',
