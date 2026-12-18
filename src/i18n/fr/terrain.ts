@@ -1,5 +1,5 @@
 export default {
-  'layer.elevation': 'élévation',
+  'layer.elevation': 'relief',
   'layer.imagery': 'imagerie',
   'cause.network': 'erreur réseau ({detail})',
   'cause.timeout': 'pas de réponse en {seconds} s',

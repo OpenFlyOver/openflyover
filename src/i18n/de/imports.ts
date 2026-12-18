@@ -33,7 +33,7 @@ const messages: Messages['imports'] = {
   'kml.xmlMalformed': 'beschädigte Datei',
   'kml.xmlMalformedPlain': 'beschädigte Datei',
   'kml.notKml': 'das Wurzelelement ist nicht <kml>',
-  'kml.noPoint': 'keine Strecke und keine Linie gefunden',
+  'kml.noPoint': 'kein Track und keine Linie gefunden',
   'kml.defaultName': 'Track',
   'kml.defaultPoint': 'Punkt {n}',
   'kmz.invalid': 'Ungültige KMZ-Datei: {reason}',

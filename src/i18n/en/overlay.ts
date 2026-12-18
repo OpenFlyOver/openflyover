@@ -161,7 +161,7 @@ const messages: Messages['overlay'] = {
   'panel.profileWidthInStyle': 'In this style the profile takes the whole width of its place: only the height counts.',
   'panel.profileHeight': 'Height (% of the image)',
   'panel.minimap': 'Mini-map',
-  'panel.minimapHint': 'The whole route seen from above, north up, with the position.',
+  'panel.minimapHint': 'The whole track seen from above, north up, with the position.',
   'panel.northArrow': 'North arrow',
   'panel.weatherLogoText': 'Weather, logo and text',
   'panel.weather': 'Weather',

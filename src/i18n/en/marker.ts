@@ -112,7 +112,7 @@ const messages: Messages['marker'] = {
   'section.allKeyed': 'Every transition already has its keyframe.',
   'section.perStage': 'One marker per stage ({count})',
   'section.perDay': 'One marker per day ({count})',
-  'section.junctionHint': 'Places a marker keyframe at each transition; set them on the “Marker” row of the timeline.',
+  'section.junctionHint': 'Places a marker keyframe at each transition; set them on the “Marker” lane of the timeline.',
   'section.more': 'More options',
   'section.badge': 'Badge',
   'section.outlineColor': 'Outline colour',

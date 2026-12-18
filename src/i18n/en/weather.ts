@@ -57,7 +57,7 @@ const messages: Messages['weather'] = {
   'panel.title': 'Weather of the outing',
   'panel.enable': 'Weather on the day of the outing (Open-Meteo)',
   'panel.off': 'Off: no request sent.',
-  'panel.keyed': 'The keyframes of the “Weather” row set the weather: the switch edits the keyframe at the marker.',
+  'panel.keyed': 'The keyframes of the “Weather” lane set the weather: the switch edits the keyframe at the marker.',
   'panel.loading': 'Loading the weather…',
   'panel.stageError': 'Weather of the later stages: {reason}',
   'panel.forecast': 'Forecast',

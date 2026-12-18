@@ -66,7 +66,7 @@ const messages: Messages['settings'] = {
   'preferences.timeline.snapPlayhead': 'La testina',
   'preferences.timeline.snapBlocks': 'I blocchi e i keyframe',
   'preferences.timeline.snapRuler': 'I segni del righello',
-  'preferences.timeline.snapMarks': 'Transizioni e momenti salienti',
+  'preferences.timeline.snapMarks': 'Transizioni e punti salienti',
   'updates.title': 'Aggiornamenti',
   'updates.hint': 'OpenFlyover contatta GitHub (github.com) solo quando premi questo pulsante: nulla viene controllato o installato automaticamente.',
   'updates.check': 'Cerca aggiornamenti',

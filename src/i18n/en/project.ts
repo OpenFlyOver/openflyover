@@ -117,7 +117,7 @@ const messages: Messages['project'] = {
   'panel.presetDeleted': 'Preset “{name}” deleted',
   'panel.presetFull': 'Preset not saved: browser storage is full. It stays usable until the page is closed.',
   'presets.scope.tout': 'All settings',
-  'presets.scope.carte': 'Map and mood (map, relief, clouds, colours, lens)',
+  'presets.scope.carte': 'Map and mood (map, terrain, clouds, colours, lens)',
   'presets.scope.trace': 'Track and marker',
   'presets.scope.habillage': 'Overlay and 3D labels',
   'presets.scope.prise-de-vue': 'Shooting (camera, sun, exposure)',

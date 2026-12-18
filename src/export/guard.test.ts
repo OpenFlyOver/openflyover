@@ -261,18 +261,18 @@ describe('interrupted export', () => {
   })
 
   it('describes the breadcrumb', () => {
-    expect(describeBreadcrumb({ event: 'freeze', at: 0, textures: 5, tiles: 9 })).toMatch(/^freeze à .* · 5 tex, 9 tuiles$/)
-    expect(describeBreadcrumb({ event: 'freeze', at: 0, tiles: 9, pending: 3 })).toMatch(/ · 9 tuiles \(3 en attente\)$/)
+    expect(describeBreadcrumb({ event: 'freeze', at: 0, textures: 5, tiles: 9 })).toMatch(/^freeze à .* · 5 tex, 9 images de carte$/)
+    expect(describeBreadcrumb({ event: 'freeze', at: 0, tiles: 9, pending: 3 })).toMatch(/ · 9 images de carte \(3 en attente\)$/)
     expect(describeBreadcrumb({ event: 'freeze', at: 0, pending: 3 })).toMatch(/ · 3 en attente$/)
     // the terrain's detail lowered to keep a phone under its tile budget; full detail is not shown
-    expect(describeBreadcrumb({ event: 'freeze', at: 0, tiles: 9, lod: 3.8 })).toMatch(/ · 9 tuiles, détail ÷3,8$/)
-    expect(describeBreadcrumb({ event: 'freeze', at: 0, tiles: 9, lod: 1 })).toMatch(/ · 9 tuiles$/)
+    expect(describeBreadcrumb({ event: 'freeze', at: 0, tiles: 9, lod: 3.8 })).toMatch(/ · 9 images de carte, détail ÷3,8$/)
+    expect(describeBreadcrumb({ event: 'freeze', at: 0, tiles: 9, lod: 1 })).toMatch(/ · 9 images de carte$/)
     expect(describeBreadcrumb({ event: 'pagehide', at: 0 })).toMatch(/^pagehide à [^·]*$/)
     expect(describeBreadcrumb({ event: 'freeze', at: 0, heapMb: 310 })).toMatch(/ · 310 Mo de tas JS$/)
     const step = { event: 'export : image 100 / 1848', at: 11_000, textures: 136, geometries: 126, tiles: 161, pending: 12 }
     const counters = { bitmaps: 180, bitmapMb: 45, grids: 160, inFlight: 4, queue: 2, drapes: 37 }
     expect(describeBreadcrumb({ ...step, ...counters }, { event: 'export : image 90 / 1848', at: 0 })).toMatch(
-      /^export : image 100 \/ 1848 à .* · 136 tex, 126 géo, 161 tuiles \(12 en attente\), 180 bitmaps ~45 Mo, 160 grilles, 4 en vol, file 2, 37 re-drapages, \+11,0 s$/,
+      /^export : image 100 \/ 1848 à .* · 136 tex, 126 géo, 161 images de carte \(12 en attente\), 180 bitmaps ~45 Mo, 160 grilles, 4 en vol, file 2, 37 re-drapages, \+11,0 s$/,
     )
     expect(describeSteps([{ event: 'a', at: 0 }, { event: 'b', at: 2_500 }])).toEqual([
       expect.stringMatching(/^a à [^·]*$/),

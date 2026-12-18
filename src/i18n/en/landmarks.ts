@@ -93,7 +93,7 @@ const messages: Messages['landmarks'] = {
   'map.zoomIn': 'Zoom in',
   'map.zoomOut': 'Zoom out',
   'map.fit': 'Show everything',
-  'map.tilesFailed': 'Base map unavailable: the track and the landmarks are still shown',
+  'map.tilesFailed': 'Imagery unavailable: the track and the landmarks are still shown',
   'map.corridor': 'The light band is the distance from the track: {distance}',
   'map.pick': 'Click a landmark on the profile or on the map to set it.',
   'map.zoneClear': 'Clear the zone',
@@ -125,7 +125,7 @@ const messages: Messages['landmarks'] = {
   poiDeleteAria: 'Delete the point of interest {name}',
   poiDefaultName: 'Point of interest',
   poiAdd: 'Point of interest at the marker',
-  poiHint: 'Your own places, also by right-clicking the terrain.',
+  poiHint: 'Your points of interest, also by right-clicking the terrain.',
   // --- records of the outing ---
   'badge.record': 'Record',
   'poiIcon.trophee': 'Trophy',

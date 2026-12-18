@@ -75,7 +75,7 @@ const messages: Messages['project'] = {
   'panel.open': 'Apri…',
   'panel.saveTip': 'Salva il progetto (nello stesso file, una volta salvato)',
   'panel.saveAs': 'Salva con nome…',
-  'panel.saveAsTip': 'Salva il progetto con un altro nome o in un altro percorso',
+  'panel.saveAsTip': 'Salva il progetto con un altro nome o in un’altra posizione',
   'panel.library': 'I miei progetti',
   'panel.keptDesktop': 'Conservati su questo computer, salvati automaticamente a ogni modifica.',
   'panel.keptBrowser': 'Conservati in questo browser, salvati automaticamente a ogni modifica.',

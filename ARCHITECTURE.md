@@ -81,7 +81,7 @@ the same code runs in the browser and in the Tauri desktop app with offline pack
 | `src/osm/region.ts` + `src/scene/regionMesh.ts` + `src/scene/RegionHighlight.tsx` | administrative region of the outing, framed and highlighted by the region view (see "Film and timeline", Camera) | `regionName`, `regionCandidatesQuery`, `regionKind`, `REGION_KIND_LABELS`, `parseRegionCandidates`, `containingRegions`, `chooseRegion`, `candidateId`, `regionGeometryQuery`, `parseRegionGeometry`, `simplifyRings`, `fetchRegion`, `regionFrame`, `REGION_MIN_RATIO`, `REGION_MAX_POINTS`; `useRegionStore`, `syncRegion`, `holdRegion`; pure, tested: `buildRegionMesh`, `ringDepths`, `labelPoint`, `ringSegments`, `LABEL_GRID`; `RegionHighlight` |
 | `src/osm/*` | OpenStreetMap landmarks | `OVERPASS_ENDPOINTS`, `osmAttribution()`, `corridorBoxes`, `buildOverpassQuery`, `trackQuery`, `parseOverpass`, `runOverpassQuery`, `fetchTrackFeatures`; `parseEle`, `projectOnPath`, `landmarkPriority`, `landmarkText`, `buildLandmarks`, `landmarkLabels`, `splitHidden`, `DEFAULT_LANDMARK_SETTINGS`, `withLandmarkDefaults`, `splitHidden`, `newLandmarkIds`, `PLACE_SIZES`, `PLACE_SIZE_LABELS`, `placeSizeOf`, `withPlaceSize`, `parsePopulation`, `pathBoxDistanceM`, `PLACE_SHARE`, `LANDMARK_DISTANCE_RANGE`, `KIND_LABELS`, `KIND_BADGES`; `useLandmarkStore`, `syncLandmarks`, `resetLandmarkStore` |
 | `src/overlay/*` | film overlay | `drawOverlay(ctx, frame, settings, size, assets)`, `prepareOverlayTrack(track, weather?)`, `overlayFrameAt(data, progress)`, `prepareOverlayFilm`, `overlayFilmFrameAt`, `stageCardAt`, `createOverlayFilmCache`, `miniMapOutline`, `DEFAULT_OVERLAY`, `isValidOverlay`, `withOverlayDefaults`, `withOverrides`, `resolveOverlayTheme`, `leaderboardRows`, `loadLogo`, `createLogos`, `loadOverlayFonts`, `createOverlayDrawer` (bridge to the export), `OverlayCanvas` |
-| `src/export/*` | video export | `buildFrameSchedule`, `VIDEO_ASPECTS`, `VIDEO_RESOLUTIONS`, `videoSize`, `createVideoEncoder(canvas, options)`, `ExportCanceledError`, `nativeEncoder.ts` (desktop ffmpeg): `exportCodec`, `createExportEncoder`, `createNativeVideoEncoder`, `wavFile`, `settle`, `renderSettledFrame`, `composeFrame`, `composeOverlayFrame`, `fillSky` (export sky, reused by the poster), `useExportStore`, `videoFileName`, `overlayBaseName`, `ALPHA_CANDIDATES`, `chooseVideoDestination`, `warnsInMemory`, `filmRate`, `ExportController`; `trackFilms.ts` (« Un film par trace », app side: `beginTrackFilms`, `trackFilm`, `shownFilm`); `batch.ts` (batch rendering): pure, tested: `buildBatchJobs`, `formatKey`, `batchBaseName`, `estimateBatch`, `runBatch`, `batchProgressLabel`, `batchSummary`; `exportJob`, `useBatchStore`; `queue.ts` (« File de rendus »: `runQueue`, `parseQueue`, `serialiseQueue`, `runRenderQueue`, `useQueueStore`) |
+| `src/export/*` | video export | `buildFrameSchedule`, `VIDEO_ASPECTS`, `VIDEO_RESOLUTIONS`, `videoSize`, `createVideoEncoder(canvas, options)`, `ExportCanceledError`, `nativeEncoder.ts` (desktop ffmpeg): `exportCodec`, `createExportEncoder`, `createNativeVideoEncoder`, `wavFile`, `settle`, `renderSettledFrame`, `composeFrame`, `composeOverlayFrame`, `fillSky` (export sky, reused by the poster), `useExportStore`, `videoFileName`, `overlayBaseName`, `ALPHA_CANDIDATES`, `chooseVideoDestination`, `warnsInMemory`, `filmRate`, `ExportController`; `trackFilms.ts` (« Un film par trace », app side: `beginTrackFilms`, `trackFilm`, `shownFilm`); `batch.ts` (batch rendering): pure, tested: `buildBatchJobs`, `formatKey`, `batchBaseName`, `estimateBatch`, `runBatch`, `batchProgressLabel`, `batchSummary`; `exportJob`, `useBatchStore`; `queue.ts` (« File d’exports »: `runQueue`, `parseQueue`, `serialiseQueue`, `runRenderQueue`, `useQueueStore`) |
 | `src/poster/*` | poster (see "Poster") | pure, tested: `PosterSettings`, `DEFAULT_POSTER`, `POSTER_FORMATS`, `posterSize`, `isValidPoster`, `withPosterDefaults`; `posterContent`, `posterFigure`, `availableFigures`, `posterStats`, `totalStats`, `trackLine`, `POSTER_LIST_MAX`; `posterLayout` (boxes), `fitText`, `fitLines`, `fitTrackList`, `wrapText`, `truncate`; `drawPoster`, `coverCrop`, `POSTER_THEMES`, `POSTER_FONTS`; `framingPath`, `planFlatMap` (`view.ts`); not pure: `renderFlatMap` (`view.ts`), `currentPosterContent`, `startPoster`, `usePosterPreview`, `previewKey` (`export.ts`), `PosterPanel` |
 | `src/flyover/race.ts` | ghost race | `RACE_SYNC_MODES`, `RACE_CAMERAS`, `STAGE_TRANSITIONS`, `DEFAULT_RACE`, `isValidRace`, `prepareRaceTrack`, `raceTrackOf`, `positionAtTime`, `positionAtDistance`, `arrivalTime`, `buildRace`, `raceAt(race, progress)`, `rankRacers`; `useRace`, `RaceMarkers` |
 | `src/flyover/sequence.ts` + `follow.ts` | several tracks (see "Several tracks") | `Stage`, `Sequence`, `playsInSequence`, `orderedTracks`, `buildSequence`, `sequenceOf`, `filmSequenceOf`, `filmTrackOf`, `stageAt`, `trackUnderMarker`, `sequenceLandmarks`; `filmFollowOf(tracks, race, smoothingM)`; hooks `useFilmTrack`, `useFilmSequence` (`scene/usePacing.ts`) |
@@ -333,7 +333,7 @@ once it is still (see "Volumetric clouds", Quality); the export goes back to the
      browser's `online` event (`onOnline`). Nothing waits for ever: the frame's own timeout (`DEFAULT_SETTLE`, 5 min in
      `export/capture.ts`) ends the wait with « délai dépassé » and the tiles still pending, so a long outage fails the export
      with that message instead of « tuiles abandonnées ». Each failed node keeps why (`node.failure`:
-     host, layer élévation / imagerie, cause such as « HTTP 503 », « erreur réseau (…) », « imagerie incomplète »); the
+     host, layer relief / imagerie, cause such as « HTTP 503 », « erreur réseau (…) », « imagerie incomplète »); the
      selection lists the visible nodes given up on (`missing`) and those still retried (`retrying`), read by
      `viewTileFailures(engine)` for the export's error. A visible tile given up on (or drawn with imagery missing) is
      counted in `stats.missingVisibleTiles`.
@@ -835,10 +835,13 @@ pointer (`appearance.css`).
   moves off an open tab that goes away). A section of an editor tab found with Ctrl+K in « Débutant » needs « Confirmé » (`searchSections`). `PanelKeys`
   (keyframes) show from Expert, or once the film has keys. Ctrl+K lists hidden sections too: `searchSections(query, tabs, mode)` gives
   `needs`, `SettingsSearch` writes « Disponible en mode … » unless the section is on the screen anyway (`isSectionShown`: a modified section
-  is), and `App` turns that mode on (with a toast) when it is picked. `ModeHint` ends a panel with what its mode leaves out (`shell.mode.hint.*`).
+  is), and `App` turns that mode on (with a toast) when it is picked. A hint that names a section of another tab (« se règlent dans
+  Habillage › Étiquettes 3D ») ends with a `SectionLink` (`PanelSection.tsx`): named after the section, it goes through the same `openSection`
+  of `App` (given to the panels by the `SectionOpener` context), so the tab, the mode and the phone's sheet follow as for the search; none in
+  « Débutant » for a section of the editor. `ModeHint` ends a panel with what its mode leaves out (`shell.mode.hint.*`).
   Choice: a section of « Réglages » (`PreferencesPanel`; the top bar has no switch, a choice made once does not take its room), and
   `ModeQuestion` at the first launch (no preferences stored, tour not seen, no `navigator.webdriver`: Débutant preselected, Continuer stores it;
-  the app runs in Expert behind the question). Tests: `MyFilmPanel.test.tsx`, `App.test.tsx` (rail, first launch), `SettingsPanel.test.tsx`, `CameraPanel.test.tsx`,
+  the app runs in Expert behind the question). Tests: `MyFilmPanel.test.tsx`, `App.test.tsx` (rail, first launch, section links), `SettingsPanel.test.tsx`, `CameraPanel.test.tsx`,
   `OverlayPanel.test.tsx`, `Timeline.test.tsx`, `TopBar.test.tsx`, `PreferencesPanel.test.tsx`, `searchSections.test.ts`, `shell.test.ts`.
 - **Render weight** (`src/ui/renderCost.ts`, pure, tested; `RenderWeight` and `TabWeightDot` in `PanelSection.tsx`): which settings lengthen
   the export, as a pictogram (three bars like a signal icon: filled ink, the rest the line colour; the heaviest tier in light amber,
@@ -1613,7 +1616,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   startHeight?, highlight? }` (0.5–30 s; default descente 6 s / 5 s; a shot switched to `situation` while it still has its
   default duration gets `SITUATION_DURATION_S`, 9 s, for its long dive (`updateShot`; saved films keep theirs); `transition` `'enchaine'` by default, `'coupe'`,
   `'fondu-noir'`, `'fondu-blanc'`, `dipS` 0.3–2 s, 1 s by default: optional, an old film stays continuous (a dip is centred on the cut and a pure function of the film time, so one longer than a very short shot simply extends past it);
-  `startHeight` `'region'` (default) or `'pays'`, `highlight` (default off) and `regionId` (« Lieu », OSM area
+  `startHeight` `'region'` (default) or `'pays'`, `highlight` (default off) and `regionId` (« Région », OSM area
   `relation/<id>` or `way/<id>`, absent = automatic) and `holdS` (« Maintien », 0–10 s, `SITUATION_HOLD_RANGE`,
   absent = 0) and its framing, `tiltDeg` (1–60°), `distanceKm` (5–400 km), `heading` (`'libre'` / `'boussole'`),
   `bearingDeg` (0–359°), `headroomPct` (0–30 %), all absent by default (`SituationFraming`), and `sun` (`'jour'` / `'survol'` /
@@ -1807,7 +1810,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   `syncRegion` with the first track's box and the place chosen (`src/osm/region.ts`: one Overpass `is_in` request for
   the areas around the centre of the box, tags and box only: admin levels 4 to 6, `boundary=national_park` /
   `protected_area`, `leisure=nature_reserve`, `place=island`, `natural=mountain_range`, relations and closed ways;
-  those containing the whole box, smallest first, are offered in « Lieu » (`containingRegions`, store `candidates`,
+  those containing the whole box, smallest first, are offered in « Région » (`containingRegions`, store `candidates`,
   published as soon as this query answers, before the geometry);
   `regionId` of the first shot that highlights (`filmRegionId`; `setFilmPlace` writes both shots: one place per film,
   one region in the store), else the automatic choice, unchanged: the smallest administrative boundary that contains
@@ -2071,7 +2074,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   ×2 ×3 ×4, "Réglage fin" (fine adjustment) in powers of 2, from / to in km bounded by `updateSpeed`, effect on the duration), text (text, subtitle, position,
   size, start, duration, attached to), photo (thumbnail, full-screen / card display, Ken Burns, caption, position, size, start, duration, attached to),
   video (the same without Ken Burns, plus "Début dans la vidéo" (start in the video), file length, "Son" (sound) block: "Son de la
-  vidéo" (video sound) checkbox and volume in %, grayed out according to the flyover speed, and "Calage sur le parcours" (sync to the route) when the filming time
+  vidéo" (video sound) checkbox and volume in %, grayed out according to the flyover speed, and "Calage sur la trace" (sync to the track) when the filming time
   is known), music (file name, volume in %, fade-in and fade-out 0–10 s, start, duration, "Début dans le
   fichier" (start in the file), bounded by `updateMusic` to the file length, the film's "Baisser la musique sous les vidéos" checkbox,
   "Caler la durée du film sur la musique" (fit the film duration to the music)).
@@ -2130,8 +2133,8 @@ The interface and the texts drawn into the films and posters exist in **French**
   (`distanceAtTime` → `clock.timeAtProgress`); a video started before the outing begins at the start of the flight, `inS` skips the
   earlier part; duration: when following the flyover, until passing the point recorded at its end (or the end of the outing), otherwise
   its length in the file from there, at most its current duration; nothing outside the outing or without times. Offered by the
-  toast on addition ("Caler sur le parcours" (sync to the route): a single undo
-  step, clock at that moment) and by the inspector ("Calage sur le parcours" block: filming time, approximate
+  toast on addition ("Caler sur la trace" (sync to the track): a single undo
+  step, clock at that moment) and by the inspector ("Calage sur la trace" block: filming time, approximate
   flag, "Caler" (sync) / "Recaler" (resync) button, "Décalage de l'horloge (s)" (clock offset) and "Suivre la vitesse du survol" (follow the flyover speed) checkbox, which
   resync immediately, `syncClip`; outside the outing, only `sync` is kept and a message says so). The placement is not
   redone automatically when the film changes (duration, stops): "Recaler". **Follow the flyover speed** (`sync.follow`): time
@@ -2225,7 +2228,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   (not the generated ones while "Arrêts automatiques" is checked) can carry items; landmarks loaded for the first time
   after an edit made without them (landmarks off since the import) do not move attached items.
 
-## Photos on the terrain (« Photos sur le terrain »)
+## Photos on the terrain (« Photos sur le relief »)
 
 - **Use**: the pictures and clips of the timeline stand on the relief as 3D pins, and the flight camera turns towards the one
   whose photo is about to appear. Setting `settings.labels.photoPins` (« Habillage › Étiquettes 3D », next to
@@ -3085,7 +3088,7 @@ exports) gets it from the terrain source of the settings.
   `expandNameTemplate` with `{project}` `{track}` `{format}` `{resolution}` `{fps}` `{date}` (the recording's date, else today), an
   unknown word left as typed; for a single film (the batches keep « projet – format »). **Time before the first film**:
   `rateFromHistory` reads the last film rendered to the end from the history (the same rate as `filmRate`, per frame and
-  megapixel) when none was measured this session, and `estimateRenderSeconds` gives « ≈ … de rendu » in the summary (cold tiles make
+  megapixel) when none was measured this session, and `estimateRenderSeconds` gives « ≈ … d’export » in the summary (cold tiles make
   a first film slower: it is an estimate, which the summary's tooltip says). **Forests and snow in the estimate**: the rate is
   that of the last film (`lastFilm`, the one `rateFromHistory` reads; every film of a session is in the history), and the
   estimate multiplies it by `layersRatio(that film's layers, the layers to render)`, from `layersCost` = 1 + forests
@@ -3261,7 +3264,7 @@ exports) gets it from the terrain source of the settings.
   "Vidéo"), reads the tracks in the folder (`readableFolderAt`), runs the same `runTracks` as the drawer with
   `writableFolderAt(output)`, writes `rendu-en-lot.txt` (`cliReport`: one line per track) and quits through `cli_exit`
   (0: all films done; 1: a failure; 2: impossible request). The window opens (WebGL needs it).
-- **Render history** (« Historique des rendus », last section of the export drawer; `src/export/history.ts` pure and
+- **Render history** (« Historique des exports », last section of the export drawer; `src/export/history.ts` pure and
   tested, `historyStore.ts`, `src/ui/ExportHistory.tsx`): `installExportHistory` (called in `main.tsx`, so also in the
   command-line batch) watches the export store; the run starts at `begin` (phase `rendering`, after the save and
   confirmation dialogs) and ends on done / error / canceled, so `wallMs` is the real render time, with the frames,
@@ -4010,7 +4013,7 @@ photo. The glaciers mapped by OpenStreetMap are therefore drawn with the snow lo
   - **Clock**: `FilmClockFor.bilan` (the plan, from `useFilmSource` / `getFilmSource`) makes `junctionInputsFor` use `bilanInputs` instead of
     `junctionPlan` and the film's junctions: a `coupe` between two outings of a region, a `fondu-noir` held `BILAN_REGION_HOLD_S` (1.5 s) between two regions, no night,
     and every stage the same flight time, `bilanStageS` = the flyover duration ÷ the number of stages, at least `BILAN_STAGE_MIN_S` (2 s) (`FlightStage.durationS`
-    for all, so the film lasts N × that, + the fades, and « Durée du vol » only counts above the minimum). The timeline's « Étapes » lane shows them without
+    for all, so the film lasts N × that, + the fades, and « Durée du survol » only counts above the minimum). The timeline's « Étapes » lane shows them without
     editing, no card blocks; the inspector says the passages are automatic.
   - **Lines**: `TrackLines` forces the draw-on (without a tail) and dims the lines of the finished outings (`dimTrackLineSet`, `TrackLineSet.dim`: the colours
     × 0.45 once the distance drawn reaches the outing's length, but never the last one; `applyExposure` keeps it). The « Trace » section shows the switch
@@ -4029,7 +4032,7 @@ photo. The glaciers mapped by OpenStreetMap are therefore drawn with the snow lo
   - Limits: no low flyover of each outing, no year poster (mosaic), no weather per outing; the weather, the poster and the batch still read `tracks[0]`; no calendar strip, no longest / highest outing on the closing card; a region is named « Région n sur N » (no place name: it would take a request).
 - « À la suite » (`src/flyover/sequence.ts`, pure): the film flies a **sequence track** (`buildSequence`: the tracks'
   segments one after the other in list order, id `suite:<ids>`, name `chainName`, never stored), cached on the tracks'
-  ids, points and names (`sequenceOf`) so it keeps its identity. Unlike « Enchaîner en un seul parcours », nothing is
+  ids, points and names (`sequenceOf`) so it keeps its identity. Unlike « Enchaîner en une seule trace », nothing is
   merged: each track stays a stage (`Stage`: `startM` / `endM` along the sequence, `from` / `to` fractions of the
   progress) with its colour, name and stats; the stage order is the list order, or `race.order` (**Reordering**, below).
   `filmTrackOf(tracks, race)` (hook `useFilmTrack`) replaces `tracks[0]` wherever the film is concerned: film source
@@ -4081,7 +4084,7 @@ photo. The glaciers mapped by OpenStreetMap are therefore drawn with the snow lo
   piecewise per grid step (the stage edges are grid nodes), so the speed jumps at a cut, which is a junction hold anyway. Not a
   sequence, or no stage set: the code path is the one of before. The clock needs no new field: `stageFlightS(clock, k)` gives the flight
   time of stage k (the junctions are pauses centred on their cut, so their `holdS` is taken off each side; nights inside are taken off),
-  what the stage inspector shows. Keyed by track id, so a reorder (`reorderStages`) needs nothing. UI: « Durée du vol » in the stage
+  what the stage inspector shows. Keyed by track id, so a reorder (`reorderStages`) needs nothing. UI: « Durée du survol » in the stage
   inspector (slider, « Durée automatique »), the right edge of the stage block (`dragStage` in `film/timeline.ts`, found on the clock of
   the film with the duration changed like `dragJunction`; the body of the block still reorders), arrows ±1 s (Shift ±0.1 s), Delete =
   automatic; « Survol » › « Durée et rythme » says how many stages have their own. Not covered: `flightNights` still decides which nights
@@ -4166,7 +4169,7 @@ photo. The glaciers mapped by OpenStreetMap are therefore drawn with the snow lo
 
 ## Track chaining
 
-- "Enchaîner en un seul parcours" (chain into a single route; track list, from two tracks): `chainTracks` (pure, `src/import/chain.ts`)
+- "Enchaîner en une seule trace" (chain into a single track; track list, from two tracks): `chainTracks` (pure, `src/import/chain.ts`)
   merges the tracks into one, ordered by start time if all are timestamped, otherwise in list order
   (the list is not reordered). Each track keeps its segments: the jump between the end of day 1 and the start of day 2
   is neither drawn (`TrackLines`, one line per segment) nor counted (`computeStats`, `buildTrackPath`); the marker
@@ -4333,7 +4336,7 @@ differs goes through `src/platform/`.
   The three permissions above are the only additions: `is-maximized`, `internal-toggle-maximize` (the double click on a drag region) and the
   events are in `core:default`. **macOS** keeps its traffic lights: `src-tauri/tauri.macos.conf.json` replaces the `windows` list (Tauri merges a
   per-system file into `tauri.conf.json` as a JSON merge patch, so an array is replaced whole, hence the repeated window) with
-  `titleBarStyle: "Overlay"` and `hiddenTitle: true`, and the top bar leaves 5 rem on its left (`pl-20`) for them. The « File de rendus » window
+  `titleBarStyle: "Overlay"` and `hiddenTitle: true`, and the top bar leaves 5 rem on its left (`pl-20`) for them. The « File d’exports » window
   (`renderWindow.ts`) is created at run time and keeps its native bar. Not possible without the native bar: the Windows 11 snap layouts shown on
   the maximise button (Win+Z and dragging to a screen edge still work).
 - **Updates** (OpenFlyover menu › « À propos et mises à jour », desktop only, on demand only: no check at start-up, no polling, no silent install).

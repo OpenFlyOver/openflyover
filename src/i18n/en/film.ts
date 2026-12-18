@@ -3,7 +3,7 @@ import type { Messages } from '../messages'
 const messages: Messages['film'] = {
   'audio.noMusic': 'No music in the film.',
   'audio.fitted': 'The film now lasts {film}: it ends with the music.',
-  'card.opening': 'Opening card',
+  'card.opening': 'Opening title',
   'card.closing': 'Closing card',
   'lane.speed': 'Speed',
   'lane.exposure': 'Exposure',
