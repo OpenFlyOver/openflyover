@@ -1,4 +1,6 @@
-<h1 align="center">OpenFlyover</h1>
+<p align="center">
+  <img src="docs/images/banner.jpg" alt="OpenFlyover: your outing, seen from the sky" width="100%">
+</p>
 
 <p align="center">Turn the track of an outing into a 3D flyover film, over the real terrain, with open data.</p>
 
@@ -11,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/apercu.webp" alt="Animated preview: a flyover of the sample hike over the Pyrenees, rendered by OpenFlyover" width="720">
+  <img src="docs/images/apercu.webp" alt="Animated preview: a fast flyover of the sample hike over the Pyrenees at the golden hour, with clouds and motion blur, rendered by OpenFlyover" width="720">
 </p>
 
 <p align="center">
