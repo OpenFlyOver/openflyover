@@ -208,7 +208,7 @@ describe('serializeProject / parseProject', () => {
     }
     const ign = { imagerySourceId: 'ign-ortho' }
     expect(read({ ...ign, imageryVivid: 1 })).toEqual(IGN_IMAGERY_GRADING)
-    expect(read({ ...ign, imageryVivid: 0.5 })).toEqual({ brightness: -0.065, contrast: 0.155, saturation: 0.11, warmth: 0, tint: 0, greenery: 0.175 })
+    expect(read({ ...ign, imageryVivid: 0.5 })).toEqual({ brightness: -0.4, contrast: 0.3, saturation: -0.025, warmth: -0.15, tint: 0.025, greenery: 0.25 })
     expect(read({ ...ign, imageryVivid: 0 })).toEqual(DEFAULT_IMAGERY_GRADING)
     // a project without the key had it at 100 %, with the IGN photos by default
     expect(read({})).toEqual(IGN_IMAGERY_GRADING)
@@ -219,8 +219,8 @@ describe('serializeProject / parseProject', () => {
     // the sliders the file already holds are kept, and added to
     expect(read({ ...ign, imageryVivid: 1, imageryGrading: { ...DEFAULT_IMAGERY_GRADING, warmth: -0.4, saturation: 0.9 } })).toEqual({
       ...IGN_IMAGERY_GRADING,
-      warmth: -0.4,
-      saturation: 1,
+      warmth: -0.7,
+      saturation: 0.85,
     })
     // a project that already has its sliders and no longer the old key is left alone
     expect(read({ ...ign, imageryGrading: DEFAULT_IMAGERY_GRADING })).toEqual(DEFAULT_IMAGERY_GRADING)
