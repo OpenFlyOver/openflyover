@@ -18,6 +18,7 @@ import { FilmInspector } from './FilmInspector'
 import { OverlayPanel } from './OverlayPanel'
 import { setPreferences } from './preferences'
 import { Timeline } from './Timeline'
+import { useToastStore } from './toast'
 
 // Timeline calls `useFilmSource` once per render of its own: counting the calls counts its renders
 const renders = vi.hoisted(() => ({ timeline: 0 }))
@@ -31,6 +32,13 @@ vi.mock('../scene/usePacing', async (importOriginal) => {
     },
   }
 })
+
+// a photo is not decoded here (no canvas): each test says what reading one gives
+const photo = vi.hoisted(() => ({ exif: {} as { lon?: number; lat?: number } }))
+vi.mock('../film/video', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../film/video')>()),
+  readMedia: async (_file: Blob, name?: string) => ({ asset: { data: 'data:image/jpeg;base64,AA==', thumb: 'data:image/jpeg;base64,AA==', name }, exif: photo.exif }),
+}))
 
 /** The opening title and the closing card switched on (they are off by default). */
 const TITLES = { title: { ...DEFAULT_OVERLAY.title, enabled: true }, end: { ...DEFAULT_OVERLAY.end, enabled: true } }
@@ -1236,5 +1244,43 @@ describe('Timeline: the modes of the interface', () => {
     expect(block().closest<HTMLElement>('[data-testid="timeline-lane"]')!.style.marginTop).toBe('')
     act(() => root.unmount())
     useAppStore.getState().setSetting('film', settings.film)
+  })
+})
+
+describe('Timeline: photos added', () => {
+  it('a photo taken along the track goes where the marker passes there, and « Annuler » puts it back at the playhead', async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    globalThis.ResizeObserver ??= class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof ResizeObserver
+    const segments = [{ points: [6.8, 6.81, 6.82].map((lon, i) => ({ lon, lat: 45.9, ele: 1000 + i * 10 })) }]
+    useAppStore.setState({ tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments })], settings: DEFAULT_SETTINGS })
+    useExportStore.setState({ phase: 'idle' })
+    useToastStore.setState({ toasts: [] })
+    photo.exif = { lon: 6.81, lat: 45.9 }
+    useAppStore.getState().setProgress(0, 0)
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => root.render(<Timeline />))
+    const drop = new Event('drop', { bubbles: true, cancelable: true })
+    Object.defineProperty(drop, 'dataTransfer', { value: { files: [new File(['x'], 'col.jpg', { type: 'image/jpeg' })], types: ['Files'] } })
+    await act(async () => {
+      host.querySelector('[data-timeline]')!.dispatchEvent(drop)
+      await new Promise((done) => setTimeout(done, 0))
+    })
+    const startS = () => useAppStore.getState().settings.film.media.map((m) => m.startS)
+    // half way along the track: half way through the flight, not at the playhead (the start of the film)
+    const clock = filmClockFor(getFilmSource())
+    expect(startS()).toHaveLength(1)
+    expect(startS()[0]).toBeCloseTo(clock.flightTimeAtProgress(0.5), 0)
+    const toast = useToastStore.getState().toasts.at(-1)!
+    expect(toast.text).toContain('elle est placée')
+    expect(toast.action?.label).toBe('Annuler')
+    await act(async () => toast.action!.run())
+    expect(startS()).toEqual([0])
+    act(() => root.unmount())
+    useAppStore.setState({ settings: DEFAULT_SETTINGS })
   })
 })
