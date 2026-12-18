@@ -19,7 +19,6 @@ import type { LocalFrame, LonLat } from '../core/types'
 import type { ClockDay, ClockStop, FilmClock, FilmState } from '../film/clock'
 import { CAMERA_KEY_RANGES, GLOBE_FROM_KM, SITUATION_DISTANCE_KM_RANGE, SITUATION_TILT_DEFAULT_DEG, SITUATION_TILT_RANGE, shotCuts, situationTiming } from '../film/model'
 import type { FilmCameraKey, FilmShot, ShotStyle, SituationFraming, StartHeight } from '../film/model'
-import type { HeightSampler } from '../scene/trackLineSet'
 import {
   MIN_GROUND_CLEARANCE_M,
   LINE_OF_SIGHT_MIN_CLEARANCE_M,
@@ -34,7 +33,7 @@ import {
   type CameraViewOptions,
 } from './camera'
 import { CAMERA_FOV_DEG, DEFAULT_CAMERA, DEFAULT_FLYOVER_DURATION_S, type CameraSettings } from './cameraSettings'
-import { pathHeightM } from './flights'
+import { pathHeightM, type HeightSampler } from './flights'
 import { samplePath, type TrackPath } from './path'
 import { nightAt } from './sun'
 import { cameraKeyEaseM, keyFraming, keyPoseAt, type KeyFraming } from './cameraKeys'

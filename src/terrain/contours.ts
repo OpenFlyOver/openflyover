@@ -1,5 +1,5 @@
 /** Settings of the 3D contour lines on the terrain (`settings.contours`), pure: the shader is `contourShader.ts`. */
-import { isHexColor } from '../overlay/settings'
+import { isHexColor } from '../core/guards'
 
 export interface ContourSettings {
   enabled: boolean

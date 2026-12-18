@@ -11,7 +11,8 @@ import { filmFollowOf, type FollowFlight } from '../flyover/follow'
 import type { TrackPath } from '../flyover/path'
 import { useRegionStore } from '../osm/region'
 import { useAppStore } from '../state/store'
-import { LINE_LIFT_M, type HeightSampler } from './trackLineSet'
+import type { HeightSampler } from '../flyover/flights'
+import { LINE_LIFT_M } from './trackLineSet'
 
 /**
  * Per engine, one height sampler for every view and how many times its terrain changed (tiles loaded or dropped): the

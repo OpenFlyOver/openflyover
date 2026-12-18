@@ -3,6 +3,7 @@ import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { key, nextFrame } from './__fixtures__/events'
 import { Select } from './Select'
 import type { SelectProps } from './Select'
 
@@ -33,9 +34,7 @@ const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopu
 const native = () => host.querySelector<HTMLSelectElement>(':scope > select, :scope > div > select')!
 const listbox = () => document.querySelector<HTMLElement>('[role="listbox"]')
 const rows = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')]
-const key = (el: Element, k: string) => act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })))
 const keyUp = (el: Element, k: string) => act(async () => void el.dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true, cancelable: true })))
-const nextFrame = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 50))))
 
 const SPEEDS = [
   { value: 1, label: '×1' },

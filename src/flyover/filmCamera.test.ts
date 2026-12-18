@@ -7,7 +7,7 @@ import { situationTiming } from '../film/model'
 import { createLocalFrame } from '../geo/ellipsoid'
 import { centroid } from '../geo/lonLat'
 import { buildTrack } from '../import/stats'
-import type { HeightSampler } from '../scene/trackLineSet'
+import type { HeightSampler } from './flights'
 import { computeCameraView, MIN_GROUND_CLEARANCE_M } from './camera'
 import { DEFAULT_CAMERA, type CameraStyle } from './cameraSettings'
 import {

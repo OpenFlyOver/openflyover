@@ -6,7 +6,7 @@
  * the opening card starts with the film (opening shot included) and the closing card lasts until its end.
  * Pure module (no DOM, no React).
  */
-import { isRecord } from '../core/guards'
+import { isHexColor, isRecord } from '../core/guards'
 import { t } from '../i18n'
 
 export const OVERLAY_STYLES = ['editorial', 'broadcast', 'app', 'neon', 'cinema', 'journal', 'tableau'] as const
@@ -547,11 +547,6 @@ const OVERRIDE_CHECKS: { [K in keyof OverlayOverrides]-?: (v: unknown) => boolea
   titleFont: (v) => (OVERLAY_FONT_IDS as readonly unknown[]).includes(v),
   numberFont: (v) => (OVERLAY_FONT_IDS as readonly unknown[]).includes(v),
   textBacking: (v) => (TEXT_BACKINGS as readonly unknown[]).includes(v),
-}
-
-/** '#rrggbb' (either case). */
-export function isHexColor(v: unknown): v is string {
-  return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)
 }
 
 /**

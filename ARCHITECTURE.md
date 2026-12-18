@@ -30,8 +30,8 @@ the same code runs in the browser and in the Tauri desktop app with offline pack
 | Folder | Role | Expected exports |
 |---|---|---|
 | `src/core/types.ts` | shared contracts | (frozen) |
-| `src/core/math.ts` | small numeric helpers | `clamp(value, min, max)`, `lastIndexAtOrBelow(sorted, value)`, `firstIndexAtOrAbove(sorted, value)` (binary searches on ascending arrays) |
-| `src/core/guards.ts` | checks shared by the validation of projects and presets | `isRecord`, `inRange`, `oneOf`, `withDefaults` |
+| `src/core/math.ts` | small numeric helpers | `clamp(value, min, max)`, `smoothstep(edge0, edge1, x)`, `smootherstep`, `lastIndexAtOrBelow(sorted, value)`, `firstIndexAtOrAbove(sorted, value)` (binary searches on ascending arrays), `cyrb53` |
+| `src/core/guards.ts` | checks shared by the validation of projects and presets | `isRecord`, `inRange`, `oneOf`, `withDefaults`, `isHexColor` |
 | `src/core/errors.ts` | error message shown to the user | `errorMessage(error)`: message of an `Error` (already in the interface language), a known browser or system error as a short sentence, otherwise "Erreur inattendue (…)" / "Unexpected error (…)" |
 | `src/i18n/*` | texts in the five languages (`fr/`, `en/`, `es/`, `it/`, `de/`), `t`, number and date formats (see "Internationalisation") | `t`, `useT`, `useLanguage`, `getLanguage`, `setLanguage`, `withLanguage`, `template`, `tRich`, `currentLocale`, `LANGUAGES`, `detectLanguage`, `MessageKey`; `format.ts`: `formatNumberIntl`, `decimalSeparator`, `formatDate`, `formatList`; `<language>/<domain>.ts` (`fr`, `en`, `es`, `it`, `de`) |
 | `src/geo/ellipsoid.ts` | WGS84 ↔ ECEF, local frame | `WGS84`, `lonLatToEcef(lon,lat,h,target?)`, `ecefToLonLat(v)`, `createLocalFrame(lon,lat): LocalFrame`; `lonLat.ts` (no three.js, imported by the rest of the app): `haversineM(a: LonLat, b: LonLat)`, `centroid(bounds)`, `expandBounds(bounds, marginM, minSizeM?)` (re-exported by `ellipsoid.ts`) |
@@ -105,9 +105,25 @@ the same code runs in the browser and in the Tauri desktop app with offline pack
 | `src/scene/touchGesture.ts` | fingers moving the 3D view (lower pixel ratio, see "Device budget") | tested: `watchTouchGesture`, `TOUCH_SETTLE_MS` |
 | `src/offline/*` | offline tile packs (see "Offline packs") | pure, tested: `planOfflineTiles`, `packImageryLevel`, `splitDistanceM`, `CORRIDOR_WIDTHS_M`, `MAX_PACK_TILES` (`plan.ts`); `offlinePolicy`, `OFFLINE_POLICIES` (`policy.ts`); `startPackDownload`, `createDailyQuota` (`download.ts`); `createPackRegistry`, `createStoredTileReader`, `packIdFor`, `sourcePrefixes` (`packs.ts`); not pure: `useOfflineStore`, `installOfflineTiles`, `preparePack`, `pausePack`, `resumePack`, `cancelPack`, `deletePack` (`store.ts`), `OfflinePanel` (`src/ui`) |
 | `src/state/store.ts` | zustand state | `useAppStore`, `Settings`, `Playback`, `AppState`, `resetAppStore` |
-| `src/ui/*` + `src/App.tsx` | interface | `App` (shell); `shell.ts` (pure, tested: `frameRect`, `routeOpenedFiles`, `openedTracksAction`, `nextGridIndex`, `shellReducer`, `parseShellPrefs`, `effectiveProjectName`, `isProjectDirty`, `dismissSheet`, `BOTTOM_SHEET_QUERY`, `COMPACT_QUERY`); `SheetHandle`; `TopBar`, `Stage`, `icons.tsx` (`Icon`, `AspectIcon`); `projectActions.ts` (`saveProject`, `openProject`, `chooseFilesToOpen`, `saveExportedFile`, `importTrackFiles`, `runImport`, `loadSample`, `chainLoadedTracks`); `importFlow.ts` (import orchestration without React, tested); `openChoice.ts` + `OpenChoiceDialog.tsx` (« Que faire de ce fichier ? », see "Project"); `StatusBar.tsx` (see "Status bar"), `ErrorBoundary.tsx` + `errorToasts.ts` (see "Errors") |
+| `src/ui/*` + `src/App.tsx` | interface | `App` (shell; its effects in the hooks `useStartup`, `useShell`, `useSessionGuards`, `useInspectSelection`, `useShellShortcuts`, `useFileDrop` of `src/ui`); `shell.ts` (pure, tested: `frameRect`, `routeOpenedFiles`, `openedTracksAction`, `nextGridIndex`, `shellReducer`, `parseShellPrefs`, `effectiveProjectName`, `isProjectDirty`, `dismissSheet`, `BOTTOM_SHEET_QUERY`, `COMPACT_QUERY`); `SheetHandle`; `TopBar`, `Stage`, `icons.tsx` (`Icon`, `AspectIcon`); `projectActions.ts` (`saveProject`, `openProject`, `chooseFilesToOpen`, `saveExportedFile`, `importTrackFiles`, `runImport`, `loadSample`, `chainLoadedTracks`); `importFlow.ts` (import orchestration without React, tested); `openChoice.ts` + `OpenChoiceDialog.tsx` (« Que faire de ce fichier ? », see "Project"); `StatusBar.tsx` (see "Status bar"), `ErrorBoundary.tsx` + `errorToasts.ts` (see "Errors") |
 | `src/ui/primitives/*` | HeroUI wrappers: the only place that imports `@heroui/react` (see "Interface", « Primitives ») | `Button`, `Tip`, `Menu`, `Popover`, `Modal`, `Toast`, `Tabs` / `TabList` / `Tab` / `TabPanel`, `Disclosure`, `Switch`, `Checkbox`, `Chip`, `RadioGroup` / `Radio`, `ToggleButtonGroup`, `ColorField`, `Select`, `Slider`, `NumberField`, `TextField`, `DateField`, `TimeField`, `Titled`; `overlay.ts` (`isModalOpen`, `openDialog`, panel classes); `coarse.ts` (`useCoarsePointer`); `index.ts` exports them; the skins are `<name>.css` |
 | `src/ui/theme.css` + `utilities.css` + `src/index.css` | styling (see "Interface", « Styling ») | Tailwind setup, tokens (`@theme`), named variants and HeroUI imports (`theme.css`); `@utility` classes (`utilities.css`); reset and page base (`index.css`); `fonts.css`, `appearance.css` |
+
+### Layers
+
+The imports go down, from the interface to the pure domains. `npm run lint` fails on an import the table forbids
+(`no-restricted-imports` in `.oxlintrc.json`, production files only: tests and `__fixtures__` are exempt). The files that
+broke the rule when it came are listed there with their reason, each allowed only what it already imports.
+
+| Folder | May not import | Exceptions |
+|---|---|---|
+| `core` | any other folder but `i18n` | |
+| `i18n` | any other folder | |
+| `geo` | any other folder but `core` | |
+| `import`, `terrain`, `weather`, `osm`, `plan`, `strava`, `offline`, `platform` (data) | `film`, `overlay`, `scene`, `state`, `project`, `export`, `poster`, `ui` | `import/records.ts`, `osm/landmarks.ts` (`ui/format`); `osm/landmarks.ts`, `osm/store.ts` (scene labels); `platform/webApp.ts` (`ui/toast`) |
+| `flyover`, `film` (pure) | `scene`, `state`, `project`, `export`, `poster`, `ui` | `film/audio.ts`, `film/autoFilm.ts`, `film/media.ts`, `film/video.ts` (the store; `autoFilm.ts` also an export preset); `film/markerKeys.ts`, `film/paramKeys.ts` (ranges of scene settings) |
+| `state` | `project`, `ui` | |
+| `scene`, `overlay`, `poster`, `export`, `project`, `ui`, `App.tsx` | not enforced | |
 
 ### Development rules
 
@@ -118,9 +134,9 @@ the same code runs in the browser and in the Tauri desktop app with offline pack
   directly.
 - Node 24 may not be in the global PATH. Under WSL it comes from nvm: `source ~/.nvm/nvm.sh && nvm use 24` before `npm`. On
   Windows it is installed with fnm: run `fnm use 24` (or prepend the fnm installation folder of Node 24 to PATH) before `npm`.
-- Scripts (`package.json`): `npm run dev` (port 5173), `npm run build` (`tsc -b`, then Vite), `npm run preview`, `npm test` (vitest run; `npx vitest run --maxWorkers=1` on a busy machine), `npm run coverage` (same with coverage), `npm run typecheck` (`tsc --noEmit -p tsconfig.app.json`), `npm run lint` (oxlint), `npm run e2e`, `npm run tauri:dev` / `tauri:build`, `npm run notices` (regenerates `THIRD_PARTY_NOTICES.md` and the installers' licence pages), `npm run installer-assets` (installer images).
+- Scripts (`package.json`): `npm run dev` (port 5173), `npm run build` (`tsc -b`, then Vite), `npm run preview`, `npm test` (vitest run; `npx vitest run --maxWorkers=1` on a busy machine), `npm run coverage` (same with coverage), `npm run typecheck` (`tsc --noEmit -p tsconfig.app.json`), `npm run lint` (oxlint, with the layers above), `npm run check:architecture` (the files this document cites exist; other notes as arguments), `npm run e2e`, `npm run tauri:dev` / `tauri:build`, `npm run notices` (regenerates `THIRD_PARTY_NOTICES.md` and the installers' licence pages), `npm run installer-assets` (installer images).
 - `npm run e2e` (`e2e/run.mjs`): starts its own Vite server and drives the app in a headless Chromium (puppeteer-core, software GPU) through 21 scenarios run one after the other in the same page (`accueil`, `onglets`, `langue`, `diagnostic`, `couleur`, `reglage-repli`, `poids-de-rendu`, `qualite-export`, `image-cle`, `timeline`, `inspecteur`, `menus`, `heure`, `cartes`, `cles-etiquettes`, `reperes`, `region`, `projet`, `export`, `historique`, `mobile`); any console or page error that is not network noise fails the scenario. Environment: `OPENFLYOVER_CHROME` (Chromium / Chrome executable), `OPENFLYOVER_E2E_SKIP_EXPORT=1` (skips `export`, the slowest, which needs the tile servers), `OPENFLYOVER_E2E_ONLY=a,b` (only those scenario ids). The scenarios read the French interface; they find controls by role, label or `data-testid`, never by styling class.
-- CI (`.github/workflows/`): `ci.yml` (pull requests and master: `lint` (with the user guides check), `test`, `build`
+- CI (`.github/workflows/`): `ci.yml` (pull requests and master: `lint` (with the user guides and architecture notes checks), `test`, `build`
   (with the first-screen size budget), `types-os` (`tsc -b` on Windows and macOS, whose file systems ignore casing),
   `rust` only when `src-tauri/` or the workflow changed, `badge` on master for the README coverage badge),
   `security.yml` (CodeQL for TypeScript and the workflows, `cargo audit`, Dependency Review on pull requests),
@@ -695,7 +711,7 @@ pointer (`appearance.css`).
   an `error` event without an error object (cross-origin « Script error. », « ResizeObserver loop »); a chunk failure, or
   Vite's `vite:preloadError`, gives the toast « … rechargez la page » › « Recharger ». Nothing reloads by itself (unsaved
   work), and nothing is kept from the console (no `preventDefault`).
-- **Drop anywhere**: `dragover` / `drop` on `window` (in `App`): `.gpx` / `.fit` files imported, `.opnflvr` (or an older `.json`) opened
+- **Drop anywhere**: `dragover` / `drop` on `window` (`ui/useFileDrop.ts`, called by `App`): `.gpx` / `.fit` files imported, `.opnflvr` (or an older `.json`) opened
   as a project (`openFiles`, routing `routeOpenedFiles`), full-screen veil "Déposez vos traces GPX ou FIT" (drop your GPX or FIT tracks)
   (`pointer-events: none`) during the drag (`isFileDrag`). A drop already handled (`defaultPrevented`: the timeline
   takes photos) is left as is, and the veil fades out over the timeline; nothing is accepted during an export.
@@ -741,10 +757,10 @@ pointer (`appearance.css`).
   (Shift: 5 s, `seekTime`), Home / End, Alt+← / Alt+→ previous / next keyframe (`seekKeyframe`, default prevented: it is
   also the browser's « back »); nothing in a text field or a list (`isTextEntry`), and no arrows or Home / End
   on a control that uses them (slider, radio, tab, timeline ruler). No digit shortcut (AZERTY). No Ctrl+N (browsers keep it for a new window). `App`
-  listens in the capture phase (no shortcut while a modal box is open); Esc closes, in order, the (native)
+  (`ui/useShellShortcuts.ts`) listens in the capture phase (no shortcut while a modal box is open); Esc closes, in order, the (native)
   box, the export drawer, then the timeline selection (also from an inspector field); an open menu
   (timeline "Options", right-click on the track: `data-local-escape`) closes itself first. Moving
-  the playhead and S / T live in `SeekShortcuts` (component with no render output, film clock, bubble phase: a selected
+  the playhead and S / T live in `SeekShortcuts` (`ui/SeekShortcuts.tsx`: component with no render output, film clock, bubble phase: a selected
   block keeps its arrows).
   `installHistoryShortcuts` (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y) and Space (timeline) stay where they are.
 - **Tooltips**: the `Tip` primitive (`src/ui/primitives/Tip.tsx`, HeroUI Tooltip), after 450 ms, on hover and keyboard focus,
@@ -785,7 +801,7 @@ pointer (`appearance.css`).
     head (`SheetHandle.tsx`: grip, « Agrandir », « Terminé » ✓; no title on the panel's sheet, the tab bar under it shows the open tab) closes them on ✓ or when dragged down past a third of
     their height, a flick included (`dismissSheet`); the ✕ of the drawer and the inspector is hidden. Sheet content
     scrolls inside (`overscroll-behavior: contain`); a press on the view does not close a sheet (it does on a tablet
-    side sheet). A selected block (`inspecting`) replaces the tab bar with its actions (`BlockTools` in `App`:
+    side sheet). A selected block (`inspecting`) replaces the tab bar with its actions (`ui/BlockTools.tsx`, drawn by `App`:
     « Terminé » deselects, « Modifier » opens `FilmInspector` in the half sheet (`editing`, `edit` event; ✓ closes it
     and keeps the selection), « Couper » at the playhead for a text or a photo (`splitFilmItem`) and « Dupliquer » for a text or a medium
     (`duplicateFilmItem`), shown only for the blocks that take them, as X and Ctrl+D; « Supprimer », « Sans plan » for the
@@ -860,28 +876,6 @@ pointer (`appearance.css`).
   `ModeQuestion` at the first launch (no preferences stored, tour not seen, no `navigator.webdriver`: Débutant preselected, Continuer stores it;
   the app runs in Expert behind the question). Tests: `MyFilmPanel.test.tsx`, `App.test.tsx` (rail, first launch, section links), `SettingsPanel.test.tsx`, `CameraPanel.test.tsx`,
   `OverlayPanel.test.tsx`, `Timeline.test.tsx`, `TopBar.test.tsx`, `PreferencesPanel.test.tsx`, `searchSections.test.ts`, `shell.test.ts`.
-- **Render weight** (`src/ui/renderCost.ts`, pure, tested; `RenderWeight` and `TabWeightDot` in `PanelSection.tsx`): which settings lengthen
-  the export, as a pictogram (three bars like a signal icon: filled ink, the rest the line colour; the heaviest tier in light amber,
-  the app's « attention », on an ink chip; the app's own tokens in `theme.css`) after the name of the setting (`weight` prop of
-  `SettingRow` and `RangeField`, export drawer included), and a light amber dot on an ink ring on a tab (rail and phone bar) while one
-  of its settings is at tier 3 (`tabHasHeavySetting`). Both read the store with their own selector (primitives), so the memoised panels
-  and the 3D scene do not render again; `Tip` tooltip with the factor, visually hidden « Poids de rendu : léger / moyen / lourd »
-  (the dot adds « réglage lourd actif » to the tab's name). Tiers come from the factors of the code; « ≈ ×N » only where N is one:
-
-  | Setting | 1 bar | 2 bars | 3 bars |
-  | --- | --- | --- | --- |
-  | Clouds (atmosphere on, not « Aucun ») | « Nappe » (one draw call), « Rapide » (16 slices) | « Moyenne » (24 slices) | « Fine » (32 slices) |
-  | Motion blur (« Flou de bougé ») | | « Standard » export quality: up to 4 renders per frame (≈ ×4) | any amount: up to `SHUTTER_SUBFRAMES` = 8 renders per frame (≈ ×8) |
-  | Depth of field | on | on with the shutter (repeated at each of its sub-frames) | |
-  | Resolution (export drawer; short side, the phone cap applied) | 720p | 1080p (≈ ×2,25 pixels) | 1440p (≈ ×4), 4K (≈ ×9) |
-  | Frame rate (export drawer) | 24, 30 i/s | 60 i/s (≈ ×2 frames) | |
-
-  The weights are those of the effective export: the clouds' quality and the sub-frame cap are the ones the export quality picks
-  (« Qualité d'export » below), and the tooltip says « imposé par la qualité … ». The shutter's amount does not change its weight
-  (the radial streak alone exists only in the preview).
-  The default project (« Moyenne », no lens effect, 1080p 30) has no tier 3, so no dot. Bloom, flare and shadows are not shown (one
-  cheap pass per render). These weights are estimates derived from the code, to recalibrate on a real GPU (never measure the export
-  speed on SwiftShader).
 - **Lumière**: « Source de la lumière »: « Heure de la trace » (follow the track; = `sunFromTrack`, disabled with an explanation
   without timestamps; « À la suite »: every stage at its own recorded hour, the light blending across the fade junctions, see
   "Several tracks") / « Heure fixe » (one fixed time and day for the whole film, every stage included). The film track
@@ -1258,7 +1252,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   film plays without those slow-downs, and `parseProject` adds a message (`project.doc.pacingRemoved`) when the project
   had it on; `MIGRATIONS[6]` (version 7) gives the films saved before the timeline (`autoMode` `'rythme'` or absent,
   whose automatic stops were these pauses) `autoStops: false` and no stops, the stops of the film's own staying.
-- **`Timeline`** (`src/ui/Timeline.tsx`): film timeline below the view, in film time (see "Film and timeline") —
+- **`Timeline`** (`src/ui/Timeline.tsx`, its pieces in `src/ui/timeline/`): film timeline below the view, in film time (see "Film and timeline") —
   play / pause, distance covered, elevation and recorded time at the marker, speed ×0.5 to ×4.
 - **Elevation profile** (flyover block of the "Plans" (shots) lane): **recorded** elevations of the track resampled at
   400 constant distance steps (`elevationProfile`), placed in film time (`timeAtProgress`: flat during stops),
@@ -1681,7 +1675,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   parameter has keys its slider edits the key under the playhead and creates one on the first change (`useKeyedValue` in `scene/usePacing.ts`;
   `KeyControls.tsx`, `GradingSlider`). The camera follows the mouse: with the playhead on a camera key, orbiting or zooming writes the
   pose into it as it goes (`FlyoverRig.tsx`: listeners on the OrbitControls start / change / end, `beginGesture()` makes one undo step).
-  The timeline's right-click menu (`onContentContextMenu` in `ui/Timeline.tsx`, `data-lane` on the lanes) acts at the film time of the click:
+  The timeline's right-click menu (`onContentContextMenu` in `ui/timeline/contextMenu.ts`, `data-lane` on the lanes) acts at the film time of the click:
   on a block « Couper ici » and « Dupliquer » (a text or a photo: `splitFilmItem`, `duplicateFilmItem`), « Copier » (`copyBlocks`), « Zoomer sur ce bloc »,
   « Supprimer » and « Supprimer l'image clé » (the selected group); elsewhere (lanes, ruler) « Ajouter une image clé ici » (camera, parameter and
   marker lanes), « Ajouter un arrêt ici » (during the flyover), « Ajouter un texte ici », « Ajouter des photos ou des vidéos ici… » (the playhead goes
@@ -2013,7 +2007,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   through `updateCameraKey` / `updateParamKey` / `updateMarkerKey`), released without moving it selects that key alone and goes to it. A drag, the
   arrows (±1 s, Shift ±0.1 s) and Delete on a key of the group act on all of them, each in one undo step (`removeFilmItem` for each key inside a
   single `editFilm`). Esc clears the group (`App`'s Escape chain, like `filmSelection`); a key that goes away (undo) leaves it.
-- **Timeline keys and navigation** (`src/ui/shortcuts.ts`, `App.tsx` `SeekShortcuts`, `film/timeline.ts`): K plays / pauses like Space;
+- **Timeline keys and navigation** (`src/ui/shortcuts.ts`, `ui/SeekShortcuts.tsx`, `film/timeline.ts`): K plays / pauses like Space;
   J / L step one frame of `settings.video.fps` back / forward (Shift: ten, `FRAME_LONG_STEP`; `seekTime`); Delete removes the
   selected block whatever the focus (until now only a focused block took it), Ctrl/Cmd+D duplicates a text or a photo just after
   it (`duplicateFilmItem`: own id, no stop, none for a clip synced with the track), X cuts a text or a photo in two at the
@@ -2021,7 +2015,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   follow); the new item is selected. On a zoomed timeline the plain wheel scrolls sideways (Ctrl+wheel still zooms) and, while
   the film plays, the lanes page to keep the playhead in view (`followScroll`: it stays 10% of the view from the edges, paged
   back to a quarter of it).
-- **Work area** (`src/film/workArea.ts`, `useAppStore.workArea`, `FlyoverRig`, ruler of `Timeline.tsx`): I / O set the in / out point at
+- **Work area** (`src/film/workArea.ts`, `useAppStore.workArea`, `FlyoverRig`, ruler of the timeline: `ui/timeline/RulerMarks.tsx`): I / O set the in / out point at
   the playhead (`markIn`, `markOut`: the other end goes to the edge of the film when it would no longer be at least
   `WORK_AREA_MIN_S` = 0.5 s away), Shift+X clears it, either end of the band on the ruler is dragged (`dragWorkArea`, a `range`
   gesture). While the film plays, a step that crosses the out point comes back to the in point by as much as it went past
@@ -2029,7 +2023,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   part of the film: not saved, not an undo step, cleared with the tracks and when the project is reset, clamped to the film
   (`clampWorkArea`) when it gets shorter. The export still renders the whole film (a range export would need `fromS` / `toS` in the
   schedule, the request and the audio mix).
-- **Foldable and lockable lanes** (`src/ui/laneState.ts`, `Timeline.tsx` heads): every lane has an id (`stages`, `shots`, `param:<p>`,
+- **Foldable and lockable lanes** (`src/ui/laneState.ts`, `ui/timeline/LaneHeads.tsx`, `ui/timeline/laneBlocks.tsx`): every lane has an id (`stages`, `shots`, `param:<p>`,
   `marker`, `holds`, `texts`, `media`, `music`) and its head carries two buttons (they show on hover or focus, and always on touch
   or once used): fold (a strip `FOLDED_HEIGHT` = 16 px, the blocks `invisible`, still in the page: the e2e counts them by label)
   and lock (the lane dimmed). Both set `inert` on the lane (no focus, no pointer: a press falls through to the scrub, the
@@ -2038,7 +2032,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   centred timeline. A selected block of a locked lane stays selected: Delete / Ctrl+D act on the selection. The head column is
   wider (112 px, 128 on touch) and shows the full name in a tooltip; edges (`GRIP`) are 10 px wide and keys have an 8 px
   invisible margin (`before:`) for the mouse.
-- **Timeline view helpers** (`film/timeline.ts`, `Timeline.tsx`, « Réglages › Timeline »): **zoom to the selection** (button in the zoom
+- **Timeline view helpers** (`film/timeline.ts`, `ui/timeline/useZoomScroll.ts`, « Réglages › Timeline »): **zoom to the selection** (button in the zoom
   group and the Z key, `zoomToSpan`): the selected block or key (its span read from where it is drawn, `spanOfItem`), else the work
   area, else the whole film, fills the view with 15 % of margin at each side (`ZOOM_SPAN_MARGIN`, at least `ZOOM_SPAN_MIN_S` =
   2 s), the zoom within `ZOOM_RANGE`, the stretch centred (the scroll is applied at once when the zoom does not change, else after the
@@ -2052,7 +2046,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   of mediabunny). Read lazily and once per clip, stretch and count (a `WeakMap` per clip, kept for the session, never in the project), one
   clip at a time (a promise chain: the preview and the export decode too) and not while an export runs; a clip that cannot be read keeps
   its first-frame thumbnail only.
-- **Blocks picked together, copied and rippled** (`film/timeline.ts`, `Timeline.tsx`, `App.tsx` `SeekShortcuts`, `ui/blockClipboard.ts`): the texts, media and
+- **Blocks picked together, copied and rippled** (`film/timeline.ts`, `Timeline.tsx` and `ui/timeline/pointerGestures.ts`, `ui/SeekShortcuts.tsx`, `ui/blockClipboard.ts`): the texts, media and
   music (`timedBlockIds`, the items placed by film time) can be picked together with Ctrl / Cmd + click (`toggleBlock`; a group is only of blocks or only of
   keys: `filmKeys` holds either, `focusKey` keeps it when a block is focused), dragged by one of them (`dragBlocks`: the shift `dragFilm` gives the lead, magnet
   included, applied to all, none before the film's start), removed together (Delete anywhere, `removeFilmItem` for each, one undo step). **Ripple**
@@ -3346,7 +3340,7 @@ exports) gets it from the terrain source of the settings.
   file » picks or reuses the folder (its path is then in the app's fs scope, shared by every window), waits for the
   snapshot files (`snapshotsWritten`) and opens a second window of the same app, label `file-de-rendus`, 480 × 340,
   loading `index.html?file-de-rendus` (`openRenderWindow`; an open one is brought to the front). That page
-  (`isRenderWindow`, App.tsx) mounts the whole app as usual, so the export is exactly the one of the main window (same
+  (`isRenderWindow`, read once in `ui/shellEnv.ts`) mounts the whole app as usual, so the export is exactly the one of the main window (same
   `ExportController`, same speed), but shows only the 3D view under `RenderWindowBar` (project, film n / N, %, « Annuler »);
   it skips what belongs to the edited project: reopening the last entry, the command-line batch, files opened by the
   system, the autosave to « Mes projets », the close guard, the tour, the remembered tab. `runInRenderWindow` reuses the
@@ -4218,10 +4212,10 @@ Seven tools on the points of a loaded track and the export of the track as GPX, 
   - `simplify(segments, toleranceM = 2)`: `simplifyLine` of `osm/overpass.ts` (Douglas–Peucker) on each segment; the kept points are the original objects, with every measure. Warning above `SIMPLIFY_WARNING_M` = 8 m.
   - `reverse(segments)`: points and segments reversed; a time `t` becomes `first + last − t` (first and last of the whole track), so times keep increasing and the gaps are mirrored; points without time stay without.
   - `shiftTime(segments, offsetMs)`: every time moved; the dialog reads a start date and time on the **clock of the track** (`utcOffsetMin`, else the device's) with `clockOf` / `instantOf` and turns it into an offset.
-  - `trackToGpx(track)`: GPX 1.1 with the waypoints, one `<trkseg>` per segment, `<ele>`, `<time>` (ISO UTC) and the extensions the parser reads back: `gpxtpx:TrackPointExtension` (`atemp`, `hr`, `cad`) and a `power` element. Saved through `getPlatform().saveDocument` (`exportTrackGpx`, `ui/trackTools.ts`), named after the track (`gpxFileName`).
+  - `trackToGpx(track)`: GPX 1.1 with the waypoints, one `<trkseg>` per segment, `<ele>`, `<time>` (ISO UTC) and the extensions the parser reads back: `gpxtpx:TrackPointExtension` (`atemp`, `hr`, `cad`) and a `power` element. Saved through `getPlatform().saveDocument` (`exportTrackGpx`, `ui/applyTrackTool.ts`), named after the track (`gpxFileName`).
 - **From points to a track** (`withSegments(track, segments, tool, distances)`, `common.ts`): stats and bounds recomputed (`computeStats`, `computeBounds`). The tools that remove points leave no segment of a single point (`settled`: dropped, and a result without any segment of two points is refused: « Appliquer » stays off with the reason). The figures corrected by hand (`statsOverride`) that the tool makes wrong are dropped (`invalidatedFigures`: all of them after a trim or a cut; distance, D+ and top speed after the spikes and `simplify`; distance and duration after the pauses; D+ after a reversal; nothing after a time shift) and the window says how many before « Appliquer ». `flights` (metres along the track) move with the places through the `DistanceMap` (those on a removed stretch go; `detectFlights` needs the terrain tiles, so it is not run again); `elevationFilled` is indexed on the old points and dropped, except after a time shift, which moves nothing. Same id, colour, name, waypoints.
 - **The film follows** (`remapFilm`, `film/remap.ts`, pure; `distanceMap`, `import/tools/distanceMap.ts`): stops, camera / parameter / marker keys and speed portions are metres along the film track (the first track, or the whole sequence « À la suite »: `StageSpan`, `filmSpans`). `distanceMap(before, after, { reversed, removed })` finds the points that stay by their position and moves a place between two of them in proportion (reversal: `L − d`; a trimmed or cut stretch: `removed`). Items of the edited stage move with it, those of the later stages with the change of their stage's start, an item on a removed stretch is dropped and counted (the message says how many), a speed portion keeps what survives (under `MIN_SPEED_SPAN_M`: dropped). The texts and media attached to a stop follow it (`followStops`). The film is written with the track, outside the settings history (the tool's « Annuler » puts both back).
-- **Applying** (`applyTrackTool`, `ui/trackTools.ts`): the track is replaced in the list through `replaceTracks`, the path that « Calculer l'altitude » and the times of « Prévoir la sortie » use, so the weather (keyed by the start time), the layers keyed by the points (water, forests) and the landmarks (re-filtered on the new path from the features already fetched: a tool never extends a track beyond its old box) follow. Tracks are not in the settings history: like the chaining, the message « … appliqué » carries « Annuler » (`showUntilTracksChange`), which puts the track (and the film, if it is still as the tool left it) back and goes away on the next change to the tracks. Playback goes back to the start.
+- **Applying** (`applyTrackTool`, `ui/applyTrackTool.ts`): the track is replaced in the list through `replaceTracks`, the path that « Calculer l'altitude » and the times of « Prévoir la sortie » use, so the weather (keyed by the start time), the layers keyed by the points (water, forests) and the landmarks (re-filtered on the new path from the features already fetched: a tool never extends a track beyond its old box) follow. Tracks are not in the settings history: like the chaining, the message « … appliqué » carries « Annuler » (`showUntilTracksChange`), which puts the track (and the film, if it is still as the tool left it) back and goes away on the next change to the tracks. Playback goes back to the start.
 - **Window** (`TrackToolsWindow`, a `Modal` 900 px wide, full screen on a phone): at the top the preview of the tool in use, under it the list of the seven tools (one chosen at a time; below it on a phone) and the chosen tool's panel, at the bottom « Exporter la trace en GPX » and « Fermer ». Each tool is a panel over a shared `ToolFrame` (help, controls, figures before → after of distance, D+, duration and points, « Appliquer »), keyed by the tool and by the track's points so it starts again from the new track after an application or an « Annuler ». The panel draws its preview into the slot at the top of the window through a portal (`PreviewSlot`). `TrackPreview.tsx` draws the profile and the plan of the track in SVG (no map tiles: the same offline), shades the part the tool acts on (`marks`: removed parts, pauses, spikes) and, for the range tools (trim, cut), moves the nearer of the two handles when the profile is dragged; the sliders under it move the same two indexes. Tools that need times (pauses, time shift) and tools that need three points (trim, cut) are greyed out with the reason written under them.
 - **« Annuler »**: the toasts sit under a modal window, so `applyTrackTool` also returns an `AppliedTool` and the window shows « … appliqué » (and the film items lost) with its own « Annuler » while the track still has the points of that step. The undo looks the track up by id and compares its `segments`, so a colour or a name changed since is kept and does not cancel it; any other change of the points makes it do nothing.
 - **Limits**: landmarks are re-filtered on the new path from the features already fetched; the forests, water and weather are refetched for the new points; simplifying changes the smoothed ascent a little (fewer points), shown in the before → after figures; the film items of a removed stretch are lost (the message counts them). A tool never touches the file or other tracks.
@@ -4323,7 +4317,7 @@ differs goes through `src/platform/`.
   projet…" → `chooseProjectToOpen`), "Ajouter" in the track list, overlay logo (png, jpg, webp, svg),
   timeline "Média" (jpg, png, webp, mp4, m4v, mov, webm: the types the desktop recognizes, `mimeTypeOf`; GIF,
   AVIF… remain possible by dropping on the website). Storage through `getPlatform().storage`, same keys as before (data
-  already saved remains): interface preferences (`App.tsx`, `openflyover.shell.v1`), presets
+  already saved remains): interface preferences (`ui/useShell.ts`, `openflyover.shell.v1`), presets
   (`presets.ts`, `openflyover.presets.v1`), weather cache (`openMeteo.ts`, `openflyover.weather.v1`); the last two
   through a `getItem` / `setItem` adapter to the `KeyValueStore`, and Overpass cache (`overpass.ts`,
   `openflyover.osm.v1.<fingerprint>`): when `set` returns false, it deletes its own entries (`keys(CACHE_PREFIX)`,

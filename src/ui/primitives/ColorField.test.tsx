@@ -3,6 +3,7 @@ import { act, createRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { key, nextFrame } from './__fixtures__/events'
 import { Button } from './Button'
 import { ColorField } from './ColorField'
 
@@ -28,8 +29,6 @@ const PRESETS = [
   { color: '#c23b22', label: 'Rouge', aria: 'Couleur du point : Rouge' },
 ]
 
-const nextFrame = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 50))))
-const key = (el: Element, k: string) => act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })))
 const button = () => host.querySelector<HTMLButtonElement>('button[aria-label="Couleur du point"]')!
 const panel = () => document.querySelector<HTMLElement>('[role="dialog"][aria-label="Couleur du point"]')
 const hexInput = () => document.querySelector<HTMLInputElement>('input[aria-label="Code couleur (hexadécimal)"]')!

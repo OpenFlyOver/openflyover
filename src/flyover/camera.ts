@@ -11,9 +11,8 @@
 import { Vector3 } from 'three'
 import { clamp, lastIndexAtOrBelow, smootherstep } from '../core/math'
 import type { LocalFrame } from '../core/types'
-import type { HeightSampler } from '../scene/trackLineSet'
 import { DEFAULT_CAMERA, DEFAULT_FLYOVER_DURATION_S, TOP_MIN_PITCH_DEG, CAMERA_FOV_DEG, turnSmoothingM, type CameraSettings, type CameraStyle } from './cameraSettings'
-import { pathHeightM } from './flights'
+import { pathHeightM, type HeightSampler } from './flights'
 import { samplePath, type TrackPath } from './path'
 
 // ---------------------------------------------------------------------------

@@ -20,7 +20,7 @@ import { centroid } from '../geo/ellipsoid'
 import { useAppStore } from '../state/store'
 import { useTerrainContext } from './terrainContext'
 import { frameDelta, wakeScene } from './renderOnDemand'
-import type { HeightSampler } from './trackLineSet'
+import type { HeightSampler } from '../flyover/flights'
 
 type OrbitControlsImpl = ComponentRef<typeof OrbitControls>
 

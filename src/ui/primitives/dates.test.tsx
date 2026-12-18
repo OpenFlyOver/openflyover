@@ -3,6 +3,7 @@ import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextFrame } from './__fixtures__/events'
 import { DateField } from './DateField'
 import { TimeField } from './TimeField'
 
@@ -31,7 +32,6 @@ const coarsePointer = () =>
 const render = (ui: React.ReactElement) => act(async () => root.render(ui))
 const segment = (type: string) => host.querySelector<HTMLElement>(`[data-type="${type}"]`)!
 const press = (el: Element, key: string) => act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })))
-const nextFrame = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 50))))
 /** The segments are loaded on first use (`lazy`): the browser's own input stands in until then. */
 const renderLoaded = async (ui: React.ReactElement) => {
   await render(ui)

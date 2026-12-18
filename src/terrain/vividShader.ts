@@ -9,7 +9,6 @@
  */
 import { Uniform } from 'three'
 import type { MeshStandardMaterial } from 'three'
-import type { Settings } from '../state/store'
 
 /** The imagery whose photos the setting livens (the plan is a drawn map, the other photos are left alone). */
 const VIVID_IMAGERY_ID = 'ign-ortho'
@@ -19,13 +18,16 @@ export const vividUniforms = {
   imageryVivid: new Uniform(0),
 }
 
+/** The two settings it reads, so the terrain does not depend on the app state. */
+type VividSettings = { imagerySourceId: string; imageryVivid: number }
+
 /** The strength the shader gets: the setting with the IGN photos, else 0 (the value of the setting is kept). */
-export function vividStrength(settings: Pick<Settings, 'imagerySourceId' | 'imageryVivid'>): number {
+export function vividStrength(settings: VividSettings): number {
   return settings.imagerySourceId === VIVID_IMAGERY_ID ? settings.imageryVivid : 0
 }
 
 /** Set the uniform from the settings. */
-export function setVividUniforms(settings: Pick<Settings, 'imagerySourceId' | 'imageryVivid'>): void {
+export function setVividUniforms(settings: VividSettings): void {
   vividUniforms.imageryVivid.value = vividStrength(settings)
 }
 

@@ -3,6 +3,7 @@
  * towards it. Pure: the position is the point of the track under the marker at the photo's film time, the aim and the
  * light-up are functions of the film time.
  */
+import { smoothstep } from '../core/math'
 import { nearestOnPath, samplePath, type TrackPath } from '../flyover/path'
 import type { FilmClock } from './clock'
 import type { FilmMedia } from './model'
@@ -79,11 +80,6 @@ export function pinsMoveWithTime(labels: { photoPins: boolean }, film: { media: 
   return labels.photoPins && film.media.length > 0
 }
 
-const smooth = (x: number) => {
-  const t = Math.min(1, Math.max(0, x))
-  return t * t * (3 - 2 * t)
-}
-
 /** The photo is on screen at film time `timeS`: its pin is lit. */
 export function pinLit(pin: Pick<PhotoPin, 'startS' | 'endS'>, timeS: number): boolean {
   return timeS >= pin.startS && timeS < pin.endS
@@ -91,9 +87,9 @@ export function pinLit(pin: Pick<PhotoPin, 'startS' | 'endS'>, timeS: number): b
 
 /** 0 to 1: how far the camera has turned to the pin at film time `timeS` (eases in before the photo, holds, eases out after). */
 export function pinAimWeight(pin: Pick<PhotoPin, 'startS' | 'endS'>, timeS: number): number {
-  if (timeS < pin.startS) return smooth((timeS - (pin.startS - PIN_APPROACH_S)) / PIN_APPROACH_S)
+  if (timeS < pin.startS) return smoothstep(0, 1, (timeS - (pin.startS - PIN_APPROACH_S)) / PIN_APPROACH_S)
   if (timeS < pin.endS) return 1
-  return 1 - smooth((timeS - pin.endS) / PIN_RELEASE_S)
+  return 1 - smoothstep(0, 1, (timeS - pin.endS) / PIN_RELEASE_S)
 }
 
 /**
