@@ -1734,7 +1734,7 @@ describe('export: the view is final when the settle loop returns', () => {
     expect(clock.t).toBeLessThan(1000)
     // named in the error of the export: host, tile, cause, attempts
     expect(viewTileFailures(engine)).toEqual([
-      { tile: `${bad.z}/${bad.x}/${bad.y}`, host: 'dem.test', layer: 'élévation', cause: expect.any(String), attempts: 8, givenUp: true },
+      { tile: `${bad.z}/${bad.x}/${bad.y}`, host: 'dem.test', layer: 'relief', cause: expect.any(String), attempts: 8, givenUp: true },
     ])
     // later frames do not wait for it again
     const again = exportView(engine, camera, clock)

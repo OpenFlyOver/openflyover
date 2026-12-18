@@ -22,7 +22,7 @@ import { SNOW_LINE_RANGE, snowLineAtProgress, type SnowMode, type SnowUnknown } 
 import { useWeatherStore, weatherSeriesOf } from '../weather/store'
 import { NightSettings } from './NightSettings'
 import { PanelKeys } from './KeyControls'
-import { InfoTip, ModeGate, PanelSection, RangeField, SettingRow } from './PanelSection'
+import { InfoTip, ModeGate, PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
 import { CONTOUR_INTERVAL_RANGE, CONTOUR_OPACITY_RANGE } from '../terrain/contours'
 import { formatEv, formatNumber, formatPercent } from './format'
 import { Button, Checkbox, ColorField, DateField, Radio, RadioGroup, Select, Slider, Switch } from './primitives'
@@ -405,6 +405,7 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
                 : weatherReady
                 ? t('light.clouds.hintWeather')
                 : t('light.clouds.hintWaiting')}
+          {clouds.mode === 'meteo' && !weatherReady && <> <SectionLink title="shell.section.weather" /></>}
         </p>
       </fieldset>
 
@@ -657,7 +658,7 @@ export function MapSettings() {
   return (
     <>
       {/* the imagery source is left out of the marker: the import picks it per region (IGN, swisstopo) */}
-      <PanelSection title={t('light.map.background')} summary={getImagerySource(settings.imagerySourceId).name} keys={['terrainSourceId', 'imageryZoomOffset', 'imageryVivid', 'water', 'forest']}>
+      <PanelSection title={t('light.map.background')} summary={getImagerySource(settings.imagerySourceId).name} keys={['imageryZoomOffset', 'imageryVivid', 'water', 'forest']}>
         <div className="field">
           <label className="type-label" htmlFor={imageryId}>
             {t('light.map.imagery')}
@@ -723,7 +724,9 @@ export function MapSettings() {
             <p className="type-hint">{t('light.map.imageryDetailHint')}</p>
           </fieldset>
         </SettingRow>
+      </PanelSection>
 
+      <PanelSection title={t('light.map.terrain')} summary={`${t('light.map.exaggeration')} ×${formatNumber(settings.exaggeration, 1)}`} keys={['exaggeration', 'demClean', 'terrainSourceId']}>
         <SettingRow label={t('light.map.terrainSource')} value={terrainName} paths={['terrainSourceId']} min="expert">
           <div className="field">
             <label className="type-label" htmlFor={terrainId}>
@@ -737,9 +740,7 @@ export function MapSettings() {
             />
           </div>
         </SettingRow>
-      </PanelSection>
 
-      <PanelSection title={t('light.map.terrain')} summary={`${t('light.map.exaggeration')} ×${formatNumber(settings.exaggeration, 1)}`} keys={['exaggeration', 'demClean']}>
         <RangeField
           label={t('light.map.exaggeration')}
           tip={t('light.map.exaggerationTip')}
@@ -817,7 +818,11 @@ function useWeatherReady(): boolean {
 /** In place of what needs the atmosphere (sky, clouds, sun) while it is off. */
 function AtmosphereOffHint({ what }: { what: 'clouds' | 'scene' }) {
   const t = useT()
-  return <p className="type-hint">{t(what === 'clouds' ? 'light.weather.offClouds' : 'light.weather.offScene')}</p>
+  return (
+    <p className="type-hint">
+      {t(what === 'clouds' ? 'light.weather.offClouds' : 'light.weather.offScene')} <SectionLink title="light.atmosphere.title" />
+    </p>
+  )
 }
 
 const SNOW_MODE_OPTIONS: { value: SnowMode; label: string }[] = [
@@ -922,7 +927,9 @@ export function WeatherSettings() {
         {!atmosphere ? (
           <AtmosphereOffHint what="scene" />
         ) : !weatherReady ? (
-          <p className="type-hint">{t('light.weather.waiting')}</p>
+          <p className="type-hint">
+            {t('light.weather.waiting')} <SectionLink title="shell.section.weather" />
+          </p>
         ) : (
           <>
             <Switch
@@ -991,8 +998,16 @@ export function LightSettings() {
         {atmosphere && (
           <>
             <Checkbox id={`${id}-cloud-shadows`} checked={cloudShadows} disabled={noCloudVolume || waitingWeather} onChange={(on) => setSetting('cloudShadows', on)}>{t('light.atmosphere.cloudShadows')}</Checkbox>
-            {noCloudVolume && <p className="type-hint">{t('light.atmosphere.cloudShadowsNone')}</p>}
-            {waitingWeather && !noCloudVolume && <p className="type-hint">{t('light.clouds.hintWaiting')}</p>}
+            {noCloudVolume && (
+              <p className="type-hint">
+                {t('light.atmosphere.cloudShadowsNone')} <SectionLink title="light.weather.clouds" />
+              </p>
+            )}
+            {waitingWeather && !noCloudVolume && (
+              <p className="type-hint">
+                {t('light.clouds.hintWaiting')} <SectionLink title="shell.section.weather" />
+              </p>
+            )}
           </>
         )}
 

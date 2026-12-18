@@ -283,6 +283,12 @@ const PATHS = {
       <line x1="12" x2="12.01" y1="16" y2="16" />
     </>
   ),
+  search: (
+    <>
+      <path d="m21 21-4.34-4.34" />
+      <circle cx="11" cy="11" r="8" />
+    </>
+  ),
   'circle-help': (
     <>
       <circle cx="12" cy="12" r="10" />

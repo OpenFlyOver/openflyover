@@ -13,15 +13,16 @@ import type { MenuItem } from './primitives'
 import { setPreferences, usePreferences } from './preferences'
 import { closeProject } from './projectActions'
 import { BOTTOM_SHEET_QUERY, matchesQuery } from './shell'
+import { startTour } from './tourSteps'
 import { LATEST_NEWS } from './whatsNew'
 
 // opened on demand only: loaded when first asked for, out of the first screen (the updates check, the performance readout, the news texts)
 const AboutDialog = lazy(() => import('./AboutDialog').then((m) => ({ default: m.AboutDialog })))
 const WhatsNewDialog = lazy(() => import('./WhatsNewDialog').then((m) => ({ default: m.WhatsNewDialog })))
 
-/** The user guide in `language`, published with the website (pages.yml): English at user-guide.html, the others at user-guide.<code>.html. */
+/** The user guide, published with the website (pages.yml): in French for the French interface, in English for every other language. */
 export function guideUrl(language: LanguageCode): string {
-  return `https://openflyover.github.io/openflyover/docs/user-guide${language === 'en' ? '' : `.${language}`}.html`
+  return `https://openflyover.github.io/openflyover/docs/user-guide${language === 'fr' ? '.fr' : ''}.html`
 }
 
 /** Opens `url` in a new tab (the system browser on the desktop, see `platform/externalLinks.ts`, which listens to such links): a menu row is not a link. */
@@ -83,6 +84,7 @@ export function useAppMenu(onHelp: () => void): AppMenu {
       },
     },
     { id: 'guide', label: t('topbar.menu.guide'), icon: <Icon name="circle-help" size={18} />, onSelect: () => openInNewTab(guideUrl(language)) },
+    { id: 'tour', label: t('shell.tour.restart'), icon: <Icon name="play" size={18} />, disabled: exporting || batchRunning, onSelect: startTour },
     { id: 'shortcuts', label: t('topbar.shortcuts'), icon: <Icon name="keyboard" size={18} />, onSelect: onHelp },
     { id: 'about', label: t('status.about'), icon: <Icon name="info" size={18} />, onSelect: () => setAboutOpen(true) },
   ]

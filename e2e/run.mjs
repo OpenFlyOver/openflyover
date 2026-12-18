@@ -956,7 +956,7 @@ const SCENARIOS = [
         await page.waitForSelector('aside[aria-label="Inspecteur"] button[aria-haspopup="listbox"]', { visible: true, timeout: STEP_MS })
         await selectOption(page, 'aside[aria-label="Inspecteur"]', 'Style', 'Depuis la région')
         await page.click('label::-p-text(Mettre en avant la région)')
-        // asked at once, without touching « Lieu »; the failure says so and offers to retry
+        // asked at once, without touching « Région »; the failure says so and offers to retry
         const retry = await page.waitForSelector('aside[aria-label="Inspecteur"] button::-p-text(Réessayer)', { visible: true, timeout: STEP_MS })
         assert((await page.evaluate(() => window.__e2e.overpass.isIn)) === 1, 'la région n’a pas été cherchée une seule fois')
         await page.evaluate(() => (window.__e2e.overpass.fail = false))
@@ -1124,7 +1124,7 @@ const SCENARIOS = [
   },
   {
     id: 'historique',
-    title: 'Historique des rendus : liste, détail, réutilisation annulable, suppression, vidage',
+    title: 'Historique des exports : liste, détail, réutilisation annulable, suppression, vidage',
     async run({ page }) {
       await until(page, () => !!document.querySelector('[role="group"][aria-label="Plans"]'))
       await exposeStores(page)

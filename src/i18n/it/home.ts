@@ -2,7 +2,7 @@ import type { Messages } from '../messages'
 
 const messages: Messages['home'] = {
   'empty.title': 'La tua uscita, vista dall’alto',
-  'empty.pitch': 'Trasforma una traccia GPS in un filmato di sorvolo in 3D, con il rilievo, il meteo del giorno e la tua musica.',
+  'empty.pitch': 'Trasforma una traccia GPS in un film di sorvolo in 3D, con il rilievo, il meteo del giorno e la tua musica.',
   'empty.pointFree': 'Gratuito e libero',
   'empty.pointNoAccount': 'Senza account',
   'empty.pointLocal': 'La tua traccia non lascia mai il tuo dispositivo',

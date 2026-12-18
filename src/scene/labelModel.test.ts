@@ -119,7 +119,7 @@ describe('label texts and sources', () => {
     expect(withLabelDefaults({ climbs: true, waypoints: true, kmStep: 5 })).toMatchObject({ kmStep: 5 })
   })
 
-  it('a project saved before « Photos sur le terrain » keeps its film as it was; the setting is kept when it is there', () => {
+  it('a project saved before « Photos sur le relief » keeps its film as it was; the setting is kept when it is there', () => {
     expect(upgradeLabelSettings({ waypoints: true, kmStep: 0, endpoints: false, photos: true, size: 1, rangeKm: 70 })).toMatchObject({ photos: true, photoPins: false })
     expect(upgradeLabelSettings({ photoPins: true })).toMatchObject({ photoPins: true })
     expect(upgradeLabelSettings({ photoPins: false })).toMatchObject({ photoPins: false })

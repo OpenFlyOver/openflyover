@@ -1,5 +1,5 @@
 /**
- * Screenshots of « Photos sur le terrain » (prototype): loads the sample, puts three generated photos on the timeline and
+ * Screenshots of « Photos sur le relief » (prototype): loads the sample, puts three generated photos on the timeline and
  * captures a wide view, the approach to a pin, the moment the photo plays, and the view after; plus one frame at 9:16.
  *
  *   node e2e/photo-pins-shots.mjs [out-dir]

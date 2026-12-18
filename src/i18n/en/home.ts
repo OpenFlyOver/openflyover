@@ -2,7 +2,7 @@ import type { Messages } from '../messages'
 
 const messages: Messages['home'] = {
   'empty.title': 'Your outing, seen from above',
-  'empty.pitch': 'Turn a GPS track into a 3D flyover film, with the relief, the weather of the day and your music.',
+  'empty.pitch': 'Turn a GPS track into a 3D flyover film, with the terrain, the weather of the day and your music.',
   'empty.pointFree': 'Free and open source',
   'empty.pointNoAccount': 'No account',
   'empty.pointLocal': 'Your track never leaves your device',

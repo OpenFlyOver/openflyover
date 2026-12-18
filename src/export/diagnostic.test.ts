@@ -186,7 +186,7 @@ describe('diagnostic report', () => {
       'Textes du film': '1',
       Habillage: expect.stringMatching(/^oui, \d+ élément\(s\)$/),
     })
-    expect(Object.keys(settings)).toEqual(expect.arrayContaining(['Nuages', 'Fond de carte', 'Étiquettes', 'Repères OpenStreetMap', 'Trace', 'Flou de bougé']))
+    expect(Object.keys(settings)).toEqual(expect.arrayContaining(['Nuages', 'Imagerie', 'Étiquettes', 'Repères OpenStreetMap', 'Trace', 'Flou de bougé']))
   })
 
   it('formats one « clé : valeur » per line, by section, in a stable order', () => {

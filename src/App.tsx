@@ -24,7 +24,8 @@ import { ModeQuestion } from './ui/ModeChoice'
 import { MyFilmPanel } from './ui/MyFilmPanel'
 import { Tour } from './ui/Tour'
 import { SettingsSearch } from './ui/SettingsSearch'
-import { isSectionShown, revealSection } from './ui/searchSections'
+import { SectionOpener, isSectionShown, revealSection } from './ui/searchSections'
+import type { SectionMatch } from './ui/searchSections'
 import { Icon } from './ui/icons'
 import type { IconName } from './ui/icons'
 import { LandmarkPanel } from './ui/LandmarkPanel'
@@ -595,6 +596,21 @@ export default function App() {
     }
   }, [])
 
+  /** shows the section found by the search, or asked by a panel's `SectionLink` */
+  const openSection = useCallback(
+    ({ tab, title, needs }: SectionMatch) => {
+      // a section the mode hides: the mode that has it comes on, and says so
+      if (needs && (!isSectionShown(title) || !railTabs.includes(tab))) {
+        setPreferences({ uiMode: needs })
+        showToast({ kind: 'info', text: translate('shell.mode.switched', { mode: translate(`shell.mode.${needs}`) }) })
+      }
+      dispatch({ type: 'select-tab', tab, narrow: isNarrow() })
+      // the tab is drawn (the event is discrete: React has committed it) before the next frame: then the section opens
+      requestAnimationFrame(() => revealSection(title))
+    },
+    [railTabs],
+  )
+
   const panel = (tab: ShellTab, children: ReactNode) => (
     <TabPanel key={tab} id={tab} data-testid={`tab-panel-${tab}`} className="tabpanel-frame">
       {children}
@@ -725,6 +741,14 @@ export default function App() {
                 </Tab>
               )}
             </TabList>
+            {/* the search reaches every setting of the editor: the express path has none of them to find */}
+            {!express && (
+              <Tip text={withShortcut(t('shell.search.title'), 'search')} side="right">
+                <button type="button" className="rail-toggle" data-testid="rail-search" onClick={() => setSearchOpen(true)} disabled={exporting} aria-label={t('shell.search.title')}>
+                  <Icon name="search" />
+                </button>
+              </Tip>
+            )}
             <Tip text={withShortcut(shell.collapsed ? t('shell.rail.expand') : t('shell.rail.collapse'), 'toggle-panel')} side="right">
               <button
                 type="button"
@@ -760,7 +784,7 @@ export default function App() {
                 </ToggleButtonGroup>
               </div>
             )}
-            {SHELL_TABS.map((tab) => panel(tab, contents[tab]))}
+            <SectionOpener value={openSection}>{SHELL_TABS.map((tab) => panel(tab, contents[tab]))}</SectionOpener>
           </aside>
         </Tabs>
 
@@ -796,16 +820,9 @@ export default function App() {
         open={searchOpen}
         tabs={tabs}
         onClose={() => setSearchOpen(false)}
-        onPick={({ tab, title, needs }) => {
+        onPick={(match) => {
           setSearchOpen(false)
-          // a section the mode hides: the mode that has it comes on, and says so
-          if (needs && (!isSectionShown(title) || !railTabs.includes(tab))) {
-            setPreferences({ uiMode: needs })
-            showToast({ kind: 'info', text: t('shell.mode.switched', { mode: t(`shell.mode.${needs}`) }) })
-          }
-          dispatch({ type: 'select-tab', tab, narrow: isNarrow() })
-          // the tab is drawn (the event is discrete: React has committed it) before the next frame: then the section opens
-          requestAnimationFrame(() => revealSection(title))
+          openSection(match)
         }}
       />
       <DiagnosticDialog />
