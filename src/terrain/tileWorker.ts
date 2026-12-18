@@ -3,7 +3,8 @@
  * the film costs the page little more than the attachment of its buffers. Each worker handles one tile at a time.
  * `buildTileOffThread` resolves with undefined where a worker cannot do it (no Worker or OffscreenCanvas, a test, an
  * image that is not an ImageBitmap, a worker that fails): the caller then builds the tile on the main thread, so the
- * result is the same and the only difference is where the time is spent. A worker that dies is dropped for good.
+ * result is the same and the only difference is where the time is spent. A worker that dies is dropped for good; one
+ * that stops answering (`WORKER_ANSWER_TIMEOUT_MS`) is replaced.
  * The first tile of the session is also built by the page and the two compared (`verify`): a WebView whose worker reads
  * pixels back differently from the page (not every one was tried) would otherwise corrupt the relief unseen.
  */
@@ -14,6 +15,11 @@ import { runTileJob, type MeshJob, type TileJob, type TileResult } from './tileJ
 import { noteTileBuilt, noteWorkersDropped, noteWorkersStarted, noteWorkersUnsupported } from './tileWorkerStatus'
 
 const MAX_WORKERS = 4
+/**
+ * A worker that holds a request this long is taken for dead (iOS can kill one without a word): its tiles go to the
+ * page and it is replaced. A tile takes well under a second, so only a worker that no longer answers gets there.
+ */
+export const WORKER_ANSWER_TIMEOUT_MS = 30_000
 
 interface Slot {
   worker: Worker
@@ -23,7 +29,7 @@ interface Slot {
 /** undefined: not tried yet, null: unavailable */
 let slots: Slot[] | null | undefined
 let nextId = 0
-const pending = new Map<number, { slot: Slot; done: (result?: TileResult | TileMeshArrays) => void }>()
+const pending = new Map<number, { slot: Slot; done: (result?: TileResult | TileMeshArrays) => void; timer: ReturnType<typeof setTimeout> }>()
 
 /** Drop the workers for good; the tiles they still hold are built by the page. */
 function retire(): void {
@@ -31,8 +37,64 @@ function retire(): void {
   const dead = slots
   slots = null
   dead?.forEach(({ worker }) => worker.terminate())
-  for (const { done } of pending.values()) done()
+  for (const { done, timer } of pending.values()) {
+    clearTimeout(timer)
+    done()
+  }
   pending.clear()
+}
+
+/** A worker that did not answer in time: a new one in its place, the tiles it held built by the page. */
+function replace(slot: Slot): void {
+  slot.worker.terminate()
+  try {
+    slot.worker = spawn()
+  } catch {
+    return retire()
+  }
+  slot.busy = 0
+  for (const [id, entry] of pending) {
+    if (entry.slot !== slot) continue
+    pending.delete(id)
+    clearTimeout(entry.timer)
+    entry.done()
+  }
+}
+
+/** Send `message` to the least busy worker; resolves with its answer, or undefined (the page builds it). */
+function ask<T extends TileResult | TileMeshArrays>(live: Slot[], message: object, transfer: Transferable[] = []): Promise<T | undefined> {
+  const slot = live.reduce((best, s) => (s.busy < best.busy ? s : best))
+  return new Promise<T | undefined>((resolve) => {
+    const id = nextId++
+    const timer = setTimeout(() => replace(slot), WORKER_ANSWER_TIMEOUT_MS)
+    pending.set(id, { slot, done: resolve as (result?: TileResult | TileMeshArrays) => void, timer })
+    slot.busy++
+    try {
+      slot.worker.postMessage({ id, ...message }, transfer)
+    } catch {
+      pending.delete(id)
+      clearTimeout(timer)
+      slot.busy--
+      resolve(undefined)
+    }
+  })
+}
+
+function spawn(): Worker {
+  const worker = new Worker(new URL('./tile.worker.ts', import.meta.url), { type: 'module' })
+  worker.onmessage = (event: MessageEvent<{ id: number; result?: TileResult; mesh?: TileMeshArrays; unsupported?: true }>) => {
+    const { id, result, mesh, unsupported } = event.data
+    const entry = pending.get(id)
+    if (!entry) return
+    pending.delete(id)
+    clearTimeout(entry.timer)
+    entry.slot.busy--
+    entry.done(result ?? mesh)
+    if (unsupported) retire()
+  }
+  worker.onerror = retire
+  worker.onmessageerror = retire
+  return worker
 }
 
 function start(): Slot[] | null {
@@ -43,21 +105,7 @@ function start(): Slot[] | null {
   }
   try {
     const count = Math.max(1, Math.min(MAX_WORKERS, (navigator.hardwareConcurrency || 2) - 1))
-    const pool = Array.from({ length: count }, () => {
-      const worker = new Worker(new URL('./tile.worker.ts', import.meta.url), { type: 'module' })
-      worker.onmessage = (event: MessageEvent<{ id: number; result?: TileResult; mesh?: TileMeshArrays; unsupported?: true }>) => {
-        const { id, result, mesh, unsupported } = event.data
-        const entry = pending.get(id)
-        if (!entry) return
-        pending.delete(id)
-        entry.slot.busy--
-        entry.done(result ?? mesh)
-        if (unsupported) retire()
-      }
-      worker.onerror = retire
-      worker.onmessageerror = retire
-      return { worker, busy: 0 }
-    })
+    const pool = Array.from({ length: count }, () => ({ worker: spawn(), busy: 0 }))
     noteWorkersStarted(count)
     return pool
   } catch {
@@ -118,20 +166,11 @@ async function viaWorker(job: TileJob): Promise<TileResult | undefined> {
     }
     const live = slots // the pool may have been dropped meanwhile
     if (!live) return undefined
-    const slot = live.reduce((best, s) => (s.busy < best.busy ? s : best))
-    return await new Promise<TileResult | undefined>((resolve) => {
-      const id = nextId++
-      pending.set(id, { slot, done: resolve as (result?: TileResult | TileMeshArrays) => void })
-      slot.busy++
-      try {
-        slot.worker.postMessage({ id, job: { ...job, bitmap } }, [bitmap])
-      } catch {
-        pending.delete(id)
-        slot.busy--
-        bitmap.close()
-        resolve(undefined)
-      }
-    })
+    try {
+      return await ask<TileResult>(live, { job: { ...job, bitmap } }, [bitmap])
+    } finally {
+      bitmap.close() // a no-op once handed over; frees it when the message could not be sent
+    }
   } catch {
     return undefined
   }
@@ -144,21 +183,5 @@ async function viaWorker(job: TileJob): Promise<TileResult | undefined> {
 export async function buildMeshOffThread(job: MeshJob): Promise<TileMeshArrays | undefined> {
   if (slots === undefined) slots = start()
   if (!slots) return undefined
-  try {
-    const slot = slots.reduce((best, s) => (s.busy < best.busy ? s : best))
-    return await new Promise<TileMeshArrays | undefined>((resolve) => {
-      const id = nextId++
-      pending.set(id, { slot, done: resolve as (result?: TileResult | TileMeshArrays) => void })
-      slot.busy++
-      try {
-        slot.worker.postMessage({ id, meshJob: job })
-      } catch {
-        pending.delete(id)
-        slot.busy--
-        resolve(undefined)
-      }
-    })
-  } catch {
-    return undefined
-  }
+  return ask<TileMeshArrays>(slots, { meshJob: job })
 }

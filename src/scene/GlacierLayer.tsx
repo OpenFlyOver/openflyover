@@ -16,10 +16,11 @@ import { registerDrapeFlush, drapesHeld } from '../export/store'
 import { fetchTrackGlacier, type GlacierPolygon } from '../osm/glacier'
 import { useGlacierStore } from '../osm/store'
 import { playsBilan } from '../flyover/sequence'
+import { useRetryStore } from '../state/retry'
 import { useAppStore } from '../state/store'
 import { createGlacierMaterial } from './glacierMaterial'
 import { buildGlacierMesh, fillHeights, type GlacierMesh } from './glacierMesh'
-import { setGlacierStatus } from './glacierStatus'
+import { setGlacierStatus, useGlacierStatusStore } from './glacierStatus'
 import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
 import { REDRAPE_DEBOUNCE_MS, REDRAPE_MAX_WAIT_MS } from './trackLineSet'
@@ -138,6 +139,16 @@ export function GlacierLayer() {
     [mesh],
   )
 
+  // an automatic new try asks again only when the last request failed
+  const [again, setAgain] = useState(0)
+  useEffect(
+    () =>
+      useRetryStore.subscribe((s) => {
+        if (useGlacierStatusStore.getState().status === 'error') setAgain(s.tries)
+      }),
+    [],
+  )
+
   // one Overpass query per track (cached); nothing is sent while the snow is off
   useEffect(() => {
     if (!enabled || !track) {
@@ -161,7 +172,7 @@ export function GlacierLayer() {
       current = false
       ctrl.abort()
     }
-  }, [enabled, track])
+  }, [enabled, track, again])
   useEffect(() => useGlacierStore.setState({ polygons: polygons.length }), [polygons])
   useEffect(
     () => () => {

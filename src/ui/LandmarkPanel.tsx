@@ -30,6 +30,7 @@ import { refreshRecords, syncLandmarks, useLandmarkStore } from '../osm/store'
 import { playsBilan, sequenceLandmarks } from '../flyover/sequence'
 import { getSettingsHistory } from '../project/history'
 import { editFilm, followLandmarks, getFilmSource, useFilmSequence, useFilmSource } from '../scene/usePacing'
+import { useRetryStore } from '../state/retry'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { usePlayheadStep } from './playhead'
 import { Icon } from './icons'
@@ -356,9 +357,11 @@ export function LandmarkPanel() {
   const bilan = useAppStore((s) => playsBilan(s.settings.race, s.tracks.length))
   /** the landmarks load: switched on, and not a « Bilan » (which draws none) */
   const on = settings.enabled && !bilan
+  // an automatic new try (`tries`) asks again for the tracks whose request failed
+  const tries = useRetryStore((s) => s.tries)
   useEffect(() => {
-    syncLandmarks(bilan ? [] : tracks, settings)
-  }, [tracks, settings, bilan])
+    syncLandmarks(bilan ? [] : tracks, settings, { retry: true })
+  }, [tracks, settings, bilan, tries])
 
   useEffect(() => {
     followLandmarks()

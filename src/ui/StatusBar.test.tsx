@@ -6,6 +6,7 @@ import { setLanguage } from '../i18n'
 import { setForestStatus } from '../scene/forestStatus'
 import { setPerfProbe } from '../scene/perfProbe'
 import { setWaterStatus } from '../scene/waterStatus'
+import { useRetryStore } from '../state/retry'
 import { useAppStore } from '../state/store'
 import { AboutDialog } from './AboutDialog'
 import { StatusBar } from './StatusBar'
@@ -72,6 +73,28 @@ describe('StatusBar', () => {
     })
     expect(bar()).toContain('2 images de carte en erreur')
     expect(bar()).toContain('Échec du chargement\u202f: Forêts')
+  })
+
+  it('asks again for a failed layer after a growing wait, not while a try is on its way', async () => {
+    const tries = () => useRetryStore.getState().tries
+    const before = tries()
+    // the effects run once the change is drawn: the waits are counted from there
+    await change(() => setWaterStatus('error'), 0)
+    await change(() => {}, 9_000)
+    expect(tries()).toBe(before)
+    await change(() => {}, 1_000)
+    expect(tries()).toBe(before + 1)
+    // the try is on its way: nothing more is asked until it has answered
+    await change(() => setWaterStatus('loading'), 0)
+    await change(() => {}, 60_000)
+    expect(tries()).toBe(before + 1)
+    // failed again: the second wait is longer
+    await change(() => setWaterStatus('error'), 0)
+    await change(() => {}, 29_000)
+    expect(tries()).toBe(before + 1)
+    await change(() => {}, 1_000)
+    expect(tries()).toBe(before + 2)
+    await change(() => setWaterStatus('idle'))
   })
 
   it('never shows the technical figures: they are in « À propos et mises à jour »', async () => {

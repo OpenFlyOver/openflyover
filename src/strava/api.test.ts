@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
+  STRAVA_REQUEST_TIMEOUT_MS,
   StravaAuthError,
+  connect,
   createApiPacer,
   activitiesUrl,
   authorizeUrl,
@@ -137,5 +139,22 @@ describe('createApiPacer', () => {
     // the 4th waits until the first (at 0) is 1000 ms old
     expect(sleeps).toEqual([700])
     expect(t).toBe(1000)
+  })
+})
+
+describe('requests', () => {
+  it('gives up on a request that never answers after STRAVA_REQUEST_TIMEOUT_MS, as unreachable', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('fetch', (_url: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))),
+    )
+    try {
+      const outcome = expect(connect(APP, 'c0de')).rejects.toThrow('Strava est injoignable')
+      await vi.advanceTimersByTimeAsync(STRAVA_REQUEST_TIMEOUT_MS)
+      await outcome
+    } finally {
+      vi.unstubAllGlobals()
+      vi.useRealTimers()
+    }
   })
 })

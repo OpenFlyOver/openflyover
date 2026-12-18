@@ -11,6 +11,7 @@ import { installExportGuard, reportInterruptedExport } from './export/guard'
 import { installExportHistory } from './export/historyStore'
 import { installOfflineTiles } from './offline/store'
 import { ErrorBoundary } from './ui/ErrorBoundary'
+import { installErrorToasts } from './ui/errorToasts'
 import { installExternalLinks } from './platform/externalLinks'
 import { installWebApp } from './platform/webApp'
 import { installAppearance, installLanguage, usePreferences } from './ui/preferences'
@@ -23,6 +24,8 @@ installLanguage()
 // offline packs: the tile fetcher reads them before the network
 installOfflineTiles()
 installExternalLinks()
+// an error nobody caught, or a chunk of an older build gone from the server: a message over the view, not a silent failure
+installErrorToasts()
 // renders ended (done, canceled, failed) are written to the history of the export panel
 installExportHistory()
 // screen kept on during an export; an export the browser cut short (tab killed) is reported at the next start
