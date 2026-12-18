@@ -37,7 +37,7 @@ describe('applyAutoFilm', () => {
 
     const [toast] = useToastStore.getState().toasts
     expect(toast).toMatchObject({ kind: 'success' })
-    expect(toast.text).toContain('Reel 30 s')
+    expect(toast.text).toContain('Court 30 s')
     toast.action?.run()
     expect(useAppStore.getState().settings).toEqual(before)
   })

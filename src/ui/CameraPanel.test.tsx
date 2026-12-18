@@ -277,8 +277,8 @@ describe('CameraPanel: « Film automatique »', () => {
     const open = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Choisir un gabarit'))!
     await act(async () => open.click())
     const list = document.querySelector('[data-testid="auto-film-templates"]')!
-    expect([...list.querySelectorAll('p.font-semibold')].map((p) => p.textContent)).toEqual(['Reel 30 s', 'Résumé 1 min', 'Souvenir 3 min'])
-    await act(async () => list.querySelector<HTMLButtonElement>('button[aria-label="Appliquer le gabarit « Résumé 1 min »"]')!.click())
+    expect([...list.querySelectorAll('p.font-semibold')].map((p) => p.textContent)).toEqual(['Court 30 s', 'Standard 1 min', 'Long 1 min 30'])
+    await act(async () => list.querySelector<HTMLButtonElement>('button[aria-label="Appliquer le gabarit « Standard 1 min »"]')!.click())
     const { settings } = useAppStore.getState()
     expect(settings.flyoverDurationS + settings.film.opening.durationS + settings.film.closing.durationS).toBe(60)
     expect(document.querySelector('[data-testid="auto-film-templates"]')).toBeNull()
@@ -292,11 +292,11 @@ describe('CameraPanel: « Film automatique »', () => {
     const list = document.querySelector('[data-testid="auto-film-templates"]')!
     // only the card chosen carries « Appliquer »: the summary at first
     expect(list.querySelectorAll('button')).toHaveLength(1)
-    await act(async () => list.querySelector<HTMLInputElement>('input[aria-label="Souvenir 3 min"]')!.click())
-    expect(list.querySelector('button[aria-label="Appliquer le gabarit « Résumé 1 min »"]')).toBeNull()
-    await act(async () => list.querySelector<HTMLButtonElement>('button[aria-label="Appliquer le gabarit « Souvenir 3 min »"]')!.click())
+    await act(async () => list.querySelector<HTMLInputElement>('input[aria-label="Long 1 min 30"]')!.click())
+    expect(list.querySelector('button[aria-label="Appliquer le gabarit « Standard 1 min »"]')).toBeNull()
+    await act(async () => list.querySelector<HTMLButtonElement>('button[aria-label="Appliquer le gabarit « Long 1 min 30 »"]')!.click())
     const { settings } = useAppStore.getState()
-    expect(settings.flyoverDurationS + settings.film.opening.durationS + settings.film.closing.durationS).toBe(180)
+    expect(settings.flyoverDurationS + settings.film.opening.durationS + settings.film.closing.durationS).toBe(90)
     act(() => root.unmount())
   })
 

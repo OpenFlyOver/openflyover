@@ -39,6 +39,9 @@ export function AutoFilmSection() {
 /** The accent of each gabarit: a colour of the palette that follows the theme. */
 const ACCENTS: Record<AutoFilmId, string> = { reel: 'var(--accent)', resume: 'var(--text-info)', souvenir: 'var(--status-ok)' }
 
+/** The big figure of a card of a minute or more: « 1 », or « 1:30 » when the length is not a whole number of minutes. */
+const clockOf = (totalS: number) => (totalS % 60 === 0 ? String(totalS / 60) : `${Math.floor(totalS / 60)}:${String(totalS % 60).padStart(2, '0')}`)
+
 const FACT_ICONS: Record<AutoFilmFact, IconName> = {
   titleEnd: 'type',
   stops: 'map-pin',
@@ -91,7 +94,7 @@ function GabaritCards({ onApplied }: { onApplied(): void }) {
                   </span>
                   <p className="font-heading text-title font-semibold text-text-1">{AUTO_FILM_LABELS[id]}</p>
                   <div id={`auto-film-${id}-length`} className="flex items-baseline gap-1.5 border-b border-edge pb-3">
-                    <span className="font-heading text-[40px] leading-none font-semibold text-(--card-accent)">{minutes ? tpl.totalS / 60 : tpl.totalS}</span>
+                    <span className="font-heading text-[40px] leading-none font-semibold text-(--card-accent)">{minutes ? clockOf(tpl.totalS) : tpl.totalS}</span>
                     <span className="text-title font-medium text-(--card-accent)">{minutes ? t('film.auto.card.unitMin') : t('film.auto.card.unitSec')}</span>
                     <span className="ml-1 text-hint text-text-2">{t('film.auto.card.total')}</span>
                   </div>

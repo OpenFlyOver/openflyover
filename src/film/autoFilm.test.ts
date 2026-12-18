@@ -35,7 +35,7 @@ describe('autoFilmSettings', () => {
     expect(resume.pacing).toEqual({ ...DEFAULT_SETTINGS.pacing, keepDuration: true })
 
     const souvenir = autoFilmSettings(DEFAULT_SETTINGS, 'souvenir', single)
-    expect(total(souvenir)).toBe(180)
+    expect(total(souvenir)).toBe(90)
     expect(souvenir.camera).toEqual(highDrone)
     expect(souvenir.pacing).toMatchObject({ keepDuration: true })
     // « Souvenir » alone also stops at the places passed; another gabarit afterwards takes it back; stops placed by hand are never touched
