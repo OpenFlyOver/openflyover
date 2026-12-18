@@ -45,6 +45,7 @@ import { DEFAULT_CLOUDS } from '../weather/sceneClouds'
 import type { CloudSettings } from '../weather/sceneClouds'
 import { DEFAULT_WEATHER_SCENE } from '../weather/sceneWeather'
 import { DEFAULT_DEM_CLEAN } from '../terrain/demClean'
+import { DEFAULT_IMAGERY_GRADING, type ImageryGrading } from '../terrain/imageryGradingShader'
 import type { WeatherSceneSettings } from '../weather/sceneWeather'
 
 export interface Settings {
@@ -57,6 +58,8 @@ export interface Settings {
   imageryZoomOffset: 0 | 1 | 2
   /** « Couleurs vives » of the IGN photos, 0 to 1 (terrain/vividShader.ts): kept, but unused, with any other imagery */
   imageryVivid: number
+  /** « Couleurs de l’imagerie »: brightness, contrast, saturation, temperature and tint of the map images only, 0 = unchanged (terrain/imageryGradingShader.ts) */
+  imageryGrading: ImageryGrading
   exaggeration: number
   /** physically based sky, sun light and aerial perspective */
   atmosphere: boolean
@@ -74,7 +77,7 @@ export interface Settings {
   exposureEv: number
   /** « Clarté des nuits »: stops added to the faint night light of the relief, 0–4 (atmosphere only) */
   nightLightEv: number
-  /** colour grading of the final image (« Couleurs »): preset, contrast, saturation, warmth, vignette (scene/grading.ts) */
+  /** colour grading of the final image (« Couleurs »): preset, contrast, saturation, vibrance, warmth, tint, shadows, highlights, vignette (scene/grading.ts) */
   grading: GradingSettings
   /** « Objectif »: motion blur, bloom, lens flare and depth of field, all off by default (scene/lens.ts) */
   lens: LensSettings
@@ -222,6 +225,7 @@ export const DEFAULT_SETTINGS: Settings = {
   imageryDate: '',
   imageryZoomOffset: 1,
   imageryVivid: 1,
+  imageryGrading: DEFAULT_IMAGERY_GRADING,
   exaggeration: 1,
   atmosphere: true,
   shadows: true,

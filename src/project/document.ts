@@ -25,7 +25,7 @@ import { isValidForest } from '../osm/forest'
 import { LANDMARK_DENSITIES, LANDMARK_DISTANCE_RANGE, withLandmarkDefaults } from '../osm/landmarks'
 import { OVERLAY_ANCHORS, isValidOffset, isValidOverlay, withFreePositions, withKnownStyle, withOverlayDefaults } from '../overlay/settings'
 import { isValidPoster, withPosterDefaults } from '../poster/settings'
-import { isValidGrading } from '../scene/grading'
+import { isValidGrading, withGradingDefaults } from '../scene/grading'
 import type { GradingSettings } from '../scene/grading'
 import { isValidLens, withLensDefaults } from '../scene/lens'
 import { isValidLabelSettings, upgradeLabelSettings } from '../scene/labelModel'
@@ -48,6 +48,7 @@ import { isValidClouds, withCloudDefaults } from '../weather/sceneClouds'
 import { isValidMarkerValue } from '../scene/markerValue'
 import { isValidContours } from '../terrain/contours'
 import { isValidDemClean, withDemCleanDefaults } from '../terrain/demClean'
+import { isValidImageryGrading } from '../terrain/imageryGradingShader'
 import { isValidSnow } from '../weather/snowLine'
 import { PROJECT_EXTENSION } from './file'
 import { t } from '../i18n'
@@ -138,6 +139,7 @@ export const SETTING_CHECKS: { [K in keyof Settings]?: (value: Settings[K]) => b
   imageryDate: isImageryDate,
   imageryZoomOffset: (v) => v === 0 || v === 1 || v === 2,
   imageryVivid: (v) => v >= 0 && v <= 1,
+  imageryGrading: isValidImageryGrading,
   demClean: isValidDemClean,
   exaggeration: (v) => v > 0,
   sunHour: (v) => v >= 0 && v <= 24,
@@ -185,7 +187,17 @@ const REMOVED_IMAGERY_SOURCES: Readonly<Record<string, string>> = {
 }
 
 /** « Naturel », the grading every project had before a new one started on « Contrasté » (frozen: never read `DEFAULT_GRADING`). */
-const LEGACY_GRADING: GradingSettings = { preset: 'naturel', contrast: 0, saturation: 0, warmth: 0, vignette: 0 }
+const LEGACY_GRADING: GradingSettings = {
+  preset: 'naturel',
+  contrast: 0,
+  saturation: 0,
+  vibrance: 0,
+  warmth: 0,
+  tint: 0,
+  shadows: 0,
+  highlights: 0,
+  vignette: 0,
+}
 
 /**
  * A project file that holds no `grading` or no `trackStyle` was saved before they existed (the app writes every setting),
@@ -210,6 +222,8 @@ export const SETTING_UPGRADES: { [K in keyof Settings]?: (raw: unknown) => unkno
   // a removed imagery source opens in its successor: the historical IGN photos in IGN BD ORTHO (Sentinel-2 by EOX came back as the 2016 layer, same id)
   imagerySourceId: (raw) => (typeof raw === 'string' ? (REMOVED_IMAGERY_SOURCES[raw] ?? raw) : raw),
   camera: withCameraDefaults,
+  // a project saved before vibrance, tint, shadows and highlights existed has them at 0
+  grading: (raw) => (isRecord(raw) ? withGradingDefaults(raw) : raw),
   // a project saved before the second switch of « Nettoyer le relief en mer » had a partial object: it takes the defaults
   demClean: (raw) => (isRecord(raw) ? withDemCleanDefaults(raw) : raw),
   // a style id that was dropped (never released) opens in its successor, in the overlay and on the poster
@@ -282,6 +296,7 @@ const SETTING_SECTIONS: Partial<Record<keyof Settings, MessageKey>> = {
   imageryDate: 'shell.tab.carte',
   imageryZoomOffset: 'shell.tab.carte',
   imageryVivid: 'shell.tab.carte',
+  imageryGrading: 'shell.tab.carte',
   exaggeration: 'shell.tab.carte',
   contours: 'shell.tab.carte',
   water: 'shell.tab.carte',

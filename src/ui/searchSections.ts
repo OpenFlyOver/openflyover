@@ -22,7 +22,7 @@ interface SectionEntry {
 const SECTIONS: readonly SectionEntry[] = [
   { tab: 'trace', title: 'marker.track.title' },
   { tab: 'trace', title: 'marker.section.title' },
-  { tab: 'carte', title: 'light.map.background', also: ['light.map.vivid'] },
+  { tab: 'carte', title: 'light.map.background', also: ['light.map.vivid', 'light.map.imageryColours'] },
   { tab: 'carte', title: 'light.map.terrain' },
   { tab: 'carte', title: 'landmarks.title' },
   { tab: 'meteo', title: 'shell.section.weather' },

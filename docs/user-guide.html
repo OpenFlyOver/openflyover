@@ -876,7 +876,8 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
           <tr><td>"Ne couvrent pas la trace"</td><td>The national sources that show nothing where the track is.</td></tr>
           <tr><td>"Date des photos"</td><td>With the IGN or Esri, "Chercher les dates disponibles ici" lists older photos. Where they are missing, the latest fill in.</td></tr>
           <tr><td>"Couleurs vives" (vivid colours)</td><td>With the IGN BD ORTHO photos: 100% by default, 0% shows them as they are.</td></tr>
-          <tr><td>"Eau reflétante (lacs et rivières)"</td><td>Draws the lakes, rivers and streams of OpenStreetMap with the reflections of the sky. "Intensité des lacs et rivières" sets their strength.</td></tr>
+          <tr><td>"Couleurs de l'imagerie" (imagery colours)</td><td>Brightness, contrast, saturation, temperature and tint of the aerial and satellite images of the relief, with every source. Not the sky, the track or the imported photos. A double click on a slider puts it back to 0. For images that are too yellow: temperature to the left.</td></tr>
+          <tr><td>"Reflets sur les lacs et rivières" (reflections on lakes and rivers)</td><td>The lakes, rivers and streams of OpenStreetMap reflect the sky and the relief. "Intensité des reflets" sets their strength.</td></tr>
           <tr><td>"Forêts"</td><td>Off by default. 3D trees where OpenStreetMap has forests. "Densité des arbres": 20 to 150 per hectare.</td></tr>
           <tr><td>"Courbes de niveau" (contours)</td><td>Off by default. "Équidistance" from 10 to 500 m, one line in five stronger, intensity and colour adjustable.</td></tr>
           <tr><td>Terrain exaggeration</td><td>Stresses the heights. Contour lines stay in real metres.</td></tr>
@@ -1031,7 +1032,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>"Couleurs", in the "Lumière" tab, offers "Naturel", "Lumineux", "Doux", "Contrasté", "Chaud du soir", "Froid d'altitude", "Noir et blanc".</li>
     <li>A new project starts on "Contrasté".</li>
-    <li>Five rows refine: "Exposition", contrast, saturation, temperature, vignette.</li>
+    <li>Nine rows refine: "Exposition", contrast, saturation, vibrance, temperature, tint, shadows, highlights, vignette.</li>
   </ul>
 </section>
 
@@ -1210,7 +1211,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tbody>
           <tr><td>"Vitesse"</td><td>The speed of the marker.</td><td>Header of the "Vitesse" track.</td></tr>
           <tr><td>"Exposition", "Soleil"</td><td>The exposure, the time of the sun.</td><td>"Lumière" tab.</td></tr>
-          <tr><td>"Saturation", "Contraste", "Température", "Vignettage"</td><td>The colours.</td><td>"Lumière" › "Couleurs".</td></tr>
+          <tr><td>"Saturation", "Contraste", "Température", "Vignettage", "Vibrance", "Teinte", "Ombres", "Hautes lumières"</td><td>The colours.</td><td>"Lumière" › "Couleurs".</td></tr>
           <tr><td>"Étiquettes"</td><td>The opacity of the 3D labels.</td><td>"Habillage" › "Étiquettes 3D".</td></tr>
           <tr><td>"Météo"</td><td>The share of weather visible, from 0 to 100%: sky, clouds in "Météo" mode, weather panel.</td><td>"Météo", under "Météo de la sortie".</td></tr>
         </tbody>

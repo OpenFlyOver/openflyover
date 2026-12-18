@@ -40,7 +40,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   kept by « Un film par trace »;
   `paramKeys[]` `{ id, atM, param, value }` (a film-wide setting pinned along the first track in metres,
   like the camera keys, so values hold during stops; `param`: `speed` (×0.25–×4), `exposure` (±4 EV), `sunHour` (0–24 h
-  solar), `saturation`, `contrast`, `warmth`, `vignette`, `labels` (0–1 opacity of the 3D labels, 1 without a key: read by `Labels`
+  solar), `saturation`, `contrast`, `warmth`, `vignette`, `vibrance`, `tint`, `shadows`, `highlights`, `labels` (0–1 opacity of the 3D labels, 1 without a key: read by `Labels`
   per frame, set from « Habillage » › « Étiquettes 3D », hidden under 2 %), `weather` (0–1 share of the weather, 1 without a
   key: multiplies `weatherScene.strength` in `AtmosphereLayer`, the clouds' `densityScale` in `CloudsLayer` when they follow
   the weather (« Météo » mode), and the overlay's weather panel through `OverlayExtras.weatherOpacity`, structures included;

@@ -876,7 +876,8 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
           <tr><td>« Ne couvrent pas la trace »</td><td>Les sources nationales qui ne montrent rien là où se trouve la trace.</td></tr>
           <tr><td>« Date des photos »</td><td>Avec l’IGN ou Esri, « Chercher les dates disponibles ici » liste des photos plus anciennes. Là où elles manquent, les plus récentes complètent.</td></tr>
           <tr><td>« Couleurs vives »</td><td>Avec les photos IGN BD ORTHO : 100 % par défaut, 0 % les montre telles quelles.</td></tr>
-          <tr><td>« Eau reflétante (lacs et rivières) »</td><td>Dessine les lacs, rivières et ruisseaux d’OpenStreetMap avec les reflets du ciel. « Intensité des lacs et rivières » règle leur force.</td></tr>
+          <tr><td>« Couleurs de l’imagerie »</td><td>Luminosité, contraste, saturation, température et teinte des images aériennes et satellites du relief, avec toutes les sources. Pas le ciel, la trace ni les photos importées. Un double clic sur un curseur le remet à 0. Pour des images trop jaunes : température vers la gauche.</td></tr>
+          <tr><td>« Reflets sur les lacs et rivières »</td><td>Les lacs, rivières et ruisseaux d’OpenStreetMap reflètent le ciel et le relief. « Intensité des reflets » règle leur force.</td></tr>
           <tr><td>« Forêts »</td><td>Désactivé par défaut. Des arbres 3D là où OpenStreetMap a des forêts. « Densité des arbres » : de 20 à 150 par hectare.</td></tr>
           <tr><td>« Courbes de niveau »</td><td>Désactivé par défaut. « Équidistance » de 10 à 500 m, une ligne sur cinq plus marquée, intensité et couleur réglables.</td></tr>
           <tr><td>Exagération du relief</td><td>Accentue les hauteurs. Les courbes de niveau restent en mètres réels.</td></tr>
@@ -1031,7 +1032,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>« Couleurs », dans l’onglet « Lumière », propose « Naturel », « Lumineux », « Doux », « Contrasté », « Chaud du soir », « Froid d’altitude », « Noir et blanc ».</li>
     <li>Un nouveau projet démarre sur « Contrasté ».</li>
-    <li>Cinq lignes affinent : « Exposition », contraste, saturation, température, vignettage.</li>
+    <li>Neuf lignes affinent : « Exposition », contraste, saturation, vibrance, température, teinte, ombres, hautes lumières, vignettage.</li>
   </ul>
 </section>
 
@@ -1210,7 +1211,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tbody>
           <tr><td>« Vitesse »</td><td>La vitesse du marqueur.</td><td>En-tête de la piste « Vitesse ».</td></tr>
           <tr><td>« Exposition », « Soleil »</td><td>L’exposition, l’heure du soleil.</td><td>Onglet « Lumière ».</td></tr>
-          <tr><td>« Saturation », « Contraste », « Température », « Vignettage »</td><td>Les couleurs.</td><td>« Lumière » › « Couleurs ».</td></tr>
+          <tr><td>« Saturation », « Contraste », « Température », « Vignettage », « Vibrance », « Teinte », « Ombres », « Hautes lumières »</td><td>Les couleurs.</td><td>« Lumière » › « Couleurs ».</td></tr>
           <tr><td>« Étiquettes »</td><td>L’opacité des étiquettes 3D.</td><td>« Habillage » › « Étiquettes 3D ».</td></tr>
           <tr><td>« Météo »</td><td>La part de météo visible, de 0 à 100 % : ciel, nuages en mode « Météo », panneau météo.</td><td>« Météo », sous « Météo de la sortie ».</td></tr>
         </tbody>

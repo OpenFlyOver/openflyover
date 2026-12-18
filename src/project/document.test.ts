@@ -183,7 +183,7 @@ describe('serializeProject / parseProject', () => {
       ...DEFAULT_SETTINGS,
       atmosphere: false,
       sunHour: 14,
-      grading: { preset: 'naturel', contrast: 0, saturation: 0, warmth: 0, vignette: 0 },
+      grading: { preset: 'naturel', contrast: 0, saturation: 0, warmth: 0, vignette: 0, vibrance: 0, tint: 0, shadows: 0, highlights: 0 },
       trackStyle: { ...DEFAULT_SETTINGS.trackStyle, glow: false },
     })
     expect(loaded.settings).not.toHaveProperty('extra')
@@ -197,6 +197,27 @@ describe('serializeProject / parseProject', () => {
     expect(read({ imageryVivid: 0 })).toBe(0)
     expect(read({ imageryVivid: 2 })).toBe(1)
     expect(read({})).toBe(1)
+  })
+
+  it('reads « Couleurs de l’imagerie » between −1 and +1, and opens a project without it unchanged', () => {
+    const read = (settings: object) => parseProject(JSON.stringify({ ...doc(), settings })).settings.imageryGrading
+    expect(read({ imageryGrading: { brightness: 0.2, contrast: -1, saturation: 0, warmth: -0.5, tint: 1 } })).toEqual({
+      brightness: 0.2,
+      contrast: -1,
+      saturation: 0,
+      warmth: -0.5,
+      tint: 1,
+    })
+    expect(read({ imageryGrading: { brightness: 0, contrast: 0, saturation: 0, warmth: -1.5, tint: 0 } })).toEqual(DEFAULT_SETTINGS.imageryGrading)
+    expect(read({})).toEqual({ brightness: 0, contrast: 0, saturation: 0, warmth: 0, tint: 0 })
+  })
+
+  it('opens a grading saved before the tint, shadows, highlights and vibrance with them at 0, and refuses one out of range', () => {
+    const read = (grading: object) => sanitizeSettings({ grading })
+    const old = { preset: 'personnalise', contrast: 0.2, saturation: 0.1, warmth: 0.3, vignette: 0.2 }
+    expect(read(old)).toMatchObject({ settings: { grading: { ...old, vibrance: 0, tint: 0, shadows: 0, highlights: 0 } }, invalid: [] })
+    expect(read({ ...old, shadows: 0.5 }).settings.grading.shadows).toBe(0.5)
+    expect(read({ ...old, shadows: 2 }).invalid).toEqual(['grading'])
   })
 
   it('handles any key of DEFAULT_SETTINGS, including keys added later', () => {

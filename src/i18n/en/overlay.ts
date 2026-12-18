@@ -181,7 +181,7 @@ const messages: Messages['overlay'] = {
   'panel.creditsTip': 'The licences of the terrain, the imagery, the weather and OpenStreetMap require the sources to be credited in the published film.',
   'panel.styleHint': 'Changing the style puts the title, closing card, counters, profile, mini-map and weather where that style has them.',
   'panel.styleMoved': 'Style “{style}”: title, closing card, counters, profile, mini-map and weather put back where the style has them.',
-  // Reflective water: the sea and the rivers drawn as lines
+  // Reflections on lakes and rivers: the sea and the rivers drawn as lines
   'draw.counter.outings': 'Outings',
   'draw.stat.outings': 'Outings',
   'draw.regionTitle': 'Region {n} of {count}',

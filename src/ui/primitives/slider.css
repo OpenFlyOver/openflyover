@@ -82,7 +82,41 @@
   background: linear-gradient(to right, var(--color-accent-light), var(--color-white), var(--color-amber-light));
 }
 
-.slider--field.slider--warmth[data-orientation] .slider__fill {
+/* « Teinte »: green to the left, magenta to the right (the theme has no magenta: a plain value) */
+.slider--field.slider--tint .slider__track::before {
+  background: linear-gradient(to right, var(--color-moss-light), var(--color-white), #e58fd3);
+}
+
+/* « Saturation », « Vibrance »: grey to the left, a vivid colour to the right */
+.slider--field.slider--saturation .slider__track::before {
+  background: linear-gradient(to right, var(--color-line-strong), var(--color-glacier), var(--color-accent-light));
+}
+
+/* « Luminosité », « Exposition »: dark to the left, light to the right */
+.slider--field.slider--light .slider__track::before {
+  background: linear-gradient(to right, var(--color-ink), var(--color-white));
+}
+
+/* « Ombres »: dark to mid grey; « Hautes lumières »: mid grey to light */
+.slider--field.slider--shadows .slider__track::before {
+  background: linear-gradient(to right, var(--color-ink), var(--color-line-strong));
+}
+
+.slider--field.slider--highlights .slider__track::before {
+  background: linear-gradient(to right, var(--color-line-strong), var(--color-white));
+}
+
+/* « Contraste »: a flat mid grey to the left, a hard black and white split to the right */
+/* black and white stripes under a grey veil that thins to the right: flat on the left, sharp on the right */
+.slider--field.slider--contrast .slider__track::before {
+  background:
+    linear-gradient(to right, var(--color-line-strong), color-mix(in srgb, var(--color-line-strong) 0%, transparent)),
+    repeating-linear-gradient(90deg, var(--color-ink) 0 3px, var(--color-white) 3px 6px);
+}
+
+/* the fill would hide the hint of these rails (the tick of the origin stays on top) */
+.slider--field:is(.slider--warmth, .slider--tint, .slider--saturation, .slider--light, .slider--shadows, .slider--highlights, .slider--contrast)[data-orientation]
+  .slider__fill {
   background: transparent;
 }
 

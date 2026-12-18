@@ -52,6 +52,8 @@ const CHECKED = [
 
 /** The look of every film saved before a new project started graded (« Contrasté ») with a halo on its line. */
 const OLD_GRADING = { preset: 'naturel', contrast: 0, saturation: 0, warmth: 0, vignette: 0 }
+/** What a grading saved with those five fields opens with: the values added since (vibrance, tint, shadows, highlights) at 0. */
+const OLD_GRADING_OPENED = { ...OLD_GRADING, vibrance: 0, tint: 0, shadows: 0, highlights: 0 }
 const OLD_GLOW = { glow: false, glowIntensity: 0.75, glowWidth: 24, glowColor: '' }
 
 describe('frozen old projects', () => {
@@ -140,7 +142,7 @@ describe('frozen old projects', () => {
     })
     expectDefaultsBut(s, [...CHECKED, 'sunDate'])
     // no grading and no track style in the file (they did not exist): the film keeps its ungraded look and its line without a halo
-    expect(s.grading).toEqual(OLD_GRADING)
+    expect(s.grading).toEqual(OLD_GRADING_OPENED)
     expect(s.trackStyle).toEqual({ ...DEFAULT_TRACK_STYLE, ...OLD_GLOW })
     // « Filaire », removed since: dropped on loading
     expect(s).not.toHaveProperty('wireframe')
@@ -189,7 +191,7 @@ describe('frozen old projects', () => {
     expect(s.overlay.enabled).toBe(false)
     expect(s.landmarks.maxDistanceM).toBe(1500)
     expectDefaultsBut(s, [...CHECKED, 'sunDate'])
-    expect(s.grading).toEqual(OLD_GRADING)
+    expect(s.grading).toEqual(OLD_GRADING_OPENED)
     expect(s.trackStyle).toEqual({ ...DEFAULT_TRACK_STYLE, ...OLD_GLOW })
 
     const [track] = p.tracks
@@ -213,7 +215,7 @@ describe('frozen old projects', () => {
 
     it('a file without grading or track style keeps « Naturel » and a line without halo', () => {
       const s = settingsOf({})
-      expect(s.grading).toEqual(OLD_GRADING)
+      expect(s.grading).toEqual(OLD_GRADING_OPENED)
       expect(s.trackStyle).toEqual({ ...DEFAULT_TRACK_STYLE, ...OLD_GLOW })
     })
 
@@ -226,10 +228,11 @@ describe('frozen old projects', () => {
       expect(settingsOf({ trackStyle: { ...DEFAULT_TRACK_STYLE, glow: false } }).trackStyle.glow).toBe(false)
     })
 
-    it('a saved grading is kept as it is, « Naturel » included', () => {
-      expect(settingsOf({ grading: { ...OLD_GRADING } }).grading).toEqual(OLD_GRADING)
+    it('a saved grading is kept as it is, « Naturel » included, with the values added since at 0', () => {
+      const added = { vibrance: 0, tint: 0, shadows: 0, highlights: 0 }
+      expect(settingsOf({ grading: { ...OLD_GRADING } }).grading).toEqual(OLD_GRADING_OPENED)
       const warm = { preset: 'chaud-du-soir', contrast: 0.1, saturation: 0.1, warmth: 0.55, vignette: 0.3 }
-      expect(settingsOf({ grading: warm }).grading).toEqual(warm)
+      expect(settingsOf({ grading: warm }).grading).toEqual({ ...warm, ...added })
     })
   })
 
