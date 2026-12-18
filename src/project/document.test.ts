@@ -4,6 +4,7 @@ import { MEDIA_DEFAULTS } from '../film/model'
 import { buildTrack } from '../import/stats'
 import { DEFAULT_PLAYBACK, DEFAULT_SETTINGS } from '../state/store'
 import type { Settings } from '../state/store'
+import { DEFAULT_IMAGERY_GRADING, IGN_IMAGERY_GRADING } from '../terrain/imageryGradingShader'
 import {
   PROJECT_FORMAT,
   PROJECT_VERSION,
@@ -183,7 +184,7 @@ describe('serializeProject / parseProject', () => {
       ...DEFAULT_SETTINGS,
       atmosphere: false,
       sunHour: 14,
-      grading: { preset: 'naturel', contrast: 0, saturation: 0, warmth: 0, vignette: 0 },
+      grading: { preset: 'naturel', contrast: 0, saturation: 0, warmth: 0, vignette: 0, vibrance: 0, tint: 0, shadows: 0, highlights: 0 },
       trackStyle: { ...DEFAULT_SETTINGS.trackStyle, glow: false },
     })
     expect(loaded.settings).not.toHaveProperty('extra')
@@ -191,12 +192,54 @@ describe('serializeProject / parseProject', () => {
     expect(loaded.warnings).toEqual(['Réglages invalides remplacés par leur valeur par défaut : Carte.', 'Vitesse de lecture invalide : vitesse ×1 utilisée.'])
   })
 
-  it('reads « Couleurs vives » between 0 and 1, and opens a project without it at 100 %', () => {
-    const read = (settings: object) => parseProject(JSON.stringify({ ...doc(), settings })).settings.imageryVivid
-    expect(read({ imageryVivid: 0.4 })).toBe(0.4)
-    expect(read({ imageryVivid: 0 })).toBe(0)
-    expect(read({ imageryVivid: 2 })).toBe(1)
-    expect(read({})).toBe(1)
+  it('reads « Couleurs de l’imagerie » between −1 and +1 (« Verdure » 0 to 1)', () => {
+    const read = (settings: object) => parseProject(JSON.stringify({ ...doc(), settings })).settings.imageryGrading
+    const grading = { brightness: 0.2, contrast: -1, saturation: 0, warmth: -0.5, tint: 1, greenery: 0.7 }
+    expect(read({ imageryGrading: grading })).toEqual(grading)
+    expect(read({ imageryGrading: { ...grading, warmth: -1.5 } })).toEqual(DEFAULT_SETTINGS.imageryGrading)
+    expect(read({ imageryGrading: { ...grading, greenery: -0.1 } })).toEqual(DEFAULT_SETTINGS.imageryGrading)
+  })
+
+  it('opens « Couleurs vives » of a project saved before as the sliders of the IGN look times its strength', () => {
+    const read = (settings: object) => {
+      const loaded = parseProject(JSON.stringify({ ...doc(), settings }))
+      expect(loaded.settings).not.toHaveProperty('imageryVivid')
+      return loaded.settings.imageryGrading
+    }
+    const ign = { imagerySourceId: 'ign-ortho' }
+    expect(read({ ...ign, imageryVivid: 1 })).toEqual(IGN_IMAGERY_GRADING)
+    expect(read({ ...ign, imageryVivid: 0.5 })).toEqual({ brightness: -0.4, contrast: 0.3, saturation: -0.025, warmth: -0.15, tint: 0.025, greenery: 0.25 })
+    expect(read({ ...ign, imageryVivid: 0 })).toEqual(DEFAULT_IMAGERY_GRADING)
+    // a project without the key had it at 100 %, with the IGN photos by default
+    expect(read({})).toEqual(IGN_IMAGERY_GRADING)
+    expect(read({ imageryVivid: 2 })).toEqual(IGN_IMAGERY_GRADING)
+    // the vivid colours had no effect with another imagery
+    expect(read({ imagerySourceId: 'arcgis-world-imagery', imageryVivid: 1 })).toEqual(DEFAULT_IMAGERY_GRADING)
+    expect(read({ imagerySourceId: 'arcgis-world-imagery' })).toEqual(DEFAULT_IMAGERY_GRADING)
+    // the sliders the file already holds are kept, and added to
+    expect(read({ ...ign, imageryVivid: 1, imageryGrading: { ...DEFAULT_IMAGERY_GRADING, warmth: -0.4, saturation: 0.9 } })).toEqual({
+      ...IGN_IMAGERY_GRADING,
+      warmth: -0.7,
+      saturation: 0.85,
+    })
+    // a project that already has its sliders and no longer the old key is left alone
+    expect(read({ ...ign, imageryGrading: DEFAULT_IMAGERY_GRADING })).toEqual(DEFAULT_IMAGERY_GRADING)
+  })
+
+  it('opens a project saved with the removed « Courbes de niveau » without a warning, the setting dropped', () => {
+    const contours = { enabled: true, intervalM: 50, opacity: 0.6, color: '#ffffff' }
+    expect(sanitizeSettings({ contours })).toMatchObject({ invalid: [] })
+    const loaded = parseProject(JSON.stringify({ ...doc(), settings: { contours } }))
+    expect(loaded.warnings).toEqual([])
+    expect(loaded.settings).not.toHaveProperty('contours')
+  })
+
+  it('opens a grading saved before the tint, shadows, highlights and vibrance with them at 0, and refuses one out of range', () => {
+    const read = (grading: object) => sanitizeSettings({ grading })
+    const old = { preset: 'personnalise', contrast: 0.2, saturation: 0.1, warmth: 0.3, vignette: 0.2 }
+    expect(read(old)).toMatchObject({ settings: { grading: { ...old, vibrance: 0, tint: 0, shadows: 0, highlights: 0 } }, invalid: [] })
+    expect(read({ ...old, shadows: 0.5 }).settings.grading.shadows).toBe(0.5)
+    expect(read({ ...old, shadows: 2 }).invalid).toEqual(['grading'])
   })
 
   it('handles any key of DEFAULT_SETTINGS, including keys added later', () => {

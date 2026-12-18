@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LonLatBounds, Track } from '../core/types'
 import { DEFAULT_OVERLAY } from '../overlay/settings'
+import { DEFAULT_IMAGERY_GRADING, IGN_IMAGERY_GRADING } from '../terrain/imageryGradingShader'
 import { loadCountryOutlines } from '../terrain/sources'
 import { computeFrameOrigin, resetAppStore, unionBounds, useAppStore } from './store'
 
@@ -74,7 +75,17 @@ describe('addTracks', () => {
       resetAppStore()
       useAppStore.getState().addTracks([track])
       await vi.waitFor(() => expect(useAppStore.getState().settings.imagerySourceId).toBe(id))
+      // the colours of the imagery: the IGN look with the IGN photos, neutral with another source
+      expect(useAppStore.getState().settings.imageryGrading).toEqual(id === 'ign-ortho' ? IGN_IMAGERY_GRADING : DEFAULT_IMAGERY_GRADING)
     }
+  })
+
+  it('keeps the colours of the imagery the user already moved when the country picks another source', async () => {
+    const moved = { ...IGN_IMAGERY_GRADING, warmth: -0.1 }
+    useAppStore.getState().setSetting('imageryGrading', moved)
+    useAppStore.getState().addTracks([CA])
+    await vi.waitFor(() => expect(useAppStore.getState().settings.imagerySourceId).toBe('arcgis-world-imagery'))
+    expect(useAppStore.getState().settings.imageryGrading).toEqual(moved)
   })
 
   it('does not take back a source chosen while the outlines were loading', async () => {
@@ -180,7 +191,7 @@ describe('settings and misc', () => {
       imagerySourceId: 'ign-ortho',
       imageryDate: '',
       imageryZoomOffset: 1,
-      imageryVivid: 1,
+      imageryGrading: { brightness: -0.8, contrast: 0.6, saturation: -0.05, warmth: -0.3, tint: 0.05, greenery: 0.5 },
       exaggeration: 1.5,
       atmosphere: false,
       shadows: true,
@@ -190,7 +201,7 @@ describe('settings and misc', () => {
       sunFromTrack: true,
       exposureEv: 0,
       nightLightEv: 0,
-      grading: { preset: 'contraste', contrast: 0.2, saturation: 0.05, warmth: 0, vignette: 0.25 },
+      grading: { preset: 'naturel', contrast: 0, saturation: 0, vibrance: 0, warmth: 0, tint: 0, shadows: 0, highlights: 0, vignette: 0 },
       lens: { shutter: 0, bloom: 0, bloomRadius: 0.6, flare: 0, depthOfField: 0 },
       trackColorBy: 'none',
       trackLegendAnchor: 'bottom-left',
@@ -281,7 +292,6 @@ describe('settings and misc', () => {
       water: { enabled: true, strength: 1 },
       snow: { mode: 'meteo', lineM: 2000 },
       trackRibbon: { enabled: false, metric: 'speed', heightM: 250 },
-      contours: { enabled: false, intervalM: 50, opacity: 0.6, color: '#ffffff' },
       markerValue: 'aucune',
       forest: { enabled: false, density: 60 },
       overlay: DEFAULT_OVERLAY,

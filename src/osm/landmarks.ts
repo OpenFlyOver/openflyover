@@ -271,7 +271,7 @@ export function withPlaceSize<T extends Pick<LandmarkSettings, 'kinds' | 'places
 }
 
 /** Allowed `maxDistanceM` (metres); the upper bound is what one query covers. */
-export const LANDMARK_DISTANCE_RANGE = { min: 100, max: MAX_LANDMARK_DISTANCE_M, step: 100 } as const
+export const LANDMARK_DISTANCE_RANGE = { min: 100, max: MAX_LANDMARK_DISTANCE_M, step: 25 } as const
 
 export const KIND_LABELS: Readonly<Record<OsmKind, string>> = {
   get peak() {

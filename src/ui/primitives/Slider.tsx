@@ -25,6 +25,11 @@ export interface SliderProps {
   below?: ReactNode
   /** A double click (or double tap) on the track puts this value back (the default of the setting); none without it. */
   resetTo?: number
+  /**
+   * A value of the range drawn as the middle of the track (0 for a signed setting): the fill goes from it to the thumb,
+   * on either side, and a small tick marks it. Without it the fill starts at the left end.
+   */
+  origin?: number
 }
 
 /**
@@ -42,11 +47,29 @@ function keepScroll(e: SyntheticEvent) {
  * so the keyboard and screen readers behave as before); on a touch screen the thumb is dragged and a vertical swipe
  * from the rail still scrolls the panel.
  */
-export function Slider({ value, onChange, min, max, step, format, spoken = format, wide = true, disabled, className, below, resetTo, ...rest }: SliderProps) {
+export function Slider({
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  format,
+  spoken = format,
+  wide = true,
+  disabled,
+  className,
+  below,
+  resetTo,
+  origin,
+  ...rest
+}: SliderProps) {
   const input = useRef<HTMLInputElement>(null)
   // the library may report the same value again (a pointer move inside one step): a native range input does not, and an
   // update with no change would cut the undo step of a drag in two
   const last = useRef(value)
+  const percent = (v: number) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))
+  const from = percent(origin ?? min)
+  const to = percent(value)
   // React Aria words the value as a number of the locale: what a screen reader gets is the screen's own text
   useLayoutEffect(() => {
     last.current = value
@@ -83,7 +106,15 @@ export function Slider({ value, onChange, min, max, step, format, spoken = forma
               }
         }
       >
-        <HeroSlider.Fill />
+        {origin === undefined ? (
+          <HeroSlider.Fill />
+        ) : (
+          <>
+            {/* the library's fill always starts at the left end: with an origin the fill is drawn here, from the origin to the thumb */}
+            <span className="slider__fill slider__fill--origin" style={{ left: `${Math.min(from, to)}%`, width: `${Math.abs(to - from)}%` }} />
+            <span className="slider__origin" style={{ left: `${from}%` }} />
+          </>
+        )}
         <HeroSlider.Thumb inputRef={input} />
       </HeroSlider.Track>
       {format && <HeroSlider.Output className={wide ? 'range-value-wide' : 'range-value'}>{() => format(value)}</HeroSlider.Output>}

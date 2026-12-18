@@ -2,7 +2,7 @@ import { t, useT } from '../i18n'
 import { playsBilan } from '../flyover/sequence'
 import { KM_MARKER_STEPS, LABEL_RANGE_KM, LABEL_SIZE_RANGE } from '../scene/labelModel'
 import { useAppStore } from '../state/store'
-import { formatNumber } from './format'
+import { formatNumber, formatShort } from './format'
 import { RangeField, SettingRow } from './PanelSection'
 import { Checkbox, Select } from './primitives'
 
@@ -59,12 +59,12 @@ export function LabelSettings() {
           </div>
         </SettingRow>
       )}
-      <SettingRow label={tr('track.labels.size')} value={`×${formatNumber(labels.size, 1)}`} paths={['labels.size']}>
+      <SettingRow label={tr('track.labels.size')} value={`×${formatShort(labels.size)}`} paths={['labels.size']}>
         <RangeField
           label={tr('track.labels.sizeShort')}
           {...LABEL_SIZE_RANGE}
           value={labels.size}
-          format={(v) => `×${formatNumber(v, 1)}`}
+          format={(v) => `×${formatShort(v)}`}
           onChange={(size) => setSetting('labels', { ...labels, size })}
         />
       </SettingRow>

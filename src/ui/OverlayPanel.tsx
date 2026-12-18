@@ -58,7 +58,7 @@ import { getSettingsHistory } from '../project/history'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { useWeatherStore } from '../weather/store'
 import { AnchorPicker } from './AnchorPicker'
-import { formatNumber, formatPercent } from './format'
+import { formatNumber, formatPercent, formatShort } from './format'
 import { PanelKeys } from './KeyControls'
 import { LabelSettings } from './LabelSettings'
 import { InfoTip, ModeGate, PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
@@ -222,10 +222,10 @@ export const SizeField = ({ value, onChange }: { value: number; onChange(v: numb
     label={t('overlay.size')}
     min={WIDGET_SIZE_MIN}
     max={WIDGET_SIZE_MAX}
-    step={0.1}
+    step={0.01}
     value={value}
     defaultValue={1}
-    format={(v) => `×${formatNumber(v, 1)}`}
+    format={(v) => `×${formatShort(v)}`}
     onChange={onChange}
   />
 )
@@ -566,7 +566,7 @@ export function StyleOverrides({
             label={t('overlay.overrides.panelOpacity')}
             min={0}
             max={1}
-            step={0.05}
+            step={0.01}
             value={panel.opacity}
             format={percent}
             onChange={(panelOpacity) => onChange({ panelOpacity })}
@@ -751,7 +751,7 @@ export function OverlayPanel() {
       {/* every setting of the 3D labels in one place: what shows, size and range, colours, keys along the way */}
       <PanelSection
         title={t('overlay.panel.labels3d')}
-        summary={`${t('track.labels.sizeShort')} ×${formatNumber(labels.size, 1)} · ${t('track.labels.rangeShort')} ${formatNumber(labels.rangeKm)} km`}
+        summary={`${t('track.labels.sizeShort')} ×${formatShort(labels.size)} · ${t('track.labels.rangeShort')} ${formatNumber(labels.rangeKm)} km`}
         keys={['labels']}
       >
         <LabelSettings />
@@ -931,7 +931,7 @@ export function OverlayPanel() {
                         label={t('overlay.panel.opacity')}
                         min={0}
                         max={1}
-                        step={0.05}
+                        step={0.01}
                         value={logo.opacity}
                         defaultValue={1}
                         format={percent}

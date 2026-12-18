@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.jpg" alt="OpenFlyover: your outing, seen from the sky" width="100%">
+  <img src="docs/images/banner.jpg" alt="OpenFlyover: your GPS track, flown in 3D, over the summit of Mont Ventoux" width="100%">
 </p>
 
 <p align="center">Turn the track of an outing into a 3D flyover film, over the real terrain, with open data.</p>
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/apercu.webp" alt="Animated preview: a fast flyover of the sample hike over the Pyrenees at the golden hour, with clouds and motion blur, rendered by OpenFlyover" width="720">
+  <img src="docs/images/apercu.webp" alt="Animated preview: the climb to the summit of the Pic du Midi d'Ossau above a sea of clouds, rendered by OpenFlyover" width="720">
 </p>
 
 <p align="center">

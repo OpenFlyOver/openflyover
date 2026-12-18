@@ -30,7 +30,6 @@ import type { ForestSettings } from '../osm/forest'
 import { DEFAULT_WATER } from '../osm/water'
 import type { WaterSettings } from '../osm/water'
 import { DEFAULT_MARKER_VALUE, type MarkerValue } from '../scene/markerValue'
-import { DEFAULT_CONTOURS, type ContourSettings } from '../terrain/contours'
 import { DEFAULT_SNOW, type SnowSettings } from '../weather/snowLine'
 import type { LandmarkSettings } from '../osm/landmarks'
 import { DEFAULT_OVERLAY } from '../overlay/settings'
@@ -45,6 +44,7 @@ import { DEFAULT_CLOUDS } from '../weather/sceneClouds'
 import type { CloudSettings } from '../weather/sceneClouds'
 import { DEFAULT_WEATHER_SCENE } from '../weather/sceneWeather'
 import { DEFAULT_DEM_CLEAN } from '../terrain/demClean'
+import { IGN_IMAGERY_GRADING, imageryGradingForSource, type ImageryGrading } from '../terrain/imageryGradingShader'
 import type { WeatherSceneSettings } from '../weather/sceneWeather'
 
 export interface Settings {
@@ -55,8 +55,8 @@ export interface Settings {
   /** « Date des photos » of IGN BD ORTHO and Esri: '' = the latest, 'ign:<year>', 'esri:<release>' (terrain/imageryDates.ts) */
   imageryDate: string
   imageryZoomOffset: 0 | 1 | 2
-  /** « Couleurs vives » of the IGN photos, 0 to 1 (terrain/vividShader.ts): kept, but unused, with any other imagery */
-  imageryVivid: number
+  /** « Couleurs de l’imagerie »: brightness, contrast, saturation, temperature, tint and greenery of the map images only, 0 = unchanged (terrain/imageryGradingShader.ts) */
+  imageryGrading: ImageryGrading
   exaggeration: number
   /** physically based sky, sun light and aerial perspective */
   atmosphere: boolean
@@ -74,7 +74,7 @@ export interface Settings {
   exposureEv: number
   /** « Clarté des nuits »: stops added to the faint night light of the relief, 0–4 (atmosphere only) */
   nightLightEv: number
-  /** colour grading of the final image (« Couleurs »): preset, contrast, saturation, warmth, vignette (scene/grading.ts) */
+  /** colour grading of the final image (« Couleurs »): preset, contrast, saturation, vibrance, warmth, tint, shadows, highlights, vignette (scene/grading.ts) */
   grading: GradingSettings
   /** « Objectif »: motion blur, bloom, lens flare and depth of field, all off by default (scene/lens.ts) */
   lens: LensSettings
@@ -119,8 +119,6 @@ export interface Settings {
   water: WaterSettings
   /** snow on the terrain above a snow line: from the weather of the day, set by hand or none (see weather/snowLine.ts) */
   snow: SnowSettings
-  /** 3D contour lines on the terrain (see terrain/contourShader.ts) */
-  contours: ContourSettings
   /** trees drawn where OpenStreetMap has forests (Overpass API, network), density in trees per hectare */
   forest: ForestSettings
   /** film overlay (« habillage »): style and widgets, drawn by src/overlay/draw.ts */
@@ -221,7 +219,8 @@ export const DEFAULT_SETTINGS: Settings = {
   imagerySourceId: 'ign-ortho',
   imageryDate: '',
   imageryZoomOffset: 1,
-  imageryVivid: 1,
+  // the default imagery is the IGN one: its look is the old « Couleurs vives » (addTracks resets it when the country picks another source)
+  imageryGrading: IGN_IMAGERY_GRADING,
   exaggeration: 1,
   atmosphere: true,
   shadows: true,
@@ -252,7 +251,6 @@ export const DEFAULT_SETTINGS: Settings = {
   clouds: DEFAULT_CLOUDS,
   water: DEFAULT_WATER,
   snow: DEFAULT_SNOW,
-  contours: DEFAULT_CONTOURS,
   forest: DEFAULT_FOREST,
   overlay: DEFAULT_OVERLAY,
   video: DEFAULT_VIDEO_SETTINGS,
@@ -321,7 +319,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
         .then(() => {
           const now = get().settings
           const picked = defaultImageryFor(at)
-          if (now.imagerySourceId === DEFAULT_SETTINGS.imagerySourceId && picked !== now.imagerySourceId) set({ settings: { ...now, imagerySourceId: picked } })
+          if (now.imagerySourceId === DEFAULT_SETTINGS.imagerySourceId && picked !== now.imagerySourceId) {
+            const imageryGrading = imageryGradingForSource(now.imageryGrading, now.imagerySourceId, picked)
+            set({ settings: { ...now, imagerySourceId: picked, imageryGrading } })
+          }
         })
         .catch(() => undefined) // the chunk did not load (offline): the default stays
     }

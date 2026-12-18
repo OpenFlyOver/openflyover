@@ -407,10 +407,10 @@ const LAYOUT_LABELS: Record<MediaLayout, string> = {
     return t('inspector.layout.carte')
   },
 }
-const SIZE_RANGE = { min: WIDGET_SIZE_MIN, max: WIDGET_SIZE_MAX, step: 0.1 }
+const SIZE_RANGE = { min: WIDGET_SIZE_MIN, max: WIDGET_SIZE_MAX, step: 0.01 }
 /** Quick choices of a speed portion, and its slider in powers of two (×0,25 to ×4). */
 const SPEED_CHIPS = [0.25, 0.5, 1.5, 2, 3, 4]
-const SPEED_SLIDER = { min: -2, max: 2, step: 0.05 }
+const SPEED_SLIDER = { min: -2, max: 2, step: 0.01 }
 const km = (m: number) => Math.round(m / 10) / 100
 
 const seconds = (s: number) => `${formatNumber(s, Number.isInteger(s) ? 0 : 1)} s`
@@ -448,7 +448,20 @@ export function FilmInspector() {
     format: (v: number) => string,
     set: (v: number) => void,
     disabled = false,
-  ) => <RangeField key={key} label={label} {...r} value={value} format={format} onChange={set} disabled={disabled} wide={false} />
+  ) => (
+    // a range through 0 (a speed in powers of two, an exposure, a heading offset) is drawn from its middle
+    <RangeField
+      key={key}
+      label={label}
+      {...r}
+      origin={r.min < 0 && r.max > 0 ? 0 : undefined}
+      value={value}
+      format={format}
+      onChange={set}
+      disabled={disabled}
+      wide={false}
+    />
+  )
   const text = (key: string, label: string, value: string, set: (v: string) => void) => (
     <TextField id={`${id}-${key}`} label={label} value={value} onChange={set} />
   )
@@ -836,7 +849,7 @@ export function FilmInspector() {
             t('inspector.camKey.distance'),
             cameraKey.distance,
             span(CAMERA_RANGES.distance, cameraKey.distance),
-            (v) => `×${formatNumber(v, 1)}`,
+            (v) => `×${formatShort(v)}`,
             (distance) => set({ distance }),
           )}
           {range('pitch', t('inspector.camKey.pitch'), cameraKey.pitchDeg, span(CAMERA_RANGES.pitchDeg, cameraKey.pitchDeg), formatDegrees, (pitchDeg) =>
@@ -1061,7 +1074,7 @@ export function FilmInspector() {
             t('inspector.text.size'),
             filmText.size,
             SIZE_RANGE,
-            (v) => `×${formatNumber(v, 1)}`,
+            (v) => `×${formatShort(v)}`,
             (size) => set({ size }),
           )}
           <FilmTextStyleFields color={filmText.color} font={filmText.font} onChange={({ color, font }) => set({ color, font })} />
@@ -1166,7 +1179,7 @@ export function FilmInspector() {
               card ? t('inspector.text.size') : t('inspector.media.captionSize'),
               media.size,
               SIZE_RANGE,
-              (v) => `×${formatNumber(v, 1)}`,
+              (v) => `×${formatShort(v)}`,
               (size) => set({ size }),
             )}
           {timing(media.startS, media.durationS, set)}

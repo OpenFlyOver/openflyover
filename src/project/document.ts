@@ -8,6 +8,7 @@
  * the right type can still be invalid (enum, catalogue id, range).
  */
 import { isRecord } from '../core/guards'
+import { clamp } from '../core/math'
 import type { Flight, StatsOverride, Track, TrackPoint, TrackSegment, Waypoint } from '../core/types'
 import { sanitizeMediaTable, usedMedia } from '../film/media'
 import type { MediaAsset, MediaTable } from '../film/media'
@@ -25,7 +26,7 @@ import { isValidForest } from '../osm/forest'
 import { LANDMARK_DENSITIES, LANDMARK_DISTANCE_RANGE, withLandmarkDefaults } from '../osm/landmarks'
 import { OVERLAY_ANCHORS, isValidOffset, isValidOverlay, withFreePositions, withKnownStyle, withOverlayDefaults } from '../overlay/settings'
 import { isValidPoster, withPosterDefaults } from '../poster/settings'
-import { isValidGrading } from '../scene/grading'
+import { isValidGrading, withGradingDefaults } from '../scene/grading'
 import type { GradingSettings } from '../scene/grading'
 import { isValidLens, withLensDefaults } from '../scene/lens'
 import { isValidLabelSettings, upgradeLabelSettings } from '../scene/labelModel'
@@ -46,8 +47,8 @@ import { IMAGERY_SOURCES, TERRAIN_SOURCES } from '../terrain/sources'
 import { isImageryDate } from '../terrain/imageryDates'
 import { isValidClouds, withCloudDefaults } from '../weather/sceneClouds'
 import { isValidMarkerValue } from '../scene/markerValue'
-import { isValidContours } from '../terrain/contours'
 import { isValidDemClean, withDemCleanDefaults } from '../terrain/demClean'
+import { IGN_IMAGERY_GRADING, isValidImageryGrading } from '../terrain/imageryGradingShader'
 import { isValidSnow } from '../weather/snowLine'
 import { PROJECT_EXTENSION } from './file'
 import { t } from '../i18n'
@@ -137,7 +138,7 @@ export const SETTING_CHECKS: { [K in keyof Settings]?: (value: Settings[K]) => b
   imagerySourceId: (id) => IMAGERY_SOURCES.some((s) => s.id === id),
   imageryDate: isImageryDate,
   imageryZoomOffset: (v) => v === 0 || v === 1 || v === 2,
-  imageryVivid: (v) => v >= 0 && v <= 1,
+  imageryGrading: isValidImageryGrading,
   demClean: isValidDemClean,
   exaggeration: (v) => v > 0,
   sunHour: (v) => v >= 0 && v <= 24,
@@ -154,7 +155,6 @@ export const SETTING_CHECKS: { [K in keyof Settings]?: (value: Settings[K]) => b
   clouds: isValidClouds,
   water: (v) => v.strength >= 0 && v.strength <= 1,
   snow: isValidSnow,
-  contours: isValidContours,
   forest: isValidForest,
   trackColorBy: (v) => (TRACK_COLOR_MODES as readonly string[]).includes(v),
   trackLegendAnchor: (v) => (OVERLAY_ANCHORS as readonly string[]).includes(v),
@@ -184,8 +184,18 @@ const REMOVED_IMAGERY_SOURCES: Readonly<Record<string, string>> = {
   'ign-ortho-1950-1965': 'ign-ortho',
 }
 
-/** « Naturel », the grading every project had before a new one started on « Contrasté » (frozen: never read `DEFAULT_GRADING`). */
-const LEGACY_GRADING: GradingSettings = { preset: 'naturel', contrast: 0, saturation: 0, warmth: 0, vignette: 0 }
+/** « Naturel », the grading every project had before a new one started on « Contrasté » (frozen: never read `DEFAULT_GRADING`, a new project is on « Naturel » again). */
+const LEGACY_GRADING: GradingSettings = {
+  preset: 'naturel',
+  contrast: 0,
+  saturation: 0,
+  vibrance: 0,
+  warmth: 0,
+  tint: 0,
+  shadows: 0,
+  highlights: 0,
+  vignette: 0,
+}
 
 /**
  * A project file that holds no `grading` or no `trackStyle` was saved before they existed (the app writes every setting),
@@ -203,6 +213,27 @@ function withLookOfItsTime(raw: unknown): unknown {
 }
 
 /**
+ * « Couleurs vives » (`imageryVivid`, 0 to 1) became the sliders of « Couleurs de l’imagerie ». A file that still has it, or
+ * has no `imageryGrading`, is older: with the IGN photos (the only imagery it livened) the sliders are the vivid look
+ * (`IGN_IMAGERY_GRADING`, frozen) times its strength, a file without the key having had it at 1; with any other imagery they
+ * stay neutral. Added to the sliders the file may already hold. Not a format version: the old file tells itself by its keys.
+ */
+function withVividAsGrading(raw: unknown): unknown {
+  if (!isRecord(raw) || !('imageryVivid' in raw || !('imageryGrading' in raw))) return raw
+  const { imageryVivid, ...rest } = raw
+  const vivid = typeof imageryVivid === 'number' && imageryVivid >= 0 && imageryVivid <= 1 ? imageryVivid : 1
+  const lit = raw.imagerySourceId === undefined || raw.imagerySourceId === 'ign-ortho'
+  const saved = isRecord(raw.imageryGrading) ? raw.imageryGrading : {}
+  const imageryGrading = Object.fromEntries(
+    Object.entries(IGN_IMAGERY_GRADING).map(([key, look]) => {
+      const own = typeof saved[key] === 'number' ? saved[key] : 0
+      return [key, clamp(own + (lit ? vivid * look : 0), -1, 1)]
+    }),
+  )
+  return { ...rest, imageryGrading }
+}
+
+/**
  * Fill-ins for settings whose shape grew after projects were saved, applied to the raw value before it is
  * validated (e.g. overlay widgets added since: older projects and presets keep loading).
  */
@@ -210,6 +241,8 @@ export const SETTING_UPGRADES: { [K in keyof Settings]?: (raw: unknown) => unkno
   // a removed imagery source opens in its successor: the historical IGN photos in IGN BD ORTHO (Sentinel-2 by EOX came back as the 2016 layer, same id)
   imagerySourceId: (raw) => (typeof raw === 'string' ? (REMOVED_IMAGERY_SOURCES[raw] ?? raw) : raw),
   camera: withCameraDefaults,
+  // a project saved before vibrance, tint, shadows and highlights existed has them at 0
+  grading: (raw) => (isRecord(raw) ? withGradingDefaults(raw) : raw),
   // a project saved before the second switch of « Nettoyer le relief en mer » had a partial object: it takes the defaults
   demClean: (raw) => (isRecord(raw) ? withDemCleanDefaults(raw) : raw),
   // a style id that was dropped (never released) opens in its successor, in the overlay and on the poster
@@ -281,9 +314,8 @@ const SETTING_SECTIONS: Partial<Record<keyof Settings, MessageKey>> = {
   imagerySourceId: 'shell.tab.carte',
   imageryDate: 'shell.tab.carte',
   imageryZoomOffset: 'shell.tab.carte',
-  imageryVivid: 'shell.tab.carte',
+  imageryGrading: 'shell.tab.carte',
   exaggeration: 'shell.tab.carte',
-  contours: 'shell.tab.carte',
   water: 'shell.tab.carte',
   forest: 'shell.tab.carte',
   landmarks: 'shell.tab.carte',
@@ -761,7 +793,7 @@ export function parseProject(text: string): LoadedProject {
   // « Focale » was removed: another focal length than the usual one is lost
   const focalMm = isRecord(doc.settings) && isRecord(doc.settings.camera) ? doc.settings.camera.focalMm : undefined
   if (typeof focalMm === 'number' && focalMm !== 26) warnings.push(t('project.doc.focalRemoved'))
-  const { settings, invalid } = sanitizeSettings(withLookOfItsTime(doc.settings))
+  const { settings, invalid } = sanitizeSettings(withVividAsGrading(withLookOfItsTime(doc.settings)))
   if (invalid.length > 0) {
     warnings.push(t('project.doc.settingsReplaced', { list: [...new Set(invalid.map(settingSectionName))].join(', ') }))
   }

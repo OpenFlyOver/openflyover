@@ -67,9 +67,20 @@ describe('paramAt', () => {
     expect(g).toMatchObject({ saturation: 0, warmth: 0.3, contrast: 0, vignette: 0 })
   })
 
+  it('the tint, shadows, highlights and vibrance are keyed like the other grading values', () => {
+    const keyed = film([
+      key('a', 0, 'shadows', -1),
+      key('b', 100, 'shadows', 1),
+      key('c', 0, 'tint', 0.5),
+      key('d', 0, 'vibrance', 0.2),
+      key('e', 0, 'highlights', -0.4),
+    ])
+    expect(gradingAt(keyed, NATUREL, 50)).toMatchObject({ shadows: 0, tint: 0.5, vibrance: 0.2, highlights: -0.4, warmth: 0 })
+  })
+
   it('bases come from the film-wide settings; sortedParamKeys sorts one parameter', () => {
     const settings = { exposureEv: 1, sunHour: 14, grading: { ...NATUREL, contrast: 0.4 } }
-    expect(FILM_PARAMS.map((p) => paramBase(settings, p))).toEqual([1, 1, 14, 0, 0.4, 0, 0, 1, 1])
+    expect(FILM_PARAMS.map((p) => paramBase(settings, p))).toEqual([1, 1, 14, 0, 0.4, 0, 0, 0, 0, 0, 0, 1, 1])
     expect(sortedParamKeys(f.paramKeys, 'exposure').map((k) => k.id)).toEqual(['param-1', 'param-2'])
     expect(valueAtKeys([], 7, 3)).toBe(7)
   })
@@ -190,9 +201,7 @@ describe('label opacity keys', () => {
   const keys = [key('a', 1000, 'labels', 1), key('b', 2000, 'labels', 0), key('c', 3000, 'labels', 0), key('d', 4000, 'labels', 1)]
 
   it('shows the labels without a key, then eases them out and back along the keys', () => {
-    expect(
-      paramAt(film([]), paramBase({ exposureEv: 0, sunHour: 12, grading: { contrast: 0, saturation: 0, warmth: 0, vignette: 0 } }, 'labels'), 'labels', 500),
-    ).toBe(1)
+    expect(paramAt(film([]), paramBase({ exposureEv: 0, sunHour: 12, grading: NATUREL }, 'labels'), 'labels', 500)).toBe(1)
     expect(paramAt(film(keys), 1, 'labels', 1000)).toBe(1)
     expect(paramAt(film(keys), 1, 'labels', 1500)).toBeCloseTo(0.5, 9)
     expect(paramAt(film(keys), 1, 'labels', 2500)).toBe(0)
@@ -210,7 +219,7 @@ describe('label opacity keys', () => {
 describe('weather keys', () => {
   it('show all the weather without a key, then ease it out to the last key, which holds to the end', () => {
     const keys = [key('a', 1000, 'weather', 1), key('b', 2000, 'weather', 0)]
-    expect(paramBase({ exposureEv: 0, sunHour: 12, grading: { contrast: 0, saturation: 0, warmth: 0, vignette: 0 } }, 'weather')).toBe(1)
+    expect(paramBase({ exposureEv: 0, sunHour: 12, grading: NATUREL }, 'weather')).toBe(1)
     expect(paramAt(film([]), 1, 'weather', 500)).toBe(1)
     expect(paramAt(film(keys), 1, 'weather', 1500)).toBeCloseTo(0.5, 9)
     expect(paramAt(film(keys), 1, 'weather', 9000)).toBe(0)
