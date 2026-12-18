@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Track } from '../core/types'
+import { useRetryStore } from '../state/retry'
 
 type Segments = Track['segments']
 
@@ -39,6 +40,8 @@ export function useTrackResults<T>(
   fetch: (track: Track, onStart: () => void, signal: AbortSignal) => Promise<T>,
 ): TrackResults<T> {
   const [state, setState] = useState<State<T>>({ answers: {}, failures: {} })
+  // an automatic new try: the effect below asks the failed tracks again, and leaves the others alone
+  const tries = useRetryStore((s) => s.tries)
   /** the points of each track whose request the queue has started */
   const [startedFor, setStartedFor] = useState<Readonly<Record<string, Segments>>>({})
   /** the points each track was asked for (an answer whose track has gone or changed meanwhile is stale) */
@@ -111,7 +114,7 @@ export function useTrackResults<T>(
         },
       )
     }
-  }, [enabled, tracks])
+  }, [enabled, tracks, tries])
 
   return useMemo(() => {
     if (!enabled) return { results: NOTHING, loading: false, started: false, failed: false }
