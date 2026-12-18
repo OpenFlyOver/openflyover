@@ -597,7 +597,7 @@ pointer (`appearance.css`).
   the waiting change written first, disabled without a track or while a film renders), « Nouveautés » (`WhatsNewDialog`: what changed, in the words of
   the users and by version, newest first; `ui/whatsNew.ts`: `WHATS_NEW`, an icon, a title and a sentence per item, the texts in the `news` domain of
   the five languages; a minor version stands for its patches), « Guide d'utilisation » (in a new tab, `guideUrl`: the French guide for the French interface, the English one for the other languages),
-  « Raccourcis clavier » (`HelpDialog`, also opened by `?`) and « À propos et mises à jour » (`AboutDialog.tsx`: version, « Rechercher une mise à jour » on
+  « Revoir la visite guidée » (`startTour`, also in the help, disabled while a film renders), « Raccourcis clavier » (`HelpDialog`, also opened by `?`) and « À propos et mises à jour » (`AboutDialog.tsx`: version, « Rechercher une mise à jour » on
   the desktop, then the sources and licences). A dot on the logo button shows until the newest version was opened (`Preferences.whatsNewSeen`,
   compared with `LATEST_NEWS`): adding a version means its items first in `WHATS_NEW` and its keys in the five `news.ts` files. On a portrait phone the logo is hidden
   (`usePortraitPhone`) and the same entries head « Plus d'actions », above a line (`separator` of `MenuItem`). The button is not a drag region of the

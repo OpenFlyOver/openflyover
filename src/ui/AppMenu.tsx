@@ -13,6 +13,7 @@ import type { MenuItem } from './primitives'
 import { setPreferences, usePreferences } from './preferences'
 import { closeProject } from './projectActions'
 import { BOTTOM_SHEET_QUERY, matchesQuery } from './shell'
+import { startTour } from './tourSteps'
 import { LATEST_NEWS } from './whatsNew'
 
 // opened on demand only: loaded when first asked for, out of the first screen (the updates check, the performance readout, the news texts)
@@ -83,6 +84,7 @@ export function useAppMenu(onHelp: () => void): AppMenu {
       },
     },
     { id: 'guide', label: t('topbar.menu.guide'), icon: <Icon name="circle-help" size={18} />, onSelect: () => openInNewTab(guideUrl(language)) },
+    { id: 'tour', label: t('shell.tour.restart'), icon: <Icon name="play" size={18} />, disabled: exporting || batchRunning, onSelect: startTour },
     { id: 'shortcuts', label: t('topbar.shortcuts'), icon: <Icon name="keyboard" size={18} />, onSelect: onHelp },
     { id: 'about', label: t('status.about'), icon: <Icon name="info" size={18} />, onSelect: () => setAboutOpen(true) },
   ]
