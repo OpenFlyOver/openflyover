@@ -5,6 +5,7 @@ import { buildTrackPath } from '../flyover/path'
 import { buildTrack } from '../import/stats'
 import {
   OPEN_METEO_FORECAST_URL,
+  WEATHER_REQUEST_TIMEOUT_MS,
   WeatherError,
   buildArchiveUrl,
   createWeatherCache,
@@ -271,6 +272,21 @@ describe('fetchOutingWeather', () => {
     ).rejects.toThrow('Impossible de joindre Open-Meteo')
     const untimed = pathOf([{ lon: 6.8, lat: 45.9 }, { lon: 6.9, lat: 45.9 }])
     await expect(fetchOutingWeather(untimed, { fetch: vi.fn(), now: NOW })).rejects.toMatchObject({ kind: 'unavailable' })
+  })
+
+  it('gives up on a request that never answers after WEATHER_REQUEST_TIMEOUT_MS, as a network error', async () => {
+    vi.useFakeTimers()
+    try {
+      const silent: typeof fetch = (_url, init) =>
+        new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
+      const promise = fetchOutingWeather(outing, { fetch: silent, cache: createWeatherCache(null), now: NOW })
+      const outcome = expect(promise).rejects.toMatchObject({ kind: 'error', message: expect.stringContaining('Impossible de joindre Open-Meteo') })
+      await vi.advanceTimersByTimeAsync(WEATHER_REQUEST_TIMEOUT_MS - 1)
+      await vi.advanceTimersByTimeAsync(1)
+      await outcome
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

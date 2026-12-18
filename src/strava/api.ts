@@ -19,6 +19,8 @@ export const ACTIVITIES_PER_PAGE = 30
 const STREAM_KEYS = 'latlng,time,altitude,heartrate,cadence,watts'
 /** The access token (6 h) is renewed this long before it expires. */
 const REFRESH_MARGIN_MS = 60_000
+/** A request (answer and body) that outlasts this fails as « unreachable ». */
+export const STRAVA_REQUEST_TIMEOUT_MS = 30_000
 
 const APP_KEY = 'openflyover.strava.app.v1'
 const TOKENS_KEY = 'openflyover.strava.tokens.v1'
@@ -208,14 +210,26 @@ export function disconnect(): void {
 // ---------------------------------------------------------------------------
 
 async function request(url: string, init: RequestInit, endpoint: 'token' | 'api'): Promise<unknown> {
+  // a network that stops answering must end as a failure, not a list or an import that waits for ever (body included)
+  const hung = new AbortController()
+  const timer = setTimeout(() => hung.abort(), STRAVA_REQUEST_TIMEOUT_MS)
+  const signal = init.signal
+  const onAbort = () => hung.abort()
+  signal?.addEventListener('abort', onAbort, { once: true })
   let response: Response
+  let body: unknown
   try {
-    response = await fetch(url, init)
+    response = await fetch(url, { ...init, signal: hung.signal })
+    body = await response.json().catch(() => null)
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') throw error
+    if (signal?.aborted) throw error
     throw new Error(t('strava.error.unreachable'))
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', onAbort)
   }
-  const body: unknown = await response.json().catch(() => null)
+  // the body stopped by the time limit reads as null: unreachable, like the request itself
+  if (hung.signal.aborted && !signal?.aborted) throw new Error(t('strava.error.unreachable'))
   if (response.ok) return body
   const error = stravaError(response.status, body, endpoint)
   if (error instanceof StravaAuthError) disconnect()
