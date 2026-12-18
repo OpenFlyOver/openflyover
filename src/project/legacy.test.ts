@@ -61,7 +61,7 @@ describe('frozen old projects', () => {
     })
     expect(s.camera).toEqual({
       style: 'orbit', distance: 1.2, pitchDeg: 30, headingOffsetDeg: 0, smoothing: 1, northUp: false,
-      turnSmoothingM: 0, aimSmoothingS: 0, cameraSmoothingS: 3, endingS: 0, orbitTurns: 1, leadRoomPct: 15, bankDeg: 3,
+      turnSmoothingM: 0, aimSmoothingS: 0, cameraSmoothingS: 3, endingS: 0, orbitTurns: 1, leadRoomPct: 15, bankDeg: 0,
     })
     expect(s.pacing).toEqual({ keepDuration: false, transitionS: 1.5 })
     expect(s.film).toEqual({

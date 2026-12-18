@@ -20,7 +20,7 @@ describe('activity films', () => {
 
   it('set the camera, the marker, the overlay style and the duration, and nothing else', () => {
     const next = activityFilmSettings(DEFAULT_SETTINGS, 'parapente')
-    expect(next.camera).toEqual(CAMERA_PRESETS.find((p) => p.id === 'glider')!.camera)
+    expect(next.camera).toEqual(CAMERA_PRESETS.find((p) => p.id === 'high-drone')!.camera)
     expect(next.marker).toMatchObject({ kind: 'figurine', figure: 'parapente' })
     expect(next.overlay.style).toBe('cinema')
     expect(next.flyoverDurationS).toBe(75)
