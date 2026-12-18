@@ -281,8 +281,9 @@ describe('TopBar: the OpenFlyover menu', () => {
 })
 
 describe('guideUrl', () => {
-  it('English at user-guide.html, every other language at user-guide.<code>.html', () => {
+  it('French at user-guide.fr.html, every other language at the English user-guide.html', () => {
     expect(guideUrl('en')).toBe('https://openflyover.github.io/openflyover/docs/user-guide.html')
-    expect(guideUrl('de')).toBe('https://openflyover.github.io/openflyover/docs/user-guide.de.html')
+    expect(guideUrl('fr')).toBe('https://openflyover.github.io/openflyover/docs/user-guide.fr.html')
+    expect(guideUrl('de')).toBe('https://openflyover.github.io/openflyover/docs/user-guide.html')
   })
 })

@@ -596,7 +596,7 @@ pointer (`appearance.css`).
   application itself and not used all the time. « Mes projets » (back to the home screen: `closeProject` with the question of `openChoice.ts`,
   the waiting change written first, disabled without a track or while a film renders), « Nouveautés » (`WhatsNewDialog`: what changed, in the words of
   the users and by version, newest first; `ui/whatsNew.ts`: `WHATS_NEW`, an icon, a title and a sentence per item, the texts in the `news` domain of
-  the five languages; a minor version stands for its patches), « Guide d'utilisation » (the guide of the language in a new tab, `guideUrl`),
+  the five languages; a minor version stands for its patches), « Guide d'utilisation » (in a new tab, `guideUrl`: the French guide for the French interface, the English one for the other languages),
   « Raccourcis clavier » (`HelpDialog`, also opened by `?`) and « À propos et mises à jour » (`AboutDialog.tsx`: version, « Rechercher une mise à jour » on
   the desktop, then the sources and licences). A dot on the logo button shows until the newest version was opened (`Preferences.whatsNewSeen`,
   compared with `LATEST_NEWS`): adding a version means its items first in `WHATS_NEW` and its keys in the five `news.ts` files. On a portrait phone the logo is hidden
@@ -958,7 +958,7 @@ The interface and the texts drawn into the films and posters exist in **French**
     developer: `console` messages, internal assertion errors, the breadcrumbs and the **diagnostic report** (kept in French on purpose,
     `withLanguage('fr', …)`: it is pasted into bug reports, the dialog around it is translated), the command-line output of the
     batch render, the sample GPX, `public/manifest.webmanifest` and the service worker.
-  - The documentation (README, this file, `docs/`, the user guide included) is in English and quotes the French labels of the interface (the reference language); the interface itself is available in the five languages.
+  - The documentation (README, this file, `docs/`, the user guide included) is in English and quotes the French labels of the interface (the reference language); the interface itself is available in the five languages. The user guide alone also exists in French (`docs/user-guide.fr.html`, kept in step by `scripts/check-user-guides.mjs`); it is not translated into the other languages.
 - **Terminology** (English): Shot (« Plan »), Fade to black / white, Cut (« Coupe »), Hold (« Arrêt »), Keyframe (« Image clé »),
   Timeline, Lane (« Piste / ligne »), Opening / Closing card, Export, Render; Elevation gain (« D+ »), Pass (« Col »), Peak / Summit
   (« Sommet »), Hut (« Refuge »), Stage (« Étape »), Route (« Parcours »). The French wording is the reference and does not change.
