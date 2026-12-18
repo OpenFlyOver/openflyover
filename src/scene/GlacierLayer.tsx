@@ -1,7 +1,7 @@
 /**
  * GlacierLayer — the glaciers of OpenStreetMap (osm/glacier.ts) drawn with the look of the snow (terrain/snowShader.ts)
  * slightly above the relief, whatever the snow line of the day, inside TerrainLayer. Only while « Météo › Neige » is not
- * « Aucune ». See ARCHITECTURE.md "Glaciers".
+ * « Aucune ». See docs/architecture/atmosphere.md "Glaciers".
  *
  * Each glacier is meshed once on the grid of the water (scene/glacierMesh.ts), draped like the track (`engine.sampleHeight` ×
  * exaggeration + GLACIER_LIFT_M; the normal from two more heights a few metres away, so the sun and the terrain shadows shade

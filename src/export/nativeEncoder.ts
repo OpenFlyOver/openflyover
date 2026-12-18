@@ -2,7 +2,7 @@
  * Native video encoder of the desktop app, where the webview has no WebCodecs (WebKitGTK on Linux): the system's
  * ffmpeg, run by the Rust commands of src-tauri/src/video.rs, writing the file picked in the save dialog. Same contract
  * as the WebCodecs session (`VideoEncodeSession`): each frame is read back and sent as raw RGBA bytes (a binary body,
- * not JSON). See ARCHITECTURE.md "Video export without WebCodecs (Linux)".
+ * not JSON). See docs/architecture/desktop-mobile.md "Video export without WebCodecs (Linux)".
  *
  * Also the choice between both encoders: `exportCodec` (what the export panel shows) and `createExportEncoder`.
  */

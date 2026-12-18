@@ -1,6 +1,6 @@
 /**
  * Video clips of the film's media lane: reading a file into the media table, the frames drawn by the preview and
- * the frames decoded by the video export. See ARCHITECTURE.md "Film and timeline", Media.
+ * the frames decoded by the video export. See docs/architecture/film.md "Film and timeline", Media.
  *
  * `readMedia(blob)` is the single way in for photos and clips, so the desktop app can give a Blob read from disk behind
  * the same call. A clip is kept as is (no cheap way to downscale it in the page): at most `MAX_VIDEO_BYTES`, and its

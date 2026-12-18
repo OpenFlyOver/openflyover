@@ -1,6 +1,6 @@
 /**
  * TrackLines — draws every loaded track draped on the terrain: one Line2 per segment (and its glow), depth-tested so
- * the relief hides the parts behind it; a flight also gets its curtain and its ground shadow (see "Track and marker" in ARCHITECTURE.md; styles in `trackLineStyle.ts`,
+ * the relief hides the parts behind it; a flight also gets its curtain and its ground shadow (see "Track and marker" in docs/architecture/track.md; styles in `trackLineStyle.ts`,
  * colours in `flyover/trackColor.ts`).
  *
  * The line objects, their draping and styles are in `trackLineSet.ts` (no React, so this file only exports the

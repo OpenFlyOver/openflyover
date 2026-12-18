@@ -5,14 +5,15 @@
  * (`ui/StatusBar.tsx`, `export/resume/`). Globs and patterns (`*`, `{a,b}`, `<lang>`) are skipped. Run by the CI
  * (lint job): a file renamed or removed without its description fails here.
  *
- * Usage: node scripts/check-architecture.mjs [file.md ...]   (default: ARCHITECTURE.md)
+ * Usage: node scripts/check-architecture.mjs [file.md ...]   (default: ARCHITECTURE.md and docs/architecture/*.md)
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const files = process.argv.length > 2 ? process.argv.slice(2) : ['ARCHITECTURE.md']
+const NOTES = readdirSync(resolve(ROOT, 'docs/architecture')).filter((f) => f.endsWith('.md')).sort().map((f) => `docs/architecture/${f}`)
+const files = process.argv.length > 2 ? process.argv.slice(2) : ['ARCHITECTURE.md', ...NOTES]
 
 const ROOTED = /(?:^|[\s(])((?:src|e2e|scripts|docs|src-tauri|\.github)\/[^\s`'",;:)]*)/g
 const SRC_FOLDERS = new Set(readdirSync(resolve(ROOT, 'src'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name))

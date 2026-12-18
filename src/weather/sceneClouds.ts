@@ -26,7 +26,7 @@ export type CloudQualitySetting = (typeof CLOUD_QUALITY_SETTINGS)[number]
 
 /**
  * Noise slices averaged per exported frame. Each slice is one noisy march per pixel; with 2 / 4 / 6 the exported
- * frames kept a visible grain on the dense sea of clouds (measured, see ARCHITECTURE.md).
+ * frames kept a visible grain on the dense sea of clouds (measured, see docs/architecture/atmosphere.md).
  */
 export const EXPORT_SAMPLES: Record<CloudQuality, number> = { low: 16, medium: 24, high: 32 }
 
@@ -266,7 +266,7 @@ export function sceneCloudsFrom(covers: CloudCovers | null, geometry: CloudGeome
  *
  * Thickness SEA_THICKNESS_M below the top: the base stays above the valley floors, so a camera under the sea sees an
  * overcast ceiling rather than a white-out. The tuning (coverage just below 1, exponent, crisp threshold, density 0.15)
- * keeps the tops within a few hundred metres and erodes them into cumulus billows (ARCHITECTURE.md "Volumetric clouds").
+ * keeps the tops within a few hundred metres and erodes them into cumulus billows (docs/architecture/atmosphere.md "Volumetric clouds").
  */
 export function seaOfClouds(seaTopM: number, exaggeration: number): SceneClouds {
   const k = Number.isFinite(exaggeration) && exaggeration > 0 ? exaggeration : 1

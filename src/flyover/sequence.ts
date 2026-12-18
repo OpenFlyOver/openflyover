@@ -2,7 +2,7 @@
  * « À la suite » (`settings.race.sequence`): the film flies the tracks one after the other, in list order (or `race.order`), without
  * merging them. The film runs along a sequence track (never stored), so the clock, the stops, the camera keys and the
  * landmarks work in metres along it; each track stays a stage with its own colour, name and figures, and the camera
- * flies each stage on its own path (`flyover/follow.ts`). See ARCHITECTURE.md "Several tracks".
+ * flies each stage on its own path (`flyover/follow.ts`). See docs/architecture/track.md "Several tracks".
  *
  * Pure functions (no DOM, React, Three or store); results cached on their inputs so they keep their identity from one
  * frame to the next.

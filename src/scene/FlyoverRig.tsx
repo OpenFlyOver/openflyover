@@ -2,7 +2,7 @@
  * FlyoverRig — plays the film along the first track: advances the store's playback progress and film time on the film
  * clock (`film/clock.ts`), moves the marker on the draped track (`markerSprite.ts`) and drives the camera
  * (`flyover/filmCamera.ts`; with several tracks, `flyover/follow.ts` gives the stage or the racers). See
- * ARCHITECTURE.md "Flyover".
+ * docs/architecture/flyover-camera.md "Flyover".
  *
  * The view is a pure function of the progress, the film time and the settings (no smoothing state), so the video
  * export renders any frame independently by setting both.

@@ -1,7 +1,7 @@
 /**
  * Ghost race (« course fantôme »): the other tracks replayed together during the flyover of the first one.
  * Each is placed as a pure function of the lead's progress; sync modes `elapsed`, `clock`, `distance` and the
- * time <-> distance tables: ARCHITECTURE.md "Ghost race".
+ * time <-> distance tables: docs/architecture/track.md "Ghost race".
  *
  * Gap to the lead (leaderboard): « the same point » is the same fraction of each own track, exact only on the same
  * route. Time modes: difference of the race times at which racer and lead reached the furthest point both reached

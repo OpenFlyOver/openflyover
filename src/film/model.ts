@@ -1,7 +1,7 @@
 /**
  * The film: what the timeline arranges on top of the flight along the first track (« la base, c'est le GPX »).
  * Opening / closing shots, stops, speed portions, camera keys, texts, media, music and points of interest;
- * see ARCHITECTURE.md "Film and timeline".
+ * see docs/architecture/film.md "Film and timeline".
  *
  * Part of `Settings` (key `film`): saved in the project, undone, read the same way by the preview and the export.
  * Ids are stable (`stop-3`, `text-1`, `auto-4520` for a generated stop) so the timeline can select an item across

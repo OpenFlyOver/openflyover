@@ -1,7 +1,7 @@
 /**
  * Nights of a multi-day track. The sun date follows the recorded time over distance (`sunDateAt`), so a night spent
  * resting (a recording gap, a jump between chained days, a few metres of GPS jitter) passes in a frame or two. The
- * film pauses there instead (`FilmNights`, flyover/sun.ts `nightSunDate`): see ARCHITECTURE.md "Atmosphere".
+ * film pauses there instead (`FilmNights`, flyover/sun.ts `nightSunDate`): see docs/architecture/atmosphere.md "Atmosphere".
  *
  * Pure functions (no DOM, no React, no Three).
  */

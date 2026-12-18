@@ -1,7 +1,7 @@
 /**
  * Flyover camera: the view (camera position, look-at target = marker) as a pure function of the progress, the film
  * time, the camera settings and the terrain sampler. No frame-to-frame state, so the video export can render any frame
- * on its own. Styles and the steady-heights scheme: ARCHITECTURE.md "Flyover".
+ * on its own. Styles and the steady-heights scheme: docs/architecture/flyover-camera.md "Flyover".
  *
  * Each style places the camera on a sphere around the aim point, both on the ground smoothed over seconds of film
  * (GROUND_SMOOTHING_S), and keeps it MIN_TERRAIN_CLEARANCE_M above the terrain right under it. The heights are read from

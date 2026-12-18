@@ -1,6 +1,6 @@
 /**
  * Render tier of the export quality (« Standard / Haute / Maximale »): besides the bitrate (`encoder.ts`), the quality
- * picks how much the costly effects are computed in the export (ARCHITECTURE.md, « Qualité d'export »). A pure
+ * picks how much the costly effects are computed in the export (docs/architecture/atmosphere.md, « Qualité d'export »). A pure
  * function of the quality, applied at export time only: the project is never rewritten, the preview is unchanged.
  *
  * Precedence: a value chosen by hand wins over the tier. Only `settings.clouds.quality` can be chosen by hand ('auto'

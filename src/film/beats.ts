@@ -1,7 +1,7 @@
 /**
  * Beats of the music, and the film edited onto them (« Caler sur le rythme »): `detectBeats` (onsets, tempo,
  * beat tracking after D. Ellis, 2007) runs once per sound file when it is read; `snapFilmToBeats` moves title cards,
- * stops and speed portions onto the beats. See ARCHITECTURE.md "Film and timeline", Music.
+ * stops and speed portions onto the beats. See docs/architecture/film.md "Film and timeline", Music.
  * On silence or a barely periodic sound the tempo is not confident (`MIN_TEMPO_CONFIDENCE`): no beats.
  *
  * Pure module.

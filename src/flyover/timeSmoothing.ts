@@ -2,7 +2,7 @@
  * Smoothing of the flight camera in film time (`settings.camera`): the aim point (« Lissage de la visée ») and the
  * camera (« Lissage de la caméra ») follow the marker's progress averaged over a window of film time, so speed changes,
  * pauses and stops ease the view instead of jerking it; « Fin en douceur » slows the camera to a stop at the end; the
- * camera takes ahead the height the relief will need (`anticipatedRaise`). See ARCHITECTURE.md "Flyover", Smoothing in
+ * camera takes ahead the height the relief will need (`anticipatedRaise`). See docs/architecture/flyover-camera.md "Flyover", Smoothing in
  * film time.
  *
  * The progress is averaged rather than the placements: at constant speed the average is the progress itself, the

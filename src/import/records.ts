@@ -2,7 +2,7 @@
  * « Records de la sortie »: the feats of an outing found in its points (steepest stretch, fastest descent, highest and
  * lowest points, fastest and slowest kilometre, longest climb, peak heart rate and power; on flights, the best thermal
  * and the greatest height above the ground), each one a place along the track with its value. Pure functions (no DOM, React or Three); the landmark list turns them into landmarks
- * (`recordLandmarks`, `osm/landmarks.ts`). See ARCHITECTURE.md "Records".
+ * (`recordLandmarks`, `osm/landmarks.ts`). See docs/architecture/data.md "Records".
  *
  * Computed from the points only, never from the figures corrected by hand: elevations are the despiked, smoothed ones of
  * the climbs (`resampleElevation`), times count the time spent moving (a pause is not a slow kilometre), and a stretch

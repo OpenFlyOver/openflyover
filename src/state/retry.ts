@@ -1,6 +1,6 @@
 /**
  * New tries of the fetches that failed (weather, OpenStreetMap layers). The status bar sees them all: it counts a try after
- * a growing wait, and what loads a layer asks again when the count changes. See ARCHITECTURE.md "Failed fetches".
+ * a growing wait, and what loads a layer asks again when the count changes. See docs/architecture/interface.md "Failed fetches".
  */
 import { create } from 'zustand'
 

@@ -2,7 +2,7 @@
  * GPU and memory budget of the device, read once at start-up where the limits live (canvas pixel ratio, tile caches,
  * imagery texture size, preview clouds, export resolution). Phones and tablets (touch screen as the main pointer) get
  * lower limits; computers keep the values they always had. iOS gives no per-tab WebGL budget and reloads a page that
- * holds too many textures (WebKit bug 300782): the mobile values are conservative. See ARCHITECTURE.md "Device budget".
+ * holds too many textures (WebKit bug 300782): the mobile values are conservative. See docs/architecture/desktop-mobile.md "Device budget".
  */
 
 export type DeviceKind = 'desktop' | 'tablet' | 'phone'

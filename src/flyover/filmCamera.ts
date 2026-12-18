@@ -2,7 +2,7 @@
  * Camera of the film: the flight camera (`computeCameraView`) during the flight, with the framing of the camera
  * keys (`keyedCamera`), an overview of the whole track for the opening and closing shots, the camera of each stop
  * ('orbite', 'large', 'fixe', 'panorama'). A pure function of the film time, the progress, the settings and the terrain sampler,
- * like the flight camera: the export renders any frame alone. Shots and transitions: ARCHITECTURE.md "Film and timeline".
+ * like the flight camera: the export renders any frame alone. Shots and transitions: docs/architecture/film.md "Film and timeline".
  *
  * Overview: target = centre of the track's box, distance = OVERVIEW_DISTANCE_FACTOR x box diagonal (more for a frame
  * taller than wide, so 9:16 keeps the whole track), on the side the flight camera looks from where the shot joins

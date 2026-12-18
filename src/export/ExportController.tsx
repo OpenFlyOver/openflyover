@@ -1,6 +1,6 @@
 /**
  * ExportController — renders the film offline, frame by frame, when the export store receives a request.
- * Mounted inside the R3F canvas, inside TerrainLayer (it needs the terrain engine). See ARCHITECTURE.md "Video export".
+ * Mounted inside the R3F canvas, inside TerrainLayer (it needs the terrain engine). See docs/architecture/export.md "Video export".
  *
  * During an export: playback paused, frameloop 'never' (frames are drawn by `advance` only), renderer and camera at
  * the video size with a pixel ratio of 1, pointer events off. Each frame is rendered until the view has its tiles
@@ -846,7 +846,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
       const progress = schedule[i]
       // the renders of an open shutter stay in the shot of the frame: no blend across a cut
       const keep = (t: number) => sameShot(filmClock, t, times[i])
-      // fewer renders when the view barely moves over the shutter (ARCHITECTURE.md, « Objectif »); the placements are
+      // fewer renders when the view barely moves over the shutter (docs/architecture/flyover-camera.md, « Objectif »); the placements are
       // computed without the terrain (null) so that the count is the same on every run
       const renders =
         path && path.count > 0 && localFrame

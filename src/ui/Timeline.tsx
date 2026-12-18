@@ -1,7 +1,7 @@
 /**
  * Film timeline under the 3D view, in film time (opening and closing included): bar, ruler, and the lanes « Plans »,
  * « Vitesse », a lane per keyed parameter, « Marqueur » (marker keys), « Textes », « Médias », « Musique »
- * (the stops are blocks of « Plans », or of « Arrêts » in Débutant, which has no « Plans »; ARCHITECTURE.md "Film and
+ * (the stops are blocks of « Plans », or of « Arrêts » in Débutant, which has no « Plans »; docs/architecture/film.md "Film and
  * timeline"). The inspector of the selected block (`filmSelection` in the store) is in the right dock (`FilmInspector`).
  *
  * « Textes » also carries the opening title and the closing card while they are on (`film/cards.ts`: blocks of the

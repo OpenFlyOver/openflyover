@@ -1,7 +1,7 @@
 /**
  * Variable pacing of the flyover: stops, speed portions and night pauses of the film.
  * Progress stays the fraction of the track distance; only the film time -> progress mapping changes
- * (raised-cosine transitions, pauses, speed portions, `keepDuration`: ARCHITECTURE.md "Flyover", Pacing).
+ * (raised-cosine transitions, pauses, speed portions, `keepDuration`: docs/architecture/flyover-camera.md "Flyover", Pacing).
  * Nothing to do gives the identity pacing. Pure functions (no DOM, React, Three or store).
  */
 import { isRecord } from '../core/guards'

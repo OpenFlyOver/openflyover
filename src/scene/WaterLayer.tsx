@@ -1,7 +1,7 @@
 /**
  * WaterLayer — the water of OpenStreetMap (osm/water.ts) as a reflective surface slightly above the relief, inside
  * TerrainLayer: lakes and river areas, the sea along a coast, and the rivers and streams mapped as lines. See
- * ARCHITECTURE.md "Reflective water".
+ * docs/architecture/atmosphere.md "Reflective water".
  *
  * Each shape is meshed once (scene/waterMesh.ts, scene/riverStrip.ts), draped like the track (`engine.sampleHeight` x
  * exaggeration + WATER_LIFT_M) and re-draped (debounced, flushed by the video export) when tiles arrive. A lake is flat

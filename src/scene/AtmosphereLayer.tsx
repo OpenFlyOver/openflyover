@@ -1,6 +1,6 @@
 /**
  * AtmosphereLayer — physically based sky, sun / sky lighting and aerial perspective (Takram's precomputed
- * atmospheric scattering). Rendered inside TerrainLayer; see ARCHITECTURE.md "Atmosphere" for the pass chain.
+ * atmospheric scattering). Rendered inside TerrainLayer; see docs/architecture/atmosphere.md "Atmosphere" for the pass chain.
  *
  * The local frame gives the world -> ECEF matrix, raised by the geoid undulation: scene heights are above sea level,
  * Takram expects ellipsoid heights (geo/geoid.ts).

@@ -1,7 +1,7 @@
 /**
  * Climb detection from the recorded elevation profile of a track: resampling, smoothing, turning points with
  * hysteresis, merging of close climbs, trimming of flat ends, minimum thresholds, then a category from the score
- * length (m) x average gradient (%) (thresholds in `CATEGORY_THRESHOLDS`; ARCHITECTURE.md "Climbs and labels").
+ * length (m) x average gradient (%) (thresholds in `CATEGORY_THRESHOLDS`; docs/architecture/track.md "Climbs and labels").
  * The category depends on the terrain only, not on the sport.
  *
  * Pure functions (no DOM, React or Three). `climbsOf` caches the result per track object.

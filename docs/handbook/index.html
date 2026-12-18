@@ -520,7 +520,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
     <thead><tr><th>Document</th><th>Use it for</th></tr></thead>
     <tbody>
       <tr><td data-label="Document"><a href="../../VISION.md"><code>VISION.md</code></a></td><td data-label="Use it for">Who the project is for, its five promises, how a change is judged. A pull request says which promise it serves.</td></tr>
-      <tr><td data-label="Document"><a href="../../ARCHITECTURE.md"><code>ARCHITECTURE.md</code></a></td><td data-label="Use it for">The reference: conventions, every module with its exports, every design decision and formula. About 4,800 lines: search it. Its paragraphs « Primitives » and « Styling » hold the rules of the interface layer.</td></tr>
+      <tr><td data-label="Document"><a href="../../ARCHITECTURE.md"><code>ARCHITECTURE.md</code></a></td><td data-label="Use it for">The reference: conventions, every module with its exports, every design decision and formula. An index to ten files by domain in <code>docs/architecture/</code>, from about 200 to 900 lines each: open the domain, then search it. The paragraphs « Primitives » and « Styling » of <code>docs/architecture/interface.md</code> hold the rules of the interface layer.</td></tr>
       <tr><td data-label="Document"><a href="../project-format.md"><code>docs/project-format.md</code></a></td><td data-label="Use it for">The project file: container, fields, units, what each format version changed, the steps to change the format.</td></tr>
       <tr><td data-label="Document"><a href="../how-it-works.html"><code>docs/how-it-works.html</code></a></td><td data-label="Use it for">A shorter introduction with pictures: what the app does, the layers, one track from start to finish.</td></tr>
       <tr><td data-label="Document"><a href="../user-guide.html"><code>docs/user-guide.html</code></a>, <a href="../user-guide.fr.html"><code>user-guide.fr.html</code></a></td><td data-label="Use it for">What the screens do, for the person who uses the app. English and French only. <code>scripts/check-user-guides.mjs</code> (CI, <code>lint</code> job) fails when the two differ in sections, anchors or pictures.</td></tr>
@@ -574,20 +574,20 @@ details.callout[open] > summary { margin-bottom: 6px; }
     <tbody>
       <tr><td data-label="Decision">100 % local, no application server</td><td data-label="Why (source)">A server costs money, must be secured and would see the tracks. Browsers can draw 3D, encode video and save files (<a href="../how-it-works.html">how-it-works.html</a>).</td><td data-label="Consequence for you">The site is a folder of files. All network access goes from the visitor's browser to open services. No database.</td></tr>
       <tr><td data-label="Decision">Open sources without a key</td><td data-label="Why (source)">Project rule (CONTRIBUTING « Conventions »). <code>docs/sources.md</code> logs how each source was checked.</td><td data-label="Consequence for you">A new source goes in <code>src/terrain/sources.ts</code>, <code>docs/sources.md</code> and the desktop security policy (<a href="#recipe-source">recipe</a>).</td></tr>
-      <tr><td data-label="Decision">Two targets from one code base</td><td data-label="Why (source)">Static website and Tauri desktop app share the same <code>dist/</code> (<a href="../../ARCHITECTURE.md#desktop-application">ARCHITECTURE.md « Desktop application »</a>).</td><td data-label="Consequence for you">Files, storage and encoders go through <code>getPlatform()</code>.</td></tr>
+      <tr><td data-label="Decision">Two targets from one code base</td><td data-label="Why (source)">Static website and Tauri desktop app share the same <code>dist/</code> (<a href="../architecture/desktop-mobile.md#desktop-application">docs/architecture/desktop-mobile.md « Desktop application »</a>).</td><td data-label="Consequence for you">Files, storage and encoders go through <code>getPlatform()</code>.</td></tr>
       <tr><td data-label="Decision">Camera, overlay, film clock, clouds and water are pure functions of progress and film time</td><td data-label="Why (source)">The export renders any frame alone and the film matches the preview (headers of <code>src/flyover/camera.ts</code>, <code>src/overlay/draw.ts</code>, <code>src/film/clock.ts</code>).</td><td data-label="Consequence for you">Keep no state between frames in these modules. Add a parameter instead.</td></tr>
       <tr><td data-label="Decision">FIT decoded by an in-house reader</td><td data-label="Why (source)">The licence of the Garmin FIT SDK forbids redistribution (README « Licenses »).</td><td data-label="Consequence for you"><code>src/import/fit.ts</code> reads only the messages a track needs.</td></tr>
       <tr><td data-label="Decision">Internationalisation without a library</td><td data-label="Why (source)">Header of <code>src/i18n/index.ts</code>: in-house runtime, no dependency. The reason is not written.</td><td data-label="Consequence for you">French defines the shape. A key missing in another language does not compile.</td></tr>
       <tr><td data-label="Decision">Tauri 2 for the desktop shell</td><td data-label="Why (source)">Not stated. The code shows a small Rust side (10 commands) locked down by capabilities, on the system web view.</td><td data-label="Consequence for you">See <a href="#rust-tauri">part 4</a>.</td></tr>
       <tr><td data-label="Decision">Settings validated generically</td><td data-label="Why (source)">Header of <code>src/project/document.ts</code>: a new setting is saved, validated against the type of its default and restored without touching that file.</td><td data-label="Consequence for you">Adding a setting is a type, a default and a control (<a href="#recipe-setting">recipe</a>).</td></tr>
-      <tr><td data-label="Decision">Tailwind 4 and HeroUI 3, wrapped</td><td data-label="Why (source)"><code>ARCHITECTURE.md</code> (« Primitives », « Styling »): one shared scale, behaviour and accessibility from React Aria, the project's own tokens.</td><td data-label="Consequence for you">Use <code>src/ui/primitives/</code>. Do not import <code>@heroui/react</code> in a screen.</td></tr>
+      <tr><td data-label="Decision">Tailwind 4 and HeroUI 3, wrapped</td><td data-label="Why (source)"><code>docs/architecture/interface.md</code> (« Primitives », « Styling »): one shared scale, behaviour and accessibility from React Aria, the project's own tokens.</td><td data-label="Consequence for you">Use <code>src/ui/primitives/</code>. Do not import <code>@heroui/react</code> in a screen.</td></tr>
     </tbody>
   </table></div>
 
   <div class="where"><b>Where to look</b>
     <ul>
       <li><a href="../../CHANGELOG.md"><code>CHANGELOG.md</code></a>: the visible changes of every version.</li>
-      <li><code>ARCHITECTURE.md</code>: the design of each part.</li>
+      <li><code>ARCHITECTURE.md</code> and the files of <code>docs/architecture/</code>: the design of each part.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b>
@@ -639,7 +639,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
   <div class="cards">
     <div class="card"><h4>Node.js and npm</h4><p>Node runs JavaScript outside a browser. Here it runs the development tools only (build, tests, scripts). npm is the package manager, like Maven or Cargo: <code>package.json</code> is the manifest, <code>package-lock.json</code> the lock file, <code>node_modules/</code> the local install.</p><p class="here"><b>Here</b> <code>npm ci</code> installs exactly the lock file. Use <code>npm install</code> only to change a dependency.</p></div>
     <div class="card"><h4>Vite</h4><p>Build tool and dev server. In development it serves the source modules one by one and reloads the changed one (hot module replacement). For production it bundles them into a few optimised files, with Rolldown.</p><p class="here"><b>Here</b> <code>vite.config.ts</code>: plugins <code>react()</code>, <code>tailwindcss()</code> and two local ones (below), <code>base</code> from <code>BASE_PATH</code>, the <code>test</code> block for Vitest.</p></div>
-    <div class="card"><h4>Code splitting and <code>import()</code></h4><p>A dynamic <code>import('./X')</code> loads a module on demand. The bundler emits a separate file (a <em>chunk</em>), fetched when the line runs. Like lazy-loading a plugin DLL.</p><p class="here"><b>Here</b> <code>React.lazy</code> for the 3D scene (<code>src/ui/Stage.tsx</code>), the export drawer, the offline panel and the atmosphere, <code>import('mediabunny')</code> in <code>export/encoder.ts</code>, the FIT reader in <code>import/index.ts</code>. See <a href="../../ARCHITECTURE.md#loading-bundle-splitting">ARCHITECTURE.md « Loading »</a>.</p></div>
+    <div class="card"><h4>Code splitting and <code>import()</code></h4><p>A dynamic <code>import('./X')</code> loads a module on demand. The bundler emits a separate file (a <em>chunk</em>), fetched when the line runs. Like lazy-loading a plugin DLL.</p><p class="here"><b>Here</b> <code>React.lazy</code> for the 3D scene (<code>src/ui/Stage.tsx</code>), the export drawer, the offline panel and the atmosphere, <code>import('mediabunny')</code> in <code>export/encoder.ts</code>, the FIT reader in <code>import/index.ts</code>. See <a href="../architecture/overview.md#loading-bundle-splitting">docs/architecture/overview.md « Loading »</a>.</p></div>
   </div>
   <div class="code"><figcaption>package.json: the scripts you will use (excerpt)</figcaption><pre><code>"dev": "vite --host 127.0.0.1",
 "build": "tsc -b &amp;&amp; vite build",
@@ -860,7 +860,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   </ul>
 
   <h3 class="sub" id="ui-layer">The UI layer: Tailwind, HeroUI and React Aria</h3>
-  <p>The interface is built from <strong>Tailwind CSS 4</strong> utilities and <strong>HeroUI 3</strong> components. The rules and their reasons are in <a href="../../ARCHITECTURE.md">ARCHITECTURE.md</a> (« Primitives », « Styling »). This is the working summary.</p>
+  <p>The interface is built from <strong>Tailwind CSS 4</strong> utilities and <strong>HeroUI 3</strong> components. The rules and their reasons are in <a href="../architecture/interface.md">docs/architecture/interface.md</a> (« Primitives », « Styling »). This is the working summary.</p>
   <div class="cards">
     <div class="card"><h4>Tailwind utilities</h4><p>Small single-purpose classes on the element (<code>flex</code>, <code>gap-2</code>, <code>text-hint</code>, <code>rounded-sm</code>). A build step generates the CSS of the classes you used. Variants prefix a class with a condition: <code>hover:</code>, <code>touch:</code>, <code>phone:</code>.</p></div>
     <div class="card"><h4>Tokens and <code>@theme</code></h4><p>Palette, fonts, radii and shadows are CSS variables declared once in <code>src/ui/theme.css</code> (<code>@theme static { --color-ink: ...; }</code>). That also creates <code>bg-ink</code>, <code>text-accent</code>, <code>font-heading</code>. The dark theme remaps the <em>role</em> variables (<code>--surface-panel</code>, <code>--text-1</code>) under <code>:root[data-theme='dark']</code>.</p></div>
@@ -886,7 +886,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <li>More than four options: add the <code>segmented--grid</code> class (three tiles a row).</li>
     <li><code>look="chips"</code> and <code>Chip</code> are for options that can be ticked together.</li>
   </ul>
-  <p><strong>Conventions</strong> (<code>ARCHITECTURE.md</code>, « Styling »):</p>
+  <p><strong>Conventions</strong> (<code>docs/architecture/interface.md</code>, « Styling »):</p>
   <ul>
     <li>Class order: position, box, spacing, border and radius, colour, type, state, responsive.</li>
     <li>Style a state through the component's attributes (<code>data-[selected]:</code>, <code>aria-expanded</code>), not extra classes.</li>
@@ -1047,7 +1047,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
       <li>Rust: <code>src-tauri/src/lib.rs</code> first (the list of commands), then the file of the command.</li>
       <li>Permissions and policy: <code>src-tauri/capabilities/default.json</code>, <code>src-tauri/tauri.conf.json</code>, <code>src-tauri/build.rs</code>.</li>
       <li>TypeScript side: <code>src/platform/</code>, <code>src/export/nativeEncoder.ts</code>, <code>src/export/cliRender.ts</code>.</li>
-      <li>Design: <a href="../../ARCHITECTURE.md#desktop-application">ARCHITECTURE.md « Desktop application »</a>, <a href="../../ARCHITECTURE.md#video-export-without-webcodecs-linux">« Video export without WebCodecs (Linux) »</a>.</li>
+      <li>Design: <a href="../architecture/desktop-mobile.md#desktop-application">docs/architecture/desktop-mobile.md « Desktop application »</a>, <a href="../architecture/desktop-mobile.md#video-export-without-webcodecs-linux">« Video export without WebCodecs (Linux) »</a>.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b>
@@ -1158,7 +1158,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   </figure>
 
   <h3 class="sub" id="module-map">The module map</h3>
-  <p>The folders of <code>src/</code> fall into layers (<a href="../../ARCHITECTURE.md#development-rules">ARCHITECTURE.md « Development rules »</a>).</p>
+  <p>The folders of <code>src/</code> fall into layers (<a href="../architecture/overview.md#development-rules">docs/architecture/overview.md « Development rules »</a>).</p>
   <ul>
     <li><strong>Rule kept today</strong>: no file of <code>geo/</code>, <code>import/</code> or <code>terrain/</code> imports React or react-three-fiber.</li>
     <li><strong>Convention, not a guarantee</strong>: dependencies point downward. The table below shows upward imports (<code>state/</code> imports default values from <code>scene/</code>, <code>film/</code> imports the editing hooks of <code>scene/</code>).</li>
@@ -1270,7 +1270,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   </table></div>
 
   <h3 class="sub" id="coordinates">Coordinate systems and units</h3>
-  <p>The project fixes its coordinate systems once (<code>src/core/types.ts</code> header, <a href="../../ARCHITECTURE.md#coordinate-conventions-see-srccoretypests">ARCHITECTURE.md « Coordinate conventions »</a>).</p>
+  <p>The project fixes its coordinate systems once (<code>src/core/types.ts</code> header, <a href="../architecture/overview.md#coordinate-conventions-see-srccoretypests">docs/architecture/overview.md « Coordinate conventions »</a>).</p>
   <figure class="figure" id="coord-svg">
     <div class="scroll">
     <svg viewBox="0 0 980 300" role="img" aria-labelledby="c1t c1d" xmlns="http://www.w3.org/2000/svg">
@@ -1356,7 +1356,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <div class="where"><b>Where to look</b>
     <ul>
       <li>Reading order of the code: <code>src/core/types.ts</code>, <code>src/state/store.ts</code>, <code>src/film/model.ts</code>, <code>clock.ts</code>, <code>src/flyover/filmCamera.ts</code>, <code>src/scene/FlyoverCanvas.tsx</code>, <code>src/export/ExportController.tsx</code>, <code>capture.ts</code>.</li>
-      <li><a href="../../ARCHITECTURE.md#modules">ARCHITECTURE.md « Modules »</a>: the exports of every file.</li>
+      <li><a href="../architecture/overview.md#modules">docs/architecture/overview.md « Modules »</a>: the exports of every file.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b>
@@ -1372,7 +1372,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
       <li>Put a test beside it.</li>
       <li>Read the stores only from components and hooks.</li>
     </ol>
-    <p><strong>A new top-level folder in <code>src/</code></strong> is rarely right. Use the module that owns the concept. If you add one, update <code>ARCHITECTURE.md</code> « Modules ».</p>
+    <p><strong>A new top-level folder in <code>src/</code></strong> is rarely right. Use the module that owns the concept. If you add one, update <code>docs/architecture/overview.md</code> « Modules ».</p>
   </div>
 </section>
 
@@ -1410,7 +1410,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <ul>
       <li>Code: <code>src/import/</code>, <code>src/geo/</code>, <code>src/ui/importFlow.ts</code>, <code>src/ui/projectActions.ts</code>.</li>
       <li>Tests: <code>src/import/*.test.ts</code> (fixtures in <code>src/import/__fixtures__/</code>), <code>src/geo/*.test.ts</code>.</li>
-      <li>Design: <a href="../../ARCHITECTURE.md#modules">Modules</a>, <a href="../../ARCHITECTURE.md#track-chaining">Track chaining</a>, <a href="../../ARCHITECTURE.md#strava-import">Strava import</a>.</li>
+      <li>Design: <a href="../architecture/overview.md#modules">Modules</a>, <a href="../architecture/track.md#track-chaining">Track chaining</a>, <a href="../architecture/data.md#strava-import">Strava import</a>.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify: read a new file type</b>
@@ -1496,7 +1496,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <ul>
       <li>Code: <code>src/terrain/</code>, <code>src/scene/TerrainLayer.tsx</code>, <code>terrainContext.ts</code>, <code>terrainLayerSetup.ts</code>, <code>src/core/deviceBudget.ts</code>, <code>vite.config.ts</code> (<code>TILE_PROXIES</code>).</li>
       <li>Tests: <code>src/terrain/*.test.ts</code> (engine with fake downloads), <code>src/scene/TerrainLayer.test.tsx</code>.</li>
-      <li>Design: <a href="../../ARCHITECTURE.md#terrain-engine--design">Terrain engine</a>, <a href="../../ARCHITECTURE.md#device-budget-srccoredevicebudgetts">Device budget</a>.</li>
+      <li>Design: <a href="../architecture/terrain.md#terrain-engine--design">Terrain engine</a>, <a href="../architecture/desktop-mobile.md#device-budget-srccoredevicebudgetts">Device budget</a>.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b>
@@ -1527,7 +1527,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <li><strong>Ground</strong>: the camera and its aim stand on the ground smoothed over 4 s of film (<code>GROUND_SMOOTHING_S</code>). A dome over the terrain keeps the camera above the ground (<code>terrainDomeY</code>, <code>MIN_TERRAIN_CLEARANCE_M</code>).</li>
     <li><strong>Line of sight</strong>: the film raises the camera only where the marker would stay hidden 1.5 s or more (<code>sightNeedY</code>, <code>SIGHT_HOLD_S</code> in <code>filmCamera.ts</code>).</li>
     <li><strong>Time-based motions</strong> (orbit, cinematic swing) follow the film time, so they keep moving while the progress is held. <code>timeSmoothing.ts</code> smooths in film time.</li>
-    <li><strong>Self-correction</strong>, with no setting: heading averaged over at least a second, more smoothing where the marker runs fast, ground clearance kept between keyframes. See « The camera corrects itself » in <code>ARCHITECTURE.md</code>.</li>
+    <li><strong>Self-correction</strong>, with no setting: heading averaged over at least a second, more smoothing where the marker runs fast, ground clearance kept between keyframes. See « The camera corrects itself » in <code>docs/architecture/flyover-camera.md</code>.</li>
   </ul>
   <h4 class="mini">Film camera (<code>filmCamera.ts</code>, <code>computeFilmView</code>)</h4>
   <ul>
@@ -1564,7 +1564,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <ul>
       <li>Code: <code>src/flyover/</code>, <code>src/scene/FlyoverRig.tsx</code> (applies the view), <code>src/scene/filmView.ts</code>.</li>
       <li>Tests: <code>src/flyover/*.test.ts</code>, with continuity checks (<code>__fixtures__/smoothness.ts</code>) and <code>filmAudit.test.ts</code>.</li>
-      <li>Design: <a href="../../ARCHITECTURE.md#flyover">Flyover</a>.</li>
+      <li>Design: <a href="../architecture/flyover-camera.md#flyover">Flyover</a>.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b>
@@ -1648,7 +1648,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <ul>
       <li>Code: <code>src/film/</code>, <code>src/ui/Timeline.tsx</code> and its neighbours, <code>src/ui/FilmInspector.tsx</code>, <code>src/ui/MyFilmPanel.tsx</code>, <code>src/scene/usePacing.ts</code>.</li>
       <li>Tests: <code>src/film/*.test.ts</code>, <code>src/ui/Timeline.test.tsx</code>, <code>MyFilmPanel.test.tsx</code>, <code>autoFilm.test.ts</code>, e2e scenarios « timeline » and « image-cle ».</li>
-      <li>Design: <a href="../../ARCHITECTURE.md#film-and-timeline">Film and timeline</a>, <a href="../../ARCHITECTURE.md#the-film-at-import">The film at import</a>, « Automatic film ».</li>
+      <li>Design: <a href="../architecture/film.md#film-and-timeline">Film and timeline</a>, <a href="../architecture/film.md#the-film-at-import">The film at import</a>, « Automatic film ».</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify: a new kind of block</b>
@@ -1696,7 +1696,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <ul>
       <li>Code: <code>src/overlay/</code>, <code>src/ui/OverlayPanel.tsx</code>, <code>src/film/cards.ts</code>.</li>
       <li>Tests: <code>src/overlay/*.test.ts</code>, <code>src/ui/OverlayPanel.test.tsx</code>.</li>
-      <li>Design: <a href="../../ARCHITECTURE.md#film-overlay">Film overlay</a>.</li>
+      <li>Design: <a href="../architecture/film.md#film-overlay">Film overlay</a>.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b> <a href="#recipe-widget">Recipe: add a film widget</a>.</div>
@@ -1751,7 +1751,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <ul>
       <li>Code: <code>src/weather/</code>, <code>src/osm/</code>, <code>src/state/retry.ts</code>, <code>src/ui/WeatherPanel.tsx</code>, <code>LandmarkPanel.tsx</code>, <code>src/scene/Labels.tsx</code>, <code>WaterLayer.tsx</code>, <code>ForestLayer.tsx</code>, <code>CloudsLayer.tsx</code>.</li>
       <li>Tests: <code>src/weather/*.test.ts</code>, <code>src/osm/*.test.ts</code> (network mocked).</li>
-      <li>Design: <a href="../../ARCHITECTURE.md#historical-weather">Historical weather</a>, <a href="../../ARCHITECTURE.md#openstreetmap-landmarks">OpenStreetMap landmarks</a>, <a href="../../ARCHITECTURE.md#weather-in-the-scene">Weather in the scene</a>.</li>
+      <li>Design: <a href="../architecture/data.md#historical-weather">Historical weather</a>, <a href="../architecture/data.md#openstreetmap-landmarks">OpenStreetMap landmarks</a>, <a href="../architecture/atmosphere.md#weather-in-the-scene">Weather in the scene</a>.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b>
@@ -1818,7 +1818,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
         <li>One chunk per GOP and a manifest, in the origin private file system (<code>storage.ts</code>).</li>
         <li>After an interruption, <code>ui/ResumeOffer.tsx</code> offers to take the export up from the last stored key frame.</li>
         <li>A stored export older than 3 days is deleted (<code>RESUME_MAX_AGE_MS</code>).</li>
-        <li>Design: <a href="../../ARCHITECTURE.md#resumable-export-exportresume">ARCHITECTURE.md « Resumable export »</a>.</li>
+        <li>Design: <a href="../architecture/desktop-mobile.md#resumable-export-exportresume">docs/architecture/desktop-mobile.md « Resumable export »</a>.</li>
       </ul>
     </li>
     <li><strong>Hidden page</strong> (<code>wait</code> in <code>capture.ts</code>): a hidden tab gets its timers once a second. <code>wait</code> then uses a worker timer or <code>MessageChannel</code> turns. A page the system puts to sleep still stops.</li>
@@ -1829,7 +1829,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <ul>
       <li>Code: <code>src/export/</code> (start with <code>ExportController.tsx</code> and <code>capture.ts</code>), <code>src/ui/ExportPanel.tsx</code>, <code>src/film/loudness.ts</code>, <code>src/poster/</code>, <code>src-tauri/src/video.rs</code>.</li>
       <li>Tests: <code>src/export/*.test.ts</code> (encoder and network faked), <code>src/export/resume/*.test.ts</code>, <code>src/film/loudness.test.ts</code>, e2e scenarios « export » and « historique » (a real 320 × 180 film).</li>
-      <li>Design: <a href="../../ARCHITECTURE.md#video-export">Video export</a>, <a href="../../ARCHITECTURE.md#export-quality-tiers--qualité-dexport-">Export quality tiers</a>, <a href="../../ARCHITECTURE.md#poster">Poster</a>.</li>
+      <li>Design: <a href="../architecture/export.md#video-export">Video export</a>, <a href="../architecture/atmosphere.md#export-quality-tiers--qualité-dexport-">Export quality tiers</a>, <a href="../architecture/export.md#poster">Poster</a>.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b>
@@ -1859,7 +1859,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <ul>
       <li>Code: <code>src/project/</code>, <code>src/ui/projectActions.ts</code>, <code>src/ui/library.ts</code>, <code>src/platform/projectLibrary.ts</code>.</li>
       <li>Tests: <code>src/project/*.test.ts</code> (<code>legacy.test.ts</code>, <code>frozen.test.ts</code>), e2e scenario « projet » (save and reopen in a fresh page).</li>
-      <li>Design: <a href="../../ARCHITECTURE.md#project">Project</a>.</li>
+      <li>Design: <a href="../architecture/data.md#project">Project</a>.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b>
@@ -1896,7 +1896,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   </ul>
   <div class="where"><b>Where to look</b>
     <ul>
-      <li>Code: <code>src/i18n/</code>. Rules and terminology table: <a href="../../ARCHITECTURE.md#internationalisation">ARCHITECTURE.md « Internationalisation »</a>.</li>
+      <li>Code: <code>src/i18n/</code>. Rules and terminology table: <a href="../architecture/interface.md#internationalisation">docs/architecture/interface.md « Internationalisation »</a>.</li>
       <li>Tests: <code>src/i18n/i18n.test.ts</code> (key and placeholder parity), <code>format.test.ts</code>, <code>src/ui/LanguageMenu.test.tsx</code>, e2e « langue ».</li>
     </ul>
   </div>
@@ -2351,7 +2351,7 @@ npm run dev     # http://127.0.0.1:5173, click « Essayer avec l'exemple »</cod
       <tr><td data-label="Pitfall">Space bar and focus</td><td data-label="What happened and the rule">Space must play / pause even after a click on a button or the ruler; only a keyboard-focused control keeps it (commits <code>6d3c4c1</code>, <code>725f7bc</code>).</td></tr>
       <tr><td data-label="Pitfall">GPX times</td><td data-label="What happened and the rule">A time without a zone is UTC (review fix <code>d6f40c4</code>).</td></tr>
       <tr><td data-label="Pitfall">Library imports</td><td data-label="What happened and the rule">Screens import primitives, never <code>@heroui/react</code>; types are <code>import type</code>; no <code>enum</code>.</td></tr>
-      <tr><td data-label="Pitfall">Tailwind collisions</td><td data-label="What happened and the rule">Do not put a plain utility next to an <code>@utility</code> that sets the same property (the winner is undefined). In an arbitrary variant <code>_</code> means a space: write selectors with hyphens, never <code>__</code> (<code>ARCHITECTURE.md</code>, « Styling »).</td></tr>
+      <tr><td data-label="Pitfall">Tailwind collisions</td><td data-label="What happened and the rule">Do not put a plain utility next to an <code>@utility</code> that sets the same property (the winner is undefined). In an arbitrary variant <code>_</code> means a space: write selectors with hyphens, never <code>__</code> (<code>docs/architecture/interface.md</code>, « Styling »).</td></tr>
       <tr><td data-label="Pitfall">Tests tied to styling</td><td data-label="What happened and the rule">Select by role, label or <code>data-testid</code>, never by a Tailwind or HeroUI class name.</td></tr>
       <tr><td data-label="Pitfall">A camera jolt that only shows on a real project</td><td data-label="What happened and the rule">Steep relief makes a camera jump that is calm on a test track. Replay the film with the camera audit (<a href="#debug">Debugging</a>) instead of judging by eye, and keep every fixed case in <code>filmAudit.test.ts</code>.</td></tr>
       <tr><td data-label="Pitfall">In the project, or on the device</td><td data-label="What happened and the rule">The blocks of the film and the settings are in the project and undone with Ctrl+Z. The work area, the folded and locked lanes, the timecode in frames and the magnet choices are not: they are lost on reload (work area) or kept per device (<code>openflyover.lanes.v1</code>, the preferences) and are no undo step. Decide first where a new timeline choice belongs.</td></tr>
@@ -2777,7 +2777,7 @@ const [exposureEv, setExposureEv] = useKeyedValue('exposure', exposureSetting, (
         <li><code>index.html</code> (<code>theme-color</code>), <code>public/manifest.webmanifest</code> (<code>theme_color</code>, <code>background_color</code>);</li>
         <li><code>scripts/installer-assets.mjs</code>, then <code>npm run installer-assets</code>;</li>
         <li>the standalone pages <code>docs/*.html</code>, this one included: each carries its own copy of the tokens;</li>
-        <li>the « Atelier » section of <code>ARCHITECTURE.md</code> and <code>docs/charter.md</code>.</li>
+        <li>the « Atelier » section of <code>docs/architecture/interface.md</code> and <code>docs/charter.md</code>.</li>
       </ul>
       Search the old hex values across the repository to find the rest. The overlay palette in <code>src/overlay/themes.ts</code> is independent on purpose.</div></li>
     <li><div><strong>Spacing</strong>: Tailwind's unit is <code>--spacing</code> (4 px). Prefer utilities (<code>gap-2</code>, <code>p-3</code>). Hand-written CSS uses <code>--space-1…6</code> in <code>theme.css</code>.</div></li>
@@ -2934,7 +2934,7 @@ const [exposureEv, setExposureEv] = useKeyedValue('exposure', exposureSetting, (
 
 <section>
   <div class="sec-head"><span class="num">09</span><h2 id="glossary">Glossary</h2></div>
-  <p>Web, 3D and Rust terms in the sense they have here, then the project's own vocabulary with the French words of the interface. The English interface follows <a href="../../ARCHITECTURE.md#internationalisation">the terminology table of ARCHITECTURE.md</a>.</p>
+  <p>Web, 3D and Rust terms in the sense they have here, then the project's own vocabulary with the French words of the interface. The English interface follows <a href="../architecture/interface.md#internationalisation">the terminology table of docs/architecture/interface.md</a>.</p>
 
   <div class="gloss-group">
     <h3 id="gl-web">Web and tooling</h3>
@@ -3118,7 +3118,7 @@ const [exposureEv, setExposureEv] = useKeyedValue('exposure', exposureSetting, (
       <tr><td data-label="I want …">icons; fonts</td><td data-label="Look in"><code>src/ui/icons.tsx</code>; <code>public/fonts/</code>, <code>src/ui/fonts.css</code></td></tr>
       <tr><td data-label="I want …">file open, save, storage, tile cache</td><td data-label="Look in"><code>src/platform/platform.ts</code> (contract), <code>web.ts</code>, <code>desktop.ts</code></td></tr>
       <tr><td data-label="I want …">the service worker and install prompts</td><td data-label="Look in"><code>src/platform/serviceWorker.js</code>, <code>webApp.ts</code>, <code>vite.config.ts</code></td></tr>
-      <tr><td data-label="I want …">phone and tablet limits</td><td data-label="Look in"><code>src/core/deviceBudget.ts</code>; <a href="../../ARCHITECTURE.md#device-budget-srccoredevicebudgetts">ARCHITECTURE.md</a></td></tr>
+      <tr><td data-label="I want …">phone and tablet limits</td><td data-label="Look in"><code>src/core/deviceBudget.ts</code>; <a href="../architecture/desktop-mobile.md#device-budget-srccoredevicebudgetts">docs/architecture/desktop-mobile.md</a></td></tr>
       <tr><td data-label="I want …">the diagnostic report</td><td data-label="Look in"><code>src/export/diagnostic.ts</code>, <code>src/ui/DiagnosticDialog.tsx</code></td></tr>
       <tr><td data-label="I want …">the Rust commands; the desktop security policy</td><td data-label="Look in"><code>src-tauri/src/lib.rs</code>; <code>capabilities/default.json</code>, <code>tauri.conf.json</code></td></tr>
       <tr><td data-label="I want …">the sample track; the geoid grid</td><td data-label="Look in"><code>public/samples/</code> (a real hike; the synthetic test fixture is made by <code>scripts/gen-sample-gpx.mjs</code> into <code>src/import/__fixtures__/</code>); <code>scripts/gen-geoid.mjs</code></td></tr>
@@ -3136,7 +3136,7 @@ const [exposureEv, setExposureEv] = useKeyedValue('exposure', exposureSetting, (
       <tr><td data-label="I want …">the CI and release workflows</td><td data-label="Look in"><code>.github/workflows/</code>: the table of <a href="#ci">Continuous integration</a></td></tr>
       <tr><td data-label="I want …">third-party licences; data-source terms</td><td data-label="Look in"><code>THIRD_PARTY_NOTICES.md</code>; <code>docs/sources.md</code></td></tr>
       <tr><td data-label="I want …">manual checks on a real GPU</td><td data-label="Look in"><a href="#manual-checks">Manual checks on a real machine</a></td></tr>
-      <tr><td data-label="I want …">why a UI rule exists</td><td data-label="Look in"><code>ARCHITECTURE.md</code>, paragraphs « Primitives » and « Styling »</td></tr>
+      <tr><td data-label="I want …">why a UI rule exists</td><td data-label="Look in"><code>docs/architecture/interface.md</code>, paragraphs « Primitives » and « Styling »</td></tr>
       <tr><td data-label="I want …">the height of the drawn track line (terrain or recorded elevation)</td><td data-label="Look in"><code>computeDrapedPositions</code> in <code>src/scene/trackLineSet.ts</code> (its tests are in <code>TrackLines.test.tsx</code>); the marker and the camera choose their own height with the same rule: search <code>?? at.ele</code> (<code>flyover/camera.ts</code>, <code>markerAt</code> in <code>filmCamera.ts</code>) and <code>LINE_LIFT_M</code></td></tr>
       <tr><td data-label="I want …">the activity of a track, and what it changes</td><td data-label="Look in"><code>Track.activityType</code>, set by <code>import/gpx.ts</code> (<code>&lt;type&gt;</code>), <code>import/fit.ts</code> (<code>SPORTS</code>), <code>strava/track.ts</code> (<code>stravaActivityType</code>); read by <code>figureOfActivity</code> (<code>scene/markerSettings.ts</code>, first matching pattern wins) and <code>planActivityOf</code> (<code>plan/timing.ts</code>)</td></tr>
       <tr><td data-label="I want …">the track style (width, dashes, glow): type, default, validation; the drawn line and its cut at the marker</td><td data-label="Look in"><code>TrackStyle</code>, <code>DEFAULT_TRACK_STYLE</code>, <code>isValidTrackStyle</code> in <code>src/scene/markerSettings.ts</code>; <code>scene/trackLineStyle.ts</code>, <code>cutTrackLineSet</code> in <code>trackLineSet.ts</code>; the panel <code>TrackStyleSection</code> in <code>src/ui/TrackMarkerSection.tsx</code></td></tr>
