@@ -10,6 +10,7 @@ import {
   landmarkPriority,
   landmarkText,
   PINNED_LABEL_BOOST,
+  RECORD_LABEL_DROP,
   landmarkMode,
   movedInRank,
   newLandmarkIds,
@@ -501,6 +502,17 @@ describe('recordLandmarks', () => {
     const [steep] = recordLandmarks(hilly, [])
     const [label] = landmarkLabels([[steep]], 40, [steep.id])
     expect(label).toMatchObject({ id: `osm:${steep.id}`, kind: 'poi', icon: 'trophee', priority: steep.priority + PINNED_LABEL_BOOST })
+  })
+
+  it('the label of a record gives way to the name of a place when they overlap: its priority is under every landmark', () => {
+    const [steep] = recordLandmarks(hilly, [])
+    const far: Landmark = { id: 'node/9', kind: 'peak', name: 'Cime', lon: steep.lon, lat: steep.lat, distanceM: 3000, alongM: steep.alongM, priority: 22, text: 'Cime' }
+    const labels = landmarkLabels([[steep, far]])
+    const of = (id: string) => labels.find((l) => l.id === `osm:${id}`)!.priority
+    expect(of(steep.id)).toBe(steep.priority - RECORD_LABEL_DROP)
+    // the record ranks first among the landmarks (the stops, the list), and still loses on screen
+    expect(steep.priority).toBeGreaterThan(far.priority)
+    expect(of(steep.id)).toBeLessThan(of(far.id))
   })
 
   it('keeps the text following the language when ranked or placed along a sequence (no frozen copy)', () => {

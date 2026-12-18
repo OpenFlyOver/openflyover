@@ -2599,7 +2599,7 @@ it, know at what time you will pass each point, where the sun will be and what t
   adds them to the list of every track, before the ranking and the hidden ones, even before OpenStreetMap answers or when
   it fails. They are therefore Auto / Toujours / Jamais, ranked, dismissed by « Garder les « Toujours » » and listed in
   the window of the map like the others, with the badge « Record » and no distance to the track. Their 3D label is a
-  `'poi'` label with the `trophee` pictogram (`POI_ICONS`); `stopCandidates` offers four of them as stops
+  `'poi'` label with the `trophee` pictogram (`POI_ICONS`); unless the record is « Toujours », its label priority is lowered by `RECORD_LABEL_DROP` (50), so a summit, a pass or a hut whose name it would cover on screen is the one shown (the rank among the landmarks, which picks the stops, is unchanged); `stopCandidates` offers four of them as stops
   (`AUTO_STOP_RECORDS`: steepest climb, highest point, fastest descent, best thermal, so a film of N stages has at most 4 N more stops; the
   others stay labels, and « Arrêt » on a row adds a stop to any), the stop's label being the record's text. A landmark is copied with `withLandmarkFields`
   (ranking, stages), never by a spread, which would freeze the `name` / `text` getters in the language of the moment. A segment

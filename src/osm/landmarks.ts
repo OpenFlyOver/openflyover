@@ -661,11 +661,13 @@ const LABEL_KINDS: Readonly<Record<OsmKind, LabelKind>> = {
 
 /** Added to the priority of the label of a « Toujours » landmark: it wins over the waypoints (50) and the kilometres, and loses to the endpoints (150) and the points of interest (200). */
 export const PINNED_LABEL_BOOST = 100
+/** Taken from the priority of the label of a record: where labels overlap on screen, the name of a place (summit, pass, hut…) is shown, not the feat of the outing beside it. */
+export const RECORD_LABEL_DROP = 50
 
 /**
  * Labels of the landmarks of every track: one per OSM element (highest priority kept), at most `maxCount` (a share
  * kept for places, as in `buildLandmarks`) besides the pinned ones, which are always kept and, when labels overlap on
- * screen, win over every other landmark (`PINNED_LABEL_BOOST`).
+ * screen, win over every other landmark (`PINNED_LABEL_BOOST`); a record that is not pinned loses to the others (`RECORD_LABEL_DROP`).
  */
 export function landmarkLabels(
   perTrack: readonly (readonly Landmark[])[],
@@ -694,7 +696,7 @@ export function landmarkLabels(
         text: l.text,
         // a record is drawn like a place of the user's, with a trophy
         kind: l.kind === 'record' ? 'poi' : LABEL_KINDS[l.kind],
-        priority: pinned.has(l.id) ? l.priority + PINNED_LABEL_BOOST : l.priority,
+        priority: pinned.has(l.id) ? l.priority + PINNED_LABEL_BOOST : l.kind === 'record' ? l.priority - RECORD_LABEL_DROP : l.priority,
       }
       if (l.kind === 'record') label.icon = 'trophee'
       if (l.ele !== undefined) label.ele = l.ele
