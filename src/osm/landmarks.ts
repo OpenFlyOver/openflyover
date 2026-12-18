@@ -35,7 +35,7 @@ export function placeSizeOf(detail: string | undefined): PlaceSize {
   return detail === 'city' || detail === 'town' ? 'city' : detail === 'village' ? 'village' : 'hamlet'
 }
 
-/** Most landmarks kept per track by default (the scene stays readable): the « Normal » density. */
+/** Landmarks kept per track at the « Normal » density (a new project starts at « Peu », `DEFAULT_LANDMARK_SETTINGS`). */
 export const MAX_LANDMARKS = 40
 
 /** How many landmarks the app keeps per track: the most important ones (rank, closeness to the track, kind) up to the count of the density. */
@@ -103,7 +103,7 @@ export const DEFAULT_LANDMARK_SETTINGS: LandmarkSettings = {
   seenIds: [],
   rank: [],
   dismissedIds: [],
-  density: 'normal',
+  density: 'few',
   pinnedIds: [],
 }
 
