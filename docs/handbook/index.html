@@ -1655,7 +1655,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <h4 class="mini">Keys, media, music</h4>
   <ul>
     <li><strong>Keys</strong> pin values along the track: camera keys (<code>flyover/cameraKeys.ts</code>), parameter keys (<code>film/paramKeys.ts</code>) and marker keys (<code>film/markerKeys.ts</code>).</li>
-    <li><code>FILM_PARAMS</code> lists the keyable settings: speed, exposure, sun hour, saturation, contrast, warmth, vignette, 3D-label opacity, share of the weather.</li>
+    <li><code>FILM_PARAMS</code> lists the keyable settings: speed, exposure, sun hour, saturation, contrast, warmth, vignette, vibrance, tint, shadows, highlights, 3D-label opacity, share of the weather.</li>
     <li>The ◀ ◇ ▶ controls (<code>ui/KeyControls.tsx</code>) add or remove the key under the playhead (<code>toggleParamKeyHere</code>, <code>toggleMarkerKeyHere</code>, <code>toggleKeyframe</code>).</li>
     <li>Once a setting has keys, its slider edits the key at the playhead (<code>useKeyedValue</code> in <code>scene/usePacing.ts</code>). Orbiting on a camera key writes the pose into it (<code>scene/FlyoverRig.tsx</code>).</li>
     <li><strong>Media table</strong> (<code>film/media.ts</code>): maps an id to a downscaled picture or to the original clip or sound bytes. Settings and undo hold only ids. The project stays one file.</li>
@@ -1751,7 +1751,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   </ul>
   <h4 class="mini">Water, glaciers, forests</h4>
   <ul>
-    <li><strong>Water</strong> (<code>osm/water.ts</code>, <code>scene/WaterLayer.tsx</code>): the switch « Eau reflétante (lacs et rivières) » (<code>settings.water</code>). Two cached Overpass requests per track: <code>waterQuery</code> (lakes and river areas as polygons) and <code>waterLinesQuery</code> (rivers, canals and streams mapped as lines).</li>
+    <li><strong>Water</strong> (<code>osm/water.ts</code>, <code>scene/WaterLayer.tsx</code>): the switch « Reflets sur les lacs et rivières » (<code>settings.water</code>). Two cached Overpass requests per track: <code>waterQuery</code> (lakes and river areas as polygons) and <code>waterLinesQuery</code> (rivers, canals and streams mapped as lines).</li>
     <li>A line becomes a ribbon (<code>scene/riverStrip.ts</code>), laid on the relief every 10 m (<code>STRIP_STEP_M</code>). Its width is the <code>width</code> tag, else <code>LINE_WIDTH_M</code> (river 12 m, canal 8 m, stream 2.5 m).</li>
     <li><strong>The sea is not drawn</strong>: the photos show it. <code>osm/coast.ts</code> holds the sea code (<code>seaPolygons</code>, <code>SEA_LIFT_M</code>), which receives no coastline today.</li>
     <li><strong>Glaciers</strong> follow « Neige » (drawn unless it is « Aucune »). <code>osm/glacier.ts</code> asks for the <code>natural=glacier</code> polygons within 5 km and keeps the large ones. <code>scene/glacierMesh.ts</code> builds the mesh, <code>GlacierLayer.tsx</code> places it, <code>glacierMaterial.ts</code> sets the look (<code>fragmentGlacier</code>).</li>

@@ -11,7 +11,21 @@ import { t } from '../i18n'
 import { formatNumberIntl } from '../i18n/format'
 
 /** The parameters a key can drive (closed list). */
-export const FILM_PARAMS = ['speed', 'exposure', 'sunHour', 'saturation', 'contrast', 'warmth', 'vignette', 'labels', 'weather'] as const
+export const FILM_PARAMS = [
+  'speed',
+  'exposure',
+  'sunHour',
+  'saturation',
+  'contrast',
+  'warmth',
+  'vignette',
+  'vibrance',
+  'tint',
+  'shadows',
+  'highlights',
+  'labels',
+  'weather',
+] as const
 export type FilmParam = (typeof FILM_PARAMS)[number]
 
 export interface FilmParamKey {
@@ -36,8 +50,13 @@ const signed = (n: number, digits = 2) => `${n > 0 ? '+' : ''}${formatNumberIntl
 
 /** A colour setting as « Lumière › Couleurs » shows it, on its keys too: « −25 », « +30 », « 35 % » for the vignetting. */
 export function gradingText(key: keyof GradingValues, value: number): string {
+  if (key === 'vignette') return t('film.param.percentValue', { value: Math.round(value * 100) })
+  return signedPercentText(value)
+}
+
+/** A signed value of −1..+1 as the colour sliders show it: « −25 », « 0 », « +30 ». */
+export function signedPercentText(value: number): string {
   const percent = Math.round(value * 100)
-  if (key === 'vignette') return t('film.param.percentValue', { value: percent })
   return `${percent > 0 ? '+' : percent < 0 ? '−' : ''}${formatNumberIntl(Math.abs(percent), 0)}`
 }
 
@@ -86,6 +105,10 @@ export const PARAM_SPECS: Record<FilmParam, ParamSpec> = {
   contrast: gradingSpec(() => t('film.param.contrast'), 'contrast'),
   warmth: gradingSpec(() => t('film.param.warmth'), 'warmth'),
   vignette: gradingSpec(() => t('film.param.vignette'), 'vignette'),
+  vibrance: gradingSpec(() => t('film.param.vibrance'), 'vibrance'),
+  tint: gradingSpec(() => t('film.param.tint'), 'tint'),
+  shadows: gradingSpec(() => t('film.param.shadows'), 'shadows'),
+  highlights: gradingSpec(() => t('film.param.highlights'), 'highlights'),
   // opacity of the 3D labels: 0 hides them, 1 shows them (what they are without a key)
   labels: {
     get label() {
@@ -130,6 +153,18 @@ export const PARAM_LANE_LABELS: Record<FilmParam, string> = {
   },
   get vignette() {
     return t('film.lane.vignette')
+  },
+  get vibrance() {
+    return t('film.lane.vibrance')
+  },
+  get tint() {
+    return t('film.lane.tint')
+  },
+  get shadows() {
+    return t('film.lane.shadows')
+  },
+  get highlights() {
+    return t('film.lane.highlights')
   },
   get labels() {
     return t('film.lane.labels')
@@ -186,7 +221,7 @@ export function hasParamKeys(film: Pick<Film, 'paramKeys'>, params: readonly Fil
   return film.paramKeys.some((k) => params.includes(k.param))
 }
 
-const GRADING_PARAMS = ['saturation', 'contrast', 'warmth', 'vignette'] as const satisfies readonly FilmParam[]
+const GRADING_PARAMS = ['saturation', 'contrast', 'warmth', 'vignette', 'vibrance', 'tint', 'shadows', 'highlights'] as const satisfies readonly FilmParam[]
 
 /** The film has a key for a colour grading value. */
 export const hasGradingKeys = (film: Pick<Film, 'paramKeys'>) => hasParamKeys(film, GRADING_PARAMS)
@@ -199,6 +234,10 @@ export function gradingAt(film: Pick<Film, 'paramKeys'>, base: GradingValues, at
     saturation: paramAt(film, base.saturation, 'saturation', atM),
     warmth: paramAt(film, base.warmth, 'warmth', atM),
     vignette: paramAt(film, base.vignette, 'vignette', atM),
+    vibrance: paramAt(film, base.vibrance, 'vibrance', atM),
+    tint: paramAt(film, base.tint, 'tint', atM),
+    shadows: paramAt(film, base.shadows, 'shadows', atM),
+    highlights: paramAt(film, base.highlights, 'highlights', atM),
   }
 }
 

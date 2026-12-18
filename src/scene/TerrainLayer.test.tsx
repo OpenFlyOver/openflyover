@@ -5,6 +5,7 @@ import { DEFAULT_FILM } from '../film/model'
 import { DEFAULT_OVERLAY } from '../overlay/settings'
 import { DEFAULT_POSTER } from '../poster/settings'
 import { AREA_MARGIN_M } from '../terrain/engine'
+import { DEFAULT_IMAGERY_GRADING } from '../terrain/imageryGradingShader'
 import { getImagerySource, getTerrainSource } from '../terrain/sources'
 import { DEFAULT_GRADING } from './grading'
 import { DEFAULT_LENS } from './lens'
@@ -100,6 +101,7 @@ describe('engine options from settings', () => {
     imageryDate: '',
     imageryZoomOffset: 1 as const,
     imageryVivid: 1,
+    imageryGrading: DEFAULT_IMAGERY_GRADING,
     exaggeration: 1,
     atmosphere: true,
     shadows: true,

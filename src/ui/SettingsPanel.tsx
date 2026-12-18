@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useState } from 'react'
 import { CLOUD_QUALITY_NAMES, effectiveRender } from '../export/qualityTier'
 import { t, useT } from '../i18n'
 import { formatDate } from '../i18n/format'
-import { hasParamKeys } from '../film/paramKeys'
+import { hasParamKeys, signedPercentText } from '../film/paramKeys'
 import { trackPathOf } from '../flyover/path'
 import { playsBilan, playsInSequence } from '../flyover/sequence'
 import { PLAIN_DAY, SUN_CHIP_LABELS, SUN_CHIPS, SUN_HOUR_RANGE, clockHourOfSolar, solarDay, sunChipHour, sunDayMs } from '../flyover/sun'
@@ -34,6 +34,7 @@ import { NightSettings } from './NightSettings'
 import { PanelKeys } from './KeyControls'
 import { InfoTip, ModeGate, PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
 import { CONTOUR_INTERVAL_RANGE, CONTOUR_OPACITY_RANGE } from '../terrain/contours'
+import { IMAGERY_GRADING_RANGE, type ImageryGrading } from '../terrain/imageryGradingShader'
 import { formatEv, formatNumber, formatPercent, formatShort } from './format'
 import { Button, Checkbox, ColorField, DateField, Radio, RadioGroup, Select, Slider, Switch } from './primitives'
 
@@ -692,6 +693,44 @@ function DemCleanControl() {
   )
 }
 
+const IMAGERY_SLIDERS: { key: keyof ImageryGrading; label(): string; tip?(): string; rail?: string }[] = [
+  { key: 'brightness', label: () => t('light.map.brightness'), rail: 'slider--light' },
+  { key: 'contrast', label: () => t('light.grading.contrast'), rail: 'slider--contrast' },
+  { key: 'saturation', label: () => t('light.grading.saturation'), rail: 'slider--saturation' },
+  { key: 'warmth', label: () => t('light.grading.warmth'), tip: () => t('light.grading.warmthTip'), rail: 'slider--warmth' },
+  { key: 'tint', label: () => t('light.grading.tint'), tip: () => t('light.grading.tintTip'), rail: 'slider--tint' },
+]
+
+/** « Couleurs de l’imagerie », under « Couleurs vives »: any imagery source (terrain/imageryGradingShader.ts). The ↺ of « Fond de carte » resets the five. */
+function ImageryColours() {
+  const t = useT()
+  const grading = useAppStore((s) => s.settings.imageryGrading)
+  const setSetting = useAppStore((s) => s.setSetting)
+  return (
+    <fieldset className="field min-w-0" data-testid="imagery-colours">
+      <legend className="type-label mb-1">{t('light.map.imageryColours')}</legend>
+      <p className="type-hint">{t('light.map.imageryColoursHint')}</p>
+      {IMAGERY_SLIDERS.map((slider) => (
+        <RangeField
+          key={slider.key}
+          label={slider.label()}
+          tip={slider.tip?.()}
+          className={slider.rail}
+          min={IMAGERY_GRADING_RANGE.min}
+          max={IMAGERY_GRADING_RANGE.max}
+          step={IMAGERY_GRADING_RANGE.step}
+          origin={0}
+          value={grading[slider.key]}
+          defaultValue={0}
+          format={signedPercentText}
+          onChange={(value) => setSetting('imageryGrading', { ...grading, [slider.key]: value })}
+          wide={false}
+        />
+      ))}
+    </fieldset>
+  )
+}
+
 /** « Carte » tab, before the track and the landmarks: sections Fond de carte and Relief. */
 export function MapSettings() {
   const t = useT()
@@ -710,7 +749,7 @@ export function MapSettings() {
       <PanelSection
         title={t('light.map.background')}
         summary={getImagerySource(settings.imagerySourceId).name}
-        keys={['imageryZoomOffset', 'imageryVivid', 'water', 'forest']}
+        keys={['imageryZoomOffset', 'imageryVivid', 'imageryGrading', 'water', 'forest']}
       >
         <div className="field">
           <label className="type-label" htmlFor={imageryId}>
@@ -740,7 +779,7 @@ export function MapSettings() {
 
         <ImageryDateControl />
 
-        {/* only the IGN photos are livened (terrain/vividShader.ts); the value is kept with another imagery */}
+        {/* only the IGN imagery is livened (terrain/vividShader.ts); the value is kept with another imagery */}
         {settings.imagerySourceId === 'ign-ortho' && (
           <SettingRow label={t('light.map.vivid')} value={formatPercent(settings.imageryVivid)} paths={['imageryVivid']}>
             <RangeField
@@ -755,6 +794,8 @@ export function MapSettings() {
             />
           </SettingRow>
         )}
+
+        <ImageryColours />
 
         <WaterControl />
 

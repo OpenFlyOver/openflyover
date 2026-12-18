@@ -12,6 +12,17 @@ import { formatEv } from './format'
 import { InfoTip, PanelSection, RangeField, SettingRow } from './PanelSection'
 import { Radio, RadioGroup, Slider } from './primitives'
 
+/** The rail of each slider that shows its direction (slider.css). */
+const RAILS: Partial<Record<keyof GradingValues, string>> = {
+  contrast: 'slider--contrast',
+  saturation: 'slider--saturation',
+  vibrance: 'slider--saturation',
+  warmth: 'slider--warmth',
+  tint: 'slider--tint',
+  shadows: 'slider--shadows',
+  highlights: 'slider--highlights',
+}
+
 const SLIDERS: { key: keyof GradingValues; label: string; tip?: string }[] = [
   {
     key: 'contrast',
@@ -29,12 +40,42 @@ const SLIDERS: { key: keyof GradingValues; label: string; tip?: string }[] = [
     },
   },
   {
+    key: 'vibrance',
+    get label() {
+      return t('light.grading.vibrance')
+    },
+    get tip() {
+      return t('light.grading.vibranceTip')
+    },
+  },
+  {
     key: 'warmth',
     get label() {
       return t('light.grading.warmth')
     },
     get tip() {
       return t('light.grading.warmthTip')
+    },
+  },
+  {
+    key: 'tint',
+    get label() {
+      return t('light.grading.tint')
+    },
+    get tip() {
+      return t('light.grading.tintTip')
+    },
+  },
+  {
+    key: 'shadows',
+    get label() {
+      return t('light.grading.shadows')
+    },
+  },
+  {
+    key: 'highlights',
+    get label() {
+      return t('light.grading.highlights')
     },
   },
   {
@@ -49,7 +90,7 @@ const SLIDERS: { key: keyof GradingValues; label: string; tip?: string }[] = [
 ]
 
 /**
- * A grading preset, one undo step: the four values of the setting, and, for a value that keys drive (the setting is
+ * A grading preset, one undo step: the values of the setting, and, for a value that keys drive (the setting is
  * then ignored), its value on the key at the marker, as its slider does (`useKeyedValue`).
  */
 function applyGradingPreset(preset: GradingPresetId): void {
@@ -66,11 +107,11 @@ const EXPOSURE_EV_MIN = -2
 const EXPOSURE_EV_MAX = 2
 const EXPOSURE_EV_STEP = 0.05
 
-const GRADING_KEYS: readonly (keyof GradingValues)[] = ['contrast', 'saturation', 'warmth', 'vignette']
+const GRADING_KEYS = SLIDERS.map((slider) => slider.key)
 
 /**
  * « Couleurs » (section of the Lumière tab): colour grading of the image, preview and export alike. Preset chips
- * first (one undo step each), then the exposure (atmosphere only) and the four sliders, one row each (name and value,
+ * first (one undo step each), then the exposure (atmosphere only) and the sliders, one row each (name and value,
  * slider and ◀ ◇ ▶ keys on demand).
  */
 export function GradingPanel() {
@@ -133,6 +174,7 @@ function ExposureSlider() {
         max={EXPOSURE_EV_MAX}
         step={EXPOSURE_EV_STEP}
         origin={0}
+        className="slider--light"
         value={exposureEv}
         format={formatEv}
         onChange={setExposureEv}
@@ -163,7 +205,7 @@ function GradingSlider({ name, label, tip }: { name: keyof GradingValues; label:
           max={range.max}
           step={range.step}
           origin={range.min < 0 ? 0 : undefined}
-          className={name === 'warmth' ? 'slider--warmth' : undefined}
+          className={RAILS[name]}
           value={value}
           resetTo={range.min < 0 ? 0 : DEFAULT_SETTINGS.grading[name]}
           onChange={setValue}

@@ -109,6 +109,42 @@ describe('« Couleurs »: a grading preset with keys', () => {
   })
 })
 
+describe('« Couleurs de l’imagerie » and the new colour sliders', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('five sliders centred on 0 in the map panel, a rail for the temperature and the tint, the reset of « Fond de carte »', async () => {
+    const { settings, setSetting } = useAppStore.getState()
+    setSetting('imageryGrading', { ...settings.imageryGrading, warmth: -0.4 })
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => root.render(<MapSettings />))
+    const section = host.querySelector('[data-testid="imagery-colours"]')!
+    for (const label of ['Luminosité', 'Contraste', 'Saturation', 'Température', 'Teinte']) expect(section.textContent).toContain(label)
+    expect(section.textContent).toContain('pas le ciel, la trace ni les photos importées')
+    expect(section.querySelectorAll('.slider__origin')).toHaveLength(5)
+    expect(section.querySelectorAll('.slider--warmth')).toHaveLength(1)
+    expect(section.querySelectorAll('.slider--tint')).toHaveLength(1)
+    expect(section.textContent).toContain('−40')
+    const reset = host.querySelector<HTMLButtonElement>('details[data-panel-section="Fond de carte"] button[aria-label^="Rétablir les réglages par défaut"]')!
+    await act(async () => reset.click())
+    expect(useAppStore.getState().settings.imageryGrading).toEqual(settings.imageryGrading)
+    act(() => root.unmount())
+  })
+
+  it('« Couleurs » of the film shows vibrance, tint, shadows and highlights, the tint on its own rail', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => root.render(<GradingPanel />))
+    for (const label of ['Vibrance', 'Teinte', 'Ombres', 'Hautes lumières']) expect(host.textContent).toContain(label)
+    expect(host.querySelectorAll('.slider--tint')).toHaveLength(1)
+    // every signed slider is centred on 0, the exposure too (the vignette goes from 0 to 1)
+    expect(host.querySelectorAll('.slider__origin')).toHaveLength(8)
+    act(() => root.unmount())
+  })
+})
+
 describe('Modes of the interface', () => {
   const sections = (host: HTMLElement) => [...host.querySelectorAll('details[data-panel-section]')].map((d) => d.getAttribute('data-panel-section'))
   const mount = async (panel: React.ReactElement) => {
