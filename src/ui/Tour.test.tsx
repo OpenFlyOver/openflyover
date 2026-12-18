@@ -44,4 +44,20 @@ describe('Tour: first launch', () => {
     expect(useTour.getState().open).toBe(true)
     await act(async () => root.unmount())
   })
+
+  it('waits for the film to stop', async () => {
+    const root = createRoot(document.body.appendChild(document.createElement('div')))
+    await act(async () => root.render(<Tour />))
+    await act(async () => {
+      useAppStore.getState().replaceTracks([walk()])
+      useAppStore.getState().setPlaying(true)
+    })
+    await act(async () => vi.advanceTimersByTime(5000))
+    expect(useTour.getState().open).toBe(false)
+
+    await act(async () => useAppStore.getState().setPlaying(false))
+    await act(async () => vi.advanceTimersByTime(5000))
+    expect(useTour.getState().open).toBe(true)
+    await act(async () => root.unmount())
+  })
 })
