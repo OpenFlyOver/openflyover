@@ -4,8 +4,8 @@
  * image by one post-effect (scene/gradingEffect.ts), identical in the preview and the export.
  *
  * This module is the pure part (no DOM, no Three): the setting, the presets, their validation and the shader
- * parameters derived from them (`gradingUniforms`). « Naturel » is the identity: no effect is mounted at all. A new
- * project starts on « Contrasté » (`DEFAULT_GRADING`).
+ * parameters derived from them (`gradingUniforms`). « Naturel » is the identity: no effect is mounted at all, and a new
+ * project starts on it (`DEFAULT_GRADING`).
  */
 import { whiteBalanceGain } from '../core/color'
 import { clamp } from '../core/math'
@@ -93,8 +93,8 @@ export interface GradingSettings extends GradingValues {
   preset: GradingPresetId | 'personnalise'
 }
 
-/** « Contrasté » for a new project: a gentle S curve and darker corners, the film is graded from the start. « Naturel » stays one chip away. */
-export const DEFAULT_GRADING: GradingSettings = { preset: 'contraste', ...GRADING_PRESETS[3].values }
+/** « Naturel » for a new project: the look of the map images is set by « Couleurs de l’imagerie », the film is not graded on top. */
+export const DEFAULT_GRADING: GradingSettings = { preset: 'naturel', ...GRADING_PRESETS[0].values }
 
 /** Slider bounds of each value (also the validation of saved projects). */
 export const GRADING_RANGES: Record<keyof GradingValues, { min: number; max: number; step: number }> = {

@@ -875,8 +875,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
           <tr><td>Sentinel-2 2016 (EOX)</td><td>For distant views. Blurred up close: choosing it sets the camera to "Satellite".</td></tr>
           <tr><td>"Ne couvrent pas la trace"</td><td>The national sources that show nothing where the track is.</td></tr>
           <tr><td>"Date des photos"</td><td>With the IGN or Esri, "Chercher les dates disponibles ici" lists older photos. Where they are missing, the latest fill in.</td></tr>
-          <tr><td>"Couleurs vives" (vivid colours)</td><td>With the IGN BD ORTHO photos: 100% by default, 0% shows them as they are.</td></tr>
-          <tr><td>"Couleurs de l'imagerie" (imagery colours)</td><td>Brightness, contrast, saturation, temperature and tint of the aerial and satellite images of the relief, with every source. Not the sky, the track or the imported photos. A double click on a slider puts it back to 0. For images that are too yellow: temperature to the left.</td></tr>
+          <tr><td>"Couleurs de l'imagerie" (imagery colours)</td><td>Brightness, contrast, saturation, temperature, tint and "Verdure" (greenery) of the aerial and satellite images of the relief, with every source. Not the sky, the track or the imported photos. A new project on the IGN photos starts with a livelier look (greenery, saturation and contrast up); other sources start at 0, and untouched sliders follow a change of source. A double click on a slider puts it back to 0. For images that are too yellow: temperature to the left, or "Verdure" to turn dry grass green.</td></tr>
           <tr><td>"Reflets sur les lacs et rivières" (reflections on lakes and rivers)</td><td>The lakes, rivers and streams of OpenStreetMap reflect the sky and the relief. "Intensité des reflets" sets their strength.</td></tr>
           <tr><td>"Forêts"</td><td>Off by default. 3D trees where OpenStreetMap has forests. "Densité des arbres": 20 to 150 per hectare.</td></tr>
           <tr><td>"Courbes de niveau" (contours)</td><td>Off by default. "Équidistance" from 10 to 500 m, one line in five stronger, intensity and colour adjustable.</td></tr>
@@ -1031,7 +1030,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <h3 class="sub">Grade the colours</h3>
   <ul>
     <li>"Couleurs", in the "Lumière" tab, offers "Naturel", "Lumineux", "Doux", "Contrasté", "Chaud du soir", "Froid d'altitude", "Noir et blanc".</li>
-    <li>A new project starts on "Contrasté".</li>
+    <li>A new project starts on "Naturel" (no grading): the look of the map images is set in "Carte" › "Couleurs de l'imagerie".</li>
     <li>Nine rows refine: "Exposition", contrast, saturation, vibrance, temperature, tint, shadows, highlights, vignette.</li>
   </ul>
 </section>

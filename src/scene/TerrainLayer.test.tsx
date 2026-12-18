@@ -100,7 +100,6 @@ describe('engine options from settings', () => {
     imagerySourceId: 'arcgis-world-imagery',
     imageryDate: '',
     imageryZoomOffset: 1 as const,
-    imageryVivid: 1,
     imageryGrading: DEFAULT_IMAGERY_GRADING,
     exaggeration: 1,
     atmosphere: true,

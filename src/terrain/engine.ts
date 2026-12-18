@@ -47,7 +47,6 @@ import {
 import { applyContours } from './contourShader'
 import { applySnow } from './snowShader'
 import { applyImageryGrading } from './imageryGradingShader'
-import { applyVivid } from './vividShader'
 import { buildTileUrl, hostOf } from './sources'
 import type { MeshJob, TileJob, TileResult } from './tileJob'
 import { buildMeshOffThread, buildTileOffThread } from './tileWorker'
@@ -321,7 +320,6 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
     })
     applySnow(material)
     applyContours(material)
-    applyVivid(material)
     applyImageryGrading(material)
     return material
   }

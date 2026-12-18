@@ -1,6 +1,6 @@
 # Atmosphere and scene layers
 
-The look of the scene: atmosphere, colour grading, weather, clouds, water, contour lines, vivid colours, snow, forests and glaciers.
+The look of the scene: atmosphere, colour grading, weather, clouds, water, contour lines, imagery colours, snow, forests and glaciers.
 
 ## Atmosphere
 
@@ -126,7 +126,8 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, conto
   interpolated in sRGB like the CSS): the sky is graded too and the output is opaque; the export, which paints this gradient under
   the canvas (`fillSky`), gets the same image. Chosen over grading in the export's 2D compositor: a single
   code path for the preview and the export.
-- **Default**: a new project starts on « Contrasté » (`DEFAULT_GRADING`, the `contraste` preset), with the halo of the track on
+- **Default**: a new project starts on « Naturel » (`DEFAULT_GRADING`, every value 0: the look of the map images is set by
+  « Couleurs de l’imagerie » below), with the halo of the track on
   (`DEFAULT_TRACK_STYLE.glow`); a project saved before keeps its look (`withLookOfItsTime` in `project/document.ts`, `LEGACY_TRACK_GLOW`
   in `markerSettings.ts`: frozen values, no format version).
 - **Cost**: "Naturel" (natural; zero values, `isIdentityGrading`) mounts **nothing** (no effect, no pass; without atmosphere, no
@@ -456,45 +457,40 @@ color }`, interval 10–500 m, default off, 50 m, 60 %, white; checked by `isVal
   photo. Altitude = scene height ÷ exaggeration + the drop of the curved ground, like the snow: the interval is in real
   metres. Line = distance in pixels to the nearest multiple (`fwidth`), about 1 px wide (2 px and stronger for every fifth
   one), faded out where lines come closer than ~3 px (`contourPx` 0.2–0.4). The patches share one program
-  (`openflyover-terrain-snow-contours-vivid-imagery-grading`, with the vivid and imagery colours below); `contourOpacity` = 0 skips the code, so
+  (`openflyover-terrain-snow-contours-imagery-grading`, with the imagery colours below); `contourOpacity` = 0 skips the code, so
   nothing changes when off.
 - **Uniforms** (`contourUniforms`): set each frame by `scene/ContourLayer.tsx` from the settings, a pure function of them:
   the export draws what the preview shows.
 - **Left out**: altitude labels on the lines.
 
-## Vivid colours (« Couleurs vives »)
-
-A slider in « Carte › Fond de carte » that makes the IGN aerial photos livelier (`settings.imageryVivid`, 0 to 1, default 1;
-checked 0..1 by `SETTING_CHECKS`; shown from « Confirmé », only while `imagerySourceId` is `ign-ortho`). Not for `ign-plan`
-(a drawn map) nor for any other imagery: they are drawn as they are, and the value is kept in the project.
-
-- **Shader** (`src/terrain/vividShader.ts`): `applyVivid(material)` wraps the `onBeforeCompile` of the tile material (last,
-  after `applyContours`, in `terrain/engine.ts`) and adds its code right after `<map_fragment>`, so the snow is blended over
-  the livened photo. The colour is turned into sRGB, worked on there, and turned back to linear. Steps, with `s` the
-  strength: the hue of clear yellows leans to yellow-green (up to 20° × `s`, weighted by saturation and by the distance to
-  yellow, so pale rocks and scree barely move); saturation × (1 + 0.6 `s`) and brightness × (1 − 0.1 `s`); contrast
-  × (1 + 0.15 `s`) around the luma 0.4; clamped. `vividColour` is the same formula in TypeScript, tested; the GLSL follows it
-  step by step.
-- **Uniform** (`vividUniforms.imageryVivid`): set each frame by `TerrainLayer` (`setVividUniforms`) to the setting with the
-  IGN photos, else 0. At 0 the code is skipped (`if (imageryVivid > 0.0)`), so the photo is exactly its own colour; a tile
-  without a photo (`USE_MAP` off) keeps its flat colour. Moving the slider only changes the uniform: no tile is rebuilt or
-  loaded again.
-
 ## Imagery colours (« Couleurs de l’imagerie »)
 
-Five centred sliders under « Couleurs vives » in « Carte › Fond de carte » (`settings.imageryGrading { brightness, contrast,
-saturation, warmth, tint }`, −1..+1, all 0 by default; checked by `isValidImageryGrading`). They change the aerial and
-satellite images of the relief only: the film grading above acts on the whole image (sky, track, labels) and cannot fix a
-yellow image alone. Any imagery source gets it (« Couleurs vives » is IGN only). A project saved before has no such key and opens
-with the defaults (no project version change); the ↺ of « Fond de carte » resets the five.
+Six sliders in « Carte › Fond de carte » (`settings.imageryGrading { brightness, contrast, saturation, warmth, tint,
+greenery }`; the first five centred, −1..+1, « Verdure » (`greenery`) 0..1 from the left; checked by `isValidImageryGrading`).
+They change the aerial and satellite images of the relief only: the film grading above acts on the whole image (sky, track,
+labels) and cannot fix a yellow image alone. Any imagery source gets it. The ↺ of « Fond de carte » resets the six.
 
-- **Shader** (`src/terrain/imageryGradingShader.ts`): `applyImageryGrading(material)` is applied after `applyVivid`, so its code
-  runs first after `<map_fragment>`, before « Couleurs vives », the snow and the lighting: the sun, the sky, the haze, the track,
-  the labels and the overlay are untouched. In the order of the film grading: gain (white balance of `src/core/color.ts`, times
-  2^brightness: ±1 stop) → saturation (mix with the luminance, clamped) → S curve in sRGB (slope 2^contrast).
-- **Uniforms** (`imageryGradingUniforms`): set each frame by `TerrainLayer` from `shaderParams`, which is null when the five are 0:
+- **Defaults**: all 0, except for a new project on the IGN photos (the default source), which starts on `IGN_IMAGERY_GRADING`
+  (brightness −0.13, contrast 0.31, saturation 0.22, greenery 1): the look of the former « Couleurs vives » slider, fitted
+  on the new sliders (see the comment of the constant). When the source changes (the picker through `chooseImagerySource`, in
+  the same undo step, or the first track through `addTracks`), `imageryGradingForSource` moves the untouched sliders: all 0
+  become the IGN look when going to the IGN photos, the IGN look becomes 0 when leaving them. Sliders the user moved are
+  never rewritten.
+- **Old projects**: « Couleurs vives » (`imageryVivid`, 0..1, IGN only) is gone. `withVividAsGrading` (`project/document.ts`,
+  run by `parseProject` like `withLookOfItsTime`) opens a file that has the key, or has no `imageryGrading`, with the sliders
+  of `IGN_IMAGERY_GRADING` times the old value when its source is the IGN photos (a file without the key had it at 1), else
+  at 0. No project version change: the old file is told by its keys.
+- **Shader** (`src/terrain/imageryGradingShader.ts`): `applyImageryGrading(material)` is applied after `applyContours`, so its
+  code runs first after `<map_fragment>`, before the snow and the lighting: the sun, the sky, the haze, the track, the labels
+  and the overlay are untouched. First « Verdure » (`greenerColour`, tested, the GLSL follows it step by step): in sRGB the
+  hue of yellows and beiges leans towards green (up to 32° × `greenery` and 30% more saturation, weighted by the closeness
+  of the hue to yellow: full from 40° to 60°, none beyond 25° and 75°; not by saturation, since dry grass is a dull beige, only
+  a tiny gate keeps greys, snow and pale rock out). Greens, blues and reds do not move. Then, in the order of the film grading: gain (white balance of
+  `src/core/color.ts`, times 2^brightness: ±1 stop) → saturation (mix with the luminance, clamped) → S curve in sRGB
+  (slope 2^contrast).
+- **Uniforms** (`imageryGradingUniforms`): set each frame by `TerrainLayer` from `shaderParams`, which is null when the six are 0:
   `imageryGradeOn` is then 0 and the code is skipped (`if (imageryGradeOn > 0.0)`), so the cost at 0 is one test. No tile is rebuilt.
-  The programs stay shared (`openflyover-terrain-snow-contours-vivid-imagery-grading`).
+  The programs stay shared (`openflyover-terrain-snow-contours-imagery-grading`).
 
 ## Snow (« Neige »)
 

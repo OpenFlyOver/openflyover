@@ -28,6 +28,7 @@ const CHECKED = [
   'terrainSourceId',
   'imagerySourceId',
   'imageryZoomOffset',
+  'imageryGrading',
   'exaggeration',
   'atmosphere',
   'shadows',
@@ -50,7 +51,7 @@ const CHECKED = [
   'trackStyle',
 ] as const
 
-/** The look of every film saved before a new project started graded (« Contrasté ») with a halo on its line. */
+/** The look of every film saved before a new project got a halo on its line. */
 const OLD_GRADING = { preset: 'naturel', contrast: 0, saturation: 0, warmth: 0, vignette: 0 }
 /** What a grading saved with those five fields opens with: the values added since (vibrance, tint, shadows, highlights) at 0. */
 const OLD_GRADING_OPENED = { ...OLD_GRADING, vibrance: 0, tint: 0, shadows: 0, highlights: 0 }
@@ -68,6 +69,8 @@ describe('frozen old projects', () => {
       terrainSourceId: 'mapterhorn',
       imagerySourceId: 'swisstopo',
       imageryZoomOffset: 2,
+      // « Couleurs vives » had no effect with another imagery than the IGN photos: the sliders open neutral
+      imageryGrading: { brightness: 0, contrast: 0, saturation: 0, warmth: 0, tint: 0, greenery: 0 },
       exaggeration: 1.5,
       atmosphere: true,
       shadows: false,
@@ -204,12 +207,12 @@ describe('frozen old projects', () => {
     expect(track.stats).toMatchObject({ ascentM: 350, minEle: 2000, maxEle: 2350, pointCount: 3 })
   })
 
-  describe('the new default look (« Contrasté », halo of the track on)', () => {
+  describe('the new default look (« Naturel », halo of the track on)', () => {
     const settingsOf = (settings: Record<string, unknown>) => parseProject(JSON.stringify({ ...JSON.parse(V2), settings })).settings
 
-    it('a new project starts on « Contrasté » with the halo on', () => {
+    it('a new project starts on « Naturel » with the halo on', () => {
       expect(DEFAULT_SETTINGS.grading).toEqual(DEFAULT_GRADING)
-      expect(DEFAULT_SETTINGS.grading.preset).toBe('contraste')
+      expect(DEFAULT_SETTINGS.grading.preset).toBe('naturel')
       expect(DEFAULT_SETTINGS.trackStyle.glow).toBe(true)
     })
 
