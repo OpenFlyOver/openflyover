@@ -44,9 +44,6 @@ const clockOf = (totalS: number) => (totalS % 60 === 0 ? String(totalS / 60) : `
 
 const FACT_ICONS: Record<AutoFilmFact, IconName> = {
   titleEnd: 'type',
-  stops: 'map-pin',
-  stopsPlaces: 'map-pin',
-  noStops: 'route',
   cards: 'layers',
   counters: 'gauge',
   countersCards: 'layers',

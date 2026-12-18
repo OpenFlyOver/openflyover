@@ -1620,7 +1620,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   `'accelere'`) for any shot but `aucune`, with `sunHours` (« Heures de soleil », 1–12 h, `SHOT_SUN_HOURS_RANGE`, absent = `SHOT_SUN_HOURS` = 4 h) for « Accéléré »; absent: « Plein jour » for `situation` (« Accéléré » with an old `moveSun`),
   « Heure du survol » for the other styles,
   see below);
-  `autoStops` (generated stops) and `autoStopsPlaces?` (absent: no; the generated stops also come at places the track goes through, see "Automatic assembly");
+  `autoStops` (generated stops; off in `DEFAULT_FILM`: « Arrêts automatiques » is a choice of the user) and `autoStopsPlaces?` (absent: no; the generated stops also come at places the track goes through, see "Automatic assembly");
   `stops[]` `{ id, atM, durationS (0.5–60 s), camera: 'film' | 'orbite' | 'large' | 'fixe', label?, source?: { kind, ref? } }`
   (`STOP_CAMERA_LABELS`: "Comme le film" (like the film), "Tour lent" (slow orbit), "Vue large" (wide view), "Fixe" (fixed));
   `markerKeys[]` `{ id, atM, kind, figure, imageId?, color?, figureColor?, size? }` (places along the film track where the marker changes its look:
@@ -1707,7 +1707,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   gives, so a record the cap dropped is not brought back; the record stops already written stay.
   `materializeStops` writes the generated stops into the film (`autoStops: false`) on the first edit of a stop.
   **`autoStopsPlaces`** (« Aussi aux lieux traversés », timeline « Options du film », under « Arrêts automatiques », disabled while
-  those are off; `setAutoStopsPlaces`; « Souvenir » sets it, the other gabarits clear it) also offers, among the landmarks shown
+  those are off; `setAutoStopsPlaces`) also offers, among the landmarks shown
   (so the kinds, place sizes, density and hidden ones of « Repères » apply), the places within 150 m and the huts, lakes,
   waterfalls and viewpoints within 300 m (`PLACE_STOP_MAX_M`), after the first tier and under the same cap and spacing, so a
   place never takes the slot of a pass, a summit or a record.
@@ -2291,7 +2291,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   (`src/film/autoFilm.ts`): total length and the length of the opening and closing shots (`settings.flyoverDurationS` = total −
   the two shots, so the length announced is the film's, before the nights and the passages between stages), the platform preset of
   « Vidéo » › « Format » (`withPlatformPreset`: `vertical` or `youtube`), a camera preset (`CAMERA_PRESETS` id), the overlay style,
-  counters, the closing card's figures (four at most: more crowds the card), stops, cards. To judge a gabarit by eye,
+  counters, the closing card's figures (four at most: more crowds the card), cards; a gabarit leaves the stops and « Arrêts automatiques » as they are. To judge a gabarit by eye,
   `node e2e/gabarit-shots.mjs <dir> [reel,resume,souvenir]` loads the sample, applies each gabarit and saves frames spread over the
   film (headless Chromium, software GPU; `OPENFLYOVER_CHROME`).
 - **Pure**: `autoFilmSettings(settings, id, { days, stages })` returns the settings with the gabarit applied, no store, no new
@@ -3164,7 +3164,7 @@ exports) gets it from the terrain source of the settings.
   before "Sortie 10"). "Tout exporter" asks for the output folder, then `useBatchStore.runTracks` → `runTrackFilms`:
   for each file, `show` imports it alone (`importFile`) and displays it in place of the tracks (`clearTracks` +
   `addTracks`, like opening a project) with the automatic film (`trackFilm`: shots, options and music from the user's
-  film; generated stops; speeds, framings, texts, media and points of interest removed), starts the track's landmarks and
+  film; its stops when they are generated; speeds, framings, texts, media and points of interest removed), starts the track's landmarks and
   weather and waits for them (`TRACK_DATA_WAIT_MS`, 30 s at most); then the checked
   jobs go through `runBatch` / `exportJob`, request derived from this track's clock (`shownFilm`), names
   "<fichier sans extension> – 16x9-1080p.mp4" (`trackFilmName`). Unreadable file or failed film: track flagged,

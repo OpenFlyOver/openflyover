@@ -602,7 +602,7 @@ export const AUTO_STOP_S = 4
 export const DEFAULT_FILM: Film = {
   opening: { style: 'descente', durationS: 6 },
   closing: { style: 'descente', durationS: 5 },
-  autoStops: true,
+  autoStops: false,
   stops: [],
   speeds: [],
   cameraKeys: [],

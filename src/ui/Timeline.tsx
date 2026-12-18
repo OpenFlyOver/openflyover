@@ -581,23 +581,19 @@ function LaneAdd({ name, tip = name, onAdd, items, disabled }: { name: string; t
 }
 
 /**
- * « Options » of the film, in a small panel over the bar: music, the music lowered under the videos (the whole film),
+ * « Options » of the film, in a small panel over the bar: the music lowered under the videos (the whole film),
  * automatic stops, « modifié » marker of the film. `sheet`: a bottom sheet (the centred timeline of a phone).
  */
 function FilmOptions({
   autoStops,
   autoStopsPlaces,
   onAutoStops,
-  onAddMusic,
-  reading,
   sheet,
   extra,
 }: {
   autoStops: boolean
   autoStopsPlaces: boolean
   onAutoStops(on: boolean): void
-  onAddMusic(): void
-  reading: boolean
   sheet: boolean
   /** a phone upright: the playback speed, the sound and the snapping, which have no button of their own there */
   extra?: ReactNode
@@ -627,22 +623,10 @@ function FilmOptions({
         </Tip>
       }
     >
-      {(close) => (
+      {() => (
         <div className="flex flex-col items-start gap-2 p-3 text-body">
           <p className="font-heading text-body font-semibold">{t('timeline.options.title')}</p>
           {extra}
-          <Button
-            size="sm"
-            disabled={reading}
-            onClick={() => {
-              close()
-              onAddMusic()
-            }}
-          >
-            <Icon name="music" size={16} />
-            {t('timeline.options.addMusic')}
-          </Button>
-          <p className="text-hint text-glacier">{t('timeline.options.musicHint')}</p>
           {duckActs && (
             <Checkbox className={CHECKBOX_ON_DARK} checked={duckMusic} onChange={(on) => editFilm((f) => ({ film: { ...f, duckMusic: on } }))}>
               {t('inspector.music.duck')}
@@ -2146,8 +2130,6 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
               autoStops={film.autoStops}
               autoStopsPlaces={film.autoStopsPlaces === true}
               onAutoStops={switchAutoStops}
-              onAddMusic={pickMusic}
-              reading={reading}
               sheet
               extra={
                 <>
@@ -2234,7 +2216,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
             on={magnet}
             onClick={() => setPreferences({ timelineMagnet: !magnet })}
           />
-          <FilmOptions autoStops={film.autoStops} autoStopsPlaces={film.autoStopsPlaces === true} onAutoStops={switchAutoStops} onAddMusic={pickMusic} reading={reading} sheet={false} />
+          <FilmOptions autoStops={film.autoStops} autoStopsPlaces={film.autoStopsPlaces === true} onAutoStops={switchAutoStops} sheet={false} />
         </div>
         )}
         <Tip text={collapsed ? t('timeline.fold.unfold') : t('timeline.fold.fold')} side="top" align="end">

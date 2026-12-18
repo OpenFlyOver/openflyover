@@ -24,26 +24,22 @@ describe('autoFilmSettings', () => {
     // every gabarit starts from the same look: the « Drone haut » camera and the « Cinéma » overlay style
     for (const id of ['reel', 'resume', 'souvenir'] as const) expect(autoFilmSettings(DEFAULT_SETTINGS, id, single).overlay.style).toBe('cinema')
     expect(reel.overlay).toMatchObject({ enabled: true, style: 'cinema', title: { enabled: true, showDate: true }, end: { enabled: true, figures: ['distance', 'ascent', 'maxAltitude'] } })
-    expect(reel.film).toMatchObject({ autoStops: false, stops: [] })
-    expect(reel.film.autoStopsPlaces).toBeUndefined()
 
     const resume = autoFilmSettings(DEFAULT_SETTINGS, 'resume', single)
     expect(total(resume)).toBe(60)
     expect(platformPresetOf(resume.video)).toBe('youtube')
-    expect(resume.film).toMatchObject({ autoStops: true })
-    expect(resume.film.autoStopsPlaces).toBeUndefined()
     expect(resume.pacing).toEqual({ ...DEFAULT_SETTINGS.pacing, keepDuration: true })
 
     const souvenir = autoFilmSettings(DEFAULT_SETTINGS, 'souvenir', single)
     expect(total(souvenir)).toBe(90)
     expect(souvenir.camera).toEqual(highDrone)
     expect(souvenir.pacing).toMatchObject({ keepDuration: true })
-    // « Souvenir » alone also stops at the places passed; another gabarit afterwards takes it back; stops placed by hand are never touched
-    expect(souvenir.film).toMatchObject({ autoStops: true, autoStopsPlaces: true })
-    expect(autoFilmSettings(souvenir, 'resume', single).film.autoStopsPlaces).toBeUndefined()
+    // a gabarit leaves the stops to the user: none by default, and neither « Arrêts automatiques » nor the stops placed by hand are touched
+    expect(souvenir.film).toMatchObject({ autoStops: false, stops: [] })
+    const generated = { ...DEFAULT_SETTINGS, film: { ...DEFAULT_SETTINGS.film, autoStops: true, autoStopsPlaces: true } }
+    expect(autoFilmSettings(generated, 'reel', single).film).toMatchObject({ autoStops: true, autoStopsPlaces: true })
     const byHand = { ...DEFAULT_SETTINGS, film: { ...DEFAULT_SETTINGS.film, autoStops: false, stops: [{ id: 'stop-1', atM: 10, durationS: 4, camera: 'orbite' as const }] } }
     expect(autoFilmSettings(byHand, 'souvenir', single).film).toMatchObject({ autoStops: false, stops: byHand.film.stops })
-    expect(autoFilmSettings(byHand, 'souvenir', single).film.autoStopsPlaces).toBeUndefined()
     expect(souvenir.overlay.counters.enabled).toBe(true)
   })
 
@@ -144,10 +140,10 @@ describe('autoFilmSettings', () => {
 
 describe('autoFilmFacts', () => {
   it('lists the short facts that match what the gabarit sets', () => {
-    expect(autoFilmFacts(AUTO_FILM_TEMPLATES.reel).map((f) => f.key)).toEqual(['titleEnd', 'noStops'])
+    expect(autoFilmFacts(AUTO_FILM_TEMPLATES.reel).map((f) => f.key)).toEqual(['titleEnd'])
     expect(autoFilmFacts(AUTO_FILM_TEMPLATES.reel)[0].values).toEqual({ figures: 3 })
-    expect(autoFilmFacts(AUTO_FILM_TEMPLATES.resume).map((f) => f.key)).toEqual(['titleEnd', 'stops', 'countersCards'])
-    expect(autoFilmFacts(AUTO_FILM_TEMPLATES.souvenir).map((f) => f.key)).toEqual(['titleEnd', 'stopsPlaces', 'countersCards'])
+    expect(autoFilmFacts(AUTO_FILM_TEMPLATES.resume).map((f) => f.key)).toEqual(['titleEnd', 'countersCards'])
+    expect(autoFilmFacts(AUTO_FILM_TEMPLATES.souvenir).map((f) => f.key)).toEqual(['titleEnd', 'countersCards'])
   })
 
   it('has a string in the five languages for each fact', () => {

@@ -106,7 +106,6 @@ export default {
   'auto.reel.name': 'Court 30 s',
   'auto.resume.name': 'Standard 1 min',
   'auto.souvenir.name': 'Long 1 min 30',
-  'auto.souvenir.hint': 'Paysage 16:9, 1 min 30, export YouTube HD : caméra calme, arrêts aux cols, aux sommets et aux lieux traversés, cartes de jour ou d’étape, compteurs, titre d’ouverture et carte de clôture.',
   // ---- Film automatique: the gabarit cards (src/ui/AutoFilmDialog.tsx)
   'auto.card.formatVertical': '9:16 Reels',
   'auto.card.formatWide': '16:9 YouTube',
@@ -115,9 +114,6 @@ export default {
   'auto.card.total': 'durée du film',
   'auto.fact.camera': 'Caméra : {camera}',
   'auto.fact.titleEnd': 'Titre et date au début, carte de fin avec {figures} chiffres',
-  'auto.fact.stops': 'Arrêts aux cols et sommets',
-  'auto.fact.stopsPlaces': 'Arrêts aux cols, sommets et lieux traversés',
-  'auto.fact.noStops': 'Sans arrêt : le film file',
   'auto.fact.cards': 'Cartes de jour ou d’étape',
   'auto.fact.counters': 'Compteurs en direct',
   'auto.fact.countersCards': 'Compteurs et cartes de jour',

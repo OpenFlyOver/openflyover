@@ -395,7 +395,7 @@ describe('Timeline', () => {
 
     it('the film options offer « Aussi aux lieux traversés » under « Arrêts automatiques », only while those are on', async () => {
       const { host, root } = await setup()
-      await act(async () => useAppStore.getState().setSetting('film', DEFAULT_FILM))
+      await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, autoStops: true }))
       await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Options du film"]')!.click())
       const box = (label: string) => [...document.querySelectorAll('label')].find((l) => l.textContent?.trim() === label)!.querySelector('input')!
       expect(box('Arrêts automatiques').checked).toBe(true)
