@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo } from 'react'
 import { trackPathOf } from '../flyover/path'
 import { useT } from '../i18n'
 import { playsBilan, playsInSequence } from '../flyover/sequence'
+import { useRetryStore } from '../state/retry'
 import { useAppStore } from '../state/store'
 import { usePlayheadStep } from './playhead'
 import { hasParamKeys } from '../film/paramKeys'
@@ -66,9 +67,11 @@ export function WeatherPanel() {
   // the later stages' weather: not in a « Bilan » (a request per outing)
   const sequence = useAppStore((s) => playsInSequence(s.settings.race, s.tracks.length) && !playsBilan(s.settings.race, s.tracks.length))
 
+  // an automatic new try (`tries`) asks again for a weather that failed
+  const tries = useRetryStore((s) => s.tries)
   useEffect(() => {
-    syncWeather(track, enabled)
-  }, [track, enabled])
+    syncWeather(track, enabled, { retry: true })
+  }, [track, enabled, tries])
 
   useEffect(() => {
     syncStageWeather(sequence ? tracks.slice(1) : [], enabled)

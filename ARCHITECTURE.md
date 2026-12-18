@@ -704,7 +704,12 @@ pointer (`appearance.css`).
   `useGlacierStatusStore` in `scene/glacierStatus.ts`) are summed up by `layerNotices` (`mapStatus.ts`, from `fetchChip`):
   one indicator "Chargement : Météo, Eau" for those loading (`queued` « en attente » counts as loading: the request
   waits for the Overpass queue, `onStart` of `cachedOverpassQuery`), one yellow "Échec du chargement : Forêts" for those
-  in error (tip: their store messages); loaded and « nothing here » (`unavailable`, `none`) say nothing. `STATUS_CHIPS`
+  in error (tip: their store messages); loaded and « nothing here » (`unavailable`, `none`) say nothing.
+  **Failed fetches** do not stay failed: while a layer is in error and none is loading, `FetchChips` counts a new try
+  (`useRetryStore.tries`, `state/retry.ts`) after `retryDelayMs` (10 s, 30 s, 60 s, then every 5 min; back to 10 s once
+  nothing is failed), at once on the `online` event, never while a film renders. What loads a layer listens to the count
+  and asks again only for what failed: `useTrackResults` (water, forests), `GlacierLayer`, `syncWeather` and
+  `syncLandmarks` with `retry`, `retryRegion`. Test: `ui/StatusBar.test.tsx`. `STATUS_CHIPS`
   in `shell.ts` lists them; all are shown (`DEFAULT_PREFERENCES.status`: the choice left « Réglages », a stored
   `status` or `performance` preference is still parsed and no longer read). The performance readout is not on the bar: it is read every second only while « Sources et licences » is
   open (`usePerformance`, `perfParts`: frames per second counted with R3F `addAfterEffect`, textures and geometries of
