@@ -1,7 +1,7 @@
 # Checks on pull requests and on master: lint, unit tests with coverage and production build with its type check (lint,
 # test and build jobs, in parallel), and the Rust tests of the desktop app only when src-tauri or this file changed (rust job: its Linux libraries
 # alone take minutes to install). The Rust tests do not use the site, so they build against a placeholder dist/. The
-# types are also checked on Windows and macOS (types-os job). The end-to-end tests run on release pull requests and by hand (e2e.yml). On
+# types are also checked on Windows and macOS (types-os job), and the sample is opened once in WebKit (webkit job). The end-to-end tests run on release pull requests and by hand (e2e.yml). On
 # master, the line coverage feeds the README badge (badge job, `badges` branch).
 name: CI
 
@@ -56,6 +56,21 @@ jobs:
         with:
           name: coverage
           path: coverage/coverage-summary.json
+
+  # the sample opened in WebKit, the engine of Safari, at the size of an iPhone (e2e/webkit.mjs): the other tests only
+  # run Chromium. It needs the tile servers, so it is not a required check: a red run is read, not obeyed.
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npm run e2e:webkit
 
   build:
     runs-on: ubuntu-latest

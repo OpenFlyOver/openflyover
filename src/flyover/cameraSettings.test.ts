@@ -31,10 +31,8 @@ describe('camera presets', () => {
     for (const preset of CAMERA_PRESETS) expect(isValidCamera(preset.camera)).toBe(true)
   })
 
-  it('bank more in the lively ones, not in the calm ones or from above; the lead room is the default one in all', () => {
-    const bank = (id: string) => CAMERA_PRESETS.find((p) => p.id === id)!.camera.bankDeg
-    for (const id of ['fast-drone', 'bird', 'glider']) expect(bank(id), id).toBeGreaterThan(DEFAULT_CAMERA.bankDeg)
-    for (const id of ['orbit', 'balloon', 'top-view', 'satellite']) expect(bank(id), id).toBe(0)
+  it('never bank on their own (« Inclinaison dans les virages » is asked for, by hand); the lead room is the default one in all', () => {
+    for (const p of CAMERA_PRESETS) expect(p.camera.bankDeg, p.id).toBe(0)
     for (const p of CAMERA_PRESETS) expect(p.camera.leadRoomPct, p.id).toBe(DEFAULT_CAMERA.leadRoomPct)
   })
 })
@@ -83,7 +81,7 @@ describe('validation of a loaded project', () => {
     const saved = { style: 'sway', distance: 1.3, pitchDeg: 25, headingOffsetDeg: 0, smoothing: 1.5, northUp: false }
     const { settings, invalid } = sanitizeSettings({ camera: saved })
     expect(invalid).toEqual([])
-    expect(settings.camera).toEqual({ ...saved, turnSmoothingM: 0, aimSmoothingS: 0, cameraSmoothingS: 3, endingS: 0, orbitTurns: 1, leadRoomPct: 15, bankDeg: 3 })
+    expect(settings.camera).toEqual({ ...saved, turnSmoothingM: 0, aimSmoothingS: 0, cameraSmoothingS: 3, endingS: 0, orbitTurns: 1, leadRoomPct: 15, bankDeg: 0 })
     // the same window as before: the automatic one of the track times the multiplier, shown in metres
     expect(turnSmoothingM(settings.camera, 20_000)).toBe(2 * 400 * 1.5)
   })
