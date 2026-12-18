@@ -78,7 +78,7 @@ describe('greenerColour', () => {
     const beige: [number, number, number] = [190 / 255, 175 / 255, 130 / 255]
     expect(greenerColour(beige, 0)).toEqual(beige)
     const out = greenerColour(beige, 1)
-    expect(hue(...out) - hue(...beige)).toBeGreaterThan(25)
+    expect(hue(...out) - hue(...beige)).toBeGreaterThan(20)
     expect(out[1]).toBeGreaterThan(out[0])
   })
 

@@ -471,7 +471,7 @@ They change the aerial and satellite images of the relief only: the film grading
 labels) and cannot fix a yellow image alone. Any imagery source gets it. The ↺ of « Fond de carte » resets the six.
 
 - **Defaults**: all 0, except for a new project on the IGN photos (the default source), which starts on `IGN_IMAGERY_GRADING`
-  (brightness −0.13, contrast 0.31, saturation 0.22, greenery 1): the look of the former « Couleurs vives » slider, fitted
+  (brightness −0.13, contrast 0.31, saturation 0.22, greenery 0.35, lowered from 1: too green): the look of the former « Couleurs vives » slider, fitted
   on the new sliders (see the comment of the constant). When the source changes (the picker through `chooseImagerySource`, in
   the same undo step, or the first track through `addTracks`), `imageryGradingForSource` moves the untouched sliders: all 0
   become the IGN look when going to the IGN photos, the IGN look becomes 0 when leaving them. Sliders the user moved are
@@ -483,7 +483,7 @@ labels) and cannot fix a yellow image alone. Any imagery source gets it. The ↺
 - **Shader** (`src/terrain/imageryGradingShader.ts`): `applyImageryGrading(material)` is applied after `applyContours`, so its
   code runs first after `<map_fragment>`, before the snow and the lighting: the sun, the sky, the haze, the track, the labels
   and the overlay are untouched. First « Verdure » (`greenerColour`, tested, the GLSL follows it step by step): in sRGB the
-  hue of yellows and beiges leans towards green (up to 32° × `greenery` and 30% more saturation, weighted by the closeness
+  hue of yellows and beiges leans towards green (up to 24° × `greenery` and 30% more saturation, weighted by the closeness
   of the hue to yellow: full from 40° to 60°, none beyond 25° and 75°; not by saturation, since dry grass is a dull beige, only
   a tiny gate keeps greys, snow and pale rock out). Greens, blues and reds do not move. Then, in the order of the film grading: gain (white balance of
   `src/core/color.ts`, times 2^brightness: ±1 stop) → saturation (mix with the luminance, clamped) → S curve in sRGB

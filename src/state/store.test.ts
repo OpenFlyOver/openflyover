@@ -191,7 +191,7 @@ describe('settings and misc', () => {
       imagerySourceId: 'ign-ortho',
       imageryDate: '',
       imageryZoomOffset: 1,
-      imageryGrading: { brightness: -0.13, contrast: 0.31, saturation: 0.22, warmth: 0, tint: 0, greenery: 1 },
+      imageryGrading: { brightness: -0.13, contrast: 0.31, saturation: 0.22, warmth: 0, tint: 0, greenery: 0.35 },
       exaggeration: 1.5,
       atmosphere: false,
       shadows: true,

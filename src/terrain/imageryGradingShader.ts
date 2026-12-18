@@ -41,7 +41,7 @@ export const DEFAULT_IMAGERY_GRADING: ImageryGrading = { brightness: 0, contrast
  */
 const IGN_SOURCE_ID = 'ign-ortho'
 
-export const IGN_IMAGERY_GRADING: ImageryGrading = { brightness: -0.13, contrast: 0.31, saturation: 0.22, warmth: 0, tint: 0, greenery: 1 }
+export const IGN_IMAGERY_GRADING: ImageryGrading = { brightness: -0.13, contrast: 0.31, saturation: 0.22, warmth: 0, tint: 0, greenery: 0.35 }
 
 const sameGrading = (a: ImageryGrading, b: ImageryGrading) => (Object.keys(a) as (keyof ImageryGrading)[]).every((k) => a[k] === b[k])
 
@@ -75,7 +75,7 @@ const BRIGHTNESS_STOPS = 1
 /** Exponent of the S curve at contrast ±1 (2^±1), as in `scene/grading.ts`. */
 const CONTRAST_OCTAVES = 1
 /** Hue turned towards green at greenery 1 (degrees), and the saturation gained (share), for the hues it moves. */
-const GREEN_SHIFT_DEG = 32
+const GREEN_SHIFT_DEG = 24
 const GREEN_SATURATION = 0.3
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
