@@ -11,6 +11,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "check:architecture": "node scripts/check-architecture.mjs",
     "preview": "vite preview",
     "e2e": "node e2e/run.mjs",
     "e2e:webkit": "node e2e/webkit.mjs",

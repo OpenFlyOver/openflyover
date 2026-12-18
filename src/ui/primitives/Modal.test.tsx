@@ -3,6 +3,7 @@ import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { key, nextFrame } from './__fixtures__/events'
 import { Button } from './Button'
 import { isModalOpen } from './overlay'
 import { Modal } from './Modal'
@@ -25,9 +26,6 @@ afterEach(async () => {
   document.body.innerHTML = ''
 })
 
-/** The focus goes back a frame after the modal is gone. */
-const nextFrame = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 50))))
-const key = (el: Element, k: string) => act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })))
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"][data-modal]')
 const opener = () => host.querySelector<HTMLButtonElement>('button')!
 

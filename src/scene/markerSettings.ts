@@ -3,8 +3,8 @@
  * (the look before these settings existed), ranges, French labels, and the checks and upgrades used by the
  * project document. Pure: no Three.js, no DOM, so the store and the interface can import it cheaply.
  */
-import { inRange, isRecord, oneOf, withDefaults } from '../core/guards'
-import { isHexColor } from '../overlay/settings'
+import { inRange, isHexColor, isRecord, oneOf, withDefaults } from '../core/guards'
+import { smoothstep } from '../core/math'
 import { t } from '../i18n'
 import { TRACK_COLOR_MODES } from '../flyover/trackColor'
 import type { TrackMetric } from '../flyover/trackColor'
@@ -253,11 +253,6 @@ interface FigureTable {
 }
 
 const figureTables = new WeakMap<FigureClock, FigureTable>()
-
-const smoothstep = (from: number, to: number, x: number) => {
-  const k = Math.min(1, Math.max(0, (x - from) / (to - from)))
-  return k * k * (3 - 2 * k)
-}
 
 /** `values` averaged over the last FIGURE_EASE_S (before the film, its first value): the walk follows the pace, never leads it. */
 function easedOver(values: readonly number[]): Float64Array {

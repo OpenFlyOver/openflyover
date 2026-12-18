@@ -7,6 +7,7 @@
  * the film time of the frame (`OverlayTime`); the live values follow the progress (`OverlayFrame`).
  * Photos and video clips of the timeline are drawn even while the rest of the overlay is off.
  */
+import { smoothstep } from '../core/math'
 import type { ClockJunction } from '../film/clock'
 import { MISSING_COLOR } from '../flyover/trackColor'
 import type { TrackLegend } from '../flyover/trackColor'
@@ -270,13 +271,8 @@ export const COUNTER_LABELS: Record<CounterId, string> = {
 // Pure helpers (exported for tests)
 // ---------------------------------------------------------------------------
 
-const smoothstep = (x: number) => {
-  const t = Math.min(1, Math.max(0, x))
-  return t * t * (3 - 2 * t)
-}
-
 /** smoothstep over [0, length]; a step at 0 for a zero length */
-const ramp = (x: number, length: number) => (length > 0 ? smoothstep(x / length) : x > 0 ? 1 : 0)
+const ramp = (x: number, length: number) => (length > 0 ? smoothstep(0, length, x) : x > 0 ? 1 : 0)
 
 /**
  * Opening card: fades in from the first frame of the film, out before `end` of the flight (fraction of the

@@ -30,6 +30,7 @@ import {
   type TrackColorBy,
 } from '../flyover/trackColor'
 import { flightEase, flightOffsetAt, trackHeightM } from '../flyover/flights'
+import type { HeightSampler } from '../flyover/flights'
 import { smoothPoints } from '../flyover/smooth'
 import { raceAt } from '../flyover/race'
 import type { Race } from '../flyover/race'
@@ -96,9 +97,6 @@ export const REDRAPE_MAX_WAIT_MS = 600
 // ---------------------------------------------------------------------------
 // Pure helpers (unit-tested)
 // ---------------------------------------------------------------------------
-
-/** Terrain height sampler (metres, true scale) or undefined when unknown. */
-export type HeightSampler = (lon: number, lat: number) => number | undefined
 
 /**
  * Per-point data needed to drape a polyline on the terrain repeatedly:

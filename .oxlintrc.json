@@ -11,6 +11,80 @@
       // purpose, outside React state. The rule reads that as a render-time mutation: a false positive here only.
       "files": ["src/scene/**"],
       "rules": { "react/immutability": "off" }
+    },
+
+    // Layers (ARCHITECTURE.md, "Layers"): what each folder of src may not import. A pattern matches the relative import of
+    // a top-level folder (`../ui/format`, `../../state/store`). Exceptions follow, file by file; tests are exempt.
+    {
+      "files": ["src/core/**"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^\\.\\./(export|film|flyover|geo|import|offline|osm|overlay|plan|platform|poster|project|scene|state|strava|terrain|ui|weather)(/|$)", "message": "core imports only i18n (layers, ARCHITECTURE.md)" }] }] }
+    },
+    {
+      "files": ["src/i18n/**"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(core|export|film|flyover|geo|import|offline|osm|overlay|plan|platform|poster|project|scene|state|strava|terrain|ui|weather)(/|$)", "message": "i18n imports no other folder (layers, ARCHITECTURE.md)" }] }] }
+    },
+    {
+      "files": ["src/geo/**"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(export|film|flyover|i18n|import|offline|osm|overlay|plan|platform|poster|project|scene|state|strava|terrain|ui|weather)(/|$)", "message": "geo imports only core (layers, ARCHITECTURE.md)" }] }] }
+    },
+    {
+      "files": ["src/import/**", "src/terrain/**", "src/weather/**", "src/osm/**", "src/plan/**", "src/strava/**", "src/offline/**", "src/platform/**"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(film|overlay|scene|state|project|export|poster|ui)(/|$)", "message": "a data domain does not import the film, the scene, the app state or the interface (layers, ARCHITECTURE.md)" }] }] }
+    },
+    {
+      "files": ["src/flyover/**", "src/film/**"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(scene|state|project|export|poster|ui)(/|$)", "message": "flyover and film stay pure: no scene, app state, export or interface (layers, ARCHITECTURE.md)" }] }] }
+    },
+    {
+      "files": ["src/state/**"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(project|ui)(/|$)", "message": "the app state does not import the project document or the interface (layers, ARCHITECTURE.md)" }] }] }
+    },
+
+    // Exceptions that were there when the rule came: each file keeps the pattern of its folder minus what it imports.
+    {
+      // `formatNumber` (ui/format) in the record labels; the format helpers live in ui
+      "files": ["src/import/records.ts"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(film|overlay|scene|state|project|export|poster)(/|$)" }] }] }
+    },
+    {
+      // landmarks become labels of the scene (types of scene/labelModel), with numbers formatted by ui/format
+      "files": ["src/osm/landmarks.ts"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(film|overlay|state|project|export|poster)(/|$)" }] }] }
+    },
+    {
+      // the store hands the fetched landmarks to the label registry of the scene (scene/labelSources)
+      "files": ["src/osm/store.ts"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(film|overlay|state|project|export|poster|ui)(/|$)" }] }] }
+    },
+    {
+      // the update of the installed web app is announced with a toast (ui/toast)
+      "files": ["src/platform/webApp.ts"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(film|overlay|scene|state|project|export|poster)(/|$)" }] }] }
+    },
+    {
+      // the soundtrack edits the film in the store, through the pacing hooks and the settings history
+      "files": ["src/film/audio.ts"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(export|poster|ui)(/|$)" }] }] }
+    },
+    {
+      // « Film automatique » applies a platform preset of the export to the settings
+      "files": ["src/film/autoFilm.ts"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(scene|project|poster|ui)(/|$)" }] }] }
+    },
+    {
+      // marker and grading keys validate against the ranges of their scene settings (scene/markerSettings, scene/grading)
+      "files": ["src/film/markerKeys.ts", "src/film/paramKeys.ts"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(state|project|export|poster|ui)(/|$)" }] }] }
+    },
+    {
+      // the decoded photos and videos are dropped when their media leave the film: they follow the store (not pure)
+      "files": ["src/film/media.ts", "src/film/video.ts"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": [{ "regex": "^(\\.\\./)+(scene|project|export|poster|ui)(/|$)" }] }] }
+    },
+    {
+      // tests and fixtures build whole scenarios across the layers
+      "files": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/__fixtures__/**"],
+      "rules": { "no-restricted-imports": "off" }
     }
   ]
 }
