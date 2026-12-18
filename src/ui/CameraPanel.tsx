@@ -19,7 +19,7 @@ import { formatFilmTime } from '../film/timeline'
 import { formatDegrees, formatDistance, formatNumber, formatPercent, formatSecondsShort } from './format'
 import { Icon } from './icons'
 import type { IconName } from './icons'
-import { ModeGate, PanelSection, RangeField, SettingRow } from './PanelSection'
+import { PanelSection, RangeField, SettingRow } from './PanelSection'
 import type { UiMode } from './shell'
 import { retryRegion, useRegionStore } from '../osm/region'
 import type { RegionStatus } from '../osm/region'
@@ -90,16 +90,16 @@ interface Slider {
   format(value: number, autoM?: number): string
   /** styles where it does nothing: its row is left out */
   unusedIn?: readonly CameraStyle[]
-  /** the lowest mode that shows it */
-  min: UiMode
+  /** the lowest mode that shows it (none: every mode of the editor) */
+  min?: UiMode
 }
 
 /** 0 -> the message `none`, else "2,5 s" */
 const formatSmoothingS = (none: 'camera.slider.noneMasc' | 'camera.slider.noneFem') => (v: number) => (v === 0 ? t(none) : formatSecondsShort(v))
 
 const SLIDERS: Slider[] = [
-  { key: 'distance', min: 'confirme', get label() { return t('camera.slider.distance') }, get tip() { return t('camera.slider.distanceTip') }, format: (v) => `×${formatNumber(v, 1)}` },
-  { key: 'pitchDeg', min: 'confirme', get label() { return t('camera.slider.pitch') }, get tip() { return t('camera.slider.pitchTip') }, format: formatDegrees },
+  { key: 'distance', get label() { return t('camera.slider.distance') }, get tip() { return t('camera.slider.distanceTip') }, format: (v) => `×${formatNumber(v, 1)}` },
+  { key: 'pitchDeg', get label() { return t('camera.slider.pitch') }, get tip() { return t('camera.slider.pitchTip') }, format: formatDegrees },
   { key: 'headingOffsetDeg', min: 'expert', get label() { return t('camera.slider.heading') }, get tip() { return t('camera.slider.headingTip') }, format: formatDegrees },
   {
     key: 'leadRoomPct',
@@ -261,7 +261,6 @@ export function CameraPanel() {
           </div>
         )}
 
-        <ModeGate min="confirme" paths={['camera.orbitTurns', 'camera.northUp']}>
         {!bilan && camera.style === 'orbit' && (
           <RangeField
             label={t('camera.panel.orbitTurns')}
@@ -277,7 +276,6 @@ export function CameraPanel() {
         {!bilan && camera.style === 'top' && (
           <Checkbox id={`${id}-north-up`} checked={camera.northUp} onChange={(on) => update({ northUp: on })}>{t('camera.panel.northUp')}</Checkbox>
         )}
-        </ModeGate>
 
         {/* the camera keys take the view from the first to the last: these settings are those of the rest of the film */}
         {!bilan && camera.style !== 'free' && cameraKeyCount > 0 && <p className="type-hint">{t('camera.panel.keyed', { count: cameraKeyCount })}</p>}
@@ -302,7 +300,7 @@ export function CameraPanel() {
 
         {/* the length of the speed changes (stops, portions): pacing, not camera; it eases the speed in every style, « Libre » too */}
         {paced && (
-        <SettingRow label={t('camera.pacing.transitions')} value={formatSecondsShort(pacing.transitionS)} paths={['pacing.transitionS']} min="confirme">
+        <SettingRow label={t('camera.pacing.transitions')} value={formatSecondsShort(pacing.transitionS)} paths={['pacing.transitionS']}>
           <RangeField
             label={t('camera.pacing.transitions')}
             tip={t('camera.pacing.transitionsTip')}
@@ -315,7 +313,7 @@ export function CameraPanel() {
         )}
 
         {keepActs && (
-        <SettingRow label={t('camera.pacing.keep')} value={pacing.keepDuration ? t('common.yes') : t('common.no')} paths={['pacing.keepDuration']} min="confirme">
+        <SettingRow label={t('camera.pacing.keep')} value={pacing.keepDuration ? t('common.yes') : t('common.no')} paths={['pacing.keepDuration']}>
           <Checkbox checked={pacing.keepDuration} onChange={(on) => updatePacing({ keepDuration: on })}>{t('camera.pacing.keep')}</Checkbox>
           <p className="type-hint">{t('camera.pacing.keepHint')}</p>
         </SettingRow>

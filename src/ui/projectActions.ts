@@ -19,8 +19,8 @@ import { PROJECT_EXTENSION, decodeProjectFile, encodeProjectFile } from '../proj
 import { getSettingsHistory } from '../project/history'
 import { useAppStore } from '../state/store'
 import { figureOfActivity } from '../scene/markerSettings'
-import { proposeActivity } from './activityProposal'
-import { setAutoFilmOpen } from './autoFilmOpen'
+import { FIRST_AUTO_FILM } from '../film/autoFilm'
+import { applyAutoFilm } from './autoFilm'
 import { importFiles } from './importFlow'
 import type { ImportJob } from './importFlow'
 import {
@@ -34,6 +34,7 @@ import {
   useLibraryStore,
   writeOpenEntry,
 } from './library'
+import { usePreferences } from './preferences'
 import { askOpenChoice, askUnsavedChanges, dismissOpenQuestions } from './openChoice'
 import { effectiveProjectName, openedTracksAction, routeOpenedFiles } from './shell'
 import { dismissToast, showToast } from './toast'
@@ -363,7 +364,7 @@ const SAMPLE_NAME = 'etang-ayguelongue-pic-de-l-homme.gpx'
 /** `importFiles` bound to the app store and the toasts (files, the sample, Strava activities). */
 export async function runImport(jobs: ImportJob[]): Promise<void> {
   const { setLoading, addTracks } = useAppStore.getState()
-  // the first track of a new project: the message offers « Film automatique » (not when a track is added to a film)
+  // the first track of a new project gets its film (never a track added to a film)
   let first = false
   const outcome = await importFiles(jobs, {
     trackCount: () => useAppStore.getState().tracks.length,
@@ -372,18 +373,15 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
       first = useAppStore.getState().tracks.length === 0
       addTracks(tracks)
     },
+    // one message for the first track, the one of its film: two of them hide the preview of a phone
     notify: (kind, text) => {
-      if (kind !== 'success' || !first) return void showToast({ kind, text })
-      // the action is meant for these tracks: the message goes away when they change, and nothing opens without a track
-      const run = () => {
-        if (useAppStore.getState().tracks.length > 0) setAutoFilmOpen(true)
-      }
-      showUntilTracksChange({ kind, text, action: { label: t('film.auto.afterImport'), run } })
+      if (kind === 'error' || !first) showToast({ kind, text })
     },
   })
   const imported = outcome.tracks
-  // the first track of a new project: the activity read from the file is proposed (once, never when tracks are added later)
-  if (first && imported.length > 0) proposeActivity(figureOfActivity(imported[0].activityType))
+  // its film is made and played at once: « Standard », the marker of the activity read from the file, « Annuler » in the message
+  const fastClouds = usePreferences.getState().uiMode === 'debutant'
+  if (first && imported.length > 0 && applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), fastClouds })) useAppStore.getState().setPlaying(true)
   if (followEachOther(imported)) {
     showUntilTracksChange({
       kind: 'info',

@@ -7,10 +7,7 @@ import { maintainerOuting } from '../flyover/__fixtures__/maintainerOuting'
 import { buildTrack } from '../import/stats'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { CameraPanel } from './CameraPanel'
-import { setAutoFilmOpen } from './autoFilmOpen'
 import { usePreferences } from './preferences'
-import { runImport } from './projectActions'
-import { useToastStore } from './toast'
 
 beforeAll(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -277,8 +274,8 @@ describe('CameraPanel: « Film automatique »', () => {
     const open = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Choisir un gabarit'))!
     await act(async () => open.click())
     const list = document.querySelector('[data-testid="auto-film-templates"]')!
-    expect([...list.querySelectorAll('p.font-semibold')].map((p) => p.textContent)).toEqual(['Reel 30 s', 'Résumé 1 min', 'Souvenir 3 min'])
-    await act(async () => list.querySelector<HTMLButtonElement>('button[aria-label="Appliquer le gabarit « Résumé 1 min »"]')!.click())
+    expect([...list.querySelectorAll('p.font-semibold')].map((p) => p.textContent)).toEqual(['Court 30 s', 'Standard 1 min', 'Long 1 min 30'])
+    await act(async () => list.querySelector<HTMLButtonElement>('button[aria-label="Appliquer le gabarit « Standard 1 min »"]')!.click())
     const { settings } = useAppStore.getState()
     expect(settings.flyoverDurationS + settings.film.opening.durationS + settings.film.closing.durationS).toBe(60)
     expect(document.querySelector('[data-testid="auto-film-templates"]')).toBeNull()
@@ -292,11 +289,11 @@ describe('CameraPanel: « Film automatique »', () => {
     const list = document.querySelector('[data-testid="auto-film-templates"]')!
     // only the card chosen carries « Appliquer »: the summary at first
     expect(list.querySelectorAll('button')).toHaveLength(1)
-    await act(async () => list.querySelector<HTMLInputElement>('input[aria-label="Souvenir 3 min"]')!.click())
-    expect(list.querySelector('button[aria-label="Appliquer le gabarit « Résumé 1 min »"]')).toBeNull()
-    await act(async () => list.querySelector<HTMLButtonElement>('button[aria-label="Appliquer le gabarit « Souvenir 3 min »"]')!.click())
+    await act(async () => list.querySelector<HTMLInputElement>('input[aria-label="Long 1 min 30"]')!.click())
+    expect(list.querySelector('button[aria-label="Appliquer le gabarit « Standard 1 min »"]')).toBeNull()
+    await act(async () => list.querySelector<HTMLButtonElement>('button[aria-label="Appliquer le gabarit « Long 1 min 30 »"]')!.click())
     const { settings } = useAppStore.getState()
-    expect(settings.flyoverDurationS + settings.film.opening.durationS + settings.film.closing.durationS).toBe(180)
+    expect(settings.flyoverDurationS + settings.film.opening.durationS + settings.film.closing.durationS).toBe(90)
     act(() => root.unmount())
   })
 
@@ -311,49 +308,6 @@ describe('CameraPanel: « Film automatique »', () => {
   })
 })
 
-describe('« Film automatique » after an import', () => {
-  afterEach(() => {
-    document.body.innerHTML = ''
-    setAutoFilmOpen(false)
-    useToastStore.setState({ toasts: [] })
-  })
-  const importSortie = () => runImport([{ label: 'sortie.gpx', run: async () => [timed] }])
-  const success = () => useToastStore.getState().toasts.find((t) => t.text.includes('Sortie'))
-
-  it('offers it in the message of the first import, and its action opens the dialog of the « Survol » tab', async () => {
-    useAppStore.setState({ tracks: [], settings: DEFAULT_SETTINGS })
-    const host = document.body.appendChild(document.createElement('div'))
-    const root = createRoot(host)
-    await act(async () => root.render(<CameraPanel />))
-    await act(async () => importSortie())
-    expect(success()?.action?.label).toBe('Film automatique…')
-    expect(document.querySelector('[data-testid="auto-film-templates"]')).toBeNull()
-    await act(async () => success()!.action!.run())
-    expect(document.querySelector('[data-testid="auto-film-templates"]')).not.toBeNull()
-    act(() => root.unmount())
-  })
-
-  it('opens nothing once the track is gone', async () => {
-    useAppStore.setState({ tracks: [], settings: DEFAULT_SETTINGS })
-    const host = document.body.appendChild(document.createElement('div'))
-    const root = createRoot(host)
-    await act(async () => root.render(<CameraPanel />))
-    await act(async () => importSortie())
-    const { action } = success()!
-    await act(async () => useAppStore.setState({ tracks: [] }))
-    await act(async () => action!.run())
-    expect(document.querySelector('[data-testid="auto-film-templates"]')).toBeNull()
-    act(() => root.unmount())
-  })
-
-  it('does not offer it when a track is added to a film', async () => {
-    useAppStore.setState({ tracks: [untimed], settings: DEFAULT_SETTINGS })
-    await act(async () => importSortie())
-    expect(success()).toBeDefined()
-    expect(success()?.action).toBeUndefined()
-  })
-})
-
 describe('CameraPanel: the modes of the interface', () => {
   afterEach(() => {
     usePreferences.setState({ uiMode: 'expert' })
@@ -361,24 +315,22 @@ describe('CameraPanel: the modes of the interface', () => {
     document.body.innerHTML = ''
   })
 
-  it('shows « Mouvement », « Hauteur » and the duration in Débutant, the framing from Confirmé, the smoothings from Expert; a changed value stays', async () => {
-    usePreferences.setState({ uiMode: 'debutant' })
+  it('shows the framing in Confirmé, the aim and the smoothings from Expert; a changed value stays', async () => {
+    usePreferences.setState({ uiMode: 'confirme' })
     const { host, root } = await mount(timed, 60)
     const labels = () => [...host.querySelectorAll('[data-testid="setting-row-label"]')].map((el) => el.textContent)
-    expect(labels()).toEqual([])
     expect(host.textContent).toContain('Cinéma')
     expect(host.querySelector('[data-testid="camera-height-name"]')).not.toBeNull()
-    await act(async () => usePreferences.setState({ uiMode: 'confirme' }))
     expect(labels()).toEqual(expect.arrayContaining(['Distance', 'Inclinaison']))
     expect(labels()).not.toContain('Style')
     expect(labels()).not.toContain('Visée')
     await act(async () => usePreferences.setState({ uiMode: 'expert' }))
     expect(labels()).toContain('Visée')
-    // back in Débutant: the distance changed by hand is still there, the others are not
-    await act(async () => useAppStore.getState().setSetting('camera', { ...DEFAULT_SETTINGS.camera, distance: 2 }))
-    await act(async () => usePreferences.setState({ uiMode: 'debutant' }))
-    expect(labels()).toEqual(['Distance'])
-    expect(useAppStore.getState().settings.camera.distance).toBe(2)
+    // back in Confirmé: the aim changed by hand is still there
+    await act(async () => useAppStore.getState().setSetting('camera', { ...DEFAULT_SETTINGS.camera, headingOffsetDeg: 20 }))
+    await act(async () => usePreferences.setState({ uiMode: 'confirme' }))
+    expect(labels()).toContain('Visée')
+    expect(useAppStore.getState().settings.camera.headingOffsetDeg).toBe(20)
     act(() => root.unmount())
   })
 })

@@ -216,7 +216,7 @@ describe('settings and misc', () => {
       film: {
         opening: { style: 'descente', durationS: 6 },
         closing: { style: 'descente', durationS: 5 },
-        autoStops: true,
+        autoStops: false,
         stops: [],
         speeds: [],
         cameraKeys: [],

@@ -238,6 +238,8 @@ const messages: Messages['export'] = {
   'panel.savedTo': 'Guardada en {fileName}',
   'panel.saveFile': 'Guardar {fileName}…',
   'panel.shareFile': '{label} {fileName}',
+  'panel.share': 'Compartir',
+  'panel.shareFailed': "No se pudo compartir.",
   'panel.downloadFile': 'Descargar {fileName}',
   'panel.resultInfo': '({parts})',
   'panel.hardwareEncoder': 'codificador por hardware',

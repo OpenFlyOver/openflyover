@@ -258,6 +258,18 @@ describe('web platform', () => {
       expect(file?.type).toBe('application/json')
     })
 
+    it('« Partager » after an export: only where saving is not sharing already, and a closed sheet is no error', async () => {
+      const share = stub(async () => Promise.reject(new DOMException('closed', 'AbortError')))
+      const file = new File(['x'], 'film.mp4', { type: 'video/mp4' })
+      expect(selectPlatform(touch).canShareFile?.('film.mp4', 'video/mp4')).toBe(false)
+      const desktopBrowser = selectPlatform({ navigator: { share: () => undefined } })
+      expect(desktopBrowser.canShareFile?.('film.mp4', 'video/mp4')).toBe(true)
+      await expect(desktopBrowser.shareFile?.(file)).resolves.toBeUndefined()
+      expect((share.mock.calls[0][0] as ShareData).files).toEqual([file])
+      stub(async () => Promise.reject(new DOMException('no gesture', 'NotAllowedError')))
+      await expect(desktopBrowser.shareFile?.(file)).rejects.toThrow('no gesture')
+    })
+
     it('nothing saved when the sheet is closed', async () => {
       stub(async () => Promise.reject(new DOMException('closed', 'AbortError')))
       expect(await selectPlatform(touch).saveFile(new Blob(['x']), { fileName: 'a.png' })).toEqual({ saved: false })

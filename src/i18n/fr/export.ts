@@ -236,6 +236,8 @@ export default {
   'panel.savedTo': 'Enregistrée dans {fileName}',
   'panel.saveFile': 'Enregistrer {fileName}…',
   'panel.shareFile': '{label} {fileName}',
+  'panel.share': 'Partager',
+  'panel.shareFailed': "Le partage n'a pas abouti.",
   'panel.downloadFile': 'Télécharger {fileName}',
   'panel.resultInfo': '({parts})',
   'panel.hardwareEncoder': 'encodeur matériel',

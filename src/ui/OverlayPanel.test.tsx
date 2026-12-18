@@ -197,28 +197,26 @@ describe('OverlayPanel: the modes of the interface', () => {
     document.body.innerHTML = ''
   })
 
-  it('shows the overlay and the titles in Débutant, the widgets from Confirmé, the credits from Expert; a modified widget stays', async () => {
+  it('shows the overlay, the titles and the widgets in Confirmé, the credits from Expert; a modified setting stays', async () => {
     useAppStore.setState({ settings: { ...DEFAULT_SETTINGS, overlay: { ...DEFAULT_SETTINGS.overlay, enabled: true } } })
-    usePreferences.setState({ uiMode: 'debutant' })
+    usePreferences.setState({ uiMode: 'confirme' })
     const host = document.body.appendChild(document.createElement('div'))
     root = createRoot(host)
     await act(async () => root!.render(<OverlayPanel />))
     const sections = () => [...host.querySelectorAll('details[data-panel-section]')].map((d) => d.getAttribute('data-panel-section'))
-    expect(sections()).toEqual(['Habillage', 'Titres'])
-    await act(async () => usePreferences.setState({ uiMode: 'confirme' }))
     expect(sections()).toEqual(['Habillage', 'Titres', 'Étiquettes 3D', 'Compteurs', 'Profil et mini-carte', 'Météo, logo et texte'])
     await act(async () => usePreferences.setState({ uiMode: 'expert' }))
     expect(sections()).toContain('Crédits des sources')
-    // the colours of the style, changed: still in sight in Débutant
+    // the colours of the style, changed: still in sight in Confirmé
     await act(async () => useAppStore.getState().setSetting('overlay', { ...useAppStore.getState().settings.overlay, overrides: { accent: '#ff0000' } }))
-    await act(async () => usePreferences.setState({ uiMode: 'debutant' }))
+    await act(async () => usePreferences.setState({ uiMode: 'confirme' }))
     expect(host.textContent).toContain('Couleurs et polices')
     expect(host.textContent).not.toContain('Crédits des sources')
   })
 
   it('offers « Couleur du néon » with the neon style, in every mode, in place of « Accent »', async () => {
     useAppStore.setState({ settings: DEFAULT_SETTINGS })
-    usePreferences.setState({ uiMode: 'debutant' })
+    usePreferences.setState({ uiMode: 'confirme' })
     const host = document.body.appendChild(document.createElement('div'))
     root = createRoot(host)
     await act(async () => root!.render(<OverlayPanel />))

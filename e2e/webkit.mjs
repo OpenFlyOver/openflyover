@@ -72,9 +72,8 @@ async function main() {
     await page.getByRole('button', { name: "Essayer avec l'exemple" }).tap()
     const preview = '[role="region"][aria-label="Vue 3D"]'
     await page.waitForSelector(`${preview} canvas`, { state: 'attached' })
-    // the question of the activity covers the screen of a phone: the film is judged without it
-    await page.getByRole('button', { name: 'Passer', exact: true }).tap()
-    await page.getByRole('dialog').waitFor({ state: 'detached' })
+    // the first track gets its film and plays: nothing is asked
+    await page.getByRole('button', { name: 'Mettre en pause' }).waitFor()
 
     // the terrain shows its photos: not black, not the grey of tiles that never came
     let share = 0
