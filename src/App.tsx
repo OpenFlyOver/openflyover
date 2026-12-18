@@ -18,6 +18,7 @@ import { CameraPanel } from './ui/CameraPanel'
 import { DiagnosticDialog } from './ui/DiagnosticDialog'
 import { OpenChoiceDialog } from './ui/OpenChoiceDialog'
 import { EmptyState } from './ui/EmptyState'
+import { ErrorBoundary } from './ui/ErrorBoundary'
 import { GradingPanel } from './ui/GradingPanel'
 import { HelpDialog } from './ui/HelpDialog'
 import { ModeQuestion } from './ui/ModeChoice'
@@ -613,7 +614,8 @@ export default function App() {
 
   const panel = (tab: ShellTab, children: ReactNode) => (
     <TabPanel key={tab} id={tab} data-testid={`tab-panel-${tab}`} className="tabpanel-frame">
-      {children}
+      {/* a panel that crashes takes only its tab down */}
+      <ErrorBoundary zone>{children}</ErrorBoundary>
     </TabPanel>
   )
 
@@ -796,18 +798,22 @@ export default function App() {
 
         <aside id="export-dock" data-testid="export-dock" className="dock-frame" aria-label={t('shell.dock.export')} hidden={!shell.dockOpen || renderWindow}>
           <SheetHandle onClose={() => !exporting && dispatch({ type: 'close-dock' })} />
-          <Suspense fallback={<p className="type-hint px-4">{t('shell.loading')}</p>}>
-            {dockMounted && <ExportPanel onClose={exporting ? undefined : () => dispatch({ type: 'close-dock' })} />}
-          </Suspense>
+          <ErrorBoundary zone>
+            <Suspense fallback={<p className="type-hint px-4">{t('shell.loading')}</p>}>
+              {dockMounted && <ExportPanel onClose={exporting ? undefined : () => dispatch({ type: 'close-dock' })} />}
+            </Suspense>
+          </ErrorBoundary>
         </aside>
         {phone && shell.inspecting && <BlockTools disabled={exporting} onEdit={() => dispatch({ type: 'edit', open: true })} />}
         {/* the export drawer goes first; on a portrait phone the inspector waits for « Modifier » */}
         <aside className="dock-frame" aria-label={t('shell.dock.inspector')} hidden={shell.dockOpen || !shell.inspecting || (phone && !shell.editing)} inert={exporting}>
           <SheetHandle onClose={() => dispatch({ type: 'edit', open: false })} />
           {shell.inspecting && !shell.dockOpen && (!phone || shell.editing) && (
-            <Suspense>
-              <FilmInspector />
-            </Suspense>
+            <ErrorBoundary zone>
+              <Suspense>
+                <FilmInspector />
+              </Suspense>
+            </ErrorBoundary>
           )}
         </aside>
       </div>
