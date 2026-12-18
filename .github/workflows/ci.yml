@@ -38,6 +38,8 @@ jobs:
           if [ -n "$dups" ]; then echo "Chemins qui ne diffèrent que par la casse :"; echo "$dups"; exit 1; fi
       # the user guide in English and in French, with the same sections, anchors and pictures
       - run: node scripts/check-user-guides.mjs
+      # the architecture notes only cite files that exist
+      - run: npm run check:architecture
 
   test:
     runs-on: ubuntu-latest

@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AlwaysDepth, CanvasTexture, Group, LinearFilter, SRGBColorSpace, Sprite, SpriteMaterial, Vector3 } from 'three'
+import { smoothstep } from '../core/math'
 import { useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
 import { photoPins, pinLit, type PhotoPin } from '../film/photoPins'
@@ -145,11 +146,6 @@ interface PinEntry {
 
 const cameraPosition = new Vector3()
 const projected = new Vector3()
-
-const smooth = (x: number) => {
-  const t = Math.min(1, Math.max(0, x))
-  return t * t * (3 - 2 * t)
-}
 
 function makeSprite(group: Group, name: string, order: number): Sprite {
   // like the labels: always passes the depth test but writes its depth, so the atmosphere (haze, clouds) treats the pin as
@@ -298,7 +294,7 @@ export function PhotoPins() {
       projected.copy(position).project(camera)
       if (projected.z > 1 || Math.abs(projected.x) > 1.2 || Math.abs(projected.y) > 1.2) continue
       const lit = pinLit(pin, timeS)
-      const k = unit * settings.labels.size * (1 - 0.5 * smooth((distance - SHRINK_FROM_M) / (SHRINK_TO_M - SHRINK_FROM_M))) * (lit ? LIT_GROWTH : 1)
+      const k = unit * settings.labels.size * (1 - 0.5 * smoothstep(SHRINK_FROM_M, SHRINK_TO_M, distance)) * (lit ? LIT_GROWTH : 1)
       const box: PinBox = {
         id: pin.id,
         x: ((projected.x + 1) / 2) * size.width,

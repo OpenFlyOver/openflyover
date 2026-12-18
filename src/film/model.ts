@@ -7,10 +7,10 @@
  * Ids are stable (`stop-3`, `text-1`, `auto-4520` for a generated stop) so the timeline can select an item across
  * edits. Pure module (no DOM, React, Three or store).
  */
-import { isRecord, oneOf } from '../core/guards'
+import { isHexColor, isRecord, oneOf } from '../core/guards'
 import { smootherstep } from '../core/math'
 import { CAMERA_RANGES } from '../flyover/cameraSettings'
-import { OVERLAY_ANCHORS, OVERLAY_FONT_IDS, WIDGET_SIZE_MAX, WIDGET_SIZE_MIN, isHexColor, isValidOffset, isValidOverrides } from '../overlay/settings'
+import { OVERLAY_ANCHORS, OVERLAY_FONT_IDS, WIDGET_SIZE_MAX, WIDGET_SIZE_MIN, isValidOffset, isValidOverrides } from '../overlay/settings'
 import type { OverlayAnchor, OverlayFontId, OverlayOverrides, WidgetOffset } from '../overlay/settings'
 import { isValidMarkerLook } from './markerKeys'
 import type { FilmMarkerKey } from './markerKeys'

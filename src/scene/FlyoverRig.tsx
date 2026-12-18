@@ -56,7 +56,7 @@ import type { MarkerFigure, MarkerSettings } from './markerSettings'
 import { createMarkerModel, disposeMarkerModel, hasMarkerModel, standModel } from './markerModels'
 import type { MarkerModel } from './markerModels'
 import { editFilm, useFilmClock, useFilmTrack } from './usePacing'
-import type { HeightSampler } from './trackLineSet'
+import type { HeightSampler } from '../flyover/flights'
 
 // ---------------------------------------------------------------------------
 // Component

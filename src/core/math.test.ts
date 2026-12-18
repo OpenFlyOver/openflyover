@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { clamp, firstIndexAtOrAbove, lastIndexAtOrBelow } from './math'
+import { clamp, firstIndexAtOrAbove, lastIndexAtOrBelow, smoothstep } from './math'
 
 describe('clamp', () => {
   it('bounds a value', () => {
     expect(clamp(-1, 0, 1)).toBe(0)
     expect(clamp(0.5, 0, 1)).toBe(0.5)
     expect(clamp(2, 0, 1)).toBe(1)
+  })
+})
+
+describe('smoothstep', () => {
+  it('eases from 0 at the first edge to 1 at the second, flat outside', () => {
+    expect([5, 10, 15, 20, 25].map((x) => smoothstep(10, 20, x))).toEqual([0, 0, 0.5, 1, 1])
   })
 })
 

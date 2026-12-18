@@ -7,7 +7,7 @@
 import { PerspectiveCamera, Vector3 } from 'three'
 import type { LocalFrame } from '../core/types'
 import type { FilmClock } from '../film/clock'
-import type { HeightSampler } from '../scene/trackLineSet'
+import type { HeightSampler } from './flights'
 import { MIN_TERRAIN_CLEARANCE_M } from './camera'
 import { CAMERA_FOV_DEG } from './cameraSettings'
 import { computeFilmView, lookAtView, type FilmViewOptions } from './filmCamera'

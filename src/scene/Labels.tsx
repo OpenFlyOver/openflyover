@@ -56,8 +56,8 @@ import {
   buildDrapeBuffer,
   computeDrapedPositions,
   type DrapeBuffer,
-  type HeightSampler,
 } from './trackLineSet'
+import type { HeightSampler } from '../flyover/flights'
 import { useDebouncedCallback } from './useDebouncedCallback'
 
 /** Label text size and panel geometry (CSS pixels). */

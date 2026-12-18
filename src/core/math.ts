@@ -31,6 +31,12 @@ export function firstIndexAtOrAbove(sorted: ArrayLike<number>, value: number): n
   return lo
 }
 
+/** 0 at `edge0`, 1 at `edge1`, a cubic ease between (GLSL `smoothstep`). */
+export function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1)
+  return t * t * (3 - 2 * t)
+}
+
 /** 0 → 1 with zero first and second derivatives at both ends. */
 export function smootherstep(x: number): number {
   const t = clamp(x, 0, 1)
