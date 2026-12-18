@@ -2272,7 +2272,7 @@ The interface and the texts drawn into the films and posters exist in **French**
 
 ## The film at import
 
-- **What**: after the first import into an empty project (`runImport`, `src/ui/projectActions.ts`: `first`), `applyAutoFilm(FIRST_AUTO_FILM, figureOfActivity(first track))` applies the « Standard » gabarit with the marker of the activity read from the file, in one undo step, then `setPlaying(true)` starts the preview. Nothing is asked. Opening a saved project, or importing into a project that has tracks, changes no setting.
+- **What**: after the first import into an empty project (`runImport`, `src/ui/projectActions.ts`: `first`), `applyAutoFilm(FIRST_AUTO_FILM, figureOfActivity(first track))` applies the « Standard » gabarit with the marker of the activity read from the file, in one undo step, then `setPlaying(true)` starts the preview. In « Débutant » the same step sets `clouds.quality` to `'low'` (`fastClouds`): the weather of the day stays, exported at its fastest quality. Nothing is asked. Opening a saved project, or importing into a project that has tracks, changes no setting.
 - **Tests**: `ui/autoFilm.test.ts` (« the first track of a project »).
 
 ## Automatic film (« Film automatique »)
