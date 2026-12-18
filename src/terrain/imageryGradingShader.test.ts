@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms } from 'three'
 import { LUMA_WEIGHTS } from '../core/color'
-import { applyContours } from './contourShader'
 import {
   DEFAULT_IMAGERY_GRADING,
   IGN_IMAGERY_GRADING,
@@ -145,7 +144,6 @@ describe('applyImageryGrading', () => {
   function compile() {
     const material = new MeshStandardMaterial()
     applySnow(material)
-    applyContours(material)
     applyImageryGrading(material)
     const shader = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader }
     material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, null as never)

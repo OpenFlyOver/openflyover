@@ -292,7 +292,6 @@ describe('settings and misc', () => {
       water: { enabled: true, strength: 1 },
       snow: { mode: 'meteo', lineM: 2000 },
       trackRibbon: { enabled: false, metric: 'speed', heightM: 250 },
-      contours: { enabled: false, intervalM: 50, opacity: 0.6, color: '#ffffff' },
       markerValue: 'aucune',
       forest: { enabled: false, density: 60 },
       overlay: DEFAULT_OVERLAY,

@@ -1,6 +1,6 @@
 # Atmosphere and scene layers
 
-The look of the scene: atmosphere, colour grading, weather, clouds, water, contour lines, imagery colours, snow, forests and glaciers.
+The look of the scene: atmosphere, colour grading, weather, clouds, water, imagery colours, snow, forests and glaciers.
 
 ## Atmosphere
 
@@ -446,23 +446,6 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, conto
   export) reads « Repères et eau » when the water is drawn (`overlayCredits` `water`, `useWaterStore.polygons`: sea polygons and
   lines count with the lakes).
 
-## Contour lines (« Courbes de niveau »)
-
-Lines on the terrain at every multiple of an altitude step, in « Carte » (`settings.contours { enabled, intervalM, opacity,
-color }`, interval 10–500 m, default off, 50 m, 60 %, white; checked by `isValidContours`).
-
-- **Shader** (`src/terrain/contourShader.ts`): `applyContours(material)` wraps the `onBeforeCompile` of the tile material
-  (after `applySnow`, in `terrain/engine.ts`: it reads the snow's `vSnowPos` and `snowExaggeration`) and adds the lines
-  after `<color_fragment>`, so they come after the snow and take the sun, the shadows, the exposure and the grading like the
-  photo. Altitude = scene height ÷ exaggeration + the drop of the curved ground, like the snow: the interval is in real
-  metres. Line = distance in pixels to the nearest multiple (`fwidth`), about 1 px wide (2 px and stronger for every fifth
-  one), faded out where lines come closer than ~3 px (`contourPx` 0.2–0.4). The patches share one program
-  (`openflyover-terrain-snow-contours-imagery-grading`, with the imagery colours below); `contourOpacity` = 0 skips the code, so
-  nothing changes when off.
-- **Uniforms** (`contourUniforms`): set each frame by `scene/ContourLayer.tsx` from the settings, a pure function of them:
-  the export draws what the preview shows.
-- **Left out**: altitude labels on the lines.
-
 ## Imagery colours (« Couleurs de l’imagerie »)
 
 Six sliders in « Carte › Fond de carte » (`settings.imageryGrading { brightness, contrast, saturation, warmth, tint,
@@ -480,7 +463,7 @@ labels) and cannot fix a yellow image alone. Any imagery source gets it. The ↺
   run by `parseProject` like `withLookOfItsTime`) opens a file that has the key, or has no `imageryGrading`, with the sliders
   of `IGN_IMAGERY_GRADING` times the old value when its source is the IGN photos (a file without the key had it at 1), else
   at 0. No project version change: the old file is told by its keys.
-- **Shader** (`src/terrain/imageryGradingShader.ts`): `applyImageryGrading(material)` is applied after `applyContours`, so its
+- **Shader** (`src/terrain/imageryGradingShader.ts`): `applyImageryGrading(material)` is applied after `applySnow`, so its
   code runs first after `<map_fragment>`, before the snow and the lighting: the sun, the sky, the haze, the track, the labels
   and the overlay are untouched. First « Verdure » (`greenerColour`, tested, the GLSL follows it step by step): in sRGB the
   hue of yellows and beiges leans towards green (up to 24° × `greenery` and 30% more saturation, weighted by the closeness
@@ -490,7 +473,7 @@ labels) and cannot fix a yellow image alone. Any imagery source gets it. The ↺
   (slope 2^contrast).
 - **Uniforms** (`imageryGradingUniforms`): set each frame by `TerrainLayer` from `shaderParams`, which is null when the six are 0:
   `imageryGradeOn` is then 0 and the code is skipped (`if (imageryGradeOn > 0.0)`), so the cost at 0 is one test. No tile is rebuilt.
-  The programs stay shared (`openflyover-terrain-snow-contours-imagery-grading`).
+  The programs stay shared (`openflyover-terrain-snow-imagery-grading`).
 
 ## Snow (« Neige »)
 

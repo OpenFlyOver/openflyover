@@ -1,6 +1,6 @@
 /**
  * « Mesurer le coût des couches » (Réglages › Diagnostic): the time of an image of the film with each layer off in turn
- * (clouds, shadows, atmosphere, forest, water, contour lines, 3D labels, 3D marker model, motion blur, overlay) and with half the pixels, measured on the
+ * (clouds, shadows, atmosphere, forest, water, 3D labels, 3D marker model, motion blur, overlay) and with half the pixels, measured on the
  * device itself. A phone has no GPU timer (Safari), so this is the only way to know which layer to lighten there.
  * Each measure is a short window of the film exported without encoding (`probe`, `layerCostRun.ts`); this file is pure
  * (tested): the list of layers, the sequencing with injected dependencies, and the lines of the report (in French, as the
@@ -27,7 +27,6 @@ export const LAYER_VARIANTS: readonly LayerVariant[] = [
   { id: 'atmosphere', label: 'sans atmosphère', apply: (s) => (s.atmosphere ? { ...s, atmosphere: false } : null) },
   { id: 'forest', label: 'sans forêt', apply: (s) => (s.forest.enabled ? { ...s, forest: { ...s.forest, enabled: false } } : null) },
   { id: 'water', label: 'sans eau', apply: (s) => (s.water.enabled ? { ...s, water: { ...s.water, enabled: false } } : null) },
-  { id: 'contours', label: 'sans courbes de niveau', apply: (s) => (s.contours.enabled ? { ...s, contours: { ...s.contours, enabled: false } } : null) },
   {
     id: 'labels',
     label: 'sans étiquettes 3D',
