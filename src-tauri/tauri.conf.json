@@ -57,7 +57,11 @@
         "role": "Editor",
         "rank": "Owner",
         "exportedType": { "identifier": "io.github.openflyover.openflyover.project", "conformsTo": ["public.data"] }
-      }
+      },
+      { "ext": ["gpx"], "name": "Trace GPX", "description": "Trace GPX", "mimeType": "application/gpx+xml", "role": "Viewer", "rank": "Alternate" },
+      { "ext": ["kml"], "name": "Trace KML", "description": "Trace KML", "mimeType": "application/vnd.google-earth.kml+xml", "role": "Viewer", "rank": "Alternate" },
+      { "ext": ["kmz"], "name": "Trace KMZ", "description": "Trace KMZ", "mimeType": "application/vnd.google-earth.kmz", "role": "Viewer", "rank": "Alternate" },
+      { "ext": ["fit", "igc"], "name": "Trace FIT ou IGC", "description": "Trace FIT ou IGC", "role": "Viewer", "rank": "Alternate" }
     ],
     "linux": {
       "deb": {
