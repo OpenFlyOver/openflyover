@@ -180,7 +180,7 @@ describe('TopBar: the window buttons of the desktop app', () => {
 })
 
 describe('TopBar: the OpenFlyover menu', () => {
-  const ENTRIES = ['Mes projets', 'Nouveautés', "Guide d'utilisation", 'Raccourcis clavier', 'À propos et mises à jour']
+  const ENTRIES = ['Mes projets', 'Nouveautés', "Guide d'utilisation", 'Revoir la visite guidée', 'Raccourcis clavier', 'À propos et mises à jour']
   const rows = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
   const mount = async (onHelp = () => {}) => {
     const host = document.body.appendChild(document.createElement('div'))
@@ -221,10 +221,10 @@ describe('TopBar: the OpenFlyover menu', () => {
     const onHelp = vi.fn()
     const { root, logo } = await mount(onHelp)
     await act(async () => logo.click())
-    await act(async () => rows()[3].click())
+    await act(async () => rows()[4].click())
     expect(onHelp).toHaveBeenCalledOnce()
     await act(async () => logo.click())
-    await act(async () => rows()[4].click())
+    await act(async () => rows()[5].click())
     // the dialog is loaded on demand
     await act(async () => vi.dynamicImportSettled())
     expect(document.body.textContent).toMatch(/Version\s*: \S+/)
@@ -267,7 +267,7 @@ describe('TopBar: the OpenFlyover menu', () => {
     await act(async () => more.click())
     expect(rows().map((r) => r.textContent)).toEqual([...ENTRIES, 'Ouvrir…', 'Enregistrer'])
     expect(document.querySelectorAll('[role="separator"]')).toHaveLength(1)
-    expect(rows()[4].nextElementSibling?.getAttribute('role')).toBe('separator')
+    expect(rows()[ENTRIES.length - 1].nextElementSibling?.getAttribute('role')).toBe('separator')
     act(() => root.unmount())
     vi.unstubAllGlobals()
   })
