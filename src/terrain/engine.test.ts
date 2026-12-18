@@ -1,15 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Frustum, Matrix4, Mesh, PerspectiveCamera, Texture, Vector3 } from 'three'
 import type { MeshStandardMaterial } from 'three'
-import type {
-  HeightGrid,
-  ImagerySource,
-  LonLatBounds,
-  TerrainEngineOptions,
-  TerrainSource,
-  TileFetcher,
-  TileKey,
-} from '../core/types'
+import type { HeightGrid, ImagerySource, LonLatBounds, TerrainEngineOptions, TerrainSource, TileFetcher, TileKey } from '../core/types'
 import { DEFAULT_SETTLE, settle as settleView } from '../export/capture'
 import { createLocalFrame } from '../geo/ellipsoid'
 import { tileKeyString, tileXToLon, tileYToLat, tilesForBounds, zoomForTileBudget } from '../geo/mercator'
@@ -215,7 +207,9 @@ afterEach(() => {
 
 /** Measured with the code before the allocation-free sampler (`sampleHeight`), on the relief of the test below. */
 const GOLDEN_HEIGHTS = [3155.2381257334173, 2235.8323928189325, 2385.5599238246637, 1665.2910642942363, 1979.4281493185972, 2216.650056721362]
-const GOLDEN_CLEARANCES = [-273.8769027401613, 85.57436192387104, -563.3075770864134, -245.59193430973846, 120.7502592295159, 119.81120563374316, -355.1026891223364, 166.07386544786095]
+const GOLDEN_CLEARANCES = [
+  -273.8769027401613, 85.57436192387104, -563.3075770864134, -245.59193430973846, 120.7502592295159, 119.81120563374316, -355.1026891223364, 166.07386544786095,
+]
 
 // ---------------------------------------------------------------------------
 // Tests
@@ -226,7 +220,15 @@ describe('createTerrainEngine', () => {
     const engine = engineWith(createFakeDeps())
     expect(engine.group.name).toBe('terrain')
     expect(engine.group.children).toHaveLength(0)
-    expect(engine.stats).toEqual({ visibleTiles: 0, loadedTiles: 0, pendingTiles: 0, failedTiles: 0, pendingVisibleTiles: 0, missingVisibleTiles: 0, lodFactor: 1 })
+    expect(engine.stats).toEqual({
+      visibleTiles: 0,
+      loadedTiles: 0,
+      pendingTiles: 0,
+      failedTiles: 0,
+      pendingVisibleTiles: 0,
+      missingVisibleTiles: 0,
+      lodFactor: 1,
+    })
   })
 
   it('counts apart the tiles the view waits for (pendingVisibleTiles excludes culled tiles)', async () => {
@@ -452,7 +454,11 @@ describe('createTerrainEngine', () => {
     const deps = createFakeDeps()
     const load = deps.loadImageryTexture as ReturnType<typeof vi.fn>
     let clock = 0
-    const engine = createTerrainEngine(makeOptions({ maxZoom: ROOT_ZOOM, imageryZoomOffset: 1 }), { ...deps, now: () => clock }, { maxLoadAttempts: 2, retryDelayMs: 1000 })
+    const engine = createTerrainEngine(
+      makeOptions({ maxZoom: ROOT_ZOOM, imageryZoomOffset: 1 }),
+      { ...deps, now: () => clock },
+      { maxLoadAttempts: 2, retryDelayMs: 1000 },
+    )
     engines.push(engine)
     const far = cameraAbove(5_000_000)
     for (let i = 0; i < 4; i++) {
@@ -802,7 +808,15 @@ describe('createTerrainEngine', () => {
     expect(deps.heightField.clear).toHaveBeenCalled()
     for (const spy of textureDispose) expect(spy).toHaveBeenCalled()
     // stats reflect the empty tree right away, not only after the next update()
-    expect(engine.stats).toEqual({ visibleTiles: 0, loadedTiles: 0, pendingTiles: 0, failedTiles: 0, pendingVisibleTiles: 0, missingVisibleTiles: 0, lodFactor: 1 })
+    expect(engine.stats).toEqual({
+      visibleTiles: 0,
+      loadedTiles: 0,
+      pendingTiles: 0,
+      failedTiles: 0,
+      pendingVisibleTiles: 0,
+      missingVisibleTiles: 0,
+      lodFactor: 1,
+    })
 
     engine.update(camera, 1000)
     expect(engine.stats.loadedTiles).toBe(0)
@@ -922,7 +936,15 @@ describe('createTerrainEngine', () => {
     await settle()
 
     expect(engine.group.children).toHaveLength(0)
-    expect(engine.stats).toEqual({ visibleTiles: 0, loadedTiles: 0, pendingTiles: 0, failedTiles: 0, pendingVisibleTiles: 0, missingVisibleTiles: 0, lodFactor: 1 })
+    expect(engine.stats).toEqual({
+      visibleTiles: 0,
+      loadedTiles: 0,
+      pendingTiles: 0,
+      failedTiles: 0,
+      pendingVisibleTiles: 0,
+      missingVisibleTiles: 0,
+      lodFactor: 1,
+    })
     expect(deps.heightField.clear).toHaveBeenCalled()
     // the injected fetcher is not owned by the engine
     expect(deps.fetcher.clear).not.toHaveBeenCalled()
@@ -997,21 +1019,54 @@ describe('createTerrainEngine', () => {
       await settle()
     }
     // inside the tiles drawn, and (last two) outside the area: the height field's answer (the fake one: lon + lat)
-    const points: Array<[number, number]> = [[6.9, 45.9], [6.75, 45.8], [7.05, 46.0], [6.61, 45.71], [7.19, 46.09], [6.9123, 45.8777]]
+    const points: Array<[number, number]> = [
+      [6.9, 45.9],
+      [6.75, 45.8],
+      [7.05, 46.0],
+      [6.61, 45.71],
+      [7.19, 46.09],
+      [6.9123, 45.8777],
+    ]
     points.forEach(([lon, lat], i) => expect(engine.sampleHeight(lon, lat)).toBeCloseTo(GOLDEN_HEIGHTS[i], 9))
     expect(engine.sampleHeight(7.5, 46.5)).toBeCloseTo(7.5 + 46.5, 9)
     // lines of sight: cameras 4 to 12 km up, to labels 60 m over the relief
     const clearanceAt = reliefClearance(engine, FRAME, 1)!
     const clearances = [
-      [[-9000, 5200, 9000], [6.9, 45.9]],
-      [[-6000, 6500, 6000], [6.75, 45.8]],
-      [[-2000, 9000, 3000], [7.05, 46.0]],
-      [[5000, 7000, -2000], [6.9123, 45.8777]],
-      [[-9000, 4400, 9000], [6.7, 45.85]],
-      [[-9000, 12000, 9000], [6.9, 45.9]],
-      [[-3000, 8000, 4000], [6.95, 45.92]],
-      [[-9000, 6000, 8000], [6.82, 45.86]],
-    ].map(([from, [lon, lat]]) => lineOfSightClearance(new Vector3(...(from as [number, number, number])), FRAME.toLocal(lon, lat, hill(lon, lat) + 60), clearanceAt))
+      [
+        [-9000, 5200, 9000],
+        [6.9, 45.9],
+      ],
+      [
+        [-6000, 6500, 6000],
+        [6.75, 45.8],
+      ],
+      [
+        [-2000, 9000, 3000],
+        [7.05, 46.0],
+      ],
+      [
+        [5000, 7000, -2000],
+        [6.9123, 45.8777],
+      ],
+      [
+        [-9000, 4400, 9000],
+        [6.7, 45.85],
+      ],
+      [
+        [-9000, 12000, 9000],
+        [6.9, 45.9],
+      ],
+      [
+        [-3000, 8000, 4000],
+        [6.95, 45.92],
+      ],
+      [
+        [-9000, 6000, 8000],
+        [6.82, 45.86],
+      ],
+    ].map(([from, [lon, lat]]) =>
+      lineOfSightClearance(new Vector3(...(from as [number, number, number])), FRAME.toLocal(lon, lat, hill(lon, lat) + 60), clearanceAt),
+    )
     clearances.forEach((clearance, i) => expect(clearance).toBeCloseTo(GOLDEN_CLEARANCES[i], 6))
   })
 
@@ -1085,7 +1140,11 @@ function cameraAt(x: number, z: number, heightM: number): PerspectiveCamera {
 
 describe('tile budget', () => {
   const names = (engine: { group: { children: unknown[] } }, onlyVisible = false) =>
-    new Set(meshesOf(engine).filter((m) => !onlyVisible || m.visible).map((m) => m.name))
+    new Set(
+      meshesOf(engine)
+        .filter((m) => !onlyVisible || m.visible)
+        .map((m) => m.name),
+    )
 
   /** Three views side by side, each settled; returns what was loaded and drawn after each, and the engine. */
   async function threeViews(tuning: Partial<EngineTuning>) {
@@ -1392,11 +1451,7 @@ describe('tile budget', () => {
       const deps = createFakeDeps()
       let t = 0
       deps.now = () => t
-      const engine = engineWith(
-        deps,
-        { area: AREA_WIDE, maxZoom: 14, segments: 64, errorTargetPx: 8 },
-        tuning,
-      )
+      const engine = engineWith(deps, { area: AREA_WIDE, maxZoom: 14, segments: 64, errorTargetPx: 8 }, tuning)
       const at = (i: number) => {
         const x = -37_000 + 80 * i
         const z = 3000 * Math.sin(i / 300)
@@ -1806,9 +1861,7 @@ describe('export: the view is final when the settle loop returns', () => {
     expect(deps.loadImageryTexture).toHaveBeenCalledTimes(DEFAULT_TUNING.exportMaxLoadAttempts * ROOT_KEYS.length)
     expect(drawn(engine)).toHaveLength(ROOT_KEYS.length)
     expect(engine.stats.missingVisibleTiles).toBe(ROOT_KEYS.length)
-    expect(viewTileFailures(engine).map((f) => [f.layer, f.cause, f.givenUp])).toEqual(
-      ROOT_KEYS.map(() => ['imagerie', 'imagerie incomplète', true]),
-    )
+    expect(viewTileFailures(engine).map((f) => [f.layer, f.cause, f.givenUp])).toEqual(ROOT_KEYS.map(() => ['imagerie', 'imagerie incomplète', true]))
   })
 
   it('gives up at the timeout when tiles never arrive: not settled, still pending', async () => {

@@ -26,7 +26,8 @@ const messages: Messages['inspector'] = {
   'shot.sunHint.day.closing': 'Die Sonne wechselt während der Einstellung von der Uhrzeit der Ankunft ins volle Tageslicht.',
   'shot.sunHint.flyover.opening': 'Die Sonne der Startzeit, wie im Überflug.',
   'shot.sunHint.flyover.closing': 'Die Sonne der Ankunftszeit, wie im Überflug.',
-  'shot.sunHint.accelerated.opening': 'Beschleunigt: Die Sonne beginnt {hours} h vor dem Start und wird bis zur Uhrzeit des Überflugs langsamer; die Schatten wandern über das Gelände.',
+  'shot.sunHint.accelerated.opening':
+    'Beschleunigt: Die Sonne beginnt {hours} h vor dem Start und wird bis zur Uhrzeit des Überflugs langsamer; die Schatten wandern über das Gelände.',
   'shot.sunHint.accelerated.closing': 'Beschleunigt: Die Sonne startet bei der Ankunftszeit und rückt um {hours} h vor; die Schatten wandern über das Gelände.',
   'shot.sun.day': 'Volles Tageslicht',
   'shot.sun.flyover': 'Uhrzeit des Überflugs',
@@ -160,7 +161,8 @@ const messages: Messages['inspector'] = {
   'markerKey.edgeColor': 'Badge-Randfarbe',
   'markerKey.size': 'Größe',
   'markerKey.resetLook': 'Aussehen aus dem Reiter Track übernehmen',
-  'markerKey.hint': 'Bei {distance}, {time} im Film: Der Marker nimmt dieses Aussehen an, per Überblendung auf einem kurzen Abschnitt um diesen Punkt (weniger als eine Filmsekunde). Vor dem ersten Keyframe hat er das Aussehen aus dem Reiter Track. Aus dem Reiter bleiben: Beschriftung ({label}), Stiel ({stick}).',
+  'markerKey.hint':
+    'Bei {distance}, {time} im Film: Der Marker nimmt dieses Aussehen an, per Überblendung auf einem kurzen Abschnitt um diesen Punkt (weniger als eine Filmsekunde). Vor dem ersten Keyframe hat er das Aussehen aus dem Reiter Track. Aus dem Reiter bleiben: Beschriftung ({label}), Stiel ({stick}).',
   'markerKey.hint3d': 'Bei {distance}, {time}: Der Marker nimmt dieses Aussehen an, per Überblendung.',
   'text.text': 'Text',
   'text.subtitle': 'Untertitel',
@@ -212,7 +214,8 @@ const messages: Messages['inspector'] = {
   'stage.autoDuration': 'Automatische Dauer',
   'stage.flightDuration': 'Überflugdauer',
   'stage.autoHint': 'Automatisch: der Anteil der Überflugdauer, der proportional zur Distanz der Etappe ist.',
-  'stage.fixedHint': 'Feste Dauer: Stopps der Etappe eingeschlossen, Übergänge nicht. Die anderen Etappen behalten ihren Anteil und der Film ändert sich entsprechend.',
+  'stage.fixedHint':
+    'Feste Dauer: Stopps der Etappe eingeschlossen, Übergänge nicht. Die anderen Etappen behalten ihren Anteil und der Film ändert sich entsprechend.',
   'stage.dragHint': 'Den rechten Rand des Blocks auf der Zeitleiste zu ziehen stellt ebenfalls diese Dauer ein.',
   'stageCard.title': 'Etappenkarte {n}',
   'dayCard.title': 'Tageskarte {n}',

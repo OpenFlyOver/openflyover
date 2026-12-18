@@ -30,6 +30,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # the code is laid out by the formatter (`npm run format`), never by hand
+      - run: npm run format:check
       # two paths that differ only in casing (ui/TrackTools.tsx and ui/trackTools.ts, once) build on Linux and fail on
       # Windows and macOS, where the desktop installers are made
       - name: Paths that differ only in casing

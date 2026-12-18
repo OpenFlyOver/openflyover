@@ -34,22 +34,50 @@ import type { AppliedTool } from './applyTrackTool'
 const TOOLS = TOOL_IDS
 
 const TOOL_NAMES: Record<ToolId, string> = {
-  get trim() { return t('track.tools.trim.name') },
-  get cut() { return t('track.tools.cut.name') },
-  get spikes() { return t('track.tools.spikes.name') },
-  get pauses() { return t('track.tools.pauses.name') },
-  get simplify() { return t('track.tools.simplify.name') },
-  get reverse() { return t('track.tools.reverse.name') },
-  get shift() { return t('track.tools.shift.name') },
+  get trim() {
+    return t('track.tools.trim.name')
+  },
+  get cut() {
+    return t('track.tools.cut.name')
+  },
+  get spikes() {
+    return t('track.tools.spikes.name')
+  },
+  get pauses() {
+    return t('track.tools.pauses.name')
+  },
+  get simplify() {
+    return t('track.tools.simplify.name')
+  },
+  get reverse() {
+    return t('track.tools.reverse.name')
+  },
+  get shift() {
+    return t('track.tools.shift.name')
+  },
 }
 const TOOL_HINTS: Record<ToolId, string> = {
-  get trim() { return t('track.tools.trim.hint') },
-  get cut() { return t('track.tools.cut.hint') },
-  get spikes() { return t('track.tools.spikes.hint') },
-  get pauses() { return t('track.tools.pauses.hint') },
-  get simplify() { return t('track.tools.simplify.hint') },
-  get reverse() { return t('track.tools.reverse.hint') },
-  get shift() { return t('track.tools.shift.hint') },
+  get trim() {
+    return t('track.tools.trim.hint')
+  },
+  get cut() {
+    return t('track.tools.cut.hint')
+  },
+  get spikes() {
+    return t('track.tools.spikes.hint')
+  },
+  get pauses() {
+    return t('track.tools.pauses.hint')
+  },
+  get simplify() {
+    return t('track.tools.simplify.hint')
+  },
+  get reverse() {
+    return t('track.tools.reverse.hint')
+  },
+  get shift() {
+    return t('track.tools.shift.hint')
+  },
 }
 
 /** Tools that read or move the clock of the points. */
@@ -136,12 +164,34 @@ function ToolFrame({ track, tool, next, marks, handles, anchors, refused, onAppl
 }
 
 /** A slider over the points of the track, its value written as the distance from the start. */
-function PointSlider({ label, track, value, min, max, onChange }: { label: string; track: Track; value: number; min: number; max: number; onChange(i: number): void }) {
+function PointSlider({
+  label,
+  track,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string
+  track: Track
+  value: number
+  min: number
+  max: number
+  onChange(i: number): void
+}) {
   const dist = trackPathOf(track).dist
   return (
     <div className="field">
       <span className="type-label">{label}</span>
-      <Slider aria-label={label} min={min} max={Math.max(min, max)} step={1} value={value} onChange={onChange} format={(i) => formatDistance(dist[Math.min(i, dist.length - 1)] ?? 0)} />
+      <Slider
+        aria-label={label}
+        min={min}
+        max={Math.max(min, max)}
+        step={1}
+        value={value}
+        onChange={onChange}
+        format={(i) => formatDistance(dist[Math.min(i, dist.length - 1)] ?? 0)}
+      />
     </div>
   )
 }
@@ -154,9 +204,32 @@ function TrimDialog({ track, onApplied }: DialogProps) {
   const removed = [...(range.from > 0 ? [{ from: 0, to: range.from - 1 }] : []), ...(range.to < last ? [{ from: range.to + 1, to: last }] : [])]
   const refused = next === track.segments && removed.length > 0
   return (
-    <ToolFrame track={track} tool="trim" next={next} marks={marks} handles={{ range, onChange: setRange }} anchors={{ removed }} refused={refused} onApplied={onApplied}>
-      <PointSlider label={t('track.tools.trim.start')} track={track} value={range.from} min={0} max={range.to - 1} onChange={(from) => setRange({ ...range, from })} />
-      <PointSlider label={t('track.tools.trim.end')} track={track} value={range.to} min={range.from + 1} max={last} onChange={(to) => setRange({ ...range, to })} />
+    <ToolFrame
+      track={track}
+      tool="trim"
+      next={next}
+      marks={marks}
+      handles={{ range, onChange: setRange }}
+      anchors={{ removed }}
+      refused={refused}
+      onApplied={onApplied}
+    >
+      <PointSlider
+        label={t('track.tools.trim.start')}
+        track={track}
+        value={range.from}
+        min={0}
+        max={range.to - 1}
+        onChange={(from) => setRange({ ...range, from })}
+      />
+      <PointSlider
+        label={t('track.tools.trim.end')}
+        track={track}
+        value={range.to}
+        min={range.from + 1}
+        max={last}
+        onChange={(to) => setRange({ ...range, to })}
+      />
     </ToolFrame>
   )
 }
@@ -169,8 +242,24 @@ function CutDialog({ track, onApplied }: DialogProps) {
   const [mode, setMode] = useState<CutMode>('join')
   const next = useMemo(() => cutSection(track.segments, range.from, range.to, mode), [track, range, mode])
   return (
-    <ToolFrame track={track} tool="cut" next={next} marks={[range]} handles={{ range, onChange: setRange }} anchors={{ removed: [range] }} refused={next === track.segments && range.to >= range.from} onApplied={onApplied}>
-      <PointSlider label={t('track.tools.cut.from')} track={track} value={range.from} min={0} max={range.to} onChange={(from) => setRange({ ...range, from })} />
+    <ToolFrame
+      track={track}
+      tool="cut"
+      next={next}
+      marks={[range]}
+      handles={{ range, onChange: setRange }}
+      anchors={{ removed: [range] }}
+      refused={next === track.segments && range.to >= range.from}
+      onApplied={onApplied}
+    >
+      <PointSlider
+        label={t('track.tools.cut.from')}
+        track={track}
+        value={range.from}
+        min={0}
+        max={range.to}
+        onChange={(from) => setRange({ ...range, from })}
+      />
       <PointSlider label={t('track.tools.cut.to')} track={track} value={range.to} min={range.from} max={last} onChange={(to) => setRange({ ...range, to })} />
       <div className="field">
         <RadioGroup<CutMode> wrap aria-label={t('track.tools.cut.mode')} aria-describedby={`${id}-mode`} value={mode} onChange={setMode}>
@@ -223,7 +312,13 @@ function PausesDialog({ track, onApplied }: DialogProps) {
         </div>
         <div className="field">
           <span className="type-label">{t('track.tools.pauses.duration')}</span>
-          <Slider aria-label={t('track.tools.pauses.duration')} {...PAUSE_DURATION_RANGE} value={minDurationS} onChange={setDuration} format={(v) => t('format.seconds', { value: v })} />
+          <Slider
+            aria-label={t('track.tools.pauses.duration')}
+            {...PAUSE_DURATION_RANGE}
+            value={minDurationS}
+            onChange={setDuration}
+            format={(v) => t('format.seconds', { value: v })}
+          />
         </div>
       </div>
       {pauses.length === 0 ? (
@@ -252,7 +347,14 @@ function SimplifyDialog({ track, onApplied }: DialogProps) {
     <ToolFrame track={track} tool="simplify" next={next} onApplied={onApplied}>
       <div className="field">
         <span className="type-label">{t('track.tools.simplify.tolerance')}</span>
-        <Slider aria-label={t('track.tools.simplify.tolerance')} {...SIMPLIFY_RANGE} value={toleranceM} onChange={setTolerance} format={(v) => `${formatNumber(v, 1)} m`} wide={false} />
+        <Slider
+          aria-label={t('track.tools.simplify.tolerance')}
+          {...SIMPLIFY_RANGE}
+          value={toleranceM}
+          onChange={setTolerance}
+          format={(v) => `${formatNumber(v, 1)} m`}
+          wide={false}
+        />
         {toleranceM > SIMPLIFY_WARNING_M && (
           <p className="type-hint font-semibold text-(--text-info)" role="status">
             {t('track.tools.simplify.warning', { value: SIMPLIFY_WARNING_M })}
@@ -397,7 +499,11 @@ function TrackToolsWindow({ track, onClose }: { track: Track; onClose(): void })
           <div className="flex flex-col gap-3">
             <PreviewSlot value={slot}>{Panel && <Panel key={`${tool}:${version}`} track={track} onApplied={setApplied} />}</PreviewSlot>
             {applied && applied.segments === track.segments && (
-              <p className="flex items-center justify-between gap-2 rounded-sm bg-surface-card p-2 font-semibold text-text-1" role="status" data-testid="track-tools-applied">
+              <p
+                className="flex items-center justify-between gap-2 rounded-sm bg-surface-card p-2 font-semibold text-text-1"
+                role="status"
+                data-testid="track-tools-applied"
+              >
                 {appliedText(applied, track.name)}
                 <Button size="sm" onClick={applied.undo}>
                   {t('common.undo')}

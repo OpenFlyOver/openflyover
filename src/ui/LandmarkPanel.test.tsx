@@ -153,7 +153,11 @@ describe('LandmarkPanel: the points of interest, and the landmarks in the window
     expect(useAppStore.getState().playback.progress).toBeCloseTo(0.5, 6)
 
     await select('Lac Vert')
-    await act(async () => [...document.body.querySelectorAll<HTMLButtonElement>('[data-testid="selected-landmark"] button')].find((b) => b.textContent === 'Aller à ce repère')!.click())
+    await act(async () =>
+      [...document.body.querySelectorAll<HTMLButtonElement>('[data-testid="selected-landmark"] button')]
+        .find((b) => b.textContent === 'Aller à ce repère')!
+        .click(),
+    )
     expect(useAppStore.getState().playback.progress).toBeCloseTo(3000 / track.stats.distanceM, 6)
     // a marker is not a click on the profile
     expect(card('Repère précédent')).not.toBeNull()
@@ -225,7 +229,8 @@ describe('LandmarkPanel: the points of interest, and the landmarks in the window
   it('« Masquer »: each click on a marker hides it or shows it again; M hides the one selected and selects the next', async () => {
     const { root, openMap, select, profileMarker, mapMarker } = await mount({ ...DEFAULT_FILM })
     await openMap()
-    const tool = (label: string) => [...document.body.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((i) => i.closest('label')?.textContent === label)!
+    const tool = (label: string) =>
+      [...document.body.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((i) => i.closest('label')?.textContent === label)!
     await act(async () => tool('Masquer').click())
     await act(async () => mapMarker('Col de Voza').click())
     expect(useAppStore.getState().settings.landmarks.hiddenIds).toEqual(['node/1'])
@@ -243,11 +248,14 @@ describe('LandmarkPanel: the points of interest, and the landmarks in the window
   it('« Choisir une zone »: a stretch dragged over the profile takes its landmarks, hidden or back to auto in one step', async () => {
     const { root, openMap } = await mount({ ...DEFAULT_FILM })
     await openMap()
-    const tool = [...document.body.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((i) => i.closest('label')?.textContent === 'Choisir une zone')!
+    const tool = [...document.body.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find(
+      (i) => i.closest('label')?.textContent === 'Choisir une zone',
+    )!
     await act(async () => tool.click())
     const profile = document.body.querySelector<HTMLElement>('[data-testid="landmark-profile"]')!
     profile.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 100, right: 1000, bottom: 100, x: 0, y: 0, toJSON: () => ({}) })
-    const pointer = (type: string, clientX: number) => Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX }), { pointerId: 1, isPrimary: true, pointerType: 'mouse' })
+    const pointer = (type: string, clientX: number) =>
+      Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX }), { pointerId: 1, isPrimary: true, pointerType: 'mouse' })
     // the whole track: both landmarks
     await act(async () => void profile.dispatchEvent(pointer('pointerdown', 0)))
     await act(async () => void profile.dispatchEvent(pointer('pointermove', 1000)))
@@ -316,7 +324,11 @@ describe('LandmarkPanel: the points of interest, and the landmarks in the window
     const { host, root } = await mount({ ...DEFAULT_FILM })
     const radios = () => [...host.querySelectorAll<HTMLInputElement>('[role="radiogroup"][aria-labelledby$="-density"] input[type="radio"]')]
     expect(host.textContent).toContain('Densité')
-    expect(radios().map((r) => [r.value, r.checked])).toEqual([['few', true], ['normal', false], ['many', false]])
+    expect(radios().map((r) => [r.value, r.checked])).toEqual([
+      ['few', true],
+      ['normal', false],
+      ['many', false],
+    ])
     await act(async () => radios()[2].click())
     expect(useAppStore.getState().settings.landmarks.density).toBe('many')
     expect(radios().map((r) => r.checked)).toEqual([false, false, true])
@@ -357,7 +369,8 @@ describe('LandmarkPanel: the points of interest, and the landmarks in the window
 
   it('« Records de la sortie » is one switch: off, the records are gone from the list and the recompute button waits; on, they are back', async () => {
     const { host, root, button } = await mount({ ...DEFAULT_FILM })
-    const records = () => [...host.querySelectorAll<HTMLInputElement>('input[role="switch"]')].find((i) => i.closest('label')?.textContent?.includes('Records de la sortie'))!
+    const records = () =>
+      [...host.querySelectorAll<HTMLInputElement>('input[role="switch"]')].find((i) => i.closest('label')?.textContent?.includes('Records de la sortie'))!
     expect(records().checked).toBe(true)
     expect(button('Recalculer les records').disabled).toBe(false)
     await act(async () => records().click())
@@ -372,7 +385,13 @@ describe('LandmarkPanel: the points of interest, and the landmarks in the window
 
   describe('« Recalculer les records »', () => {
     const RECORD = { ...landmark('record:t:steepestClimb', 'record', 'Montée la plus raide · 18 % sur 400 m', 3500, 0), recordKind: 'steepestClimb' as const }
-    const autoStop = (atM: number, ref: string) => ({ id: `auto-${atM}`, atM, durationS: 4, camera: 'orbite' as const, source: { kind: 'landmark' as const, ref } })
+    const autoStop = (atM: number, ref: string) => ({
+      id: `auto-${atM}`,
+      atM,
+      durationS: 4,
+      camera: 'orbite' as const,
+      source: { kind: 'landmark' as const, ref },
+    })
     const byHand = { id: 'stop-1', atM: 4800, durationS: 4, camera: 'orbite' as const, source: { kind: 'manual' as const } }
 
     it('brings the automatic stops of the records in line in one undo step, leaves the others, tells what changed and « Annuler » puts it back', async () => {
@@ -383,7 +402,10 @@ describe('LandmarkPanel: the points of interest, and the landmarks in the window
       await act(async () => button('Recalculer les records').click())
       expect(found.recomputed).toBe(1)
       const film = useAppStore.getState().settings.film
-      expect(film.stops.map((s) => [s.id, s.source?.ref])).toEqual([['auto-3500', 'record:t:steepestClimb'], ['stop-1', undefined]])
+      expect(film.stops.map((s) => [s.id, s.source?.ref])).toEqual([
+        ['auto-3500', 'record:t:steepestClimb'],
+        ['stop-1', undefined],
+      ])
       const [toast] = useToastStore.getState().toasts
       expect(toast.text).toBe('1 record retiré, 1 record ajouté')
       expect(toast.action?.label).toBe('Annuler')
@@ -414,7 +436,10 @@ describe('LandmarkPanel in a « Bilan »', () => {
     const { host, root } = await mount(DEFAULT_SETTINGS.film)
     const other = buildTrack({ name: 'Autre', source: 'gpx', segments: [{ points }] })
     await act(async () =>
-      useAppStore.setState((s) => ({ tracks: [track, { ...other, id: 'other' }], settings: { ...s.settings, race: { ...s.settings.race, enabled: false, sequence: true, bilan: true } } })),
+      useAppStore.setState((s) => ({
+        tracks: [track, { ...other, id: 'other' }],
+        settings: { ...s.settings, race: { ...s.settings.race, enabled: false, sequence: true, bilan: true } },
+      })),
     )
     const toggle = host.querySelector<HTMLInputElement>('input[role="switch"]')!
     expect(toggle.disabled).toBe(true)

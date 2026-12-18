@@ -88,7 +88,10 @@ const messages: Messages['marker'] = {
   'track.width': 'Grosor del track',
   'track.dash': 'Trazo',
   'section.title': 'Marcador',
-  'section.keyed': { one: '{count} fotograma clave de marcador cambia el aspecto en el track: este panel ajusta el aspecto anterior.', other: '{count} fotogramas clave de marcador cambian el aspecto en el track: este panel ajusta el aspecto anterior al primero.' },
+  'section.keyed': {
+    one: '{count} fotograma clave de marcador cambia el aspecto en el track: este panel ajusta el aspecto anterior.',
+    other: '{count} fotogramas clave de marcador cambian el aspecto en el track: este panel ajusta el aspecto anterior al primero.',
+  },
   'section.shape': 'Forma',
   'section.style': 'Estilo',
   'section.figurine': 'Figura',

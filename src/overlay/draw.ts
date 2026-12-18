@@ -25,8 +25,38 @@ import { openMeteoAttribution } from '../weather/openMeteo'
 import type { WeatherSummary } from '../weather/series'
 import { OPEN_METEO_SHORT, recordedAtProgress } from './data'
 import type { BilanCumul, LeaderboardRow, OverlayFrame, OverlayTrack } from './data'
-import type { CardExtras, CardFigure, CardWindow, CounterId, CreditsPosition, EndCardSettings, LaidOutWidget, LogoSettings, TitleCardSettings, OverlayAnchor, OverlayFontId, OverlayOverrides, OverlaySettings, PlacedWidget, StyledWidget, WidgetOffset } from './settings'
-import { CARD_FADE_OUT, CARD_FIGURES, COUNTER_IDS, BILAN_CARD_FIGURES, DEFAULT_TEXT_BACKING, END_CARD_FIGURES, EDGE_MARGIN, SAFE_MARGIN, fitWindow, inStyleSlot, placedSettings, widgetOverrides } from './settings'
+import type {
+  CardExtras,
+  CardFigure,
+  CardWindow,
+  CounterId,
+  CreditsPosition,
+  EndCardSettings,
+  LaidOutWidget,
+  LogoSettings,
+  TitleCardSettings,
+  OverlayAnchor,
+  OverlayFontId,
+  OverlayOverrides,
+  OverlaySettings,
+  PlacedWidget,
+  StyledWidget,
+  WidgetOffset,
+} from './settings'
+import {
+  CARD_FADE_OUT,
+  CARD_FIGURES,
+  COUNTER_IDS,
+  BILAN_CARD_FIGURES,
+  DEFAULT_TEXT_BACKING,
+  END_CARD_FIGURES,
+  EDGE_MARGIN,
+  SAFE_MARGIN,
+  fitWindow,
+  inStyleSlot,
+  placedSettings,
+  widgetOverrides,
+} from './settings'
 import { GLASS_SHEEN, GLASS_SPREAD, OVERLAY_FONT_FAMILIES, parseColor, resolveOverlayTheme, softTextOf } from './themes'
 import type { OverlayTheme } from './themes'
 import { styleStructure } from './structures'
@@ -253,18 +283,42 @@ const MINIMAP_MAX_RATIO = 1.6
 
 /** Short labels drawn in the film. */
 export const COUNTER_LABELS: Record<CounterId, string> = {
-  get distance() { return t('overlay.draw.counter.distance') },
-  get altitude() { return t('overlay.draw.counter.altitude') },
-  get ascent() { return t('overlay.draw.counter.ascent') },
-  get time() { return t('overlay.draw.counter.time') },
-  get speed() { return t('overlay.draw.counter.speed') },
-  get heartRate() { return t('overlay.draw.counter.heartRate') },
-  get slope() { return t('overlay.draw.counter.slope') },
-  get clock() { return t('overlay.draw.counter.clock') },
-  get pace() { return t('overlay.draw.counter.pace') },
-  get power() { return t('overlay.draw.counter.power') },
-  get temperature() { return t('overlay.draw.counter.temperature') },
-  get outings() { return t('overlay.draw.counter.outings') },
+  get distance() {
+    return t('overlay.draw.counter.distance')
+  },
+  get altitude() {
+    return t('overlay.draw.counter.altitude')
+  },
+  get ascent() {
+    return t('overlay.draw.counter.ascent')
+  },
+  get time() {
+    return t('overlay.draw.counter.time')
+  },
+  get speed() {
+    return t('overlay.draw.counter.speed')
+  },
+  get heartRate() {
+    return t('overlay.draw.counter.heartRate')
+  },
+  get slope() {
+    return t('overlay.draw.counter.slope')
+  },
+  get clock() {
+    return t('overlay.draw.counter.clock')
+  },
+  get pace() {
+    return t('overlay.draw.counter.pace')
+  },
+  get power() {
+    return t('overlay.draw.counter.power')
+  },
+  get temperature() {
+    return t('overlay.draw.counter.temperature')
+  },
+  get outings() {
+    return t('overlay.draw.counter.outings')
+  },
 }
 
 // ---------------------------------------------------------------------------
@@ -333,7 +387,10 @@ export function endCardOpacityOf(time: OverlayTime, card: Pick<EndCardSettings, 
 
 /** Lines of the rolling credits: trimmed, blank ones dropped. */
 export function creditLines(credits: string | undefined): string[] {
-  return (credits ?? '').split('\n').map((line) => line.trim()).filter(Boolean)
+  return (credits ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
 }
 
 /**
@@ -614,7 +671,8 @@ export const FIT_SCALE_MIN = 0.6
 const FIT_SCALE_STEP = 0.9
 const FIT_EPSILON = 0.01
 
-const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w - FIT_EPSILON && a.x + a.w > b.x + FIT_EPSILON && a.y < b.y + b.h - FIT_EPSILON && a.y + a.h > b.y + FIT_EPSILON
+const overlaps = (a: Rect, b: Rect) =>
+  a.x < b.x + b.w - FIT_EPSILON && a.x + a.w > b.x + FIT_EPSILON && a.y < b.y + b.h - FIT_EPSILON && a.y + a.h > b.y + FIT_EPSILON
 const inside = (a: Rect, area: Rect) =>
   a.x >= area.x - FIT_EPSILON && a.y >= area.y - FIT_EPSILON && a.x + a.w <= area.x + area.w + FIT_EPSILON && a.y + a.h <= area.y + area.h + FIT_EPSILON
 
@@ -785,7 +843,15 @@ function frost(p: Painter, x: number, y: number, w: number, h: number, radius: n
   const { ctx } = p
   const m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null
   if (!m || !Number.isFinite(m.e)) return
-  const rect: FrostRect = { x: m.a * x + m.e, y: m.d * y + m.f, width: m.a * w, height: m.d * h, radius: m.a * radius, blur: FROST_BLUR_U * p.u * m.a, opacity: ctx.globalAlpha }
+  const rect: FrostRect = {
+    x: m.a * x + m.e,
+    y: m.d * y + m.f,
+    width: m.a * w,
+    height: m.d * h,
+    radius: m.a * radius,
+    blur: FROST_BLUR_U * p.u * m.a,
+    opacity: ctx.globalAlpha,
+  }
   if (p.frost) p.frost(rect)
   else blurBehind(ctx, rect)
 }
@@ -907,7 +973,13 @@ function drawPanel(p: Painter, x: number, y: number, w: number, h: number, align
     if ((theme.textBacking ?? DEFAULT_TEXT_BACKING) !== 'blur') return
     // frosted glass round the widget, as the panels of the other styles: the film blurred behind it, a light smoked fill,
     // the edge catching the light and a soft drop shadow (it replaces a darkened blurred rectangle, which showed as a stain)
-    const [gx, gy, gw, gh, r] = [x - BACKING_OUTSET_X * u, y - BACKING_OUTSET_Y * u, w + 2 * BACKING_OUTSET_X * u, h + 2 * BACKING_OUTSET_Y * u, BACKING_RADIUS * u]
+    const [gx, gy, gw, gh, r] = [
+      x - BACKING_OUTSET_X * u,
+      y - BACKING_OUTSET_Y * u,
+      w + 2 * BACKING_OUTSET_X * u,
+      h + 2 * BACKING_OUTSET_Y * u,
+      BACKING_RADIUS * u,
+    ]
     ctx.save()
     roundedRect(ctx, gx, gy, gw, gh, r)
     ctx.shadowColor = 'rgba(0, 0, 0, 0.35)'
@@ -1019,8 +1091,7 @@ function cellMetrics(p: Painter, scale: number) {
 function makeCell(p: Painter, m: ReturnType<typeof cellMetrics>, label: string, text: CounterText, template: CounterText): Cell {
   const digits = (s: string) => s.replace(/\d/g, '0')
   const valueWidth =
-    Math.max(measure(p, digits(template.value), m.value), measure(p, digits(text.value), m.value)) +
-    (text.unit ? m.unitGap + measure(p, text.unit, m.unit) : 0)
+    Math.max(measure(p, digits(template.value), m.value), measure(p, digits(text.value), m.value)) + (text.unit ? m.unitGap + measure(p, text.unit, m.unit) : 0)
   return { label, value: text.value, unit: text.unit, valueWidth }
 }
 
@@ -1071,7 +1142,10 @@ export function drawValueTag(ctx: OverlayContext2D, size: OverlaySize, settings:
     fillText(p, text.value, left, baseline, value(), 'left')
     if (text.unit) fillText(p, text.unit, left + valueW + gap(), baseline, unit(), 'left')
   }
-  for (const [color, blur, dy] of [['rgba(0, 0, 0, 0.7)', 1.6, 0.6], ['rgba(0, 0, 0, 0.9)', 0.35, 0.15]] as const) {
+  for (const [color, blur, dy] of [
+    ['rgba(0, 0, 0, 0.7)', 1.6, 0.6],
+    ['rgba(0, 0, 0, 0.9)', 0.35, 0.15],
+  ] as const) {
     ctx.shadowColor = color
     ctx.shadowBlur = blur * u
     ctx.shadowOffsetY = dy * u
@@ -1107,14 +1181,7 @@ function weatherWidget(p: Painter, frame: OverlayFrame, settings: OverlaySetting
 }
 
 /** Row (or column, at the middle anchors) of label-over-value cells, in one panel or one panel each. */
-function cellsWidget(
-  p: Painter,
-  m: ReturnType<typeof cellMetrics>,
-  cells: Cell[],
-  anchor: OverlayAnchor,
-  s: number,
-  opacity: number,
-): Widget | null {
+function cellsWidget(p: Painter, m: ReturnType<typeof cellMetrics>, cells: Cell[], anchor: OverlayAnchor, s: number, opacity: number): Widget | null {
   const { theme, u, ctx } = p
   if (cells.length === 0) return null
   const vertical = anchor === 'middle-left' || anchor === 'middle-right'
@@ -1201,7 +1268,10 @@ function cachedLayer(
   if (!layer || layer.key !== layerKey) {
     const x0 = Math.floor((box.x - box.margin) * t.a)
     const y0 = Math.floor((box.y - box.margin) * t.d)
-    const canvas = new OffscreenCanvas(Math.max(1, Math.ceil((box.x + box.w + box.margin) * t.a) - x0), Math.max(1, Math.ceil((box.y + box.h + box.margin) * t.d) - y0))
+    const canvas = new OffscreenCanvas(
+      Math.max(1, Math.ceil((box.x + box.w + box.margin) * t.a) - x0),
+      Math.max(1, Math.ceil((box.y + box.h + box.margin) * t.d) - y0),
+    )
     const c = canvas.getContext('2d')
     if (!c) {
       paint(ctx)
@@ -1333,10 +1403,7 @@ export function minimapWidget(p: Painter, frame: OverlayFrame, settings: Overlay
   const h = mapH + 2 * pad
   // room for the marker inside the map box; aspect kept (same scale on both axes)
   const inset = 1.3 * u * s
-  const scale = Math.min(
-    outline.width > 0 ? (mapW - 2 * inset) / outline.width : Infinity,
-    outline.height > 0 ? (mapH - 2 * inset) / outline.height : Infinity,
-  )
+  const scale = Math.min(outline.width > 0 ? (mapW - 2 * inset) / outline.width : Infinity, outline.height > 0 ? (mapH - 2 * inset) / outline.height : Infinity)
   const k = Number.isFinite(scale) ? scale : 0
 
   return {
@@ -1582,14 +1649,7 @@ interface CardContent {
   below?: Widget[]
 }
 
-function cardWidget(
-  p: Painter,
-  content: CardContent,
-  anchor: OverlayAnchor,
-  scale: number,
-  opacity: number,
-  cellM?: ReturnType<typeof cellMetrics>,
-): Widget {
+function cardWidget(p: Painter, content: CardContent, anchor: OverlayAnchor, scale: number, opacity: number, cellM?: ReturnType<typeof cellMetrics>): Widget {
   const { theme, u, size, ctx } = p
   const align = alignOf(anchor)
   const pad = theme.panel ? 3 * u * scale : 0
@@ -1621,7 +1681,10 @@ function cardWidget(
     tracking: theme.labelUppercase ? 0.18 : 0,
   }
   // one line each, `\n` between them (the date line and the free line of a card)
-  const subs = content.subtitle.split('\n').filter(Boolean).map((line) => truncate(p, line, maxW, subtitle))
+  const subs = content.subtitle
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => truncate(p, line, maxW, subtitle))
   const subLineH = subtitle.sizePx * 1.5
   const subH = subs.length ? (subs.length - 1) * subLineH + subtitle.sizePx * 0.78 : 0
   const ruleW = theme.panel ? 0 : 7 * u * scale
@@ -1764,7 +1827,9 @@ function stageWidget(p: Painter, card: StageCard, opacity: number, maxWidth: num
   const { fields } = card
   const cells = figureCells(p, m, { distanceM: card.distanceM, ascentM: card.ascentM, durationS: card.outingS, startTime: card.startTime }, fields)
   const date = fields.date && card.startTime !== undefined ? formatLongDate(card.startTime) : ''
-  const subtitle = [t('overlay.draw.stageOf', { n: card.index + 1, count: card.count }), date, fields.weather ? weatherSummaryLine(card.weather) : ''].filter(Boolean).join(' · ')
+  const subtitle = [t('overlay.draw.stageOf', { n: card.index + 1, count: card.count }), date, fields.weather ? weatherSummaryLine(card.weather) : '']
+    .filter(Boolean)
+    .join(' · ')
   return cardWidget(p, { title: card.name, subtitle, titleScale: 0.6, cells }, card.anchor, card.size, opacity, m)
 }
 
@@ -1854,7 +1919,9 @@ function cardGraphics(p: Painter, frame: OverlayFrame, settings: OverlaySettings
   const last = outline && outline.x.length > 0 ? { x: outline.x[outline.x.length - 1], y: outline.y[outline.y.length - 1] } : undefined
   const whole: OverlayFrame = { ...frame, progress: 1, ele: undefined, distanceM: Number.POSITIVE_INFINITY, mapPoint: last }
   const out: Widget[] = []
-  const map = card.showMinimap ? minimapWidget(bare, whole, { ...settings, minimap: { ...settings.minimap, size: card.size * 0.8, northArrow: false } }, 1) : null
+  const map = card.showMinimap
+    ? minimapWidget(bare, whole, { ...settings, minimap: { ...settings.minimap, size: card.size * 0.8, northArrow: false } }, 1)
+    : null
   if (map) out.push(map)
   if (card.showProfile) {
     const w = Math.max(width - (map ? map.width + 3.2 * p.u * card.size : 0), 24 * p.u * card.size)
@@ -1890,7 +1957,8 @@ function drawCreditsRoll(p: Painter, card: Widget, lines: readonly string[], siz
   // the sources close the roll: a small « Sources » title, then their sentences wrapped to the frame
   const small: TextStyle = { ...style, sizePx: style.sizePx * 0.6 }
   const smallH = small.sizePx * 1.5
-  const closing = sources.length === 0 ? [] : [t('overlay.draw.credits.title'), ...sources.flatMap((line) => wrapLines(shadowed, line, p.size.width * 0.8, small))]
+  const closing =
+    sources.length === 0 ? [] : [t('overlay.draw.credits.title'), ...sources.flatMap((line) => wrapLines(shadowed, line, p.size.width * 0.8, small))]
   const height = card.height + gap + lines.length * lineH + (closing.length > 0 ? gap + closing.length * smallH : 0)
   const from = (p.size.height - card.height) / 2
   // the roll ends with the sources on screen (else the last frames would carry no credit), or with its last line gone
@@ -1903,7 +1971,14 @@ function drawCreditsRoll(p: Painter, card: Widget, lines: readonly string[], siz
   const closingTop = top + card.height + gap + lines.length * lineH + gap
   closing.forEach((line, i) => {
     const title = i === 0
-    fillText(shadowed, line, p.size.width / 2, closingTop + i * smallH + small.sizePx * 0.8, title ? { ...small, uppercase: true, tracking: 0.12 } : small, 'center')
+    fillText(
+      shadowed,
+      line,
+      p.size.width / 2,
+      closingTop + i * smallH + small.sizePx * 0.8,
+      title ? { ...small, uppercase: true, tracking: 0.12 } : small,
+      'center',
+    )
   })
   ctx.restore()
   // how much of the sources the frame shows now
@@ -2236,7 +2311,13 @@ function clearOfInterface(area: Rect, size: OverlaySize): { area: Rect; avoid: R
     else bottom = size.height - zone.y
   }
   const y = Math.max(area.y, top)
-  return { area: zones.length > 0 ? { ...area, y, h: Math.min(area.y + area.h, size.height - bottom) - y } : area, avoid, top, bottom, vertical: zones.length > 0 }
+  return {
+    area: zones.length > 0 ? { ...area, y, h: Math.min(area.y + area.h, size.height - bottom) - y } : area,
+    avoid,
+    top,
+    bottom,
+    vertical: zones.length > 0,
+  }
 }
 
 /** Layout passes kept by settings, then track, then what they were made for (frame size, area, widgets shown): see `adaptedLayout`. */
@@ -2261,7 +2342,13 @@ function adaptedLayout(
 ): ReadonlyMap<string, Fit> {
   const adapted = shown.filter((w) => w.id)
   if (adapted.length === 0) return new Map()
-  const key = [size.width, size.height, getLanguage(), JSON.stringify([area, avoid]), ...adapted.map((w) => `${w.id}:${Math.round(w.width * 10)}x${Math.round(w.height * 10)}`)].join('|')
+  const key = [
+    size.width,
+    size.height,
+    getLanguage(),
+    JSON.stringify([area, avoid]),
+    ...adapted.map((w) => `${w.id}:${Math.round(w.width * 10)}x${Math.round(w.height * 10)}`),
+  ].join('|')
   let byTrack = layoutPasses.get(settings)
   if (!byTrack) layoutPasses.set(settings, (byTrack = new WeakMap()))
   let passes = byTrack.get(track)
@@ -2277,7 +2364,11 @@ function adaptedLayout(
     const liveFits = fitWidgets(live, size, gap, area, avoid)
     live.forEach((w, i) => fits!.set(w.id!, liveFits[i]))
     // the text and the logos are drawn over the cards
-    const stays = live.flatMap((w, i) => (w.id === 'text' || w.id!.startsWith('logo') ? [{ x: liveFits[i].x, y: liveFits[i].y, w: w.width * liveFits[i].scale, h: w.height * liveFits[i].scale }] : []))
+    const stays = live.flatMap((w, i) =>
+      w.id === 'text' || w.id!.startsWith('logo')
+        ? [{ x: liveFits[i].x, y: liveFits[i].y, w: w.width * liveFits[i].scale, h: w.height * liveFits[i].scale }]
+        : [],
+    )
     for (const card of widgets.filter(isCard)) fits.set(card.id!, fitWidgets([card], size, gap, area, [...avoid, ...stays])[0])
     if (passes.size >= 16) passes.clear()
     passes.set(key, fits)
@@ -2319,11 +2410,7 @@ export function drawOverlay(
   const photos = (extras.media ?? []).flatMap((item) => {
     const opacity = filmTextOpacity(item, time.timeS)
     const visible = opacity > 0.001
-    const image = !visible
-      ? undefined
-      : item.kind === 'video'
-        ? assets.video?.(item, clipTimeS(item, time.timeS, recordedMs))
-        : assets.photo?.(item.src)
+    const image = !visible ? undefined : item.kind === 'video' ? assets.video?.(item, clipTimeS(item, time.timeS, recordedMs)) : assets.photo?.(item.src)
     return image ? [{ item, opacity, image }] : []
   })
   const dip = extras.dip && extras.dip.alpha > 0.001 ? extras.dip : null
@@ -2341,7 +2428,18 @@ export function drawOverlay(
   // with a roll on the closing card they close it (`drawCreditsRoll`), else they fade in along the bottom edge over the last seconds
   const rollsSources = settings.end.enabled && creditLines(settings.end.credits).length > 0
   const endSources = sources.length > 0 && !rollsSources ? endSourcesOpacity(time) : 0
-  if (!settings.enabled && !titles && credits.length === 0 && endSources <= 0.001 && photos.length === 0 && !dip && stageOpacity <= 0.001 && dayOpacity <= 0.001 && !legend) return []
+  if (
+    !settings.enabled &&
+    !titles &&
+    credits.length === 0 &&
+    endSources <= 0.001 &&
+    photos.length === 0 &&
+    !dip &&
+    stageOpacity <= 0.001 &&
+    dayOpacity <= 0.001 &&
+    !legend
+  )
+    return []
   const transform = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null
   const p: Painter = {
     ctx,
@@ -2398,7 +2496,8 @@ export function drawOverlay(
     const free = placedSettings(settings, key, index).free
     return w && { ...w, id: key === 'logo' ? `logo${index}` : key, ...(free && { offset: { x: free.x * safe.w, y: free.y * safe.h } }) }
   }
-  if (settings.enabled) structure = styleStructure({ p, of, frame, settings, slot, live, weatherOpacity: weatherO, titleOpacity, endOpacity, markerColor: extras.markerColor })
+  if (settings.enabled)
+    structure = styleStructure({ p, of, frame, settings, slot, live, weatherOpacity: weatherO, titleOpacity, endOpacity, markerColor: extras.markerColor })
   // the widgets of the settings, given to `put`, with the opening card, the closing card and the live widgets at these opacities
   const collect = (put: (w: Widget | null) => void, titleO: number, endO: number, liveO: number, onRoll?: (card: Widget, credits: string[]) => void) => {
     if (titleO > 0 && !slot('title')) put(placed('title', titleWidget(of('title'), frame, settings, titleO, assets)))
@@ -2411,9 +2510,12 @@ export function drawOverlay(
     }
     if (settings.enabled) {
       if (settings.counters.enabled && liveO > 0 && !slot('counters')) put(placed('counters', countersWidget(of('counters'), frame, settings, liveO)))
-      if (settings.profile.enabled && liveO > 0 && !slot('profile')) put(placed('profile', profileWidget(of('profile'), frame, settings, liveO, extras.markerColor)))
-      if (settings.weather.enabled && liveO * weatherO > 0 && !slot('weather')) put(placed('weather', weatherWidget(of('weather'), frame, settings, liveO * weatherO)))
-      if (settings.minimap.enabled && liveO > 0 && !slot('minimap')) put(placed('minimap', minimapWidget(of('minimap'), frame, settings, liveO, extras.markerColor)))
+      if (settings.profile.enabled && liveO > 0 && !slot('profile'))
+        put(placed('profile', profileWidget(of('profile'), frame, settings, liveO, extras.markerColor)))
+      if (settings.weather.enabled && liveO * weatherO > 0 && !slot('weather'))
+        put(placed('weather', weatherWidget(of('weather'), frame, settings, liveO * weatherO)))
+      if (settings.minimap.enabled && liveO > 0 && !slot('minimap'))
+        put(placed('minimap', minimapWidget(of('minimap'), frame, settings, liveO, extras.markerColor)))
       if (settings.leaderboard.enabled && liveO > 0) put(placed('leaderboard', leaderboardWidget(of('leaderboard'), extras.leaderboard ?? [], settings, liveO)))
       if (settings.text.enabled) put(placed('text', textWidget(of('text'), settings)))
       settings.logos.forEach((logo, i) => {
@@ -2426,7 +2528,8 @@ export function drawOverlay(
       sourcesCover = drawCreditsRoll(of('end'), card, lines, settings.end.size, creditsRollProgress(time, settings.end.start, settings.end.window), sources)
     }
   })
-  weatherShown = widgets.some((w) => w.id === 'weather') || (slot('weather') && settings.weather.enabled && frame.weather !== undefined && live * weatherO > 0.001)
+  weatherShown =
+    widgets.some((w) => w.id === 'weather') || (slot('weather') && settings.weather.enabled && frame.weather !== undefined && live * weatherO > 0.001)
   // texts of the timeline inside their window, overlay on or off
   for (const item of extras.texts ?? []) {
     const opacity = filmTextOpacity(item, time.timeS)
@@ -2446,8 +2549,7 @@ export function drawOverlay(
     if (item.layout === 'carte') {
       const card = photoCardWidget(p, item, image, opacity)
       add(card && { ...card, hit: `media:${item.id}`, ...(item.free && { offset: { x: item.free.x * safe.w, y: item.free.y * safe.h } }) })
-    }
-    else if (caption) texts.push({ item: { ...item, text: caption, free: undefined }, opacity })
+    } else if (caption) texts.push({ item: { ...item, text: caption, free: undefined }, opacity })
   }
   // texts after the widgets of their anchor
   // a text at a free position leaves its anchor's stack: it neither narrows the others nor is narrowed by them
@@ -2469,11 +2571,20 @@ export function drawOverlay(
   const clear = extras.margins === false ? { area, avoid: [], top: 0, bottom: 0, vertical: false } : clearOfInterface(area, size)
   const positions = layoutWidgets(widgets, size, 2 * p.u, area)
   // the widgets of the settings no longer in their stack's place but where the layout pass puts them for this frame
-  const fits = adaptedLayout(settings, frame.track, widgets, () => {
-    const every: Widget[] = []
-    collect((w) => w && every.push(w), settings.title.enabled ? 1 : 0, settings.end.enabled ? 1 : 0, 1)
-    return every
-  }, size, 2 * p.u, clear.area, [...clear.avoid, ...(structure?.obstacles ?? [])])
+  const fits = adaptedLayout(
+    settings,
+    frame.track,
+    widgets,
+    () => {
+      const every: Widget[] = []
+      collect((w) => w && every.push(w), settings.title.enabled ? 1 : 0, settings.end.enabled ? 1 : 0, 1)
+      return every
+    },
+    size,
+    2 * p.u,
+    clear.area,
+    [...clear.avoid, ...(structure?.obstacles ?? [])],
+  )
   const boxes = widgets.map((w, i): Fit => (w.id ? fits.get(w.id) : undefined) ?? { ...positions[i], scale: 1 })
   // the structure of the style (bars, sheet, band and what sits in them) under the other widgets
   structure?.draw()
@@ -2492,7 +2603,12 @@ export function drawOverlay(
   if (dip) drawDip(p, dip)
   // the card of a stage over the dip, which it lives in: laid out on its own
   if (stage && stageOpacity > 0.001) {
-    const card = stageWidget(p, stage, stageOpacity, filmTextMaxWidths([stage.anchor], structure ? structure.area.w : size.width * (1 - 2 * p.margin), 2 * p.u)[0])
+    const card = stageWidget(
+      p,
+      stage,
+      stageOpacity,
+      filmTextMaxWidths([stage.anchor], structure ? structure.area.w : size.width * (1 - 2 * p.margin), 2 * p.u)[0],
+    )
     if (card && card.opacity > 0.001) {
       const [at] = layoutWidgets([card], size, 2 * p.u, area)
       ctx.save()
@@ -2504,7 +2620,11 @@ export function drawOverlay(
   // the card of a day, laid out on its own like a stage's (its box goes to the preview with the widgets')
   const dayBoxes: DrawnWidget[] = []
   if (day && dayOpacity > 0.001) {
-    const widget = dayWidget(day.overrides ? { ...p, theme: resolveOverlayTheme(settings.style, { ...settings.overrides, ...day.overrides }) } : p, day, dayOpacity)
+    const widget = dayWidget(
+      day.overrides ? { ...p, theme: resolveOverlayTheme(settings.style, { ...settings.overrides, ...day.overrides }) } : p,
+      day,
+      dayOpacity,
+    )
     const card = day.free ? { ...widget, offset: { x: day.free.x * safe.w, y: day.free.y * safe.h } } : widget
     const [at] = layoutWidgets([card], size, 2 * p.u, area)
     ctx.save()
@@ -2525,7 +2645,7 @@ export function drawOverlay(
     // in the vertical formats they leave the corner the interface covers: the side edge, the top edge of a frame with no top bar
     const tall = size.height >= VERTICAL_CREDITS_RATIO * size.width
     const at = settings.credits.position
-    const position = !clear.vertical ? at : (tall ? at.replace('right', 'left') : at.replace('bottom', 'top')) as CreditsPosition
+    const position = !clear.vertical ? at : ((tall ? at.replace('right', 'left') : at.replace('bottom', 'top')) as CreditsPosition)
     const along = clear.vertical ? { x: clear.area.x, y: clear.top, w: clear.area.w, h: size.height - clear.top - clear.bottom } : structure?.area
     drawCornerCredits(p, position, along, (q, corner, area) =>
       mode === 'full' ? drawCredits(q, credits, corner, area) : drawShortCredits(q, credits, corner, area),
@@ -2533,9 +2653,16 @@ export function drawOverlay(
     ctx.restore()
   }
   if (endSources > 0.001) {
-    const obstacles = [...widgets.map((w, i) => ({ x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale })), ...(structure?.obstacles ?? [])]
+    const obstacles = [
+      ...widgets.map((w, i) => ({ x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale })),
+      ...(structure?.obstacles ?? []),
+    ]
     drawEndSources(p, sources, endSources, clear.vertical ? clear.area : structure?.area, obstacles)
   }
   ctx.restore()
-  return widgets.flatMap((w, i) => (w.id || w.hit ? [{ id: (w.id || w.hit)!, area, x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale }] : [])).concat(dayBoxes)
+  return widgets
+    .flatMap((w, i) =>
+      w.id || w.hit ? [{ id: (w.id || w.hit)!, area, x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale }] : [],
+    )
+    .concat(dayBoxes)
 }

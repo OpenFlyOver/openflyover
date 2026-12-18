@@ -53,7 +53,10 @@ export default {
   'panel.preset': 'Préréglage',
   'panel.camera': 'Caméra',
   'panel.durationSection': 'Durée et rythme',
-  'panel.keyed': { one: '{count} image clé de caméra (piste « Plans ») pilote la vue : ces réglages valent pour le reste du film.', other: '{count} images clés de caméra (piste « Plans ») pilotent la vue : ces réglages valent avant et après.' },
+  'panel.keyed': {
+    one: '{count} image clé de caméra (piste « Plans ») pilote la vue : ces réglages valent pour le reste du film.',
+    other: '{count} images clés de caméra (piste « Plans ») pilotent la vue : ces réglages valent avant et après.',
+  },
   'slider.distance': 'Distance',
   'slider.distanceTip': 'Multiple de la distance automatique, choisie selon la longueur de la trace.',
   'slider.pitch': 'Inclinaison',
@@ -81,7 +84,10 @@ export default {
   'duration.noStops': 'aucun arrêt',
   'duration.stops': { one: '{count} arrêt', other: '{count} arrêts' },
   'duration.film': 'Film : {duration} · {stops}',
-  'duration.timedStages': { one: '{count} étape à durée fixée (inspecteur de l’étape) : les autres gardent leur part de la durée du survol, le film change d’autant', other: '{count} étapes à durée fixée (inspecteur de l’étape) : les autres gardent leur part de la durée du survol, le film change d’autant' },
+  'duration.timedStages': {
+    one: '{count} étape à durée fixée (inspecteur de l’étape) : les autres gardent leur part de la durée du survol, le film change d’autant',
+    other: '{count} étapes à durée fixée (inspecteur de l’étape) : les autres gardent leur part de la durée du survol, le film change d’autant',
+  },
   'pacing.keep': 'Garder la durée du survol',
   'pacing.keepHint': 'Coché, le survol dure exactement la durée réglée : il accélère pour absorber arrêts et ralentis.',
   'shot.hint': 'Style, durée et cadrage d’un plan se règlent dans son panneau, ou depuis son bloc sur la piste « Plans ».',
@@ -101,7 +107,8 @@ export default {
   'speed.seconds': 's',
   'speed.unitKmh': 'km/h',
   'speed.kmh': '{value} km/h',
-  'speed.asSpeedUp': 'Vitesse du marqueur dans le film : {kmh}, soit {speedUp} votre allure réelle (vous avanciez à {avg} : {moving} en mouvement, pauses et nuits retirées).',
+  'speed.asSpeedUp':
+    'Vitesse du marqueur dans le film : {kmh}, soit {speedUp} votre allure réelle (vous avanciez à {avg} : {moving} en mouvement, pauses et nuits retirées).',
   'speed.asKmh': 'Vitesse du marqueur dans le film : {kmh}.',
   'speed.asDuration': 'soit {duration}',
   'speed.hintDuration': 'Vous réglez la durée du survol ; la vitesse du marqueur s’en déduit (c’est une vitesse moyenne).',

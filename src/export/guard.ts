@@ -181,10 +181,12 @@ function describeFrenchBreadcrumb(crumb: Breadcrumb, previous?: Breadcrumb): str
   const counts = [
     has(crumb.textures) && `${crumb.textures} tex`,
     has(crumb.geometries) && t('export.crumb.geometries', { n: crumb.geometries }),
-    has(crumb.tiles) && (has(crumb.pending) ? t('export.crumb.tilesPending', { n: crumb.tiles, pending: crumb.pending }) : t('export.crumb.tiles', { n: crumb.tiles })),
+    has(crumb.tiles) &&
+      (has(crumb.pending) ? t('export.crumb.tilesPending', { n: crumb.tiles, pending: crumb.pending }) : t('export.crumb.tiles', { n: crumb.tiles })),
     !has(crumb.tiles) && has(crumb.pending) && t('export.crumb.pending', { n: crumb.pending }),
     has(crumb.lod) && crumb.lod !== 1 && t('export.crumb.lod', { value: formatNumber(crumb.lod, 1) }),
-    has(crumb.bitmaps) && (has(crumb.bitmapMb) ? t('export.crumb.bitmapsSize', { n: crumb.bitmaps, mb: crumb.bitmapMb }) : t('export.crumb.bitmaps', { n: crumb.bitmaps })),
+    has(crumb.bitmaps) &&
+      (has(crumb.bitmapMb) ? t('export.crumb.bitmapsSize', { n: crumb.bitmaps, mb: crumb.bitmapMb }) : t('export.crumb.bitmaps', { n: crumb.bitmaps })),
     has(crumb.grids) && t('export.crumb.grids', { n: crumb.grids }),
     has(crumb.inFlight) && t('export.crumb.inFlight', { n: crumb.inFlight }),
     has(crumb.queue) && t('export.crumb.queue', { n: crumb.queue }),

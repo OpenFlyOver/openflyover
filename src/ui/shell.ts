@@ -382,7 +382,9 @@ export function parsePreferences(raw: string | null): Preferences {
     appearance: parseAppearance(v.appearance),
     language: isLanguageCode(v.language) ? v.language : DEFAULT_PREFERENCES.language,
     whatsNewSeen: typeof v.whatsNewSeen === 'string' ? v.whatsNewSeen : DEFAULT_PREFERENCES.whatsNewSeen,
-    previewQuality: (PREVIEW_QUALITIES as readonly unknown[]).includes(v.previewQuality) ? (v.previewQuality as PreviewQuality) : DEFAULT_PREFERENCES.previewQuality,
+    previewQuality: (PREVIEW_QUALITIES as readonly unknown[]).includes(v.previewQuality)
+      ? (v.previewQuality as PreviewQuality)
+      : DEFAULT_PREFERENCES.previewQuality,
     // preferences stored before the modes have none: they keep every setting
     uiMode: (UI_MODES as readonly unknown[]).includes(v.uiMode) ? (v.uiMode as UiMode) : DEFAULT_PREFERENCES.uiMode,
   }

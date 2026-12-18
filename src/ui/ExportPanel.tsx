@@ -94,9 +94,24 @@ import { showToast } from './toast'
 import { Button, Checkbox, Chip, Modal, Radio, RadioGroup, Select, TextField, Tip } from './primitives'
 
 const QUALITIES: { value: VideoQuality; label: string }[] = [
-  { value: 'standard', get label() { return QUALITY_NAMES.standard } },
-  { value: 'high', get label() { return QUALITY_NAMES.high } },
-  { value: 'max', get label() { return QUALITY_NAMES.max } },
+  {
+    value: 'standard',
+    get label() {
+      return QUALITY_NAMES.standard
+    },
+  },
+  {
+    value: 'high',
+    get label() {
+      return QUALITY_NAMES.high
+    },
+  },
+  {
+    value: 'max',
+    get label() {
+      return QUALITY_NAMES.max
+    },
+  },
 ]
 
 const CODEC_LABELS: Record<string, string> = {
@@ -149,7 +164,10 @@ async function shareResult(result: ExportResult): Promise<void> {
 /** Start a download of an object URL (the share sheet on phones, from a tap). */
 function download(url: string, fileName: string): void {
   if (getPlatform().capabilities.isDesktop) return void saveExportedFile(url, fileName)
-  if (sharesFiles()) return void getPlatform().saveUrl(url, { fileName }).catch(() => undefined)
+  if (sharesFiles())
+    return void getPlatform()
+      .saveUrl(url, { fileName })
+      .catch(() => undefined)
   const link = document.createElement('a')
   link.href = url
   link.download = fileName
@@ -165,7 +183,9 @@ interface CodecProbe {
 }
 
 const CODEC_CHOICE_LABELS: Record<VideoCodecChoice, string> = {
-  get auto() { return t('export.panel.codec.auto') },
+  get auto() {
+    return t('export.panel.codec.auto')
+  },
   avc: 'H.264 (MP4)',
   hevc: 'HEVC (MP4)',
   vp9: 'VP9 (WebM)',
@@ -179,7 +199,16 @@ const seconds = (s: number) => `${formatNumber(s, s % 1 === 0 ? 0 : 1)} s`
 const PANEL = 'flex flex-col gap-3 px-4 pb-4 *:shrink-0'
 /** « Format », « Encodage », « Rendu »: a small caps heading over a hairline, the fields of the group under it. */
 /** What the « Encodage » group sets: shown from « Expert » on, or while one of them is not at its default. */
-const ENCODING_PATHS: SettingPath[] = ['video.manualBitrate', 'video.bitrateMbps', 'video.codec', 'video.nameTemplate', 'video.keyframeIntervalS', 'video.audioKbps', 'video.normalizeLoudness', 'video.loudnessLufs']
+const ENCODING_PATHS: SettingPath[] = [
+  'video.manualBitrate',
+  'video.bitrateMbps',
+  'video.codec',
+  'video.nameTemplate',
+  'video.keyframeIntervalS',
+  'video.audioKbps',
+  'video.normalizeLoudness',
+  'video.loudnessLufs',
+]
 
 const GROUP = 'panel-subtitle mt-3 border-t border-edge pt-2'
 /** The buttons of the panel, one per line. */
@@ -490,11 +519,7 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
   }, [resumeRequested, busy, overlayOnly, sequence, trackName, codec])
 
   const announcement =
-    phase === 'starting' || phase === 'rendering'
-      ? t('export.panel.announceRunning')
-      : phase === 'finalizing'
-        ? t('export.panel.announceFinalizing')
-        : ''
+    phase === 'starting' || phase === 'rendering' ? t('export.panel.announceRunning') : phase === 'finalizing' ? t('export.panel.announceFinalizing') : ''
 
   return (
     <section className={PANEL} aria-labelledby={`${id}-title`} aria-busy={busy} hidden={hidden}>
@@ -522,263 +547,273 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
         <InfoTip text={t('export.panel.marginsHint')} />
       </div>
       <ModeGate min="confirme" paths={['video.aspect', 'video.resolution', 'video.fps']}>
-      <fieldset className="field min-w-0" disabled={busy}>
-        <legend id={`${id}-proportions`} className="type-label">
-          {t('export.panel.proportions')}
-        </legend>
-        <RadioGroup
-          look="plain"
-          className="grid grid-cols-3 gap-2"
-          aria-labelledby={`${id}-proportions`}
-          value={video.aspect}
-          disabled={busy}
-          onChange={(aspect) => {
-            update({ aspect })
-            useAppStore.getState().setFreeFraming(false)
-          }}
-        >
-          {VIDEO_ASPECTS.map((a) => (
-            <Radio key={a.id} value={a.id} className={TILE} labelClassName={TILE_LABEL} title={a.label}>
-              <AspectIcon x={a.x} y={a.y} size={28} />
-              <span className="text-hint font-semibold tabular-nums">{a.id}</span>
-            </Radio>
-          ))}
-        </RadioGroup>
-      </fieldset>
+        <fieldset className="field min-w-0" disabled={busy}>
+          <legend id={`${id}-proportions`} className="type-label">
+            {t('export.panel.proportions')}
+          </legend>
+          <RadioGroup
+            look="plain"
+            className="grid grid-cols-3 gap-2"
+            aria-labelledby={`${id}-proportions`}
+            value={video.aspect}
+            disabled={busy}
+            onChange={(aspect) => {
+              update({ aspect })
+              useAppStore.getState().setFreeFraming(false)
+            }}
+          >
+            {VIDEO_ASPECTS.map((a) => (
+              <Radio key={a.id} value={a.id} className={TILE} labelClassName={TILE_LABEL} title={a.label}>
+                <AspectIcon x={a.x} y={a.y} size={28} />
+                <span className="text-hint font-semibold tabular-nums">{a.id}</span>
+              </Radio>
+            ))}
+          </RadioGroup>
+        </fieldset>
 
-      <div className="field">
-        <div className="flex items-center gap-1">
-          <label className="type-label" htmlFor={`${id}-resolution`}>
-            {t('export.panel.resolution')}
-          </label>
+        <div className="field">
+          <div className="flex items-center gap-1">
+            <label className="type-label" htmlFor={`${id}-resolution`}>
+              {t('export.panel.resolution')}
+            </label>
+          </div>
+          <Select
+            id={`${id}-resolution`}
+            value={video.resolution}
+            disabled={busy}
+            aria-describedby={`${id}-size`}
+            options={VIDEO_RESOLUTIONS.filter((r) => fitsDevice(r.id) || r.id === video.resolution).map((r) => ({ value: r.id, label: r.label }))}
+            onChange={(resolution) => update({ resolution })}
+          />
+          <p id={`${id}-size`} className="type-hint">
+            {[t('export.panel.size', { width: formatNumber(width), height: formatNumber(height) }), resolutionNote, deviceNote].filter(Boolean).join(' · ')}
+          </p>
         </div>
-        <Select
-          id={`${id}-resolution`}
-          value={video.resolution}
-          disabled={busy}
-          aria-describedby={`${id}-size`}
-          options={VIDEO_RESOLUTIONS.filter((r) => fitsDevice(r.id) || r.id === video.resolution).map((r) => ({ value: r.id, label: r.label }))}
-          onChange={(resolution) => update({ resolution })}
-        />
-        <p id={`${id}-size`} className="type-hint">
-          {[t('export.panel.size', { width: formatNumber(width), height: formatNumber(height) }), resolutionNote, deviceNote].filter(Boolean).join(' · ')}
-        </p>
-      </div>
 
-      <fieldset className="field min-w-0" disabled={busy}>
-        <legend className="type-label">
-          {t('export.panel.fps')}
-        </legend>
-        <RadioGroup aria-label={t('export.panel.fps')} value={video.fps} onChange={(fps) => update({ fps })}>
-          {VIDEO_FPS.map((fps) => (
-            <Radio key={fps} value={fps}>
-              {fps}
-            </Radio>
-          ))}
-        </RadioGroup>
-      </fieldset>
-
+        <fieldset className="field min-w-0" disabled={busy}>
+          <legend className="type-label">{t('export.panel.fps')}</legend>
+          <RadioGroup aria-label={t('export.panel.fps')} value={video.fps} onChange={(fps) => update({ fps })}>
+            {VIDEO_FPS.map((fps) => (
+              <Radio key={fps} value={fps}>
+                {fps}
+              </Radio>
+            ))}
+          </RadioGroup>
+        </fieldset>
       </ModeGate>
 
       {(encodes || pngSequence) && (
-      <ModeGate min="expert" paths={ENCODING_PATHS} also={pngSequence}>
-      <h3 className={GROUP}>{t('export.panel.encodingGroup')}</h3>
-      {pngSequence && <p className="type-hint">{t('export.panel.sequenceNoEncoding')}</p>}
-      {!pngSequence && (
-      <fieldset className="field min-w-0" disabled={busy}>
-        <legend className="type-label">{t('export.panel.bitrate')}</legend>
-        <RadioGroup
-          aria-label={t('export.panel.bitrate')}
-          value={video.manualBitrate ? 'manual' : 'quality'}
-          // the manual one starts from the quality's bitrate, on the slider's steps
-          onChange={(by) => update(by === 'manual' ? { manualBitrate: true, bitrateMbps: snapBitrate(presetBitrate / 1e6) } : { manualBitrate: false })}
-        >
-          <Radio value="quality">{t('export.panel.byQuality')}</Radio>
-          <Radio value="manual">{t('export.panel.manual')}</Radio>
-        </RadioGroup>
-      </fieldset>
-      )}
-      {video.manualBitrate && !pngSequence && (
-        <RangeField
-          label={t('export.panel.manualBitrate')}
-          min={BITRATE_RANGE_MBPS.min}
-          // not above what this device keeps in memory (a computer that writes to disk has no ceiling)
-          max={Math.max(BITRATE_RANGE_MBPS.min, Math.min(BITRATE_RANGE_MBPS.max, Math.floor(deviceBitrateCap() / 1e6)))}
-          step={BITRATE_RANGE_MBPS.step}
-          value={video.bitrateMbps}
-          disabled={busy}
-          format={(v) => `${formatNumber(v, 1)} Mbit/s`}
-          onChange={(bitrateMbps) => update({ bitrateMbps })}
-        />
-      )}
-      {!pngSequence && (
-        <p className="type-hint">
-          {[
-            video.manualBitrate
-              ? t('export.panel.bitrateSuggest', { value: formatNumber(presetBitrate / 1e6, 1) })
-              : t('export.panel.bitrateFromQuality', { value: formatNumber(bitrate / 1e6, 1) }),
-            bitrateCapped && t('export.panel.bitrateCapped', { value: formatNumber(bitrate / 1e6, 1) }),
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        </p>
-      )}
+        <ModeGate min="expert" paths={ENCODING_PATHS} also={pngSequence}>
+          <h3 className={GROUP}>{t('export.panel.encodingGroup')}</h3>
+          {pngSequence && <p className="type-hint">{t('export.panel.sequenceNoEncoding')}</p>}
+          {!pngSequence && (
+            <fieldset className="field min-w-0" disabled={busy}>
+              <legend className="type-label">{t('export.panel.bitrate')}</legend>
+              <RadioGroup
+                aria-label={t('export.panel.bitrate')}
+                value={video.manualBitrate ? 'manual' : 'quality'}
+                // the manual one starts from the quality's bitrate, on the slider's steps
+                onChange={(by) => update(by === 'manual' ? { manualBitrate: true, bitrateMbps: snapBitrate(presetBitrate / 1e6) } : { manualBitrate: false })}
+              >
+                <Radio value="quality">{t('export.panel.byQuality')}</Radio>
+                <Radio value="manual">{t('export.panel.manual')}</Radio>
+              </RadioGroup>
+            </fieldset>
+          )}
+          {video.manualBitrate && !pngSequence && (
+            <RangeField
+              label={t('export.panel.manualBitrate')}
+              min={BITRATE_RANGE_MBPS.min}
+              // not above what this device keeps in memory (a computer that writes to disk has no ceiling)
+              max={Math.max(BITRATE_RANGE_MBPS.min, Math.min(BITRATE_RANGE_MBPS.max, Math.floor(deviceBitrateCap() / 1e6)))}
+              step={BITRATE_RANGE_MBPS.step}
+              value={video.bitrateMbps}
+              disabled={busy}
+              format={(v) => `${formatNumber(v, 1)} Mbit/s`}
+              onChange={(bitrateMbps) => update({ bitrateMbps })}
+            />
+          )}
+          {!pngSequence && (
+            <p className="type-hint">
+              {[
+                video.manualBitrate
+                  ? t('export.panel.bitrateSuggest', { value: formatNumber(presetBitrate / 1e6, 1) })
+                  : t('export.panel.bitrateFromQuality', { value: formatNumber(bitrate / 1e6, 1) }),
+                bitrateCapped && t('export.panel.bitrateCapped', { value: formatNumber(bitrate / 1e6, 1) }),
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            </p>
+          )}
 
-      {/* the overlay alone is always VP9 (WebM), whatever the codec chosen */}
-      {!pngSequence && !overlayOnly && (
-      <SettingRow label={t('export.panel.codec')} value={CODEC_CHOICE_LABELS[video.codec]} paths={['video.codec']}>
-        <div className="field">
-          <label className="type-label" htmlFor={`${id}-codec`}>
-            {t('export.panel.codecContainer')}
-          </label>
-          <Select
-            id={`${id}-codec`}
-            value={video.codec}
-            disabled={busy}
-            options={VIDEO_CODEC_CHOICES.filter((c) => offered.includes(c) || c === video.codec).map((c) => ({ value: c, label: CODEC_CHOICE_LABELS[c] }))}
-            onChange={(codec) => update({ codec })}
-          />
-          <p className="type-hint">{t('export.panel.codecHint')}</p>
-        </div>
-      </SettingRow>
-      )}
-      <SettingRow label={t('export.panel.nameTemplate')} value={video.nameTemplate === '' ? t('export.panel.nameTemplatePlaceholder') : video.nameTemplate} paths={['video.nameTemplate']}>
-        <TextField
-          label={t('export.panel.nameTemplate')}
-          value={video.nameTemplate}
-          placeholder={t('export.panel.nameTemplatePlaceholder')}
-          maxLength={NAME_TEMPLATE_MAX}
-          disabled={busy}
-          onChange={(nameTemplate) => update({ nameTemplate })}
-        />
-        <p className="type-hint">{t('export.panel.nameTemplateHint')}</p>
-      </SettingRow>
-      {!pngSequence && (
-      <SettingRow label={t('export.panel.keyframes')} value={t('export.panel.keyframesValue', { value: seconds(video.keyframeIntervalS) })} paths={['video.keyframeIntervalS']}>
-        <div className="field">
-          <label className="type-label" htmlFor={`${id}-keyframes`}>
-            {t('export.panel.keyframesLabel')}
-          </label>
-          <Select
-            id={`${id}-keyframes`}
-            value={video.keyframeIntervalS}
-            disabled={busy}
-            options={KEYFRAME_INTERVALS_S.map((s) => ({ value: s, label: seconds(s) }))}
-            onChange={(keyframeIntervalS) => update({ keyframeIntervalS })}
-          />
-          <p className="type-hint">{t('export.panel.keyframesHint')}</p>
-        </div>
-      </SettingRow>
-      )}
-      {/* a silent output (a PNG sequence, the overlay alone) or a film without music nor sound clip has no sound to set */}
-      {silent && hasSound && <p className="type-hint">{t(overlayOnly ? 'export.panel.overlayNoSound' : 'export.panel.sequenceNoSound')}</p>}
-      {!silent && hasSound && (<>
-      <SettingRow label={t('export.panel.sound')} value={`${video.audioKbps} kbit/s`} paths={['video.audioKbps']}>
-        <div className="field">
-          <label className="type-label" htmlFor={`${id}-audio`}>
-            {t('export.panel.audioBitrate')}
-          </label>
-          <Select
-            id={`${id}-audio`}
-            value={video.audioKbps}
-            disabled={busy}
-            options={AUDIO_BITRATES_KBPS.map((k) => ({ value: k, label: `${k} kbit/s` }))}
-            onChange={(audioKbps) => update({ audioKbps })}
-          />
-          <p className="type-hint">{t('export.panel.audioHint')}</p>
-        </div>
-      </SettingRow>
-      <SettingRow
-        label={t('export.panel.loudness')}
-        value={video.normalizeLoudness ? `${video.loudnessLufs} LUFS` : t('export.panel.loudnessOff')}
-        paths={['video.normalizeLoudness', 'video.loudnessLufs']}
-      >
-        <div className="field">
-          <Checkbox checked={video.normalizeLoudness} disabled={busy} onChange={(normalizeLoudness) => update({ normalizeLoudness })}>
-            {t('export.panel.loudnessNormalize')}
-          </Checkbox>
-          {video.normalizeLoudness && (
+          {/* the overlay alone is always VP9 (WebM), whatever the codec chosen */}
+          {!pngSequence && !overlayOnly && (
+            <SettingRow label={t('export.panel.codec')} value={CODEC_CHOICE_LABELS[video.codec]} paths={['video.codec']}>
+              <div className="field">
+                <label className="type-label" htmlFor={`${id}-codec`}>
+                  {t('export.panel.codecContainer')}
+                </label>
+                <Select
+                  id={`${id}-codec`}
+                  value={video.codec}
+                  disabled={busy}
+                  options={VIDEO_CODEC_CHOICES.filter((c) => offered.includes(c) || c === video.codec).map((c) => ({
+                    value: c,
+                    label: CODEC_CHOICE_LABELS[c],
+                  }))}
+                  onChange={(codec) => update({ codec })}
+                />
+                <p className="type-hint">{t('export.panel.codecHint')}</p>
+              </div>
+            </SettingRow>
+          )}
+          <SettingRow
+            label={t('export.panel.nameTemplate')}
+            value={video.nameTemplate === '' ? t('export.panel.nameTemplatePlaceholder') : video.nameTemplate}
+            paths={['video.nameTemplate']}
+          >
+            <TextField
+              label={t('export.panel.nameTemplate')}
+              value={video.nameTemplate}
+              placeholder={t('export.panel.nameTemplatePlaceholder')}
+              maxLength={NAME_TEMPLATE_MAX}
+              disabled={busy}
+              onChange={(nameTemplate) => update({ nameTemplate })}
+            />
+            <p className="type-hint">{t('export.panel.nameTemplateHint')}</p>
+          </SettingRow>
+          {!pngSequence && (
+            <SettingRow
+              label={t('export.panel.keyframes')}
+              value={t('export.panel.keyframesValue', { value: seconds(video.keyframeIntervalS) })}
+              paths={['video.keyframeIntervalS']}
+            >
+              <div className="field">
+                <label className="type-label" htmlFor={`${id}-keyframes`}>
+                  {t('export.panel.keyframesLabel')}
+                </label>
+                <Select
+                  id={`${id}-keyframes`}
+                  value={video.keyframeIntervalS}
+                  disabled={busy}
+                  options={KEYFRAME_INTERVALS_S.map((s) => ({ value: s, label: seconds(s) }))}
+                  onChange={(keyframeIntervalS) => update({ keyframeIntervalS })}
+                />
+                <p className="type-hint">{t('export.panel.keyframesHint')}</p>
+              </div>
+            </SettingRow>
+          )}
+          {/* a silent output (a PNG sequence, the overlay alone) or a film without music nor sound clip has no sound to set */}
+          {silent && hasSound && <p className="type-hint">{t(overlayOnly ? 'export.panel.overlayNoSound' : 'export.panel.sequenceNoSound')}</p>}
+          {!silent && hasSound && (
             <>
-              <label className="type-label" htmlFor={`${id}-loudness`}>
-                {t('export.panel.loudnessTarget')}
-              </label>
-              <Select
-                id={`${id}-loudness`}
-                value={video.loudnessLufs}
-                disabled={busy}
-                options={LOUDNESS_TARGETS_LUFS.map((lufs) => ({ value: lufs, label: t(`export.panel.loudnessTarget${-lufs}` as MessageKey, { lufs }) }))}
-                onChange={(loudnessLufs) => update({ loudnessLufs })}
-              />
+              <SettingRow label={t('export.panel.sound')} value={`${video.audioKbps} kbit/s`} paths={['video.audioKbps']}>
+                <div className="field">
+                  <label className="type-label" htmlFor={`${id}-audio`}>
+                    {t('export.panel.audioBitrate')}
+                  </label>
+                  <Select
+                    id={`${id}-audio`}
+                    value={video.audioKbps}
+                    disabled={busy}
+                    options={AUDIO_BITRATES_KBPS.map((k) => ({ value: k, label: `${k} kbit/s` }))}
+                    onChange={(audioKbps) => update({ audioKbps })}
+                  />
+                  <p className="type-hint">{t('export.panel.audioHint')}</p>
+                </div>
+              </SettingRow>
+              <SettingRow
+                label={t('export.panel.loudness')}
+                value={video.normalizeLoudness ? `${video.loudnessLufs} LUFS` : t('export.panel.loudnessOff')}
+                paths={['video.normalizeLoudness', 'video.loudnessLufs']}
+              >
+                <div className="field">
+                  <Checkbox checked={video.normalizeLoudness} disabled={busy} onChange={(normalizeLoudness) => update({ normalizeLoudness })}>
+                    {t('export.panel.loudnessNormalize')}
+                  </Checkbox>
+                  {video.normalizeLoudness && (
+                    <>
+                      <label className="type-label" htmlFor={`${id}-loudness`}>
+                        {t('export.panel.loudnessTarget')}
+                      </label>
+                      <Select
+                        id={`${id}-loudness`}
+                        value={video.loudnessLufs}
+                        disabled={busy}
+                        options={LOUDNESS_TARGETS_LUFS.map((lufs) => ({
+                          value: lufs,
+                          label: t(`export.panel.loudnessTarget${-lufs}` as MessageKey, { lufs }),
+                        }))}
+                        onChange={(loudnessLufs) => update({ loudnessLufs })}
+                      />
+                    </>
+                  )}
+                  <p className="type-hint">{t('export.panel.loudnessHint')}</p>
+                </div>
+              </SettingRow>
             </>
           )}
-          <p className="type-hint">{t('export.panel.loudnessHint')}</p>
-        </div>
-      </SettingRow>
-      </>)}
-
-      </ModeGate>
+        </ModeGate>
       )}
 
       <ModeGate min="confirme" paths={['video.quality', 'clouds.quality']} also={overlayOnly}>
-      <h3 className={GROUP}>{t('export.panel.renderGroup')}</h3>
-      {/* the overlay alone renders no 3D view: the quality only sets its bitrate, and nothing once that is set by hand */}
-      {overlayOnly && video.manualBitrate && <p className="type-hint">{t('export.panel.overlayNoScene')}</p>}
-      {!(overlayOnly && video.manualBitrate) && (
-      <fieldset className="field min-w-0" disabled={busy}>
-        <legend className="type-label flex items-center gap-1">
-          {custom ? t('export.panel.renderQualityCustom') : t('export.panel.renderQuality')}
-          <InfoTip
-            text={
-              overlayOnly
-                ? t('export.panel.overlayQualityBitrate')
-                : t(video.manualBitrate || pngSequence ? 'export.panel.tierHint' : 'export.panel.tierHintBitrate', {
-                    clouds: CLOUD_QUALITY_NAMES[tier.cloudsQuality].toLowerCase(),
-                    n: tier.maxSubFrames,
-                  })
-            }
-          />
-        </legend>
-        <RadioGroup
-          aria-label={custom ? t('export.panel.renderQualityCustom') : t('export.panel.renderQuality')}
-          value={video.quality}
-          onChange={(quality) => update({ quality })}
-        >
-          {QUALITIES.map((q) => (
-            <Radio key={q.value} value={q.value}>
-              {q.label}
-            </Radio>
-          ))}
-        </RadioGroup>
-        {custom && (
-          <Button onClick={() => setSetting('clouds', { ...clouds, quality: 'auto' })}>
-            {t('light.clouds.backToPreset')}
-          </Button>
+        <h3 className={GROUP}>{t('export.panel.renderGroup')}</h3>
+        {/* the overlay alone renders no 3D view: the quality only sets its bitrate, and nothing once that is set by hand */}
+        {overlayOnly && video.manualBitrate && <p className="type-hint">{t('export.panel.overlayNoScene')}</p>}
+        {!(overlayOnly && video.manualBitrate) && (
+          <fieldset className="field min-w-0" disabled={busy}>
+            <legend className="type-label flex items-center gap-1">
+              {custom ? t('export.panel.renderQualityCustom') : t('export.panel.renderQuality')}
+              <InfoTip
+                text={
+                  overlayOnly
+                    ? t('export.panel.overlayQualityBitrate')
+                    : t(video.manualBitrate || pngSequence ? 'export.panel.tierHint' : 'export.panel.tierHintBitrate', {
+                        clouds: CLOUD_QUALITY_NAMES[tier.cloudsQuality].toLowerCase(),
+                        n: tier.maxSubFrames,
+                      })
+                }
+              />
+            </legend>
+            <RadioGroup
+              aria-label={custom ? t('export.panel.renderQualityCustom') : t('export.panel.renderQuality')}
+              value={video.quality}
+              onChange={(quality) => update({ quality })}
+            >
+              {QUALITIES.map((q) => (
+                <Radio key={q.value} value={q.value}>
+                  {q.label}
+                </Radio>
+              ))}
+            </RadioGroup>
+            {custom && <Button onClick={() => setSetting('clouds', { ...clouds, quality: 'auto' })}>{t('light.clouds.backToPreset')}</Button>}
+          </fieldset>
         )}
-      </fieldset>
-      )}
       </ModeGate>
 
       {/* a PNG sequence or the overlay alone, once chosen, stays in sight */}
       <ModeGate min="expert" also={sequence || overlayOnly}>
-      <fieldset className="field min-w-0" disabled={busy}>
-        <legend className="type-label">{t('export.history.row.output')}</legend>
-        <RadioGroup
-          wrap
-          aria-label={t('export.history.row.output')}
-          value={overlayOnly ? 'overlay' : pngSequence ? 'sequence' : 'video'}
-          onChange={(output) => {
-            setSequence(output === 'sequence')
-            setOverlayOnly(output === 'overlay')
-          }}
-        >
-          <Radio value="video">{t('export.panel.modeVideo')}</Radio>
-          <Radio value="sequence" disabled={!canPickFolder(getPlatform().capabilities)}>{t('export.panel.sequence')}</Radio>
-          <Radio value="overlay">{t('export.panel.overlayOnly')}</Radio>
-        </RadioGroup>
-        {!canPickFolder(getPlatform().capabilities) && <p className="type-hint">{t('export.panel.sequenceNeedsFolder')}</p>}
-        {pngSequence && <p className="type-hint">{t('export.panel.sequenceHint')}</p>}
-        {overlayOnly && <p className="type-hint">{t('export.panel.overlayOnlyHint')}</p>}
-      </fieldset>
+        <fieldset className="field min-w-0" disabled={busy}>
+          <legend className="type-label">{t('export.history.row.output')}</legend>
+          <RadioGroup
+            wrap
+            aria-label={t('export.history.row.output')}
+            value={overlayOnly ? 'overlay' : pngSequence ? 'sequence' : 'video'}
+            onChange={(output) => {
+              setSequence(output === 'sequence')
+              setOverlayOnly(output === 'overlay')
+            }}
+          >
+            <Radio value="video">{t('export.panel.modeVideo')}</Radio>
+            <Radio value="sequence" disabled={!canPickFolder(getPlatform().capabilities)}>
+              {t('export.panel.sequence')}
+            </Radio>
+            <Radio value="overlay">{t('export.panel.overlayOnly')}</Radio>
+          </RadioGroup>
+          {!canPickFolder(getPlatform().capabilities) && <p className="type-hint">{t('export.panel.sequenceNeedsFolder')}</p>}
+          {pngSequence && <p className="type-hint">{t('export.panel.sequenceHint')}</p>}
+          {overlayOnly && <p className="type-hint">{t('export.panel.overlayOnlyHint')}</p>}
+        </fieldset>
       </ModeGate>
 
       <p className={SUMMARY} title={renderS === null ? t('export.panel.summaryTip') : `${t('export.panel.summaryTip')} ${t('export.panel.renderTimeTip')}`}>
@@ -795,7 +830,13 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
         <div className="field" role="status">
           <p className="type-hint">
             {t('export.panel.overTarget', {
-              device: t(deviceKind === 'desktop' ? 'export.panel.overTargetComputer' : deviceKind === 'tablet' ? 'export.panel.overTargetTablet' : 'export.panel.overTargetPhone'),
+              device: t(
+                deviceKind === 'desktop'
+                  ? 'export.panel.overTargetComputer'
+                  : deviceKind === 'tablet'
+                    ? 'export.panel.overTargetTablet'
+                    : 'export.panel.overTargetPhone',
+              ),
               time: formatMinutes(renderS),
               film: formatClock(filmS),
               target: formatMinutes(targetMinutesPerFilmMinute(deviceKind) * filmS),
@@ -807,7 +848,13 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
                 <Button
                   key={a.kind}
                   disabled={busy}
-                  onClick={() => (a.kind === 'quality' ? update({ quality: a.quality }) : a.kind === 'size' ? update({ resolution: a.resolution }) : setSetting('clouds', { ...clouds, quality: a.quality }))}
+                  onClick={() =>
+                    a.kind === 'quality'
+                      ? update({ quality: a.quality })
+                      : a.kind === 'size'
+                        ? update({ resolution: a.resolution })
+                        : setSetting('clouds', { ...clouds, quality: a.quality })
+                  }
                 >
                   {a.kind === 'quality'
                     ? `${t('export.panel.renderQuality')} (${QUALITY_NAMES[a.quality]})`
@@ -824,7 +871,9 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       <ModeGate min="expert">{codec && streams && !silent && <p className="type-hint">{t('export.panel.direct')}</p>}</ModeGate>
       {codec && !pngSequence && warnsInMemory(estimatedBytes, streams) && (
         <p className="type-hint">
-          {t(deviceBudget().kind === 'desktop' ? 'export.panel.memoryDesktop' : 'export.panel.memoryOther', { limit: formatLimit(deviceBudget().memoryWarnBytes) })}
+          {t(deviceBudget().kind === 'desktop' ? 'export.panel.memoryDesktop' : 'export.panel.memoryOther', {
+            limit: formatLimit(deviceBudget().memoryWarnBytes),
+          })}
         </p>
       )}
       {codec === null && overlayOnly && (
@@ -867,11 +916,7 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       {busy && (
         <div className="field">
           <ExportProgress />
-          <Button
-            block
-            onClick={() => useExportStore.getState().cancel()}
-            disabled={phase === 'finalizing'}
-          >
+          <Button block onClick={() => useExportStore.getState().cancel()} disabled={phase === 'finalizing'}>
             {t('export.panel.cancel')}
           </Button>
         </div>
@@ -905,7 +950,9 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
             t('export.panel.savedTo', { fileName: result.fileName })
           ) : getPlatform().capabilities.isDesktop || sharesFiles() ? (
             <Button size="sm" onClick={() => result.url && download(result.url, result.fileName)}>
-              {sharesFiles() ? t('export.panel.shareFile', { label: shareSaveLabel(), fileName: result.fileName }) : t('export.panel.saveFile', { fileName: result.fileName })}
+              {sharesFiles()
+                ? t('export.panel.shareFile', { label: shareSaveLabel(), fileName: result.fileName })
+                : t('export.panel.saveFile', { fileName: result.fileName })}
             </Button>
           ) : (
             <a href={result.url} download={result.fileName}>
@@ -913,14 +960,26 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
             </a>
           )}{' '}
           {t('export.panel.resultInfo', {
-            parts: [formatMegabytes(result.sizeBytes), CODEC_LABELS[result.codec] ?? result.codec, result.hardware && t('export.panel.hardwareEncoder'), result.note]
+            parts: [
+              formatMegabytes(result.sizeBytes),
+              CODEC_LABELS[result.codec] ?? result.codec,
+              result.hardware && t('export.panel.hardwareEncoder'),
+              result.note,
+            ]
               .filter(Boolean)
               .join(', '),
           })}
           {result.path && getPlatform().revealFile && (
             <>
               {' '}
-              <Button size="sm" onClick={() => void getPlatform().revealFile?.(result.path!).catch(() => undefined)}>
+              <Button
+                size="sm"
+                onClick={() =>
+                  void getPlatform()
+                    .revealFile?.(result.path!)
+                    .catch(() => undefined)
+                }
+              >
                 {t('export.panel.openFolder')}
               </Button>
             </>
@@ -965,7 +1024,13 @@ function CopyCreditsButton() {
           {t('export.panel.creditsCopy')}
         </Button>
       </Tip>
-      <Modal open={manual !== null} onClose={() => setManual(null)} title={t('export.panel.creditsCopy')} closeLabel={t('common.close')} closeTip={t('common.closeEsc')}>
+      <Modal
+        open={manual !== null}
+        onClose={() => setManual(null)}
+        title={t('export.panel.creditsCopy')}
+        closeLabel={t('common.close')}
+        closeTip={t('common.closeEsc')}
+      >
         <p className="type-hint mb-2">{t('export.panel.creditsManual')}</p>
         <textarea
           readOnly
@@ -994,7 +1059,10 @@ function jobStatusText(state: BatchJobState): string {
   if (status === 'canceled') return t('export.panel.status.canceled')
   if (status === 'error') return t('export.panel.status.failed', { error: error ?? t('export.panel.status.unknown') })
   if (!result) return t('export.panel.status.done')
-  return t(result.url === null ? 'export.panel.status.savedFile' : 'export.panel.status.file', { fileName: result.fileName, size: formatMegabytes(result.sizeBytes) })
+  return t(result.url === null ? 'export.panel.status.savedFile' : 'export.panel.status.file', {
+    fileName: result.fileName,
+    size: formatMegabytes(result.sizeBytes),
+  })
 }
 
 /** Message at the end of a batch. */
@@ -1003,7 +1071,11 @@ function announceBatch(states: readonly BatchJobState[], folderName: string | nu
   if (failed > 0) {
     showToast({
       kind: 'error',
-      text: t('export.panel.batchFailed', { files: t('export.panel.filesCount', { count: done }), total: states.length, failed: t('export.panel.failureCount', { count: failed }) }),
+      text: t('export.panel.batchFailed', {
+        files: t('export.panel.filesCount', { count: done }),
+        total: states.length,
+        failed: t('export.panel.failureCount', { count: failed }),
+      }),
     })
   } else if (canceled > 0) showToast({ kind: 'info', text: t('export.panel.batchCanceled', { ready: t('export.panel.readyCount', { count: done }) }) })
   else {
@@ -1027,7 +1099,11 @@ function announceTrackFilms(tracks: readonly TrackRunState[], folderName: string
   if (failed > 0) {
     showToast({
       kind: 'error',
-      text: t('export.panel.tracksFailed', { tracks: t('export.panel.tracksCount', { count: done }), total: tracks.length, failed: t('export.panel.failureCount', { count: failed }) }),
+      text: t('export.panel.tracksFailed', {
+        tracks: t('export.panel.tracksCount', { count: done }),
+        total: tracks.length,
+        failed: t('export.panel.failureCount', { count: failed }),
+      }),
     })
   } else if (canceled > 0) showToast({ kind: 'info', text: t('export.panel.tracksCanceled', { done: t('export.panel.madeCount', { count: done }) }) })
   else showToast({ kind: 'success', text: t('export.panel.tracksDone', { count: done, folder: folderName }) })
@@ -1036,7 +1112,10 @@ function announceTrackFilms(tracks: readonly TrackRunState[], folderName: string
 /** « 3 traces dans « Saison » : a.gpx, b.fit, c.gpx… » */
 function trackFolderText(folder: ReadableFolder, files: readonly { name: string }[]): string {
   if (files.length === 0) return t('export.panel.folderEmpty', { folder: folder.name })
-  const names = files.slice(0, 3).map((f) => f.name).join(', ')
+  const names = files
+    .slice(0, 3)
+    .map((f) => f.name)
+    .join(', ')
   return t('export.panel.folderTracks', { count: files.length, folder: folder.name, names: `${names}${files.length > 3 ? '…' : ''}` })
 }
 
@@ -1054,7 +1133,9 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
   const projectName = useAppStore((s) => s.projectName)
   const exportBusy = useExportStore((s) => isExportBusy(s.phase))
   // only a batch shows it: a film exported alone does not draw this panel again at each report
-  const fraction = useExportStore((s) => (useBatchStore.getState().phase !== 'running' ? 0 : s.phase === 'finalizing' ? 1 : s.frameCount > 0 ? s.frame / s.frameCount : 0))
+  const fraction = useExportStore((s) =>
+    useBatchStore.getState().phase !== 'running' ? 0 : s.phase === 'finalizing' ? 1 : s.frameCount > 0 ? s.frame / s.frameCount : 0,
+  )
   const rate = useExportStore((s) => s.secondsPerMegapixel)
   const { phase, selection, jobs: states, tracks: trackRuns, folderName, cancelRequested, select } = useBatchStore()
   const id = useId()
@@ -1086,7 +1167,10 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
   useEffect(() => {
     let alive = true
     void Promise.all(
-      films.map(async (j) => [j.key, await exportCodec({ width: j.width, height: j.height, fps: video.fps, quality: video.quality, encoding: videoEncoding(video) })] as const),
+      films.map(
+        async (j) =>
+          [j.key, await exportCodec({ width: j.width, height: j.height, fps: video.fps, quality: video.quality, encoding: videoEncoding(video) })] as const,
+      ),
     ).then((entries) => {
       if (alive) setProbe({ key: probeKey, codecs: Object.fromEntries(entries) })
     })
@@ -1110,8 +1194,7 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
   const stillLabel = `${video.aspect} ${VIDEO_RESOLUTIONS.find((r) => r.id === video.resolution)?.label ?? ''}`
   const filesCount = (count: number) => t('export.panel.filesCount', { count })
 
-  const toggle = (key: string, on: boolean) =>
-    select({ formats: on ? [...selection.formats, key] : selection.formats.filter((k) => k !== key) })
+  const toggle = (key: string, on: boolean) => select({ formats: on ? [...selection.formats, key] : selection.formats.filter((k) => k !== key) })
 
   /** What both sources share (the folder aside). */
   const shared = (): Pick<BatchContext, 'still' | 'containerOf' | 'startPoster' | 'save'> => ({
@@ -1149,7 +1232,6 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       announceBatch(states, picked?.name ?? null)
     })
   }
-
 
   const chooseTrackFolder = () => {
     // called from the click: the browser's folder picker needs it
@@ -1210,7 +1292,9 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
                 {VIDEO_RESOLUTIONS.filter((r) => fitsDevice(r.id) || selection.formats.includes(formatKey(a.id, r.id))).map((r) => {
                   const key = formatKey(a.id, r.id)
                   return (
-                    <Chip key={r.id} checked={selection.formats.includes(key)} onChange={(on) => toggle(key, on)}>{r.label}</Chip>
+                    <Chip key={r.id} checked={selection.formats.includes(key)} onChange={(on) => toggle(key, on)}>
+                      {r.label}
+                    </Chip>
                   )
                 })}
               </div>
@@ -1221,8 +1305,12 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
 
       <fieldset className="field min-w-0" disabled={busy}>
         <legend className="type-label">{t('export.panel.also')}</legend>
-        <Checkbox checked={selection.still} onChange={(on) => select({ still: on })}>{t('export.panel.still', { label: stillLabel })}</Checkbox>
-        <Checkbox checked={selection.poster} onChange={(on) => select({ poster: on })}>{t('export.panel.poster')}</Checkbox>
+        <Checkbox checked={selection.still} onChange={(on) => select({ still: on })}>
+          {t('export.panel.still', { label: stillLabel })}
+        </Checkbox>
+        <Checkbox checked={selection.poster} onChange={(on) => select({ poster: on })}>
+          {t('export.panel.poster')}
+        </Checkbox>
       </fieldset>
 
       {perTrack ? (
@@ -1264,11 +1352,7 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
 
       {!busy && (
         <div className={START_ACTIONS}>
-          <Button
-            variant="primary"
-            onClick={perTrack ? startPerTrack : start}
-            disabled={jobs.length === 0 || (perTrack ? sources.length === 0 : !track)}
-          >
+          <Button variant="primary" onClick={perTrack ? startPerTrack : start} disabled={jobs.length === 0 || (perTrack ? sources.length === 0 : !track)}>
             <Icon name="download" size={18} />
             {t('export.panel.exportAll')}
           </Button>
@@ -1298,11 +1382,7 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
               <p className="type-hint">{batchProgressLabel(states, fraction) || t('export.panel.preparing')}</p>
             </>
           )}
-          <Button
-            block
-            onClick={() => useBatchStore.getState().cancel()}
-            disabled={cancelRequested}
-          >
+          <Button block onClick={() => useBatchStore.getState().cancel()} disabled={cancelRequested}>
             {t('export.panel.cancelAll')}
           </Button>
         </div>
@@ -1331,10 +1411,7 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
                 <span className="text-body font-semibold text-text-1">{s.job.label}</span>
                 <span className="type-hint">{jobStatusText(s)}</span>
                 {s.result?.url && (
-                  <Button
-                    size="sm"
-                    onClick={() => s.result?.url && download(s.result.url, s.result.fileName)}
-                  >
+                  <Button size="sm" onClick={() => s.result?.url && download(s.result.url, s.result.fileName)}>
                     {t('export.panel.saveAgain')}
                   </Button>
                 )}

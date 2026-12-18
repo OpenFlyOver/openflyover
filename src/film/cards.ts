@@ -21,8 +21,12 @@ export type CardId = typeof TITLE_CARD_ID | typeof END_CARD_ID
 
 /** Name of each card on its block, in the inspector and in the panel. */
 export const CARD_LABELS: Record<CardId, string> = {
-  get [TITLE_CARD_ID]() { return t('film.card.opening') },
-  get [END_CARD_ID]() { return t('film.card.closing') },
+  get [TITLE_CARD_ID]() {
+    return t('film.card.opening')
+  },
+  get [END_CARD_ID]() {
+    return t('film.card.closing')
+  },
 }
 
 /** The part of the film clock the cards are placed on. */

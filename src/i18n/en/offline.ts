@@ -6,7 +6,8 @@ const messages: Messages['offline'] = {
   'policy.ign': 'Etalab 2.0 open licence',
   'policy.swisstopo': 'Personal use: swisstopo prefers its own download service for offline use, keep the corridor short.',
   'policy.basemapAt': 'CC BY 4.0: copying allowed with credit; basemap.at offers offline downloads itself, stay reasonable.',
-  'policy.gsi': 'Japan’s Public Data License (PDL 1.0): copying allowed with credit; no rule on bulk downloads is published, personal use, keep the corridor short.',
+  'policy.gsi':
+    'Japan’s Public Data License (PDL 1.0): copying allowed with credit; no rule on bulk downloads is published, personal use, keep the corridor short.',
   'policy.usgs': 'Public domain (NAIP) over the States, but the SPOT imagery of Alaska is viewable only: personal use, avoid downloading it.',
   'policy.mapterhorn': 'Open data; Mapterhorn itself offers area downloads',
   'policy.aws': 'Public AWS Open Data archive, made to be downloaded',
@@ -23,7 +24,10 @@ const messages: Messages['offline'] = {
   'error.notSaved': 'Map images not saved: {error}',
   'error.running': 'A preparation is already running.',
   'panel.packName': { one: '{name} and {count} other', other: '{name} and {count} others' },
-  'panel.failed': { one: 'Offline: {value} map image failed. Run it again to retry it.', other: 'Offline: {value} map images failed. Run it again to retry them.' },
+  'panel.failed': {
+    one: 'Offline: {value} map image failed. Run it again to retry it.',
+    other: 'Offline: {value} map images failed. Run it again to retry them.',
+  },
   'panel.ready': 'Ready offline: {name}',
   'panel.limited': 'Daily limit reached for this source. Run it again tomorrow to finish.',
   'panel.stopped': 'Preparation stopped. {error}',

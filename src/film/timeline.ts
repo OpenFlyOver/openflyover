@@ -12,7 +12,20 @@ import type { CameraSettings } from '../flyover/cameraSettings'
 import { distanceAtTime, nearestOnPath, recordedTimeAt } from '../flyover/path'
 import type { TrackPath } from '../flyover/path'
 import type { ClockStop, FilmClock } from './clock'
-import { hasStageItem, isJunctionItem, isStageCardItem, isStageItem, junctionCardOf, junctionTrackOf, resetJunction, stageCardAfterOf, stageTrackOf, withJunction, withJunctionCard, withStageDuration } from './junctions'
+import {
+  hasStageItem,
+  isJunctionItem,
+  isStageCardItem,
+  isStageItem,
+  junctionCardOf,
+  junctionTrackOf,
+  resetJunction,
+  stageCardAfterOf,
+  stageTrackOf,
+  withJunction,
+  withJunctionCard,
+  withStageDuration,
+} from './junctions'
 import {
   AUDIO_DEFAULTS,
   AUDIO_DURATION_RANGE,
@@ -144,13 +157,7 @@ export function formatFrameTimecode(seconds: number, fps: number): string {
 }
 
 /** Zoom and scroll that show the stretch `startS`–`endS` filling the view with a margin, within the zoom range. */
-export function zoomToSpan(
-  startS: number,
-  endS: number,
-  viewW: number,
-  totalS: number,
-  pad: number = 10,
-): { zoom: number; scrollLeft: number } {
+export function zoomToSpan(startS: number, endS: number, viewW: number, totalS: number, pad: number = 10): { zoom: number; scrollLeft: number } {
   const fit = fitPxPerS(Math.max(0, viewW - 2 * pad), totalS)
   const spanS = Math.max(endS - startS, ZOOM_SPAN_MIN_S)
   const pxPerS = viewW / (spanS * (1 + 2 * ZOOM_SPAN_MARGIN))
@@ -634,7 +641,8 @@ function dragJunction(film: Film, afterTrackId: string, grip: Grip, deltaS: numb
   const placed = ctx.clock.junctions.find((j) => j.afterTrackId === afterTrackId)
   const clockOfFilm = ctx.clockOfFilm
   if (grip !== 'end' || !placed || !clockOfFilm || placed.kind === 'coupe' || placed.kind === 'nuit') return film
-  const endAt = (holdS: number) => clockOfFilm(withJunction(film, afterTrackId, { holdS })).junctions.find((j) => j.afterTrackId === afterTrackId)?.endS ?? placed.endS
+  const endAt = (holdS: number) =>
+    clockOfFilm(withJunction(film, afterTrackId, { holdS })).junctions.find((j) => j.afterTrackId === afterTrackId)?.endS ?? placed.endS
   const holdS = positionAtTime(endAt, snap(placed.endS + deltaS), JUNCTION_HOLD_RANGE.min, JUNCTION_HOLD_RANGE.max)
   return withJunction(film, afterTrackId, { holdS })
 }
@@ -648,7 +656,12 @@ function dragStage(film: Film, trackId: string, grip: Grip, deltaS: number, ctx:
   const clockOfFilm = ctx.clockOfFilm
   if (grip !== 'end' || !clockOfFilm) return film
   const endOf = (clock: FilmClock) => clock.junctions.find((j) => j.afterTrackId === trackId)?.startS ?? clock.openingS + clock.flightS
-  const durationS = positionAtTime((d) => endOf(clockOfFilm(withStageDuration(film, trackId, d))), snap(endOf(ctx.clock) + deltaS), STAGE_DURATION_RANGE.min, STAGE_DURATION_RANGE.max)
+  const durationS = positionAtTime(
+    (d) => endOf(clockOfFilm(withStageDuration(film, trackId, d))),
+    snap(endOf(ctx.clock) + deltaS),
+    STAGE_DURATION_RANGE.min,
+    STAGE_DURATION_RANGE.max,
+  )
   return withStageDuration(film, trackId, durationS)
 }
 
@@ -846,7 +859,11 @@ function timedItem(film: Film, id: string): { lane: 'texts' | 'media' | 'audio';
 /** The film with `shift` added to the start of every item of `lane` that `pick` takes (never before the film's start). */
 function shiftLane(film: Film, lane: 'texts' | 'media' | 'audio', shift: number, pick: (item: FilmText | FilmMedia | FilmAudio) => boolean): Film {
   const move = <T extends { startS: number }>(items: T[]) => items.map((i) => (pick(i as never) ? { ...i, startS: roundS(Math.max(0, i.startS + shift)) } : i))
-  return lane === 'texts' ? { ...film, texts: move(film.texts) } : lane === 'media' ? { ...film, media: move(film.media) } : { ...film, audio: move(film.audio) }
+  return lane === 'texts'
+    ? { ...film, texts: move(film.texts) }
+    : lane === 'media'
+      ? { ...film, media: move(film.media) }
+      : { ...film, audio: move(film.audio) }
 }
 
 /**
@@ -1148,7 +1165,14 @@ export function syncClipPlacement(
  * `film` with clip `id` synced (`sync`) and placed by `syncClipPlacement`; undefined when it does not overlap the
  * outing (or is not in the film).
  */
-export function syncClip(film: Film, id: string, sync: MediaSync, path: TrackPath, clock: Pick<FilmClock, 'flightTimeAtProgress'>, fileS: number): Film | undefined {
+export function syncClip(
+  film: Film,
+  id: string,
+  sync: MediaSync,
+  path: TrackPath,
+  clock: Pick<FilmClock, 'flightTimeAtProgress'>,
+  fileS: number,
+): Film | undefined {
   const media = film.media.find((m) => m.id === id)
   const place = media && syncClipPlacement({ ...media, sync }, path, clock, fileS)
   return place && updateMedia(film, id, { sync, ...place })
@@ -1212,7 +1236,9 @@ export function hasFilmItem(
   if (hasStageItem(item, stageIds)) return true
   if (isNightItem(item)) return nights.some((n) => nightItemId(n) === item)
   if (isDayCardItem(item)) return film.dayCards?.enabled === true
-  return [stops, film.speeds, film.cameraKeys, film.paramKeys, film.markerKeys, film.texts, film.media, film.audio].some((lane) => lane.some((s) => s.id === item))
+  return [stops, film.speeds, film.cameraKeys, film.paramKeys, film.markerKeys, film.texts, film.media, film.audio].some((lane) =>
+    lane.some((s) => s.id === item),
+  )
 }
 
 /** Stop `id` with `patch`, duration clamped to its range. */
@@ -1405,12 +1431,7 @@ function routeTime(t: number, from: FilmClock, to: FilmClock): number {
  * pacing); `clockBefore` the clock of `before` when the change also moves what the clock is made from (flyover
  * duration, pacing). `after` itself when nothing changes.
  */
-export function followStops(
-  before: Film,
-  after: Film,
-  clockOf: (film: Film) => FilmClock,
-  clockBefore: (film: Film) => FilmClock = clockOf,
-): Film {
+export function followStops(before: Film, after: Film, clockOf: (film: Film) => FilmClock, clockBefore: (film: Film) => FilmClock = clockOf): Film {
   if (after.texts.length === 0 && after.media.length === 0) return after
   const own = new Set(after.autoStops ? [] : after.stops.map((s) => s.id))
   // only the stops, the speed portions, the shots and the clock (duration, pacing) move a stop in film time
@@ -1498,7 +1519,13 @@ export const STACKED_FLAG_SHIFT_PX = 14
  * belong to the top row of blocks, and is shifted right by STACKED_FLAG_SHIFT_PX per row below r, so the stem of a higher
  * flag passes left of the lower flags. A flag that would cover another of its row is left out (its name shows on hover).
  */
-export function placeStackedFlags(spans: readonly LabelSpan[], rows: ReadonlyMap<string, number>, count: number, leftPx: number, rightPx: number): Map<string, FlagPlace> {
+export function placeStackedFlags(
+  spans: readonly LabelSpan[],
+  rows: ReadonlyMap<string, number>,
+  count: number,
+  leftPx: number,
+  rightPx: number,
+): Map<string, FlagPlace> {
   const out = new Map<string, FlagPlace>()
   for (let row = 0; row < count; row++) {
     const shift = (count - 1 - row) * STACKED_FLAG_SHIFT_PX

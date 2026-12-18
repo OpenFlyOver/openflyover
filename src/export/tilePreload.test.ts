@@ -2,12 +2,20 @@ import { describe, expect, it, vi } from 'vitest'
 import { dataSaverOn, preloadTiles } from './tilePreload'
 
 describe('dataSaverOn', () => {
-  it('is the browser\'s data saver, false where the browser does not tell (Safari) or reads fail', () => {
+  it("is the browser's data saver, false where the browser does not tell (Safari) or reads fail", () => {
     expect(dataSaverOn({ navigator: { connection: { saveData: true } } })).toBe(true)
     expect(dataSaverOn({ navigator: { connection: { saveData: false } } })).toBe(false)
     expect(dataSaverOn({ navigator: {} })).toBe(false)
     expect(dataSaverOn({})).toBe(false)
-    expect(dataSaverOn({ navigator: { get connection(): never { throw new Error('denied') } } })).toBe(false)
+    expect(
+      dataSaverOn({
+        navigator: {
+          get connection(): never {
+            throw new Error('denied')
+          },
+        },
+      }),
+    ).toBe(false)
   })
 })
 
@@ -123,7 +131,11 @@ describe('preloadTiles', () => {
   it('passes over the tiles the render is already past', async () => {
     const urls = Array.from({ length: 10 }, (_, i) => `https://t/${i}`)
     const fetched: string[] = []
-    const result = await preloadTiles(urls, { download: async (url) => void fetched.push(url), isCanceled: () => false, skip: (url) => Number(url.slice(10)) < 4 })
+    const result = await preloadTiles(urls, {
+      download: async (url) => void fetched.push(url),
+      isCanceled: () => false,
+      skip: (url) => Number(url.slice(10)) < 4,
+    })
     expect(fetched).toEqual(urls.slice(4))
     expect(result.done).toBe(10)
   })
@@ -133,7 +145,11 @@ describe('preloadTiles', () => {
     const urls = Array.from({ length: 6 }, (_, i) => `https://t/${i}`)
     const fetched: string[] = []
     let reached = 0
-    const run = preloadTiles(urls, { download: async (url) => void fetched.push(url), isCanceled: () => false, hold: (url) => Number(url.slice(10)) - reached > 2 })
+    const run = preloadTiles(urls, {
+      download: async (url) => void fetched.push(url),
+      isCanceled: () => false,
+      hold: (url) => Number(url.slice(10)) - reached > 2,
+    })
     await vi.advanceTimersByTimeAsync(1000)
     expect(fetched).toEqual(urls.slice(0, 3))
     reached = 3

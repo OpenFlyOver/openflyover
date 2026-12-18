@@ -41,7 +41,8 @@ export function remapFilm(film: Film, before: readonly StageSpan[], after: reado
     return now.startM + Math.min(distances.map(local), now.endM - now.startM)
   }
   /** `atM` of stage `k` stood on a removed stretch */
-  const gone = (atM: number, k: number): boolean => k === edited && distances.removed(Math.min(Math.max(atM - before[k].startM, 0), before[k].endM - before[k].startM))
+  const gone = (atM: number, k: number): boolean =>
+    k === edited && distances.removed(Math.min(Math.max(atM - before[k].startM, 0), before[k].endM - before[k].startM))
 
   let dropped = 0
   let changed = false
@@ -81,6 +82,13 @@ export function remapFilm(film: Film, before: readonly StageSpan[], after: reado
     return kept.map((p, i) => ({ ...speed, id: i === 0 ? speed.id : `speed-${++speedNumber}`, fromM: p.fromM, toM: p.toM }))
   })
 
-  const next: Film = { ...film, stops: moved(film.stops), speeds, cameraKeys: moved(film.cameraKeys), paramKeys: moved(film.paramKeys), markerKeys: moved(film.markerKeys) }
+  const next: Film = {
+    ...film,
+    stops: moved(film.stops),
+    speeds,
+    cameraKeys: moved(film.cameraKeys),
+    paramKeys: moved(film.paramKeys),
+    markerKeys: moved(film.markerKeys),
+  }
   return changed ? { film: next, dropped } : { film, dropped: 0 }
 }

@@ -6,7 +6,8 @@ import { Radio, RadioGroup } from './primitives'
 import { nextGridIndex } from './shell'
 
 /** The 3 × 3 grid, drawn as a small frame (44 px cells on a touch screen). */
-const GRID = 'grid flex-none grid-cols-[repeat(3,28px)] auto-rows-[18px] gap-1 rounded-sm border border-edge bg-surface-control p-1 touch:grid-cols-[repeat(3,44px)] touch:auto-rows-[44px]'
+const GRID =
+  'grid flex-none grid-cols-[repeat(3,28px)] auto-rows-[18px] gap-1 rounded-sm border border-edge bg-surface-control p-1 touch:grid-cols-[repeat(3,44px)] touch:auto-rows-[44px]'
 /** A cell is a Radio: a dot in the middle, the accent when chosen, only the dot (faint) when it cannot be chosen. */
 const CELL =
   'relative block cursor-pointer rounded-[2px] bg-surface-panel p-0 before:absolute before:top-1/2 before:left-1/2 before:size-1.5 before:-translate-1/2 before:rounded-full before:bg-line ' +
@@ -75,7 +76,14 @@ export function AnchorPicker<A extends OverlayAnchor>({
           }}
         >
           {OVERLAY_ANCHORS.map((anchor) => (
-            <Radio key={anchor} value={anchor} className={CELL} labelClassName={CELL_LABEL} aria-label={OVERLAY_ANCHOR_LABELS[anchor]} disabled={!isAllowed(anchor)} />
+            <Radio
+              key={anchor}
+              value={anchor}
+              className={CELL}
+              labelClassName={CELL_LABEL}
+              aria-label={OVERLAY_ANCHOR_LABELS[anchor]}
+              disabled={!isAllowed(anchor)}
+            />
           ))}
         </RadioGroup>
         <span className="type-hint" aria-hidden="true">

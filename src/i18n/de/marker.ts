@@ -65,7 +65,8 @@ const messages: Messages['marker'] = {
   'track.glowColor': 'Leuchtfarbe',
   'track.flightGroup': 'Flug',
   'track.flightCurtain': 'Vorhang unter dem Flug',
-  'track.flightCurtainTip': 'Ein leichter Schleier fällt von der Linie bis zum Gelände: Man sieht, in welcher Höhe der Flug verläuft, und Spiralen sind besser zu lesen.',
+  'track.flightCurtainTip':
+    'Ein leichter Schleier fällt von der Linie bis zum Gelände: Man sieht, in welcher Höhe der Flug verläuft, und Spiralen sind besser zu lesen.',
   'track.flightCurtainLength': 'Länge des Vorhangs',
   'track.flightCurtainLengthTip': 'Wie weit der Vorhang unter die Linie reicht. Kürzer zeichnet er ein Band unter jedem Durchgang.',
   'track.flightCurtainGround': 'Bis zum Boden',
@@ -88,7 +89,10 @@ const messages: Messages['marker'] = {
   'track.width': 'Linienstärke des Tracks',
   'track.dash': 'Linienart',
   'section.title': 'Marker',
-  'section.keyed': { one: '{count} Marker-Keyframe ändert das Aussehen unterwegs: Dieser Bereich stellt das Aussehen davor ein.', other: '{count} Marker-Keyframes ändern das Aussehen unterwegs: Dieser Bereich stellt das Aussehen vor dem ersten ein.' },
+  'section.keyed': {
+    one: '{count} Marker-Keyframe ändert das Aussehen unterwegs: Dieser Bereich stellt das Aussehen davor ein.',
+    other: '{count} Marker-Keyframes ändern das Aussehen unterwegs: Dieser Bereich stellt das Aussehen vor dem ersten ein.',
+  },
   'section.shape': 'Form',
   'section.style': 'Stil',
   'section.figurine': 'Figur',

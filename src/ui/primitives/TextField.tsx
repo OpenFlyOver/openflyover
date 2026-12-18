@@ -38,7 +38,19 @@ export interface TextFieldProps {
 }
 
 /** A line of text, with its label above it when it has one. HeroUI's `.input` is the project's `.input` (theme.css): the look is the app's. */
-export function TextField({ value, onChange, label, placeholder, disabled, maxLength, title, className, labelClassName, inputClassName, ...rest }: TextFieldProps) {
+export function TextField({
+  value,
+  onChange,
+  label,
+  placeholder,
+  disabled,
+  maxLength,
+  title,
+  className,
+  labelClassName,
+  inputClassName,
+  ...rest
+}: TextFieldProps) {
   return (
     <Titled title={title}>
       <HeroTextField {...rest} className={['field', className].filter(Boolean).join(' ')} value={value} onChange={onChange} isDisabled={disabled}>

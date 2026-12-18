@@ -30,7 +30,10 @@ export function encoderHooks({ prior, onPacket }: HookInputs): ResumeHooks {
         config.onEncodedPacket = (packet, meta) => {
           counted?.(packet, meta)
           try {
-            onPacket({ key: packet.type === 'key', timestamp: packet.timestamp, duration: packet.duration, data: packet.data }, meta?.decoderConfig && storeConfig(meta.decoderConfig))
+            onPacket(
+              { key: packet.type === 'key', timestamp: packet.timestamp, duration: packet.duration, data: packet.data },
+              meta?.decoderConfig && storeConfig(meta.decoderConfig),
+            )
           } catch {
             // keeping the packets is a bonus: never at the film's expense
           }

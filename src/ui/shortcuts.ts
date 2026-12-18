@@ -20,40 +20,278 @@ export interface Shortcut {
 }
 
 export const SHORTCUTS = [
-  { id: 'play', keys: ['Space', 'K'], get label() { return t('shortcuts.label.play') }, group: 'playback' },
-  { id: 'seek', keys: ['←', '→'], get label() { return t('shortcuts.label.seek') }, group: 'playback' },
-  { id: 'seek-long', keys: ['Shift+←', 'Shift+→'], get label() { return t('shortcuts.label.seek-long') }, group: 'playback' },
-  { id: 'seek-ends', keys: ['Home', 'End'], get label() { return t('shortcuts.label.seek-ends') }, group: 'playback' },
-  { id: 'work-area', keys: ['I', 'O', 'Shift+X'], get label() { return t('shortcuts.label.work-area') }, group: 'playback' },
-  { id: 'frame', keys: ['J', 'L'], get label() { return t('shortcuts.label.frame') }, group: 'playback' },
-  { id: 'seek-key', keys: ['Alt+←', 'Alt+→'], get label() { return t('shortcuts.label.seek-key') }, group: 'playback' },
-  { id: 'undo', keys: ['Ctrl+Z'], get label() { return t('shortcuts.label.undo') }, group: 'editing' },
-  { id: 'redo', keys: ['Ctrl+Shift+Z', 'Ctrl+Y'], get label() { return t('shortcuts.label.redo') }, group: 'editing' },
-  { id: 'nudge', keys: ['←', '→'], get label() { return t('shortcuts.label.nudge') }, group: 'editing' },
-  { id: 'magnet', keys: ['Alt+drag'], get label() { return t('shortcuts.label.magnet') }, group: 'editing' },
-  { id: 'marquee', keys: ['Ctrl+drag'], get label() { return t('shortcuts.label.marquee') }, group: 'editing' },
-  { id: 'add-stop', keys: ['S'], get label() { return t('shortcuts.label.add-stop') }, group: 'editing' },
-  { id: 'add-text', keys: ['T'], get label() { return t('shortcuts.label.add-text') }, group: 'editing' },
-  { id: 'pick-blocks', keys: ['Ctrl+click'], get label() { return t('shortcuts.label.pick-blocks') }, group: 'editing' },
-  { id: 'copy-paste', keys: ['Ctrl+C', 'Ctrl+V'], get label() { return t('shortcuts.label.copy-paste') }, group: 'editing' },
-  { id: 'ripple', keys: ['Shift+Del', 'Shift+drag'], get label() { return t('shortcuts.label.ripple') }, group: 'editing' },
-  { id: 'remove', keys: ['Del'], get label() { return t('shortcuts.label.remove') }, group: 'editing' },
-  { id: 'duplicate', keys: ['Ctrl+D'], get label() { return t('shortcuts.label.duplicate') }, group: 'editing' },
-  { id: 'split', keys: ['X'], get label() { return t('shortcuts.label.split') }, group: 'editing' },
-  { id: 'zoom-selection', keys: ['Z'], get label() { return t('shortcuts.label.zoom-selection') }, group: 'editing' },
-  { id: 'scroll', keys: ['wheel'], get label() { return t('shortcuts.label.scroll') }, group: 'editing' },
-  { id: 'zoom', keys: ['Ctrl+wheel'], get label() { return t('shortcuts.label.zoom') }, group: 'editing' },
-  { id: 'pick', keys: ['clickTrack'], get label() { return t('shortcuts.label.pick') }, group: 'editing' },
-  { id: 'open', keys: ['Ctrl+O'], get label() { return t('shortcuts.label.open') }, group: 'project' },
-  { id: 'save', keys: ['Ctrl+S'], get label() { return t('shortcuts.label.save') }, group: 'project' },
-  { id: 'save-as', keys: ['Ctrl+Shift+S'], get label() { return t('shortcuts.label.save-as') }, group: 'project' },
-  { id: 'export', keys: ['Ctrl+E'], get label() { return t('shortcuts.label.export') }, group: 'project' },
-  { id: 'fit', keys: ['F'], get label() { return t('shortcuts.label.fit') }, group: 'view' },
-  { id: 'safe-zones', keys: ['G'], get label() { return t('shortcuts.label.safe-zones') }, group: 'view' },
-  { id: 'toggle-panel', keys: ['['], get label() { return t('shortcuts.label.toggle-panel') }, group: 'view' },
-  { id: 'search', keys: ['Ctrl+K'], get label() { return t('shortcuts.label.search') }, group: 'view' },
-  { id: 'help', keys: ['?'], get label() { return t('shortcuts.label.help') }, group: 'view' },
-  { id: 'close', keys: ['Esc'], get label() { return t('shortcuts.label.close') }, group: 'view' },
+  {
+    id: 'play',
+    keys: ['Space', 'K'],
+    get label() {
+      return t('shortcuts.label.play')
+    },
+    group: 'playback',
+  },
+  {
+    id: 'seek',
+    keys: ['←', '→'],
+    get label() {
+      return t('shortcuts.label.seek')
+    },
+    group: 'playback',
+  },
+  {
+    id: 'seek-long',
+    keys: ['Shift+←', 'Shift+→'],
+    get label() {
+      return t('shortcuts.label.seek-long')
+    },
+    group: 'playback',
+  },
+  {
+    id: 'seek-ends',
+    keys: ['Home', 'End'],
+    get label() {
+      return t('shortcuts.label.seek-ends')
+    },
+    group: 'playback',
+  },
+  {
+    id: 'work-area',
+    keys: ['I', 'O', 'Shift+X'],
+    get label() {
+      return t('shortcuts.label.work-area')
+    },
+    group: 'playback',
+  },
+  {
+    id: 'frame',
+    keys: ['J', 'L'],
+    get label() {
+      return t('shortcuts.label.frame')
+    },
+    group: 'playback',
+  },
+  {
+    id: 'seek-key',
+    keys: ['Alt+←', 'Alt+→'],
+    get label() {
+      return t('shortcuts.label.seek-key')
+    },
+    group: 'playback',
+  },
+  {
+    id: 'undo',
+    keys: ['Ctrl+Z'],
+    get label() {
+      return t('shortcuts.label.undo')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'redo',
+    keys: ['Ctrl+Shift+Z', 'Ctrl+Y'],
+    get label() {
+      return t('shortcuts.label.redo')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'nudge',
+    keys: ['←', '→'],
+    get label() {
+      return t('shortcuts.label.nudge')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'magnet',
+    keys: ['Alt+drag'],
+    get label() {
+      return t('shortcuts.label.magnet')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'marquee',
+    keys: ['Ctrl+drag'],
+    get label() {
+      return t('shortcuts.label.marquee')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'add-stop',
+    keys: ['S'],
+    get label() {
+      return t('shortcuts.label.add-stop')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'add-text',
+    keys: ['T'],
+    get label() {
+      return t('shortcuts.label.add-text')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'pick-blocks',
+    keys: ['Ctrl+click'],
+    get label() {
+      return t('shortcuts.label.pick-blocks')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'copy-paste',
+    keys: ['Ctrl+C', 'Ctrl+V'],
+    get label() {
+      return t('shortcuts.label.copy-paste')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'ripple',
+    keys: ['Shift+Del', 'Shift+drag'],
+    get label() {
+      return t('shortcuts.label.ripple')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'remove',
+    keys: ['Del'],
+    get label() {
+      return t('shortcuts.label.remove')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'duplicate',
+    keys: ['Ctrl+D'],
+    get label() {
+      return t('shortcuts.label.duplicate')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'split',
+    keys: ['X'],
+    get label() {
+      return t('shortcuts.label.split')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'zoom-selection',
+    keys: ['Z'],
+    get label() {
+      return t('shortcuts.label.zoom-selection')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'scroll',
+    keys: ['wheel'],
+    get label() {
+      return t('shortcuts.label.scroll')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'zoom',
+    keys: ['Ctrl+wheel'],
+    get label() {
+      return t('shortcuts.label.zoom')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'pick',
+    keys: ['clickTrack'],
+    get label() {
+      return t('shortcuts.label.pick')
+    },
+    group: 'editing',
+  },
+  {
+    id: 'open',
+    keys: ['Ctrl+O'],
+    get label() {
+      return t('shortcuts.label.open')
+    },
+    group: 'project',
+  },
+  {
+    id: 'save',
+    keys: ['Ctrl+S'],
+    get label() {
+      return t('shortcuts.label.save')
+    },
+    group: 'project',
+  },
+  {
+    id: 'save-as',
+    keys: ['Ctrl+Shift+S'],
+    get label() {
+      return t('shortcuts.label.save-as')
+    },
+    group: 'project',
+  },
+  {
+    id: 'export',
+    keys: ['Ctrl+E'],
+    get label() {
+      return t('shortcuts.label.export')
+    },
+    group: 'project',
+  },
+  {
+    id: 'fit',
+    keys: ['F'],
+    get label() {
+      return t('shortcuts.label.fit')
+    },
+    group: 'view',
+  },
+  {
+    id: 'safe-zones',
+    keys: ['G'],
+    get label() {
+      return t('shortcuts.label.safe-zones')
+    },
+    group: 'view',
+  },
+  {
+    id: 'toggle-panel',
+    keys: ['['],
+    get label() {
+      return t('shortcuts.label.toggle-panel')
+    },
+    group: 'view',
+  },
+  {
+    id: 'search',
+    keys: ['Ctrl+K'],
+    get label() {
+      return t('shortcuts.label.search')
+    },
+    group: 'view',
+  },
+  {
+    id: 'help',
+    keys: ['?'],
+    get label() {
+      return t('shortcuts.label.help')
+    },
+    group: 'view',
+  },
+  {
+    id: 'close',
+    keys: ['Esc'],
+    get label() {
+      return t('shortcuts.label.close')
+    },
+    group: 'view',
+  },
 ] as const satisfies readonly Shortcut[]
 
 /** Words of the keys in `keys` (symbols and letters are the same in every language). */

@@ -185,18 +185,14 @@ export function stageAt(sequence: Sequence, progress: number): { stage: Stage; p
  * Track under the marker at film `progress` and the progress along it: « À la suite » the stage there (as the store
  * holds it), else the first track at `progress`. What the sun, the clouds and the weather follow.
  */
-export function trackUnderMarker(
-  tracks: readonly Track[],
-  race: SequenceRace,
-  progress: number,
-): { track: Track; progress: number } | undefined {
+export function trackUnderMarker(tracks: readonly Track[], race: SequenceRace, progress: number): { track: Track; progress: number } | undefined {
   const sequence = filmSequenceOf(tracks, race)
   if (!sequence) return tracks[0] && { track: tracks[0], progress }
   const at = stageAt(sequence, progress)
   return { track: orderedTracks(tracks, race)[at.stage.index], progress: at.progress }
 }
 
-type LandmarkEntry ={ inputs: (readonly Landmark[] | undefined)[]; out: Landmark[] | undefined }
+type LandmarkEntry = { inputs: (readonly Landmark[] | undefined)[]; out: Landmark[] | undefined }
 /** last results per sequence: the shown and the hidden landmarks each keep theirs */
 const landmarkCache = new WeakMap<Sequence, LandmarkEntry[]>()
 const LANDMARK_CACHE_SIZE = 2

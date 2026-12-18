@@ -11,7 +11,14 @@ function chamonix(id: string): Track {
   const track = buildTrack({
     name: id,
     source: 'gpx',
-    segments: [{ points: [{ lon: 6.86, lat: 45.92, ele: 1035 }, { lon: 6.87, lat: 45.93, ele: 1100 }] }],
+    segments: [
+      {
+        points: [
+          { lon: 6.86, lat: 45.92, ele: 1035 },
+          { lon: 6.87, lat: 45.93, ele: 1100 },
+        ],
+      },
+    ],
   })
   track.id = id
   track.color = '#FFC53D'

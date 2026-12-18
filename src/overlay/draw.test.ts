@@ -40,7 +40,19 @@ import type { OverlayStyleId } from './settings'
 import type { DayCard, OverlayContext2D, OverlayExtras, StageCard } from './draw'
 import { MEDIA_DEFAULTS, STAGE_CARD_FIELDS } from '../film/model'
 import type { FilmMedia, FilmText } from '../film/model'
-import { DEFAULT_LOGO, EDGE_MARGIN, DEFAULT_OVERLAY, OFFSET_MAX, OVERLAY_ANCHORS, OVERLAY_STYLES, STYLE_LAYOUTS, TEXT_BACKINGS, inStyleSlot, withStyleLayout, withWidgetOffset } from './settings'
+import {
+  DEFAULT_LOGO,
+  EDGE_MARGIN,
+  DEFAULT_OVERLAY,
+  OFFSET_MAX,
+  OVERLAY_ANCHORS,
+  OVERLAY_STYLES,
+  STYLE_LAYOUTS,
+  TEXT_BACKINGS,
+  inStyleSlot,
+  withStyleLayout,
+  withWidgetOffset,
+} from './settings'
 import type { Rect } from './structures'
 import { migrateProject, sanitizeSettings } from '../project/document'
 import { phoneInterfaceFor } from '../ui/safeZoneLayout'
@@ -119,7 +131,14 @@ function fakeContext() {
         if (visible && key === 'fill') fills.push(String(t.fillStyle))
         if (key === 'fillRect') {
           order.push(`rect ${String(t.fillStyle)} ${state.globalAlpha}`)
-          rects.push({ x: args[0] as number, y: args[1] as number, w: args[2] as number, h: args[3] as number, fill: String(t.fillStyle), alpha: state.globalAlpha })
+          rects.push({
+            x: args[0] as number,
+            y: args[1] as number,
+            w: args[2] as number,
+            h: args[3] as number,
+            fill: String(t.fillStyle),
+            alpha: state.globalAlpha,
+          })
         }
         return calls.push(`${key}(${args.length})`)
       }
@@ -301,7 +320,14 @@ describe('glass panels', () => {
       const fake = fakeContext()
       ;(fake.ctx as unknown as Record<string, unknown>).getTransform = () => ({ a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 })
       const out: FrostRect[] = []
-      drawOverlay(fake.ctx, overlayFrameAt(track, 0.5), { ...TITLED, enabled: true, style, ...(overrides ? { overrides } : {}) }, SIZE, {}, { frost: (rect) => out.push(rect) })
+      drawOverlay(
+        fake.ctx,
+        overlayFrameAt(track, 0.5),
+        { ...TITLED, enabled: true, style, ...(overrides ? { overrides } : {}) },
+        SIZE,
+        {},
+        { frost: (rect) => out.push(rect) },
+      )
       return out
     }
     const glass = rects('broadcast')
@@ -356,7 +382,16 @@ describe('fixed parts on a screen with a pixel ratio', () => {
 })
 
 describe('mediaCoversFrame', () => {
-  const photo = (patch: Partial<FilmMedia> = {}): FilmMedia => ({ ...MEDIA_DEFAULTS, id: 'p', startS: 10, durationS: 4, kind: 'image', src: 'a', layout: 'plein-ecran', ...patch })
+  const photo = (patch: Partial<FilmMedia> = {}): FilmMedia => ({
+    ...MEDIA_DEFAULTS,
+    id: 'p',
+    startS: 10,
+    durationS: 4,
+    kind: 'image',
+    src: 'a',
+    layout: 'plein-ecran',
+    ...patch,
+  })
   const ready = () => true
 
   it('a full-screen photo or clip at full opacity, decoded: the view under it does not show', () => {
@@ -543,8 +578,16 @@ describe('drawOverlay', () => {
       return texts
     }
     expect(keyed(0.5).find((t) => t.text.toLowerCase().includes('plutôt dégagé'))?.alpha).toBeCloseTo(0.5, 6)
-    expect(keyed(0).map((t) => t.text.toLowerCase()).join(' | ')).not.toContain('plutôt dégagé')
-    expect(keyed(0).map((t) => t.text).join(' | ')).not.toContain(OPEN_METEO_SHORT.toUpperCase())
+    expect(
+      keyed(0)
+        .map((t) => t.text.toLowerCase())
+        .join(' | '),
+    ).not.toContain('plutôt dégagé')
+    expect(
+      keyed(0)
+        .map((t) => t.text)
+        .join(' | '),
+    ).not.toContain(OPEN_METEO_SHORT.toUpperCase())
   })
 
   it('draws the logo when its image is loaded', () => {
@@ -579,7 +622,12 @@ describe('drawOverlay', () => {
     const drawn = (patch: Partial<OverlaySettings['logos'][number]>, size = SIZE) => {
       const { ctx, images } = fakeContext()
       // alone on the film: nothing for the layout pass to keep it clear of
-      const alone = { ...enabled({ logos: [{ ...logo, ...patch }] }), counters: { ...TITLED.counters, enabled: false }, profile: { ...TITLED.profile, enabled: false }, minimap: { ...TITLED.minimap, enabled: false } }
+      const alone = {
+        ...enabled({ logos: [{ ...logo, ...patch }] }),
+        counters: { ...TITLED.counters, enabled: false },
+        profile: { ...TITLED.profile, enabled: false },
+        minimap: { ...TITLED.minimap, enabled: false },
+      }
       drawOverlay(ctx, overlayFrameAt(track, 0.5), alone, size, { logos: [image] })
       return images[0]
     }
@@ -675,7 +723,12 @@ describe('layout of the overlay for each format', () => {
     logos: [{ ...DEFAULT_LOGO, enabled: true, image: 'data:image/png;base64,AAAA' }],
   }
   const anchors = { counters: 'top-left', profile: 'top-right', minimap: 'bottom-right', logo0: 'bottom-right' } as const
-  const FORMATS = { '16:9': { width: 1920, height: 1080 }, '9:16': { width: 1080, height: 1920 }, '1:1': { width: 1080, height: 1080 }, '4:5': { width: 1080, height: 1350 } }
+  const FORMATS = {
+    '16:9': { width: 1920, height: 1080 },
+    '9:16': { width: 1080, height: 1920 },
+    '1:1': { width: 1080, height: 1080 },
+    '4:5': { width: 1080, height: 1350 },
+  }
   const layout = (settings: OverlaySettings, size: { width: number; height: number }, progress = 0.5) =>
     drawOverlay(fakeContext().ctx, overlayFrameAt(track, progress), settings, size, { logos: [image] })
   const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w - 0.01 && a.x + a.w > b.x + 0.01 && a.y < b.y + b.h - 0.01 && a.y + a.h > b.y + 0.01
@@ -708,7 +761,12 @@ describe('layout of the overlay for each format', () => {
 
   it.each(['9:16', '4:5'] as const)('%s: nothing sits under the buttons, the caption or the top bar of the platforms', (format) => {
     const size = FORMATS[format]
-    const zones = phoneInterfaceFor(size.width, size.height).map(({ box }) => ({ x: box.left * size.width, y: box.top * size.height, w: box.width * size.width, h: box.height * size.height }))
+    const zones = phoneInterfaceFor(size.width, size.height).map(({ box }) => ({
+      x: box.left * size.width,
+      y: box.top * size.height,
+      w: box.width * size.width,
+      h: box.height * size.height,
+    }))
     expect(zones.length).toBeGreaterThan(0)
     for (const b of layout(project, size)) for (const zone of zones) expect(overlap(b, zone), `${format} ${b.id}`).toBe(false)
   })
@@ -775,7 +833,10 @@ describe('layout of the overlay for each format', () => {
 
   it('works out the layout once per frame size, not at every frame', () => {
     let reads = 0
-    const counted = { ...project, counters: new Proxy(project.counters, { get: (target, key, receiver) => (key === 'fields' && reads++, Reflect.get(target, key, receiver)) }) }
+    const counted = {
+      ...project,
+      counters: new Proxy(project.counters, { get: (target, key, receiver) => (key === 'fields' && reads++, Reflect.get(target, key, receiver)) }),
+    }
     const frames = [0.3, 0.4, 0.5, 0.6]
     const cost = (progress: number, size = FORMATS['9:16']) => {
       const before = reads
@@ -854,8 +915,7 @@ describe('position dot colour (mini-map and profile)', () => {
 })
 
 describe('closing card contents', () => {
-  const end = (patch: Partial<OverlaySettings['end']>, style: OverlaySettings['style'] = 'editorial') =>
-    enabled({ style, end: { ...TITLED.end, ...patch } })
+  const end = (patch: Partial<OverlaySettings['end']>, style: OverlaySettings['style'] = 'editorial') => enabled({ style, end: { ...TITLED.end, ...patch } })
 
   it('the chosen figures in the order of the list, those the track does not record left out', () => {
     const labels = (figures: Parameters<typeof cardStats>[1], stats = track.stats) => cardStats(stats, figures).map((f) => f.label)
@@ -901,7 +961,9 @@ describe('closing card contents', () => {
     expect(sheet).toContain('sommet du grand som')
     const { ctx, images } = fakeContext()
     const picture = { image: {} as CanvasImageSource, width: 200, height: 100 }
-    drawOverlay(ctx, overlayFrameAt(track, 0.99), { ...journal, end: { ...journal.end, image: 'data:image/png;base64,AA' } }, SIZE, { cardImage: () => picture })
+    drawOverlay(ctx, overlayFrameAt(track, 0.99), { ...journal, end: { ...journal.end, image: 'data:image/png;base64,AA' } }, SIZE, {
+      cardImage: () => picture,
+    })
     expect(images).toHaveLength(1)
   })
 })
@@ -915,7 +977,10 @@ describe('opening card contents', () => {
     const picture = { image: {} as CanvasImageSource, width: 200, height: 100 }
     const settings = title({ figures: ['ascent', 'date'], line: 'Avec Marie', image: 'data:image/png;base64,AA', showProfile: true })
     drawOverlay(ctx, overlayFrameAt(track, 0.02), settings, SIZE, { cardImage: () => picture })
-    const joined = texts.map((t) => t.text).join(' | ').toLowerCase()
+    const joined = texts
+      .map((t) => t.text)
+      .join(' | ')
+      .toLowerCase()
     expect(joined).toContain('dénivelé +')
     // the date is written once: on the line under the title, so not again as a figure
     expect(joined).not.toContain('12/07/2025')
@@ -989,7 +1054,9 @@ describe('mini-map', () => {
   it('keeps the aspect ratio of the track', () => {
     const outline = track.outline!
     // the first point starts the outline of the panel
-    const route = render(0.5, minimapOnly({ northArrow: false })).points.filter((pt) => pt.op !== 'arc').slice(1)
+    const route = render(0.5, minimapOnly({ northArrow: false }))
+      .points.filter((pt) => pt.op !== 'arc')
+      .slice(1)
     const xs = route.map((pt) => pt.x)
     const ys = route.map((pt) => pt.y)
     const ratio = (Math.max(...xs) - Math.min(...xs)) / (Math.max(...ys) - Math.min(...ys))
@@ -1056,7 +1123,7 @@ describe('legend of the track colouring', () => {
     expect(render(TITLED, { trackLegend: null })).toEqual([])
   })
 
-  it('stacks a second legend (the data ribbon\'s) with the first at the same anchor', () => {
+  it("stacks a second legend (the data ribbon's) with the first at the same anchor", () => {
     const speed = trackLegend([sampleTrack], 'speed')!
     const anchor = 'top-right' as const
     const texts = render(TITLED, { trackLegend: { ...legend, anchor }, ribbonLegend: { ...speed, anchor } })
@@ -1338,8 +1405,7 @@ describe('source credits', () => {
   })
 
   it('sit in the chosen corner, along the edge outside the safe area', () => {
-    const at = (position: OverlaySettings['credits']['position']) =>
-      render({ ...TITLED, credits: { mode: 'full', position } }).texts[0]
+    const at = (position: OverlaySettings['credits']['position']) => render({ ...TITLED, credits: { mode: 'full', position } }).texts[0]
     const u = Math.min(SIZE.width, SIZE.height) / 100
     expect(at('bottom-right').x).toBeCloseTo(SIZE.width * (1 - SAFE_MARGIN) - 0.6 * u, 6)
     expect(at('bottom-left').x).toBeCloseTo(SIZE.width * SAFE_MARGIN + 0.6 * u, 6)
@@ -1503,8 +1569,17 @@ describe('timeline photos', () => {
   it('boxes: a card and a text of the timeline are named for the preview, without a layout id', () => {
     const drawn = fakeContext()
     const text = { ...FILM_TEXT, id: 'text-9', startS: 40, durationS: 20 }
-    const boxes = drawOverlay(drawn.ctx, overlayFrameAt(track, 0.5), noCredits, SIZE, assets, { media: [card, { ...full, id: 'media-3', caption: 'Légende' }], texts: [text], time: at(50) })
-    expect(boxes.map((b) => b.id).filter((id) => /^(media|text):/.test(id)).sort()).toEqual(['media:media-2', 'text:text-9'])
+    const boxes = drawOverlay(drawn.ctx, overlayFrameAt(track, 0.5), noCredits, SIZE, assets, {
+      media: [card, { ...full, id: 'media-3', caption: 'Légende' }],
+      texts: [text],
+      time: at(50),
+    })
+    expect(
+      boxes
+        .map((b) => b.id)
+        .filter((id) => /^(media|text):/.test(id))
+        .sort(),
+    ).toEqual(['media:media-2', 'text:text-9'])
   })
 
   it('video: the frame at its time in the file, full screen without Ken Burns or as a card', () => {
@@ -1580,7 +1655,11 @@ describe('timeline photos', () => {
   it('Ken Burns crop: inside the picture, frame proportions, zoom from 1 to KEN_BURNS_ZOOM', () => {
     for (let seed = 0; seed < 8; seed++) {
       for (const t of [0, 0.3, 1]) {
-        for (const [iw, ih] of [[3000, 2000], [2000, 3000], [1920, 1080]]) {
+        for (const [iw, ih] of [
+          [3000, 2000],
+          [2000, 3000],
+          [1920, 1080],
+        ]) {
           const c = kenBurnsCrop(iw, ih, 1920, 1080, t, seed, true)
           expect(c.sx).toBeGreaterThanOrEqual(-1e-9)
           expect(c.sy).toBeGreaterThanOrEqual(-1e-9)
@@ -1601,7 +1680,7 @@ describe('timeline photos', () => {
 })
 
 describe('colours and fonts of one widget', () => {
-  it('draw that widget with its own font, the others with the overlay\'s', () => {
+  it("draw that widget with its own font, the others with the overlay's", () => {
     const settings = enabled({ title: { ...TITLED.title, enabled: false }, counters: { ...TITLED.counters, overrides: { numberFont: 'mono' } } })
     const { texts } = draw(0.5, settings)
     const value = texts.find((t) => /km/.test(t.text) || /^\d/.test(t.text))
@@ -1648,7 +1727,11 @@ describe('text backing of a style without panel', () => {
 describe('styles with a structure', () => {
   const U = SIZE.height / 100
   const SAFE_LEFT = SIZE.width * SAFE_MARGIN
-  const styled = (style: OverlaySettings['style'], patch: Partial<OverlaySettings> = {}): OverlaySettings => ({ ...withStyleLayout(TITLED, style), enabled: true, ...patch })
+  const styled = (style: OverlaySettings['style'], patch: Partial<OverlaySettings> = {}): OverlaySettings => ({
+    ...withStyleLayout(TITLED, style),
+    enabled: true,
+    ...patch,
+  })
   const off = <T extends { enabled: boolean }>(w: T): T => ({ ...w, enabled: false })
   const render = (settings: OverlaySettings, progress: number, extras: OverlayExtras = {}, data = track) => {
     const result = fakeContext()
@@ -1693,7 +1776,10 @@ describe('styles with a structure', () => {
     })
 
     it.each([SIZE, { width: 1080, height: 1920 }, { width: 1080, height: 1080 }])('keeps the sources at the end above the profile (%o)', (size) => {
-      const credits = ['Relief : © Mapterhorn, données ouvertes, contributeurs et licences associées', 'Imagerie : © Esri, Maxar, Earthstar Geographics et la communauté des utilisateurs SIG']
+      const credits = [
+        'Relief : © Mapterhorn, données ouvertes, contributeurs et licences associées',
+        'Imagerie : © Esri, Maxar, Earthstar Geographics et la communauté des utilisateurs SIG',
+      ]
       const result = fakeContext()
       // no closing card (the default): the profile stays on screen under the sources
       const settings = cinema({ end: { ...TITLED.end, enabled: false } })
@@ -1731,8 +1817,12 @@ describe('styles with a structure', () => {
     })
 
     it('keeps the place of each figure of the line while the figures change', () => {
-      const first = render(cinema(), 0.3).texts.filter(inBottomBar).filter((t) => t.text !== '·')
-      const second = render(cinema(), 0.7).texts.filter(inBottomBar).filter((t) => t.text !== '·')
+      const first = render(cinema(), 0.3)
+        .texts.filter(inBottomBar)
+        .filter((t) => t.text !== '·')
+      const second = render(cinema(), 0.7)
+        .texts.filter(inBottomBar)
+        .filter((t) => t.text !== '·')
       expect(second.map((t) => t.x)).toEqual(first.map((t) => t.x))
     })
 
@@ -2008,7 +2098,15 @@ describe('day card of a multi-day track', () => {
     expect(shown).toMatch(/départ/i)
     expect(render(42, { ...day, fields: { ...all, distance: false, ascent: false, date: false } })).not.toContain('18,4')
     expect(render(42, { ...day, fields: { ...day.fields, date: false } }).toLowerCase()).not.toContain(formatLongDate(day.figures.startTime!))
-    const weather = { minTemperatureC: 8, maxTemperatureC: 17, precipitationMm: 0, snowfallCm: 0, maxWindKmh: 25, maxGustsKmh: 40, dominant: { label: 'Ciel dégagé', icon: 'clear' as const } }
+    const weather = {
+      minTemperatureC: 8,
+      maxTemperatureC: 17,
+      precipitationMm: 0,
+      snowfallCm: 0,
+      maxWindKmh: 25,
+      maxGustsKmh: 40,
+      dominant: { label: 'Ciel dégagé', icon: 'clear' as const },
+    }
     expect(render(42, { ...day, figures: { ...day.figures, weather }, fields: { ...day.fields, weather: true } })).toMatch(/ciel dégagé/i)
     expect(render(42, { ...day, figures: { ...day.figures, weather } })).not.toMatch(/ciel dégagé/i)
   })
@@ -2017,7 +2115,7 @@ describe('day card of a multi-day track', () => {
     expect(render(42, { ...day, title: 'Étape {n}/{count}' })).toContain('Étape 2/3')
   })
 
-  it('its own colours, fonts and text backing over the overlay\'s, the overlay unchanged', () => {
+  it("its own colours, fonts and text backing over the overlay's, the overlay unchanged", () => {
     const colours = (card: DayCard, settings = off) => {
       const drawn = fakeContext()
       drawOverlay(drawn.ctx, overlayFrameAt(track, 0.5), settings, SIZE, {}, { time: { timeS: 42, openingS: 0, flightS: 100, totalS: 100 }, day: card })

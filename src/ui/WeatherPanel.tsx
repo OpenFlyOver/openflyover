@@ -87,7 +87,9 @@ export function WeatherPanel() {
 
   return (
     <section className="flex flex-col gap-3" aria-label={t('weather.panel.title')}>
-      <Switch id={`${id}-enabled`} checked={showsHere} disabled={bilan} onChange={toggle}>{t('weather.panel.enable')}</Switch>
+      <Switch id={`${id}-enabled`} checked={showsHere} disabled={bilan} onChange={toggle}>
+        {t('weather.panel.enable')}
+      </Switch>
 
       <p className="type-hint" role="status" aria-live="polite">
         {bilan && t('weather.panel.bilanOff')}
@@ -155,9 +157,7 @@ export function WeatherPanel() {
             <dt>{t('weather.panel.conditions')}</dt>
             <dd>{summary.dominant.label}</dd>
             <dt>{t('weather.panel.temperature')}</dt>
-            <dd>
-              {t('weather.panel.temperatureRange', { min: formatTemperature(summary.minTemperatureC), max: formatTemperature(summary.maxTemperatureC) })}
-            </dd>
+            <dd>{t('weather.panel.temperatureRange', { min: formatTemperature(summary.minTemperatureC), max: formatTemperature(summary.maxTemperatureC) })}</dd>
             <dt>{t('weather.panel.precipitation')}</dt>
             <dd>
               {(() => {

@@ -142,11 +142,17 @@ function stationSnow(series: WeatherSeries, station: WeatherStation, timeMs: num
   const at = (d: number) => stationDay(station, clamp(d, 0, days - 1))
   if (x < MIDNIGHT_RAMP_H) {
     const next = 0.5 + x / (2 * MIDNIGHT_RAMP_H)
-    return blend([{ reading: at(day - 1), weight: 1 - next }, { reading: at(day), weight: next }])
+    return blend([
+      { reading: at(day - 1), weight: 1 - next },
+      { reading: at(day), weight: next },
+    ])
   }
   if (x > HOURS_PER_DAY - MIDNIGHT_RAMP_H) {
     const next = (x - (HOURS_PER_DAY - MIDNIGHT_RAMP_H)) / (2 * MIDNIGHT_RAMP_H)
-    return blend([{ reading: at(day), weight: 1 - next }, { reading: at(day + 1), weight: next }])
+    return blend([
+      { reading: at(day), weight: 1 - next },
+      { reading: at(day + 1), weight: next },
+    ])
   }
   return at(day)
 }

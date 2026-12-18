@@ -24,13 +24,7 @@ import { ExportCanceledError } from './encoder'
  * ready from `1000 + loadedAt` (which leaves a re-drape pending), the camera placement drifts by `drift` m.
  * `finals` holds the `final` flag of each pass: the renders are the true ones.
  */
-function fakeScene({
-  loadedAt = 0,
-  canceled = (): boolean => false,
-  drift = 0,
-  missing = 0,
-  lateRequest = false,
-} = {}) {
+function fakeScene({ loadedAt = 0, canceled = (): boolean => false, drift = 0, missing = 0, lateRequest = false } = {}) {
   let clock = 1000
   const renders: number[] = []
   /** `final` flag of each pass */
@@ -298,7 +292,13 @@ describe('tileFailureMessage', () => {
   })
 
   it('counts the tiles past the first three, and says how long the frame waited', () => {
-    const text = tileFailureMessage('timeout', 3, ['1/0/0', '1/0/1', '1/1/0', '1/1/1', '2/0/0'].map((t) => failure(t, false)), 7, 300_000)
+    const text = tileFailureMessage(
+      'timeout',
+      3,
+      ['1/0/0', '1/0/1', '1/1/0', '1/1/1', '2/0/0'].map((t) => failure(t, false)),
+      7,
+      300_000,
+    )
     expect(text).toContain("après 5 min pour l'image 3 (7 en attente)")
     expect(text).toContain('et 2 autres')
     expect(tileFailureMessage('timeout', 3, [], 7, 300_000)).toMatch(/en attente\)\. Export/)
@@ -515,24 +515,50 @@ describe('createWorkerSleep', () => {
 
 describe('within: an export step that never ends', () => {
   it('gives the value of a step that ends in time', async () => {
-    await expect(within(Promise.resolve(7), 1000, () => 'trop long', () => false)).resolves.toBe(7)
+    await expect(
+      within(
+        Promise.resolve(7),
+        1000,
+        () => 'trop long',
+        () => false,
+      ),
+    ).resolves.toBe(7)
   })
 
   it('stops with the message of the step once its limit has passed', async () => {
     const never = new Promise<number>(() => undefined)
-    await expect(within(never, 20, () => 'trop long', () => false)).rejects.toEqual(new ExportStalledError('trop long'))
+    await expect(
+      within(
+        never,
+        20,
+        () => 'trop long',
+        () => false,
+      ),
+    ).rejects.toEqual(new ExportStalledError('trop long'))
   })
 
   it('stops as a cancel while it waits: « Annuler » works during a step', async () => {
     let canceled = false
     const never = new Promise<number>(() => undefined)
-    const guarded = within(never, 60_000, () => 'trop long', () => canceled)
+    const guarded = within(
+      never,
+      60_000,
+      () => 'trop long',
+      () => canceled,
+    )
     canceled = true
     await expect(guarded).rejects.toBeInstanceOf(ExportCanceledError)
   })
 
   it('passes on the error of the step', async () => {
-    await expect(within(Promise.reject(new Error('panne')), 1000, () => 'trop long', () => false)).rejects.toThrow('panne')
+    await expect(
+      within(
+        Promise.reject(new Error('panne')),
+        1000,
+        () => 'trop long',
+        () => false,
+      ),
+    ).rejects.toThrow('panne')
   })
 })
 
@@ -551,16 +577,20 @@ describe('watchContextLoss: a graphics card reset during an export', () => {
     let lost = false
     let imagery = false
     const clock = { t: 0 }
-    const watch = watchContextLoss(canvas as never, { isContextLost: () => lost }, {
-      isCanceled: () => false,
-      imageryBack: () => imagery,
-      now: () => clock.t,
-      wait: async (ms) => {
-        clock.t += ms
-        if (clock.t >= 300) lost = false
-        if (clock.t >= 600) imagery = true
+    const watch = watchContextLoss(
+      canvas as never,
+      { isContextLost: () => lost },
+      {
+        isCanceled: () => false,
+        imageryBack: () => imagery,
+        now: () => clock.t,
+        wait: async (ms) => {
+          clock.t += ms
+          if (clock.t >= 300) lost = false
+          if (clock.t >= 600) imagery = true
+        },
       },
-    })
+    )
     expect(watch.losses).toBe(0)
     lost = true
     canvas.listeners.get('webglcontextlost')!()
@@ -574,14 +604,18 @@ describe('watchContextLoss: a graphics card reset during an export', () => {
 
   it('stops the export when the graphics card does not come back', async () => {
     const clock = { t: 0 }
-    const watch = watchContextLoss(fakeCanvas() as never, { isContextLost: () => true }, {
-      isCanceled: () => false,
-      imageryBack: () => true,
-      now: () => clock.t,
-      wait: async (ms) => {
-        clock.t += ms
+    const watch = watchContextLoss(
+      fakeCanvas() as never,
+      { isContextLost: () => true },
+      {
+        isCanceled: () => false,
+        imageryBack: () => true,
+        now: () => clock.t,
+        wait: async (ms) => {
+          clock.t += ms
+        },
       },
-    })
+    )
     await expect(watch.recovered()).rejects.toBeInstanceOf(ExportStalledError)
     expect(clock.t).toBeGreaterThanOrEqual(GPU_RECOVERY_MS)
   })

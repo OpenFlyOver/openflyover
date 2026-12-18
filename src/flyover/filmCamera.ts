@@ -17,7 +17,15 @@ import { Vector3, type PerspectiveCamera } from 'three'
 import { clamp, smootherstep } from '../core/math'
 import type { LocalFrame, LonLat } from '../core/types'
 import type { ClockDay, ClockStop, FilmClock, FilmState } from '../film/clock'
-import { CAMERA_KEY_RANGES, GLOBE_FROM_KM, SITUATION_DISTANCE_KM_RANGE, SITUATION_TILT_DEFAULT_DEG, SITUATION_TILT_RANGE, shotCuts, situationTiming } from '../film/model'
+import {
+  CAMERA_KEY_RANGES,
+  GLOBE_FROM_KM,
+  SITUATION_DISTANCE_KM_RANGE,
+  SITUATION_TILT_DEFAULT_DEG,
+  SITUATION_TILT_RANGE,
+  shotCuts,
+  situationTiming,
+} from '../film/model'
 import type { FilmCameraKey, FilmShot, ShotStyle, SituationFraming, StartHeight } from '../film/model'
 import {
   MIN_GROUND_CLEARANCE_M,
@@ -233,7 +241,11 @@ export function heldMotionTimeS(stop: Pick<ClockStop, 'startS' | 'holdStartS' | 
  */
 export function filmViewMovesWithTime(state: FilmState, camera: CameraSettings): boolean {
   if (state.phase === 'opening' || state.phase === 'closing' || camera.style === 'free') return true
-  if (state.phase === 'stop' && (state.stop?.camera === 'orbite' || state.stop?.camera === 'large' || state.stop?.camera === 'panorama' || smoothsInTime(camera))) return true
+  if (
+    state.phase === 'stop' &&
+    (state.stop?.camera === 'orbite' || state.stop?.camera === 'large' || state.stop?.camera === 'panorama' || smoothsInTime(camera))
+  )
+    return true
   return movesWithTime(camera.style)
 }
 
@@ -296,7 +308,13 @@ export function trackBox(path: TrackPath, frame: LocalFrame, range?: PathRange):
 }
 
 /** Raise `position` to `clearanceM` (MIN_GROUND_CLEARANCE_M by default) above the (exaggerated) ground under it. */
-function keepAboveGround(position: Vector3, frame: LocalFrame, sample: HeightSampler | null, exaggeration: number, clearanceM = MIN_GROUND_CLEARANCE_M): Vector3 {
+function keepAboveGround(
+  position: Vector3,
+  frame: LocalFrame,
+  sample: HeightSampler | null,
+  exaggeration: number,
+  clearanceM = MIN_GROUND_CLEARANCE_M,
+): Vector3 {
   if (!sample) return position
   const at = frame.toLonLat(position)
   const ground = sample(at.lon, at.lat)
@@ -409,7 +427,10 @@ function viewFromSide(
 ): CameraView {
   const back = side.clone()
   if (back.lengthSq() < 1e-12) back.set(1, 0, 1)
-  back.normalize().multiplyScalar(Math.cos(pitchDeg * DEG)).addScaledVector(UP, Math.sin(pitchDeg * DEG))
+  back
+    .normalize()
+    .multiplyScalar(Math.cos(pitchDeg * DEG))
+    .addScaledVector(UP, Math.sin(pitchDeg * DEG))
   const position = target.clone().addScaledVector(back, distance)
   return { target, position: keepAboveGround(position, frame, sample, exaggeration) }
 }
@@ -825,7 +846,11 @@ function flightAt(
     // the instant refreshed this frame: the nearest to now that was computed on an older terrain (the first in time
     // order starved the others while tiles kept arriving, and the ones that count most went stale)
     let stale: number | undefined
-    for (let k = Math.ceil((timeS - ANTICIPATION_REACH_S - SIGHT_HOLD_S) / ANTICIPATION_STEP_S); k * ANTICIPATION_STEP_S < timeS + ANTICIPATION_REACH_S + SIGHT_HOLD_S; k++) {
+    for (
+      let k = Math.ceil((timeS - ANTICIPATION_REACH_S - SIGHT_HOLD_S) / ANTICIPATION_STEP_S);
+      k * ANTICIPATION_STEP_S < timeS + ANTICIPATION_REACH_S + SIGHT_HOLD_S;
+      k++
+    ) {
       const instantS = k * ANTICIPATION_STEP_S
       const known = raises.get(instantS)
       if (known && known.version !== version && (stale === undefined || Math.abs(instantS - timeS) < Math.abs(stale - timeS))) stale = instantS
@@ -921,7 +946,11 @@ function flownAt(
   const tilt = stop?.tiltDeg ? stop.tiltDeg * stopHoldWeight(state.localS, state.lengthS) : 0
   const camera = tilt ? { ...widened, pitchDeg: widened.pitchDeg + tilt } : widened
   const orbitRad =
-    stop?.camera === 'orbite' ? stopOrbitRad(stop.addedS, state.localS, state.lengthS) : stop?.camera === 'panorama' ? stopPanoramaRad(state.localS, state.lengthS) : 0
+    stop?.camera === 'orbite'
+      ? stopOrbitRad(stop.addedS, state.localS, state.lengthS)
+      : stop?.camera === 'panorama'
+        ? stopPanoramaRad(state.localS, state.lengthS)
+        : 0
   const motionS = stop?.camera === 'fixe' ? heldMotionTimeS(stop, state.timeS) - clock.openingS : state.flightTimeS
   const smoothing = timeSmoothing(clock, state.timeS, motionS, camera)
   const followed = follow?.(progress) ?? null
@@ -1021,7 +1050,10 @@ function freeView(
  * stage it ends. The camera rises over the dusk, holds over the night and comes back down over the dawn (the parts of
  * `film.nights`, as the sun reads them, but never shorter than DAY_VIEW_MIN_SHARE of the pause), null outside.
  */
-export function dayViewAt(clock: Pick<FilmClock, 'days' | 'nights' | 'junctions'>, timeS: number): { fromM: number; toM: number; k: number; day?: ClockDay } | null {
+export function dayViewAt(
+  clock: Pick<FilmClock, 'days' | 'nights' | 'junctions'>,
+  timeS: number,
+): { fromM: number; toM: number; k: number; day?: ClockDay } | null {
   const night = nightAt(clock, timeS)
   if (!night) return null
   const day = clock.days.find((d) => d.night === night && d.view)
@@ -1134,7 +1166,12 @@ function computeFlownView(
     // blended without a clearance of its own: `keyClearance` gives it one that is none at the exact poses
     const blended = blendViews(filmFlight, pose, keyed.weight, frame, null, options.exaggeration)
     const edge = keyed.weight < 1 ? Math.min(keyed.weight, 1 - keyed.weight) : keyed.free
-    return { target: blended.target, position: keyClearance(blended.position, edge, frame, sample, options.exaggeration), marker: filmFlight.marker, rollRad: (filmFlight.rollRad ?? 0) * (1 - keyed.weight) }
+    return {
+      target: blended.target,
+      position: keyClearance(blended.position, edge, frame, sample, options.exaggeration),
+      marker: filmFlight.marker,
+      rollRad: (filmFlight.rollRad ?? 0) * (1 - keyed.weight),
+    }
   }
   /** `view` with the flight's roll taken away as the flight leaves it: `share` of it (the shots and the high views are level) */
   const withRoll = (view: CameraView, share: number): FilmView => ({ ...view, marker: flight.marker, rollRad: (flight.rollRad ?? 0) * share })
@@ -1160,8 +1197,7 @@ function computeFlownView(
   const shotAt = (localS: number) => {
     const turned = shot.style === 'balayage' ? turnedView(overview, sweepRad(phase, localS, state.lengthS)) : overview
     // turned, the overview may look from behind a slope: kept above the ground like the others
-    const wide =
-      turned === overview ? overview : { target: turned.target, position: keepAboveGround(turned.position, frame, sample, options.exaggeration) }
+    const wide = turned === overview ? overview : { target: turned.target, position: keepAboveGround(turned.position, frame, sample, options.exaggeration) }
     const k = shotWeight(shot, phase, localS, state.lengthS)
     const [from, to] = phase === 'opening' ? [wide, flight] : [flight, wide]
     return { k, from, to, blended: blendViews(from, to, k, frame, sample, options.exaggeration, true) }

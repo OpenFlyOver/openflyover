@@ -29,7 +29,12 @@ beforeAll(() => {
 const T0 = Date.UTC(2026, 6, 12, 8, 0, 0)
 
 function walk(timed: boolean): Track {
-  const points: TrackPoint[] = Array.from({ length: 40 }, (_, i) => ({ lon: 6, lat: 45 + i * 0.0001, ele: 1000 + i, ...(timed ? { time: T0 + i * 10_000 } : {}) }))
+  const points: TrackPoint[] = Array.from({ length: 40 }, (_, i) => ({
+    lon: 6,
+    lat: 45 + i * 0.0001,
+    ele: 1000 + i,
+    ...(timed ? { time: T0 + i * 10_000 } : {}),
+  }))
   return { ...buildTrack({ name: 'Sortie', source: 'gpx', segments: [{ points }] }), color: '#ff5a36' }
 }
 

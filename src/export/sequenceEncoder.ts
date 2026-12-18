@@ -22,7 +22,11 @@ export function sequenceFileName(baseName: string, index: number): string {
 /** The pattern a compositor is given for the sequence: `<name>_#####.png`. */
 export const sequencePattern = (baseName: string) => `${safeBaseName(baseName)}_${'#'.repeat(SEQUENCE_DIGITS)}.png`
 
-export function createSequenceEncoder(canvas: OffscreenCanvas, folder: Pick<WritableFolder, 'createFile'>, baseName: string): VideoEncodeSession & { readonly written: () => number } {
+export function createSequenceEncoder(
+  canvas: OffscreenCanvas,
+  folder: Pick<WritableFolder, 'createFile'>,
+  baseName: string,
+): VideoEncodeSession & { readonly written: () => number } {
   let canceled = false
   let count = 0
   let bytes = 0

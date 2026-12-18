@@ -255,7 +255,7 @@ describe('runExport', () => {
     expect(reportFrame.mock.calls.at(-1)?.[0]).toBe(frameCount)
   })
 
-  it('mixes the soundtrack once per batch: each film gets its own copy, and the batch\'s end drops it', async () => {
+  it("mixes the soundtrack once per batch: each film gets its own copy, and the batch's end drops it", async () => {
     vi.mocked(mixFilmAudio).mockImplementation(async () => ({ sampleRate: 48_000, channels: [new Float32Array([0.1, 0.2])] }))
     const audioOf = (call: number) => (vi.mocked(createExportEncoder).mock.calls[call][1] as { audio: { channels: Float32Array[] } }).audio
     useBatchStore.getState().hold(null)
@@ -283,7 +283,11 @@ describe('runExport', () => {
     const preloadTile = vi.fn(async () => undefined)
     const engine = { prefetch: () => 0, update: vi.fn(), sampleHeight: () => 0, onChange: () => () => {}, stats: { pendingTiles: 0, pendingVisibleTiles: 0 } }
     try {
-      const { frameCount } = await exportFilm(destination(), { engine: () => engine as unknown as TerrainEngine, budget: DESKTOP_BUDGET, preloadTile }, { probe: true, holdStartS: 0, holdEndS: 0, window: { fromS: 0.5, toS: 1 } })
+      const { frameCount } = await exportFilm(
+        destination(),
+        { engine: () => engine as unknown as TerrainEngine, budget: DESKTOP_BUDGET, preloadTile },
+        { probe: true, holdStartS: 0, holdEndS: 0, window: { fromS: 0.5, toS: 1 } },
+      )
       expect(frameCount).toBeLessThan(20)
     } finally {
       useAppStore.setState({ tracks, bounds })
@@ -295,7 +299,7 @@ describe('runExport', () => {
     expect(useExportStore.getState().frameCount).toBeLessThan(20)
   })
 
-  it('keeps the tiles of the film for the frames when the browser\'s data saver is on', async () => {
+  it("keeps the tiles of the film for the frames when the browser's data saver is on", async () => {
     const track = buildTrack({
       name: 'test',
       source: 'gpx',
@@ -308,7 +312,12 @@ describe('runExport', () => {
     const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
     Object.defineProperty(globalThis, 'navigator', { value: { connection: { saveData: true } }, configurable: true })
     try {
-      await exportFilm(destination(), { engine: () => engine as unknown as TerrainEngine, frame: () => createLocalFrame(6.78, 45.85), budget: DESKTOP_BUDGET, preloadTile })
+      await exportFilm(destination(), {
+        engine: () => engine as unknown as TerrainEngine,
+        frame: () => createLocalFrame(6.78, 45.85),
+        budget: DESKTOP_BUDGET,
+        preloadTile,
+      })
     } finally {
       if (original) Object.defineProperty(globalThis, 'navigator', original)
       else delete (globalThis as { navigator?: unknown }).navigator
@@ -327,7 +336,10 @@ describe('runExport', () => {
     expect(computer.gpuWaitMs).toBe(0)
     expect(computer.encodeMs).toBeCloseTo(computer.composeMs + computer.frameMs + computer.encodeWaitMs, 5)
 
-    for (const traits of [{ coarsePointer: true, shortSidePx: 393 }, { coarsePointer: true, shortSidePx: 820 }]) {
+    for (const traits of [
+      { coarsePointer: true, shortSidePx: 393 },
+      { coarsePointer: true, shortSidePx: 820 },
+    ]) {
       readPixels.mockClear()
       await exportFilm(destination(), { budget: budgetFor(traits) })
       expect(readPixels).toHaveBeenCalledTimes(useExportStore.getState().timings.rendered)
@@ -394,7 +406,11 @@ describe('runExport', () => {
     vi.stubGlobal('createImageBitmap', async () => new FakeBitmap())
     vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({}) }) })
     const map = new Map<string, string>()
-    vi.stubGlobal('sessionStorage', { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) })
+    vi.stubGlobal('sessionStorage', {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => void map.set(k, v),
+      removeItem: (k: string) => void map.delete(k),
+    })
     try {
       vi.mocked(createExportEncoder).mockResolvedValueOnce({ ...session, acceptsSource: true } as never)
       const { frameCount } = await exportFilm(destination())
@@ -403,12 +419,23 @@ describe('runExport', () => {
       expect(session.addFrame.mock.calls.every(([, source]) => source !== undefined)).toBe(true)
       const { timings } = useExportStore.getState()
       expect(['offscreen', 'canvas', 'bitmap']).toContain(timings.handover)
-      expect(readBreadcrumbs(sessionStorage).map((c) => c.event).join('\n')).toMatch(/export : image vidéo \w+ ; offscreen [\d.]+ canvas [\d.]+ bitmap [\d.]+ ms/)
+      expect(
+        readBreadcrumbs(sessionStorage)
+          .map((c) => c.event)
+          .join('\n'),
+      ).toMatch(/export : image vidéo \w+ ; offscreen [\d.]+ canvas [\d.]+ bitmap [\d.]+ ms/)
       // the bitmaps were closed once handed over
       expect(closed).toHaveBeenCalled()
     } finally {
       vi.unstubAllGlobals()
-      vi.stubGlobal('OffscreenCanvas', class { getContext() { return {} } })
+      vi.stubGlobal(
+        'OffscreenCanvas',
+        class {
+          getContext() {
+            return {}
+          }
+        },
+      )
     }
   })
 
@@ -430,7 +457,11 @@ describe('runExport', () => {
 
   it('a measure of the cost of the layers ends normally, with no file, when the test without encoding is on', async () => {
     const map = new Map([[NO_ENCODING_KEY, '1']])
-    vi.stubGlobal('sessionStorage', { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) })
+    vi.stubGlobal('sessionStorage', {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => void map.set(k, v),
+      removeItem: (k: string) => void map.delete(k),
+    })
     try {
       await exportFilm(destination(), {}, { probe: true, holdStartS: 0, holdEndS: 0, window: { fromS: 0.5, toS: 1 } })
       expect(createExportEncoder).not.toHaveBeenCalled()
@@ -442,7 +473,11 @@ describe('runExport', () => {
 
   it('« Export de test sans encodage » renders every frame, encodes none and ends on its message', async () => {
     const map = new Map([[NO_ENCODING_KEY, '1']])
-    vi.stubGlobal('sessionStorage', { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) })
+    vi.stubGlobal('sessionStorage', {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => void map.set(k, v),
+      removeItem: (k: string) => void map.delete(k),
+    })
     try {
       const engine = { stats: { loadedTiles: 5, pendingTiles: 1 }, caches: () => ({ bitmaps: 3, bitmapBytes: 2e6, heightGrids: 4 }) }
       const file = destination()
@@ -480,7 +515,12 @@ describe('runExport', () => {
     })
     const engine = { prefetch: () => 0, update: vi.fn(), sampleHeight: () => 0, onChange: () => () => {}, stats: { pendingTiles: 0, pendingVisibleTiles: 0 } }
     try {
-      await exportFilm(destination(), { engine: () => engine as unknown as TerrainEngine, frame: () => createLocalFrame(6.78, 45.85), budget: DESKTOP_BUDGET, preloadTile })
+      await exportFilm(destination(), {
+        engine: () => engine as unknown as TerrainEngine,
+        frame: () => createLocalFrame(6.78, 45.85),
+        budget: DESKTOP_BUDGET,
+        preloadTile,
+      })
     } finally {
       useAppStore.setState({ tracks, bounds })
       vi.mocked(renderSettledFrame).mockReset()
@@ -503,7 +543,7 @@ describe('runExport', () => {
     expect(setRetention.mock.calls.at(-1)).toEqual([null])
   })
 
-  it('asks for the next frame\'s tiles right after a frame is drawn, before waiting for the GPU', async () => {
+  it("asks for the next frame's tiles right after a frame is drawn, before waiting for the GPU", async () => {
     const track = buildTrack({
       name: 'test',
       source: 'gpx',

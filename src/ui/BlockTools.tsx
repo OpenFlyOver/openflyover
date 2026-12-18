@@ -20,10 +20,14 @@ export function BlockTools({ onEdit, disabled }: { onEdit(): void; disabled: boo
   const item = useAppStore((s) => s.filmSelection)
   const shot = useAppStore((s) => (item === 'opening' || item === 'closing' ? s.settings.film[item] : null))
   const clock = useFilmClock()
-  const playheadS = (s: { playback: { timeS?: number | null; progress: number } }) => Math.min(s.playback.timeS ?? clock.timeAtProgress(s.playback.progress), clock.totalTime())
+  const playheadS = (s: { playback: { timeS?: number | null; progress: number } }) =>
+    Math.min(s.playback.timeS ?? clock.timeAtProgress(s.playback.progress), clock.totalTime())
   // the selectors give booleans: the bar renders again only when one changes, not at each frame of the playback
   const splits = useAppStore((s) => item !== null && splitFilmItem(s.settings.film, item, playheadS(s)) !== null)
-  const cuttable = useAppStore((s) => item !== null && (s.settings.film.texts.some((x) => x.id === item) || s.settings.film.media.some((m) => m.id === item && m.kind === 'image' && !m.sync)))
+  const cuttable = useAppStore(
+    (s) =>
+      item !== null && (s.settings.film.texts.some((x) => x.id === item) || s.settings.film.media.some((m) => m.id === item && m.kind === 'image' && !m.sync)),
+  )
   const duplicates = useAppStore((s) => item !== null && duplicateFilmItem(s.settings.film, item) !== null)
   if (item === null) return null
   const isStop = clock.stops.some((s) => s.id === item)

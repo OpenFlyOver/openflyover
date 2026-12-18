@@ -65,7 +65,12 @@ describe('addTracks', () => {
     // Chamonix (France), Zermatt (inside Switzerland's outline), Aneto (Spain: an outline that loads on demand), Vancouver
     const zermatt = makeTrack('zermatt', { west: 7.7, south: 46.0, east: 7.8, north: 46.05 })
     const aneto = makeTrack('aneto', { west: 0.6, south: 42.6, east: 0.7, north: 42.65 })
-    for (const [track, id] of [[FR, 'ign-ortho'], [zermatt, 'swisstopo'], [aneto, 'pnoa-es'], [CA, 'arcgis-world-imagery']] as const) {
+    for (const [track, id] of [
+      [FR, 'ign-ortho'],
+      [zermatt, 'swisstopo'],
+      [aneto, 'pnoa-es'],
+      [CA, 'arcgis-world-imagery'],
+    ] as const) {
       resetAppStore()
       useAppStore.getState().addTracks([track])
       await vi.waitFor(() => expect(useAppStore.getState().settings.imagerySourceId).toBe(id))
@@ -191,7 +196,22 @@ describe('settings and misc', () => {
       trackLegendAnchor: 'bottom-left',
       trackLegendShown: true,
       trackLegendFree: null,
-      trackStyle: { width: 4, dash: 'plein', glow: true, glowIntensity: 0.75, glowWidth: 24, glowColor: '', drawOn: true, comet: false, cometLengthM: 300, cometIntensity: 0.8, smoothingM: 0, flightCurtain: true, flightCurtainM: 150, flightShadow: true },
+      trackStyle: {
+        width: 4,
+        dash: 'plein',
+        glow: true,
+        glowIntensity: 0.75,
+        glowWidth: 24,
+        glowColor: '',
+        drawOn: true,
+        comet: false,
+        cometLengthM: 300,
+        cometIntensity: 0.8,
+        smoothingM: 0,
+        flightCurtain: true,
+        flightCurtainM: 150,
+        flightShadow: true,
+      },
       trackTail: { enabled: false, lengthM: 1000 },
       marker: {
         kind: 'boule',
@@ -210,7 +230,21 @@ describe('settings and misc', () => {
         model3d: false,
         modelColors: 'natural',
       },
-      camera: { style: 'chase', distance: 1, pitchDeg: 30, headingOffsetDeg: 0, smoothing: 1, northUp: false, turnSmoothingM: 0, aimSmoothingS: 0, cameraSmoothingS: 3, endingS: 0, orbitTurns: 1, leadRoomPct: 15, bankDeg: 0 },
+      camera: {
+        style: 'chase',
+        distance: 1,
+        pitchDeg: 30,
+        headingOffsetDeg: 0,
+        smoothing: 1,
+        northUp: false,
+        turnSmoothingM: 0,
+        aimSmoothingS: 0,
+        cameraSmoothingS: 3,
+        endingS: 0,
+        orbitTurns: 1,
+        leadRoomPct: 15,
+        bankDeg: 0,
+      },
       flyoverDurationS: 60,
       pacing: { keepDuration: true, transitionS: 1.5 },
       film: {
@@ -232,7 +266,17 @@ describe('settings and misc', () => {
       labels: { waypoints: true, kmStep: 0, endpoints: false, photos: false, photoPins: true, size: 1, rangeKm: 70 },
       weather: { enabled: true },
       weatherScene: { enabled: true, strength: 1 },
-      clouds: { mode: 'meteo', coverage: 0.4, altitudeM: 1200, seaTopM: 2000, seaRender: 'volume', quality: 'auto', windKmh: 15, windDirection: 'meteo', windByHand: false },
+      clouds: {
+        mode: 'meteo',
+        coverage: 0.4,
+        altitudeM: 1200,
+        seaTopM: 2000,
+        seaRender: 'volume',
+        quality: 'auto',
+        windKmh: 15,
+        windDirection: 'meteo',
+        windByHand: false,
+      },
       demClean: { enabled: false, seaToZero: false },
       water: { enabled: true, strength: 1 },
       snow: { mode: 'meteo', lineM: 2000 },

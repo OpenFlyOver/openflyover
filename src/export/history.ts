@@ -292,7 +292,8 @@ function parseSettings(raw: unknown): RenderSettings {
   if (isRecord(raw.forest)) {
     const enabled = bool(raw.forest.enabled)
     const density = num(raw.forest.density)
-    if (enabled !== undefined && density !== undefined && density >= FOREST_DENSITY_RANGE.min && density <= FOREST_DENSITY_RANGE.max) set('forest', { enabled, density })
+    if (enabled !== undefined && density !== undefined && density >= FOREST_DENSITY_RANGE.min && density <= FOREST_DENSITY_RANGE.max)
+      set('forest', { enabled, density })
   }
   set('camera', oneOf(raw.camera, CAMERA_STYLES))
   return out
@@ -305,8 +306,14 @@ function parseEntry(raw: unknown): HistoryEntry | null {
   const [id, at, name, width, height, fps] = [text(raw.id, 40), num(raw.at), text(raw.name, MAX_NAME), num(raw.width), num(raw.height), num(raw.fps)]
   if (!outcome || !quality || !id || at === undefined || name === undefined || !width || !height || !fps || width <= 0 || height <= 0 || fps <= 0) return null
   const count = (v: unknown) => Math.max(0, num(v) ?? 0)
-  const aspect = oneOf(raw.aspect, VIDEO_ASPECTS.map((a) => a.id))
-  const resolution = oneOf(raw.resolution, VIDEO_RESOLUTIONS.map((r) => r.id))
+  const aspect = oneOf(
+    raw.aspect,
+    VIDEO_ASPECTS.map((a) => a.id),
+  )
+  const resolution = oneOf(
+    raw.resolution,
+    VIDEO_RESOLUTIONS.map((r) => r.id),
+  )
   const error = text(raw.error, MAX_ERROR)
   const codec = text(raw.codec, 30)
   const bytes = num(raw.bytes)
@@ -369,7 +376,11 @@ export function parseHistory(raw: string | null | undefined, limit = HISTORY_LIM
         entries.push(entry)
       }
     }
-    return trim(entries.sort((a, b) => b.at - a.at), limit, maxBytes)
+    return trim(
+      entries.sort((a, b) => b.at - a.at),
+      limit,
+      maxBytes,
+    )
   } catch {
     return []
   }
@@ -463,7 +474,8 @@ export function lastFilm<T extends RateEntry>(entries: readonly T[]): T | undefi
   let last: T | undefined
   for (const entry of entries) {
     const spentMs = entry.renderMs + entry.waitMs + entry.encodeMs
-    if (entry.outcome === 'done' && !entry.overlayOnly && entry.frames > 0 && spentMs > 0 && entry.width * entry.height > 0 && (!last || entry.at > last.at)) last = entry
+    if (entry.outcome === 'done' && !entry.overlayOnly && entry.frames > 0 && spentMs > 0 && entry.width * entry.height > 0 && (!last || entry.at > last.at))
+      last = entry
   }
   return last
 }
@@ -511,15 +523,29 @@ export function formatWhen(at: number): string {
 }
 
 export const OUTCOME_LABELS: Record<RenderOutcome, string> = {
-  get done() { return t('export.history.outcome.done') },
-  get canceled() { return t('export.history.outcome.canceled') },
-  get error() { return t('export.history.outcome.error') },
+  get done() {
+    return t('export.history.outcome.done')
+  },
+  get canceled() {
+    return t('export.history.outcome.canceled')
+  },
+  get error() {
+    return t('export.history.outcome.error')
+  },
 }
 const MODE_LABELS: Record<CloudMode, string> = {
-  get meteo() { return t('export.history.mode.meteo') },
-  get manuel() { return t('export.history.mode.manuel') },
-  get mer() { return t('export.history.mode.mer') },
-  get aucun() { return t('export.history.mode.aucun') },
+  get meteo() {
+    return t('export.history.mode.meteo')
+  },
+  get manuel() {
+    return t('export.history.mode.manuel')
+  },
+  get mer() {
+    return t('export.history.mode.mer')
+  },
+  get aucun() {
+    return t('export.history.mode.aucun')
+  },
 }
 /** « rapide », « moyenne », « fine » (the names of the export panel in lower case) */
 const cloudQualityLabel = (quality: CloudQuality) => CLOUD_QUALITY_NAMES[quality].toLowerCase()
@@ -532,7 +558,14 @@ const HANDOVER_KEYS = {
 } as const
 export const handoverLabel = (method: HandoverMethod) => t('export.history.row.handoverValue', { method: t(HANDOVER_KEYS[method]) })
 const ENCODER_KEYS = { webcodecs: 'export.history.encoder.webcodecs', native: 'export.history.encoder.native' } as const
-const CODEC_LABELS: Record<string, string> = { 'mp4/avc': 'MP4 (H.264)', 'mp4/hevc': 'MP4 (HEVC)', 'mp4/av1': 'MP4 (AV1)', 'png/png': 'PNG', 'webm/vp9': 'WebM (VP9)', 'webm/vp8': 'WebM (VP8)' }
+const CODEC_LABELS: Record<string, string> = {
+  'mp4/avc': 'MP4 (H.264)',
+  'mp4/hevc': 'MP4 (HEVC)',
+  'mp4/av1': 'MP4 (AV1)',
+  'png/png': 'PNG',
+  'webm/vp9': 'WebM (VP9)',
+  'webm/vp8': 'WebM (VP8)',
+}
 
 const percent = (v: number) => formatPercent(Math.round(v * 100) / 100)
 const hour = (h: number) => t('format.clock', { hours: Math.floor(Math.round(h * 60) / 60), minutes: String(Math.round(h * 60) % 60).padStart(2, '0') })
@@ -579,7 +612,10 @@ export function settingsDetails(settings: RenderSettings): { label: string; valu
     const shutter = tier ? t('export.history.detail.shutterTier', { percent: percent(lens.shutter), n: tier.subFrames }) : percent(lens.shutter)
     rows.push({ label: t('export.history.detail.shutter'), value: lens.shutter > 0 ? shutter : no })
     rows.push({ label: t('export.history.detail.dof'), value: lens.depthOfField > 0 ? percent(lens.depthOfField) : no })
-    rows.push({ label: t('export.history.detail.bloom'), value: lens.bloom > 0 ? t('export.history.detail.bloomValue', { percent: percent(lens.bloom), radius: percent(lens.bloomRadius) }) : no })
+    rows.push({
+      label: t('export.history.detail.bloom'),
+      value: lens.bloom > 0 ? t('export.history.detail.bloomValue', { percent: percent(lens.bloom), radius: percent(lens.bloomRadius) }) : no,
+    })
     rows.push({ label: t('export.history.detail.flare'), value: lens.flare > 0 ? percent(lens.flare) : no })
   }
   if (sunFromTrack !== undefined || sunHour !== undefined || sunDate !== undefined) {
@@ -589,7 +625,10 @@ export function settingsDetails(settings: RenderSettings): { label: string; valu
   }
   if (imagery !== undefined) {
     const name = IMAGERY_SOURCES.find((s) => s.id === imagery)?.name ?? imagery
-    rows.push({ label: t('export.history.detail.imagery'), value: imageryZoom === undefined ? name : t('export.history.detail.imageryZoom', { name, zoom: t(ZOOM_KEYS[imageryZoom]) }) })
+    rows.push({
+      label: t('export.history.detail.imagery'),
+      value: imageryZoom === undefined ? name : t('export.history.detail.imageryZoom', { name, zoom: t(ZOOM_KEYS[imageryZoom]) }),
+    })
   }
   if (terrain !== undefined) rows.push({ label: t('export.history.detail.terrain'), value: TERRAIN_SOURCES.find((s) => s.id === terrain)?.name ?? terrain })
   if (water !== undefined) rows.push({ label: t('export.history.detail.water'), value: yes(water) })
@@ -674,7 +713,8 @@ export function entryDetails(entry: HistoryEntry): { label: string; value: strin
   const output = formatOutput(entry)
   rows.push({ label: t('export.history.row.output'), value: entry.overlayOnly ? t('export.history.row.outputOverlay', { output }) : output })
   if (entry.codec) rows.push({ label: t('export.history.row.format'), value: CODEC_LABELS[entry.codec] ?? entry.codec })
-  if (entry.bytes !== undefined) rows.push({ label: t('export.history.row.size'), value: t('export.history.row.sizeValue', { value: comma(entry.bytes / 1e6) }) })
+  if (entry.bytes !== undefined)
+    rows.push({ label: t('export.history.row.size'), value: t('export.history.row.sizeValue', { value: comma(entry.bytes / 1e6) }) })
   rows.push({
     label: t('export.history.row.film'),
     value: t('export.history.row.filmValue', { duration: comma(entry.filmS), frames: entry.frames, rendered: entry.rendered }),

@@ -1,6 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { BufferSource, BufferTarget, EncodedPacket, EncodedVideoPacketSource, EncodedPacketSink, Input, Output, VideoSampleSource, WebMOutputFormat, ALL_FORMATS } from 'mediabunny'
+import {
+  BufferSource,
+  BufferTarget,
+  EncodedPacket,
+  EncodedVideoPacketSource,
+  EncodedPacketSink,
+  Input,
+  Output,
+  VideoSampleSource,
+  WebMOutputFormat,
+  ALL_FORMATS,
+} from 'mediabunny'
 
 /**
  * The resume hands stored packets to a track whose source is a `VideoSampleSource` (the encoder's), through

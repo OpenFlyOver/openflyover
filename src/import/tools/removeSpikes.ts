@@ -65,5 +65,8 @@ export function removeSpikes(segments: Segments, options: SpikeOptions = DEFAULT
   const spikes = new Set(findSpikes(segments, options))
   if (spikes.size === 0) return segments
   let index = 0
-  return settled(segments.map((segment): TrackSegment => ({ points: segment.points.filter(() => !spikes.has(index++)) })), segments)
+  return settled(
+    segments.map((segment): TrackSegment => ({ points: segment.points.filter(() => !spikes.has(index++)) })),
+    segments,
+  )
 }

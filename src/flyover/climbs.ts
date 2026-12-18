@@ -170,12 +170,7 @@ function climbSpans(ele: Float64Array, pivots: number[], step: number): Span[] {
     if (previous) {
       const dip = ele[previous.end] - ele[start]
       const gain = ele[previous.end] - ele[previous.start]
-      if (
-        ele[end] > ele[previous.end] &&
-        dip <= MERGE_MAX_DIP_M &&
-        dip <= MERGE_MAX_DIP_FRACTION * gain &&
-        (start - previous.end) * step <= MERGE_MAX_GAP_M
-      ) {
+      if (ele[end] > ele[previous.end] && dip <= MERGE_MAX_DIP_M && dip <= MERGE_MAX_DIP_FRACTION * gain && (start - previous.end) * step <= MERGE_MAX_GAP_M) {
         previous.end = end
         continue
       }

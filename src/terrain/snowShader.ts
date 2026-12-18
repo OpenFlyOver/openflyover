@@ -92,7 +92,8 @@ function after(source: string, chunk: string, code: string): string {
 export function applySnow(material: MeshStandardMaterial): void {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, snowUniforms)
-    shader.vertexShader = vertexHead + after(after(shader.vertexShader, '#include <beginnormal_vertex>', vertexNormal), '#include <begin_vertex>', vertexPosition)
+    shader.vertexShader =
+      vertexHead + after(after(shader.vertexShader, '#include <beginnormal_vertex>', vertexNormal), '#include <begin_vertex>', vertexPosition)
     shader.fragmentShader = fragmentHead + after(shader.fragmentShader, '#include <map_fragment>', fragmentSnow)
   }
   material.customProgramCacheKey = () => 'openflyover-terrain-snow'

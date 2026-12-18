@@ -53,7 +53,11 @@ export function placementOf(id: string, settings: Settings): Placement | null {
   const index = logo ? Number(logo[1]) : 0
   if (!placed || (placed === 'logo' && !overlay.logos[index])) return null
   const current = placedSettings(overlay, placed, index)
-  return { anchor: current.anchor, size: 'size' in current ? current.size : undefined, edit: (p) => ({ settings: { overlay: withPlacedPatch(overlay, placed, index, p) } }) }
+  return {
+    anchor: current.anchor,
+    size: 'size' in current ? current.size : undefined,
+    edit: (p) => ({ settings: { overlay: withPlacedPatch(overlay, placed, index, p) } }),
+  }
 }
 
 /** `overlay` with widget `key` (logo number `index`) at the patch's free position and size. */
@@ -69,7 +73,11 @@ function withPlacedPatch(overlay: OverlaySettings, key: PlacedWidget, index: num
  * What a frame is drawn from, with a gesture's provisional patch applied on top of it: the preview draws it while the
  * pointer is down, without writing the settings (every write recomputes the film clock, the timeline and the history).
  */
-export function withPlacementPatch(override: { id: string; patch: PlacementPatch } | null, overlay: OverlaySettings, extras: OverlayExtras): { overlay: OverlaySettings; extras: OverlayExtras } {
+export function withPlacementPatch(
+  override: { id: string; patch: PlacementPatch } | null,
+  overlay: OverlaySettings,
+  extras: OverlayExtras,
+): { overlay: OverlaySettings; extras: OverlayExtras } {
   if (!override) return { overlay, extras }
   const { id, patch } = override
   const key = id.slice(id.indexOf(':') + 1)

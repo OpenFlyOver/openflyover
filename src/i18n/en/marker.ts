@@ -88,7 +88,10 @@ const messages: Messages['marker'] = {
   'track.width': 'Track width',
   'track.dash': 'Line style',
   'section.title': 'Marker',
-  'section.keyed': { one: '{count} marker keyframe changes the look along the way: this panel sets the look before it.', other: '{count} marker keyframes change the look along the way: this panel sets the look before the first.' },
+  'section.keyed': {
+    one: '{count} marker keyframe changes the look along the way: this panel sets the look before it.',
+    other: '{count} marker keyframes change the look along the way: this panel sets the look before the first.',
+  },
   'section.shape': 'Shape',
   'section.style': 'Style',
   'section.figurine': 'Figurine',

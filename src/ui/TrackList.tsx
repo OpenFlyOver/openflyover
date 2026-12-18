@@ -4,20 +4,23 @@ import type { StatsOverride, Track } from '../core/types'
 import { useBatchStore } from '../export/batch'
 import { isExportBusy, useExportStore } from '../export/store'
 import { t, useT } from '../i18n'
-import {
-  RACE_CAMERA_LABELS,
-  RACE_CAMERAS,
-  RACE_SYNC_LABELS,
-  RACE_SYNC_MODES,
-  raceAt,
-  rankRacers,
-  syncNeedsTime,
-} from '../flyover/race'
+import { RACE_CAMERA_LABELS, RACE_CAMERAS, RACE_SYNC_LABELS, RACE_SYNC_MODES, raceAt, rankRacers, syncNeedsTime } from '../flyover/race'
 import type { Race, RaceCamera, RaceSettings, RaceSync, Racer } from '../flyover/race'
 import { buildTrackPath } from '../flyover/path'
 import { orderedTracks, playsBilan, playsInSequence } from '../flyover/sequence'
 import { metricValues } from '../flyover/trackColor'
-import { DEFAULT_JUNCTION, commonCardOf, hasOwnCard, hasOwnTransition, junctionDefaultOf, withAllCardsCommon, withAllJunctionsCommon, withCardSettings, withDefaultCard, withDefaultJunction } from '../film/junctions'
+import {
+  DEFAULT_JUNCTION,
+  commonCardOf,
+  hasOwnCard,
+  hasOwnTransition,
+  junctionDefaultOf,
+  withAllCardsCommon,
+  withAllJunctionsCommon,
+  withCardSettings,
+  withDefaultCard,
+  withDefaultJunction,
+} from '../film/junctions'
 import { nightPauseS } from '../flyover/nights'
 import { TITLE_CARD_ID, cardShown } from '../film/cards'
 import { dropIndexAt, idsByDate } from '../film/reorder'
@@ -59,9 +62,15 @@ const PROGRESS_STEPS = 1000
 
 /** Hint under the sync select. */
 const SYNC_HINTS: Record<RaceSync, string> = {
-  get elapsed() { return t('track.syncHint.elapsed') },
-  get clock() { return t('track.syncHint.clock') },
-  get distance() { return t('track.syncHint.distance') },
+  get elapsed() {
+    return t('track.syncHint.elapsed')
+  },
+  get clock() {
+    return t('track.syncHint.clock')
+  },
+  get distance() {
+    return t('track.syncHint.distance')
+  },
 }
 
 function gapLabel(racer: Racer): string {
@@ -102,16 +111,32 @@ function RaceBoard({ race, tracks }: { race: Race; tracks: readonly Track[] }) {
 const MULTI_MODES = ['une', 'suite', 'parallele', 'bilan'] as const
 type MultiMode = (typeof MULTI_MODES)[number]
 const MULTI_MODE_LABELS: Record<MultiMode, string> = {
-  get une() { return t('track.mode.une') },
-  get suite() { return t('track.mode.suite') },
-  get parallele() { return t('track.mode.parallele') },
-  get bilan() { return t('track.mode.bilan') },
+  get une() {
+    return t('track.mode.une')
+  },
+  get suite() {
+    return t('track.mode.suite')
+  },
+  get parallele() {
+    return t('track.mode.parallele')
+  },
+  get bilan() {
+    return t('track.mode.bilan')
+  },
 }
 const MULTI_MODE_HINTS: Record<MultiMode, string> = {
-  get une() { return t('track.modeHint.une') },
-  get suite() { return t('track.modeHint.suite') },
-  get parallele() { return t('track.modeHint.parallele') },
-  get bilan() { return t('track.modeHint.bilan') },
+  get une() {
+    return t('track.modeHint.une')
+  },
+  get suite() {
+    return t('track.modeHint.suite')
+  },
+  get parallele() {
+    return t('track.modeHint.parallele')
+  },
+  get bilan() {
+    return t('track.modeHint.bilan')
+  },
 }
 
 function multiModeOf(race: RaceSettings, count: number): MultiMode {
@@ -270,9 +295,7 @@ function RacePanel({ tracks }: { tracks: readonly Track[] }) {
           onChange={(sync) => setSetting('race', { ...settings, sync })}
         />
         <p id={`${id}-sync-hint`} className="type-hint">
-          {race.timed
-            ? SYNC_HINTS[race.sync]
-            : t('track.race.untimed')}
+          {race.timed ? SYNC_HINTS[race.sync] : t('track.race.untimed')}
         </p>
       </div>
 
@@ -343,12 +366,7 @@ function ChainTracks({ tracks }: { tracks: readonly Track[] }) {
   const loading = useAppStore((s) => s.loading)
   return (
     <div className="field mt-3">
-      <Button
-        block
-        onClick={() => chainLoadedTracks(tracks)}
-        disabled={loading}
-        aria-describedby={`${id}-hint`}
-      >
+      <Button block onClick={() => chainLoadedTracks(tracks)} disabled={loading} aria-describedby={`${id}-hint`}>
         <Icon name="spline" size={16} />
         {t('track.chain.button')}
       </Button>
@@ -437,9 +455,7 @@ function OutingPlanForm({ track }: { track: Track }) {
           />
         </div>
         <div className="field">
-          <span className="type-label">
-            {t('track.plan.pace')}
-          </span>
+          <span className="type-label">{t('track.plan.pace')}</span>
           <Slider
             aria-label={t('track.plan.pace')}
             aria-describedby={`${id}-pace-hint`}
@@ -460,9 +476,7 @@ function OutingPlanForm({ track }: { track: Track }) {
         </Button>
         {track.timesEstimated && startTime !== undefined && endTime !== undefined && (
           <>
-            <p className="type-hint">
-              {t('track.plan.times', { start: formatClock(startTime), end: formatClock(endTime) })}
-            </p>
+            <p className="type-hint">{t('track.plan.times', { start: formatClock(startTime), end: formatClock(endTime) })}</p>
             <Button block onClick={() => replaceTrack(withoutTimes(track))}>
               {t('track.plan.clear')}
             </Button>
@@ -631,11 +645,7 @@ function TrackElevation({ track, busy }: { track: Track; busy: boolean }) {
   if (canClearTerrainElevation(track)) {
     return (
       <div className={ELEVATION}>
-        <Button
-          size="sm"
-          disabled={busy}
-          onClick={() => replaceTrack(withoutTerrainElevation(track))}
-        >
+        <Button size="sm" disabled={busy} onClick={() => replaceTrack(withoutTerrainElevation(track))}>
           {t('track.elevation.clear')}
         </Button>
       </div>
@@ -645,11 +655,7 @@ function TrackElevation({ track, busy }: { track: Track; busy: boolean }) {
   return (
     <div className={ELEVATION}>
       <Tip text={t('track.elevation.tip')}>
-        <Button
-          size="sm"
-          disabled={busy || computing}
-          onClick={() => void compute()}
-        >
+        <Button size="sm" disabled={busy || computing} onClick={() => void compute()}>
           {computing ? t('track.elevation.computing') : t('track.elevation.compute')}
         </Button>
       </Tip>
@@ -839,7 +845,18 @@ export function TrackList() {
     e.currentTarget.setPointerCapture?.(e.pointerId)
     const touch = e.pointerType === 'touch'
     const scroll0 = scrollParentOf(listRef.current)?.scrollTop ?? 0
-    const d: ListDrag = { id: track.id, touch, startY: e.clientY, scroll0, y: e.clientY, to: shown.indexOf(track), active: false, timer: 0, frame: 0, timeMs: 0 }
+    const d: ListDrag = {
+      id: track.id,
+      touch,
+      startY: e.clientY,
+      scroll0,
+      y: e.clientY,
+      to: shown.indexOf(track),
+      active: false,
+      timer: 0,
+      frame: 0,
+      timeMs: 0,
+    }
     dragRef.current = d
     // a finger has to hold: a slide is the scroll of the panel
     if (touch) d.timer = window.setTimeout(lift, LONG_PRESS_MS)
@@ -982,8 +999,16 @@ export function TrackList() {
               </Tip>
               <span className="col-start-2 type-hint tabular-nums">
                 {formatTrackSummary(correctedStats(track))}
-                {track.statsOverride && <span className="ml-2 font-semibold text-(--text-info)" data-testid="track-badge">{t('track.list.corrected')}</span>}
-                {track.timesEstimated && <span className="ml-2 font-semibold text-(--text-info)" data-testid="track-badge">{t('track.list.timesEstimated')}</span>}
+                {track.statsOverride && (
+                  <span className="ml-2 font-semibold text-(--text-info)" data-testid="track-badge">
+                    {t('track.list.corrected')}
+                  </span>
+                )}
+                {track.timesEstimated && (
+                  <span className="ml-2 font-semibold text-(--text-info)" data-testid="track-badge">
+                    {t('track.list.timesEstimated')}
+                  </span>
+                )}
                 {track.elevationEstimated && (
                   <span className="ml-2 font-semibold text-(--text-info)" data-testid="track-badge" title={t('track.list.elevationTip')}>
                     {track.elevationEstimated === 'all' ? t('track.list.elevationAll') : t('track.list.elevationSome')}

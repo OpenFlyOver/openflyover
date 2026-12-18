@@ -32,7 +32,18 @@ import type { TrackColorBy, TrackLegend } from '../flyover/trackColor'
 import { getLanguage } from '../i18n'
 import type { Sequence } from '../flyover/sequence'
 import { createCardImages, createLogos } from './assets'
-import { cumulativeAscent, dayCardAt, leaderboardRows, overlayCredits, overlayFilmFrameAt, overlayPermanentCredits, overlayShortCredits, prepareOverlayFilm, recordedAtProgress, stageCardAt } from './data'
+import {
+  cumulativeAscent,
+  dayCardAt,
+  leaderboardRows,
+  overlayCredits,
+  overlayFilmFrameAt,
+  overlayPermanentCredits,
+  overlayShortCredits,
+  prepareOverlayFilm,
+  recordedAtProgress,
+  stageCardAt,
+} from './data'
 import { modelCreditsInUse, needsAttribution } from '../scene/modelCredits'
 import type { CreditSources, LeaderboardRow, OverlayFilm } from './data'
 import { bilanStampAt, drawOverlay, mediaCoversFrame } from './draw'
@@ -101,12 +112,7 @@ export function currentCreditSources(): CreditSources {
     terrainSourceId: settings.terrainSourceId,
     imagerySourceId: settings.imagerySourceId,
     weather: weatherShown(useWeatherStore.getState()),
-    landmarks:
-      hasOsmLandmarks(useLandmarkStore.getState().landmarks) ||
-      water ||
-      forests ||
-      glaciers ||
-      useRegionStore.getState().region !== null,
+    landmarks: hasOsmLandmarks(useLandmarkStore.getState().landmarks) || water || forests || glaciers || useRegionStore.getState().region !== null,
     water,
     forests,
     glaciers,
@@ -135,7 +141,11 @@ export function overlayExtras(time: OverlayTime, progress: number): OverlayExtra
     weatherOpacity: paramAt(settings.film, 1, 'weather', progress * (flown ? trackPathOf(flown).lengthM : 0)),
     leaderboard: leaderboardAt(progress),
     // the legend of the line's colouring; the data ribbon's comes first when the line is not coloured, else second when it shows another quantity
-    trackLegend: trackLegendOf(tracks, settings.trackColorBy !== 'none' ? settings.trackColorBy : settings.trackRibbon.enabled ? settings.trackRibbon.metric : 'none', legendPlace),
+    trackLegend: trackLegendOf(
+      tracks,
+      settings.trackColorBy !== 'none' ? settings.trackColorBy : settings.trackRibbon.enabled ? settings.trackRibbon.metric : 'none',
+      legendPlace,
+    ),
     ribbonLegend:
       settings.trackRibbon.enabled && settings.trackColorBy !== 'none' && settings.trackRibbon.metric !== settings.trackColorBy
         ? trackLegendOf(tracks, settings.trackRibbon.metric, legendPlace)
@@ -145,8 +155,14 @@ export function overlayExtras(time: OverlayTime, progress: number): OverlayExtra
     media: settings.film.media,
     dip: strongerDip(transitionDipAt(settings.film, time), sequence && time.junctions ? junctionsDipAt(time.junctions, time.timeS) : null),
     stage: sequence ? stageCardAt(sequence, time, settings.film, (k) => stageWeatherOf(sequence, k, tracks[0]?.id)) : null,
-    day: !sequence && settings.film.dayCards?.enabled && time.dayCardsS ? dayCardAt(dayFiguresOf(filmTrackOf(tracks, settings.race) ?? tracks[0], useWeatherStore.getState().series), time, settings.film.dayCards) : null,
-    markerColor: leadMarkerColors(settings.marker, (trackUnderMarker(tracks, settings.race, progress)?.track ?? filmTrackOf(tracks, settings.race))?.color ?? '#FFFFFF').ball,
+    day:
+      !sequence && settings.film.dayCards?.enabled && time.dayCardsS
+        ? dayCardAt(dayFiguresOf(filmTrackOf(tracks, settings.race) ?? tracks[0], useWeatherStore.getState().series), time, settings.film.dayCards)
+        : null,
+    markerColor: leadMarkerColors(
+      settings.marker,
+      (trackUnderMarker(tracks, settings.race, progress)?.track ?? filmTrackOf(tracks, settings.race))?.color ?? '#FFFFFF',
+    ).ball,
     margins: settings.video.margins,
     credits: overlayCredits(sources),
     shortCredits: overlayShortCredits(sources),
@@ -253,7 +269,14 @@ export function createOverlayDrawer(): OverlayDrawer {
       if (!data) return
       const { settings } = useAppStore.getState()
       const video = (item: FilmMedia, clipS: number) => exportVideos?.get(item, clipS)
-      drawOverlay(ctx, overlayFilmFrameAt(data, at.progress), settings.overlay, { width, height }, { logos: logos.logos(), ...photoAssets(), video, cardImage }, overlayExtras(at.time, at.progress))
+      drawOverlay(
+        ctx,
+        overlayFilmFrameAt(data, at.progress),
+        settings.overlay,
+        { width, height },
+        { logos: logos.logos(), ...photoAssets(), video, cardImage },
+        overlayExtras(at.time, at.progress),
+      )
     },
     dispose() {
       logos.dispose()

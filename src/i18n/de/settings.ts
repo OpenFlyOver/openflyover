@@ -7,7 +7,8 @@ const messages: Messages['settings'] = {
   'diagnostic.show': 'Bericht anzeigen',
   'diagnostic.noEncoding': 'Testexport ohne Kodierung',
   'diagnostic.layerCost': 'Kosten der Ebenen messen',
-  'diagnostic.layerCostHint': 'Rendert einige Bilder, wobei jede Ebene der Reihe nach abgeschaltet wird (Wolken, Schatten, Wald …), und zeigt die gesparte Zeit pro Bild. Einige Minuten, auf einem Telefon länger; das Projekt bleibt unverändert und der Verlauf bekommt keinen Eintrag.',
+  'diagnostic.layerCostHint':
+    'Rendert einige Bilder, wobei jede Ebene der Reihe nach abgeschaltet wird (Wolken, Schatten, Wald …), und zeigt die gesparte Zeit pro Bild. Einige Minuten, auf einem Telefon länger; das Projekt bleibt unverändert und der Verlauf bekommt keinen Eintrag.',
   'diagnostic.layerCostRunning': 'Messung {index} / {total}: {label}',
   'diagnostic.layerCostStarting': 'Messung wird vorbereitet …',
   'diagnostic.layerCostCancel': 'Messung abbrechen',

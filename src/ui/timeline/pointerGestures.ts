@@ -65,7 +65,47 @@ export interface PointerGesturesInput {
 }
 
 export function pointerGestures(input: PointerGesturesInput) {
-  const { gestureRef, edgeRef, keepGroupRef, rippleRef, contentRef, scrollerRef, hover, centred, magnet, pxPerS, durationS, clock, film, overlay, selected, group, keyIds, blockIds, seek, timeAt, jumpToKey, stageSpans, isStop, withOwnStops, clockOf, dragContext, commit, toggleKey, toggleBlock, setSelected, setKeys, setSetting, setWorkArea, setDraft, setDraftFlightS, setCardDraft, setGuides, setStageDrag, setMarquee } = input
+  const {
+    gestureRef,
+    edgeRef,
+    keepGroupRef,
+    rippleRef,
+    contentRef,
+    scrollerRef,
+    hover,
+    centred,
+    magnet,
+    pxPerS,
+    durationS,
+    clock,
+    film,
+    overlay,
+    selected,
+    group,
+    keyIds,
+    blockIds,
+    seek,
+    timeAt,
+    jumpToKey,
+    stageSpans,
+    isStop,
+    withOwnStops,
+    clockOf,
+    dragContext,
+    commit,
+    toggleKey,
+    toggleBlock,
+    setSelected,
+    setKeys,
+    setSetting,
+    setWorkArea,
+    setDraft,
+    setDraftFlightS,
+    setCardDraft,
+    setGuides,
+    setStageDrag,
+    setMarquee,
+  } = input
   /** centred: a press that becomes a tap on release (no capture: a slide scrolls the lanes, the browser cancels it) */
   const startTap = (e: PointerEvent<HTMLElement>, item: TimelineItem | null) => {
     if (e.button !== 0 || !e.isPrimary) return
@@ -238,7 +278,8 @@ export function pointerGestures(input: PointerGesturesInput) {
     rippleRef.current = e.shiftKey
     applyPointer(e.clientX, e.altKey)
     // a press that only selects a block (not dragged yet) does not scroll
-    if (g.kind === 'scrub' || g.kind === 'marquee' || ((g.kind === 'edit' || g.kind === 'card') && g.result) || (g.kind === 'reorder' && g.moved)) followEdge(e.clientX, e.altKey)
+    if (g.kind === 'scrub' || g.kind === 'marquee' || ((g.kind === 'edit' || g.kind === 'card') && g.result) || (g.kind === 'reorder' && g.moved))
+      followEdge(e.clientX, e.altKey)
   }
   const endGesture = (e: PointerEvent<HTMLDivElement>) => {
     const g = gestureRef.current
@@ -249,7 +290,8 @@ export function pointerGestures(input: PointerGesturesInput) {
     if (g?.kind === 'marquee' && e.type === 'pointerup') {
       // the keys it touched are selected, the first one takes the focus (Delete, the arrows and Ctrl+Enter work from there)
       setKeys(g.ids)
-      if (g.ids.length > 0) [...(contentRef.current?.querySelectorAll<HTMLElement>('[data-item]') ?? [])].find((b) => b.dataset.item === g.ids[0])?.focus({ preventScroll: true })
+      if (g.ids.length > 0)
+        [...(contentRef.current?.querySelectorAll<HTMLElement>('[data-item]') ?? [])].find((b) => b.dataset.item === g.ids[0])?.focus({ preventScroll: true })
     }
     if (g?.kind === 'edit' && e.type === 'pointerup') {
       const flightS = g.flightS

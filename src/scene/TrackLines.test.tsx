@@ -106,22 +106,47 @@ describe('writeLinePositions', () => {
     const geometry = new LineGeometry()
     writeLinePositions(geometry, new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0]))
     expect(drawnPieces(geometry)).toEqual([
-      [[0, 0, 0], [1, 0, 0]],
-      [[1, 0, 0], [1, 1, 0]],
+      [
+        [0, 0, 0],
+        [1, 0, 0],
+      ],
+      [
+        [1, 0, 0],
+        [1, 1, 0],
+      ],
     ])
 
     writeLinePositions(geometry, new Float32Array([0, 5, 1, 1, 5, 2, 1, 6, 3]))
     expect(drawnPieces(geometry)).toEqual([
-      [[0, 5, 1], [1, 5, 2]],
-      [[1, 5, 2], [1, 6, 3]],
+      [
+        [0, 5, 1],
+        [1, 5, 2],
+      ],
+      [
+        [1, 5, 2],
+        [1, 6, 3],
+      ],
     ])
     // the bounds follow, or the moved line would be culled
-    expect(containsAll(geometry, [[0, 5, 1], [1, 6, 3]])).toBe(true)
+    expect(
+      containsAll(geometry, [
+        [0, 5, 1],
+        [1, 6, 3],
+      ]),
+    ).toBe(true)
 
     writeLinePositions(geometry, new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 2, 2, 0]))
     expect(drawnPieces(geometry)).toHaveLength(3)
-    expect(drawnPieces(geometry)[2]).toEqual([[1, 1, 0], [2, 2, 0]])
-    expect(containsAll(geometry, [[0, 0, 0], [2, 2, 0]])).toBe(true)
+    expect(drawnPieces(geometry)[2]).toEqual([
+      [1, 1, 0],
+      [2, 2, 0],
+    ])
+    expect(
+      containsAll(geometry, [
+        [0, 0, 0],
+        [2, 2, 0],
+      ]),
+    ).toBe(true)
     geometry.dispose()
   })
 
@@ -361,8 +386,7 @@ describe('dimTrackLineSet', () => {
 })
 
 describe('applyTrackColors', () => {
-  const colorStart = (set: TrackLineSet, k = 0) =>
-    set.segments[k].geometry.getAttribute('instanceColorStart') as InterleavedBufferAttribute | undefined
+  const colorStart = (set: TrackLineSet, k = 0) => set.segments[k].geometry.getAttribute('instanceColorStart') as InterleavedBufferAttribute | undefined
 
   it('colours every densified vertex by the metric, with one range for all tracks, and restores the track colour', () => {
     const sets = new Map<string, TrackLineSet>()
@@ -453,9 +477,7 @@ describe('drapeTrackLineSet', () => {
     // a re-drape without terrain falls back to the recorded elevations, in place
     const bufferBefore = startA.data
     drapeTrackLineSet(set, null, 1)
-    expect((set.segments[0].geometry.getAttribute('instanceStart') as InterleavedBufferAttribute).data).toBe(
-      bufferBefore,
-    )
+    expect((set.segments[0].geometry.getAttribute('instanceStart') as InterleavedBufferAttribute).data).toBe(bufferBefore)
     expectLocal(startA.data.array as TypedArray, 0, 6.5, 45.5, 1000 + LINE_LIFT_M)
     expectLocal(end(), 0, lastPoint.lon, lastPoint.lat, 1110 + LINE_LIFT_M)
 
@@ -607,7 +629,10 @@ describe('flights: curtain, ground shadow, width weights', () => {
       const p = segment.points[piece.first + k]
       const top = Math.max(1000, segment.buffer.ele[piece.first + k]) * 2 + CURTAIN_LIFT_M
       const ground = 1000 * 2 + LINE_LIFT_M
-      for (const [vertex, height] of [[2 * k, top], [2 * k + 1, ground]] as const) {
+      for (const [vertex, height] of [
+        [2 * k, top],
+        [2 * k + 1, ground],
+      ] as const) {
         const expected = frame.toLocal(p.lon, p.lat, height)
         expect(at(curtain, vertex)[0]).toBeCloseTo(expected.x, 2)
         expect(at(curtain, vertex)[1]).toBeCloseTo(expected.y, 2)
@@ -751,7 +776,7 @@ describe('flights: curtain, ground shadow, width weights', () => {
     disposeTrackLineSet(set)
   })
 
-  it('tells the line materials the distance the width is the user\'s at, and the shadow the canvas size', () => {
+  it("tells the line materials the distance the width is the user's at, and the shadow the canvas size", () => {
     const set = build(true)
     applyFlightDepth([set], 1234)
     expect(set.solidMaterial.uniforms.flightDepthM.value).toBe(1234)
@@ -797,7 +822,12 @@ describe('flights: curtain, ground shadow, width weights', () => {
     // three vertices per point: the foot on the line, the bottom of the edge strip and the top, above it by the value's share of the height
     const points = set.segments[0].points.length
     expect(position.count).toBe(points * 3)
-    const top = (k: number) => Math.hypot(position.getX(3 * k + 2) - position.getX(3 * k), position.getY(3 * k + 2) - position.getY(3 * k), position.getZ(3 * k + 2) - position.getZ(3 * k))
+    const top = (k: number) =>
+      Math.hypot(
+        position.getX(3 * k + 2) - position.getX(3 * k),
+        position.getY(3 * k + 2) - position.getY(3 * k),
+        position.getZ(3 * k + 2) - position.getZ(3 * k),
+      )
     expect(top(0)).toBeCloseTo(200 * RIBBON_MIN_SHARE, 3)
     expect(top(points - 1)).toBeCloseTo(200, 3)
     expect(layer.mesh.visible).toBe(true)

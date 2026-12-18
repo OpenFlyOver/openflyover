@@ -129,7 +129,12 @@ function addRegionalCoverage(effect: CloudsEffect) {
   texture.wrapS = ClampToEdgeWrapping
   texture.wrapT = ClampToEdgeWrapping
   texture.colorSpace = NoColorSpace
-  const uniforms = { regionalCoverage: new Uniform(texture), regionalFrame: new Uniform(new Vector3()), regionalAmount: new Uniform(0), coverageFade: new Uniform(1) }
+  const uniforms = {
+    regionalCoverage: new Uniform(texture),
+    regionalFrame: new Uniform(new Vector3()),
+    regionalAmount: new Uniform(0),
+    coverageFade: new Uniform(1),
+  }
   for (const material of [effect.cloudsPass.currentMaterial, effect.shadowPass.currentMaterial]) {
     Object.assign(material.uniforms, uniforms)
     material.fragmentShader = patchRegionalCoverage(material.fragmentShader)

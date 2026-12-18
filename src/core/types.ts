@@ -371,9 +371,4 @@ export interface LoadImageryOptions {
   priority?: number
 }
 
-export type LoadImageryTexture = (
-  key: TileKey,
-  source: ImagerySource,
-  fetcher: TileFetcher,
-  options: LoadImageryOptions,
-) => Promise<Texture | undefined>
+export type LoadImageryTexture = (key: TileKey, source: ImagerySource, fetcher: TileFetcher, options: LoadImageryOptions) => Promise<Texture | undefined>

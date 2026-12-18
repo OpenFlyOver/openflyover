@@ -189,7 +189,11 @@ describe('removePauses', () => {
   })
 
   it('the GPS wandering at rest (±3 m, one point a second, 5 minutes) is one stop', () => {
-    const rest = Array.from({ length: 301 }, (_, i) => ({ lon: 6 + (3 * Math.cos(i * 2.3)) / 78_700, lat: 45 + (3 * Math.sin(i * 1.7)) / 111_195, time: T0 + i * 1000 }))
+    const rest = Array.from({ length: 301 }, (_, i) => ({
+      lon: 6 + (3 * Math.cos(i * 2.3)) / 78_700,
+      lat: 45 + (3 * Math.sin(i * 1.7)) / 111_195,
+      time: T0 + i * 1000,
+    }))
     const walk = Array.from({ length: 20 }, (_, i) => ({ lon: 6, lat: 45.001 + i * 0.0003, time: T0 + (301 + i) * 1000 }))
     const [pause, ...others] = findPauses([{ points: [...rest, ...walk] }])
     expect(others).toEqual([])
@@ -262,7 +266,11 @@ describe('reverse', () => {
     a.points[0] = { ...a.points[0], hr: 90 }
     const out = reverse([a, b])
     expect(out).toHaveLength(2)
-    expect(flat(out).map((p) => p.lat)).toEqual(flat([a, b]).map((p) => p.lat).reverse())
+    expect(flat(out).map((p) => p.lat)).toEqual(
+      flat([a, b])
+        .map((p) => p.lat)
+        .reverse(),
+    )
     expect(flat(out).at(-1)!.hr).toBe(90)
     const t = times(out) as number[]
     expect(t[0]).toBe(T0)
@@ -436,7 +444,18 @@ describe('trackToGpx', () => {
   })
 
   it('writes a track without times or elevation, and a safe file name', () => {
-    const track = buildTrack({ name: 'a/b: c', source: 'gpx', segments: [{ points: [{ lon: 6, lat: 45 }, { lon: 6.1, lat: 45.1 }] }] })
+    const track = buildTrack({
+      name: 'a/b: c',
+      source: 'gpx',
+      segments: [
+        {
+          points: [
+            { lon: 6, lat: 45 },
+            { lon: 6.1, lat: 45.1 },
+          ],
+        },
+      ],
+    })
     const xml = trackToGpx(track)
     expect(xml).not.toContain('<time>')
     expect(xml).not.toContain('<ele>')

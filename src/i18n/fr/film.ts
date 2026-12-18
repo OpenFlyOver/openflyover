@@ -64,7 +64,8 @@ export default {
   'error.unreadableSound': 'son illisible',
   'error.musicFit': 'Le film dure {film} et la musique {music} : la durée du survol va de {min} s à {max} min.',
   'error.audioFormat': 'format non pris en charge (MP3, M4A, AAC, OGG, Opus, WAV ou FLAC).',
-  'error.audioTooBig': 'fichier audio trop lourd ({size} Mo) : {max} Mo au plus, car il est enregistré dans le projet. Préférez un MP3 ou un M4A à un WAV ou un FLAC.',
+  'error.audioTooBig':
+    'fichier audio trop lourd ({size} Mo) : {max} Mo au plus, car il est enregistré dans le projet. Préférez un MP3 ou un M4A à un WAV ou un FLAC.',
   'error.audioCannotPlay': 'ce navigateur ne sait pas lire ce fichier audio (essayez un MP3).',
   'error.audioEmpty': 'fichier audio vide.',
   'beats.uncertain': 'Rythme de la musique trop incertain : rien n’a été calé.',

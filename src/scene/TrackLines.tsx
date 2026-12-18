@@ -98,7 +98,8 @@ export function TrackLines() {
     const sequence = filmSequenceOf(current, settings.race)
     // « Bilan »: the outings draw themselves one after the other whatever the setting, the finished ones dimmer, without a tail
     const bilan = sequence?.bilan !== undefined
-    const distances = settings.trackStyle.drawOn || bilan ? drawOnDistances(flown, playback.progress, settings.race.enabled ? raceRef.current : null, sequence) : null
+    const distances =
+      settings.trackStyle.drawOn || bilan ? drawOnDistances(flown, playback.progress, settings.race.enabled ? raceRef.current : null, sequence) : null
     // « Traînée »: only with the draw-on
     const trailM = distances && settings.trackTail.enabled && !bilan ? settings.trackTail.lengthM : Infinity
     // « Comète »: only with the draw-on, like the trail

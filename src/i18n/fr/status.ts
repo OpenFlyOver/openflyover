@@ -14,7 +14,8 @@ export default {
   sourcesTitle: 'Sources et licences',
   version: 'Version : {version}',
   sourcesProject: 'OpenFlyover est un projet libre : code source, documentation et téléchargements sur',
-  sourcesNote: 'Ces mentions sont incrustées dans les films exportés (Habillage, « Crédits des sources »). Polices : IBM Plex, Manrope, Barlow et Fraunces (SIL Open Font License 1.1). Icônes : Lucide (licence ISC). OpenFlyover est publié sous licence MIT.',
+  sourcesNote:
+    'Ces mentions sont incrustées dans les films exportés (Habillage, « Crédits des sources »). Polices : IBM Plex, Manrope, Barlow et Fraunces (SIL Open Font License 1.1). Icônes : Lucide (licence ISC). OpenFlyover est publié sous licence MIT.',
   'source.weather': 'Météo de la sortie (Open-Meteo)',
   'source.landmarks': 'Repères (OpenStreetMap)',
   'source.region': 'Région du plan de situation (OpenStreetMap)',
@@ -33,7 +34,8 @@ export default {
   // --- « Forêts » chip, waiting for the other OpenStreetMap requests ---
   'source.forest': 'Forêts (OpenStreetMap)',
   'chip.queued': '{source} : en attente, les autres chargements OpenStreetMap passent avant',
-  forestError: 'Forêts (OpenStreetMap) : échec du chargement, il n’y aura pas d’arbres. Nouvel essai à la prochaine trace ou au prochain changement de réglage.',
+  forestError:
+    'Forêts (OpenStreetMap) : échec du chargement, il n’y aura pas d’arbres. Nouvel essai à la prochaine trace ou au prochain changement de réglage.',
   // Glaciers
   'source.glacier': 'Glaciers (OpenStreetMap)',
 }

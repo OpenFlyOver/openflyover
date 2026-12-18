@@ -32,13 +32,21 @@ function forest(lon: number, lat: number, sideM: number, extra: Partial<ForestPo
   const dLat = sideM / M
   return {
     id: `way/${lon}/${lat}`,
-    outer: [[lon, lat], [lon + dLon, lat], [lon + dLon, lat + dLat], [lon, lat + dLat]],
+    outer: [
+      [lon, lat],
+      [lon + dLon, lat],
+      [lon + dLon, lat + dLat],
+      [lon, lat + dLat],
+    ],
     holes: [],
     ...extra,
   }
 }
 
-const path: LonLat[] = [{ lon: 6.8, lat: 45.9 }, { lon: 6.82, lat: 45.9 }]
+const path: LonLat[] = [
+  { lon: 6.8, lat: 45.9 },
+  { lon: 6.82, lat: 45.9 },
+]
 const near = forest(6.8, 45.9, 600)
 const options = { density: 60, maxTrees: 100_000, paths: [path] }
 
@@ -64,7 +72,12 @@ describe('placeTrees', () => {
   it('keeps the trees inside the forest and out of its holes', () => {
     const dLon = 600 / K
     const dLat = 600 / M
-    const hole: [number, number][] = [[6.8 + dLon / 4, 45.9 + dLat / 4], [6.8 + dLon / 2, 45.9 + dLat / 4], [6.8 + dLon / 2, 45.9 + dLat / 2], [6.8 + dLon / 4, 45.9 + dLat / 2]]
+    const hole: [number, number][] = [
+      [6.8 + dLon / 4, 45.9 + dLat / 4],
+      [6.8 + dLon / 2, 45.9 + dLat / 4],
+      [6.8 + dLon / 2, 45.9 + dLat / 2],
+      [6.8 + dLon / 4, 45.9 + dLat / 2],
+    ]
     const holed = { ...near, holes: [hole] }
     const ring = hole.map(([lon, lat]) => ({ lon, lat }))
     const outer = near.outer.map(([lon, lat]) => ({ lon, lat }))
@@ -100,7 +113,8 @@ describe('placeTrees', () => {
   })
 
   it('takes the kind from leaf_type, and from the altitude when OpenStreetMap does not say', () => {
-    const kinds = (leaf?: ForestPolygon['leaf']) => new Set(placeTrees([forest(6.8, 45.9, 600, leaf ? { leaf } : {})], options).flatMap((c) => Array.from(c.kind)))
+    const kinds = (leaf?: ForestPolygon['leaf']) =>
+      new Set(placeTrees([forest(6.8, 45.9, 600, leaf ? { leaf } : {})], options).flatMap((c) => Array.from(c.kind)))
     expect(kinds('needleleaved')).toEqual(new Set([CONIFER]))
     expect(kinds('broadleaved')).toEqual(new Set([BROADLEAF]))
     expect(kinds('mixed')).toEqual(new Set([CONIFER, BROADLEAF]))
@@ -142,7 +156,10 @@ describe('placeTrees', () => {
   })
 
   it('gives the same trees whatever the order of the tracks', () => {
-    const second: LonLat[] = [{ lon: 6.9, lat: 45.95 }, { lon: 6.92, lat: 45.95 }]
+    const second: LonLat[] = [
+      { lon: 6.9, lat: 45.95 },
+      { lon: 6.92, lat: 45.95 },
+    ]
     const forests = [near, forest(6.9, 45.95, 800)]
     const a = placeTrees(forests, { ...options, paths: [path, second] })
     const b = placeTrees(forests, { ...options, paths: [second, path] })
@@ -153,7 +170,10 @@ describe('placeTrees', () => {
   it('measures the distance to the nearest of several tracks', () => {
     // the same forest, far from the first track and on the second one: its chunks keep their full density
     const farForest = forest(6.8, 45.9 + 8000 / M, 600)
-    const second: LonLat[] = [{ lon: 6.8, lat: 45.9 + 8000 / M }, { lon: 6.82, lat: 45.9 + 8000 / M }]
+    const second: LonLat[] = [
+      { lon: 6.8, lat: 45.9 + 8000 / M },
+      { lon: 6.82, lat: 45.9 + 8000 / M },
+    ]
     const alone = total(placeTrees([farForest], { ...options, paths: [path] }))
     const both = total(placeTrees([farForest], { ...options, paths: [path, second] }))
     expect(alone).toBeLessThan(both * (FAR_DENSITY_RATIO + 0.1))
@@ -201,7 +221,11 @@ describe('thinning', () => {
     const expected = [400, 500, 600, 700, 800]
     const shares = thinning(distance, expected, 1500)
     const order = [3, 0, 4, 2, 1]
-    const shuffled = thinning(order.map((i) => distance[i]), order.map((i) => expected[i]), 1500)
+    const shuffled = thinning(
+      order.map((i) => distance[i]),
+      order.map((i) => expected[i]),
+      1500,
+    )
     order.forEach((i, k) => expect(shuffled[k]).toBeCloseTo(shares[i], 9))
   })
 
@@ -234,7 +258,12 @@ describe('helpers', () => {
   it('finds the nearest track as the exhaustive measure does, over long tracks', () => {
     const wiggle = (lat: number, n: number): LonLat[] => Array.from({ length: n }, (_, i) => ({ lon: 6 + i * 0.001, lat: lat + 0.01 * Math.sin(i / 40) }))
     const paths = [wiggle(45, 300), wiggle(45.2, 1), wiggle(45.3, 100), []]
-    for (const p of [{ lon: 6.05, lat: 45.02 }, { lon: 6.4, lat: 45.25 }, { lon: 5, lat: 44 }, { lon: 6.2, lat: 45.31 }]) {
+    for (const p of [
+      { lon: 6.05, lat: 45.02 },
+      { lon: 6.4, lat: 45.25 },
+      { lon: 5, lat: 44 },
+      { lon: 6.2, lat: 45.31 },
+    ]) {
       const exhaustive = Math.min(...paths.filter((q) => q.length > 0).map((q) => distanceToPath(p, q)))
       expect(distanceToPaths(p, paths)).toBeCloseTo(exhaustive, 6)
     }

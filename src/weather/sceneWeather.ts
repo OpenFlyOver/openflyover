@@ -173,13 +173,7 @@ export function sceneWeatherFrom(conditions: SceneConditions | undefined, streng
  * Scene parameters at the sun date `timeMs` under the marker (lon, lat): identity without series or with the
  * setting off.
  */
-export function sceneWeatherAt(
-  series: WeatherSeries | null,
-  timeMs: number,
-  lon: number,
-  lat: number,
-  settings: WeatherSceneSettings,
-): SceneWeather {
+export function sceneWeatherAt(series: WeatherSeries | null, timeMs: number, lon: number, lat: number, settings: WeatherSceneSettings): SceneWeather {
   if (!series || !settings.enabled) return { ...CLEAR_SCENE_WEATHER }
   return sceneWeatherFrom(sceneConditionsAt(series, timeMs, lon, lat), settings.strength)
 }

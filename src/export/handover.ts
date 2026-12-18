@@ -110,7 +110,8 @@ export interface HandoverOptions {
 export function createFrameHandover(options: HandoverOptions): FrameHandover {
   const { compositor, ctx, width, height, measure, onChosen } = options
   const surfaces = new Map<HandoverMethod, Surface>([['offscreen', { canvas: compositor, ctx }]])
-  const bitmapOf = options.bitmapOf === undefined ? (typeof createImageBitmap === 'function' ? (c: OffscreenCanvas) => createImageBitmap(c) : null) : options.bitmapOf
+  const bitmapOf =
+    options.bitmapOf === undefined ? (typeof createImageBitmap === 'function' ? (c: OffscreenCanvas) => createImageBitmap(c) : null) : options.bitmapOf
   if (measure) {
     const page = (options.pageCanvas ?? pageCanvas)(width, height)
     if (page) surfaces.set('canvas', page)

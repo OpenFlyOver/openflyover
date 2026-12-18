@@ -335,7 +335,11 @@ describe('web platform', () => {
       const { picker, writable, handle } = fakePicker()
       const file = await selectPlatform({}).createWritableFile({ fileName: 'Tour.mp4' })
       // the same `id` every time: the browser opens the dialog on the folder of the last film
-      expect(picker).toHaveBeenCalledWith({ suggestedName: 'Tour.mp4', types: [{ description: 'MP4', accept: { 'video/mp4': ['.mp4'] } }], id: 'openflyover-film' })
+      expect(picker).toHaveBeenCalledWith({
+        suggestedName: 'Tour.mp4',
+        types: [{ description: 'MP4', accept: { 'video/mp4': ['.mp4'] } }],
+        id: 'openflyover-film',
+      })
       expect(file?.fileName).toBe('Mon film.mp4')
       const data = new Uint8Array([1, 2])
       await file?.write(data, 40)
@@ -497,8 +501,7 @@ describe('offline tile cache', () => {
   })
 
   it('recognises PNG, JPEG and WebP from their first bytes', () => {
-    const bytes = (...values: (number | string)[]) =>
-      new Uint8Array(values.flatMap((v) => (typeof v === 'string' ? [...v].map((c) => c.charCodeAt(0)) : [v])))
+    const bytes = (...values: (number | string)[]) => new Uint8Array(values.flatMap((v) => (typeof v === 'string' ? [...v].map((c) => c.charCodeAt(0)) : [v])))
     expect(imageTypeOf(bytes(0x89, 'PNG', 13, 10))).toBe('image/png')
     expect(imageTypeOf(bytes(0xff, 0xd8, 0xff))).toBe('image/jpeg')
     expect(imageTypeOf(bytes('RIFF', 0, 0, 0, 0, 'WEBP'))).toBe('image/webp')
@@ -667,7 +670,11 @@ describe('offline tile cache', () => {
     const fs = fakeFs()
     let clock = 1000
     let ids = 0
-    const library = createProjectLibrary(createDesktopLibraryFiles(async () => fs as never), () => clock++, () => `p${++ids}`)
+    const library = createProjectLibrary(
+      createDesktopLibraryFiles(async () => fs as never),
+      () => clock++,
+      () => `p${++ids}`,
+    )
     expect(await library.list()).toEqual([])
 
     const first = await library.save(null, { name: ' Mont Blanc ', summary: 'Jour 1 · 12,4 km', text: '{"é":1}' })
@@ -706,7 +713,11 @@ describe('offline tile cache', () => {
     const storage = fakeCaches()
     let clock = 10
     let ids = 0
-    const library = createProjectLibrary(createWebLibraryFiles(storage), () => clock++, () => `v${++ids}`)
+    const library = createProjectLibrary(
+      createWebLibraryFiles(storage),
+      () => clock++,
+      () => `v${++ids}`,
+    )
     const entry = await library.save(null, { name: 'Vercors', summary: '', text: '{"a":1}' })
     expect(await library.versions(entry.id)).toEqual([])
 
@@ -730,13 +741,19 @@ describe('offline tile cache', () => {
     const cache = storage.caches.get(WEB_PROJECT_CACHE)!
     expect([...cache.keys()]).toEqual([])
     expect(parseProjectVersions('pas du JSON')).toEqual([])
-    expect(parseProjectVersions('[{"id":"x","name":"ok","createdAt":1,"sizeBytes":2},{"id":"../y","name":"no","createdAt":1,"sizeBytes":2}]').map((v) => v.id)).toEqual(['x'])
+    expect(
+      parseProjectVersions('[{"id":"x","name":"ok","createdAt":1,"sizeBytes":2},{"id":"../y","name":"no","createdAt":1,"sizeBytes":2}]').map((v) => v.id),
+    ).toEqual(['x'])
   })
 
   it('« Mes projets » on the web: one cache, the browser asked once to keep it', async () => {
     const storage = fakeCaches()
     const persist = vi.fn(async () => true)
-    const library = createProjectLibrary(createWebLibraryFiles(storage, { persist }), () => 5, () => 'w1')
+    const library = createProjectLibrary(
+      createWebLibraryFiles(storage, { persist }),
+      () => 5,
+      () => 'w1',
+    )
     await library.save(null, { name: 'Vercors', summary: '', text: '{"a":1}' })
     await library.save('w1', { name: 'Vercors', summary: '', text: '{"a":2}' })
     expect(persist).toHaveBeenCalledTimes(1)
@@ -757,7 +774,11 @@ describe('offline tile cache', () => {
 
     const storage = fakeCaches()
     let ids = 0
-    const library = createProjectLibrary(createWebLibraryFiles(storage), () => 5, () => `t${++ids}`)
+    const library = createProjectLibrary(
+      createWebLibraryFiles(storage),
+      () => 5,
+      () => `t${++ids}`,
+    )
     // an entry written before thumbnails existed
     await createWebLibraryFiles(storage).write('old.entry.json', JSON.stringify(entry('old', 1)))
     const first = await library.save(null, { name: 'Vercors', summary: '', text: '{}', thumbnail: jpeg })
@@ -779,4 +800,3 @@ describe('offline tile cache', () => {
     expect(selectPlatform({}).projectLibrary).toBeNull()
   })
 })
-

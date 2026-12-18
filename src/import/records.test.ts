@@ -41,7 +41,10 @@ function make(shape: Shape): Track {
   return buildTrack({ name: 'test', source: 'gpx', segments: [{ points }] })
 }
 
-const kinds = (track: Track): RecordKind[] => detectRecords(track).map((r) => r.kind).sort()
+const kinds = (track: Track): RecordKind[] =>
+  detectRecords(track)
+    .map((r) => r.kind)
+    .sort()
 const get = (track: Track, kind: RecordKind): TrackRecord | undefined => detectRecords(track).find((r) => r.kind === kind)
 
 /** Flat to 1 km, 500 m at 18 %, flat. */
@@ -151,7 +154,8 @@ describe('detectRecords', () => {
   it('finds the longest climb when there are several, and the peak heart rate and power', () => {
     const track = make({
       lengthM: 8000,
-      ele: (d) => 1000 + (d < 1000 ? 0 : d < 2000 ? (d - 1000) * 0.08 : d < 3000 ? 80 - (d - 2000) * 0.06 : d < 4000 ? 20 : d < 7000 ? 20 + (d - 4000) * 0.06 : 200),
+      ele: (d) =>
+        1000 + (d < 1000 ? 0 : d < 2000 ? (d - 1000) * 0.08 : d < 3000 ? 80 - (d - 2000) * 0.06 : d < 4000 ? 20 : d < 7000 ? 20 + (d - 4000) * 0.06 : 200),
       speed: () => 3,
       hr: (i) => (i === 400 ? 220 : 150),
       power: (i) => (i >= 200 && i < 260 ? 400 : 150),

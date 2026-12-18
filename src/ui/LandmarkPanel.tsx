@@ -44,8 +44,7 @@ import { Button, Checkbox, Chip, NumberField, Radio, RadioGroup, Select, Slider,
 /** Type chips shown, in a few words: « Tous », « 7 sur 11 », « Aucun » (places count as their three sizes). */
 function kindsLabel({ kinds, places }: Pick<LandmarkSettings, 'kinds' | 'places'>): string {
   const total = OSM_KINDS.length - 1 + PLACE_SIZES.length
-  const on =
-    OSM_KINDS.filter((kind) => kind !== 'place' && kinds[kind]).length + (kinds.place ? PLACE_SIZES.filter((s) => places[s]).length : 0)
+  const on = OSM_KINDS.filter((kind) => kind !== 'place' && kinds[kind]).length + (kinds.place ? PLACE_SIZES.filter((s) => places[s]).length : 0)
   return on === total ? t('landmarks.kindsAll') : on === 0 ? t('landmarks.kindsNone') : t('landmarks.kindsSome', { on, total })
 }
 
@@ -82,7 +81,13 @@ function listedIds(hidden: boolean): string[] {
 function setRowsMode(rows: readonly PlaceRow[], mode: LandmarkMode, extraIds: readonly string[] = []): void {
   const listed = [...listedIds(false), ...listedIds(true)]
   getSettingsHistory().transaction(() => {
-    if (mode === 'never') editFilm((film) => ({ film: withoutPlaceItems(film, rows.filter((r) => !r.hidden)) }))
+    if (mode === 'never')
+      editFilm((film) => ({
+        film: withoutPlaceItems(
+          film,
+          rows.filter((r) => !r.hidden),
+        ),
+      }))
     const { settings, setSetting } = useAppStore.getState()
     setSetting('landmarks', withMode(settings.landmarks, [...rows.map((r) => r.id), ...extraIds], mode, listed))
   })
@@ -106,7 +111,11 @@ function keepPinnedOnly(rows: readonly PlaceRow[]): void {
 /** The records of the outing as the store lists them now (shown or not), by id and place: to tell what a recomputation changed. */
 function recordKeys(): Set<string> {
   const state = useLandmarkStore.getState()
-  return new Set([...Object.values(state.landmarks), ...Object.values(state.hidden)].flatMap((list) => list.filter((l) => l.kind === 'record').map((l) => `${l.id}@${Math.round(l.alongM)}`)))
+  return new Set(
+    [...Object.values(state.landmarks), ...Object.values(state.hidden)].flatMap((list) =>
+      list.filter((l) => l.kind === 'record').map((l) => `${l.id}@${Math.round(l.alongM)}`),
+    ),
+  )
 }
 
 /**
@@ -139,7 +148,16 @@ function recomputeRecords(): void {
     kind: 'success',
     text: parts.length > 0 ? parts.join(', ') : t('landmarks.records.unchanged'),
     // only while nothing else has changed since: it never undoes a later step
-    ...(now.film !== settings.film ? { action: { label: t('common.undo'), run: () => { if (useAppStore.getState().settings === now) history.undo() } } } : {}),
+    ...(now.film !== settings.film
+      ? {
+          action: {
+            label: t('common.undo'),
+            run: () => {
+              if (useAppStore.getState().settings === now) history.undo()
+            },
+          },
+        }
+      : {}),
   })
 }
 
@@ -148,12 +166,7 @@ function StopToggle({ name, stop, disabled, onToggle }: { name: string; stop?: F
   const t = useT()
   return (
     <div className="ml-auto flex items-center gap-1 text-body">
-      <Checkbox
-        checked={stop !== undefined}
-        disabled={disabled}
-        aria-label={t('landmarks.stopAria', { name })}
-        onChange={(on) => onToggle(on)}
-      >
+      <Checkbox checked={stop !== undefined} disabled={disabled} aria-label={t('landmarks.stopAria', { name })} onChange={(on) => onToggle(on)}>
         {t('landmarks.stop')}
       </Checkbox>
       {stop && (
@@ -183,11 +196,7 @@ function EyeButton({ name, hidden, onClick }: { name: string; hidden: boolean; o
   const t = useT()
   return (
     <Tip text={hidden ? t('landmarks.showTip') : t('landmarks.hideTip')} side="left">
-      <Button
-        variant="icon"
-        aria-label={hidden ? t('landmarks.show', { name }) : t('landmarks.hide', { name })}
-        onClick={onClick}
-      >
+      <Button variant="icon" aria-label={hidden ? t('landmarks.show', { name }) : t('landmarks.hide', { name })} onClick={onClick}>
         <Icon name={hidden ? 'eye-off' : 'eye'} size={16} />
       </Button>
     </Tip>
@@ -227,7 +236,9 @@ function ZoneActions({ count, onMode, onClear }: { count: number; onMode(mode: L
       <span className="type-body">{t('landmarks.map.zoneCount', { count })}</span>
       <Button onClick={() => onMode('never')}>{t('landmarks.map.zoneHide')}</Button>
       <Button onClick={() => onMode('auto')}>{t('landmarks.map.zoneAuto')}</Button>
-      <Button variant="secondary" onClick={onClear}>{t('landmarks.map.zoneClear')}</Button>
+      <Button variant="secondary" onClick={onClear}>
+        {t('landmarks.map.zoneClear')}
+      </Button>
     </div>
   )
 }
@@ -275,7 +286,11 @@ function SelectedLandmark({
         <span className={`text-body font-medium break-words ${row.hidden ? 'line-through opacity-60' : ''}`} data-testid="landmark-name">
           {landmark.text}
         </span>
-        {isNew && <span className="rounded-sm bg-accent-tint px-1 text-hint font-semibold text-brand" data-testid="place-new">{t('landmarks.isNew')}</span>}
+        {isNew && (
+          <span className="rounded-sm bg-accent-tint px-1 text-hint font-semibold text-brand" data-testid="place-new">
+            {t('landmarks.isNew')}
+          </span>
+        )}
       </div>
       <p className="type-hint tabular-nums">
         {landmark.kind === 'record'
@@ -374,16 +389,17 @@ export function LandmarkPanel() {
   const list = settings.enabled ? (landmarks ?? []) : []
   const hiddenList = settings.enabled ? (hidden ?? []) : []
   const always = list.filter((l) => settings.pinnedIds.includes(l.id)).length
-  const fresh = newLandmarkIds(settings, list.map((l) => l.id))
+  const fresh = newLandmarkIds(
+    settings,
+    list.map((l) => l.id),
+  )
   const rows: PlaceRow[] = [
     ...list.map((landmark) => ({ id: landmark.id, atM: landmark.alongM, landmark, hidden: false })),
     ...hiddenList.map((landmark) => ({ id: landmark.id, atM: landmark.alongM, landmark, hidden: true })),
     ...film.pois.map((poi) => ({ id: poi.id, atM: poiStopAtM(path, poi) ?? 0, poi, hidden: hiddenIds.has(poi.id) })),
   ]
   // the points of interest first (their labels come above every other), then the landmarks from the most important to the least
-  rows.sort((a, b) =>
-    a.poi && b.poi ? a.atM - b.atM : a.poi ? -1 : b.poi ? 1 : b.landmark.priority - a.landmark.priority || a.atM - b.atM,
-  )
+  rows.sort((a, b) => (a.poi && b.poi ? a.atM - b.atM : a.poi ? -1 : b.poi ? 1 : b.landmark.priority - a.landmark.priority || a.atM - b.atM))
   const ranked = rows.filter((r): r is LandmarkRow => r.landmark !== undefined)
   const poiRows = rows.filter((r): r is PlaceRow & { poi: FilmPoi } => r.poi !== undefined)
   const shownRows = rows.filter((r) => !r.hidden)
@@ -396,7 +412,8 @@ export function LandmarkPanel() {
   const toggleStop = (row: PlaceRow, name: string, on: boolean) =>
     editFilm(
       (f) => {
-        if (on) return { film: addStop(f, row.atM, row.landmark ? { label: name, source: { kind: 'landmark', ref: row.id } } : { label: name || undefined }).film }
+        if (on)
+          return { film: addStop(f, row.atM, row.landmark ? { label: name, source: { kind: 'landmark', ref: row.id } } : { label: name || undefined }).film }
         const stop = placeStop(f.stops, row)
         return { film: stop ? removeFilmItem(f, stop.id) : f }
       },
@@ -431,12 +448,7 @@ export function LandmarkPanel() {
 
   return (
     <PanelSection title={t('landmarks.title')} summary={on ? t('common.on') : t('common.off')} keys={['landmarks']}>
-      <Switch
-        id={`${id}-enabled`}
-        checked={on}
-        disabled={bilan}
-        onChange={(next) => setSetting('landmarks', { ...settings, enabled: next })}
-      >
+      <Switch id={`${id}-enabled`} checked={on} disabled={bilan} onChange={(next) => setSetting('landmarks', { ...settings, enabled: next })}>
         {t('landmarks.enable')}
       </Switch>
       {/* a « Bilan » loads no landmark (`syncLandmarks([])`): the switch waits, its value kept */}
@@ -466,8 +478,7 @@ export function LandmarkPanel() {
                   <Chip
                     key={kind}
                     checked={settings.kinds[kind]}
-                    onChange={(on) => setSetting('landmarks', { ...settings, kinds: { ...settings.kinds, [kind]: on } })
-                      }
+                    onChange={(on) => setSetting('landmarks', { ...settings, kinds: { ...settings.kinds, [kind]: on } })}
                   >
                     {KIND_LABELS[kind]}
                   </Chip>
@@ -481,9 +492,7 @@ export function LandmarkPanel() {
       {on && (
         <SettingRow label={t('landmarks.distance')} value={formatDistance(settings.maxDistanceM)} paths={['landmarks.maxDistanceM']}>
           <div className="field">
-            <span className="type-label">
-              {t('landmarks.distance')}
-            </span>
+            <span className="type-label">{t('landmarks.distance')}</span>
             <Slider
               aria-label={t('landmarks.distance')}
               min={LANDMARK_DISTANCE_RANGE.min}
@@ -561,11 +570,7 @@ export function LandmarkPanel() {
 
       {on && status !== 'error' && (
         <Tip text={t('landmarks.searchAgainTip')}>
-          <Button
-            block
-            disabled={status === 'loading'}
-            onClick={searchAgain}
-          >
+          <Button block disabled={status === 'loading'} onClick={searchAgain}>
             <Icon name="rotate-cw" size={16} />
             {t('landmarks.searchAgain')}
           </Button>
@@ -594,27 +599,25 @@ export function LandmarkPanel() {
             <Icon name="rotate-cw" size={16} />
             {t('landmarks.allAuto')}
           </Button>
-          <Button
-            size="sm"
-            className={TOOL}
-            disabled={shownRows.length === 0}
-            onClick={() => setRowsMode(shownRows, 'never', listedIds(false))}
-          >
+          <Button size="sm" className={TOOL} disabled={shownRows.length === 0} onClick={() => setRowsMode(shownRows, 'never', listedIds(false))}>
             <Icon name="eye-off" size={16} />
             {t('landmarks.hideAll')}
           </Button>
           <Tip text={t('landmarks.keepPinnedTip')}>
-            <Button
-              size="sm"
-              className={TOOL}
-              disabled={settings.pinnedIds.length === 0}
-              onClick={() => keepPinnedOnly(ranked)}
-            >
+            <Button size="sm" className={TOOL} disabled={settings.pinnedIds.length === 0} onClick={() => keepPinnedOnly(ranked)}>
               <Icon name="pin" size={16} />
               {t('landmarks.keepPinned')}
             </Button>
           </Tip>
-          <InfoTip text={[t('landmarks.hint'), film.autoStops && t('landmarks.hintAuto'), ranked.some((r) => r.landmark.kind === 'record') && t('landmarks.hintRecords')].filter(Boolean).join(' ')} />
+          <InfoTip
+            text={[
+              t('landmarks.hint'),
+              film.autoStops && t('landmarks.hintAuto'),
+              ranked.some((r) => r.landmark.kind === 'record') && t('landmarks.hintRecords'),
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          />
         </div>
       )}
 
@@ -657,7 +660,12 @@ export function LandmarkPanel() {
           {tool === 'zone' ? (
             <ZoneActions
               count={zoneIds.length}
-              onMode={(mode) => setRowsMode(ordered.filter((r) => zoneIds.includes(r.id)), mode)}
+              onMode={(mode) =>
+                setRowsMode(
+                  ordered.filter((r) => zoneIds.includes(r.id)),
+                  mode,
+                )
+              }
               onClear={() => setZoneIds([])}
             />
           ) : tool === 'hide' ? null : selected ? (
@@ -716,11 +724,7 @@ export function LandmarkPanel() {
                     onChange={(icon) => editFilm((f) => ({ film: setPoiIcon(f, poi.id, icon) }))}
                   />
                   <Tip text={t('common.delete')}>
-                    <Button
-                      variant="icon"
-                      aria-label={t('landmarks.poiDeleteAria', { name })}
-                      onClick={() => deletePoi(poi)}
-                    >
+                    <Button variant="icon" aria-label={t('landmarks.poiDeleteAria', { name })} onClick={() => deletePoi(poi)}>
                       <Icon name="x" size={16} />
                     </Button>
                   </Tip>

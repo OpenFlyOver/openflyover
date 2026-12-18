@@ -30,8 +30,7 @@ function part(geometry: BufferGeometry, y: number, color: Color, scaleY = 1): Bu
 }
 
 const trunk = (height: number) => part(new CylinderGeometry(0.06, 0.08, height, 5, 1, true), height / 2, TRUNK)
-const cone = (radius: number, height: number, base: number) =>
-  part(new ConeGeometry(radius, height, 8, 1, true), base + height / 2, CONIFER_FOLIAGE)
+const cone = (radius: number, height: number, base: number) => part(new ConeGeometry(radius, height, 8, 1, true), base + height / 2, CONIFER_FOLIAGE)
 
 /** Conifer: a short trunk under two stacked cones (26 triangles). Broadleaf: a trunk under a flattened blob (30). */
 export function createTreeGeometries(): Record<TreeKind, BufferGeometry> {

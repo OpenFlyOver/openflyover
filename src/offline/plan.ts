@@ -34,10 +34,7 @@ const IMAGERY_LEVELS = ['offline.level.0', 'offline.level.1', 'offline.level.2']
  * Imagery zoom offset of a pack: the setting, never finer than this device shows (core/deviceBudget.ts, as the view);
  * `note` says so when it is coarser, null otherwise.
  */
-export function packImageryLevel(
-  setting: number,
-  maxShown: number = deviceBudget().maxImageryZoomOffset,
-): { zoomOffset: number; note: string | null } {
+export function packImageryLevel(setting: number, maxShown: number = deviceBudget().maxImageryZoomOffset): { zoomOffset: number; note: string | null } {
   if (setting <= maxShown) return { zoomOffset: setting, note: null }
   return {
     zoomOffset: maxShown,

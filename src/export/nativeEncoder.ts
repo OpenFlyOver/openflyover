@@ -75,7 +75,8 @@ export async function encodableCodecs(
 ): Promise<VideoCodecChoice[]> {
   const found = await Promise.all(
     VIDEO_CODEC_CHOICES.map(async (codec) =>
-      codec === 'auto' || (await exportCodec({ ...options, transparent: false, encoding: { ...(options.encoding ?? DEFAULT_ENCODING), codec } }, capabilities, invoke))
+      codec === 'auto' ||
+      (await exportCodec({ ...options, transparent: false, encoding: { ...(options.encoding ?? DEFAULT_ENCODING), codec } }, capabilities, invoke))
         ? codec
         : null,
     ),

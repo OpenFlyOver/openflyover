@@ -116,7 +116,8 @@ describe('pickerAccept', () => {
 
 describe('share target', () => {
   it('posts the GPX and FIT files as multipart', () => {
-    const share = (manifest as Manifest & { share_target: { method: string; enctype: string; params: { files: { name: string; accept: string[] }[] } } }).share_target
+    const share = (manifest as Manifest & { share_target: { method: string; enctype: string; params: { files: { name: string; accept: string[] }[] } } })
+      .share_target
     expect(share.method).toBe('POST')
     expect(share.enctype).toBe('multipart/form-data')
     expect(share.params.files[0].name).toBe('tracks')
@@ -217,7 +218,16 @@ describe('entryPath / workerHas', () => {
 })
 
 describe('service worker', () => {
-  const PRECACHE = ['./', 'assets/index-DJmkmaKt.js', 'assets/events-e51d7528.esm-GVOHBRHr.js', 'assets/ExportPanel-BWYKVeN-.js', 'assets/index-jTAbkCA5.css', 'favicon.svg', 'fonts/fraunces-variable-latin.woff2', 'manifest.webmanifest']
+  const PRECACHE = [
+    './',
+    'assets/index-DJmkmaKt.js',
+    'assets/events-e51d7528.esm-GVOHBRHr.js',
+    'assets/ExportPanel-BWYKVeN-.js',
+    'assets/index-jTAbkCA5.css',
+    'favicon.svg',
+    'fonts/fraunces-variable-latin.woff2',
+    'manifest.webmanifest',
+  ]
 
   /** the worker evaluated against a fake `self`, with the caches it holds and the listeners it registers */
   function load(cacheNames: string[] = [], fetch: (url: string, init?: RequestInit) => Promise<unknown> = () => Promise.reject(new TypeError('offline'))) {
@@ -259,7 +269,10 @@ describe('service worker', () => {
 
   it('opens the precached page offline, after a redirect or an error, and when the network is slow', async () => {
     expect(await load().navigate('https://example.org/openflyover/')).toBe('cached page')
-    for (const answer of [{ ok: true, redirected: true }, { ok: false, redirected: false }]) {
+    for (const answer of [
+      { ok: true, redirected: true },
+      { ok: false, redirected: false },
+    ]) {
       expect(await load([], () => Promise.resolve(answer)).navigate('https://example.org/openflyover/index.html')).toBe('cached page')
     }
     vi.useFakeTimers()
@@ -317,7 +330,14 @@ describe('service worker', () => {
   })
 
   it('an update still arrives the same way: the page accepts, the worker takes over and drops the older shell caches only', async () => {
-    const { self, deleted, run } = load(['openflyover-shell-v1', 'openflyover-shell-v2', 'openflyover-sky-s1', 'openflyover-sky-s0', 'openflyover-tiles-v1:x', 'openflyover-projects-v1'])
+    const { self, deleted, run } = load([
+      'openflyover-shell-v1',
+      'openflyover-shell-v2',
+      'openflyover-sky-s1',
+      'openflyover-sky-s0',
+      'openflyover-tiles-v1:x',
+      'openflyover-projects-v1',
+    ])
     await run('message', { type: 'OTHER' })
     expect(self.skipWaiting).not.toHaveBeenCalled()
     await run('message', { type: 'SKIP_WAITING' })

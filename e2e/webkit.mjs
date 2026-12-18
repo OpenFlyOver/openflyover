@@ -97,7 +97,11 @@ async function main() {
     assert(errors.length === 0, `erreurs de page : ${errors.join(' | ')}`)
     log('OK')
   } catch (error) {
-    await browser.contexts()[0]?.pages()[0]?.screenshot({ path: join(OUT, 'echec.png') }).catch(() => {})
+    await browser
+      .contexts()[0]
+      ?.pages()[0]
+      ?.screenshot({ path: join(OUT, 'echec.png') })
+      .catch(() => {})
     if (errors.length) log(errors.join(' | '))
     log(`ÉCHEC : ${error.message} (captures : ${OUT})`)
     process.exitCode = 1

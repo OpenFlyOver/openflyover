@@ -8,20 +8,90 @@ import { t } from '../i18n'
 
 /** Strava sport type -> the app's activity (the FIT sport names) and its label in the list. */
 const SPORTS: Record<string, { activity: string; label: string }> = {
-  Ride: { activity: 'cycling', get label() { return t('strava.sport.Ride') } },
-  GravelRide: { activity: 'cycling', get label() { return t('strava.sport.GravelRide') } },
-  MountainBikeRide: { activity: 'cycling', get label() { return t('strava.sport.MountainBikeRide') } },
-  VirtualRide: { activity: 'cycling', get label() { return t('strava.sport.VirtualRide') } },
-  EBikeRide: { activity: 'e_biking', get label() { return t('strava.sport.EBikeRide') } },
-  EMountainBikeRide: { activity: 'e_biking', get label() { return t('strava.sport.EMountainBikeRide') } },
-  Run: { activity: 'running', get label() { return t('strava.sport.Run') } },
-  TrailRun: { activity: 'trail_running', get label() { return t('strava.sport.TrailRun') } },
-  Hike: { activity: 'hiking', get label() { return t('strava.sport.Hike') } },
-  Walk: { activity: 'walking', get label() { return t('strava.sport.Walk') } },
-  AlpineSki: { activity: 'alpine_skiing', get label() { return t('strava.sport.AlpineSki') } },
-  BackcountrySki: { activity: 'backcountry_skiing', get label() { return t('strava.sport.BackcountrySki') } },
-  NordicSki: { activity: 'cross_country_skiing', get label() { return t('strava.sport.NordicSki') } },
-  Snowshoe: { activity: 'snowshoeing', get label() { return t('strava.sport.Snowshoe') } },
+  Ride: {
+    activity: 'cycling',
+    get label() {
+      return t('strava.sport.Ride')
+    },
+  },
+  GravelRide: {
+    activity: 'cycling',
+    get label() {
+      return t('strava.sport.GravelRide')
+    },
+  },
+  MountainBikeRide: {
+    activity: 'cycling',
+    get label() {
+      return t('strava.sport.MountainBikeRide')
+    },
+  },
+  VirtualRide: {
+    activity: 'cycling',
+    get label() {
+      return t('strava.sport.VirtualRide')
+    },
+  },
+  EBikeRide: {
+    activity: 'e_biking',
+    get label() {
+      return t('strava.sport.EBikeRide')
+    },
+  },
+  EMountainBikeRide: {
+    activity: 'e_biking',
+    get label() {
+      return t('strava.sport.EMountainBikeRide')
+    },
+  },
+  Run: {
+    activity: 'running',
+    get label() {
+      return t('strava.sport.Run')
+    },
+  },
+  TrailRun: {
+    activity: 'trail_running',
+    get label() {
+      return t('strava.sport.TrailRun')
+    },
+  },
+  Hike: {
+    activity: 'hiking',
+    get label() {
+      return t('strava.sport.Hike')
+    },
+  },
+  Walk: {
+    activity: 'walking',
+    get label() {
+      return t('strava.sport.Walk')
+    },
+  },
+  AlpineSki: {
+    activity: 'alpine_skiing',
+    get label() {
+      return t('strava.sport.AlpineSki')
+    },
+  },
+  BackcountrySki: {
+    activity: 'backcountry_skiing',
+    get label() {
+      return t('strava.sport.BackcountrySki')
+    },
+  },
+  NordicSki: {
+    activity: 'cross_country_skiing',
+    get label() {
+      return t('strava.sport.NordicSki')
+    },
+  },
+  Snowshoe: {
+    activity: 'snowshoeing',
+    get label() {
+      return t('strava.sport.Snowshoe')
+    },
+  },
 }
 
 /** The sport type (`sport_type`, else the older `type`) of an activity. */

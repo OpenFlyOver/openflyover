@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LonLatBounds, Track, TrackPoint } from '../core/types'
 import { buildTrack } from '../import/stats'
-import {
-  BILAN_STAGE_MIN_S,
-  addFigures,
-  bilanPlanOf,
-  bilanStageS,
-  boxGapM,
-  clusterBoxes,
-  figuresBefore,
-  outingFigures,
-  planBilan,
-} from './bilan'
+import { BILAN_STAGE_MIN_S, addFigures, bilanPlanOf, bilanStageS, boxGapM, clusterBoxes, figuresBefore, outingFigures, planBilan } from './bilan'
 import { trackPathOf } from './path'
 import { DEFAULT_RACE, isValidRace } from './race'
 import { filmFollowOf } from './follow'
@@ -64,7 +54,10 @@ describe('planBilan', () => {
     const plan = planBilan([june, pyrenees, may, march])
     expect(plan.tracks.map((t) => t.name)).toEqual(['Mars', 'Mai', 'Juin', 'Pyrénées'])
     expect(plan.regionOf).toEqual([0, 0, 0, 1])
-    expect(plan.regions.map((r) => [r.firstStage, r.stageCount])).toEqual([[0, 3], [3, 1]])
+    expect(plan.regions.map((r) => [r.firstStage, r.stageCount])).toEqual([
+      [0, 3],
+      [3, 1],
+    ])
   })
 
   it('opens with the region whose first outing is the earliest', () => {
@@ -118,7 +111,18 @@ describe('figures', () => {
   })
 
   it('has no figure a track does not record, only for those that never do', () => {
-    const flat = buildTrack({ name: 'Plat', source: 'gpx', segments: [{ points: [{ lon: 6, lat: 45 }, { lon: 6.01, lat: 45 }] }] })
+    const flat = buildTrack({
+      name: 'Plat',
+      source: 'gpx',
+      segments: [
+        {
+          points: [
+            { lon: 6, lat: 45 },
+            { lon: 6.01, lat: 45 },
+          ],
+        },
+      ],
+    })
     expect(addFigures([outingFigures(flat)])).toMatchObject({ ascentM: undefined, durationS: undefined, maxEleM: undefined })
     expect(addFigures([outingFigures(flat), outingFigures(a)]).maxEleM).toBe(1100)
   })

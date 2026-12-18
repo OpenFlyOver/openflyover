@@ -49,7 +49,10 @@ function attributions(sources) {
   const rows = []
   for (const line of sources.slice(start).split('\n').slice(2)) {
     if (!line.startsWith('|')) break
-    const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim().replace(/\\\|/g, '|'))
+    const cells = line
+      .split(/(?<!\\)\|/)
+      .slice(1, -1)
+      .map((c) => c.trim().replace(/\\\|/g, '|'))
     const quotes = [...cells[3].matchAll(/"([^"]+)"/g)].map((q) => q[1])
     if (quotes.length) rows.push({ source: cells[0], quotes })
   }
@@ -113,7 +116,10 @@ function buildBlocks() {
   }
 
   /** Text of the MIT licence: paragraphs on one line each, so that the page reflows. */
-  const mit = read('LICENSE').trim().split(/\n{2,}/).map((p) => p.replace(/\n/g, ' '))
+  const mit = read('LICENSE')
+    .trim()
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/\n/g, ' '))
   const blocks = [{ kind: 'title', text: 'Licence d’OpenFlyover' }, ...mit.map((text) => ({ kind: 'p', text }))]
 
   blocks.push(
@@ -153,8 +159,7 @@ function buildBlocks() {
     },
     {
       kind: 'p',
-      text:
-        'Les textes complets des licences sont dans le fichier THIRD_PARTY_NOTICES.md, installé à côté de l’application.',
+      text: 'Les textes complets des licences sont dans le fichier THIRD_PARTY_NOTICES.md, installé à côté de l’application.',
     },
   )
   return blocks

@@ -108,7 +108,18 @@ function markerClick(tool: MapTool, id: string, selectedId: string | null, onSel
  * The altitude profile of the track: click it to take the flyover there; each landmark is a marker at its position along the
  * track and at the elevation of the track there.
  */
-function Profile({ path, items, progress, selectedId, onSelect, onSeek, tool, onToggle, zoneIds, onZone }: Omit<ViewProps, 'track'> & { onSeek(progress: number): void }) {
+function Profile({
+  path,
+  items,
+  progress,
+  selectedId,
+  onSelect,
+  onSeek,
+  tool,
+  onToggle,
+  zoneIds,
+  onZone,
+}: Omit<ViewProps, 'track'> & { onSeek(progress: number): void }) {
   const t = useT()
   const profile = useMemo(() => elevationProfile(path, PROFILE_SAMPLES), [path])
   const area = useMemo(() => (profile ? areaPath(profile) : ''), [profile])
@@ -234,10 +245,7 @@ function TileMap({ track, path, items, progress, selectedId, onSelect, maxDistan
   // the same box while its numbers are: a landmark whose mode changes must not redraw the tiles
   const { west, south, east, north } = mapBounds(track, items)
   const fit = useMemo(() => ({ west, south, east, north }), [west, south, east, north])
-  const plan = useMemo(
-    () => planFlatMap(view ?? fit, width, height, source, MAP_MAX_TILES, view ? 0 : FLAT_MAP_MARGIN),
-    [view, fit, width, height, source],
-  )
+  const plan = useMemo(() => planFlatMap(view ?? fit, width, height, source, MAP_MAX_TILES, view ? 0 : FLAT_MAP_MARGIN), [view, fit, width, height, source])
   const planRef = useRef(plan)
   useEffect(() => {
     planRef.current = plan
@@ -401,12 +409,22 @@ function TileMap({ track, path, items, progress, selectedId, onSelect, maxDistan
       >
         <canvas ref={tilesRef} width={width} height={height} className="absolute inset-0" aria-hidden="true" />
         <canvas ref={overlayRef} width={width} height={height} className="pointer-events-none absolute inset-0" aria-hidden="true" />
-        {here && <span className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand bg-white" style={{ left: here.x, top: here.y }} />}
+        {here && (
+          <span
+            className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand bg-white"
+            style={{ left: here.x, top: here.y }}
+          />
+        )}
         {rect && (
           <div
             className="pointer-events-none absolute bg-brand/20 outline outline-1 outline-brand"
             data-testid="landmark-zone"
-            style={{ left: Math.min(rect.x0, rect.x1), top: Math.min(rect.y0, rect.y1), width: Math.abs(rect.x1 - rect.x0), height: Math.abs(rect.y1 - rect.y0) }}
+            style={{
+              left: Math.min(rect.x0, rect.x1),
+              top: Math.min(rect.y0, rect.y1),
+              width: Math.abs(rect.x1 - rect.x0),
+              height: Math.abs(rect.y1 - rect.y0),
+            }}
           />
         )}
         {items.map(({ landmark, mode }) => {
@@ -462,7 +480,9 @@ function Legend() {
     <p className="type-hint flex flex-wrap gap-x-4 gap-y-1" data-testid="landmark-legend">
       {(['always', 'auto', 'never'] as const).map((mode) => (
         <span key={mode} className="flex items-center gap-1.5">
-          <span className={`inline-block size-3 rounded-full border-2 ${mode === 'always' ? 'border-edge-strong bg-accent-fill' : mode === 'never' ? 'border-dashed border-text-2' : 'border-edge-strong bg-chrome'}`} />
+          <span
+            className={`inline-block size-3 rounded-full border-2 ${mode === 'always' ? 'border-edge-strong bg-accent-fill' : mode === 'never' ? 'border-dashed border-text-2' : 'border-edge-strong bg-chrome'}`}
+          />
           {MODE_LABELS[mode]}
         </span>
       ))}
@@ -494,14 +514,26 @@ export interface LandmarkMapProps {
 
 const TOOLS: readonly MapTool[] = ['choose', 'hide', 'zone']
 const TOOL_LABELS: Record<MapTool, string> = {
-  get choose() { return t('landmarks.map.tool.choose') },
-  get hide() { return t('landmarks.map.tool.hide') },
-  get zone() { return t('landmarks.map.tool.zone') },
+  get choose() {
+    return t('landmarks.map.tool.choose')
+  },
+  get hide() {
+    return t('landmarks.map.tool.hide')
+  },
+  get zone() {
+    return t('landmarks.map.tool.zone')
+  },
 }
 const TOOL_HINTS: Record<MapTool, string> = {
-  get choose() { return t('landmarks.map.toolHint.choose') },
-  get hide() { return t('landmarks.map.toolHint.hide') },
-  get zone() { return t('landmarks.map.toolHint.zone') },
+  get choose() {
+    return t('landmarks.map.toolHint.choose')
+  },
+  get hide() {
+    return t('landmarks.map.toolHint.hide')
+  },
+  get zone() {
+    return t('landmarks.map.toolHint.zone')
+  },
 }
 
 /**
@@ -509,7 +541,24 @@ const TOOL_HINTS: Record<MapTool, string> = {
  * OpenStreetMap returned, to choose them by their place, their distance from the track and what was found. A click on a
  * marker (profile or map) selects the landmark; `children` are its controls.
  */
-export function LandmarkMap({ open, onClose, track, items, maxDistanceM, progress, onSeek, selectedId, onSelect, tool, onTool, onToggle, zoneIds, onZone, onHideSelected, children }: LandmarkMapProps) {
+export function LandmarkMap({
+  open,
+  onClose,
+  track,
+  items,
+  maxDistanceM,
+  progress,
+  onSeek,
+  selectedId,
+  onSelect,
+  tool,
+  onTool,
+  onToggle,
+  zoneIds,
+  onZone,
+  onHideSelected,
+  children,
+}: LandmarkMapProps) {
   const t = useT()
   const path = trackPathOf(track)
   const views = { items, progress, selectedId, onSelect, tool, onToggle, zoneIds, onZone }
@@ -519,7 +568,12 @@ export function LandmarkMap({ open, onClose, track, items, maxDistanceM, progres
         className="flex flex-col gap-3"
         onKeyDown={(e) => {
           // M: the landmark selected hidden, the next one selected (not while typing)
-          if ((e.key === 'm' || e.key === 'M') && tool === 'choose' && selectedId && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+          if (
+            (e.key === 'm' || e.key === 'M') &&
+            tool === 'choose' &&
+            selectedId &&
+            !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+          ) {
             e.preventDefault()
             onHideSelected()
           }

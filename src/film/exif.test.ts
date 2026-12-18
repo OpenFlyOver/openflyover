@@ -70,9 +70,23 @@ function jpeg({ exif = [], gps = [] }: { exif?: Tag[]; gps?: Tag[] }, little = t
 /** 45° 55' 12.6" N, 6° 52' 10.8" E */
 const GPS: Tag[] = [
   { tag: 1, ascii: 'N' },
-  { tag: 2, rationals: [[45, 1], [55, 1], [126, 10]] },
+  {
+    tag: 2,
+    rationals: [
+      [45, 1],
+      [55, 1],
+      [126, 10],
+    ],
+  },
   { tag: 3, ascii: 'E' },
-  { tag: 4, rationals: [[6, 1], [52, 1], [108, 10]] },
+  {
+    tag: 4,
+    rationals: [
+      [6, 1],
+      [52, 1],
+      [108, 10],
+    ],
+  },
 ]
 const LAT = 45 + 55 / 60 + 12.6 / 3600
 const LON = 6 + 52 / 60 + 10.8 / 3600
@@ -88,7 +102,18 @@ describe('parseExif', () => {
   it('signs the southern and western hemispheres, ignores a 0, 0 position', () => {
     const south = GPS.map((t) => (t.tag === 1 ? { tag: 1, ascii: 'S' } : t.tag === 3 ? { tag: 3, ascii: 'W' } : t))
     expect(parseExif(jpeg({ gps: south }))).toMatchObject({ lat: -LAT, lon: -LON })
-    const zero = GPS.map((t) => (t.rationals ? { ...t, rationals: [[0, 1], [0, 1], [0, 1]] as [number, number][] } : t))
+    const zero = GPS.map((t) =>
+      t.rationals
+        ? {
+            ...t,
+            rationals: [
+              [0, 1],
+              [0, 1],
+              [0, 1],
+            ] as [number, number][],
+          }
+        : t,
+    )
     expect(parseExif(jpeg({ gps: zero })).lat).toBeUndefined()
   })
 
@@ -96,7 +121,14 @@ describe('parseExif', () => {
     const original = { tag: 0x9003, ascii: '2025:07:12 10:32:05' }
     expect(parseExif(jpeg({ exif: [original, { tag: 0x9011, ascii: '+02:00' }] })).timeMs).toBe(Date.UTC(2025, 6, 12, 8, 32, 5))
     const gpsTime: Tag[] = [
-      { tag: 7, rationals: [[8, 1], [32, 1], [50, 10]] },
+      {
+        tag: 7,
+        rationals: [
+          [8, 1],
+          [32, 1],
+          [50, 10],
+        ],
+      },
       { tag: 0x1d, ascii: '2025:07:12' },
     ]
     expect(parseExif(jpeg({ exif: [original], gps: gpsTime })).timeMs).toBe(Date.UTC(2025, 6, 12, 8, 32, 5))

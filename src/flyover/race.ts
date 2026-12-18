@@ -65,15 +65,27 @@ export interface RaceSettings {
 export const DEFAULT_RACE: RaceSettings = { enabled: false, sync: 'elapsed' }
 
 export const RACE_CAMERA_LABELS: Record<RaceCamera, string> = {
-  get premiere() { return t('track.camera.premiere') },
-  get tete() { return t('track.camera.tete') },
-  get ensemble() { return t('track.camera.ensemble') },
+  get premiere() {
+    return t('track.camera.premiere')
+  },
+  get tete() {
+    return t('track.camera.tete')
+  },
+  get ensemble() {
+    return t('track.camera.ensemble')
+  },
 }
 
 export const RACE_SYNC_LABELS: Record<RaceSync, string> = {
-  get elapsed() { return t('track.sync.elapsed') },
-  get clock() { return t('track.sync.clock') },
-  get distance() { return t('track.sync.distance') },
+  get elapsed() {
+    return t('track.sync.elapsed')
+  },
+  get clock() {
+    return t('track.sync.clock')
+  },
+  get distance() {
+    return t('track.sync.distance')
+  },
 }
 
 /** Modes that need timestamps on every track. */

@@ -10,13 +10,7 @@
  */
 import type { Track } from '../core/types'
 import { parseForest } from './forest'
-import {
-  QUERY_TIMEOUT_S,
-  corridorBoxes,
-  overpassBbox,
-  sharedOverpassQuery,
-  type OverpassDeps,
-} from './overpass'
+import { QUERY_TIMEOUT_S, corridorBoxes, overpassBbox, sharedOverpassQuery, type OverpassDeps } from './overpass'
 import { ringAreaM2 } from './water'
 
 /** Corridor around the track (metres), as for the forests. */

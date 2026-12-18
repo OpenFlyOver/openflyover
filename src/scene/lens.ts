@@ -170,7 +170,13 @@ export function viewMotionPx(a: ShutterView, b: ShutterView, heightPx: number, a
   if (marker[0] && marker[1]) worst = Math.hypot(marker[1].x - marker[0].x, marker[1].y - marker[0].y)
   const aimM = Math.max(1, Math.hypot(a.target.x - a.position.x, a.target.y - a.position.y, a.target.z - a.position.z))
   for (const depth of [aimM, NEAR_FRACTION * aimM]) {
-    for (const [sx, sy] of [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    for (const [sx, sy] of [
+      [0, 0],
+      [1, 1],
+      [1, -1],
+      [-1, 1],
+      [-1, -1],
+    ]) {
       const x = sx * half * aspect
       const y = sy * half
       // the point seen at (x, y) from `a`, `depth` away along the view axis
@@ -230,7 +236,7 @@ export function adaptiveShutterSamples(
  * the centre of the exported shutter (shutter / fps / 2) at any preview frame rate.
  */
 export function previewShutterWeight(shutter: number, fps: number, deltaS: number): number {
-  const lagS = (clamp(shutter, 0, 1) / Math.max(1, fps)) / 2
+  const lagS = clamp(shutter, 0, 1) / Math.max(1, fps) / 2
   if (lagS <= 0 || !(deltaS > 0)) return 0
   return lagS / (deltaS + lagS)
 }

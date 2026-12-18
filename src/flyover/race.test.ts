@@ -2,17 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { TrackPoint } from '../core/types'
 import { buildTrack } from '../import/stats'
 import { buildTrackPath, trackPathOf } from './path'
-import {
-  arrivalTime,
-  buildRace,
-  isValidRace,
-  positionAtDistance,
-  positionAtTime,
-  prepareRaceTrack,
-  raceAt,
-  raceTrackOf,
-  rankRacers,
-} from './race'
+import { arrivalTime, buildRace, isValidRace, positionAtDistance, positionAtTime, prepareRaceTrack, raceAt, raceTrackOf, rankRacers } from './race'
 import type { RaceSync, RaceTrack, Racer } from './race'
 import { smoothedTrackPath } from './smooth'
 
@@ -74,7 +64,18 @@ describe('prepareRaceTrack', () => {
   })
 
   it('caches per track object', () => {
-    const track = buildTrack({ name: 'x', source: 'gpx', segments: [{ points: [{ lon: 6, lat: 45 }, { lon: 6.01, lat: 45 }] }] })
+    const track = buildTrack({
+      name: 'x',
+      source: 'gpx',
+      segments: [
+        {
+          points: [
+            { lon: 6, lat: 45 },
+            { lon: 6.01, lat: 45 },
+          ],
+        },
+      ],
+    })
     expect(raceTrackOf(track, 0)).toBe(raceTrackOf(track, 0))
   })
 

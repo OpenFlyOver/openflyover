@@ -9,7 +9,18 @@ import { FLAT_MAP_MARGIN, FLAT_MAP_MAX_TILES, framingPath, planFlatMap, renderFl
 
 const sample = parseGpx(sampleGpx, 'tour-du-mont-blanc-j1.gpx')[0]
 /** a short outing north-east of the sample */
-const other = buildTrack({ name: 'autre', source: 'gpx', segments: [{ points: [{ lon: 7.1, lat: 46.1 }, { lon: 7.15, lat: 46.2 }] }] })
+const other = buildTrack({
+  name: 'autre',
+  source: 'gpx',
+  segments: [
+    {
+      points: [
+        { lon: 7.1, lat: 46.1 },
+        { lon: 7.15, lat: 46.2 },
+      ],
+    },
+  ],
+})
 const SOURCE: Pick<TileSourceBase, 'tileSize' | 'minZoom' | 'maxZoom' | 'coverage'> = { tileSize: 256, minZoom: 0, maxZoom: 19 }
 
 const points = (bounds: LonLatBounds) => [
@@ -54,7 +65,12 @@ describe('planFlatMap', () => {
     const plan = planFlatMap(bounds, 800, 600, SOURCE, 30, 0)
     const [nw, se] = points(bounds).map((p) => plan.project(p.lon, p.lat))
     expect(Math.max((se.x - nw.x) / 800, (se.y - nw.y) / 600)).toBeCloseTo(1, 6)
-    for (const [x, y] of [[0, 0], [400, 300], [800, 600], [123, 456]]) {
+    for (const [x, y] of [
+      [0, 0],
+      [400, 300],
+      [800, 600],
+      [123, 456],
+    ]) {
       const { lon, lat } = plan.unproject(x, y)
       const back = plan.project(lon, lat)
       expect(back.x).toBeCloseTo(x, 6)
@@ -104,17 +120,20 @@ describe('planFlatMap', () => {
 /** A pretend canvas whose 2D context is `ctx`, and shapes that hold nothing (jsdom has none). */
 function stubCanvas(ctx: object): void {
   vi.stubGlobal('Path2D', class {})
-  vi.stubGlobal('OffscreenCanvas', class {
-    width: number
-    height: number
-    constructor(w: number, h: number) {
-      this.width = w
-      this.height = h
-    }
-    getContext() {
-      return ctx
-    }
-  })
+  vi.stubGlobal(
+    'OffscreenCanvas',
+    class {
+      width: number
+      height: number
+      constructor(w: number, h: number) {
+        this.width = w
+        this.height = h
+      }
+      getContext() {
+        return ctx
+      }
+    },
+  )
 }
 
 describe('renderFlatMap', () => {
@@ -153,18 +172,36 @@ describe('renderFlatMap', () => {
   it('marks the start and the finish of every track on top of the lines: one mark for a loop, one where starts meet', async () => {
     // every drawing order, in turn: « strokeStyle=#123456 », « arc »…
     const calls: { name: string; args: unknown[] }[] = []
-    const ctx = new Proxy({}, {
-      get: (_, name) => (...args: unknown[]) => void calls.push({ name: String(name), args }),
-      set: (_, name, value) => {
-        calls.push({ name: `${String(name)}=${String(value)}`, args: [] })
-        return true
+    const ctx = new Proxy(
+      {},
+      {
+        get:
+          (_, name) =>
+          (...args: unknown[]) =>
+            void calls.push({ name: String(name), args }),
+        set: (_, name, value) => {
+          calls.push({ name: `${String(name)}=${String(value)}`, args: [] })
+          return true
+        },
       },
-    })
+    )
     stubCanvas(ctx)
     try {
       const line = { ...other, color: '#123456' }
       // a loop elsewhere, back to where it started
-      const loop = buildTrack({ name: 'boucle', source: 'gpx', segments: [{ points: [{ lon: 6.9, lat: 45.9 }, { lon: 6.95, lat: 45.95 }, { lon: 6.9, lat: 45.9 }] }] })
+      const loop = buildTrack({
+        name: 'boucle',
+        source: 'gpx',
+        segments: [
+          {
+            points: [
+              { lon: 6.9, lat: 45.9 },
+              { lon: 6.95, lat: 45.95 },
+              { lon: 6.9, lat: 45.9 },
+            ],
+          },
+        ],
+      })
       // a ghost racer, starting and finishing where the first track does
       const ghost = { ...other, id: 'ghost', color: '#654321' }
       const bounds = unionBounds([line, loop]) as LonLatBounds

@@ -101,7 +101,11 @@ export const TRACK_RIBBON_HEIGHT_RANGE = { min: 20, max: 1000, step: 10 } as con
 export const DEFAULT_TRACK_RIBBON: TrackRibbonSettings = { enabled: false, metric: 'speed', heightM: 250 }
 
 export function isValidTrackRibbon(ribbon: TrackRibbonSettings): boolean {
-  return (TRACK_COLOR_MODES as readonly string[]).includes(ribbon.metric) && ribbon.metric !== ('none' as string) && inRange(ribbon.heightM, TRACK_RIBBON_HEIGHT_RANGE)
+  return (
+    (TRACK_COLOR_MODES as readonly string[]).includes(ribbon.metric) &&
+    ribbon.metric !== ('none' as string) &&
+    inRange(ribbon.heightM, TRACK_RIBBON_HEIGHT_RANGE)
+  )
 }
 
 export const TRACK_TAIL_LENGTH_RANGE = { min: 100, max: 20_000, step: 100 } as const
@@ -109,9 +113,15 @@ export const TRACK_TAIL_LENGTH_RANGE = { min: 100, max: 20_000, step: 100 } as c
 export const DEFAULT_TRACK_TAIL: TrackTailSettings = { enabled: false, lengthM: 1000 }
 
 export const TRACK_DASH_LABELS: Record<TrackDash, string> = {
-  get plein() { return t('marker.dash.plein') },
-  get tirets() { return t('marker.dash.tirets') },
-  get points() { return t('marker.dash.points') },
+  get plein() {
+    return t('marker.dash.plein')
+  },
+  get tirets() {
+    return t('marker.dash.tirets')
+  },
+  get points() {
+    return t('marker.dash.points')
+  },
 }
 
 // ---------------------------------------------------------------------------
@@ -369,60 +379,125 @@ export function figureOfActivity(activityType: string | undefined): MarkerFigure
 }
 
 export const MARKER_KIND_LABELS: Record<MarkerKind, string> = {
-  get boule() { return t('marker.kind.boule') },
-  get figurine() { return t('marker.kind.figurine') },
-  get image() { return t('marker.kind.image') },
+  get boule() {
+    return t('marker.kind.boule')
+  },
+  get figurine() {
+    return t('marker.kind.figurine')
+  },
+  get image() {
+    return t('marker.kind.image')
+  },
 }
 
 export const MARKER_FIGURE_LABELS: Record<MarkerFigureChoice, string> = {
-  get auto() { return t('marker.figure.auto') },
-  get randonneur() { return t('marker.figure.randonneur') },
-  get alpiniste() { return t('marker.figure.alpiniste') },
-  get coureur() { return t('marker.figure.coureur') },
-  get traileur() { return t('marker.figure.traileur') },
-  get cycliste() { return t('marker.figure.cycliste') },
-  get vae() { return t('marker.figure.vae') },
-  get bikepacking() { return t('marker.figure.bikepacking') },
-  get vtt() { return t('marker.figure.vtt') },
-  get skieur() { return t('marker.figure.skieur') },
-  get 'ski-rando'() { return t('marker.figure.ski-rando') },
-  get nageur() { return t('marker.figure.nageur') },
-  get kayak() { return t('marker.figure.kayak') },
-  get cavalier() { return t('marker.figure.cavalier') },
-  get parapente() { return t('marker.figure.parapente') },
-  get moto() { return t('marker.figure.moto') },
-  get voiture() { return t('marker.figure.voiture') },
-  get avion() { return t('marker.figure.avion') },
+  get auto() {
+    return t('marker.figure.auto')
+  },
+  get randonneur() {
+    return t('marker.figure.randonneur')
+  },
+  get alpiniste() {
+    return t('marker.figure.alpiniste')
+  },
+  get coureur() {
+    return t('marker.figure.coureur')
+  },
+  get traileur() {
+    return t('marker.figure.traileur')
+  },
+  get cycliste() {
+    return t('marker.figure.cycliste')
+  },
+  get vae() {
+    return t('marker.figure.vae')
+  },
+  get bikepacking() {
+    return t('marker.figure.bikepacking')
+  },
+  get vtt() {
+    return t('marker.figure.vtt')
+  },
+  get skieur() {
+    return t('marker.figure.skieur')
+  },
+  get 'ski-rando'() {
+    return t('marker.figure.ski-rando')
+  },
+  get nageur() {
+    return t('marker.figure.nageur')
+  },
+  get kayak() {
+    return t('marker.figure.kayak')
+  },
+  get cavalier() {
+    return t('marker.figure.cavalier')
+  },
+  get parapente() {
+    return t('marker.figure.parapente')
+  },
+  get moto() {
+    return t('marker.figure.moto')
+  },
+  get voiture() {
+    return t('marker.figure.voiture')
+  },
+  get avion() {
+    return t('marker.figure.avion')
+  },
 }
 
 export const MARKER_BALL_STYLE_LABELS: Record<MarkerBallStyle, string> = {
-  get plat() { return t('marker.ball.plat') },
-  get halo() { return t('marker.ball.halo') },
-  get pulsation() { return t('marker.ball.pulsation') },
+  get plat() {
+    return t('marker.ball.plat')
+  },
+  get halo() {
+    return t('marker.ball.halo')
+  },
+  get pulsation() {
+    return t('marker.ball.pulsation')
+  },
 }
 
 export const MARKER_MODEL_COLOR_LABELS: Record<MarkerModelColors, string> = {
-  get natural() { return t('marker.modelColors.natural') },
-  get track() { return t('marker.modelColors.track') },
+  get natural() {
+    return t('marker.modelColors.natural')
+  },
+  get track() {
+    return t('marker.modelColors.track')
+  },
 }
 
 export const MARKER_SHAPE_LABELS: Record<MarkerShape, string> = {
-  get rond() { return t('marker.shape.rond') },
-  get epingle() { return t('marker.shape.epingle') },
-  get carre() { return t('marker.shape.carre') },
-  get contour() { return t('marker.shape.contour') },
+  get rond() {
+    return t('marker.shape.rond')
+  },
+  get epingle() {
+    return t('marker.shape.epingle')
+  },
+  get carre() {
+    return t('marker.shape.carre')
+  },
+  get contour() {
+    return t('marker.shape.contour')
+  },
 }
 
 export const MARKER_LABEL_MODE_LABELS: Record<MarkerLabelMode, string> = {
-  get aucune() { return t('marker.labelMode.aucune') },
-  get nom() { return t('marker.labelMode.nom') },
-  get texte() { return t('marker.labelMode.texte') },
+  get aucune() {
+    return t('marker.labelMode.aucune')
+  },
+  get nom() {
+    return t('marker.labelMode.nom')
+  },
+  get texte() {
+    return t('marker.labelMode.texte')
+  },
 }
 
 // ---------------------------------------------------------------------------
 // Project document: value checks (the JSON shape is checked against the defaults) and upgrades
 // ---------------------------------------------------------------------------
-
 
 export function isValidTrackStyle(style: TrackStyle): boolean {
   return (

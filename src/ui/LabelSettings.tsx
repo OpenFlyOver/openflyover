@@ -25,41 +25,39 @@ export function LabelSettings() {
       <fieldset className="field min-w-0">
         <legend className="type-label mb-1">{tr('track.labels.legend')}</legend>
         {hasWaypoints && (
-        <Checkbox
-          checked={labels.waypoints}
-          onChange={(on) => setSetting('labels', { ...labels, waypoints: on })}
-        >
-          {tr('track.labels.waypoints')}
-        </Checkbox>
+          <Checkbox checked={labels.waypoints} onChange={(on) => setSetting('labels', { ...labels, waypoints: on })}>
+            {tr('track.labels.waypoints')}
+          </Checkbox>
         )}
         {!bilan && (
-        <Checkbox
-          checked={labels.endpoints}
-          onChange={(on) => setSetting('labels', { ...labels, endpoints: on })}
-        >
-          {tr('track.labels.endpoints')}
-        </Checkbox>
+          <Checkbox checked={labels.endpoints} onChange={(on) => setSetting('labels', { ...labels, endpoints: on })}>
+            {tr('track.labels.endpoints')}
+          </Checkbox>
         )}
         {hasMedia && (
           <>
-        <Checkbox checked={labels.photos} onChange={(on) => setSetting('labels', { ...labels, photos: on })}>{tr('track.labels.photos')}</Checkbox>
-        <Checkbox checked={labels.photoPins} onChange={(on) => setSetting('labels', { ...labels, photoPins: on })}>{tr('track.labels.photoPins')}</Checkbox>
-        <p className="type-hint">{tr('track.labels.photoPinsHint')}</p>
+            <Checkbox checked={labels.photos} onChange={(on) => setSetting('labels', { ...labels, photos: on })}>
+              {tr('track.labels.photos')}
+            </Checkbox>
+            <Checkbox checked={labels.photoPins} onChange={(on) => setSetting('labels', { ...labels, photoPins: on })}>
+              {tr('track.labels.photoPins')}
+            </Checkbox>
+            <p className="type-hint">{tr('track.labels.photoPinsHint')}</p>
           </>
         )}
       </fieldset>
       {!bilan && (
-      <SettingRow label={tr('track.labels.kmMarkers')} value={kmStepLabel(labels.kmStep)} paths={['labels.kmStep']}>
-        <div className="field">
-          <span className="type-label">{tr('track.labels.kmMarkers')}</span>
-          <Select
-            aria-label={tr('track.labels.kmMarkers')}
-            value={labels.kmStep}
-            options={KM_MARKER_STEPS.map((step) => ({ value: step, label: kmStepLabel(step) }))}
-            onChange={(kmStep) => setSetting('labels', { ...labels, kmStep })}
-          />
-        </div>
-      </SettingRow>
+        <SettingRow label={tr('track.labels.kmMarkers')} value={kmStepLabel(labels.kmStep)} paths={['labels.kmStep']}>
+          <div className="field">
+            <span className="type-label">{tr('track.labels.kmMarkers')}</span>
+            <Select
+              aria-label={tr('track.labels.kmMarkers')}
+              value={labels.kmStep}
+              options={KM_MARKER_STEPS.map((step) => ({ value: step, label: kmStepLabel(step) }))}
+              onChange={(kmStep) => setSetting('labels', { ...labels, kmStep })}
+            />
+          </div>
+        </SettingRow>
       )}
       <SettingRow label={tr('track.labels.size')} value={`×${formatNumber(labels.size, 1)}`} paths={['labels.size']}>
         <RangeField

@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HeightGrid } from '../core/types'
-import {
-  DEFAULT_DEM_CLEAN,
-  clampSeaToZero,
-  cleanDem,
-  isValidDemClean,
-  removeSeaPillars,
-  removeSeaSpikes,
-  sameDemClean,
-  withDemCleanDefaults,
-} from './demClean'
+import { DEFAULT_DEM_CLEAN, clampSeaToZero, cleanDem, isValidDemClean, removeSeaPillars, removeSeaSpikes, sameDemClean, withDemCleanDefaults } from './demClean'
 
 function grid(width: number, height: number, fill: (x: number, y: number) => number): HeightGrid {
   const data = new Float32Array(width * height)
@@ -91,9 +82,7 @@ describe('removeSeaPillars', () => {
 
   it('keeps islets under the threshold, cliffs and capes, mountains and nodata', () => {
     // a steep islet of 140 m, a 400 m cliff coast with a narrow 300 m cape
-    const g = grid(40, 40, (x, y) =>
-      Math.hypot(x - 6, y - 6) < 2 ? 140 : x >= 28 ? 400 : y >= 18 && y <= 21 && x >= 12 ? 300 : 0,
-    )
+    const g = grid(40, 40, (x, y) => (Math.hypot(x - 6, y - 6) < 2 ? 140 : x >= 28 ? 400 : y >= 18 && y <= 21 && x >= 12 ? 300 : 0))
     g.data[0] = NaN
     expect(removeSeaPillars(g, 14.1)).toBe(g)
     const mountain = grid(20, 20, (x, y) => 1800 + 300 * Math.max(0, 3 - Math.hypot(x - 10, y - 10)))

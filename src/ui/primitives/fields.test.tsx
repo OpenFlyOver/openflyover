@@ -38,7 +38,16 @@ describe('Slider', () => {
 
   it('is a range input named by `aria-label`, with the written value in an output and the spoken one as value text', async () => {
     await render(
-      <Slider aria-label="Exposition" min={-2} max={2} step={0.5} value={0.5} onChange={() => undefined} format={(v) => `${v} IL`} spoken={(v) => `plus ${v}`} />,
+      <Slider
+        aria-label="Exposition"
+        min={-2}
+        max={2}
+        step={0.5}
+        value={0.5}
+        onChange={() => undefined}
+        format={(v) => `${v} IL`}
+        spoken={(v) => `plus ${v}`}
+      />,
     )
     const input = range()
     expect([input.min, input.max, input.step, input.value]).toEqual(['-2', '2', '0.5', '0.5'])
@@ -84,9 +93,7 @@ describe('Slider', () => {
 
   it('has no output without `format`, takes the `below` slot, and a disabled one does not move', async () => {
     const onChange = vi.fn()
-    await render(
-      <Slider aria-label="Zoom" min={0} max={10} step={1} value={3} onChange={onChange} disabled below={<i data-testid="bar" />} />,
-    )
+    await render(<Slider aria-label="Zoom" min={0} max={10} step={1} value={3} onChange={onChange} disabled below={<i data-testid="bar" />} />)
     expect(host.querySelector('output')).toBeNull()
     expect(host.querySelector('[data-testid="bar"]')).not.toBeNull()
     expect(range().disabled).toBe(true)

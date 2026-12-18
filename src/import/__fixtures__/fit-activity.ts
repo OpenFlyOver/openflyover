@@ -104,7 +104,15 @@ export function buildFitActivity(): ArrayBuffer {
   const start = FIT_ACTIVITY_START
   const messages: FitMessage[] = [
     // type = activity, manufacturer = development
-    { num: 0, fields: [[0, ENUM, 4], [1, UINT16, 255], [2, UINT16, 1], [4, UINT32, fitSeconds(start)]] },
+    {
+      num: 0,
+      fields: [
+        [0, ENUM, 4],
+        [1, UINT16, 255],
+        [2, UINT16, 1],
+        [4, UINT32, fitSeconds(start)],
+      ],
+    },
   ]
   const records = [
     { lat: 45.8911, lon: 6.7986, alt: 1010, hr: 95, cad: 60, temp: 18, power: 0, t: 0 },
@@ -143,6 +151,13 @@ export function buildFitActivity(): ArrayBuffer {
     ],
   })
   // activity: local_timestamp two hours ahead of the UTC timestamp, one session
-  messages.push({ num: 34, fields: [[253, UINT32, end], [5, UINT32, end + 7200], [1, UINT16, 1]] })
+  messages.push({
+    num: 34,
+    fields: [
+      [253, UINT32, end],
+      [5, UINT32, end + 7200],
+      [1, UINT16, 1],
+    ],
+  })
   return encodeFit(messages)
 }

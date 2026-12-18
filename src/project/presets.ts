@@ -32,16 +32,45 @@ export const PRESET_SCOPES = ['tout', 'carte', 'trace', 'habillage', 'prise-de-v
 export type PresetScope = (typeof PRESET_SCOPES)[number]
 
 export const PRESET_SCOPE_LABELS: Record<PresetScope, string> = {
-  get tout() { return t('project.presets.scope.tout') },
-  get carte() { return t('project.presets.scope.carte') },
-  get trace() { return t('project.presets.scope.trace') },
-  get habillage() { return t('project.presets.scope.habillage') },
-  get 'prise-de-vue'() { return t('project.presets.scope.prise-de-vue') },
+  get tout() {
+    return t('project.presets.scope.tout')
+  },
+  get carte() {
+    return t('project.presets.scope.carte')
+  },
+  get trace() {
+    return t('project.presets.scope.trace')
+  },
+  get habillage() {
+    return t('project.presets.scope.habillage')
+  },
+  get 'prise-de-vue'() {
+    return t('project.presets.scope.prise-de-vue')
+  },
 }
 
 /** Settings of each family ('tout': every setting). */
 export const PRESET_SCOPE_KEYS: Record<Exclude<PresetScope, 'tout'>, readonly (keyof Settings)[]> = {
-  carte: ['terrainSourceId', 'imagerySourceId', 'imageryDate', 'imageryZoomOffset', 'imageryVivid', 'exaggeration', 'atmosphere', 'shadows', 'cloudShadows', 'nightLightEv', 'grading', 'lens', 'weatherScene', 'clouds', 'water', 'snow', 'contours', 'forest'],
+  carte: [
+    'terrainSourceId',
+    'imagerySourceId',
+    'imageryDate',
+    'imageryZoomOffset',
+    'imageryVivid',
+    'exaggeration',
+    'atmosphere',
+    'shadows',
+    'cloudShadows',
+    'nightLightEv',
+    'grading',
+    'lens',
+    'weatherScene',
+    'clouds',
+    'water',
+    'snow',
+    'contours',
+    'forest',
+  ],
   trace: ['trackColorBy', 'trackLegendAnchor', 'trackLegendShown', 'trackLegendFree', 'trackStyle', 'trackTail', 'trackRibbon', 'marker', 'markerValue'],
   // the 3D labels are set in Habillage › Étiquettes 3D, their colours in the overlay
   habillage: ['overlay', 'labels'],
@@ -108,14 +137,26 @@ function withOverlayContentOf(overlay: OverlaySettings, content: OverlaySettings
   for (const key of ['line', 'image', 'credits'] as const) if (end[key] === undefined) delete end[key]
   const opening = { ...overlay.title, title, subtitle, line, image }
   for (const key of ['line', 'image'] as const) if (opening[key] === undefined) delete opening[key]
-  return { ...overlay, title: opening, end, text: { ...overlay.text, text: content.text.text }, logos: content.logos.map((logo, i) => ({ ...(overlay.logos[i] ?? logo), image: logo.image })) }
+  return {
+    ...overlay,
+    title: opening,
+    end,
+    text: { ...overlay.text, text: content.text.text },
+    logos: content.logos.map((logo, i) => ({ ...(overlay.logos[i] ?? logo), image: logo.image })),
+  }
 }
 
 /** A stored or imported preset: a name, settings, a known family (its values are checked when applied, `presetSettings`). */
 function isPreset(p: unknown): p is Preset {
   if (p === null || typeof p !== 'object') return false
   const { name, settings, scope } = p as Record<string, unknown>
-  return typeof name === 'string' && name !== '' && typeof settings === 'object' && settings !== null && (scope === undefined || (PRESET_SCOPES as readonly unknown[]).includes(scope))
+  return (
+    typeof name === 'string' &&
+    name !== '' &&
+    typeof settings === 'object' &&
+    settings !== null &&
+    (scope === undefined || (PRESET_SCOPES as readonly unknown[]).includes(scope))
+  )
 }
 
 function readPresets(storage: StorageLike | null): Preset[] {
@@ -150,7 +191,10 @@ export function parsePresetsFile(text: string): Preset[] {
   if (kind !== PRESETS_FILE_KIND || typeof version !== 'number' || version > PRESETS_FILE_VERSION || !Array.isArray(presets)) {
     throw new Error(t('project.presets.notPresetsFile'))
   }
-  return presets.filter(isPreset).map((p) => ({ ...p, name: normalizePresetName(p.name) })).filter((p) => p.name !== '')
+  return presets
+    .filter(isPreset)
+    .map((p) => ({ ...p, name: normalizePresetName(p.name) }))
+    .filter((p) => p.name !== '')
 }
 
 /**
@@ -189,7 +233,10 @@ export function createPresetStore(storage: StorageLike | null): PresetStore {
       if (!clean) throw new Error(t('project.presets.nameRequired'))
       const preset: Preset =
         scope === 'tout'
-          ? { name: clean, settings: { ...settings, film: { opening: settings.film.opening, closing: settings.film.closing }, poster: { style: settings.poster.style } } }
+          ? {
+              name: clean,
+              settings: { ...settings, film: { opening: settings.film.opening, closing: settings.film.closing }, poster: { style: settings.poster.style } },
+            }
           : { name: clean, scope, settings: Object.fromEntries(PRESET_SCOPE_KEYS[scope].map((key) => [key, settings[key]])) as PresetSettings }
       presets = [...presets.filter((p) => p.name !== clean), preset]
       return write()

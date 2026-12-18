@@ -22,7 +22,9 @@ export interface OfflinePolicy {
 const ign = (typicalTileBytes: number): OfflinePolicy => ({
   provider: 'ign',
   allowed: true,
-  get reason() { return t('offline.policy.ign') },
+  get reason() {
+    return t('offline.policy.ign')
+  },
   dailyLimit: 50_000,
   typicalTileBytes,
 })
@@ -32,7 +34,9 @@ const swisstopo = (typicalTileBytes: number): OfflinePolicy => ({
   provider: 'swisstopo',
   allowed: true,
   personalUse: true,
-  get reason() { return t('offline.policy.swisstopo') },
+  get reason() {
+    return t('offline.policy.swisstopo')
+  },
   dailyLimit: 10_000,
   typicalTileBytes,
 })
@@ -43,7 +47,9 @@ const swisstopo = (typicalTileBytes: number): OfflinePolicy => ({
 const openData = (provider: string, typicalTileBytes: number): OfflinePolicy => ({
   provider,
   allowed: true,
-  get reason() { return t('offline.policy.openData') },
+  get reason() {
+    return t('offline.policy.openData')
+  },
   dailyLimit: 20_000,
   typicalTileBytes,
 })
@@ -51,7 +57,9 @@ const openDataCareful = (provider: string, typicalTileBytes: number, dailyLimit 
   provider,
   allowed: true,
   personalUse: true,
-  get reason() { return t('offline.policy.openDataCareful') },
+  get reason() {
+    return t('offline.policy.openDataCareful')
+  },
   dailyLimit,
   typicalTileBytes,
 })
@@ -60,14 +68,18 @@ export const OFFLINE_POLICIES: Readonly<Record<string, OfflinePolicy>> = {
   mapterhorn: {
     provider: 'mapterhorn',
     allowed: true,
-    get reason() { return t('offline.policy.mapterhorn') },
+    get reason() {
+      return t('offline.policy.mapterhorn')
+    },
     dailyLimit: 20_000,
     typicalTileBytes: 150_000,
   },
   'aws-terrarium': {
     provider: 'aws',
     allowed: true,
-    get reason() { return t('offline.policy.aws') },
+    get reason() {
+      return t('offline.policy.aws')
+    },
     typicalTileBytes: 105_000,
   },
   'ign-ortho': ign(16_000),
@@ -77,7 +89,9 @@ export const OFFLINE_POLICIES: Readonly<Record<string, OfflinePolicy>> = {
   'arcgis-world-imagery': {
     provider: 'esri',
     allowed: false,
-    get reason() { return t('offline.policy.esri') },
+    get reason() {
+      return t('offline.policy.esri')
+    },
     typicalTileBytes: 14_000,
   },
   // CC BY 4.0 (the 2016 layer); EOX's FAQ advises caching tiles on the device, and asks for reasonable traffic, spread out
@@ -94,7 +108,9 @@ export const OFFLINE_POLICIES: Readonly<Record<string, OfflinePolicy>> = {
   'basemap-at': {
     provider: 'basemap-at',
     allowed: true,
-    get reason() { return t('offline.policy.basemapAt') },
+    get reason() {
+      return t('offline.policy.basemapAt')
+    },
     dailyLimit: 20_000,
     typicalTileBytes: 15_000,
   },
@@ -103,7 +119,9 @@ export const OFFLINE_POLICIES: Readonly<Record<string, OfflinePolicy>> = {
     provider: 'gsi',
     allowed: true,
     personalUse: true,
-    get reason() { return t('offline.policy.gsi') },
+    get reason() {
+      return t('offline.policy.gsi')
+    },
     dailyLimit: 10_000,
     typicalTileBytes: 15_000,
   },
@@ -112,7 +130,9 @@ export const OFFLINE_POLICIES: Readonly<Record<string, OfflinePolicy>> = {
     provider: 'usgs',
     allowed: true,
     personalUse: true,
-    get reason() { return t('offline.policy.usgs') },
+    get reason() {
+      return t('offline.policy.usgs')
+    },
     dailyLimit: 10_000,
     typicalTileBytes: 22_000,
   },
@@ -120,7 +140,9 @@ export const OFFLINE_POLICIES: Readonly<Record<string, OfflinePolicy>> = {
     provider: 'opentopomap',
     allowed: true,
     personalUse: true,
-    get reason() { return t('offline.policy.opentopomap') },
+    get reason() {
+      return t('offline.policy.opentopomap')
+    },
     dailyLimit: 2_000,
     typicalTileBytes: 30_000,
   },
@@ -132,7 +154,9 @@ export function offlinePolicy(sourceId: string): OfflinePolicy {
     OFFLINE_POLICIES[sourceId.split('@')[0]] ?? {
       provider: sourceId,
       allowed: false,
-      get reason() { return t('offline.policy.unknown') },
+      get reason() {
+        return t('offline.policy.unknown')
+      },
       typicalTileBytes: 30_000,
     }
   )

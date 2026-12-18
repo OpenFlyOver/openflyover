@@ -145,8 +145,14 @@ const messages: Messages['track'] = {
   'tools.ascent': 'Dislivello +',
   'tools.duration': 'Durata',
   'tools.points': 'Punti',
-  'tools.willClear': { one: '{count} valore corretto a mano non corrisponderà più alla traccia e sarà cancellato.', other: '{count} valori corretti a mano non corrisponderanno più alla traccia e saranno cancellati.' },
-  'tools.dropped': { one: 'È stato eliminato {count} elemento del film posto sulla parte rimossa.', other: 'Sono stati eliminati {count} elementi del film posti sulla parte rimossa.' },
+  'tools.willClear': {
+    one: '{count} valore corretto a mano non corrisponderà più alla traccia e sarà cancellato.',
+    other: '{count} valori corretti a mano non corrisponderanno più alla traccia e saranno cancellati.',
+  },
+  'tools.dropped': {
+    one: 'È stato eliminato {count} elemento del film posto sulla parte rimossa.',
+    other: 'Sono stati eliminati {count} elementi del film posti sulla parte rimossa.',
+  },
   'tools.tooShort': 'Non resterebbe nessuna linea (almeno due punti): scegli una zona più piccola.',
   'tools.trim.name': 'Ritagliare l’inizio e la fine',
   'tools.trim.hint': 'Toglie ciò che precede la vera partenza o segue l’arrivo: l’orologio avviato troppo presto, il ritorno fino all’auto.',
@@ -195,8 +201,14 @@ const messages: Messages['track'] = {
   'tools.list': 'Gli strumenti',
   'mode.bilan': 'Bilancio',
   'modeHint.bilan': 'Un film di una stagione o di un anno: le uscite si disegnano una dopo l’altra, per data, sotto una vista alta della loro regione.',
-  'bilan.regions': { one: 'Le uscite formano {count} regione: le uscite a più di 50 km l’una dall’altra formano capitoli separati.', other: 'Le uscite formano {count} regioni: le uscite a più di 50 km l’una dall’altra formano capitoli separati.' },
-  'bilan.undated': { one: '{count} uscita non ha una data: passa dopo le altre della sua regione.', other: '{count} uscite non hanno una data: passano dopo le altre della loro regione.' },
+  'bilan.regions': {
+    one: 'Le uscite formano {count} regione: le uscite a più di 50 km l’una dall’altra formano capitoli separati.',
+    other: 'Le uscite formano {count} regioni: le uscite a più di 50 km l’una dall’altra formano capitoli separati.',
+  },
+  'bilan.undated': {
+    one: '{count} uscita non ha una data: passa dopo le altre della sua regione.',
+    other: '{count} uscite non hanno una data: passano dopo le altre della loro regione.',
+  },
   'bilan.card': 'Una scheda all’inizio di ogni regione',
   'bilan.hint': 'Camera alta e fissa su ogni regione, tracce disegnate una a una, senza riferimenti, acqua, boschi né meteo.',
   'bilan.fixed': 'Fissa in un Bilancio: la camera resta alta su ogni regione, le inquadrature di apertura e di chiusura non la muovono.',

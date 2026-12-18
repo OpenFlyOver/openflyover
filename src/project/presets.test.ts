@@ -1,7 +1,16 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from '../state/store'
-import { PRESETS_STORAGE_KEY, PRESET_SCOPE_KEYS, createPresetStore, getPresetStore, mergePresets, parsePresetsFile, presetSettings, serializePresets } from './presets'
+import {
+  PRESETS_STORAGE_KEY,
+  PRESET_SCOPE_KEYS,
+  createPresetStore,
+  getPresetStore,
+  mergePresets,
+  parsePresetsFile,
+  presetSettings,
+  serializePresets,
+} from './presets'
 
 function memoryStorage(initial?: string) {
   const data = new Map<string, string>()
@@ -35,7 +44,11 @@ describe('createPresetStore', () => {
     const reloaded = createPresetStore(storage)
     expect(reloaded.list()).toEqual(store.list())
     reloaded.remove('Atmosphère')
-    expect(createPresetStore(storage).list().map((p) => p.name)).toEqual(['Vue aérienne'])
+    expect(
+      createPresetStore(storage)
+        .list()
+        .map((p) => p.name),
+    ).toEqual(['Vue aérienne'])
     expect(() => store.save('   ', DEFAULT_SETTINGS)).toThrow('Donnez un nom au préréglage.')
   })
 
@@ -80,11 +93,21 @@ describe('presets file', () => {
   })
 
   it('refuses any other JSON: a project, the stored list, another kind, a newer version, not JSON at all', () => {
-    for (const text of ['{oops', '[{"name":"a","settings":{}}]', '{"name":"Tour","settings":{}}', '{"kind":"other","version":1,"presets":[]}', '{"kind":"openflyover-presets","version":2,"presets":[]}']) {
+    for (const text of [
+      '{oops',
+      '[{"name":"a","settings":{}}]',
+      '{"name":"Tour","settings":{}}',
+      '{"kind":"other","version":1,"presets":[]}',
+      '{"kind":"openflyover-presets","version":2,"presets":[]}',
+    ]) {
       expect(() => parsePresetsFile(text)).toThrow('Ce fichier ne contient pas de préréglages OpenFlyover.')
     }
     // the invalid entries of a presets file are left out, the others kept
-    const mixed = JSON.stringify({ kind: 'openflyover-presets', version: 1, presets: [{ name: '  ok ', settings: {} }, { name: 3 }, { name: 'x', scope: 'tout-et-rien', settings: {} }] })
+    const mixed = JSON.stringify({
+      kind: 'openflyover-presets',
+      version: 1,
+      presets: [{ name: '  ok ', settings: {} }, { name: 3 }, { name: 'x', scope: 'tout-et-rien', settings: {} }],
+    })
     expect(parsePresetsFile(mixed)).toEqual([{ name: 'ok', settings: {} }])
   })
 
@@ -92,10 +115,16 @@ describe('presets file', () => {
     const store = createPresetStore(memoryStorage())
     store.save('A', { ...DEFAULT_SETTINGS, exaggeration: 2 }, 'carte')
     const [old] = store.list()
-    const { added, replaced } = mergePresets(store, [{ name: 'A', scope: 'carte', settings: { exaggeration: 3 } }, { name: 'B', settings: {} }])
+    const { added, replaced } = mergePresets(store, [
+      { name: 'A', scope: 'carte', settings: { exaggeration: 3 } },
+      { name: 'B', settings: {} },
+    ])
     expect(added).toEqual(['B'])
     expect(replaced).toEqual([old])
-    expect(store.list().map((p) => [p.name, p.settings.exaggeration])).toEqual([['A', 3], ['B', undefined]])
+    expect(store.list().map((p) => [p.name, p.settings.exaggeration])).toEqual([
+      ['A', 3],
+      ['B', undefined],
+    ])
   })
 })
 
@@ -115,8 +144,17 @@ describe('preset families', () => {
   })
 
   it('drops a stored preset with an unknown family', () => {
-    const storage = memoryStorage(JSON.stringify([{ name: 'X', scope: 'tout-et-rien', settings: {} }, { name: 'Y', settings: {} }]))
-    expect(createPresetStore(storage).list().map((p) => p.name)).toEqual(['Y'])
+    const storage = memoryStorage(
+      JSON.stringify([
+        { name: 'X', scope: 'tout-et-rien', settings: {} },
+        { name: 'Y', settings: {} },
+      ]),
+    )
+    expect(
+      createPresetStore(storage)
+        .list()
+        .map((p) => p.name),
+    ).toEqual(['Y'])
   })
 })
 
@@ -129,7 +167,11 @@ describe('presetSettings', () => {
 
   it('keeps the sun date and the landmarks hidden or pinned of the project: they are about one outing', () => {
     const base = { ...DEFAULT_SETTINGS, sunDate: '2026-07-01', landmarks: { ...DEFAULT_SETTINGS.landmarks, hiddenIds: ['a'], pinnedIds: ['b'] } }
-    const saved = { ...DEFAULT_SETTINGS, sunDate: '2025-01-01', landmarks: { ...DEFAULT_SETTINGS.landmarks, maxDistanceM: 900, hiddenIds: ['x'], pinnedIds: ['y'] } }
+    const saved = {
+      ...DEFAULT_SETTINGS,
+      sunDate: '2025-01-01',
+      landmarks: { ...DEFAULT_SETTINGS.landmarks, maxDistanceM: 900, hiddenIds: ['x'], pinnedIds: ['y'] },
+    }
     const store = createPresetStore(memoryStorage())
     store.save('tout', saved)
     const applied = presetSettings(store.list()[0], base)
@@ -178,8 +220,22 @@ describe('presetSettings', () => {
 describe('an overlay preset keeps the words and pictures of the project', () => {
   it('its look is applied, the titles, lines, credits, free text and logo stay those of the project', () => {
     const o = DEFAULT_SETTINGS.overlay
-    const saved = { ...o, style: 'cinema' as const, title: { ...o.title, title: 'Autre sortie', subtitle: 'x', size: 1.5 }, end: { ...o.end, title: 'Fin', credits: 'Musique : X' }, text: { ...o.text, text: 'libre' } }
-    const project = { ...DEFAULT_SETTINGS, overlay: { ...o, title: { ...o.title, title: 'Mon tour', subtitle: 'Juillet', line: 'Avec Paul' }, end: { ...o.end, title: 'Merci' }, text: { ...o.text, text: 'mon texte' } } }
+    const saved = {
+      ...o,
+      style: 'cinema' as const,
+      title: { ...o.title, title: 'Autre sortie', subtitle: 'x', size: 1.5 },
+      end: { ...o.end, title: 'Fin', credits: 'Musique : X' },
+      text: { ...o.text, text: 'libre' },
+    }
+    const project = {
+      ...DEFAULT_SETTINGS,
+      overlay: {
+        ...o,
+        title: { ...o.title, title: 'Mon tour', subtitle: 'Juillet', line: 'Avec Paul' },
+        end: { ...o.end, title: 'Merci' },
+        text: { ...o.text, text: 'mon texte' },
+      },
+    }
     const out = presetSettings({ name: 'p', scope: 'habillage', settings: { overlay: saved } }, project).overlay
     expect(out.style).toBe('cinema')
     expect(out.title).toMatchObject({ size: 1.5, title: 'Mon tour', subtitle: 'Juillet', line: 'Avec Paul' })

@@ -7,7 +7,8 @@ const messages: Messages['settings'] = {
   'diagnostic.show': 'Mostrar el informe',
   'diagnostic.noEncoding': 'Exportación de prueba sin codificación',
   'diagnostic.layerCost': 'Medir el coste de las capas',
-  'diagnostic.layerCostHint': 'Renderiza unas imágenes con cada capa desactivada por turno (nubes, sombras, bosque…) y muestra el tiempo ganado por imagen. Unos minutos, más en un teléfono; el proyecto no se modifica y no se añade nada al historial.',
+  'diagnostic.layerCostHint':
+    'Renderiza unas imágenes con cada capa desactivada por turno (nubes, sombras, bosque…) y muestra el tiempo ganado por imagen. Unos minutos, más en un teléfono; el proyecto no se modifica y no se añade nada al historial.',
   'diagnostic.layerCostRunning': 'Medición {index} / {total}: {label}',
   'diagnostic.layerCostStarting': 'Preparando la medición…',
   'diagnostic.layerCostCancel': 'Detener la medición',
@@ -15,7 +16,8 @@ const messages: Messages['settings'] = {
   'diagnostic.layerCostBusy': 'Hay una exportación en curso.',
   'diagnostic.layerCostFailed': 'No se pudo medir: {error}',
   'diagnostic.dialogTitle': 'Informe de diagnóstico',
-  'diagnostic.dialogHint': 'Ajustes, dispositivo y últimas etapas de la exportación, sin posición ni nombre de track o de proyecto. Cópialo en tu informe de error.',
+  'diagnostic.dialogHint':
+    'Ajustes, dispositivo y últimas etapas de la exportación, sin posición ni nombre de track o de proyecto. Cópialo en tu informe de error.',
   'diagnostic.report': 'Informe',
   'diagnostic.copied': 'Copiado',
   'diagnostic.copy': 'Copiar el informe',

@@ -1,17 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  Box3,
-  BoxGeometry,
-  DirectionalLight,
-  Frustum,
-  Group,
-  Matrix4,
-  Mesh,
-  OrthographicCamera,
-  PerspectiveCamera,
-  Ray,
-  Vector3,
-} from 'three'
+import { Box3, BoxGeometry, DirectionalLight, Frustum, Group, Matrix4, Mesh, OrthographicCamera, PerspectiveCamera, Ray, Vector3 } from 'three'
 import {
   FULL_SHADOW_AIM_M,
   MIN_SHADOW_DISTANCE_M,
@@ -49,9 +37,7 @@ function lightView(towardsSun: Vector3): Matrix4 {
 }
 
 function fit(camera: PerspectiveCamera, towardsSun: Vector3, maxDistance = 1e7, box = TERRAIN): ShadowFit | null {
-  const frustum = new Frustum().setFromProjectionMatrix(
-    new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
-  )
+  const frustum = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
   const forward = camera.getWorldDirection(new Vector3())
   return fitShadowFrustum(frustum, camera.position, forward, maxDistance, box, lightView(towardsSun), MAP_SIZE)
 }
@@ -225,7 +211,8 @@ describe('fitShadowFrustum', () => {
   })
 
   it('keeps the bounds, extent and texel grid for a move of a metre and an aim that varies by 1 %', () => {
-    const at = (x: number, aim: number) => fit(viewCamera(new Vector3(x, 1500, 19_000), new Vector3(x, 1000, 18_400)), HIGH_SUN, shadowDistance(1500, 1000, aim))!
+    const at = (x: number, aim: number) =>
+      fit(viewCamera(new Vector3(x, 1500, 19_000), new Vector3(x, 1000, 18_400)), HIGH_SUN, shadowDistance(1500, 1000, aim))!
     const a = at(0, 700)
     const b = at(1, 707)
     expect(b.right - b.left).toBe(a.right - a.left)
@@ -374,7 +361,11 @@ describe('casters that cannot shade the view', () => {
     const receivers: Vector3[] = []
     for (let n = 0; n < 40_000 && receivers.length < 4000; n++) {
       const point = new Vector3(random() * 2 - 1, random() * 2 - 1, 0.5).unproject(camera)
-      point.sub(camera.position).normalize().multiplyScalar(100 + random() * 60_000).add(camera.position)
+      point
+        .sub(camera.position)
+        .normalize()
+        .multiplyScalar(100 + random() * 60_000)
+        .add(camera.position)
       if (point.y >= 0 && point.y <= 4000 && frustum.containsPoint(point)) receivers.push(point)
     }
     expect(receivers.length).toBeGreaterThan(500)

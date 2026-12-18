@@ -121,7 +121,6 @@ export function hash01(a: number, b: number, salt: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 
-
 /** Distance (metres) from `p` to the polyline `path`. */
 export function distanceToPath(p: LonLat, path: readonly LonLat[]): number {
   if (path.length === 0) return 0
@@ -149,7 +148,14 @@ export function indexPaths(paths: readonly (readonly LonLat[])[]): PathIndex {
       const lats = points.map((q) => q.lat)
       const south = Math.min(...lats)
       const north = Math.max(...lats)
-      blocks.push({ west: Math.min(...lons), south, east: Math.max(...lons), north, cosMin: Math.cos((Math.max(Math.abs(south), Math.abs(north)) * Math.PI) / 180), points })
+      blocks.push({
+        west: Math.min(...lons),
+        south,
+        east: Math.max(...lons),
+        north,
+        cosMin: Math.cos((Math.max(Math.abs(south), Math.abs(north)) * Math.PI) / 180),
+        points,
+      })
     }
   }
   return { blocks }

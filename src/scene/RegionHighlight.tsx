@@ -98,7 +98,10 @@ function drawRingTexture(color: string): CanvasTexture | null {
   if (!ctx) return null
   const c = canvas.width / 2
   const radius = c - TEXTURE_SCALE * 6
-  for (const [width, style] of [[TEXTURE_SCALE * 9, '#FFFFFF'], [TEXTURE_SCALE * 5, color]] as const) {
+  for (const [width, style] of [
+    [TEXTURE_SCALE * 9, '#FFFFFF'],
+    [TEXTURE_SCALE * 5, color],
+  ] as const) {
     ctx.lineWidth = width
     ctx.strokeStyle = style
     ctx.beginPath()
@@ -147,10 +150,7 @@ export function RegionHighlight() {
   useEffect(() => () => syncRegion(null, false), [])
 
   const parts = useMemo(() => {
-    const dark = new Mesh(
-      new BufferGeometry(),
-      new MeshBasicMaterial({ color: DARK, transparent: true, depthTest: false, depthWrite: false }),
-    )
+    const dark = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: DARK, transparent: true, depthTest: false, depthWrite: false }))
     const glowMaterial = createGlowMaterial(new Color('#FFFFFF'), 1, 1)
     glowMaterial.depthTest = false
     const lineMaterial = new LineMaterial({ worldUnits: false, transparent: true, depthTest: false, depthWrite: false })

@@ -32,7 +32,7 @@ const messages: Messages['imports'] = {
   'kml.empty': 'file vuoto',
   'kml.xmlMalformed': 'file danneggiato',
   'kml.xmlMalformedPlain': 'file danneggiato',
-  'kml.notKml': 'l\'elemento radice non è <kml>',
+  'kml.notKml': "l'elemento radice non è <kml>",
   'kml.noPoint': 'nessuna traccia né linea trovata',
   'kml.defaultName': 'Traccia',
   'kml.defaultPoint': 'Punto {n}',

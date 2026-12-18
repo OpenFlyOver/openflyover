@@ -77,14 +77,22 @@ describe('detectFlights', () => {
 
   it('leaves the jumps of a kite session on the water (smaller than the error of a recorded height)', () => {
     // 8 m jumps 50 m long every 400 m, over the sea
-    const { path, ground } = bench(8_000, () => 0, (d) => 2 + (d % 400 < 50 ? 8 : 0) + jitter(3)(d))
+    const { path, ground } = bench(
+      8_000,
+      () => 0,
+      (d) => 2 + (d % 400 < 50 ? 8 : 0) + jitter(3)(d),
+    )
     expect(detectFlights(path, ground)).toEqual([])
   })
 
   it('ignores a short spike and needs the ground', () => {
     const spike = bench(3_000, hills, (d) => (d >= 1_000 && d <= 1_100 ? 300 : 0))
     expect(detectFlights(spike.path, spike.ground)).toEqual([])
-    const unknown = bench(3_000, () => Number.NaN, () => 500)
+    const unknown = bench(
+      3_000,
+      () => Number.NaN,
+      () => 500,
+    )
     expect(detectFlights(unknown.path, unknown.ground)).toEqual([])
   })
 })
@@ -105,7 +113,11 @@ describe('height of a point of the track', () => {
     expect(flightOffsetAt(flights, 150)).toBe(5)
     expect(flightOffsetAt(flights, 250)).toBeNaN()
     expect(flightOffsetAt(undefined, 150)).toBeNaN()
-    const { path } = bench(300, () => 0, () => 500)
+    const { path } = bench(
+      300,
+      () => 0,
+      () => 500,
+    )
     const flying = { ...path, flights }
     expect(pathHeightM(flying, 150, { lon: 6.8, lat: 45.8, ele: 500 }, () => 0)).toBe(495)
     expect(pathHeightM(flying, 50, { lon: 6.8, lat: 45.8, ele: 500 }, () => 0)).toBe(0)

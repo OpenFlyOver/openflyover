@@ -51,14 +51,26 @@ describe('download progress', () => {
   const run = (events: DownloadEvent[]) => events.reduce<UpdateProgress>(downloadProgress, { downloadedBytes: 0, totalBytes: null })
 
   it('adds the chunks to the announced size', () => {
-    const progress = run([{ event: 'Started', data: { contentLength: 200 } }, { event: 'Progress', data: { chunkLength: 50 } }])
+    const progress = run([
+      { event: 'Started', data: { contentLength: 200 } },
+      { event: 'Progress', data: { chunkLength: 50 } },
+    ])
     expect(progress).toEqual({ downloadedBytes: 50, totalBytes: 200 })
     expect(percentOf(progress)).toBe(25)
   })
 
   it('has no percentage without a size, and is complete at the end', () => {
-    expect(percentOf(run([{ event: 'Started', data: {} }, { event: 'Progress', data: { chunkLength: 10 } }]))).toBeNull()
-    expect(percentOf(run([{ event: 'Started', data: { contentLength: 80 } }, { event: 'Progress', data: { chunkLength: 70 } }, { event: 'Finished' }]))).toBe(100)
+    expect(
+      percentOf(
+        run([
+          { event: 'Started', data: {} },
+          { event: 'Progress', data: { chunkLength: 10 } },
+        ]),
+      ),
+    ).toBeNull()
+    expect(percentOf(run([{ event: 'Started', data: { contentLength: 80 } }, { event: 'Progress', data: { chunkLength: 70 } }, { event: 'Finished' }]))).toBe(
+      100,
+    )
   })
 })
 
@@ -94,7 +106,13 @@ describe('desktop platform', () => {
   const desktop = () => createDesktopPlatform(detectCapabilities({ isTauri: true }))
 
   it('reports an update with its details, without downloading it', async () => {
-    updater.check.mockResolvedValue({ version: '2.1.0', date: '2026-10-20T08:00:00Z', body: 'notes', close: vi.fn(async () => undefined), downloadAndInstall: vi.fn() })
+    updater.check.mockResolvedValue({
+      version: '2.1.0',
+      date: '2026-10-20T08:00:00Z',
+      body: 'notes',
+      close: vi.fn(async () => undefined),
+      downloadAndInstall: vi.fn(),
+    })
     expect(await desktop().checkForUpdate!()).toEqual({ status: 'available', update: { version: '2.1.0', date: '2026-10-20T08:00:00Z', notes: 'notes' } })
   })
 
@@ -134,7 +152,11 @@ describe('desktop platform', () => {
   it('refuses to install before a check found something, and does not restart when the installation fails', async () => {
     const platform = desktop()
     await expect(platform.installUpdate!()).rejects.toThrow()
-    updater.check.mockResolvedValue({ version: '2.1.0', close: vi.fn(async () => undefined), downloadAndInstall: vi.fn(async () => Promise.reject(new Error('disk full'))) })
+    updater.check.mockResolvedValue({
+      version: '2.1.0',
+      close: vi.fn(async () => undefined),
+      downloadAndInstall: vi.fn(async () => Promise.reject(new Error('disk full'))),
+    })
     await platform.checkForUpdate!()
     await expect(platform.installUpdate!()).rejects.toThrow('disk full')
     expect(processPlugin.relaunch).not.toHaveBeenCalled()

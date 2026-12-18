@@ -8,11 +8,13 @@ function recordingContext() {
   const ctx = new Proxy(
     {},
     {
-      get: (_, name: string) => (...args: unknown[]) => {
-        calls.push(`${name}(${args.map(String).join(',')})`)
-        // a gradient records its stops
-        return name === 'createRadialGradient' ? { addColorStop: (at: number, color: string) => calls.push(`stop(${at},${color})`) } : undefined
-      },
+      get:
+        (_, name: string) =>
+        (...args: unknown[]) => {
+          calls.push(`${name}(${args.map(String).join(',')})`)
+          // a gradient records its stops
+          return name === 'createRadialGradient' ? { addColorStop: (at: number, color: string) => calls.push(`stop(${at},${color})`) } : undefined
+        },
       set: (_, name: string, value: unknown) => (calls.push(`${name}=${String(value)}`), true),
     },
   ) as unknown as CanvasRenderingContext2D
@@ -61,7 +63,12 @@ describe('marker badge', () => {
       label: 'Moi',
     }
     const { ctx, calls } = recordingContext()
-    drawMarker(ctx, markerLayout(drawing, (text) => text.length * 40), drawing, fakePath)
+    drawMarker(
+      ctx,
+      markerLayout(drawing, (text) => text.length * 40),
+      drawing,
+      fakePath,
+    )
     expect(calls).toContain('scale(-0.5,1)')
     // every scale is inside the badge, its restore before the label
     expect(calls.findIndex((c) => c.startsWith('fillText('))).toBeGreaterThan(calls.lastIndexOf('restore()'))
@@ -107,10 +114,7 @@ describe('marker badge', () => {
     const { ctx, calls } = recordingContext()
     drawMarker(ctx, layout, drawing, fakePath)
     expect(calls[0]).toBe(`clearRect(0,0,${layout.width},${layout.height})`)
-    expect(calls.filter((c) => c.startsWith('lineTo('))).toEqual([
-      `lineTo(${layout.width / 2},${layout.footY})`,
-      `lineTo(${layout.width / 2},${layout.footY})`,
-    ])
+    expect(calls.filter((c) => c.startsWith('lineTo('))).toEqual([`lineTo(${layout.width / 2},${layout.footY})`, `lineTo(${layout.width / 2},${layout.footY})`])
     expect(calls).toContain(`fillText(Moi,${layout.width / 2},${(layout.label?.top ?? 0) + (layout.label?.height ?? 0) / 2})`)
     // without extras: just the badge, on a canvas of its size
     const plain = markerLayout({ ...drawing, stick: false, label: '' }, () => 0)

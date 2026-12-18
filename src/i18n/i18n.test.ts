@@ -4,7 +4,18 @@ import { en } from './en'
 import { es } from './es'
 import { fr } from './fr'
 import { it as italian } from './it'
-import { LANGUAGES, detectLanguage, frenchTypography, getLanguage, setFrenchTypography, setLanguage, subscribeLanguage, t, template, withLanguage } from './index'
+import {
+  LANGUAGES,
+  detectLanguage,
+  frenchTypography,
+  getLanguage,
+  setFrenchTypography,
+  setLanguage,
+  subscribeLanguage,
+  t,
+  template,
+  withLanguage,
+} from './index'
 import type { MessageKey } from './index'
 import type { Plural } from './messages'
 import { DEFAULT_LANGUAGE, isLanguageCode, localeOf } from './languages'
@@ -20,7 +31,8 @@ function placeholders(entry: Entry): string {
   return [...new Set(texts.flatMap((text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1])))].sort().join(',')
 }
 
-const entries = (catalog: Catalog) => Object.entries(catalog).flatMap(([domain, messages]) => Object.entries(messages).map(([key, entry]) => [`${domain}.${key}`, entry] as const))
+const entries = (catalog: Catalog) =>
+  Object.entries(catalog).flatMap(([domain, messages]) => Object.entries(messages).map(([key, entry]) => [`${domain}.${key}`, entry] as const))
 
 afterEach(() => setLanguage(DEFAULT_LANGUAGE))
 

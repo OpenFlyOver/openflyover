@@ -106,7 +106,10 @@ describe('TrackList, « Corriger les chiffres »', () => {
   }
 
   it('writes the figures typed, keeps the others empty, shows the chip and goes back to the GPX', async () => {
-    const recorded = { ...buildTrack({ name: 'Sommet', source: 'gpx', segments: [{ points: drawnTrack().segments[0].points.map((p) => ({ ...p, ele: 1992 })) }] }), color: '#ff5a36' }
+    const recorded = {
+      ...buildTrack({ name: 'Sommet', source: 'gpx', segments: [{ points: drawnTrack().segments[0].points.map((p) => ({ ...p, ele: 1992 })) }] }),
+      color: '#ff5a36',
+    }
     const { host, root, button } = await mount(recorded)
     const maxEle = [...host.querySelectorAll('label')].find((l) => l.textContent === 'Altitude max (m)')!
     expect(host.querySelector<HTMLInputElement>(`#${CSS.escape(maxEle.htmlFor)}`)!.placeholder).toBe('1992')
@@ -130,7 +133,9 @@ describe('TrackList, ordering the stages « À la suite »', () => {
     ...buildTrack({
       name,
       source: 'gpx',
-      segments: [{ points: Array.from({ length: n }, (_, i) => ({ lon: 6.86, lat: 45.9 + i * 0.001, ele: 1000, time: Date.UTC(2026, 6, d, 8) + i * 60_000 })) }],
+      segments: [
+        { points: Array.from({ length: n }, (_, i) => ({ lon: 6.86, lat: 45.9 + i * 0.001, ele: 1000, time: Date.UTC(2026, 6, d, 8) + i * 60_000 })) },
+      ],
     }),
     color: '#ff5a36',
   })
@@ -158,7 +163,17 @@ describe('TrackList, ordering the stages « À la suite »', () => {
     await act(async () => root.render(<TrackList />))
     // one card is 100 px high, the first at the top of the page
     host.querySelectorAll<HTMLElement>('[data-testid="track-card"]').forEach((li, i) => {
-      li.getBoundingClientRect = () => ({ top: i * 100, height: 100, bottom: i * 100 + 100, left: 0, right: 300, width: 300, x: 0, y: i * 100, toJSON: () => ({}) })
+      li.getBoundingClientRect = () => ({
+        top: i * 100,
+        height: 100,
+        bottom: i * 100 + 100,
+        left: 0,
+        right: 300,
+        width: 300,
+        x: 0,
+        y: i * 100,
+        toJSON: () => ({}),
+      })
     })
     return { host, root }
   }
@@ -172,7 +187,9 @@ describe('TrackList, ordering the stages « À la suite »', () => {
   it('shows the cards in the order of the stages, with a handle each, only « À la suite »', async () => {
     const { host, root } = await mountSequence()
     expect(host.querySelectorAll('button[aria-label^="Déplacer la trace"]')).toHaveLength(3)
-    await act(async () => useAppStore.getState().setSetting('race', { ...useAppStore.getState().settings.race, order: [tracks[2].id, tracks[0].id, tracks[1].id] }))
+    await act(async () =>
+      useAppStore.getState().setSetting('race', { ...useAppStore.getState().settings.race, order: [tracks[2].id, tracks[0].id, tracks[1].id] }),
+    )
     expect(shownNames(host)).toEqual(['Jour 1', 'Jour 2', 'Jour 3'])
     await act(async () => useAppStore.getState().setSetting('race', { ...useAppStore.getState().settings.race, sequence: false }))
     expect(shownNames(host)).toEqual(['Jour 2', 'Jour 3', 'Jour 1'])
@@ -189,10 +206,14 @@ describe('TrackList, ordering the stages « À la suite »', () => {
     expect(shownNames(host)).toEqual(['Jour 3', 'Jour 2', 'Jour 1'])
     expect(host.querySelector('[role="status"]')!.textContent).toBe('Trace « Jour 2 » déplacée en position 2 sur 3')
     expect(document.activeElement).toBe(handle(host, 'Jour 2'))
-    await act(async () => void handle(host, 'Jour 2').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, bubbles: true, cancelable: true })))
+    await act(
+      async () => void handle(host, 'Jour 2').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, bubbles: true, cancelable: true })),
+    )
     expect(stageNames()).toEqual(['Jour 2', 'Jour 3', 'Jour 1'])
     // a plain arrow does nothing, and the first stage cannot go up
-    await act(async () => void handle(host, 'Jour 2').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, bubbles: true, cancelable: true })))
+    await act(
+      async () => void handle(host, 'Jour 2').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, bubbles: true, cancelable: true })),
+    )
     await act(async () => void handle(host, 'Jour 2').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })))
     expect(stageNames()).toEqual(['Jour 2', 'Jour 3', 'Jour 1'])
     act(() => root.unmount())
@@ -311,8 +332,16 @@ describe('TrackList, « Plusieurs traces »', () => {
 
   it('« Bilan » sets the sequence with its flag, says how many regions, and leaves the stages in the order of the dates', async () => {
     resetAppStore()
-    const outing = (id: string, name: string, lon: number, startTime: number | undefined) => ({ ...drawnTrack(), id, name, bounds: { west: lon, east: lon + 0.01, south: 45, north: 45.01 }, stats: { ...drawnTrack().stats, startTime } })
-    useAppStore.getState().replaceTracks([outing('b', 'Juin', 6, Date.UTC(2026, 5, 1)), outing('a', 'Mars', 6.02, Date.UTC(2026, 2, 1)), outing('c', 'Sans date', 12, undefined)])
+    const outing = (id: string, name: string, lon: number, startTime: number | undefined) => ({
+      ...drawnTrack(),
+      id,
+      name,
+      bounds: { west: lon, east: lon + 0.01, south: 45, north: 45.01 },
+      stats: { ...drawnTrack().stats, startTime },
+    })
+    useAppStore
+      .getState()
+      .replaceTracks([outing('b', 'Juin', 6, Date.UTC(2026, 5, 1)), outing('a', 'Mars', 6.02, Date.UTC(2026, 2, 1)), outing('c', 'Sans date', 12, undefined)])
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
     await act(async () => root.render(<TrackList />))
@@ -338,7 +367,8 @@ describe('TrackList, « Plusieurs traces »', () => {
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
     await act(async () => root.render(<TrackList />))
-    const box = (label: string) => [...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find((i) => i.closest('label')?.textContent === label)!
+    const box = (label: string) =>
+      [...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find((i) => i.closest('label')?.textContent === label)!
     expect(box('Passer la nuit').checked).toBe(true)
     expect(box('Revoir l’étape finie').checked).toBe(false)
     await act(async () => box('Revoir l’étape finie').click())

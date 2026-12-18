@@ -25,7 +25,17 @@ import { offlinePolicy } from '../offline/policy'
 import { DEFAULT_SEGMENTS, DEFAULT_TUNING, OUTER_MAX_ZOOM } from '../terrain/engine'
 import { planImagerySubtiles } from '../terrain/imagery'
 import type { TileNode } from '../terrain/quadtree'
-import { HEIGHT_MARGIN_M, HEIGHT_MARGIN_SHARE, computeConservativeSphere, createCameraState, createRootNodes, imageryLevels, screenSpaceError, updateCameraState, zoomLimit } from '../terrain/quadtree'
+import {
+  HEIGHT_MARGIN_M,
+  HEIGHT_MARGIN_SHARE,
+  computeConservativeSphere,
+  createCameraState,
+  createRootNodes,
+  imageryLevels,
+  screenSpaceError,
+  updateCameraState,
+  zoomLimit,
+} from '../terrain/quadtree'
 import type { QuadtreeContext, SelectionParams } from '../terrain/quadtree'
 import { demSourceTile } from '../terrain/dem'
 import { buildTileUrl } from '../terrain/sources'
@@ -287,5 +297,16 @@ export function planFilmTiles(input: FilmTilePlanInput): FilmTiles {
   }
   // the nodes only ever met outside the frustum: their relief, for the shadows (never counted in `urls`)
   for (const [node, span] of spans) if (!wanted.has(node)) note(reliefUrl(node), span.firstS, span.lastS, 'shadow')
-  return { urls, times, fallbacks, tiles, planned, estimatedBytes, poses: input.poses.length, nodes: wanted.size, walkMs: walkedAt - startedAt, planMs: performance.now() - startedAt }
+  return {
+    urls,
+    times,
+    fallbacks,
+    tiles,
+    planned,
+    estimatedBytes,
+    poses: input.poses.length,
+    nodes: wanted.size,
+    walkMs: walkedAt - startedAt,
+    planMs: performance.now() - startedAt,
+  }
 }

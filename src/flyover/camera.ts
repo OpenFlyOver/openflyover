@@ -11,7 +11,15 @@
 import { Vector3 } from 'three'
 import { clamp, lastIndexAtOrBelow, smootherstep } from '../core/math'
 import type { LocalFrame } from '../core/types'
-import { DEFAULT_CAMERA, DEFAULT_FLYOVER_DURATION_S, TOP_MIN_PITCH_DEG, CAMERA_FOV_DEG, turnSmoothingM, type CameraSettings, type CameraStyle } from './cameraSettings'
+import {
+  DEFAULT_CAMERA,
+  DEFAULT_FLYOVER_DURATION_S,
+  TOP_MIN_PITCH_DEG,
+  CAMERA_FOV_DEG,
+  turnSmoothingM,
+  type CameraSettings,
+  type CameraStyle,
+} from './cameraSettings'
 import { pathHeightM, type HeightSampler } from './flights'
 import { samplePath, type TrackPath } from './path'
 
@@ -571,15 +579,7 @@ interface Placement {
   distance: number
 }
 
-function placement(
-  path: TrackPath,
-  d: number,
-  timeS: number,
-  frame: LocalFrame,
-  camera: CameraSettings,
-  durationS: number,
-  taps: Taps | null,
-): Placement {
+function placement(path: TrackPath, d: number, timeS: number, frame: LocalFrame, camera: CameraSettings, durationS: number, taps: Taps | null): Placement {
   const speedMps = path.lengthM / Math.max(1, durationS)
   const w = headingWindowM(path, camera)
   const radiusM = speedMps * Math.max(camera.cameraSmoothingS, HEADING_MIN_SMOOTHING_S) * HEADING_SMOOTHING_FACTOR
@@ -639,13 +639,7 @@ function placement(
  * smoothed point of the track. Heights: `trackHeightM` (terrain sample, else recorded elevation, else 0; the recorded
  * one in a flight); times `exaggeration`. `aimProgress` / `cameraProgress`: see `timeSmoothing.ts`.
  */
-export function computeCameraView(
-  path: TrackPath,
-  progress: number,
-  frame: LocalFrame,
-  sample: HeightSampler | null,
-  options: CameraViewOptions,
-): FlightView {
+export function computeCameraView(path: TrackPath, progress: number, frame: LocalFrame, sample: HeightSampler | null, options: CameraViewOptions): FlightView {
   const { exaggeration, liftM, camera = DEFAULT_CAMERA, durationS = DEFAULT_FLYOVER_DURATION_S } = options
   const p = clamp(progress, 0, 1)
   const timeS = options.timeS ?? p * durationS
@@ -685,7 +679,10 @@ export function computeCameraView(
 
   place.viewAngle += options.orbitRad ?? 0
   if (sample) {
-    const slopeRadiusM = Math.max(speedMps * Math.max(camera.cameraSmoothingS, HEADING_MIN_SMOOTHING_S) * HEADING_SMOOTHING_FACTOR, headingWindowM(path, camera))
+    const slopeRadiusM = Math.max(
+      speedMps * Math.max(camera.cameraSmoothingS, HEADING_MIN_SMOOTHING_S) * HEADING_SMOOTHING_FACTOR,
+      headingWindowM(path, camera),
+    )
     const baselineM = Math.max(SWING_SLOPE_BASELINE_M, (place.distance * Math.cos(clamp(place.pitchDeg, PITCH_MIN_DEG, PITCH_MAX_DEG) * DEG)) / 2)
     place.viewAngle += swingAngle(place, trackSlope(path, d, slopeRadiusM, baselineM, frame, sample, exaggeration))
   }
@@ -697,7 +694,13 @@ export function computeCameraView(
   // the aim moves ahead (and the camera with it, as far as `leadRoom` says): the marker falls back in the frame; the
   // clearance rules below place the camera where it ends up
   const motion = options.motion ?? { marker: 1, camera: 1 }
-  const travel = smoothHeadingAt(path, dCamera, headingWindowM(path, camera), speedMps * Math.max(camera.cameraSmoothingS, HEADING_MIN_SMOOTHING_S) * HEADING_SMOOTHING_FACTOR, frame)
+  const travel = smoothHeadingAt(
+    path,
+    dCamera,
+    headingWindowM(path, camera),
+    speedMps * Math.max(camera.cameraSmoothingS, HEADING_MIN_SMOOTHING_S) * HEADING_SMOOTHING_FACTOR,
+    frame,
+  )
   const position = positionAround(from, place)
   const lead = leadRoom(target.clone().sub(position), travel, camera, motion.marker)
   position.add(lead.camera)
@@ -708,7 +711,9 @@ export function computeCameraView(
   }
   // the height from which the marker would be seen over the relief, measured, not taken: the film climbs only where it
   // lasts (`filmCamera.ts`)
-  const sightM = sample ? sightNeedY(position, frame.toLocal(at.lon, at.lat, ownGround + liftM, _sightEnd), frame, sample, exaggeration, cellM, liftM) - position.y : 0
+  const sightM = sample
+    ? sightNeedY(position, frame.toLocal(at.lon, at.lat, ownGround + liftM, _sightEnd), frame, sample, exaggeration, cellM, liftM) - position.y
+    : 0
   // the aim moves by what the camera needs where it stands (the film moves it again once it has set its height)
   const leadTarget = (at: Vector3) => target.clone().add(leadRoom(target.clone().sub(at).add(lead.camera), travel, camera, motion.marker).target)
   const rollRad = bankRad(path, dCamera, timeS, frame, camera, durationS, motion.camera)
@@ -968,15 +973,7 @@ function reliefGround(x: number, z: number, grid: TerrainGrid): number | undefin
  * LINE_OF_SIGHT_FINE_GAIN, the line is checked against the coarse grid instead (LINE_OF_SIGHT_COARSE_CELL_M). Eased in
  * (`smoothMax`). A measure: the flight camera is not moved by it (FlightView.raiseM).
  */
-function sightNeedY(
-  position: Vector3,
-  target: Vector3,
-  frame: LocalFrame,
-  sample: HeightSampler,
-  exaggeration: number,
-  cellM: number,
-  liftM: number,
-): number {
+function sightNeedY(position: Vector3, target: Vector3, frame: LocalFrame, sample: HeightSampler, exaggeration: number, cellM: number, liftM: number): number {
   const samples = LINE_OF_SIGHT_SAMPLES
   let floor = -Infinity
   const grid = terrainGrid(cellM, frame, sample)

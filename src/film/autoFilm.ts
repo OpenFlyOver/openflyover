@@ -43,9 +43,39 @@ export interface AutoFilmTemplate {
 }
 
 export const AUTO_FILM_TEMPLATES: Record<AutoFilmId, AutoFilmTemplate> = {
-  reel: { totalS: 30, openingS: 3, closingS: 3, platform: 'vertical', camera: 'high-drone', style: 'cinema', counters: false, figures: ['distance', 'ascent', 'maxAltitude'], cards: false },
-  resume: { totalS: 60, openingS: 5, closingS: 5, platform: 'youtube', camera: 'high-drone', style: 'cinema', counters: true, figures: ['distance', 'ascent', 'maxAltitude', 'time'], cards: true },
-  souvenir: { totalS: 90, openingS: 6, closingS: 6, platform: 'youtube', camera: 'high-drone', style: 'cinema', counters: true, figures: ['distance', 'ascent', 'maxAltitude', 'time'], cards: true },
+  reel: {
+    totalS: 30,
+    openingS: 3,
+    closingS: 3,
+    platform: 'vertical',
+    camera: 'high-drone',
+    style: 'cinema',
+    counters: false,
+    figures: ['distance', 'ascent', 'maxAltitude'],
+    cards: false,
+  },
+  resume: {
+    totalS: 60,
+    openingS: 5,
+    closingS: 5,
+    platform: 'youtube',
+    camera: 'high-drone',
+    style: 'cinema',
+    counters: true,
+    figures: ['distance', 'ascent', 'maxAltitude', 'time'],
+    cards: true,
+  },
+  souvenir: {
+    totalS: 90,
+    openingS: 6,
+    closingS: 6,
+    platform: 'youtube',
+    camera: 'high-drone',
+    style: 'cinema',
+    counters: true,
+    figures: ['distance', 'ascent', 'maxAltitude', 'time'],
+    cards: true,
+  },
 }
 
 /** The gabarit whose length the film has (opening, flight and closing), if any: the one lit in the express panel. */
@@ -55,9 +85,15 @@ export function autoFilmOf(settings: Pick<Settings, 'flyoverDurationS' | 'film'>
 }
 
 export const AUTO_FILM_LABELS: Record<AutoFilmId, string> = {
-  get reel() { return t('film.auto.reel.name') },
-  get resume() { return t('film.auto.resume.name') },
-  get souvenir() { return t('film.auto.souvenir.name') },
+  get reel() {
+    return t('film.auto.reel.name')
+  },
+  get resume() {
+    return t('film.auto.resume.name')
+  },
+  get souvenir() {
+    return t('film.auto.souvenir.name')
+  },
 }
 
 export type AutoFilmFact = 'titleEnd' | 'cards' | 'counters' | 'countersCards'

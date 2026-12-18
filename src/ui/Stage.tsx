@@ -103,7 +103,8 @@ export function Stage({ children }: { children?: ReactNode }) {
     if (!hasTracks) return undefined
     const root = document.documentElement
     const apply = () => {
-      if (matchesQuery(BOTTOM_SHEET_QUERY)) root.style.setProperty('--phone-preview-h', `${phonePreviewHeight(window.innerWidth, window.innerHeight, aspect)}px`)
+      if (matchesQuery(BOTTOM_SHEET_QUERY))
+        root.style.setProperty('--phone-preview-h', `${phonePreviewHeight(window.innerWidth, window.innerHeight, aspect)}px`)
       else root.style.removeProperty('--phone-preview-h')
     }
     apply()

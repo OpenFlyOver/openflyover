@@ -69,24 +69,84 @@ const RenderWindowBar = lazy(() => import('./ui/RenderWindowBar').then((m) => ({
 const FilmInspector = lazy(() => import('./ui/FilmInspector').then((m) => ({ default: m.FilmInspector })))
 
 const TAB_LABELS: Record<ShellTab, { label: string; icon: IconName }> = {
-  film: { get label() { return translate('shell.tab.film') }, icon: 'clapperboard' },
-  trace: { get label() { return translate('shell.tab.trace') }, icon: 'route' },
-  carte: { get label() { return translate('shell.tab.carte') }, icon: 'map' },
-  meteo: { get label() { return translate('shell.tab.meteo') }, icon: 'cloud-sun' },
-  lumiere: { get label() { return translate('shell.tab.lumiere') }, icon: 'sun' },
-  survol: { get label() { return translate('shell.tab.survol') }, icon: 'video' },
-  objectif: { get label() { return translate('shell.tab.objectif') }, icon: 'aperture' },
-  habillage: { get label() { return translate('shell.tab.habillage') }, icon: 'layers' },
-  projet: { get label() { return translate('shell.tab.projet') }, icon: 'folder' },
-  reglages: { get label() { return translate('shell.tab.reglages') }, icon: 'settings' },
+  film: {
+    get label() {
+      return translate('shell.tab.film')
+    },
+    icon: 'clapperboard',
+  },
+  trace: {
+    get label() {
+      return translate('shell.tab.trace')
+    },
+    icon: 'route',
+  },
+  carte: {
+    get label() {
+      return translate('shell.tab.carte')
+    },
+    icon: 'map',
+  },
+  meteo: {
+    get label() {
+      return translate('shell.tab.meteo')
+    },
+    icon: 'cloud-sun',
+  },
+  lumiere: {
+    get label() {
+      return translate('shell.tab.lumiere')
+    },
+    icon: 'sun',
+  },
+  survol: {
+    get label() {
+      return translate('shell.tab.survol')
+    },
+    icon: 'video',
+  },
+  objectif: {
+    get label() {
+      return translate('shell.tab.objectif')
+    },
+    icon: 'aperture',
+  },
+  habillage: {
+    get label() {
+      return translate('shell.tab.habillage')
+    },
+    icon: 'layers',
+  },
+  projet: {
+    get label() {
+      return translate('shell.tab.projet')
+    },
+    icon: 'folder',
+  },
+  reglages: {
+    get label() {
+      return translate('shell.tab.reglages')
+    },
+    icon: 'settings',
+  },
 }
 
 /** The tabs of the rail, in groups (`TAB_GROUPS`), on every device: Trace, Habillage and Projet keep the name of their first tab. */
 const GROUP_LABELS: Record<TabGroup, { label: string; icon: IconName }> = {
   film: TAB_LABELS.film,
   trace: TAB_LABELS.trace,
-  decor: { get label() { return translate('shell.group.decor') }, icon: 'mountain' },
-  camera: { get label() { return translate('shell.group.camera') }, icon: 'video' },
+  decor: {
+    get label() {
+      return translate('shell.group.decor')
+    },
+    icon: 'mountain',
+  },
+  camera: {
+    get label() {
+      return translate('shell.group.camera')
+    },
+    icon: 'video',
+  },
   habillage: TAB_LABELS.habillage,
   projet: TAB_LABELS.projet,
 }
@@ -228,14 +288,14 @@ export default function App() {
       express ? (
         <PlaybackBar />
       ) : (
-      <Timeline
-        sheetOpen={sheetOpen}
-        centred={phone}
-        onUnfold={() => {
-          if (matchesQuery(COMPACT_QUERY) && !isExporting()) dispatch({ type: 'fold' })
-        }}
-      />
-    ),
+        <Timeline
+          sheetOpen={sheetOpen}
+          centred={phone}
+          onUnfold={() => {
+            if (matchesQuery(COMPACT_QUERY) && !isExporting()) dispatch({ type: 'fold' })
+          }}
+        />
+      ),
     [sheetOpen, phone, express, dispatch],
   )
 
@@ -246,12 +306,12 @@ export default function App() {
           <RenderWindowBar />
         </Suspense>
       ) : (
-      <TopBar
-        onOpen={() => void chooseFilesToOpen()}
-        exportOpen={shell.dockOpen}
-        onToggleExport={() => dispatch({ type: 'toggle-dock', narrow: isNarrow() })}
-        onHelp={() => setHelpOpen(true)}
-      />
+        <TopBar
+          onOpen={() => void chooseFilesToOpen()}
+          exportOpen={shell.dockOpen}
+          onToggleExport={() => dispatch({ type: 'toggle-dock', narrow: isNarrow() })}
+          onHelp={() => setHelpOpen(true)}
+        />
       )}
 
       <div className="relative flex min-h-0 phone:flex-col" data-collapsed={shell.collapsed || undefined}>
@@ -262,7 +322,12 @@ export default function App() {
           orientation={phone ? 'horizontal' : 'vertical'}
         >
           {/* portrait phone: a selected block's actions take the place of the tab bar */}
-          <nav className="rail-frame chrome-focus justify-between" data-rail="" aria-label={t('shell.rail.aria')} hidden={(phone && shell.inspecting) || renderWindow}>
+          <nav
+            className="rail-frame chrome-focus justify-between"
+            data-rail=""
+            aria-label={t('shell.rail.aria')}
+            hidden={(phone && shell.inspecting) || renderWindow}
+          >
             <TabList label={t('shell.rail.tablist')} className={TAB_LIST} ref={railRef}>
               {railItems.map((item) => (
                 <Tab key={item.id} id={item.id} data-testid={`tab-${item.key}`} className="rail-tab" disabled={exporting} tip={item.label} tipDisabled={phone}>
@@ -280,7 +345,14 @@ export default function App() {
             {/* the search reaches every setting of the editor: the express path has none of them to find */}
             {!express && (
               <Tip text={withShortcut(t('shell.search.title'), 'search')} side="right">
-                <button type="button" className="rail-toggle" data-testid="rail-search" onClick={() => setSearchOpen(true)} disabled={exporting} aria-label={t('shell.search.title')}>
+                <button
+                  type="button"
+                  className="rail-toggle"
+                  data-testid="rail-search"
+                  onClick={() => setSearchOpen(true)}
+                  disabled={exporting}
+                  aria-label={t('shell.search.title')}
+                >
                   <Icon name="search" />
                 </button>
               </Tip>
@@ -302,7 +374,14 @@ export default function App() {
 
           {/* every tab stays mounted: weather, landmarks and export have side effects */}
           {/* no change to the tracks or the settings while a film is being made: the export reads them live */}
-          <aside id="side-panel" data-testid="side-panel" className="panel-frame" aria-label={t('shell.panel.aria')} hidden={shell.collapsed || renderWindow} inert={exporting}>
+          <aside
+            id="side-panel"
+            data-testid="side-panel"
+            className="panel-frame"
+            aria-label={t('shell.panel.aria')}
+            hidden={shell.collapsed || renderWindow}
+            inert={exporting}
+          >
             {/* no title: the tab bar stays in sight under the sheet and shows the open tab, the first section names it again */}
             <SheetHandle onClose={() => dispatch({ type: 'fold' })} />
             {siblings.length > 1 && (
@@ -340,7 +419,12 @@ export default function App() {
         </aside>
         {phone && shell.inspecting && <BlockTools disabled={exporting} onEdit={() => dispatch({ type: 'edit', open: true })} />}
         {/* the export drawer goes first; on a portrait phone the inspector waits for « Modifier » */}
-        <aside className="dock-frame" aria-label={t('shell.dock.inspector')} hidden={shell.dockOpen || !shell.inspecting || (phone && !shell.editing)} inert={exporting}>
+        <aside
+          className="dock-frame"
+          aria-label={t('shell.dock.inspector')}
+          hidden={shell.dockOpen || !shell.inspecting || (phone && !shell.editing)}
+          inert={exporting}
+        >
           <SheetHandle onClose={() => dispatch({ type: 'edit', open: false })} />
           {shell.inspecting && !shell.dockOpen && (!phone || shell.editing) && (
             <ErrorBoundary zone>

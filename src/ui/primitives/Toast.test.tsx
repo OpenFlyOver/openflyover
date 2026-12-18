@@ -34,9 +34,7 @@ afterEach(async () => {
 
 const msg = (id: number, over: Partial<ToastMessage> = {}): ToastMessage => ({ id, kind: 'success', text: `m${id}`, ...over })
 const render = (toasts: ToastMessage[], onClose: (id: number) => void = () => {}) =>
-  act(async () =>
-    root.render(<Toast toasts={toasts} onClose={onClose} max={4} label="Messages" closeLabel="Fermer le message" closeTip="Fermer" />),
-  )
+  act(async () => root.render(<Toast toasts={toasts} onClose={onClose} max={4} label="Messages" closeLabel="Fermer le message" closeTip="Fermer" />))
 const items = () => [...document.querySelectorAll<HTMLElement>('[data-testid="toast"]:not([data-exiting="true"])')]
 const wait = (ms: number) => act(async () => void vi.advanceTimersByTime(ms))
 

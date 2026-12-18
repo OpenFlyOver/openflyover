@@ -16,15 +16,8 @@ vi.mock('../terrain/engine', async (importOriginal) => ({
   createTerrainEngine: vi.fn(),
 }))
 
-const {
-  boundsContain,
-  engineAreaFor,
-  resolveEngineArea,
-  usesRegionView,
-  statsEqual,
-  engineOptionsFromSettings,
-  diffEngineOptions,
-} = await import('./terrainLayerSetup')
+const { boundsContain, engineAreaFor, resolveEngineArea, usesRegionView, statsEqual, engineOptionsFromSettings, diffEngineOptions } =
+  await import('./terrainLayerSetup')
 
 const outer: LonLatBounds = { west: 6, south: 45, east: 7, north: 46 }
 
@@ -122,14 +115,38 @@ describe('engine options from settings', () => {
     trackLegendAnchor: 'bottom-left' as const,
     trackLegendShown: true,
     trackLegendFree: null,
-    camera: { style: 'chase' as const, distance: 1, pitchDeg: 30, headingOffsetDeg: 0, smoothing: 1, northUp: false, turnSmoothingM: 0, aimSmoothingS: 0, cameraSmoothingS: 3, endingS: 0, orbitTurns: 1, leadRoomPct: 15, bankDeg: 3 },
+    camera: {
+      style: 'chase' as const,
+      distance: 1,
+      pitchDeg: 30,
+      headingOffsetDeg: 0,
+      smoothing: 1,
+      northUp: false,
+      turnSmoothingM: 0,
+      aimSmoothingS: 0,
+      cameraSmoothingS: 3,
+      endingS: 0,
+      orbitTurns: 1,
+      leadRoomPct: 15,
+      bankDeg: 3,
+    },
     flyoverDurationS: 60,
     pacing: { keepDuration: true, transitionS: 1.5 },
     film: DEFAULT_FILM,
     labels: { climbs: true, waypoints: true, kmStep: 0, endpoints: false, photos: false, photoPins: true, size: 1, rangeKm: 70 },
     weather: { enabled: true },
     weatherScene: { enabled: true, strength: 1 },
-    clouds: { mode: 'meteo' as const, coverage: 0.4, altitudeM: 1200, seaTopM: 2000, seaRender: 'volume' as const, quality: 'medium' as const, windKmh: 15, windDirection: 'meteo' as const, windByHand: false },
+    clouds: {
+      mode: 'meteo' as const,
+      coverage: 0.4,
+      altitudeM: 1200,
+      seaTopM: 2000,
+      seaRender: 'volume' as const,
+      quality: 'medium' as const,
+      windKmh: 15,
+      windDirection: 'meteo' as const,
+      windByHand: false,
+    },
     demClean: { enabled: false, seaToZero: false },
     water: { enabled: true, strength: 1 },
     snow: { mode: 'meteo' as const, lineM: 2000 },

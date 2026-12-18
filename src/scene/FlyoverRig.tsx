@@ -249,9 +249,7 @@ export function FlyoverRig() {
       region !== appliedRegionRef.current
     const placed = appliedRef.current
     // the turn towards a photo's pin follows the film time, even while the marker holds
-    const timed =
-      viewMovesWithTime(clock, timeS, settings.camera) ||
-      pinsMoveWithTime(settings.labels, settings.film)
+    const timed = viewMovesWithTime(clock, timeS, settings.camera) || pinsMoveWithTime(settings.labels, settings.film)
     const moved = progress !== placed.progress || ((timed || placed.timed) && timeS !== placed.timeS)
     const { returns } = useHandViewStore.getState()
     const returning = returns !== returnsRef.current
@@ -285,7 +283,18 @@ export function FlyoverRig() {
       const heading = look.kind === 'figurine' ? figureHeading(path, distanceAt, timeS, view.marker, frame, camera, past, settings.exaggeration) : null
       const colors = leadMarkerColors(look, under?.color ?? '#FFFFFF')
       const shown = markerLook(look, under, true, markerImages.get(look.image) ?? null)
-      placeMarker(sprite, view.marker, camera, shown, colors, heading?.facing ?? 1, exposureGain, timeS, heading?.lean, shown.animated ? figureMotion(clock, timeS) : undefined)
+      placeMarker(
+        sprite,
+        view.marker,
+        camera,
+        shown,
+        colors,
+        heading?.facing ?? 1,
+        exposureGain,
+        timeS,
+        heading?.lean,
+        shown.animated ? figureMotion(clock, timeS) : undefined,
+      )
       pullMarkerForward(sprite, camera)
       ;(sprite.material as SpriteMaterial).opacity = weight
     }

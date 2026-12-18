@@ -118,7 +118,13 @@ describe('parseFit', () => {
   it('rejects a FIT file without any positioned record', async () => {
     const indoor = encodeFit([
       { num: 0, fields: [[0, ENUM, 4]] },
-      { num: 20, fields: [[253, UINT32, fitSeconds(Date.now())], [3, UINT8, 90]] },
+      {
+        num: 20,
+        fields: [
+          [253, UINT32, fitSeconds(Date.now())],
+          [3, UINT8, 90],
+        ],
+      },
     ])
     await expect(parseFit(indoor, 'indoor.fit')).rejects.toThrow(/aucun enregistrement avec position/)
   })
@@ -155,8 +161,21 @@ describe('parseFit', () => {
     const e0 = 300 * 4096 + 0xf00
     const deltas = [1024, 2048, 3584, 4096] // 1 s, 2 s, 3.5 s, 4 s after the anchor
     const file = encodeFit([
-      { num: 132, fields: [[253, UINT32, t0], [9, UINT32, e0], [6, UINT8, [100]]] },
-      { num: 132, fields: [[10, BYTE, pack12(deltas.map((d) => (e0 + d) & 0xfff))], [6, UINT8, [101, 102, 103, 104]]] },
+      {
+        num: 132,
+        fields: [
+          [253, UINT32, t0],
+          [9, UINT32, e0],
+          [6, UINT8, [100]],
+        ],
+      },
+      {
+        num: 132,
+        fields: [
+          [10, BYTE, pack12(deltas.map((d) => (e0 + d) & 0xfff))],
+          [6, UINT8, [101, 102, 103, 104]],
+        ],
+      },
       record(0),
       record(1),
       record(2),

@@ -465,14 +465,7 @@ export function wrapText(measure: Measure, text: string, maxWidth: number, px: n
  * `text` on at most `maxLines` lines of `maxWidth`: at `maxPx` if it fits, else smaller down to `minPx`, else the
  * last line cut with « … ».
  */
-export function fitLines(
-  measure: Measure,
-  text: string,
-  maxWidth: number,
-  maxPx: number,
-  minPx: number,
-  maxLines: number,
-): { lines: string[]; px: number } {
+export function fitLines(measure: Measure, text: string, maxWidth: number, maxPx: number, minPx: number, maxLines: number): { lines: string[]; px: number } {
   for (let px = maxPx; px > minPx; px *= 0.94) {
     const lines = wrapText(measure, text, maxWidth, px, maxLines)
     if (lines) return { lines, px }

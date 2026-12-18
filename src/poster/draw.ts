@@ -189,11 +189,7 @@ export const POSTER_THEMES: Record<PosterStyleId, PosterTheme> = {
 
 /** Font faces drawn by the posters (all embedded: they are faces of the overlay, see `OVERLAY_FONTS`). */
 export const POSTER_FONTS: readonly string[] = [
-  ...new Set(
-    Object.values(POSTER_THEMES).flatMap((t) =>
-      [t.title, t.body, t.number, t.label].map((f) => `${f.weight} 32px ${f.family}`),
-    ),
-  ),
+  ...new Set(Object.values(POSTER_THEMES).flatMap((t) => [t.title, t.body, t.number, t.label].map((f) => `${f.weight} 32px ${f.family}`))),
 ]
 
 /** The rendered 3D view, or nothing yet (preview). */
@@ -422,7 +418,10 @@ function drawMap(ctx: PosterContext, box: Box, outline: MiniMapOutline | undefin
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
   ctx.stroke()
-  for (const [i, color] of [[0, theme.text], [n - 1, theme.accent]] as const) {
+  for (const [i, color] of [
+    [0, theme.text],
+    [n - 1, theme.accent],
+  ] as const) {
     ctx.beginPath()
     ctx.arc(ox + outline.x[i] * scale, oy + outline.y[i] * scale, 0.7 * u, 0, 2 * Math.PI)
     ctx.fillStyle = color
@@ -461,7 +460,11 @@ function drawTrackList(ctx: PosterContext, layout: PosterLayout, content: Poster
     text(ctx, truncate(body, line.name, fit.name, fit.px), row.x + indent, cy, theme.body, fit.px, theme.text)
     // figures right-aligned in their columns, from the right edge
     let right = row.x + row.w
-    for (const [value, width] of [[line.date, fit.date], [line.ascent, fit.ascent], [line.distance, fit.distance]] as const) {
+    for (const [value, width] of [
+      [line.date, fit.date],
+      [line.ascent, fit.ascent],
+      [line.distance, fit.distance],
+    ] as const) {
       if (width === 0) continue
       if (value) text(ctx, value, right, cy, theme.body, fit.px, theme.textSoft, 'right')
       right -= width + fit.gap

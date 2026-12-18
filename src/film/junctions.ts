@@ -58,7 +58,9 @@ export const stageCardAfterOf = (item: string): string | null => (item === FIRST
 // ---------------------------------------------------------------------------
 
 /** The default junction, every field set (`night` yes and `recap` no where it says nothing; a 'nuit' kind of before v6: a fade with the night). */
-export function junctionDefaultOf(film: Pick<Film, 'junctionDefault'>): Required<Omit<JunctionDefault, 'cardSettings'>> & Pick<JunctionDefault, 'cardSettings'> {
+export function junctionDefaultOf(
+  film: Pick<Film, 'junctionDefault'>,
+): Required<Omit<JunctionDefault, 'cardSettings'>> & Pick<JunctionDefault, 'cardSettings'> {
   const d = film.junctionDefault ?? DEFAULT_JUNCTION
   const night = d.kind === 'nuit' ? true : (d.night ?? true)
   return { ...d, kind: d.kind === 'nuit' ? 'fondu-noir' : d.kind, night, recap: d.recap ?? false }
@@ -185,7 +187,12 @@ const holdFor = (film: Film, kind: JunctionKind, holdS: number) =>
 export function withJunction(film: Film, afterTrackId: string, patch: Partial<Pick<FilmJunction, 'kind' | 'holdS' | 'night' | 'recap'>>): Film {
   const current = junctionOf(film, afterTrackId)
   const kind = patch.kind ?? current.kind
-  return storing(film, afterTrackId, { kind, holdS: holdFor(film, kind, patch.holdS ?? current.holdS), night: patch.night ?? current.night, recap: patch.recap ?? current.recap })
+  return storing(film, afterTrackId, {
+    kind,
+    holdS: holdFor(film, kind, patch.holdS ?? current.holdS),
+    night: patch.night ?? current.night,
+    recap: patch.recap ?? current.recap,
+  })
 }
 
 /** The film with `patch` merged into the junction it stores after `afterTrackId` (stored now if it was not), in place. */
@@ -313,7 +320,12 @@ export function resetJunction(film: Film, afterTrackId: string): Film {
  * each with the flight time the film sets for it. None when no stage sets one, or without a sequence: the film then
  * flies as it always did, the stages sharing the flyover duration in proportion to their distance.
  */
-export function stageSpansOf(film: Pick<Film, 'stageDurations'>, stageIds: readonly string[], cutsM: readonly number[] | undefined, lengthM: number): FlightStage[] {
+export function stageSpansOf(
+  film: Pick<Film, 'stageDurations'>,
+  stageIds: readonly string[],
+  cutsM: readonly number[] | undefined,
+  lengthM: number,
+): FlightStage[] {
   const set = film.stageDurations
   if (!set || !cutsM || cutsM.length !== stageIds.length - 1 || !stageIds.some((id) => set[id] !== undefined)) return []
   return stageIds.map((id, k) => {
@@ -325,7 +337,8 @@ export function stageSpansOf(film: Pick<Film, 'stageDurations'>, stageIds: reado
 /** The film with the flight time of the stage of track `trackId` set (kept in `STAGE_DURATION_RANGE`), or back to its share of the duration (`null`). */
 export function withStageDuration(film: Film, trackId: string, durationS: number | null): Film {
   const { [trackId]: _was, ...rest } = film.stageDurations ?? {}
-  const stageDurations = durationS === null ? rest : { ...rest, [trackId]: roundS(Math.min(STAGE_DURATION_RANGE.max, Math.max(STAGE_DURATION_RANGE.min, durationS))) }
+  const stageDurations =
+    durationS === null ? rest : { ...rest, [trackId]: roundS(Math.min(STAGE_DURATION_RANGE.max, Math.max(STAGE_DURATION_RANGE.min, durationS))) }
   const { stageDurations: _old, ...others } = film
   return Object.keys(stageDurations).length === 0 ? others : { ...others, stageDurations }
 }

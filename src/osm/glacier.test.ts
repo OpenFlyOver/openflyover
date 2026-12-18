@@ -22,7 +22,14 @@ function square(lon: number, lat: number, sideM: number): { lat: number; lon: nu
 const track = buildTrack({
   name: 't',
   source: 'gpx',
-  segments: [{ points: [{ lon: 6.93, lat: 45.9 }, { lon: 6.94, lat: 45.91 }] }],
+  segments: [
+    {
+      points: [
+        { lon: 6.93, lat: 45.9 },
+        { lon: 6.94, lat: 45.91 },
+      ],
+    },
+  ],
 })
 
 describe('glacierQuery', () => {
@@ -103,7 +110,9 @@ describe('fetchTrackGlacier', () => {
   beforeEach(() => clearOverpassMemoryCache())
 
   it('queries once per track through the shared Overpass cache', async () => {
-    const fetch = vi.fn(async () => new Response(JSON.stringify({ elements: [{ type: 'way', id: 1, tags: { natural: 'glacier' }, geometry: square(6.93, 45.9, 600) }] })))
+    const fetch = vi.fn(
+      async () => new Response(JSON.stringify({ elements: [{ type: 'way', id: 1, tags: { natural: 'glacier' }, geometry: square(6.93, 45.9, 600) }] })),
+    )
     const deps: OverpassDeps = { fetch: fetch as unknown as OverpassDeps['fetch'], sleep: async () => {}, storage: null, now: () => 0 }
     const a = await fetchTrackGlacier(track, undefined, deps)
     const b = await fetchTrackGlacier(track, undefined, deps)

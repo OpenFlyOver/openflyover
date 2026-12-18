@@ -48,7 +48,8 @@ const messages: Messages['track'] = {
   board: 'Rangliste am Marker',
   boardRef: 'Referenztrack, dem die Kamera folgt',
   stageCard: 'Etappenkarte am Anfang jeder Etappe',
-  'stages.common': 'Gemeinsame Einstellung für alle Etappen. Um einen einzelnen Übergang oder eine einzelne Etappenkarte einzustellen, ihren Block in der Zeitleiste anklicken.',
+  'stages.common':
+    'Gemeinsame Einstellung für alle Etappen. Um einen einzelnen Übergang oder eine einzelne Etappenkarte einzustellen, ihren Block in der Zeitleiste anklicken.',
   'stages.firstCard': 'Die 1. Etappe beginnt mit dem Eröffnungstitel (Overlay › Titel) statt mit ihrer Etappenkarte.',
   'stages.nightInfo': 'Eine Nacht dauert {pause} (Dämmerung, Nacht und Morgengrauen); diese Dauern werden unter Licht › Tage und Nächte eingestellt.',
   'stages.resetCards': 'Alle Etappenkarten auf die gemeinsame Einstellung zurücksetzen',
@@ -145,8 +146,14 @@ const messages: Messages['track'] = {
   'tools.ascent': 'Aufstieg',
   'tools.duration': 'Dauer',
   'tools.points': 'Punkte',
-  'tools.willClear': { one: '{count} von Hand korrigierter Wert passt nicht mehr zum Track und wird gelöscht.', other: '{count} von Hand korrigierte Werte passen nicht mehr zum Track und werden gelöscht.' },
-  'tools.dropped': { one: '{count} Filmelement auf dem entfernten Teil wurde gelöscht.', other: '{count} Filmelemente auf dem entfernten Teil wurden gelöscht.' },
+  'tools.willClear': {
+    one: '{count} von Hand korrigierter Wert passt nicht mehr zum Track und wird gelöscht.',
+    other: '{count} von Hand korrigierte Werte passen nicht mehr zum Track und werden gelöscht.',
+  },
+  'tools.dropped': {
+    one: '{count} Filmelement auf dem entfernten Teil wurde gelöscht.',
+    other: '{count} Filmelemente auf dem entfernten Teil wurden gelöscht.',
+  },
   'tools.tooShort': 'Es bliebe keine Linie übrig (mindestens zwei Punkte): Wählen Sie einen kleineren Bereich.',
   'tools.trim.name': 'Anfang und Ende kürzen',
   'tools.trim.hint': 'Entfernt, was vor dem eigentlichen Start oder nach dem Ziel liegt: die zu früh gestartete Uhr, den Rückweg zum Auto.',
@@ -195,8 +202,14 @@ const messages: Messages['track'] = {
   'tools.list': 'Die Werkzeuge',
   'mode.bilan': 'Jahresrückblick',
   'modeHint.bilan': 'Ein Film über eine Saison oder ein Jahr: Die Touren zeichnen sich nacheinander, nach Datum, unter einer hohen Ansicht ihrer Region.',
-  'bilan.regions': { one: 'Die Touren bilden {count} Region: Touren mit mehr als 50 km Abstand bilden eigene Kapitel.', other: 'Die Touren bilden {count} Regionen: Touren mit mehr als 50 km Abstand bilden eigene Kapitel.' },
-  'bilan.undated': { one: '{count} Tour hat kein Datum: Sie kommt nach den anderen ihrer Region.', other: '{count} Touren haben kein Datum: Sie kommen nach den anderen ihrer Region.' },
+  'bilan.regions': {
+    one: 'Die Touren bilden {count} Region: Touren mit mehr als 50 km Abstand bilden eigene Kapitel.',
+    other: 'Die Touren bilden {count} Regionen: Touren mit mehr als 50 km Abstand bilden eigene Kapitel.',
+  },
+  'bilan.undated': {
+    one: '{count} Tour hat kein Datum: Sie kommt nach den anderen ihrer Region.',
+    other: '{count} Touren haben kein Datum: Sie kommen nach den anderen ihrer Region.',
+  },
   'bilan.card': 'Eine Karte am Anfang jeder Region',
   'bilan.hint': 'Hohe, feste Kamera über jeder Region, Tracks einzeln gezeichnet, ohne Landmarken, Wasser, Wälder oder Wetter.',
   'bilan.fixed': 'Fest im Jahresrückblick: Die Kamera bleibt hoch über jeder Region, Eröffnungs- und Abschlusseinstellung bewegen sie nicht.',

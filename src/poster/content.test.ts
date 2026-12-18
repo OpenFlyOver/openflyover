@@ -10,7 +10,18 @@ import { DEFAULT_POSTER } from './settings'
 
 const sample = parseGpx(sampleGpx, 'tour-du-mont-blanc-j1.gpx')[0]
 /** no elevation, no time */
-const flat = buildTrack({ name: 'plat', source: 'gpx', segments: [{ points: [{ lon: 6.8, lat: 45.9 }, { lon: 6.81, lat: 45.91 }] }] })
+const flat = buildTrack({
+  name: 'plat',
+  source: 'gpx',
+  segments: [
+    {
+      points: [
+        { lon: 6.8, lat: 45.9 },
+        { lon: 6.81, lat: 45.91 },
+      ],
+    },
+  ],
+})
 
 const WEATHER: WeatherSummary = {
   minTemperatureC: 8,
@@ -22,7 +33,15 @@ const WEATHER: WeatherSummary = {
   dominant: { label: 'Ciel dégagé', icon: 'clear' } as WeatherSummary['dominant'],
 }
 
-const input = { tracks: [sample], race: false, poster: DEFAULT_POSTER, projectName: 'Mon projet', climbs: [3], weather: WEATHER, credits: ['Relief : A', 'Imagerie : B'] }
+const input = {
+  tracks: [sample],
+  race: false,
+  poster: DEFAULT_POSTER,
+  projectName: 'Mon projet',
+  climbs: [3],
+  weather: WEATHER,
+  credits: ['Relief : A', 'Imagerie : B'],
+}
 
 describe('posterContent', () => {
   it('titles the poster with the project name unless a title is typed, and puts the date after the subtitle', () => {
@@ -101,7 +120,10 @@ describe('posterContent of several tracks', () => {
 
   it(`lists up to ${POSTER_LIST_MAX} tracks with their colour, distance, D+ and date, then only sums them`, () => {
     const list = posterContent(several).tracks
-    expect(list.map((l) => [l.name, l.color])).toEqual([[sample.name, sample.color], ['Jour 2', '#2266aa']])
+    expect(list.map((l) => [l.name, l.color])).toEqual([
+      [sample.name, sample.color],
+      ['Jour 2', '#2266aa'],
+    ])
     expect(list[0].distance).toMatch(/ km$/)
     expect(list[0].ascent).toMatch(/^D\+ [\d\s\u202f]+ m$/u)
     expect(list[1].date).toBe(shortDate(second.stats.startTime ?? 0))

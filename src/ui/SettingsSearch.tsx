@@ -14,7 +14,17 @@ const OPTION =
  * « Rechercher un réglage » (Ctrl+K): a field and the sections of the panels whose title matches. ↑ ↓ choose, Enter (or a
  * click) closes the dialog and hands the section to `onPick`, Escape closes it.
  */
-export function SettingsSearch({ open, tabs, onClose, onPick }: { open: boolean; tabs: readonly ShellTab[]; onClose(): void; onPick(match: SectionMatch): void }) {
+export function SettingsSearch({
+  open,
+  tabs,
+  onClose,
+  onPick,
+}: {
+  open: boolean
+  tabs: readonly ShellTab[]
+  onClose(): void
+  onPick(match: SectionMatch): void
+}) {
   const t = useT()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -61,12 +71,20 @@ export function SettingsSearch({ open, tabs, onClose, onPick }: { open: boolean;
         }}
         onKeyDown={onKeyDown}
       />
-      <ul id="settings-search-results" role="listbox" aria-label={t('shell.search.results')} className="mt-3 flex max-h-[50vh] flex-col overflow-y-auto" data-testid="settings-search-results">
+      <ul
+        id="settings-search-results"
+        role="listbox"
+        aria-label={t('shell.search.results')}
+        className="mt-3 flex max-h-[50vh] flex-col overflow-y-auto"
+        data-testid="settings-search-results"
+      >
         {results.map((match, i) => (
           <li key={`${match.tab}/${match.title}`} role="option" aria-selected={i === active}>
             <button type="button" tabIndex={-1} className={OPTION} aria-selected={i === active} onClick={() => pick(match)} onMouseMove={() => setActive(i)}>
               <span>{match.title}</span>
-              <span className="type-hint">{match.needs && !isSectionShown(match.title) ? t('shell.search.availableIn', { mode: t(`shell.mode.${match.needs}`) }) : match.tabLabel}</span>
+              <span className="type-hint">
+                {match.needs && !isSectionShown(match.title) ? t('shell.search.availableIn', { mode: t(`shell.mode.${match.needs}`) }) : match.tabLabel}
+              </span>
             </button>
           </li>
         ))}

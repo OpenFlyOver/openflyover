@@ -138,10 +138,7 @@ describe('pathBoxDistanceM', () => {
     expect(pathBoxDistanceM(PATH, { west: 6.77, south: 45.85, east: 6.79, north: 45.86 })).toBe(0)
     expect(pathBoxDistanceM(PATH, { west: 6.79, south: 45.85, east: 6.8, north: 45.86 })).toBeCloseTo(775, -1)
     const south = 45.9 - 11 * 0.009
-    expect(pathBoxDistanceM(PATH, { west: 6.79, south: south - 0.02, east: 6.8, north: south - 0.01 })).toBeCloseTo(
-      Math.hypot(775, 1113),
-      -1,
-    )
+    expect(pathBoxDistanceM(PATH, { west: 6.79, south: south - 0.02, east: 6.8, north: south - 0.01 })).toBeCloseTo(Math.hypot(775, 1113), -1)
   })
 
   it('is 0 when a segment crosses the box between two points', () => {
@@ -207,9 +204,7 @@ describe('buildLandmarks', () => {
 
   it('keeps the pinned ones whatever the cap and the name deduplication', () => {
     const features = [
-      ...Array.from({ length: 5 }, (_, i) =>
-        feature({ id: `node/${i}`, kind: 'peak', name: `Pic ${i}`, ele: String(2000 + i * 100), lat: 45.9 - i * 0.009 }),
-      ),
+      ...Array.from({ length: 5 }, (_, i) => feature({ id: `node/${i}`, kind: 'peak', name: `Pic ${i}`, ele: String(2000 + i * 100), lat: 45.9 - i * 0.009 })),
       feature({ id: 'node/9', kind: 'hut', name: 'Pic 4', lat: 45.9 - 4 * 0.009, lon: 6.7805 }),
     ]
     // the cap leaves the less important peak out; the pinned one stays, the others share the rest
@@ -219,9 +214,14 @@ describe('buildLandmarks', () => {
     expect(buildLandmarks(features, PATH, { ...noPlaces, pinnedIds: ['node/9'] }).map((l) => l.id)).toContain('node/9')
     expect(buildLandmarks(features, PATH, { ...noPlaces, pinnedIds: ['node/9'] }).map((l) => l.id)).not.toContain('node/4')
     // pinned ones beyond the cap are all kept, an id absent from the answer is ignored
-    expect(buildLandmarks(features, PATH, { ...noPlaces, maxCount: 1, pinnedIds: ['node/0', 'node/1', 'way/404'] }).map((l) => l.id)).toEqual(['node/0', 'node/1'])
+    expect(buildLandmarks(features, PATH, { ...noPlaces, maxCount: 1, pinnedIds: ['node/0', 'node/1', 'way/404'] }).map((l) => l.id)).toEqual([
+      'node/0',
+      'node/1',
+    ])
     // a pinned one still follows the filters, and the dismissal
-    expect(buildLandmarks(features, PATH, { ...noPlaces, kinds: { ...noPlaces.kinds, hut: false }, pinnedIds: ['node/9'] }).map((l) => l.id)).not.toContain('node/9')
+    expect(buildLandmarks(features, PATH, { ...noPlaces, kinds: { ...noPlaces.kinds, hut: false }, pinnedIds: ['node/9'] }).map((l) => l.id)).not.toContain(
+      'node/9',
+    )
     expect(buildLandmarks(features, PATH, { ...noPlaces, pinnedIds: ['node/0'], dismissedIds: ['node/0'] }).map((l) => l.id)).not.toContain('node/0')
   })
 
@@ -273,9 +273,7 @@ describe('buildLandmarks', () => {
   })
 
   it('keeps a share of the cap for places, which rank last', () => {
-    const peaks = Array.from({ length: 10 }, (_, i) =>
-      feature({ id: `node/p${i}`, kind: 'peak', name: `Pic ${i}`, ele: '2000', lat: 45.9 - i * 0.009 }),
-    )
+    const peaks = Array.from({ length: 10 }, (_, i) => feature({ id: `node/p${i}`, kind: 'peak', name: `Pic ${i}`, ele: '2000', lat: 45.9 - i * 0.009 }))
     const places = Array.from({ length: 4 }, (_, i) =>
       feature({ id: `node/v${i}`, kind: 'place', name: `Village ${i}`, detail: 'village', lat: 45.9 - i * 0.009 }),
     )
@@ -345,12 +343,22 @@ describe('withLandmarkDefaults', () => {
     expect(withLandmarkDefaults({ ...older, hiddenIds: ['node/1'] })).toMatchObject({ hiddenIds: ['node/1'] })
     expect(withLandmarkDefaults({ ...older, records: false })).toMatchObject({ records: false })
     // the cap of an older project becomes the nearest density; hidden wins over pinned
-    for (const [maxCount, density] of [[10, 'few'], [25, 'few'], [40, 'normal'], [50, 'normal'], [70, 'many'], [80, 'many']] as const) {
+    for (const [maxCount, density] of [
+      [10, 'few'],
+      [25, 'few'],
+      [40, 'normal'],
+      [50, 'normal'],
+      [70, 'many'],
+      [80, 'many'],
+    ] as const) {
       expect(withLandmarkDefaults({ ...older, maxCount })).toMatchObject({ density })
       expect(withLandmarkDefaults({ ...older, maxCount })).not.toHaveProperty('maxCount')
     }
     expect(withLandmarkDefaults({ ...older, maxCount: 80, density: 'few' })).toMatchObject({ density: 'few' })
-    expect(withLandmarkDefaults({ ...older, hiddenIds: ['node/1'], pinnedIds: ['node/1', 'node/2'] })).toMatchObject({ hiddenIds: ['node/1'], pinnedIds: ['node/2'] })
+    expect(withLandmarkDefaults({ ...older, hiddenIds: ['node/1'], pinnedIds: ['node/1', 'node/2'] })).toMatchObject({
+      hiddenIds: ['node/1'],
+      pinnedIds: ['node/2'],
+    })
     expect(withLandmarkDefaults({ ...older, seenIds: ['node/1', 2] })).toMatchObject({ seenIds: ['node/1'] })
     expect(withLandmarkDefaults({ ...older, seenIds: 'x' })).toMatchObject({ seenIds: [] })
     expect(withLandmarkDefaults({ ...older, places: { hamlet: false } })).toMatchObject({ places: { city: true, village: true, hamlet: false } })
@@ -492,7 +500,17 @@ describe('recordLandmarks', () => {
 
   it('leaves the highest point out when a summit of the landmarks is there', () => {
     const top = recordLandmarks(hilly, []).find((l) => l.id.endsWith(':highest'))!
-    const summit = (dLat: number): Landmark => ({ id: 'node/9', kind: 'peak', name: 'Cime', lon: top.lon, lat: top.lat + dLat, distanceM: 0, alongM: top.alongM, priority: 30, text: 'Cime' })
+    const summit = (dLat: number): Landmark => ({
+      id: 'node/9',
+      kind: 'peak',
+      name: 'Cime',
+      lon: top.lon,
+      lat: top.lat + dLat,
+      distanceM: 0,
+      alongM: top.alongM,
+      priority: 30,
+      text: 'Cime',
+    })
     const near = recordLandmarks(hilly, [summit((RECORD_SUMMIT_M - 20) / M)])
     expect(near.map((l) => l.id)).toEqual([`record:${hilly.id}:steepestClimb`])
     expect(recordLandmarks(hilly, [summit((RECORD_SUMMIT_M + 50) / M)])).toHaveLength(2)
@@ -506,7 +524,17 @@ describe('recordLandmarks', () => {
 
   it('the label of a record gives way to the name of a place when they overlap: its priority is under every landmark', () => {
     const [steep] = recordLandmarks(hilly, [])
-    const far: Landmark = { id: 'node/9', kind: 'peak', name: 'Cime', lon: steep.lon, lat: steep.lat, distanceM: 3000, alongM: steep.alongM, priority: 22, text: 'Cime' }
+    const far: Landmark = {
+      id: 'node/9',
+      kind: 'peak',
+      name: 'Cime',
+      lon: steep.lon,
+      lat: steep.lat,
+      distanceM: 3000,
+      alongM: steep.alongM,
+      priority: 22,
+      text: 'Cime',
+    }
     const labels = landmarkLabels([[steep, far]])
     const of = (id: string) => labels.find((l) => l.id === `osm:${id}`)!.priority
     expect(of(steep.id)).toBe(steep.priority - RECORD_LABEL_DROP)

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from '../state/store'
 import { exceedsTarget, speedUps, targetRenderSeconds } from './renderTarget'
 
-type Over = { quality?: 'standard' | 'high' | 'max'; resolution?: '720p' | '1080p' | '4k'; cloudQ?: 'auto' | 'low' | 'medium' | 'high'; shutter?: number; atmosphere?: boolean }
+type Over = {
+  quality?: 'standard' | 'high' | 'max'
+  resolution?: '720p' | '1080p' | '4k'
+  cloudQ?: 'auto' | 'low' | 'medium' | 'high'
+  shutter?: number
+  atmosphere?: boolean
+}
 
 const base = (over: Over = {}) => ({
   atmosphere: over.atmosphere ?? true,

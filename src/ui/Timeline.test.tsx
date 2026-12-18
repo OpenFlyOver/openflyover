@@ -37,7 +37,10 @@ vi.mock('../scene/usePacing', async (importOriginal) => {
 const photo = vi.hoisted(() => ({ exif: {} as { lon?: number; lat?: number } }))
 vi.mock('../film/video', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../film/video')>()),
-  readMedia: async (_file: Blob, name?: string) => ({ asset: { data: 'data:image/jpeg;base64,AA==', thumb: 'data:image/jpeg;base64,AA==', name }, exif: photo.exif }),
+  readMedia: async (_file: Blob, name?: string) => ({
+    asset: { data: 'data:image/jpeg;base64,AA==', thumb: 'data:image/jpeg;base64,AA==', name },
+    exif: photo.exif,
+  }),
 }))
 
 /** The opening title and the closing card switched on (they are off by default). */
@@ -154,7 +157,10 @@ describe('Timeline', () => {
     // each lane that takes an item has its « + » (the others, none); the stops one is on « Plans »
     // (the first head is the ruler's)
     const heads = Array.from(host.querySelectorAll('[data-testid="timeline-heads"] [data-testid="timeline-head"]')).slice(1)
-    const plus = (head: Element) => Array.from(head.querySelectorAll('button')).map((b) => b.getAttribute('aria-label')).find((name) => /^Ajouter|^Accélérer/.test(name ?? '') && !/image clé|clé/.test(name ?? ''))
+    const plus = (head: Element) =>
+      Array.from(head.querySelectorAll('button'))
+        .map((b) => b.getAttribute('aria-label'))
+        .find((name) => /^Ajouter|^Accélérer/.test(name ?? '') && !/image clé|clé/.test(name ?? ''))
     expect(heads.map((h) => [h.textContent, plus(h)])).toEqual([
       ['Plans', 'Ajouter un arrêt à la position du marqueur'],
       ['Vitesse', 'Accélérer ou ralentir une portion à partir du marqueur'],
@@ -183,7 +189,17 @@ describe('Timeline', () => {
     } as unknown as typeof ResizeObserver
     const segments = [{ points: [6.8, 6.81, 6.82].map((lon, i) => ({ lon, lat: 45.9, ele: 1000 + i * 10 })) }]
     const track = buildTrack({ name: 'Sortie', source: 'gpx', segments })
-    const place = (id: string, name: string, share: number) => ({ id, kind: 'pass' as const, name, lon: 6.81, lat: 45.9, distanceM: 0, alongM: track.stats.distanceM * share, priority: 1, text: name })
+    const place = (id: string, name: string, share: number) => ({
+      id,
+      kind: 'pass' as const,
+      name,
+      lon: 6.81,
+      lat: 45.9,
+      distanceM: 0,
+      alongM: track.stats.distanceM * share,
+      priority: 1,
+      text: name,
+    })
     useAppStore.setState({ tracks: [track], filmSelection: null })
     await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, autoStops: false }))
     await act(async () => useLandmarkStore.setState({ landmarks: { [track.id]: [place('node/1', 'Col A', 0.3), place('node/2', 'Col B', 0.7)] } }))
@@ -195,7 +211,11 @@ describe('Timeline', () => {
     const open = () => act(async () => host.querySelector<HTMLElement>('button[aria-label="Ajouter un arrêt à la position du marqueur"]')!.click())
     const film = () => useAppStore.getState().settings.film
     await open()
-    expect(items().map((i) => i.textContent)).toEqual(['Ajouter un arrêt à la position du marqueur', expect.stringMatching(/^Arrêt : Col A · /), expect.stringMatching(/^Arrêt : Col B · /)])
+    expect(items().map((i) => i.textContent)).toEqual([
+      'Ajouter un arrêt à la position du marqueur',
+      expect.stringMatching(/^Arrêt : Col A · /),
+      expect.stringMatching(/^Arrêt : Col B · /),
+    ])
     expect(items().map((i) => i.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false'])
     // a highlight without a stop gets one, named after it
     await act(async () => items()[1].click())
@@ -275,7 +295,7 @@ describe('Timeline', () => {
     act(() => root.unmount())
   })
 
-  it('shows the colours and size of a selected marker key in the inspector, with what stays the panel\'s', async () => {
+  it("shows the colours and size of a selected marker key in the inspector, with what stays the panel's", async () => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
     globalThis.ResizeObserver ??= class {
       observe() {}
@@ -302,7 +322,10 @@ describe('Timeline', () => {
     const colour = async () => {
       await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Couleur"]')!.click())
       const value = document.querySelector<HTMLInputElement>('input[aria-label="Code couleur (hexadécimal)"]')!.value
-      await act(async () => void document.querySelector('[role="dialog"][aria-label="Couleur"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+      await act(
+        async () =>
+          void document.querySelector('[role="dialog"][aria-label="Couleur"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+      )
       return value.toLowerCase()
     }
     // a new key follows the panel's colours and size until it is given its own
@@ -348,7 +371,9 @@ describe('Timeline', () => {
         ),
       )
       const cards = () =>
-        Array.from(host.querySelectorAll<HTMLElement>('[role="group"][aria-label="Textes"] [data-item^="card-"]')).map((b) => b.getAttribute('aria-label')?.split(',')[0])
+        Array.from(host.querySelectorAll<HTMLElement>('[role="group"][aria-label="Textes"] [data-item^="card-"]')).map(
+          (b) => b.getAttribute('aria-label')?.split(',')[0],
+        )
       const card = (label: string) => host.querySelector<HTMLElement>(`[role="group"][aria-label="Textes"] [aria-label^="${label}"]`)!
       const press = (el: HTMLElement, key: string) =>
         act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })))
@@ -358,9 +383,16 @@ describe('Timeline', () => {
     it('a multi-day track with « Cartes de jour » shows a block per day in « Textes », opening the shared day card panel', async () => {
       const { host, root } = await setup()
       const ride = (fromH: number, toH: number, lon0: number) =>
-        Array.from({ length: (toH - fromH) * 2 + 1 }, (_, k) => ({ lon: lon0 + k / 77.35, lat: 45.92, time: Date.UTC(2026, 5, 1) + (fromH + k / 2) * 3_600_000 }))
+        Array.from({ length: (toH - fromH) * 2 + 1 }, (_, k) => ({
+          lon: lon0 + k / 77.35,
+          lat: 45.92,
+          time: Date.UTC(2026, 5, 1) + (fromH + k / 2) * 3_600_000,
+        }))
       const day1 = ride(8, 18, 6.8)
-      const days = { ...buildTrack({ name: 'Deux jours', source: 'gpx', segments: [{ points: day1 }, { points: ride(30, 34, day1[day1.length - 1].lon) }] }), utcOffsetMin: 120 }
+      const days = {
+        ...buildTrack({ name: 'Deux jours', source: 'gpx', segments: [{ points: day1 }, { points: ride(30, 34, day1[day1.length - 1].lon) }] }),
+        utcOffsetMin: 120,
+      }
       await act(async () => useAppStore.setState({ tracks: [days] }))
       await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, autoStops: false, dayCards: { ...DEFAULT_DAY_CARDS, enabled: true } }))
       const blocks = () => [...host.querySelectorAll<HTMLElement>('[role="group"][aria-label="Textes"] [data-item^="card-day-"]')]
@@ -375,7 +407,11 @@ describe('Timeline', () => {
     it('the nights of a multi-day track are blocks of « Nuits » (under « Plans »), without grips, removed by Delete (and restored from « Jours et nuits »)', async () => {
       const { host, root, press } = await setup()
       const ride = (fromH: number, toH: number, lon0: number) =>
-        Array.from({ length: (toH - fromH) * 2 + 1 }, (_, k) => ({ lon: lon0 + k / 77.35, lat: 45.92, time: Date.UTC(2026, 5, 1) + (fromH + k / 2) * 3_600_000 }))
+        Array.from({ length: (toH - fromH) * 2 + 1 }, (_, k) => ({
+          lon: lon0 + k / 77.35,
+          lat: 45.92,
+          time: Date.UTC(2026, 5, 1) + (fromH + k / 2) * 3_600_000,
+        }))
       const day1 = ride(8, 18, 6.8)
       const days = buildTrack({ name: 'Deux jours', source: 'gpx', segments: [{ points: day1 }, { points: ride(30, 34, day1[day1.length - 1].lon) }] })
       await act(async () => useAppStore.setState({ tracks: [days] }))
@@ -566,7 +602,9 @@ describe('Timeline', () => {
       expect(useAppStore.getState().filmSelection).toBe('text-1')
       // two picked again, then Shift + Delete on one: both go and the third comes back by their lengths
       await act(async () => useAppStore.getState().setFilmKeys(['text-1', 'text-2']))
-      await act(async () => void block('text-1').dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', shiftKey: true, bubbles: true, cancelable: true })))
+      await act(
+        async () => void block('text-1').dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', shiftKey: true, bubbles: true, cancelable: true })),
+      )
       const left = useAppStore.getState().settings.film.texts
       expect(left.map((t) => [t.id, t.startS])).toEqual([['text-3', 4]])
       expect(useAppStore.getState().filmKeys).toEqual([])
@@ -586,7 +624,12 @@ describe('Timeline', () => {
         return event
       }
       const menuItems = () => Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'))
-      const pick = (label: string) => act(async () => menuItems().find((i) => i.textContent === label)!.click())
+      const pick = (label: string) =>
+        act(async () =>
+          menuItems()
+            .find((i) => i.textContent === label)!
+            .click(),
+        )
       const film = () => useAppStore.getState().settings.film
 
       // on a block: the browser menu is replaced by what the block can do (here the card: zoom on it, or switch it off)
@@ -633,7 +676,14 @@ describe('Timeline', () => {
       // the stop added before it slowed the marker down there: the text follows its place in the film
       const startS = film().texts[0].startS
       await rightClick(text, 10 + startS + 2)
-      expect(menuItems().map((i) => i.textContent)).toEqual(['Couper ici', 'Dupliquer', 'Copier', 'Zoomer sur ce bloc', 'Supprimer', 'Supprimer et fermer l’espace'])
+      expect(menuItems().map((i) => i.textContent)).toEqual([
+        'Couper ici',
+        'Dupliquer',
+        'Copier',
+        'Zoomer sur ce bloc',
+        'Supprimer',
+        'Supprimer et fermer l’espace',
+      ])
       await pick('Couper ici')
       expect(film().texts.map((x) => [x.startS, x.durationS])).toEqual([
         [startS, 2],
@@ -652,7 +702,17 @@ describe('Timeline', () => {
     it('show where the mouse is: a line with the film time, the distance, the elevation and the place the track passes', async () => {
       const { host, root } = await setup()
       const track = useAppStore.getState().tracks[0]
-      const pass = { id: 'node/1', kind: 'pass' as const, name: 'Col du Test', lon: 6.81, lat: 45.9, distanceM: 0, alongM: track.stats.distanceM / 2, priority: 1, text: 'Col du Test' }
+      const pass = {
+        id: 'node/1',
+        kind: 'pass' as const,
+        name: 'Col du Test',
+        lon: 6.81,
+        lat: 45.9,
+        distanceM: 0,
+        alongM: track.stats.distanceM / 2,
+        priority: 1,
+        text: 'Col du Test',
+      }
       await act(async () => useLandmarkStore.setState({ landmarks: { [track.id]: [pass] } }))
       const clock = filmClockFor(getFilmSource())
       const passS = clock.timeAtProgress(0.5)
@@ -665,7 +725,12 @@ describe('Timeline', () => {
       const ruler = place.closest<HTMLElement>('[role="slider"]')!
       expect(ruler.className).toContain('h-9')
       expect(host.querySelector('[data-testid="timeline-head"]')!.className).toContain('h-9')
-      await act(async () => void place.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 }), { pointerId: 1, isPrimary: true })))
+      await act(
+        async () =>
+          void place.dispatchEvent(
+            Object.assign(new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 }), { pointerId: 1, isPrimary: true }),
+          ),
+      )
       const { playback } = useAppStore.getState()
       expect(playback.timeS ?? clock.timeAtProgress(playback.progress)).toBeCloseTo(passS, 5)
 
@@ -709,20 +774,26 @@ describe('Timeline', () => {
       // the camera shot of the opening is in the same inspector, and its block opens the same one
       expect(inspector.textContent).toContain('Plan de caméra')
       await act(async () => useAppStore.getState().setFilmSelection('opening'))
-      expect(Array.from(host.querySelectorAll<HTMLInputElement>('[data-testid="film-inspector"] input[type="text"]')).some((i) => i.value === 'Col du Galibier')).toBe(true)
+      expect(
+        Array.from(host.querySelectorAll<HTMLInputElement>('[data-testid="film-inspector"] input[type="text"]')).some((i) => i.value === 'Col du Galibier'),
+      ).toBe(true)
 
       await act(async () => useAppStore.getState().setFilmSelection(END_CARD_ID))
       expect(host.querySelector('[data-testid="film-inspector"] h2')?.textContent).toBe('Clôture')
       expect(host.querySelector('[data-testid="film-inspector"]')?.textContent).toContain('Générique')
       // what the closing card shows: a figure chip and the profile
       const box = (label: string) =>
-        Array.from(host.querySelectorAll<HTMLInputElement>('[data-testid="film-inspector"] input[type="checkbox"]')).find((i) => i.closest('label')?.textContent === label)!
+        Array.from(host.querySelectorAll<HTMLInputElement>('[data-testid="film-inspector"] input[type="checkbox"]')).find(
+          (i) => i.closest('label')?.textContent === label,
+        )!
       await act(async () => box('Dénivelé −').click())
       expect(useAppStore.getState().settings.overlay.end.figures).toEqual(['distance', 'ascent', 'descent', 'maxAltitude', 'time', 'maxSpeed'])
       await act(async () => box('Profil d’altitude').click())
       expect(useAppStore.getState().settings.overlay.end.showProfile).toBe(true)
 
-      const remove = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find((b) => b.textContent === 'Retirer : Carte de clôture')!
+      const remove = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find(
+        (b) => b.textContent === 'Retirer : Carte de clôture',
+      )!
       await act(async () => remove.click())
       expect(useAppStore.getState().settings.overlay.end.enabled).toBe(false)
       expect(useAppStore.getState().filmSelection).toBeNull()
@@ -736,7 +807,9 @@ describe('Timeline', () => {
       const panel = document.body.appendChild(document.createElement('div'))
       const panelRoot = createRoot(panel)
       await act(async () => panelRoot.render(<OverlayPanel />))
-      const groups = Array.from(panel.querySelectorAll<HTMLElement>('[role="group"]')).filter((g) => /Titre d'ouverture|Carte de clôture/.test(g.textContent ?? ''))
+      const groups = Array.from(panel.querySelectorAll<HTMLElement>('[role="group"]')).filter((g) =>
+        /Titre d'ouverture|Carte de clôture/.test(g.textContent ?? ''),
+      )
       expect(groups).toHaveLength(2)
       for (const g of groups) {
         expect(g.textContent).toContain('Texte, durée et style : bouton « Modifier », ou le bloc dans la timeline.')
@@ -789,7 +862,8 @@ describe('Timeline — stages « À la suite »', () => {
     )
     const lane = (name: string) => host.querySelector(`[role="group"][aria-label="${name}"]`)
     const blocks = (name: string, selector: string) => Array.from(lane(name)?.querySelectorAll<HTMLElement>(selector) ?? [])
-    const press = (el: HTMLElement, key: string) => act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })))
+    const press = (el: HTMLElement, key: string) =>
+      act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })))
     return { host, root, tracks, lane, blocks, press }
   }
 
@@ -797,7 +871,11 @@ describe('Timeline — stages « À la suite »', () => {
     const { host, root, lane, blocks } = await setup(3)
     expect(Array.from(host.querySelectorAll('[data-testid="timeline-lane"]')).map((l) => l.getAttribute('aria-label'))[0]).toBe('Étapes')
     expect(Array.from(host.querySelectorAll('[data-testid="timeline-head"]')).map((h) => h.textContent)[1]).toBe('Étapes')
-    expect(blocks('Étapes', '[data-item^="stage-"]').map((b) => b.getAttribute('aria-label')?.split(', de ')[0])).toEqual(['Étape 1 : Jour 1', 'Étape 2 : Jour 2', 'Étape 3 : Jour 3'])
+    expect(blocks('Étapes', '[data-item^="stage-"]').map((b) => b.getAttribute('aria-label')?.split(', de ')[0])).toEqual([
+      'Étape 1 : Jour 1',
+      'Étape 2 : Jour 2',
+      'Étape 3 : Jour 3',
+    ])
     expect(blocks('Étapes', '[data-item^="junction-"]').map((b) => b.getAttribute('aria-label')?.split(', de ')[0])).toEqual([
       'Transition 1 : Fondu au noir · 1,5 s (par défaut)',
       'Transition 2 : Fondu au noir · 1,5 s (par défaut)',
@@ -833,13 +911,17 @@ describe('Timeline — stages « À la suite »', () => {
     expect(host.querySelector('[data-testid="film-inspector"]')?.textContent).toContain('Entre « Jour 1 » et « Jour 2 »')
     // a nudge by one second: the junction is now the film's own, held 1 s longer
     await press(junction(), 'ArrowRight')
-    expect(useAppStore.getState().settings.film.junctions).toEqual([{ id: `junction-${tracks[0].id}`, afterTrackId: tracks[0].id, kind: 'fondu-noir', holdS: expect.closeTo(2.5, 1), night: true, recap: false }])
+    expect(useAppStore.getState().settings.film.junctions).toEqual([
+      { id: `junction-${tracks[0].id}`, afterTrackId: tracks[0].id, kind: 'fondu-noir', holdS: expect.closeTo(2.5, 1), night: true, recap: false },
+    ])
     expect(total()).toBeGreaterThanOrEqual(before + 1)
     expect(junction().getAttribute('aria-label')).toContain('Fondu au noir · 2,5 s')
     expect(junction().getAttribute('aria-label')).not.toContain('par défaut')
     // back to the common transition from the inspector (the selection stays)
     expect(host.querySelector('[data-testid="film-inspector"]')?.textContent).toContain('Réglage propre à cette transition.')
-    const reset = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find((b) => b.textContent === 'Reprendre le réglage commun')!
+    const reset = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find(
+      (b) => b.textContent === 'Reprendre le réglage commun',
+    )!
     await act(async () => reset.click())
     expect(useAppStore.getState().settings.film.junctions).toEqual([])
     expect(useAppStore.getState().filmSelection).toBe(`junction-${tracks[0].id}`)
@@ -859,7 +941,9 @@ describe('Timeline — stages « À la suite »', () => {
     expect(useAppStore.getState().settings.film.stageDurations).toEqual({ [tracks[0].id]: expect.any(Number) })
     expect(total()).toBeGreaterThanOrEqual(before + 0.9)
     expect(host.querySelector('[data-testid="film-inspector"]')?.textContent).toContain('Durée fixée')
-    const auto = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find((b) => b.textContent === 'Durée automatique')!
+    const auto = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find(
+      (b) => b.textContent === 'Durée automatique',
+    )!
     await act(async () => auto.click())
     expect(useAppStore.getState().settings.film.stageDurations).toBeUndefined()
     expect(total()).toBeCloseTo(before, 1)
@@ -874,7 +958,9 @@ describe('Timeline — stages « À la suite »', () => {
     await act(async () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent === 'Coupe')!.click())
     expect(blocks('Étapes', '[data-item^="junction-"][aria-label*=": Coupe"]')).toHaveLength(1)
     expect(host.querySelector('[data-testid="film-inspector"] input[type="range"]')).toBeNull()
-    const all = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find((b) => b.textContent === 'Utiliser pour toutes les transitions')!
+    const all = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find(
+      (b) => b.textContent === 'Utiliser pour toutes les transitions',
+    )!
     await act(async () => all.click())
     expect(blocks('Étapes', '[data-item^="junction-"][aria-label*=": Coupe"]')).toHaveLength(2)
     // the common transition is now a cut, and no junction keeps its own
@@ -893,7 +979,8 @@ describe('Timeline — stages « À la suite »', () => {
     expect(blocks('Textes', '[data-item^="card-"]')).toHaveLength(1)
     expect(useAppStore.getState().settings.film.junctions).toEqual([{ id: `junction-${tracks[0].id}`, afterTrackId: tracks[0].id, card: { enabled: false } }])
     await act(async () => useAppStore.getState().setFilmSelection(`junction-${tracks[0].id}`))
-    const button = (text: string) => Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find((b) => b.textContent === text)!
+    const button = (text: string) =>
+      Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find((b) => b.textContent === text)!
     await act(async () => button('Régler la carte de l’étape 2').click())
     expect(host.querySelector('[data-testid="film-inspector"]')?.textContent).toContain('Cette carte est masquée.')
     await act(async () => button('Afficher la carte').click())
@@ -935,7 +1022,12 @@ describe('Timeline — stages « À la suite »', () => {
       expect(document.activeElement).toBe(blocks('Étapes', '[data-item^="stage-"]')[1])
       await press(document.activeElement as HTMLElement, 'ArrowLeft')
       expect(order()).toEqual(['Jour 2', 'Jour 1', 'Jour 3'])
-      await act(async () => void (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true })))
+      await act(
+        async () =>
+          void (document.activeElement as HTMLElement).dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true }),
+          ),
+      )
       expect(order()).toEqual(['Jour 1', 'Jour 2', 'Jour 3'])
       act(() => root.unmount())
     })
@@ -1007,7 +1099,11 @@ describe('Timeline — several keys at once', () => {
     content.getBoundingClientRect = () => rect(0, 0, 1000, 300)
     keys().forEach((k, i) => (k.getBoundingClientRect = () => rect(10 + i * 100, 20 + i * 30, 10, 10)))
     const pointer = (type: string, clientX: number, clientY = 0, init: MouseEventInit = {}) =>
-      Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX, clientY, ...init }), { pointerId: 1, isPrimary: true, pointerType: 'mouse' })
+      Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX, clientY, ...init }), {
+        pointerId: 1,
+        isPrimary: true,
+        pointerType: 'mouse',
+      })
     const fire = (el: Element, event: Event) => act(async () => void el.dispatchEvent(event))
     const film = () => useAppStore.getState().settings.film
     return { host, root, keys, content, pointer, fire, film, ids: [camera.id, param.id, marker.id], original: marker.film }
@@ -1111,7 +1207,12 @@ describe('Timeline turned from landscape to portrait', () => {
     } as unknown as typeof ResizeObserver
     const matchMedia = window.matchMedia
     // a phone on its side: the timeline starts folded into a strip
-    window.matchMedia = ((query: string) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia
     const segments = [{ points: [6.8, 6.81, 6.82].map((lon, i) => ({ lon, lat: 45.9, ele: 1000 + i * 10 })) }]
     useAppStore.setState({ tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments })] })
     const host = document.body.appendChild(document.createElement('div'))

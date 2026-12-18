@@ -3,7 +3,8 @@ import type { Messages } from '../messages'
 const messages: Messages['project'] = {
   'doc.defaultName': 'Ohne Titel',
   'doc.versionInvalid': 'Ungültiges Projekt: Versionsnummer („version“) fehlt oder ist falsch.',
-  'doc.versionNewer': 'Dieses Projekt verwendet das Format v{version}, neuer als das dieser OpenFlyover-Version (v{target}). Die App aktualisieren, um es zu öffnen.',
+  'doc.versionNewer':
+    'Dieses Projekt verwendet das Format v{version}, neuer als das dieser OpenFlyover-Version (v{target}). Die App aktualisieren, um es zu öffnen.',
   'doc.migrateFailed': 'Dieses Projekt kann nicht vom Format v{from} in v{to} umgewandelt werden.',
   'doc.segmentInvalid': '{where}: ungültiges Segment.',
   'doc.columnsMissing': '{where}: Spalten „lon“ und „lat“ fehlen oder haben unterschiedliche Längen.',
@@ -20,8 +21,14 @@ const messages: Messages['project'] = {
   'doc.segmentsMissing': '{label}: Segmente fehlen.',
   'doc.noPoint': '{label}: kein Punkt.',
   'doc.waypointsInvalid': '{label}: Punkteliste („waypoints“) ungültig.',
-  'doc.mediaDropped': { one: '{count} Medium ohne lesbare Datei im Projekt, aus dem Film entfernt.', other: '{count} Medien ohne lesbare Datei im Projekt, aus dem Film entfernt.' },
-  'doc.musicDropped': { one: '{count} Musikstück ohne lesbare Datei im Projekt, aus dem Film entfernt.', other: '{count} Musikstücke ohne lesbare Datei im Projekt, aus dem Film entfernt.' },
+  'doc.mediaDropped': {
+    one: '{count} Medium ohne lesbare Datei im Projekt, aus dem Film entfernt.',
+    other: '{count} Medien ohne lesbare Datei im Projekt, aus dem Film entfernt.',
+  },
+  'doc.musicDropped': {
+    one: '{count} Musikstück ohne lesbare Datei im Projekt, aus dem Film entfernt.',
+    other: '{count} Musikstücke ohne lesbare Datei im Projekt, aus dem Film entfernt.',
+  },
   'doc.notJson': 'Projektdatei nicht lesbar: keine gültige Projektdatei.',
   'doc.notProject': 'Diese Datei ist kein OpenFlyover-Projekt (Feld „format“ fehlt oder ist unbekannt).',
   'doc.tracksMissing': 'Ungültiges Projekt: Trackliste („tracks“) fehlt.',
@@ -48,7 +55,10 @@ const messages: Messages['project'] = {
   'actions.openFailed': '„{fileName}“ kann nicht geöffnet werden: {reason}',
   'actions.closed': 'Projekt „{name}“ geschlossen',
   'actions.trackRemoved': 'Track „{name}“ entfernt',
-  'actions.extraProjects': { one: 'Nur ein Projekt gleichzeitig: {names} wurde nicht geöffnet.', other: 'Nur ein Projekt gleichzeitig: {names} wurden nicht geöffnet.' },
+  'actions.extraProjects': {
+    one: 'Nur ein Projekt gleichzeitig: {names} wurde nicht geöffnet.',
+    other: 'Nur ein Projekt gleichzeitig: {names} wurden nicht geöffnet.',
+  },
   'actions.readFailed': 'Die gewählte Datei kann nicht gelesen werden: {error}',
   'actions.chainQuestion': 'Diese {count} Tracks verketten?',
   'actions.chain': 'Verketten',
@@ -120,7 +130,10 @@ const messages: Messages['project'] = {
   'panel.importPresets': 'Voreinstellungen importieren…',
   'panel.presetsFilter': 'OpenFlyover-Voreinstellungen',
   'panel.presetsImported': { one: '{count} Voreinstellung importiert', other: '{count} Voreinstellungen importiert' },
-  'panel.presetsImportedReplacing': { one: '{count} Voreinstellung importiert, sie ersetzt die gleichnamige', other: '{count} Voreinstellungen importiert, sie ersetzen die gleichnamigen' },
+  'panel.presetsImportedReplacing': {
+    one: '{count} Voreinstellung importiert, sie ersetzt die gleichnamige',
+    other: '{count} Voreinstellungen importiert, sie ersetzen die gleichnamigen',
+  },
   'presets.scope.tout': 'Alle Einstellungen',
   'presets.scope.carte': 'Karte und Stimmung (Karte, Gelände, Wolken, Farben, Objektiv)',
   'presets.scope.trace': 'Track und Marker',

@@ -50,7 +50,10 @@ const GROUND_SPEED_WINDOW_S = 0.5
 
 /** Ground speed of the marker at film time `timeS` (metres per second of film, the pacing and the speed portions included). */
 export function groundSpeedMps(clock: Pick<FilmClock, 'progressAtTime'>, timeS: number, lengthM: number): number {
-  return (Math.max(0, clock.progressAtTime(timeS + GROUND_SPEED_WINDOW_S) - clock.progressAtTime(timeS - GROUND_SPEED_WINDOW_S)) * lengthM) / (2 * GROUND_SPEED_WINDOW_S)
+  return (
+    (Math.max(0, clock.progressAtTime(timeS + GROUND_SPEED_WINDOW_S) - clock.progressAtTime(timeS - GROUND_SPEED_WINDOW_S)) * lengthM) /
+    (2 * GROUND_SPEED_WINDOW_S)
+  )
 }
 
 /**
@@ -124,8 +127,7 @@ export function timeSmoothing(
   const cameraTimeS = easedEndTimeS(timeS, clock.openingS + clock.flightS, easeS)
   return {
     aimProgress: camera.aimSmoothingS > 0 ? windowAverage(progressAt, timeS, camera.aimSmoothingS) : undefined,
-    cameraProgress:
-      camera.cameraSmoothingS > 0 || cameraTimeS !== timeS ? windowAverage(progressAt, cameraTimeS, camera.cameraSmoothingS) : undefined,
+    cameraProgress: camera.cameraSmoothingS > 0 || cameraTimeS !== timeS ? windowAverage(progressAt, cameraTimeS, camera.cameraSmoothingS) : undefined,
     timeS: easedEndTimeS(motionS, clock.flightS, easeS),
   }
 }

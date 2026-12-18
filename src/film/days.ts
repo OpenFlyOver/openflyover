@@ -156,12 +156,7 @@ export interface DayFigures {
  * A day is its timed points up to the next recording gap (as `trackDays`): the last point of an evening and the
  * first of the morning can stand at the same distance.
  */
-export function dayFigures(
-  path: TrackPath,
-  days: readonly TrackDay[],
-  ascent: ArrayLike<number> | undefined,
-  series?: WeatherSeries | null,
-): DayFigures[] {
+export function dayFigures(path: TrackPath, days: readonly TrackDay[], ascent: ArrayLike<number> | undefined, series?: WeatherSeries | null): DayFigures[] {
   const runs = dayRuns(path)
   return days.map((day, k) => {
     const { first, last } = runs[k] ?? { first: 0, last: 0 }

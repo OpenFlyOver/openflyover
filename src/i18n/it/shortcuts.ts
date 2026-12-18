@@ -26,7 +26,8 @@ const messages: Messages['shortcuts'] = {
   'label.redo': 'Ripeti',
   'label.nudge': 'Sposta il blocco selezionato di un secondo (Maiusc: di un decimo)',
   'label.magnet': 'Inverti l’aggancio magnetico durante un trascinamento (timeline e anteprima)',
-  'label.marquee': 'Selezionare più keyframe: Ctrl + trascina sullo sfondo delle corsie (Ctrl + clic su un keyframe: aggiungerlo o toglierlo), poi spostarli o eliminarli insieme',
+  'label.marquee':
+    'Selezionare più keyframe: Ctrl + trascina sullo sfondo delle corsie (Ctrl + clic su un keyframe: aggiungerlo o toglierlo), poi spostarli o eliminarli insieme',
   'label.add-stop': 'Aggiungi una sosta sulla posizione del marcatore',
   'label.add-text': 'Aggiungi un testo sulla testina di lettura',
   'label.remove': 'Elimina il blocco selezionato',

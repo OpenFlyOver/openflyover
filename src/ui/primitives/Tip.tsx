@@ -23,8 +23,7 @@ export interface TipProps {
 }
 
 /** The tooltip: the ink chrome in both themes (the overlay colours of theme.css), a short text, never in the way of the pointer. */
-const TIP =
-  'fade-in pointer-events-none rounded-sm border border-ink-soft bg-chrome-raised px-2 py-1 text-hint font-medium text-white shadow-pop'
+const TIP = 'fade-in pointer-events-none rounded-sm border border-ink-soft bg-chrome-raised px-2 py-1 text-hint font-medium text-white shadow-pop'
 
 /** Pause before it opens, on hover, keyboard focus and a held touch. */
 const DELAY_MS = 450

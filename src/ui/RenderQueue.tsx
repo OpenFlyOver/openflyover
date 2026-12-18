@@ -49,7 +49,11 @@ function statusText(item: QueueItem, fraction: number, elsewhere: boolean): stri
 
 /** « 16:9 1080p, image fixe, affiche »: what an item renders. */
 function contents(item: QueueItem): string {
-  return [...item.formats.map(formatLabel), ...(item.still ? [translate('export.queue.stillLabel')] : []), ...(item.poster ? [translate('export.queue.posterLabel')] : [])].join(', ')
+  return [
+    ...item.formats.map(formatLabel),
+    ...(item.still ? [translate('export.queue.stillLabel')] : []),
+    ...(item.poster ? [translate('export.queue.posterLabel')] : []),
+  ].join(', ')
 }
 
 /**
@@ -142,23 +146,36 @@ export function RenderQueue({ selection, save }: { selection: BatchSelection; sa
           <ul className="grid gap-2">
             {items.map((item) => (
               <li key={item.id} className="grid justify-items-start gap-0.5 wrap-anywhere">
-                <span className="text-body font-semibold text-text-1">
-                  {t('export.queue.formats', { name: item.name, formats: contents(item) })}
-                </span>
+                <span className="text-body font-semibold text-text-1">{t('export.queue.formats', { name: item.name, formats: contents(item) })}</span>
                 <span className="type-hint">{statusText(item, fraction, elsewhere)}</span>
                 {item.status !== 'running' && (
                   <div className="flex gap-2">
                     {item.status === 'pending' && (
                       <>
-                        <Button size="sm" disabled={!canMove(items, item.id, -1)} aria-label={t('export.queue.moveUp', { name: item.name })} onClick={() => useQueueStore.getState().move(item.id, -1)}>
+                        <Button
+                          size="sm"
+                          disabled={!canMove(items, item.id, -1)}
+                          aria-label={t('export.queue.moveUp', { name: item.name })}
+                          onClick={() => useQueueStore.getState().move(item.id, -1)}
+                        >
                           <Icon name="chevron-up" size={16} />
                         </Button>
-                        <Button size="sm" disabled={!canMove(items, item.id, 1)} aria-label={t('export.queue.moveDown', { name: item.name })} onClick={() => useQueueStore.getState().move(item.id, 1)}>
+                        <Button
+                          size="sm"
+                          disabled={!canMove(items, item.id, 1)}
+                          aria-label={t('export.queue.moveDown', { name: item.name })}
+                          onClick={() => useQueueStore.getState().move(item.id, 1)}
+                        >
                           <Icon name="chevron-down" size={16} />
                         </Button>
                       </>
                     )}
-                    <Button size="sm" disabled={running} aria-label={t('export.queue.removeLabel', { name: item.name })} onClick={() => useQueueStore.getState().remove(item.id)}>
+                    <Button
+                      size="sm"
+                      disabled={running}
+                      aria-label={t('export.queue.removeLabel', { name: item.name })}
+                      onClick={() => useQueueStore.getState().remove(item.id)}
+                    >
                       {t('export.queue.remove')}
                     </Button>
                   </div>

@@ -23,8 +23,10 @@ const USER_AGENT = 'openflyover-notices (https://github.com/OpenFlyOver/openflyo
 
 // SPDX identifiers that can be redistributed in an MIT application with these notices (MPL-2.0 is file-level copyleft).
 const PERMISSIVE = new Set(
-  ('MIT MIT-0 Apache-2.0 BSD-2-Clause BSD-3-Clause ISC Zlib Unicode-3.0 Unicode-DFS-2016 0BSD CC0-1.0 Unlicense ' +
-    'BSL-1.0 MPL-2.0 NCSA BlueOak-1.0.0 CDLA-Permissive-2.0 OFL-1.1 LLVM-exception').split(' '),
+  (
+    'MIT MIT-0 Apache-2.0 BSD-2-Clause BSD-3-Clause ISC Zlib Unicode-3.0 Unicode-DFS-2016 0BSD CC0-1.0 Unlicense ' +
+    'BSL-1.0 MPL-2.0 NCSA BlueOak-1.0.0 CDLA-Permissive-2.0 OFL-1.1 LLVM-exception'
+  ).split(' '),
 )
 
 const LUCIDE_ISC = `ISC License
@@ -203,10 +205,10 @@ for (const [path, meta] of Object.entries(lock.packages)) {
   const dir = join(ROOT, path)
   if (!existsSync(dir)) throw new Error(`${path} is not installed: run npm ci`)
   const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
-  const files = readdirSync(dir).filter((f) => LICENCE_FILE.test(f)).sort()
-  const text = files
-    .map((f) => (files.length > 1 ? `--- ${f} ---\n` : '') + sh(readFileSync(join(dir, f), 'utf8')))
-    .join('\n\n')
+  const files = readdirSync(dir)
+    .filter((f) => LICENCE_FILE.test(f))
+    .sort()
+  const text = files.map((f) => (files.length > 1 ? `--- ${f} ---\n` : '') + sh(readFileSync(join(dir, f), 'utf8'))).join('\n\n')
   const repo = typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url
   npm.push({
     name: path.replace(/^node_modules\//, ''),

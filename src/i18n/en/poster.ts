@@ -63,7 +63,10 @@ const messages: Messages['poster'] = {
   'panel.failed': 'Failed: {error}',
   'panel.done': '{file} ({size})',
   'panel.saveAgain': 'Save again…',
-  'panel.missingTiles': { one: '— {n} map image never received (in grey): try again later or change the imagery.', other: '— {n} map images never received (in grey): try again later or change the imagery.' },
+  'panel.missingTiles': {
+    one: '— {n} map image never received (in grey): try again later or change the imagery.',
+    other: '— {n} map images never received (in grey): try again later or change the imagery.',
+  },
 }
 
 export default messages

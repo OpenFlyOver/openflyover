@@ -34,10 +34,18 @@ export const SHOT_TRANSITIONS = ['enchaine', 'coupe', 'fondu-noir', 'fondu-blanc
  */
 export type ShotTransition = (typeof SHOT_TRANSITIONS)[number]
 export const SHOT_TRANSITION_LABELS: Record<ShotTransition, string> = {
-  get enchaine() { return t('film.shotTransition.enchaine') },
-  get coupe() { return t('film.shotTransition.coupe') },
-  get 'fondu-noir'() { return t('film.shotTransition.fondu-noir') },
-  get 'fondu-blanc'() { return t('film.shotTransition.fondu-blanc') },
+  get enchaine() {
+    return t('film.shotTransition.enchaine')
+  },
+  get coupe() {
+    return t('film.shotTransition.coupe')
+  },
+  get 'fondu-noir'() {
+    return t('film.shotTransition.fondu-noir')
+  },
+  get 'fondu-blanc'() {
+    return t('film.shotTransition.fondu-blanc')
+  },
 }
 
 export interface FilmShot {
@@ -103,8 +111,12 @@ export const SITUATION_HEADINGS = ['libre', 'boussole'] as const
  */
 export type SituationHeading = (typeof SITUATION_HEADINGS)[number]
 export const SITUATION_HEADING_LABELS: Record<SituationHeading, string> = {
-  get libre() { return t('film.situationHeading.libre') },
-  get boussole() { return t('film.situationHeading.boussole') },
+  get libre() {
+    return t('film.situationHeading.libre')
+  },
+  get boussole() {
+    return t('film.situationHeading.boussole')
+  },
 }
 /**
  * Framing of the region view of a 'situation' shot (flyover/filmCamera.ts `regionView`): tilt from the vertical
@@ -143,8 +155,12 @@ export const START_HEIGHTS = ['region', 'pays'] as const
 /** Height of the region view of a 'situation' shot (flyover/filmCamera.ts `regionDistanceM`). */
 export type StartHeight = (typeof START_HEIGHTS)[number]
 export const START_HEIGHT_LABELS: Record<StartHeight, string> = {
-  get region() { return t('film.startHeight.region') },
-  get pays() { return t('film.startHeight.pays') },
+  get region() {
+    return t('film.startHeight.region')
+  },
+  get pays() {
+    return t('film.startHeight.pays')
+  },
 }
 
 /** From this distance (km) the region view sees the round Earth around the terrain (scene/GlobeSurface.tsx). */
@@ -192,11 +208,21 @@ export const PANORAMA_STOP_S = 12
  */
 export type StopCamera = (typeof STOP_CAMERAS)[number]
 export const STOP_CAMERA_LABELS: Record<StopCamera, string> = {
-  get film() { return t('film.stopCamera.film') },
-  get orbite() { return t('film.stopCamera.orbite') },
-  get large() { return t('film.stopCamera.large') },
-  get fixe() { return t('film.stopCamera.fixe') },
-  get panorama() { return t('film.stopCamera.panorama') },
+  get film() {
+    return t('film.stopCamera.film')
+  },
+  get orbite() {
+    return t('film.stopCamera.orbite')
+  },
+  get large() {
+    return t('film.stopCamera.large')
+  },
+  get fixe() {
+    return t('film.stopCamera.fixe')
+  },
+  get panorama() {
+    return t('film.stopCamera.panorama')
+  },
 }
 
 export const STOP_SOURCES = ['climb', 'landmark', 'waypoint', 'manual'] as const
@@ -327,16 +353,36 @@ export const FADE_RANGE = { min: 0, max: 30, step: 0.5 } as const
 export const POI_ICONS = ['epingle', 'refuge', 'bivouac', 'sommet', 'vue', 'photo', 'drapeau', 'eau', 'repas', 'trophee'] as const
 export type PoiIcon = (typeof POI_ICONS)[number]
 export const POI_ICON_LABELS: Record<PoiIcon, string> = {
-  get epingle() { return t('landmarks.poiIcon.epingle') },
-  get refuge() { return t('landmarks.poiIcon.refuge') },
-  get bivouac() { return t('landmarks.poiIcon.bivouac') },
-  get sommet() { return t('landmarks.poiIcon.sommet') },
-  get vue() { return t('landmarks.poiIcon.vue') },
-  get photo() { return t('landmarks.poiIcon.photo') },
-  get drapeau() { return t('landmarks.poiIcon.drapeau') },
-  get eau() { return t('landmarks.poiIcon.eau') },
-  get repas() { return t('landmarks.poiIcon.repas') },
-  get trophee() { return t('landmarks.poiIcon.trophee') },
+  get epingle() {
+    return t('landmarks.poiIcon.epingle')
+  },
+  get refuge() {
+    return t('landmarks.poiIcon.refuge')
+  },
+  get bivouac() {
+    return t('landmarks.poiIcon.bivouac')
+  },
+  get sommet() {
+    return t('landmarks.poiIcon.sommet')
+  },
+  get vue() {
+    return t('landmarks.poiIcon.vue')
+  },
+  get photo() {
+    return t('landmarks.poiIcon.photo')
+  },
+  get drapeau() {
+    return t('landmarks.poiIcon.drapeau')
+  },
+  get eau() {
+    return t('landmarks.poiIcon.eau')
+  },
+  get repas() {
+    return t('landmarks.poiIcon.repas')
+  },
+  get trophee() {
+    return t('landmarks.poiIcon.trophee')
+  },
 }
 
 export interface FilmPoi {
@@ -408,9 +454,33 @@ export interface FilmNights {
 export const NIGHT_PART_RANGE = { min: 0, max: 20, step: 0.5 } as const
 /** The three parts of a night, with their label and tip in the settings and in the inspector of a « Nuit » junction. */
 export const NIGHT_PARTS: { key: 'duskS' | 'nightS' | 'dawnS'; label: string; tip: string }[] = [
-  { key: 'duskS', get label() { return t('light.nights.dusk') }, get tip() { return t('light.nights.duskTip') } },
-  { key: 'nightS', get label() { return t('light.nights.night') }, get tip() { return t('light.nights.nightTip') } },
-  { key: 'dawnS', get label() { return t('light.nights.dawn') }, get tip() { return t('light.nights.dawnTip') } },
+  {
+    key: 'duskS',
+    get label() {
+      return t('light.nights.dusk')
+    },
+    get tip() {
+      return t('light.nights.duskTip')
+    },
+  },
+  {
+    key: 'nightS',
+    get label() {
+      return t('light.nights.night')
+    },
+    get tip() {
+      return t('light.nights.nightTip')
+    },
+  },
+  {
+    key: 'dawnS',
+    get label() {
+      return t('light.nights.dawn')
+    },
+    get tip() {
+      return t('light.nights.dawnTip')
+    },
+  },
 ]
 export const DEFAULT_NIGHTS: FilmNights = { enabled: true, duskS: 3, nightS: 2, dawnS: 3 }
 
@@ -442,12 +512,24 @@ export interface FilmDayCards {
 }
 /** Names of the figures of a day or stage card (their chips). */
 export const DAY_CARD_FIELD_LABELS: Record<DayCardField, string> = {
-  get date() { return t('light.days.field.date') },
-  get distance() { return t('light.days.field.distance') },
-  get ascent() { return t('light.days.field.ascent') },
-  get duration() { return t('light.days.field.duration') },
-  get start() { return t('light.days.field.start') },
-  get weather() { return t('light.days.field.weather') },
+  get date() {
+    return t('light.days.field.date')
+  },
+  get distance() {
+    return t('light.days.field.distance')
+  },
+  get ascent() {
+    return t('light.days.field.ascent')
+  },
+  get duration() {
+    return t('light.days.field.duration')
+  },
+  get start() {
+    return t('light.days.field.start')
+  },
+  get weather() {
+    return t('light.days.field.weather')
+  },
 }
 
 /** The figures of a stage card that does not choose them: those it always showed. */
@@ -475,10 +557,18 @@ export const PASSAGE_KINDS = ['coupe', 'fondu-noir', 'fondu-blanc'] as const sat
 /** How long « Revoir l'étape finie » holds the high view of the stage before the passage (seconds, added to the film). */
 export const RECAP_S = 4
 export const JUNCTION_KIND_LABELS: Record<JunctionKind, string> = {
-  get coupe() { return t('film.junctionKind.coupe') },
-  get 'fondu-noir'() { return t('film.junctionKind.fondu-noir') },
-  get 'fondu-blanc'() { return t('film.junctionKind.fondu-blanc') },
-  get nuit() { return t('film.junctionKind.nuit') },
+  get coupe() {
+    return t('film.junctionKind.coupe')
+  },
+  get 'fondu-noir'() {
+    return t('film.junctionKind.fondu-noir')
+  },
+  get 'fondu-blanc'() {
+    return t('film.junctionKind.fondu-blanc')
+  },
+  get nuit() {
+    return t('film.junctionKind.nuit')
+  },
 }
 /** Time a junction is held on the clock (seconds; also its validity range in a loaded project, 0 is « Coupe »). */
 export const JUNCTION_HOLD_RANGE = { min: 0.5, max: 10, step: 0.1 } as const
@@ -673,10 +763,7 @@ export function dipAlpha(timeS: number, cutS: number, lengthS: number): number {
  * (`openingS`), the closing's on its end; the stronger one where they meet (a very short flight). A pure function of
  * the film time, drawn by the overlay in the preview and the export alike.
  */
-export function transitionDipAt(
-  film: Pick<Film, 'opening' | 'closing'>,
-  time: { timeS: number; openingS: number; flightS: number },
-): TransitionDip | null {
+export function transitionDipAt(film: Pick<Film, 'opening' | 'closing'>, time: { timeS: number; openingS: number; flightS: number }): TransitionDip | null {
   let dip: TransitionDip | null = null
   const cuts: [FilmShot, number][] = [
     [film.opening, time.openingS],
@@ -906,12 +993,7 @@ const keyList = (keys: unknown) => keys === undefined || (Array.isArray(keys) &&
 export function isValidNights(nights: FilmNights): boolean {
   const part = (v: unknown) => within(v, NIGHT_PART_RANGE.min, NIGHT_PART_RANGE.max)
   return (
-    typeof nights.enabled === 'boolean' &&
-    part(nights.duskS) &&
-    part(nights.nightS) &&
-    part(nights.dawnS) &&
-    keyList(nights.skipped) &&
-    keyList(nights.added)
+    typeof nights.enabled === 'boolean' && part(nights.duskS) && part(nights.nightS) && part(nights.dawnS) && keyList(nights.skipped) && keyList(nights.added)
   )
 }
 
@@ -966,7 +1048,8 @@ function hasValidJunctions(film: Film): boolean {
     (film.junctionDefault === undefined || isValidJunctionDefault(film.junctionDefault)) &&
     (film.firstCard === undefined || isValidJunctionCard(film.firstCard)) &&
     (film.stageDurations === undefined ||
-      (isRecord(film.stageDurations) && Object.entries(film.stageDurations).every(([id, s]) => isId(id) && within(s, STAGE_DURATION_RANGE.min, STAGE_DURATION_RANGE.max))))
+      (isRecord(film.stageDurations) &&
+        Object.entries(film.stageDurations).every(([id, s]) => isId(id) && within(s, STAGE_DURATION_RANGE.min, STAGE_DURATION_RANGE.max))))
   )
 }
 
@@ -985,7 +1068,17 @@ export function isValidFilm(film: Film): boolean {
   if (!film.cameraKeys.every(isValidCameraKey) || !film.pois.every(isValidPoi) || !isValidNights(film.nights)) return false
   if (!film.paramKeys.every(isValidParamKey) || !film.markerKeys.every(isValidMarkerKey)) return false
   if (!hasValidJunctions(film)) return false
-  const ids = [...film.stops, ...film.speeds, ...film.cameraKeys, ...film.paramKeys, ...film.markerKeys, ...film.texts, ...film.media, ...film.audio, ...film.pois].map((item) => item.id)
+  const ids = [
+    ...film.stops,
+    ...film.speeds,
+    ...film.cameraKeys,
+    ...film.paramKeys,
+    ...film.markerKeys,
+    ...film.texts,
+    ...film.media,
+    ...film.audio,
+    ...film.pois,
+  ].map((item) => item.id)
   return new Set(ids).size === ids.length
 }
 

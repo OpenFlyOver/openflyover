@@ -93,7 +93,8 @@ function lineOf(geometry: unknown): LonLat[] | null {
   for (const pair of geometry.coordinates as unknown[]) {
     if (!Array.isArray(pair)) return null
     const [lon, lat] = pair as unknown[]
-    if (typeof lon !== 'number' || typeof lat !== 'number' || !Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon) > 180 || Math.abs(lat) > 90) return null
+    if (typeof lon !== 'number' || typeof lat !== 'number' || !Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon) > 180 || Math.abs(lat) > 90)
+      return null
     line.push({ lon, lat })
   }
   return line.length >= 2 ? line : null

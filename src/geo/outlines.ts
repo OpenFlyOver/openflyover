@@ -9,7 +9,13 @@ const OUTLINE_MARGIN_DEG = 0.015
 /** True when `at` lies inside one of the rings (even-odd rule), or within OUTLINE_MARGIN_DEG of one. */
 export function insideOutline({ lon, lat }: LonLat, outline: Outline): boolean {
   const m = OUTLINE_MARGIN_DEG
-  const around: [number, number][] = [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]]
+  const around: [number, number][] = [
+    [0, 0],
+    [m, 0],
+    [-m, 0],
+    [0, m],
+    [0, -m],
+  ]
   return around.some(([dx, dy]) => insideRings(lon + dx, lat + dy, outline))
 }
 

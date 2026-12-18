@@ -137,10 +137,7 @@ export function frenchTypography(text: string): string {
 export function template(key: MessageKey, vars?: Partial<Vars>): string {
   const entry = lookup(current, key) ?? lookup(DEFAULT_LANGUAGE, key)
   if (entry === undefined) return key
-  const text =
-    typeof entry === 'string'
-      ? entry
-      : ((typeof vars?.count === 'number' ? entry[pluralCategory(vars.count)] : undefined) ?? entry.other)
+  const text = typeof entry === 'string' ? entry : ((typeof vars?.count === 'number' ? entry[pluralCategory(vars.count)] : undefined) ?? entry.other)
   return typography && current === 'fr' ? frenchTypography(text) : text
 }
 

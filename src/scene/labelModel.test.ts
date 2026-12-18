@@ -115,12 +115,24 @@ describe('label texts and sources', () => {
     expect(portraitLabelBoost(1080, 1350)).toBeCloseTo(1.17, 2)
     expect(portraitLabelBoost(1080, 1080)).toBe(1)
     expect(portraitLabelBoost(1920, 1080)).toBe(1)
-    expect(withLabelDefaults({ climbs: false, waypoints: true })).toEqual({ climbs: false, waypoints: true, kmStep: 0, endpoints: false, photos: false, photoPins: true, size: 1, rangeKm: 70 })
+    expect(withLabelDefaults({ climbs: false, waypoints: true })).toEqual({
+      climbs: false,
+      waypoints: true,
+      kmStep: 0,
+      endpoints: false,
+      photos: false,
+      photoPins: true,
+      size: 1,
+      rangeKm: 70,
+    })
     expect(withLabelDefaults({ climbs: true, waypoints: true, kmStep: 5 })).toMatchObject({ kmStep: 5 })
   })
 
   it('a project saved before « Photos sur le relief » keeps its film as it was; the setting is kept when it is there', () => {
-    expect(upgradeLabelSettings({ waypoints: true, kmStep: 0, endpoints: false, photos: true, size: 1, rangeKm: 70 })).toMatchObject({ photos: true, photoPins: false })
+    expect(upgradeLabelSettings({ waypoints: true, kmStep: 0, endpoints: false, photos: true, size: 1, rangeKm: 70 })).toMatchObject({
+      photos: true,
+      photoPins: false,
+    })
     expect(upgradeLabelSettings({ photoPins: true })).toMatchObject({ photoPins: true })
     expect(upgradeLabelSettings({ photoPins: false })).toMatchObject({ photoPins: false })
     expect(DEFAULT_LABELS.photoPins).toBe(true)
@@ -269,9 +281,20 @@ describe('screen-space rules', () => {
   it('a faint label (far, half hidden by the relief) does not take the place of a clearer one', () => {
     const rect = (left: number) => ({ left, top: 0, right: left + 100, bottom: 30 })
     // the faint one has the higher priority but only fills the places the others leave free
-    expect(resolveOverlaps([{ rect: rect(0), priority: 150, faint: true }, { rect: rect(50), priority: 20 }, { rect: rect(300), priority: 10, faint: true }])).toEqual([false, true, true])
+    expect(
+      resolveOverlaps([
+        { rect: rect(0), priority: 150, faint: true },
+        { rect: rect(50), priority: 20 },
+        { rect: rect(300), priority: 10, faint: true },
+      ]),
+    ).toEqual([false, true, true])
     // two faint ones still resolve between themselves by priority
-    expect(resolveOverlaps([{ rect: rect(0), priority: 20, faint: true }, { rect: rect(50), priority: 30, faint: true }])).toEqual([false, true])
+    expect(
+      resolveOverlaps([
+        { rect: rect(0), priority: 20, faint: true },
+        { rect: rect(50), priority: 30, faint: true },
+      ]),
+    ).toEqual([false, true])
     expect(FAINT_OPACITY).toBeGreaterThan(0)
     expect(FAINT_OPACITY).toBeLessThan(1)
   })

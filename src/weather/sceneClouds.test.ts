@@ -263,8 +263,7 @@ describe('cloudCoverField and zonedCloudsFrom', () => {
   }
   // clear in the west, overcast low clouds 44 km further east
   const series: WeatherSeries = { time: [0, 3_600_000], stations: [station(6.5, 45.9, 0), station(7.1, 45.9, 100, 0, 0)] }
-  const lowLayer = (field: NonNullable<ReturnType<typeof cloudCoverField>>) =>
-    Array.from({ length: field.size * field.size }, (_, i) => field.data[i * 4])
+  const lowLayer = (field: NonNullable<ReturnType<typeof cloudCoverField>>) => Array.from({ length: field.size * field.size }, (_, i) => field.data[i * 4])
 
   it('is clear where the stations are clear and covered where they are covered', () => {
     const field = cloudCoverField(series, 1_800_000, frame)!

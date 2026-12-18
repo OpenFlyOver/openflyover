@@ -275,10 +275,8 @@ export function isTauriRuntime(scope: object): boolean {
 export function detectCapabilities(scope: object): Capabilities {
   return {
     isDesktop: isTauriRuntime(scope),
-    videoEncoder:
-      typeof (scope as { VideoEncoder?: unknown }).VideoEncoder === 'function' ? 'webcodecs' : isTauriRuntime(scope) ? 'native' : null,
-    canStreamToDisk:
-      isTauriRuntime(scope) || typeof (scope as { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function',
+    videoEncoder: typeof (scope as { VideoEncoder?: unknown }).VideoEncoder === 'function' ? 'webcodecs' : isTauriRuntime(scope) ? 'native' : null,
+    canStreamToDisk: isTauriRuntime(scope) || typeof (scope as { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function',
     sharesFiles:
       !isTauriRuntime(scope) &&
       typeof (scope as { showSaveFilePicker?: unknown }).showSaveFilePicker !== 'function' &&
@@ -367,9 +365,7 @@ export const EVICTABLE_KEY_PREFIX = 'openflyover.osm.'
  * A write refused because the storage is full first drops the evictable cache (`EVICTABLE_KEY_PREFIX`), then retries once,
  * so that the preferences, the queue or the Strava login are not lost to a cache.
  */
-export function keyValueStore(
-  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'> | null,
-): KeyValueStore {
+export function keyValueStore(storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'> | null): KeyValueStore {
   /** values the storage refused, for this session */
   const memory = new Map<string, string>()
   return {

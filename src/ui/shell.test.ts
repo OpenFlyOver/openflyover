@@ -310,7 +310,12 @@ describe('parsePreferences', () => {
     expect(parsePreferences('{"whatsNewSeen":2}').whatsNewSeen).toBe('')
     expect(parsePreferences('{"timelineMagnet":false}').timelineMagnet).toBe(false)
     expect(parsePreferences('{"timelineMagnet":"non"}').timelineMagnet).toBe(true)
-    expect(parsePreferences('{"timelineSnap":{"ruler":false,"blocks":"non","x":false}}').timelineSnap).toEqual({ playhead: true, blocks: true, ruler: false, marks: true })
+    expect(parsePreferences('{"timelineSnap":{"ruler":false,"blocks":"non","x":false}}').timelineSnap).toEqual({
+      playhead: true,
+      blocks: true,
+      ruler: false,
+      marks: true,
+    })
     expect(parsePreferences('{"timelineFrames":true}').timelineFrames).toBe(true)
     expect(parsePreferences('{"timelineFrames":1}').timelineFrames).toBe(false)
     expect(parsePreferences('{"previewQuality":"light"}').previewQuality).toBe('light')

@@ -13,13 +13,27 @@ export const OVERLAY_STYLES = ['editorial', 'broadcast', 'app', 'neon', 'cinema'
 export type OverlayStyleId = (typeof OVERLAY_STYLES)[number]
 
 export const OVERLAY_STYLE_LABELS: Record<OverlayStyleId, string> = {
-  get editorial() { return t('overlay.style.editorial') },
-  get broadcast() { return t('overlay.style.broadcast') },
-  get app() { return t('overlay.style.app') },
-  get neon() { return t('overlay.style.neon') },
-  get cinema() { return t('overlay.style.cinema') },
-  get journal() { return t('overlay.style.journal') },
-  get tableau() { return t('overlay.style.tableau') },
+  get editorial() {
+    return t('overlay.style.editorial')
+  },
+  get broadcast() {
+    return t('overlay.style.broadcast')
+  },
+  get app() {
+    return t('overlay.style.app')
+  },
+  get neon() {
+    return t('overlay.style.neon')
+  },
+  get cinema() {
+    return t('overlay.style.cinema')
+  },
+  get journal() {
+    return t('overlay.style.journal')
+  },
+  get tableau() {
+    return t('overlay.style.tableau')
+  },
 }
 
 /** Styles that existed for a short while and were dropped, each with the style an old project is opened in. */
@@ -38,9 +52,15 @@ export type TextBacking = (typeof TEXT_BACKINGS)[number]
 export const DEFAULT_TEXT_BACKING: TextBacking = 'blur'
 
 export const TEXT_BACKING_LABELS: Record<TextBacking, string> = {
-  get blur() { return t('overlay.backing.blur') },
-  get shadow() { return t('overlay.backing.shadow') },
-  get outline() { return t('overlay.backing.outline') },
+  get blur() {
+    return t('overlay.backing.blur')
+  },
+  get shadow() {
+    return t('overlay.backing.shadow')
+  },
+  get outline() {
+    return t('overlay.backing.outline')
+  },
 }
 
 /** Kinds of 3D label, each with its own colour (the stripe, the dot and the pin of the label; same ids as `LandmarkKind`). */
@@ -48,17 +68,39 @@ export const LABEL_KINDS = ['climb', 'pass', 'peak', 'waypoint', 'water', 'hut',
 export type LabelKind = (typeof LABEL_KINDS)[number]
 
 export const LABEL_KIND_LABELS: Record<LabelKind, string> = {
-  get climb() { return t('overlay.labelKind.climb') },
-  get pass() { return t('overlay.labelKind.pass') },
-  get peak() { return t('overlay.labelKind.peak') },
-  get waypoint() { return t('overlay.labelKind.waypoint') },
-  get water() { return t('overlay.labelKind.water') },
-  get hut() { return t('overlay.labelKind.hut') },
-  get place() { return t('overlay.labelKind.place') },
-  get other() { return t('overlay.labelKind.other') },
-  get poi() { return t('overlay.labelKind.poi') },
-  get km() { return t('overlay.labelKind.km') },
-  get endpoint() { return t('overlay.labelKind.endpoint') },
+  get climb() {
+    return t('overlay.labelKind.climb')
+  },
+  get pass() {
+    return t('overlay.labelKind.pass')
+  },
+  get peak() {
+    return t('overlay.labelKind.peak')
+  },
+  get waypoint() {
+    return t('overlay.labelKind.waypoint')
+  },
+  get water() {
+    return t('overlay.labelKind.water')
+  },
+  get hut() {
+    return t('overlay.labelKind.hut')
+  },
+  get place() {
+    return t('overlay.labelKind.place')
+  },
+  get other() {
+    return t('overlay.labelKind.other')
+  },
+  get poi() {
+    return t('overlay.labelKind.poi')
+  },
+  get km() {
+    return t('overlay.labelKind.km')
+  },
+  get endpoint() {
+    return t('overlay.labelKind.endpoint')
+  },
 }
 
 /** The nine anchors of the safe area. */
@@ -76,18 +118,49 @@ export const OVERLAY_ANCHORS = [
 export type OverlayAnchor = (typeof OVERLAY_ANCHORS)[number]
 
 export const OVERLAY_ANCHOR_LABELS: Record<OverlayAnchor, string> = {
-  get 'top-left'() { return t('overlay.anchor.top-left') },
-  get 'top-center'() { return t('overlay.anchor.top-center') },
-  get 'top-right'() { return t('overlay.anchor.top-right') },
-  get 'middle-left'() { return t('overlay.anchor.middle-left') },
-  get center() { return t('overlay.anchor.center') },
-  get 'middle-right'() { return t('overlay.anchor.middle-right') },
-  get 'bottom-left'() { return t('overlay.anchor.bottom-left') },
-  get 'bottom-center'() { return t('overlay.anchor.bottom-center') },
-  get 'bottom-right'() { return t('overlay.anchor.bottom-right') },
+  get 'top-left'() {
+    return t('overlay.anchor.top-left')
+  },
+  get 'top-center'() {
+    return t('overlay.anchor.top-center')
+  },
+  get 'top-right'() {
+    return t('overlay.anchor.top-right')
+  },
+  get 'middle-left'() {
+    return t('overlay.anchor.middle-left')
+  },
+  get center() {
+    return t('overlay.anchor.center')
+  },
+  get 'middle-right'() {
+    return t('overlay.anchor.middle-right')
+  },
+  get 'bottom-left'() {
+    return t('overlay.anchor.bottom-left')
+  },
+  get 'bottom-center'() {
+    return t('overlay.anchor.bottom-center')
+  },
+  get 'bottom-right'() {
+    return t('overlay.anchor.bottom-right')
+  },
 }
 
-export const COUNTER_IDS = ['distance', 'altitude', 'ascent', 'slope', 'time', 'clock', 'speed', 'pace', 'heartRate', 'power', 'temperature', 'outings'] as const
+export const COUNTER_IDS = [
+  'distance',
+  'altitude',
+  'ascent',
+  'slope',
+  'time',
+  'clock',
+  'speed',
+  'pace',
+  'heartRate',
+  'power',
+  'temperature',
+  'outings',
+] as const
 /** Counters added after the first saved format: off in older projects and presets (`withOverlayDefaults`). */
 const COUNTERS_ADDED: readonly CounterId[] = ['slope', 'clock', 'pace', 'power', 'temperature', 'outings']
 /** The counters of a « Bilan »: the figures that add up over the outings (the others have no meaning there). */
@@ -132,13 +205,27 @@ export const OVERLAY_FONT_IDS = ['fraunces', 'plex', 'plex-condensed', 'barlow',
 export type OverlayFontId = (typeof OVERLAY_FONT_IDS)[number]
 
 export const OVERLAY_FONT_LABELS: Record<OverlayFontId, string> = {
-  get fraunces() { return t('overlay.font.fraunces') },
-  get plex() { return t('overlay.font.plex') },
-  get 'plex-condensed'() { return t('overlay.font.plex-condensed') },
-  get barlow() { return t('overlay.font.barlow') },
-  get georgia() { return t('overlay.font.georgia') },
-  get system() { return t('overlay.font.system') },
-  get mono() { return t('overlay.font.mono') },
+  get fraunces() {
+    return t('overlay.font.fraunces')
+  },
+  get plex() {
+    return t('overlay.font.plex')
+  },
+  get 'plex-condensed'() {
+    return t('overlay.font.plex-condensed')
+  },
+  get barlow() {
+    return t('overlay.font.barlow')
+  },
+  get georgia() {
+    return t('overlay.font.georgia')
+  },
+  get system() {
+    return t('overlay.font.system')
+  },
+  get mono() {
+    return t('overlay.font.mono')
+  },
 }
 
 /**
@@ -217,7 +304,19 @@ export interface TitleCardSettings extends Sized, CardExtras {
 }
 
 /** Figures a card can show, in the order it draws them (`outings`: only a « Bilan » has them). */
-export const CARD_FIGURES = ['outings', 'distance', 'ascent', 'descent', 'maxAltitude', 'minAltitude', 'time', 'maxSpeed', 'avgSpeed', 'avgPace', 'date'] as const
+export const CARD_FIGURES = [
+  'outings',
+  'distance',
+  'ascent',
+  'descent',
+  'maxAltitude',
+  'minAltitude',
+  'time',
+  'maxSpeed',
+  'avgSpeed',
+  'avgPace',
+  'date',
+] as const
 export type CardFigure = (typeof CARD_FIGURES)[number]
 /** The figures of the closing card until others are chosen: those it always showed. */
 export const END_CARD_FIGURES: readonly CardFigure[] = ['distance', 'ascent', 'maxAltitude', 'time', 'maxSpeed']
@@ -331,7 +430,20 @@ export const DEFAULT_OVERLAY: OverlaySettings = {
     enabled: true,
     anchor: 'top-left',
     size: 1,
-    fields: { distance: true, altitude: true, ascent: true, slope: false, time: true, clock: false, speed: false, pace: false, heartRate: false, power: false, temperature: false, outings: true },
+    fields: {
+      distance: true,
+      altitude: true,
+      ascent: true,
+      slope: false,
+      time: true,
+      clock: false,
+      speed: false,
+      pace: false,
+      heartRate: false,
+      power: false,
+      temperature: false,
+      outings: true,
+    },
   },
   profile: { enabled: true, anchor: 'top-right', width: 0.3, height: 0.12 },
   logos: [DEFAULT_LOGO],
@@ -418,7 +530,16 @@ export function withStyleLayout(overlay: OverlaySettings, style: OverlayStyleId)
     const { free: _free, ...rest } = overlay[key]
     return { ...rest, ...layout[key] } as OverlaySettings[K]
   }
-  return { ...overlay, style, title: place('title'), end: place('end'), counters: place('counters'), profile: place('profile'), minimap: place('minimap'), weather: place('weather') }
+  return {
+    ...overlay,
+    style,
+    title: place('title'),
+    end: place('end'),
+    counters: place('counters'),
+    profile: place('profile'),
+    minimap: place('minimap'),
+    weather: place('weather'),
+  }
 }
 
 /** Is widget `key` where the structure of the style draws it (a slot of the style, no free position)? Else it is an ordinary widget. */
@@ -597,7 +718,13 @@ const validExtras = (c: CardExtras) =>
 
 const validWindow = (w: CardWindow | undefined) =>
   w === undefined ||
-  (isRecord(w) && typeof w.startS === 'number' && typeof w.endS === 'number' && within(w.startS, 0, CARD_WINDOW_MAX_S) && within(w.endS, 0, CARD_WINDOW_MAX_S) && w.endS > w.startS && (w.toEnd === undefined || typeof w.toEnd === 'boolean'))
+  (isRecord(w) &&
+    typeof w.startS === 'number' &&
+    typeof w.endS === 'number' &&
+    within(w.startS, 0, CARD_WINDOW_MAX_S) &&
+    within(w.endS, 0, CARD_WINDOW_MAX_S) &&
+    w.endS > w.startS &&
+    (w.toEnd === undefined || typeof w.toEnd === 'boolean'))
 
 /**
  * Value checks of overlay settings whose JSON shape is already known to match `DEFAULT_OVERLAY`

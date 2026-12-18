@@ -46,15 +46,13 @@ export function DiagnosticRow() {
     <section aria-label={t('settings.diagnostic.title')}>
       <SettingRow label={t('settings.diagnostic.title')} value={t('settings.diagnostic.value')}>
         <p className="type-hint">{t('settings.diagnostic.hint')}</p>
-        <Button onClick={() => showDiagnostic(currentReport())}>
-          {t('settings.diagnostic.show')}
-        </Button>
+        <Button onClick={() => showDiagnostic(currentReport())}>{t('settings.diagnostic.show')}</Button>
         <Checkbox
           checked={noEncoding}
           onChange={(on) => {
-              setNoEncodingTest(on)
-              setNoEncoding(on)
-            }}
+            setNoEncodingTest(on)
+            setNoEncoding(on)
+          }}
         >
           {t('settings.diagnostic.noEncoding')}
         </Checkbox>
@@ -62,7 +60,9 @@ export function DiagnosticRow() {
         {cost ? (
           <>
             <p className="type-hint" role="status">
-              {cost.total === 0 ? t('settings.diagnostic.layerCostStarting') : t('settings.diagnostic.layerCostRunning', { index: cost.index, total: cost.total, label: cost.label })}
+              {cost.total === 0
+                ? t('settings.diagnostic.layerCostStarting')
+                : t('settings.diagnostic.layerCostRunning', { index: cost.index, total: cost.total, label: cost.label })}
             </p>
             <Button onClick={() => (canceled.current = true)}>{t('settings.diagnostic.layerCostCancel')}</Button>
           </>

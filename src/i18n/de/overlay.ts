@@ -174,7 +174,8 @@ const messages: Messages['overlay'] = {
   'panel.logoMax': 'Höchstens {max} Logos.',
   'panel.opacity': 'Deckkraft',
   'panel.freeText': 'Freier Text',
-  'panel.freeTextHint': 'Während des ganzen Films angezeigt. Für einen Text zu einem bestimmten Zeitpunkt fügen Sie ihn auf der Spur „Texte“ der Zeitleiste hinzu (Schaltfläche T).',
+  'panel.freeTextHint':
+    'Während des ganzen Films angezeigt. Für einen Text zu einem bestimmten Zeitpunkt fügen Sie ihn auf der Spur „Texte“ der Zeitleiste hinzu (Schaltfläche T).',
   'panel.text': 'Text',
   'panel.textPlaceholder': 'Z. B.: mit Marie und Paul',
   'panel.credits': 'Quellenangaben',
@@ -201,7 +202,8 @@ const messages: Messages['overlay'] = {
   'panel.creditsMode.short': 'Dezent',
   'panel.creditsMode.full': 'Vollständig',
   'panel.creditsMode.end': 'Nur am Ende',
-  'panel.creditsHint': 'Dezent: die Namen der Quellen in Kapitälchen in einer Ecke, dann die vollständigen Angaben am Ende des Films. Vollständig: der ganze Satz während des ganzen Films in der Ecke, dann am Ende. Nur am Ende: nichts während des Films (außer Open-Meteo, solange das Wetter angezeigt wird, wie es seine Lizenz verlangt, und Esri, dessen Bedingungen eine stets sichtbare Nennung bei der Karte verlangen). In jedem Fall endet der Film mit den Quellen: sie müssen immer genannt werden.',
+  'panel.creditsHint':
+    'Dezent: die Namen der Quellen in Kapitälchen in einer Ecke, dann die vollständigen Angaben am Ende des Films. Vollständig: der ganze Satz während des ganzen Films in der Ecke, dann am Ende. Nur am Ende: nichts während des Films (außer Open-Meteo, solange das Wetter angezeigt wird, wie es seine Lizenz verlangt, und Esri, dessen Bedingungen eine stets sichtbare Nennung bei der Karte verlangen). In jedem Fall endet der Film mit den Quellen: sie müssen immer genannt werden.',
 }
 
 export default messages
