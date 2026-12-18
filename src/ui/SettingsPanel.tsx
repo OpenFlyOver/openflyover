@@ -657,7 +657,7 @@ export function MapSettings() {
   return (
     <>
       {/* the imagery source is left out of the marker: the import picks it per region (IGN, swisstopo) */}
-      <PanelSection title={t('light.map.background')} summary={getImagerySource(settings.imagerySourceId).name} keys={['terrainSourceId', 'imageryZoomOffset', 'imageryVivid', 'water', 'forest']}>
+      <PanelSection title={t('light.map.background')} summary={getImagerySource(settings.imagerySourceId).name} keys={['imageryZoomOffset', 'imageryVivid', 'water', 'forest']}>
         <div className="field">
           <label className="type-label" htmlFor={imageryId}>
             {t('light.map.imagery')}
@@ -723,7 +723,9 @@ export function MapSettings() {
             <p className="type-hint">{t('light.map.imageryDetailHint')}</p>
           </fieldset>
         </SettingRow>
+      </PanelSection>
 
+      <PanelSection title={t('light.map.terrain')} summary={`${t('light.map.exaggeration')} ×${formatNumber(settings.exaggeration, 1)}`} keys={['exaggeration', 'demClean', 'terrainSourceId']}>
         <SettingRow label={t('light.map.terrainSource')} value={terrainName} paths={['terrainSourceId']} min="expert">
           <div className="field">
             <label className="type-label" htmlFor={terrainId}>
@@ -737,9 +739,7 @@ export function MapSettings() {
             />
           </div>
         </SettingRow>
-      </PanelSection>
 
-      <PanelSection title={t('light.map.terrain')} summary={`${t('light.map.exaggeration')} ×${formatNumber(settings.exaggeration, 1)}`} keys={['exaggeration', 'demClean']}>
         <RangeField
           label={t('light.map.exaggeration')}
           tip={t('light.map.exaggerationTip')}

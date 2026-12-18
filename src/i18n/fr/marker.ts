@@ -41,6 +41,7 @@ export default {
   'image.hint': 'Photo ou avatar, recadré en rond. En parallèle, les autres traces gardent leur boule.',
   'track.solid': 'Unie',
   'track.title': 'Style de la trace',
+  'track.animationGroup': 'Animation',
   'track.lineGroup': 'Ligne',
   'track.haloGroup': 'Halo',
   'track.drawOn': 'Trace qui se dessine',

@@ -43,6 +43,7 @@ const messages: Messages['marker'] = {
   'image.hint': 'Foto o avatar, ritagliato in tondo. In parallelo, le altre tracce mantengono la loro pallina.',
   'track.solid': 'Uniforme',
   'track.title': 'Stile della traccia',
+  'track.animationGroup': 'Animazione',
   'track.lineGroup': 'Linea',
   'track.haloGroup': 'Alone',
   'track.drawOn': 'Traccia che si disegna',
