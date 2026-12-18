@@ -725,6 +725,14 @@ export default function App() {
                 </Tab>
               )}
             </TabList>
+            {/* the search reaches every setting of the editor: the express path has none of them to find */}
+            {!express && (
+              <Tip text={withShortcut(t('shell.search.title'), 'search')} side="right">
+                <button type="button" className="rail-toggle" data-testid="rail-search" onClick={() => setSearchOpen(true)} disabled={exporting} aria-label={t('shell.search.title')}>
+                  <Icon name="search" />
+                </button>
+              </Tip>
+            )}
             <Tip text={withShortcut(shell.collapsed ? t('shell.rail.expand') : t('shell.rail.collapse'), 'toggle-panel')} side="right">
               <button
                 type="button"
