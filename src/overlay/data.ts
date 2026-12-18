@@ -357,10 +357,18 @@ export function prepareOverlayFilm(
   if (!sequence) return { whole: prepareOverlayTrack(track, weather) }
   // a « Bilan » has no weather per outing: the first track's series would land on whichever stage has its id
   const stages = sequence.stages.map((s) =>
-    prepareOverlayTrack(s.track, sequence.bilan ? undefined : (weatherTrackId === undefined ? s.index === 0 : s.track.id === weatherTrackId) ? weather : stageWeather?.[s.track.id]?.series),
+    prepareOverlayTrack(
+      s.track,
+      sequence.bilan
+        ? undefined
+        : (weatherTrackId === undefined ? s.index === 0 : s.track.id === weatherTrackId)
+          ? weather
+          : stageWeather?.[s.track.id]?.series,
+    ),
   )
   const whole = prepareOverlayTrack(track)
-  if (sequence.bilan) return { whole: { ...whole, stats: bilanStats(whole.stats, sequence) }, sequence, stages, before: figuresBefore(sequence.stages.map((s) => s.track)) }
+  if (sequence.bilan)
+    return { whole: { ...whole, stats: bilanStats(whole.stats, sequence) }, sequence, stages, before: figuresBefore(sequence.stages.map((s) => s.track)) }
   return { whole: { ...whole, stats: sequenceStats(whole.stats, sequence, stages) }, sequence, stages }
 }
 
@@ -515,7 +523,12 @@ export function stageCardAt(
 function regionLine(region: BilanRegion): string {
   const { figures } = region
   const month = (ms: number) => formatDate(ms, { month: 'long', year: 'numeric' })
-  const period = region.fromMs === undefined || region.toMs === undefined ? '' : month(region.fromMs) === month(region.toMs) ? month(region.fromMs) : `${month(region.fromMs)} – ${month(region.toMs)}`
+  const period =
+    region.fromMs === undefined || region.toMs === undefined
+      ? ''
+      : month(region.fromMs) === month(region.toMs)
+        ? month(region.fromMs)
+        : `${month(region.fromMs)} – ${month(region.toMs)}`
   const ascent = figures.ascentM === undefined ? '' : t('overlay.draw.regionAscent', { ascent: formatNumber(figures.ascentM) })
   return [t('overlay.draw.regionOutings', { count: region.stageCount }), formatDistance(figures.distanceM), ascent, period].filter(Boolean).join(' · ')
 }
@@ -525,7 +538,11 @@ function regionLine(region: BilanRegion): string {
  * (`time.dayCardsS`) is the latest one passed, for the film's duration, never past the start of the next day; null
  * outside the window or when the days have no cards. `figures` are those of the days (`dayFigures`).
  */
-export function dayCardAt(figures: readonly DayFigures[], time: OverlayTime, cards: Pick<FilmDayCards, 'enabled' | 'durationS' | 'anchor' | 'free' | 'size' | 'fields' | 'title' | 'overrides'> | undefined): DayCard | null {
+export function dayCardAt(
+  figures: readonly DayFigures[],
+  time: OverlayTime,
+  cards: Pick<FilmDayCards, 'enabled' | 'durationS' | 'anchor' | 'free' | 'size' | 'fields' | 'title' | 'overrides'> | undefined,
+): DayCard | null {
   const starts = time.dayCardsS
   if (!cards?.enabled || !starts || starts.length === 0 || figures.length !== starts.length) return null
   let k = starts.length - 1
@@ -610,10 +627,15 @@ export function creditEntries(sources: CreditSources): CreditEntry[] {
   return [
     { line: t('overlay.draw.credits.relief', { source: terrain.attribution }), url: SOURCE_PAGES[terrain.id] ?? '' },
     { line: t('overlay.draw.credits.imagery', { source: imagery.attribution }), url: SOURCE_PAGES[imagery.id] ?? '' },
-    ...(globeCredited(sources) ? [{ line: t('overlay.draw.credits.imagery', { source: getImagerySource(GLOBE_SOURCE_ID).attribution }), url: SOURCE_PAGES[GLOBE_SOURCE_ID] }] : []),
+    ...(globeCredited(sources)
+      ? [{ line: t('overlay.draw.credits.imagery', { source: getImagerySource(GLOBE_SOURCE_ID).attribution }), url: SOURCE_PAGES[GLOBE_SOURCE_ID] }]
+      : []),
     ...(sources.weather ? [{ line: openMeteoAttribution(), url: OPEN_METEO_PAGE }] : []),
     ...(sources.landmarks ? [{ line: osmCreditLine(sources), url: OSM_PAGE }] : []),
-    ...(sources.models ?? []).map((model) => ({ line: t('overlay.draw.credits.model', { title: model.title, author: model.author, license: model.license }), url: model.sourceUrl })),
+    ...(sources.models ?? []).map((model) => ({
+      line: t('overlay.draw.credits.model', { title: model.title, author: model.author, license: model.license }),
+      url: model.sourceUrl,
+    })),
   ]
 }
 
@@ -660,7 +682,9 @@ export function overlayShortCredits(sources: CreditSources): string[] {
     ...(globeCredited(sources) ? [getImagerySource(GLOBE_SOURCE_ID).attribution] : []),
     ...(sources.landmarks ? [OSM_SHORT] : []),
     ...(sources.weather ? [OPEN_METEO_SHORT] : []),
-    ...(sources.models ?? []).filter((model) => model.required).map((model) => t('overlay.draw.credits.model', { title: model.title, author: model.author, license: model.license })),
+    ...(sources.models ?? [])
+      .filter((model) => model.required)
+      .map((model) => t('overlay.draw.credits.model', { title: model.title, author: model.author, license: model.license })),
   ]
   // OpenTopoMap's credit already names OpenStreetMap
   const namesOsm = items.some((item) => item.startsWith(`${OSM_SHORT},`))

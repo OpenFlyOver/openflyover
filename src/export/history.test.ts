@@ -59,15 +59,30 @@ describe('summariseSettings', () => {
     expect(summary.lens).toEqual(settings.lens)
     // no film, track, overlay, title or poster text
     expect(Object.keys(summary).sort()).toEqual(
-      ['atmosphere', 'camera', 'clouds', 'imagery', 'imageryZoom', 'lens', 'shadows', 'sunDate', 'sunFromTrack', 'sunHour', 'snow', 'forest', 'terrain', 'tier', 'water'].sort(),
+      [
+        'atmosphere',
+        'camera',
+        'clouds',
+        'imagery',
+        'imageryZoom',
+        'lens',
+        'shadows',
+        'sunDate',
+        'sunFromTrack',
+        'sunHour',
+        'snow',
+        'forest',
+        'terrain',
+        'tier',
+        'water',
+      ].sort(),
     )
   })
 })
 
 describe('effective render values', () => {
   const withClouds = (quality: Settings['clouds']['quality']): Settings => ({ ...DEFAULT_SETTINGS, clouds: { ...DEFAULT_SETTINGS.clouds, quality } })
-  const rendered = (quality: 'standard' | 'high' | 'max', settings: Settings) =>
-    entryOf({ ...RECORD, request: { ...RECORD.request, quality }, settings })
+  const rendered = (quality: 'standard' | 'high' | 'max', settings: Settings) => entryOf({ ...RECORD, request: { ...RECORD.request, quality }, settings })
 
   it('records what the export quality made the export use, not the project value', () => {
     const [low, mid, high] = (['standard', 'high', 'max'] as const).map((q) => rendered(q, withClouds('auto')).settings)
@@ -98,7 +113,10 @@ describe('effective render values', () => {
 
   it('still reads an entry recorded before the tiers (same version, no tier field)', () => {
     const { tier: _tier, ...old } = entry(1).settings
-    const raw = JSON.stringify({ v: 1, entries: [{ ...entry(1), settings: { ...old, clouds: { mode: 'meteo', quality: 'high', coverage: 0.4, seaRender: 'volume' } } }] })
+    const raw = JSON.stringify({
+      v: 1,
+      entries: [{ ...entry(1), settings: { ...old, clouds: { mode: 'meteo', quality: 'high', coverage: 0.4, seaRender: 'volume' } } }],
+    })
     const [parsed] = parseHistory(raw)
     expect(parsed.settings.tier).toBeUndefined()
     expect(parsed.settings.clouds?.quality).toBe('high')
@@ -196,7 +214,16 @@ describe('parseHistory', () => {
     const good = entry(5)
     const raw = JSON.stringify({
       v: HISTORY_VERSION,
-      entries: [entry(1), null, 'x', { ...good, outcome: 'weird' }, { ...good, id: 'b', width: -1 }, { ...good, id: 'c', fps: 'fast' }, { ...good, id: 'd', quality: 'ultra' }, good],
+      entries: [
+        entry(1),
+        null,
+        'x',
+        { ...good, outcome: 'weird' },
+        { ...good, id: 'b', width: -1 },
+        { ...good, id: 'c', fps: 'fast' },
+        { ...good, id: 'd', quality: 'ultra' },
+        good,
+      ],
     })
     expect(parseHistory(raw).map((e) => e.at)).toEqual([5, 1])
   })
@@ -296,7 +323,14 @@ describe('reuseSettings', () => {
   })
 
   it('keeps the reference of what is already as recorded', () => {
-    const same = entry(2, { settings: summariseSettings(DEFAULT_SETTINGS), ...DEFAULT_SETTINGS.video, aspect: '16:9', resolution: '1080p', width: 1920, height: 1080 })
+    const same = entry(2, {
+      settings: summariseSettings(DEFAULT_SETTINGS),
+      ...DEFAULT_SETTINGS.video,
+      aspect: '16:9',
+      resolution: '1080p',
+      width: 1920,
+      height: 1080,
+    })
     const next = reuseSettings(same, DEFAULT_SETTINGS)
     for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) expect(next[key]).toBe(DEFAULT_SETTINGS[key])
   })
@@ -310,7 +344,19 @@ describe('reuseSettings', () => {
 })
 
 describe('where the time went', () => {
-  const split = { ...EMPTY_TIMINGS, rendered: 100, renders: 140, renderMs: 50_000, gpuMs: 21_000, gpuRenders: 140, waitMs: 3_000, composeMs: 6_000, frameMs: 1_500, encodeWaitMs: 2_500, encodeMs: 10_000 }
+  const split = {
+    ...EMPTY_TIMINGS,
+    rendered: 100,
+    renders: 140,
+    renderMs: 50_000,
+    gpuMs: 21_000,
+    gpuRenders: 140,
+    waitMs: 3_000,
+    composeMs: 6_000,
+    frameMs: 1_500,
+    encodeWaitMs: 2_500,
+    encodeMs: 10_000,
+  }
 
   it('splits the render (GPU when measured), the tiles, the composing, the video frame and the encoder wait', () => {
     expect(timingsSummary(split)).toBe(
@@ -320,7 +366,9 @@ describe('where the time went', () => {
     expect(timingsSummary({ ...split, gpuMs: 15_000, gpuRenders: 100 })).toContain('(GPU ≈ 21,0 s)')
     expect(timingsSummary({ ...split, gpuRenders: 0, gpuMs: 0 })).toMatch(/^rendu 50,0 s, /)
     // an entry recorded before the split: the composing and encoding together
-    expect(timingsSummary({ ...EMPTY_TIMINGS, renderMs: 1000, waitMs: 2000, encodeMs: 3000 })).toBe('rendu 1,0 s, images de carte 2,0 s, composition et encodage 3,0 s')
+    expect(timingsSummary({ ...EMPTY_TIMINGS, renderMs: 1000, waitMs: 2000, encodeMs: 3000 })).toBe(
+      'rendu 1,0 s, images de carte 2,0 s, composition et encodage 3,0 s',
+    )
   })
 
   it('keeps the tile preload, and counts as « autre » what no line counts, so that the lines add up to the total', () => {
@@ -412,7 +460,9 @@ describe('formatting', () => {
 })
 
 describe('render time before the first film of a session', () => {
-  const entry = (patch: Partial<HistoryEntry>): Pick<HistoryEntry, 'at' | 'outcome' | 'overlayOnly' | 'frames' | 'renderMs' | 'waitMs' | 'encodeMs' | 'width' | 'height'> => ({
+  const entry = (
+    patch: Partial<HistoryEntry>,
+  ): Pick<HistoryEntry, 'at' | 'outcome' | 'overlayOnly' | 'frames' | 'renderMs' | 'waitMs' | 'encodeMs' | 'width' | 'height'> => ({
     at: 100,
     outcome: 'done',
     frames: 300,
@@ -429,7 +479,14 @@ describe('render time before the first film of a session', () => {
     expect(rate).toBeCloseTo(150 / 300 / 2.0736, 9)
     // the newest one, in any order; not a canceled, failed or overlay-only render
     expect(rateFromHistory([entry({ at: 50, renderMs: 10_000 }), entry({ at: 300 }), entry({ at: 200, renderMs: 900_000 })])).toBeCloseTo(rate!, 9)
-    expect(rateFromHistory([entry({ at: 400, outcome: 'canceled' }), entry({ at: 450, outcome: 'error' }), entry({ at: 500, overlayOnly: true }), entry({ at: 10 })])).toBeCloseTo(rate!, 9)
+    expect(
+      rateFromHistory([
+        entry({ at: 400, outcome: 'canceled' }),
+        entry({ at: 450, outcome: 'error' }),
+        entry({ at: 500, overlayOnly: true }),
+        entry({ at: 10 }),
+      ]),
+    ).toBeCloseTo(rate!, 9)
   })
 
   it('none without a usable render', () => {

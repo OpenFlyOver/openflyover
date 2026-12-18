@@ -193,7 +193,9 @@ const canvas = {} as OffscreenCanvas
 
 /** canEncode stub accepting only the given codecs, on no hardware encoder. */
 function supporting(...codecs: string[]): CanEncode & ReturnType<typeof vi.fn> {
-  return vi.fn(async (codec: string, query?: { hardwareAcceleration?: string }) => codecs.includes(codec) && query?.hardwareAcceleration !== 'prefer-hardware') as never
+  return vi.fn(
+    async (codec: string, query?: { hardwareAcceleration?: string }) => codecs.includes(codec) && query?.hardwareAcceleration !== 'prefer-hardware',
+  ) as never
 }
 
 /** canEncode stub accepting the given codecs, on the hardware encoder too. */
@@ -259,7 +261,9 @@ describe('videoBitrate', () => {
     expect(targetBitrate({ ...OPTIONS, encoding }, 'hevc', Infinity)).toBe(25e6)
     expect(targetBitrate({ ...OPTIONS, encoding: { ...encoding, bitrateMbps: 0.2 } }, 'avc', Infinity)).toBe(MIN_BITRATE)
     expect(targetBitrate({ ...OPTIONS, encoding }, 'avc', 8e6)).toBe(8e6)
-    expect(targetBitrate({ ...OPTIONS, encoding: { ...encoding, bitrateMbps: null } }, 'avc', Infinity)).toBe(videoBitrate(1920, 1080, 30, 'high', 'avc', Infinity))
+    expect(targetBitrate({ ...OPTIONS, encoding: { ...encoding, bitrateMbps: null } }, 'avc', Infinity)).toBe(
+      videoBitrate(1920, 1080, 30, 'high', 'avc', Infinity),
+    )
   })
 })
 
@@ -277,7 +281,9 @@ describe('pickCodec', () => {
   })
 
   it('takes a hardware HEVC over a software H.264, and keeps the codec chosen in « Encodage »', async () => {
-    const canEncode = vi.fn(async (codec: string, query?: { hardwareAcceleration?: string }) => query?.hardwareAcceleration === 'prefer-hardware' ? codec === 'hevc' : codec === 'avc') as unknown as CanEncode
+    const canEncode = vi.fn(async (codec: string, query?: { hardwareAcceleration?: string }) =>
+      query?.hardwareAcceleration === 'prefer-hardware' ? codec === 'hevc' : codec === 'avc',
+    ) as unknown as CanEncode
     expect(await pickCodec(OPTIONS, canEncode)).toEqual({ container: 'mp4', codec: 'hevc', hardware: true })
     expect(await pickCodec(OPTIONS, canEncode, candidatesFor(undefined, 'avc'))).toEqual({ container: 'mp4', codec: 'avc' })
     expect(await pickCodec(OPTIONS, onHardware('avc', 'hevc'))).toEqual({ container: 'mp4', codec: 'avc', hardware: true })
@@ -458,7 +464,12 @@ describe('createVideoEncoder in memory', () => {
       // the film is a Blob of Blobs (before the patch, the patch, after it), each chunk a Blob of its own as it arrived
       expect(built.at(-1)).toHaveLength(3)
       expect(built.at(-1)?.every((part) => part instanceof RealBlob)).toBe(true)
-      expect(built.slice(0, -1).flat().every((part) => ArrayBuffer.isView(part) && part.byteLength <= 10)).toBe(true)
+      expect(
+        built
+          .slice(0, -1)
+          .flat()
+          .every((part) => ArrayBuffer.isView(part) && part.byteLength <= 10),
+      ).toBe(true)
     } finally {
       vi.unstubAllGlobals()
     }

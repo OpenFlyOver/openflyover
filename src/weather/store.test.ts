@@ -29,8 +29,7 @@ const SERIES: WeatherSeries = { time: [T0], stations: [] }
 function deferredFetcher() {
   const calls: { resolve: (s: WeatherSeries) => void; reject: (e: unknown) => void; signal?: AbortSignal }[] = []
   const fetchWeather = vi.fn(
-    (_path: unknown, opts?: { signal?: AbortSignal }) =>
-      new Promise<WeatherSeries>((resolve, reject) => calls.push({ resolve, reject, signal: opts?.signal })),
+    (_path: unknown, opts?: { signal?: AbortSignal }) => new Promise<WeatherSeries>((resolve, reject) => calls.push({ resolve, reject, signal: opts?.signal })),
   )
   return { calls, deps: { fetchWeather } }
 }

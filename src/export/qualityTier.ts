@@ -1,6 +1,6 @@
 /**
  * Render tier of the export quality (« Standard / Haute / Maximale »): besides the bitrate (`encoder.ts`), the quality
- * picks how much the costly effects are computed in the export (ARCHITECTURE.md, « Qualité d'export »). A pure
+ * picks how much the costly effects are computed in the export (docs/architecture/atmosphere.md, « Qualité d'export »). A pure
  * function of the quality, applied at export time only: the project is never rewritten, the preview is unchanged.
  *
  * Precedence: a value chosen by hand wins over the tier. Only `settings.clouds.quality` can be chosen by hand ('auto'
@@ -27,16 +27,28 @@ export const QUALITY_TIERS: Record<VideoQuality, QualityTier> = {
 
 /** Name of each quality in the UI (the badge « Imposé par Haute »). */
 export const QUALITY_NAMES: Record<VideoQuality, string> = {
-  get standard() { return t('export.quality.standard') },
-  get high() { return t('export.quality.high') },
-  get max() { return t('export.quality.max') },
+  get standard() {
+    return t('export.quality.standard')
+  },
+  get high() {
+    return t('export.quality.high')
+  },
+  get max() {
+    return t('export.quality.max')
+  },
 }
 
 /** Name of each clouds quality in the UI. */
 export const CLOUD_QUALITY_NAMES: Record<CloudQuality, string> = {
-  get low() { return t('export.cloudQuality.low') },
-  get medium() { return t('export.cloudQuality.medium') },
-  get high() { return t('export.cloudQuality.high') },
+  get low() {
+    return t('export.cloudQuality.low')
+  },
+  get medium() {
+    return t('export.cloudQuality.medium')
+  },
+  get high() {
+    return t('export.cloudQuality.high')
+  },
 }
 
 export const qualityTier = (quality: VideoQuality): QualityTier => QUALITY_TIERS[quality] ?? QUALITY_TIERS.high
@@ -70,7 +82,9 @@ export function presetBadge(settings: Input, knob: PresetKnob): PresetBadge | nu
     return lowered ? { kind: 'preset', text: t('export.preset.imposed', { name }) } : null
   }
   if (!settings.atmosphere || settings.clouds.mode === 'aucun') return null
-  return settings.clouds.quality === 'auto' ? { kind: 'preset', text: t('export.preset.imposed', { name }) } : { kind: 'custom', text: t('export.preset.custom') }
+  return settings.clouds.quality === 'auto'
+    ? { kind: 'preset', text: t('export.preset.imposed', { name }) }
+    : { kind: 'custom', text: t('export.preset.custom') }
 }
 
 /** A row driven by the quality was set by hand: the quality selector reads « Personnalisé ». */

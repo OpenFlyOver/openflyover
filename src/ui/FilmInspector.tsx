@@ -6,7 +6,28 @@ import { DUCK_DB, fitFilmToMusic, musicLengthS, snapFilmToMusic } from '../film/
 import { CARD_LABELS, END_CARD_ID, TITLE_CARD_ID, cardShown, cardWindow, isCardItem, withCardTimes } from '../film/cards'
 import { dayCardIndexOf, isDayCardItem } from '../film/days'
 import { isNightItem, nightItemId, nightPauseS } from '../flyover/nights'
-import { DEFAULT_JUNCTION, applyToAllJunctions, hasOwnCard, hasOwnTransition, withCommonCard, isJunctionItem, isStageCardItem, isStageItem, junctionCardOf, junctionOf, junctionTrackOf, resetJunction, stageCardAfterOf, stageCardId, stageCardWindow, stageFlightS, stageTrackOf, withJunction, withJunctionCard, withStageDuration } from '../film/junctions'
+import {
+  DEFAULT_JUNCTION,
+  applyToAllJunctions,
+  hasOwnCard,
+  hasOwnTransition,
+  withCommonCard,
+  isJunctionItem,
+  isStageCardItem,
+  isStageItem,
+  junctionCardOf,
+  junctionOf,
+  junctionTrackOf,
+  resetJunction,
+  stageCardAfterOf,
+  stageCardId,
+  stageCardWindow,
+  stageFlightS,
+  stageTrackOf,
+  withJunction,
+  withJunctionCard,
+  withStageDuration,
+} from '../film/junctions'
 import { useMediaStore } from '../film/media'
 import {
   AUDIO_DURATION_RANGE,
@@ -90,8 +111,7 @@ import { shotSunHoursOf } from '../flyover/sun'
 const SHOT_SUN_HINTS: Record<ShotSun, (hours: number) => readonly [string, string]> = {
   jour: () => [t('inspector.shot.sunHint.day.opening'), t('inspector.shot.sunHint.day.closing')] as const,
   survol: () => [t('inspector.shot.sunHint.flyover.opening'), t('inspector.shot.sunHint.flyover.closing')] as const,
-  accelere: (hours) =>
-    [t('inspector.shot.sunHint.accelerated.opening', { hours }), t('inspector.shot.sunHint.accelerated.closing', { hours })] as const,
+  accelere: (hours) => [t('inspector.shot.sunHint.accelerated.opening', { hours }), t('inspector.shot.sunHint.accelerated.closing', { hours })] as const,
 }
 import { REGION_KIND_LABELS, candidateId, captureFraming, useRegionStore } from '../osm/region'
 import { WIDGET_SIZE_MAX, WIDGET_SIZE_MIN } from '../overlay/settings'
@@ -213,11 +233,7 @@ function SituationTimings({
         format={seconds}
         onChange={(hold) => set(hold, timing.moveS)}
         wide={false}
-        tip={
-          phase === 'opening'
-            ? t('inspector.timings.holdTipOpening')
-            : t('inspector.timings.holdTipClosing')
-        }
+        tip={phase === 'opening' ? t('inspector.timings.holdTipOpening') : t('inspector.timings.holdTipClosing')}
       />
       <RangeField
         label={phase === 'opening' ? t('inspector.timings.moveOpening') : t('inspector.timings.moveClosing')}
@@ -226,11 +242,7 @@ function SituationTimings({
         format={seconds}
         onChange={(move) => set(timing.holdS, move)}
         wide={false}
-        tip={
-          phase === 'opening'
-            ? t('inspector.timings.moveTipOpening')
-            : t('inspector.timings.moveTipClosing')
-        }
+        tip={phase === 'opening' ? t('inspector.timings.moveTipOpening') : t('inspector.timings.moveTipClosing')}
       />
       <p className={HINT}>{t('inspector.timings.shotDuration', { duration: seconds(durationS) })}</p>
     </InspectorGroup>
@@ -242,15 +254,7 @@ function SituationTimings({
  * slider), tilt, heading free or north up with its bearing, « Capturer la vue actuelle »; the headroom in « Plus de
  * réglages ». Every field left at its default keeps the automatic framing.
  */
-function SituationFramingFields({
-  phase,
-  shot,
-  onChange,
-}: {
-  phase: 'opening' | 'closing'
-  shot: FilmShot
-  onChange(patch: Partial<FilmShot>): void
-}) {
+function SituationFramingFields({ phase, shot, onChange }: { phase: 'opening' | 'closing'; shot: FilmShot; onChange(patch: Partial<FilmShot>): void }) {
   const t = useT()
   const id = useId()
   const heading = shot.heading ?? 'libre'
@@ -414,7 +418,6 @@ const VOLUME_RANGE = { min: 0, max: 1, step: 0.01 }
 const percent = formatPercent
 const FADE_SLIDER = { min: FADE_RANGE.min, max: 10, step: FADE_RANGE.step }
 
-
 /**
  * Settings of the block selected on the timeline (`filmSelection`), in the right dock: opening / closing shot, stop, camera key,
  * speed portion, text, photo or video. Typing is merged into one undo step; editing a generated stop writes the stops out first.
@@ -502,7 +505,13 @@ export function FilmInspector() {
               startS + durationS,
               (timeS) => clock.progressAtTime(timeS) * lengthM,
               // keyedCamera reads the keys in order along the track; the film keeps them in any order
-              (atM) => keyedCamera(camera, [...f.cameraKeys].sort((a, b) => a.atM - b.atM), atM, easeM),
+              (atM) =>
+                keyedCamera(
+                  camera,
+                  [...f.cameraKeys].sort((a, b) => a.atM - b.atM),
+                  atM,
+                  easeM,
+                ),
             ),
           )
         }}
@@ -555,106 +564,106 @@ export function FilmInspector() {
           )}
         </InspectorGroup>
         <InspectorGroup title={t('inspector.shot.camera')}>
-        {bilanHint}
-        <div className={FIELD}>
-          <label className="type-label" htmlFor={`${id}-style`}>
-            {t('inspector.shot.styleLabel')}
-          </label>
-          <Select
-            id={`${id}-style`}
-            value={shot.style}
-            aria-describedby={`${id}-style-hint`}
-            options={SHOT_STYLES.map((style) => ({ value: style, label: SHOT_STYLE_LABELS[style] }))}
-            onChange={(style) => change((f) => updateShot(f, phase, { style }), false)}
-          />
-          <p id={`${id}-style-hint`} className={HINT}>
-            {SHOT_HINTS[shot.style]}
-          </p>
-        </div>
-        {shot.style === 'situation' && (
-          <>
-            <InspectorGroup title={t('inspector.place.label')}>
-              <Switch
-                checked={shot.highlight === true}
-                aria-describedby={`${id}-highlight-hint`}
-                onChange={(on) => change((f) => updateShot(f, phase, { highlight: on }), false)}
-              >
-                {t('inspector.place.highlight')}
-              </Switch>
-              <RegionHint id={`${id}-highlight-hint`} highlight={shot.highlight === true} />
-              {shot.highlight === true && (
-                <PlaceSelect value={shot.regionId ?? null} onChange={(regionId) => change((f) => setFilmPlace(f, regionId), false)} />
-              )}
-            </InspectorGroup>
-            <SituationTimings
-              phase={phase}
-              durationS={shot.durationS}
-              holdS={shot.holdS}
-              onChange={(patch) => change((f) => updateShot(f, phase, patch), false)}
-            />
-            <SituationFramingFields phase={phase} shot={shot} onChange={(patch) => change((f) => updateShot(f, phase, patch), false)} />
-          </>
-        )}
-        {shot.style !== 'situation' &&
-          range(
-            'duration',
-            t('inspector.shot.duration'),
-            shot.durationS,
-            SHOT_DURATION_RANGE,
-            seconds,
-            (durationS) => change((f) => updateShot(f, phase, { durationS }), false),
-            shot.style === 'aucune',
-          )}
-        {shot.style !== 'aucune' && (
-          <InspectorGroup title={t('inspector.shot.sun')}>
+          {bilanHint}
+          <div className={FIELD}>
+            <label className="type-label" htmlFor={`${id}-style`}>
+              {t('inspector.shot.styleLabel')}
+            </label>
             <Select
-              aria-label={t('inspector.shot.sunOfShot')}
-              aria-describedby={`${id}-sun-hint`}
-              value={shotSunOf(shot)}
-              options={[
-                { value: 'jour', label: t('inspector.shot.sun.day') },
-                { value: 'survol', label: t('inspector.shot.sun.flyover') },
-                { value: 'accelere', label: t('inspector.shot.sun.accelerated', { hours: shotSunHoursOf(shot) }) },
-              ]}
-              onChange={(sun) => change((f) => updateShot(f, phase, { sun, moveSun: undefined }), false)}
+              id={`${id}-style`}
+              value={shot.style}
+              aria-describedby={`${id}-style-hint`}
+              options={SHOT_STYLES.map((style) => ({ value: style, label: SHOT_STYLE_LABELS[style] }))}
+              onChange={(style) => change((f) => updateShot(f, phase, { style }), false)}
             />
-            {shotSunOf(shot) === 'accelere' && (
-              <RangeField
-                label={t('inspector.shot.sunHours')}
-                {...SHOT_SUN_HOURS_RANGE}
-                value={shotSunHoursOf(shot)}
-                format={(hours) => `${hours} h`}
-                onChange={(sunHours) => change((f) => updateShot(f, phase, { sunHours }), false)}
-                wide={false}
-                tip={t('inspector.shot.sunHoursTip')}
-              />
-            )}
-            <p id={`${id}-sun-hint`} className={HINT}>
-              {SHOT_SUN_HINTS[shotSunOf(shot)](shotSunHoursOf(shot))[phase === 'opening' ? 0 : 1]}
-              {!atmosphere && t('inspector.shot.sunNeedsAtmosphere')}
+            <p id={`${id}-style-hint`} className={HINT}>
+              {SHOT_HINTS[shot.style]}
             </p>
-          </InspectorGroup>
-        )}
-        <div className={FIELD}>
-          <label className="type-label" htmlFor={`${id}-transition`}>
-            {t('inspector.shot.transition')}
-          </label>
-          <Select
-            id={`${id}-transition`}
-            value={shot.transition ?? 'enchaine'}
-            disabled={shot.style === 'aucune'}
-            aria-describedby={`${id}-transition-hint`}
-            options={SHOT_TRANSITIONS.map((transition) => ({ value: transition, label: SHOT_TRANSITION_LABELS[transition] }))}
-            onChange={(transition) => change((f) => updateShot(f, phase, { transition }), false)}
-          />
-          <p id={`${id}-transition-hint`} className={HINT}>
-            {TRANSITION_HINTS[shot.transition ?? 'enchaine']}
-          </p>
-        </div>
-        {shotDipColor(shot) &&
-          range('dip', t('inspector.shot.dipDuration'), shot.dipS ?? DIP_DEFAULT_S, DIP_DURATION_RANGE, seconds, (dipS) =>
-            change((f) => updateShot(f, phase, { dipS }), false),
+          </div>
+          {shot.style === 'situation' && (
+            <>
+              <InspectorGroup title={t('inspector.place.label')}>
+                <Switch
+                  checked={shot.highlight === true}
+                  aria-describedby={`${id}-highlight-hint`}
+                  onChange={(on) => change((f) => updateShot(f, phase, { highlight: on }), false)}
+                >
+                  {t('inspector.place.highlight')}
+                </Switch>
+                <RegionHint id={`${id}-highlight-hint`} highlight={shot.highlight === true} />
+                {shot.highlight === true && (
+                  <PlaceSelect value={shot.regionId ?? null} onChange={(regionId) => change((f) => setFilmPlace(f, regionId), false)} />
+                )}
+              </InspectorGroup>
+              <SituationTimings
+                phase={phase}
+                durationS={shot.durationS}
+                holdS={shot.holdS}
+                onChange={(patch) => change((f) => updateShot(f, phase, patch), false)}
+              />
+              <SituationFramingFields phase={phase} shot={shot} onChange={(patch) => change((f) => updateShot(f, phase, patch), false)} />
+            </>
           )}
+          {shot.style !== 'situation' &&
+            range(
+              'duration',
+              t('inspector.shot.duration'),
+              shot.durationS,
+              SHOT_DURATION_RANGE,
+              seconds,
+              (durationS) => change((f) => updateShot(f, phase, { durationS }), false),
+              shot.style === 'aucune',
+            )}
+          {shot.style !== 'aucune' && (
+            <InspectorGroup title={t('inspector.shot.sun')}>
+              <Select
+                aria-label={t('inspector.shot.sunOfShot')}
+                aria-describedby={`${id}-sun-hint`}
+                value={shotSunOf(shot)}
+                options={[
+                  { value: 'jour', label: t('inspector.shot.sun.day') },
+                  { value: 'survol', label: t('inspector.shot.sun.flyover') },
+                  { value: 'accelere', label: t('inspector.shot.sun.accelerated', { hours: shotSunHoursOf(shot) }) },
+                ]}
+                onChange={(sun) => change((f) => updateShot(f, phase, { sun, moveSun: undefined }), false)}
+              />
+              {shotSunOf(shot) === 'accelere' && (
+                <RangeField
+                  label={t('inspector.shot.sunHours')}
+                  {...SHOT_SUN_HOURS_RANGE}
+                  value={shotSunHoursOf(shot)}
+                  format={(hours) => `${hours} h`}
+                  onChange={(sunHours) => change((f) => updateShot(f, phase, { sunHours }), false)}
+                  wide={false}
+                  tip={t('inspector.shot.sunHoursTip')}
+                />
+              )}
+              <p id={`${id}-sun-hint`} className={HINT}>
+                {SHOT_SUN_HINTS[shotSunOf(shot)](shotSunHoursOf(shot))[phase === 'opening' ? 0 : 1]}
+                {!atmosphere && t('inspector.shot.sunNeedsAtmosphere')}
+              </p>
+            </InspectorGroup>
+          )}
+          <div className={FIELD}>
+            <label className="type-label" htmlFor={`${id}-transition`}>
+              {t('inspector.shot.transition')}
+            </label>
+            <Select
+              id={`${id}-transition`}
+              value={shot.transition ?? 'enchaine'}
+              disabled={shot.style === 'aucune'}
+              aria-describedby={`${id}-transition-hint`}
+              options={SHOT_TRANSITIONS.map((transition) => ({ value: transition, label: SHOT_TRANSITION_LABELS[transition] }))}
+              onChange={(transition) => change((f) => updateShot(f, phase, { transition }), false)}
+            />
+            <p id={`${id}-transition-hint`} className={HINT}>
+              {TRANSITION_HINTS[shot.transition ?? 'enchaine']}
+            </p>
+          </div>
+          {shotDipColor(shot) &&
+            range('dip', t('inspector.shot.dipDuration'), shot.dipS ?? DIP_DEFAULT_S, DIP_DURATION_RANGE, seconds, (dipS) =>
+              change((f) => updateShot(f, phase, { dipS }), false),
+            )}
           {shot.style !== 'aucune' && (
             <Button onClick={() => change((f) => updateShot(f, phase, { style: 'aucune' }), false)}>{t('inspector.shot.remove')}</Button>
           )}
@@ -726,30 +735,40 @@ export function FilmInspector() {
           {text('label', t('inspector.hold.label'), stop.label ?? '', (label) => set({ label }))}
           {range('duration', t('inspector.hold.duration'), stop.durationS, STOP_DURATION_RANGE, seconds, (durationS) => set({ durationS }))}
           {/* the free camera follows its keyframes alone: a stop does not move it */}
-          {cameraStyle !== 'free' && (<>
-          <div className={FIELD}>
-            <label className="type-label" htmlFor={`${id}-camera`}>
-              {t('inspector.hold.camera')}
-            </label>
-            <Select
-              id={`${id}-camera`}
-              value={stop.camera}
-              aria-describedby={`${id}-camera-hint`}
-              // « Fixe » only stops a camera that moves with time (Orbite, Cinéma); elsewhere it is « Survol » again: not offered
-              // (still listed while it is the stop's choice, which is kept)
-              options={STOP_CAMERAS.filter((camera) => camera !== 'fixe' || movesWithTime(cameraStyle) || stop.camera === 'fixe').map((camera) => ({ value: camera, label: STOP_CAMERA_LABELS[camera] }))}
-              // a full turn needs time: a shorter stop is lengthened to `PANORAMA_STOP_S`
-              onChange={(camera) => set(camera === 'panorama' && stop.durationS < PANORAMA_STOP_S ? { camera, durationS: PANORAMA_STOP_S } : { camera })}
-            />
-            <p id={`${id}-camera-hint`} className={HINT}>
-              {STOP_CAMERA_HINTS[stop.camera]}
-            </p>
-          </div>
-          {range('tilt', t('inspector.hold.tilt'), stop.tiltDeg ?? 0, STOP_TILT_RANGE, formatDegrees, (tiltDeg) => set({ tiltDeg }))}
-          <p className={HINT}>{t('inspector.hold.tiltTip')}</p>
-          </>)}
+          {cameraStyle !== 'free' && (
+            <>
+              <div className={FIELD}>
+                <label className="type-label" htmlFor={`${id}-camera`}>
+                  {t('inspector.hold.camera')}
+                </label>
+                <Select
+                  id={`${id}-camera`}
+                  value={stop.camera}
+                  aria-describedby={`${id}-camera-hint`}
+                  // « Fixe » only stops a camera that moves with time (Orbite, Cinéma); elsewhere it is « Survol » again: not offered
+                  // (still listed while it is the stop's choice, which is kept)
+                  options={STOP_CAMERAS.filter((camera) => camera !== 'fixe' || movesWithTime(cameraStyle) || stop.camera === 'fixe').map((camera) => ({
+                    value: camera,
+                    label: STOP_CAMERA_LABELS[camera],
+                  }))}
+                  // a full turn needs time: a shorter stop is lengthened to `PANORAMA_STOP_S`
+                  onChange={(camera) => set(camera === 'panorama' && stop.durationS < PANORAMA_STOP_S ? { camera, durationS: PANORAMA_STOP_S } : { camera })}
+                />
+                <p id={`${id}-camera-hint`} className={HINT}>
+                  {STOP_CAMERA_HINTS[stop.camera]}
+                </p>
+              </div>
+              {range('tilt', t('inspector.hold.tilt'), stop.tiltDeg ?? 0, STOP_TILT_RANGE, formatDegrees, (tiltDeg) => set({ tiltDeg }))}
+              <p className={HINT}>{t('inspector.hold.tiltTip')}</p>
+            </>
+          )}
           <p className={HINT}>
-            {t('inspector.hold.info', { at: formatDistance(stop.atM), length: formatDistance(lengthM), start: formatFilmTime(stop.startS), end: formatFilmTime(stop.endS) })}
+            {t('inspector.hold.info', {
+              at: formatDistance(stop.atM),
+              length: formatDistance(lengthM),
+              start: formatFilmTime(stop.startS),
+              end: formatFilmTime(stop.endS),
+            })}
             {film.autoStops && t('inspector.hold.auto')}
             {/* « Garder la durée du survol » caps the stops at half of the flyover: say how long this one plays */}
             {stop.addedS < stop.durationS - 0.05 && t('inspector.hold.shortened', { s: seconds(stop.addedS) })}
@@ -781,7 +800,14 @@ export function FilmInspector() {
               ))}
             </RadioGroup>
           </div>
-          {range('factor', t('inspector.speed.label'), Math.log2(speed.factor), SPEED_SLIDER, (v) => formatSpeedFactor(2 ** v), (v) => set({ factor: 2 ** v }))}
+          {range(
+            'factor',
+            t('inspector.speed.label'),
+            Math.log2(speed.factor),
+            SPEED_SLIDER,
+            (v) => formatSpeedFactor(2 ** v),
+            (v) => set({ factor: 2 ** v }),
+          )}
           <div className={ROW}>
             {number('from', t('inspector.field.kmFrom'), km(speed.fromM), 0, km(lengthM), (v) => set({ fromM: v * 1000 }))}
             {number('to', t('inspector.field.kmTo'), km(speed.toM), 0, km(lengthM), (v) => set({ toM: v * 1000 }))}
@@ -805,13 +831,22 @@ export function FilmInspector() {
       const span = (r: { min: number; max: number; step: number }, v: number) => ({ ...r, min: Math.min(r.min, v), max: Math.max(r.max, v) })
       body = (
         <>
-          {range('distance', t('inspector.camKey.distance'), cameraKey.distance, span(CAMERA_RANGES.distance, cameraKey.distance), (v) => `×${formatNumber(v, 1)}`, (distance) => set({ distance }))}
-          {range('pitch', t('inspector.camKey.pitch'), cameraKey.pitchDeg, span(CAMERA_RANGES.pitchDeg, cameraKey.pitchDeg), formatDegrees, (pitchDeg) => set({ pitchDeg }))}
-          {range('heading', t('inspector.camKey.heading'), cameraKey.headingOffsetDeg, CAMERA_RANGES.headingOffsetDeg, formatDegrees, (headingOffsetDeg) => set({ headingOffsetDeg }))}
+          {range(
+            'distance',
+            t('inspector.camKey.distance'),
+            cameraKey.distance,
+            span(CAMERA_RANGES.distance, cameraKey.distance),
+            (v) => `×${formatNumber(v, 1)}`,
+            (distance) => set({ distance }),
+          )}
+          {range('pitch', t('inspector.camKey.pitch'), cameraKey.pitchDeg, span(CAMERA_RANGES.pitchDeg, cameraKey.pitchDeg), formatDegrees, (pitchDeg) =>
+            set({ pitchDeg }),
+          )}
+          {range('heading', t('inspector.camKey.heading'), cameraKey.headingOffsetDeg, CAMERA_RANGES.headingOffsetDeg, formatDegrees, (headingOffsetDeg) =>
+            set({ headingOffsetDeg }),
+          )}
           {number('at', t('inspector.field.kmAt'), km(cameraKey.atM), 0, km(lengthM), (v) => set({ atM: Math.min(v * 1000, lengthM) }))}
-          <p className={HINT}>
-            {t('inspector.camKey.hint', { distance: formatDistance(cameraKey.atM), time: formatFilmTime(cameraKey.timeS) })}
-          </p>
+          <p className={HINT}>{t('inspector.camKey.hint', { distance: formatDistance(cameraKey.atM), time: formatFilmTime(cameraKey.timeS) })}</p>
         </>
       )
     } else if (paramKey) {
@@ -858,7 +893,9 @@ export function FilmInspector() {
       /** a picture of its own for this look: kept in the project's media table, by id */
       const choosePicture = async () => {
         try {
-          const [file] = await getPlatform().openFiles({ filters: [{ name: t('inspector.markerKey.imageFilter'), extensions: ['png', 'jpg', 'jpeg', 'webp'] }] })
+          const [file] = await getPlatform().openFiles({
+            filters: [{ name: t('inspector.markerKey.imageFilter'), extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+          })
           if (!file) return
           const data = await fileToAvatarDataUrl(file)
           const [imageId] = useMediaStore.getState().add([{ data, thumb: data, width: AVATAR_SIZE_PX, height: AVATAR_SIZE_PX, name: file.name }])
@@ -925,11 +962,7 @@ export function FilmInspector() {
                 <Button onClick={() => void choosePicture()}>
                   {markerKey.imageId ? t('inspector.markerKey.changeImage') : t('inspector.markerKey.chooseImage')}
                 </Button>
-                {markerKey.imageId && (
-                  <Button onClick={() => set({ imageId: undefined })}>
-                    {t('inspector.markerKey.removeImage')}
-                  </Button>
-                )}
+                {markerKey.imageId && <Button onClick={() => set({ imageId: undefined })}>{t('inspector.markerKey.removeImage')}</Button>}
               </div>
               <p className={HINT}>{t('inspector.markerKey.noOwnImage')}</p>
             </div>
@@ -951,17 +984,17 @@ export function FilmInspector() {
             <>
               {/* a 3D model has no badge */}
               {!marker.model3d && (
-              <div className={FIELD}>
-                <label className="type-label" htmlFor={`${id}-marker-badge`}>
-                  {t('marker.section.badge')}
-                </label>
-                <Select
-                  id={`${id}-marker-badge`}
-                  value={keyShape}
-                  options={MARKER_SHAPES.map((shape) => ({ value: shape, label: MARKER_SHAPE_LABELS[shape] }))}
-                  onChange={(shape) => set({ shape })}
-                />
-              </div>
+                <div className={FIELD}>
+                  <label className="type-label" htmlFor={`${id}-marker-badge`}>
+                    {t('marker.section.badge')}
+                  </label>
+                  <Select
+                    id={`${id}-marker-badge`}
+                    value={keyShape}
+                    options={MARKER_SHAPES.map((shape) => ({ value: shape, label: MARKER_SHAPE_LABELS[shape] }))}
+                    onChange={(shape) => set({ shape })}
+                  />
+                </div>
               )}
               <Checkbox checked={markerKey.animated ?? marker.animated} onChange={(animated) => set({ animated })}>
                 {t('marker.section.animate')}
@@ -972,9 +1005,27 @@ export function FilmInspector() {
               « Couleur du modèle », read only with « De la trace » (« Naturelles » keeps the colours of the model) */}
           {markerKey.kind === 'figurine' &&
             !(marker.model3d && marker.modelColors === 'natural') &&
-            colorField('figureColor', marker.model3d ? t('marker.section.modelColor') : keyShape === 'contour' ? t('marker.section.figureColor') : t('marker.section.discColor'))}
-          {!(markerKey.kind === 'figurine' && marker.model3d) && colorField('color', markerKey.kind === 'boule' ? t('inspector.markerKey.color') : keyShape === 'contour' && markerKey.kind === 'figurine' ? t('marker.section.outlineColor') : t('marker.section.edgeColor'))}
-          {range('size', t('inspector.markerKey.size'), markerKey.size ?? marker.size, MARKER_SIZE_RANGE, (v) => `×${formatShort(v)}`, (size) => set({ size }))}
+            colorField(
+              'figureColor',
+              marker.model3d ? t('marker.section.modelColor') : keyShape === 'contour' ? t('marker.section.figureColor') : t('marker.section.discColor'),
+            )}
+          {!(markerKey.kind === 'figurine' && marker.model3d) &&
+            colorField(
+              'color',
+              markerKey.kind === 'boule'
+                ? t('inspector.markerKey.color')
+                : keyShape === 'contour' && markerKey.kind === 'figurine'
+                  ? t('marker.section.outlineColor')
+                  : t('marker.section.edgeColor'),
+            )}
+          {range(
+            'size',
+            t('inspector.markerKey.size'),
+            markerKey.size ?? marker.size,
+            MARKER_SIZE_RANGE,
+            (v) => `×${formatShort(v)}`,
+            (size) => set({ size }),
+          )}
           <div className={FIELD}>
             <Button
               disabled={inherits}
@@ -1005,7 +1056,14 @@ export function FilmInspector() {
           {text('subtitle', t('inspector.text.subtitle'), filmText.subtitle ?? '', (subtitle) => set({ subtitle: subtitle || undefined }))}
           {anchorSelect(t('inspector.text.position'), filmText.anchor, (anchor) => set({ anchor }))}
           <FreePosition anchor={filmText.anchor} free={filmText.free} onChange={(free) => set({ free: free ?? undefined })} />
-          {range('size', t('inspector.text.size'), filmText.size, SIZE_RANGE, (v) => `×${formatNumber(v, 1)}`, (size) => set({ size }))}
+          {range(
+            'size',
+            t('inspector.text.size'),
+            filmText.size,
+            SIZE_RANGE,
+            (v) => `×${formatNumber(v, 1)}`,
+            (size) => set({ size }),
+          )}
           <FilmTextStyleFields color={filmText.color} font={filmText.font} onChange={({ color, font }) => set({ color, font })} />
           {timing(filmText.startS, filmText.durationS, set)}
           {attachSelect(filmText.stopId)}
@@ -1045,20 +1103,19 @@ export function FilmInspector() {
             <legend className="type-label">{t('inspector.media.sync.legend')}</legend>
             <p className={HINT}>
               {t('inspector.media.sync.filmedAt', { date: filmedAt })}
-              {approx && t('inspector.media.sync.approx')}.
-              {!timed && t('inspector.media.sync.noTimes')}
+              {approx && t('inspector.media.sync.approx')}.{!timed && t('inspector.media.sync.noTimes')}
               {timed && media.sync && !placeable && t('inspector.media.sync.outsideTime')}
               {hours > 0 && t('inspector.media.sync.hoursOffset', { hours })}
             </p>
             {timed && (
               <>
-                <Button onClick={syncNow}>
-                  {media.sync ? t('inspector.media.sync.resync') : t('timeline.syncWithRoute')}
-                </Button>
+                <Button onClick={syncNow}>{media.sync ? t('inspector.media.sync.resync') : t('timeline.syncWithRoute')}</Button>
                 {number('offset', t('inspector.media.sync.offset'), current.offsetS, SYNC_OFFSET_RANGE.min, SYNC_OFFSET_RANGE.max, (offsetS) =>
                   apply({ offsetS: Math.round(Math.min(SYNC_OFFSET_RANGE.max, Math.max(SYNC_OFFSET_RANGE.min, offsetS)) * 10) / 10 }, false),
                 )}
-                <Checkbox checked={current.follow} onChange={(on) => apply({ follow: on }, true)}>{t('inspector.media.sync.follow')}</Checkbox>
+                <Checkbox checked={current.follow} onChange={(on) => apply({ follow: on }, true)}>
+                  {t('inspector.media.sync.follow')}
+                </Checkbox>
                 <p className={HINT}>{t('inspector.media.sync.offsetHint')}</p>
               </>
             )}
@@ -1072,13 +1129,11 @@ export function FilmInspector() {
         return (
           <fieldset className={FIELDSET}>
             <legend className="type-label">{t('inspector.media.sound.legend')}</legend>
-            <Checkbox checked={heard} disabled={following} onChange={(on) => set({ muted: !on })}>{t('inspector.media.sound.label')}</Checkbox>
+            <Checkbox checked={heard} disabled={following} onChange={(on) => set({ muted: !on })}>
+              {t('inspector.media.sound.label')}
+            </Checkbox>
             {range('clip-volume', t('inspector.media.sound.volume'), media.volume ?? 1, VOLUME_RANGE, percent, (volume) => set({ volume }), !heard)}
-            <p className={HINT}>
-              {following
-                ? t('inspector.media.sound.mutedFollowing')
-                : t('inspector.media.sound.heard')}
-            </p>
+            <p className={HINT}>{following ? t('inspector.media.sound.mutedFollowing') : t('inspector.media.sound.heard')}</p>
           </fieldset>
         )
       }
@@ -1097,12 +1152,23 @@ export function FilmInspector() {
           </fieldset>
           {/* the slow move is that of a full-screen photo; a framed one stays still */}
           {!video && !card && (
-            <Checkbox checked={media.kenBurns} onChange={(on) => set({ kenBurns: on })}>{t('inspector.media.kenBurns')}</Checkbox>
+            <Checkbox checked={media.kenBurns} onChange={(on) => set({ kenBurns: on })}>
+              {t('inspector.media.kenBurns')}
+            </Checkbox>
           )}
           {text('caption', t('inspector.media.caption'), media.caption ?? '', (caption) => set({ caption: caption || undefined }))}
-          {(card || media.caption) && anchorSelect(card ? t('inspector.text.position') : t('inspector.media.captionPosition'), media.anchor, (anchor) => set({ anchor }))}
+          {(card || media.caption) &&
+            anchorSelect(card ? t('inspector.text.position') : t('inspector.media.captionPosition'), media.anchor, (anchor) => set({ anchor }))}
           {card && <FreePosition anchor={media.anchor} free={media.free} onChange={(free) => set({ free: free ?? undefined })} />}
-          {(card || media.caption) && range('size', card ? t('inspector.text.size') : t('inspector.media.captionSize'), media.size, SIZE_RANGE, (v) => `×${formatNumber(v, 1)}`, (size) => set({ size }))}
+          {(card || media.caption) &&
+            range(
+              'size',
+              card ? t('inspector.text.size') : t('inspector.media.captionSize'),
+              media.size,
+              SIZE_RANGE,
+              (v) => `×${formatNumber(v, 1)}`,
+              (size) => set({ size }),
+            )}
           {timing(media.startS, media.durationS, set)}
           {attachSelect(media.stopId)}
           {itemCamera(media.startS, media.durationS)}
@@ -1129,7 +1195,9 @@ export function FilmInspector() {
           {range('fade-out', t('inspector.music.fadeOut'), Math.min(music.fadeOutS, FADE_SLIDER.max), FADE_SLIDER, seconds, (fadeOutS) => set({ fadeOutS }))}
           <div className={ROW}>
             {number('start', t('inspector.field.start'), music.startS, 0, clock.totalTime(), (startS) => set({ startS }))}
-            {number('length', t('inspector.field.length'), music.durationS, AUDIO_DURATION_RANGE.min, fileS ?? AUDIO_DURATION_RANGE.max, (durationS) => set({ durationS }))}
+            {number('length', t('inspector.field.length'), music.durationS, AUDIO_DURATION_RANGE.min, fileS ?? AUDIO_DURATION_RANGE.max, (durationS) =>
+              set({ durationS }),
+            )}
           </div>
           {number('in', t('inspector.music.startInFile'), music.inS, 0, fileS ?? AUDIO_DURATION_RANGE.max, (inS) => set({ inS }))}
           {/* these act on the whole film and every music, not on this block only */}
@@ -1181,10 +1249,7 @@ export function FilmInspector() {
             (v) => change((f) => withStageDuration(f, stage.track.id, v), false),
           )}
           <p className={HINT}>
-            {own === undefined
-              ? t('inspector.stage.autoHint')
-              : t('inspector.stage.fixedHint')}{' '}
-            {t('inspector.stage.dragHint')}
+            {own === undefined ? t('inspector.stage.autoHint') : t('inspector.stage.fixedHint')} {t('inspector.stage.dragHint')}
           </p>
           <label className={FIELD}>
             <span className="type-label">{t('inspector.stage.trackColor')}</span>
@@ -1277,7 +1342,12 @@ export function FilmInspector() {
         {title}
       </h2>
       <Tip text={t('inspector.close.tip')} align="end">
-        <Button variant="icon" className="dock-head top-2 col-3 mt-2 -mr-1.5 ml-1 self-start phone:hidden" onClick={close} aria-label={t('inspector.close.aria')}>
+        <Button
+          variant="icon"
+          className="dock-head top-2 col-3 mt-2 -mr-1.5 ml-1 self-start phone:hidden"
+          onClick={close}
+          aria-label={t('inspector.close.aria')}
+        >
           <Icon name="x" size={18} />
         </Button>
       </Tip>

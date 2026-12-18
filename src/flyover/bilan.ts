@@ -2,7 +2,7 @@
  * « Bilan » (`settings.race.bilan`): a film of a whole season or year of outings. The tracks are drawn one after the other
  * in date order over a high fixed view of their region; tracks farther than `BILAN_REGION_KM` from each other form
  * separate regions, one chapter each. This module is the plan (which tracks, in which order, in which region) and the
- * figures that accumulate; `sequence.ts` makes the sequence from it, `follow.ts` the camera. See ARCHITECTURE.md
+ * figures that accumulate; `sequence.ts` makes the sequence from it, `follow.ts` the camera. See docs/architecture/track.md
  * "Several tracks".
  *
  * Pure functions (no DOM, React, Three or store); the plan keeps its identity while the tracks do.
@@ -135,7 +135,9 @@ export function bilanPlanOf(tracks: readonly Track[]): BilanPlan {
   const same =
     last !== null &&
     last.tracks.length === tracks.length &&
-    last.tracks.every((t, i) => t.id === tracks[i].id && t.segments === tracks[i].segments && t.name === tracks[i].name && t.statsOverride === tracks[i].statsOverride)
+    last.tracks.every(
+      (t, i) => t.id === tracks[i].id && t.segments === tracks[i].segments && t.name === tracks[i].name && t.statsOverride === tracks[i].statsOverride,
+    )
   if (!same || !last) last = { tracks, plan: planBilan(tracks) }
   return last.plan
 }

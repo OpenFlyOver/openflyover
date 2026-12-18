@@ -3,12 +3,38 @@ import { OSRM_MIN_GAP_MS, RouteHttpError, ignCovers, ignUrl, joinLegs, osmUrl, p
 
 const A = { lon: 6.8652, lat: 45.8326 }
 const B = { lon: 6.88, lat: 45.85 }
-const ign = { geometry: { type: 'LineString', coordinates: [[6.83, 45.85], [6.84, 45.86]] }, distance: 1200 }
-const osrm = { code: 'Ok', routes: [{ geometry: { type: 'LineString', coordinates: [[6.9, 45.8], [6.91, 45.81], [6.92, 45.82]] } }] }
+const ign = {
+  geometry: {
+    type: 'LineString',
+    coordinates: [
+      [6.83, 45.85],
+      [6.84, 45.86],
+    ],
+  },
+  distance: 1200,
+}
+const osrm = {
+  code: 'Ok',
+  routes: [
+    {
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [6.9, 45.8],
+          [6.91, 45.81],
+          [6.92, 45.82],
+        ],
+      },
+    },
+  ],
+}
 
 describe('parseRoute', () => {
   it('reads the geometry of an IGN answer and of an OSRM answer', () => {
-    expect(parseRoute(ign)).toEqual([{ lon: 6.83, lat: 45.85 }, { lon: 6.84, lat: 45.86 }])
+    expect(parseRoute(ign)).toEqual([
+      { lon: 6.83, lat: 45.85 },
+      { lon: 6.84, lat: 45.86 },
+    ])
     expect(parseRoute(osrm)).toHaveLength(3)
   })
 
@@ -17,7 +43,16 @@ describe('parseRoute', () => {
     expect(parseRoute({ error: { message: 'No data found' } })).toBeNull()
     expect(parseRoute({ code: 'NoRoute', routes: [] })).toBeNull()
     expect(parseRoute({ geometry: { coordinates: [[6.8, 45.8]] } })).toBeNull()
-    expect(parseRoute({ geometry: { coordinates: [[6.8, 45.8], [6.9, 95]] } })).toBeNull()
+    expect(
+      parseRoute({
+        geometry: {
+          coordinates: [
+            [6.8, 45.8],
+            [6.9, 95],
+          ],
+        },
+      }),
+    ).toBeNull()
   })
 })
 

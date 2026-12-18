@@ -68,7 +68,11 @@ export function previewBudget(budget: PreviewBudget, light: boolean): PreviewBud
 }
 
 /** Shadow map and trees to draw: the preview's, but always the device's own while exporting (video, poster, capture). */
-export function sceneBudget(preview: PreviewBudget, exporting: boolean, device: PreviewBudget = deviceBudget()): Pick<PreviewBudget, 'shadowMapSize' | 'maxTrees'> {
+export function sceneBudget(
+  preview: PreviewBudget,
+  exporting: boolean,
+  device: PreviewBudget = deviceBudget(),
+): Pick<PreviewBudget, 'shadowMapSize' | 'maxTrees'> {
   const { shadowMapSize, maxTrees } = exporting ? device : preview
   return { shadowMapSize, maxTrees }
 }

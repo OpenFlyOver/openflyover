@@ -139,7 +139,7 @@ describe('createRungGovernor', () => {
   it('stays at rung 0 at 60 frames per second, goes to 1 under 30 over two seconds of playback, not before', () => {
     expect(play(createRungGovernor(), 16, window * 3)).toBe(0)
     expect(play(createRungGovernor(), 32, window * 3)).toBe(0)
-    expect(play(createRungGovernor(), 50, window * 3 / 4)).toBe(0)
+    expect(play(createRungGovernor(), 50, (window * 3) / 4)).toBe(0)
     expect(play(createRungGovernor(), 50, window)).toBe(1)
   })
 

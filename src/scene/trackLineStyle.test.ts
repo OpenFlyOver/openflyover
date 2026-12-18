@@ -39,7 +39,13 @@ describe('cutAt', () => {
 
 describe('cumulativeDistances', () => {
   it('adds the ground length to the start distance', () => {
-    const d = cumulativeDistances([{ lon: 6.5, lat: 45.5 }, { lon: 6.5, lat: 45.501 }], 1000)
+    const d = cumulativeDistances(
+      [
+        { lon: 6.5, lat: 45.5 },
+        { lon: 6.5, lat: 45.501 },
+      ],
+      1000,
+    )
     expect(d[0]).toBe(1000)
     expect(d[1] - d[0]).toBeCloseTo(111.2, 0)
   })
@@ -83,7 +89,11 @@ describe('trail (« Traînée »)', () => {
     addTrailCut(glow, 'test-glow-trail')
     expect(glow.uniforms.trailStartM.value).toBe(NO_TRAIL)
     expect(glow.customProgramCacheKey()).toBe('test-glow-trail')
-    const shader = { vertexShader: 'void main() {\noffset *= linewidth;\n}', fragmentShader: 'void main() {\ngl_FragColor = vec4( diffuseColor.rgb, alpha );\n}', uniforms: {} }
+    const shader = {
+      vertexShader: 'void main() {\noffset *= linewidth;\n}',
+      fragmentShader: 'void main() {\ngl_FragColor = vec4( diffuseColor.rgb, alpha );\n}',
+      uniforms: {},
+    }
     glow.onBeforeCompile(shader as never, null as never)
     expect(shader.vertexShader).toContain('vTrackM = ( position.y < 0.5 ) ? instanceTrackStart : instanceTrackEnd;')
     expect(shader.fragmentShader).toContain('if ( vTrackM < trailStartM ) discard;')

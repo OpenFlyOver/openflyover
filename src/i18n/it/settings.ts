@@ -7,7 +7,8 @@ const messages: Messages['settings'] = {
   'diagnostic.show': 'Mostra il rapporto',
   'diagnostic.noEncoding': 'Esportazione di prova senza codifica',
   'diagnostic.layerCost': 'Misura il costo dei livelli',
-  'diagnostic.layerCostHint': 'Renderizza alcune immagini disattivando a turno ogni livello (nuvole, ombre, bosco…) e mostra il tempo risparmiato per immagine. Alcuni minuti, di più su un telefono; il progetto non viene modificato e nulla viene aggiunto alla cronologia.',
+  'diagnostic.layerCostHint':
+    'Renderizza alcune immagini disattivando a turno ogni livello (nuvole, ombre, bosco…) e mostra il tempo risparmiato per immagine. Alcuni minuti, di più su un telefono; il progetto non viene modificato e nulla viene aggiunto alla cronologia.',
   'diagnostic.layerCostRunning': 'Misura {index} / {total}: {label}',
   'diagnostic.layerCostStarting': 'Preparazione della misura…',
   'diagnostic.layerCostCancel': 'Interrompi la misura',
@@ -15,7 +16,8 @@ const messages: Messages['settings'] = {
   'diagnostic.layerCostBusy': 'Un’esportazione è in corso.',
   'diagnostic.layerCostFailed': 'Misura impossibile: {error}',
   'diagnostic.dialogTitle': 'Rapporto di diagnostica',
-  'diagnostic.dialogHint': 'Impostazioni, dispositivo e ultimi passaggi dell’esportazione, senza posizione né nome di traccia o di progetto. Copialo nella tua segnalazione.',
+  'diagnostic.dialogHint':
+    'Impostazioni, dispositivo e ultimi passaggi dell’esportazione, senza posizione né nome di traccia o di progetto. Copialo nella tua segnalazione.',
   'diagnostic.report': 'Rapporto',
   'diagnostic.copied': 'Copiato',
   'diagnostic.copy': 'Copia il rapporto',

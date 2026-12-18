@@ -1,7 +1,7 @@
 /**
  * WaterLayer — the water of OpenStreetMap (osm/water.ts) as a reflective surface slightly above the relief, inside
  * TerrainLayer: lakes and river areas, the sea along a coast, and the rivers and streams mapped as lines. See
- * ARCHITECTURE.md "Reflective water".
+ * docs/architecture/atmosphere.md "Reflective water".
  *
  * Each shape is meshed once (scene/waterMesh.ts, scene/riverStrip.ts), draped like the track (`engine.sampleHeight` x
  * exaggeration + WATER_LIFT_M) and re-draped (debounced, flushed by the video export) when tiles arrive. A lake is flat
@@ -254,7 +254,14 @@ export function WaterLayer() {
     const areas = mergeByTrack(areaResults.results, ids)
     return [...areas, ...mergeByTrack(shapeResults.results, ids).filter((s): s is WaterPolygon => !isWaterLine(s))]
   }, [tracks, areaResults.results, shapeResults.results])
-  const lines = useMemo(() => mergeByTrack(shapeResults.results, tracks.map((t) => t.id)).filter(isWaterLine), [tracks, shapeResults.results])
+  const lines = useMemo(
+    () =>
+      mergeByTrack(
+        shapeResults.results,
+        tracks.map((t) => t.id),
+      ).filter(isWaterLine),
+    [tracks, shapeResults.results],
+  )
   const uniforms = useMemo(
     () => ({
       waterTime: new Uniform(0),
@@ -282,7 +289,10 @@ export function WaterLayer() {
 
   const loading = areaResults.loading || shapeResults.loading
   const failed = areaResults.failed || shapeResults.failed
-  useEffect(() => setWaterStatus(!enabled || tracks.length === 0 ? 'idle' : loading ? 'loading' : failed ? 'error' : 'ready'), [enabled, tracks, loading, failed])
+  useEffect(
+    () => setWaterStatus(!enabled || tracks.length === 0 ? 'idle' : loading ? 'loading' : failed ? 'error' : 'ready'),
+    [enabled, tracks, loading, failed],
+  )
   useEffect(() => useWaterStore.setState({ polygons: polygons.length + lines.length }), [polygons, lines])
   useEffect(
     () => () => {
@@ -297,11 +307,12 @@ export function WaterLayer() {
     // the sea is cut to the corridors of the tracks: it fades towards their edge
     const corridor = tracks.flatMap((track) => corridorBoxes(track, WATER_MARGIN_M))
     return [
-      ...polygons.map((polygon): WaterPiece => ({ kind: polygon.kind, mesh: polygon.kind === 'sea' ? buildSeaMesh(polygon, corridor) : buildWaterMesh(polygon) })),
+      ...polygons.map((polygon): WaterPiece => ({
+        kind: polygon.kind,
+        mesh: polygon.kind === 'sea' ? buildSeaMesh(polygon, corridor) : buildWaterMesh(polygon),
+      })),
       // a river mapped as a line inside a riverbank polygon is the polygon's
-      ...lines
-        .flatMap((line) => runsOutside(line, cover))
-        .map((line): WaterPiece => ({ kind: 'line', mesh: buildRiverStrip(line.points, lineWidthM(line)) })),
+      ...lines.flatMap((line) => runsOutside(line, cover)).map((line): WaterPiece => ({ kind: 'line', mesh: buildRiverStrip(line.points, lineWidthM(line)) })),
     ]
   }, [polygons, lines, tracks])
   const drape = useCallback(

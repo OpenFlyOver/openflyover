@@ -2,7 +2,7 @@
  * OpenFlyover — shared contracts between modules.
  * Do NOT change the shape of an exported interface without updating ARCHITECTURE.md and every consumer.
  *
- * Coordinate conventions (details: ARCHITECTURE.md "Coordinate conventions")
+ * Coordinate conventions (details: docs/architecture/overview.md "Coordinate conventions")
  * - lon/lat are WGS84 decimal degrees. Scene heights are metres above mean sea level, placed by the local frame as if
  *   they were ellipsoid heights: the scene sits N (geoid undulation) too low, which only matters to what reads it in
  *   true ECEF (atmosphere, clouds: `mslLocalToEcef` in src/geo/geoid.ts).
@@ -371,9 +371,4 @@ export interface LoadImageryOptions {
   priority?: number
 }
 
-export type LoadImageryTexture = (
-  key: TileKey,
-  source: ImagerySource,
-  fetcher: TileFetcher,
-  options: LoadImageryOptions,
-) => Promise<Texture | undefined>
+export type LoadImageryTexture = (key: TileKey, source: ImagerySource, fetcher: TileFetcher, options: LoadImageryOptions) => Promise<Texture | undefined>

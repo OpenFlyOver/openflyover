@@ -21,7 +21,10 @@ import { showToast } from './toast'
  * length in the express panel, which keeps the format chosen beside it and shows no message. `fastClouds`: the clouds
  * of the weather are exported at their fastest quality (the express mode, which has no setting for it).
  */
-export function applyAutoFilm(id: AutoFilmId, { figure, express = false, fastClouds = false }: { figure?: MarkerFigure; express?: boolean; fastClouds?: boolean } = {}): boolean {
+export function applyAutoFilm(
+  id: AutoFilmId,
+  { figure, express = false, fastClouds = false }: { figure?: MarkerFigure; express?: boolean; fastClouds?: boolean } = {},
+): boolean {
   const { tracks, settings: before } = useAppStore.getState()
   const track = filmTrackOf(tracks, before.race)
   if (!track) return false
@@ -46,7 +49,12 @@ export function applyAutoFilm(id: AutoFilmId, { figure, express = false, fastClo
     kind: 'success',
     text: t('film.auto.applied', { name: AUTO_FILM_LABELS[id] }),
     // only while nothing else has changed since: it never undoes a later step
-    action: { label: t('common.undo'), run: () => { if (useAppStore.getState().settings === after) history.undo() } },
+    action: {
+      label: t('common.undo'),
+      run: () => {
+        if (useAppStore.getState().settings === after) history.undo()
+      },
+    },
   })
   return true
 }

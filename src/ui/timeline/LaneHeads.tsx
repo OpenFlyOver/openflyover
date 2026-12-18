@@ -14,7 +14,19 @@ import type { MenuItem } from '../primitives'
 import { HEAD, KEYED_HEIGHT, FOLDED_HEIGHT, EMPTY_HEIGHT, LANE_TOOL, LANE_ADD } from './constants'
 
 /** The « + » of a lane's head: adds that kind of item at the playhead, or opens `items` where there is a choice. */
-export function LaneAdd({ name, tip = name, onAdd, items, disabled }: { name: string; tip?: string; onAdd?(): void; items?: readonly MenuItem[]; disabled?: boolean }) {
+export function LaneAdd({
+  name,
+  tip = name,
+  onAdd,
+  items,
+  disabled,
+}: {
+  name: string
+  tip?: string
+  onAdd?(): void
+  items?: readonly MenuItem[]
+  disabled?: boolean
+}) {
   const button = (
     <Tip text={tip} side="top">
       <Button variant="icon" className={LANE_ADD} onClick={onAdd} disabled={disabled} aria-label={name}>
@@ -60,7 +72,11 @@ export function LaneHeads({
 }) {
   const t = useT()
   return (
-    <div ref={headsRef} className={`w-32 flex-none overflow-hidden border-r border-white/10 touch:w-36 ${centred ? 'hidden' : ''}`} data-testid="timeline-heads">
+    <div
+      ref={headsRef}
+      className={`w-32 flex-none overflow-hidden border-r border-white/10 touch:w-36 ${centred ? 'hidden' : ''}`}
+      data-testid="timeline-heads"
+    >
       <div className={`${HEAD} ${rulerHeight} items-center`} data-testid="timeline-head" />
       {/* the lanes carry the same names; the camera and speed keys have their ◀ ◇ ▶ under theirs */}
       {lanes.map((lane) => {
@@ -91,11 +107,25 @@ export function LaneHeads({
               <span
                 className={`absolute right-1 ${lane.keys && !folded ? 'top-1' : 'top-1/2 -translate-y-1/2'} flex gap-0.5 ${folded || locked ? '' : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100'}`}
               >
-                <button type="button" className={LANE_TOOL} aria-pressed={folded} aria-label={t(folded ? 'timeline.lane.unfold' : 'timeline.lane.fold', { name: lane.name })} title={t(folded ? 'timeline.lane.unfold' : 'timeline.lane.fold', { name: lane.name })} onClick={() => toggleLaneState('folded', lane.id)}>
+                <button
+                  type="button"
+                  className={LANE_TOOL}
+                  aria-pressed={folded}
+                  aria-label={t(folded ? 'timeline.lane.unfold' : 'timeline.lane.fold', { name: lane.name })}
+                  title={t(folded ? 'timeline.lane.unfold' : 'timeline.lane.fold', { name: lane.name })}
+                  onClick={() => toggleLaneState('folded', lane.id)}
+                >
                   <Icon name={folded ? 'chevron-right' : 'chevron-down'} size={14} />
                 </button>
                 {!folded && (
-                  <button type="button" className={LANE_TOOL} aria-pressed={locked} aria-label={t(locked ? 'timeline.lane.unlock' : 'timeline.lane.lock', { name: lane.name })} title={t(locked ? 'timeline.lane.unlock' : 'timeline.lane.lock', { name: lane.name })} onClick={() => toggleLaneState('locked', lane.id)}>
+                  <button
+                    type="button"
+                    className={LANE_TOOL}
+                    aria-pressed={locked}
+                    aria-label={t(locked ? 'timeline.lane.unlock' : 'timeline.lane.lock', { name: lane.name })}
+                    title={t(locked ? 'timeline.lane.unlock' : 'timeline.lane.lock', { name: lane.name })}
+                    onClick={() => toggleLaneState('locked', lane.id)}
+                  >
                     <Icon name={locked ? 'lock' : 'lock-open'} size={14} />
                   </button>
                 )}

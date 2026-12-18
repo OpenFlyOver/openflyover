@@ -285,7 +285,11 @@ describe('getSettingsHistory (app store)', () => {
       // a text after the stop the pass generates, saved with the pass loaded, then reopened: its landmarks come again after it
       useLandmarkStore.setState(landmarksOf([pass]))
       useAppStore.getState().addTracks([track])
-      useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, autoStops: true, texts: [{ id: 'text-1', startS: 40, durationS: 4, text: 'Fin', anchor: 'bottom-center', size: 1 }] })
+      useAppStore.getState().setSetting('film', {
+        ...DEFAULT_FILM,
+        autoStops: true,
+        texts: [{ id: 'text-1', startS: 40, durationS: 4, text: 'Fin', anchor: 'bottom-center', size: 1 }],
+      })
       useLandmarkStore.setState(landmarksOf(undefined))
       getSettingsHistory().clear()
       const startS = textStartS()
@@ -310,7 +314,9 @@ describe('reordering the stages « À la suite »', () => {
     buildTrack({
       name,
       source: 'gpx',
-      segments: [{ points: Array.from({ length: n }, (_, i) => ({ lon: 6.86, lat: 45.9 + i * 0.001, ele: 1000, time: Date.UTC(2026, 6, day, 8) + i * 60_000 })) }],
+      segments: [
+        { points: Array.from({ length: n }, (_, i) => ({ lon: 6.86, lat: 45.9 + i * 0.001, ele: 1000, time: Date.UTC(2026, 6, day, 8) + i * 60_000 })) },
+      ],
     })
   const day2 = line('Jour 2', 11, 2)
   const day3 = line('Jour 3', 16, 3)

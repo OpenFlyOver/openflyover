@@ -32,12 +32,15 @@ export async function filmSoundtrack(film: Film, offsetS: number, lengthS: numbe
   // « Normaliser le volume »: the mix brought to the target loudness and kept under the true-peak ceiling
   if (audio && lufs != null) {
     const { measured, gainDb, limitedDb } = normaliseLoudness(audio, lufs)
-    writeBreadcrumb(measured === null ? 'export : son silencieux, volume inchangé' : `export : volume ${measured.toFixed(1)} LUFS, gain ${gainDb.toFixed(1)} dB, limiteur ${limitedDb.toFixed(1)} dB`)
+    writeBreadcrumb(
+      measured === null
+        ? 'export : son silencieux, volume inchangé'
+        : `export : volume ${measured.toFixed(1)} LUFS, gain ${gainDb.toFixed(1)} dB, limiteur ${limitedDb.toFixed(1)} dB`,
+    )
   }
   keptSoundtrack = useBatchStore.getState().phase === 'running' ? { film, table, offsetS, lengthS, lufs, audio: copySoundtrack(audio) } : null
   return audio
 }
-
 
 // the end of a batch drops the soundtrack it kept
 useBatchStore.subscribe((state, previous) => {

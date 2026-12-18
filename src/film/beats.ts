@@ -1,7 +1,7 @@
 /**
  * Beats of the music, and the film edited onto them (« Caler sur le rythme »): `detectBeats` (onsets, tempo,
  * beat tracking after D. Ellis, 2007) runs once per sound file when it is read; `snapFilmToBeats` moves title cards,
- * stops and speed portions onto the beats. See ARCHITECTURE.md "Film and timeline", Music.
+ * stops and speed portions onto the beats. See docs/architecture/film.md "Film and timeline", Music.
  * On silence or a barely periodic sound the tempo is not confident (`MIN_TEMPO_CONFIDENCE`): no beats.
  *
  * Pure module.
@@ -198,9 +198,7 @@ const isBarStart = (beats: Pick<MusicBeats, 'downbeat'>, index: number) => (inde
  * playing the file from `inS`): a short mark from the top at each beat, a longer one at each bar start.
  */
 export function beatTicksPath(beats: MusicBeats, inS: number, lengthS: number): string {
-  return beats.times
-    .map((t, i) => (t >= inS && t < inS + lengthS ? `M${(t - inS).toFixed(3)} 0V${isBarStart(beats, i) ? 0.3 : 0.12}` : ''))
-    .join('')
+  return beats.times.map((t, i) => (t >= inS && t < inS + lengthS ? `M${(t - inS).toFixed(3)} 0V${isBarStart(beats, i) ? 0.3 : 0.12}` : '')).join('')
 }
 
 // ---------------------------------------------------------------------------
@@ -223,11 +221,7 @@ export interface FilmBeat {
  * Beats of the film's music in film time, sorted: those of each clip's file while the clip plays it (from `inS` for
  * `lengthS(clip)`), shifted to its start; a file without confident beats gives none.
  */
-export function filmBeats(
-  audio: readonly FilmAudio[],
-  beatsOf: (src: string) => MusicBeats | undefined,
-  lengthS: (clip: FilmAudio) => number,
-): FilmBeat[] {
+export function filmBeats(audio: readonly FilmAudio[], beatsOf: (src: string) => MusicBeats | undefined, lengthS: (clip: FilmAudio) => number): FilmBeat[] {
   const out: FilmBeat[] = []
   for (const clip of audio) {
     const beats = beatsOf(clip.src)

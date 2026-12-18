@@ -50,13 +50,7 @@ import { POI_ICON_PATHS } from './poiIcons'
 import { useFilmTrack } from './usePacing'
 import { useTerrainContext } from './terrainContext'
 import { wakeScene } from './renderOnDemand'
-import {
-  REDRAPE_DEBOUNCE_MS,
-  REDRAPE_MAX_WAIT_MS,
-  buildDrapeBuffer,
-  computeDrapedPositions,
-  type DrapeBuffer,
-} from './trackLineSet'
+import { REDRAPE_DEBOUNCE_MS, REDRAPE_MAX_WAIT_MS, buildDrapeBuffer, computeDrapedPositions, type DrapeBuffer } from './trackLineSet'
 import type { HeightSampler } from '../flyover/flights'
 import { useDebouncedCallback } from './useDebouncedCallback'
 
@@ -318,20 +312,24 @@ export function Labels() {
   const boost = useThree((s) => portraitLabelBoost(s.size.width, s.size.height))
   const texScale = textureScaleFor(show.size * boost)
 
-  const labels = useMemo(() => withLanguage(language, () => {
-    const out: LandmarkLabel[] = []
-    const first = filmTrack
-    if (show.waypoints) out.push(...waypointLabels(tracks))
-    if (first && !bilan) out.push(...kmLabels(first, show.kmStep))
-    // « À la suite », every stage is flown: each one's start and finish named
-    const flown = filmTrack !== tracks[0]
-    if (!bilan) tracks.forEach((track, i) => out.push(...endpointLabels(track, show.endpoints && (i === 0 || flown))))
-    if (show.photos) out.push(...photoLabels(media, table))
-    // a point of interest hidden with its eye (« Repères et points d'intérêt ») gets no label
-    out.push(...poiLabels(pois.filter((poi) => !hiddenIds.includes(poi.id))))
-    out.push(...externalLabels(sources))
-    return out
-  }), [tracks, filmTrack, bilan, show, pois, hiddenIds, media, table, sources, language])
+  const labels = useMemo(
+    () =>
+      withLanguage(language, () => {
+        const out: LandmarkLabel[] = []
+        const first = filmTrack
+        if (show.waypoints) out.push(...waypointLabels(tracks))
+        if (first && !bilan) out.push(...kmLabels(first, show.kmStep))
+        // « À la suite », every stage is flown: each one's start and finish named
+        const flown = filmTrack !== tracks[0]
+        if (!bilan) tracks.forEach((track, i) => out.push(...endpointLabels(track, show.endpoints && (i === 0 || flown))))
+        if (show.photos) out.push(...photoLabels(media, table))
+        // a point of interest hidden with its eye (« Repères et points d'intérêt ») gets no label
+        out.push(...poiLabels(pois.filter((poi) => !hiddenIds.includes(poi.id))))
+        out.push(...externalLabels(sources))
+        return out
+      }),
+    [tracks, filmTrack, bilan, show, pois, hiddenIds, media, table, sources, language],
+  )
 
   // Redraw the textures once the web font is available (the first ones may use the fallback font).
   useEffect(() => {
@@ -355,13 +353,10 @@ export function Labels() {
     exaggerationRef.current = exaggeration
   }, [engine, exaggeration])
 
-  const drape = useCallback(
-    (current: TerrainEngine | null, factor: number) => {
-      if (setRef.current) drapeLabelSet(setRef.current, current, factor)
-      wakeScene()
-    },
-    [],
-  )
+  const drape = useCallback((current: TerrainEngine | null, factor: number) => {
+    if (setRef.current) drapeLabelSet(setRef.current, current, factor)
+    wakeScene()
+  }, [])
 
   // Build the sprites (textures are cached by kind and text, redrawn when the web font arrives), then drape them.
   useEffect(() => {
@@ -394,8 +389,8 @@ export function Labels() {
         const material = new SpriteMaterial({
           map: tex.texture,
           transparent: true,
-          depthTest: true,         // must be on for the depth write to happen…
-          depthFunc: AlwaysDepth,  // …but always passes, so the label stays above the relief
+          depthTest: true, // must be on for the depth write to happen…
+          depthFunc: AlwaysDepth, // …but always passes, so the label stays above the relief
           depthWrite: true,
           alphaTest: 0.5,
           sizeAttenuation: false,
@@ -415,7 +410,10 @@ export function Labels() {
       textures.delete(key)
     }
     if (!frame || entries.length === 0) return
-    const buffer = buildDrapeBuffer(entries.map((e) => e.label), frame)
+    const buffer = buildDrapeBuffer(
+      entries.map((e) => e.label),
+      frame,
+    )
     setRef.current = { entries, buffer, positions: new Float32Array(buffer.count * 3), sight: createClearanceMemo() }
     drape(engineRef.current, exaggerationRef.current)
     // the relief and the exaggeration only move the sprites (the effect below), they do not rebuild them

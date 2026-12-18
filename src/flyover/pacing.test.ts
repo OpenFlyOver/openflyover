@@ -337,7 +337,13 @@ function landmark(kind: Landmark['kind'], alongM: number, distanceM: number): La
 
 describe('highlights', () => {
   it('landmarks: passes crossed and peaks next to the track only', () => {
-    const landmarks = [landmark('pass', 1500, 50), landmark('pass', 2000, 400), landmark('peak', 3500, 250), landmark('peak', 4000, 500), landmark('hut', 4500, 0)]
+    const landmarks = [
+      landmark('pass', 1500, 50),
+      landmark('pass', 2000, 400),
+      landmark('peak', 3500, 250),
+      landmark('peak', 4000, 500),
+      landmark('hut', 4500, 0),
+    ]
     expect(landmarks.filter(isHighlightLandmark).map((l) => l.alongM)).toEqual([1500, 3500])
   })
 })

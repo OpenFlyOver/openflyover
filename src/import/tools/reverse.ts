@@ -19,7 +19,5 @@ export function reverse(segments: Segments): Segments {
     }
   }
   const mirrored = (p: TrackPoint): TrackPoint => (p.time === undefined ? p : { ...p, time: first + last - p.time })
-  return segments
-    .map((segment): TrackSegment => ({ points: segment.points.map(mirrored).reverse() }))
-    .reverse()
+  return segments.map((segment): TrackSegment => ({ points: segment.points.map(mirrored).reverse() })).reverse()
 }

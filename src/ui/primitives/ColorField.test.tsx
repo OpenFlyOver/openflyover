@@ -106,9 +106,7 @@ describe('ColorField', () => {
   it('is the button alone as a dot, which a Tip can reach through its ref', async () => {
     const ref = createRef<HTMLButtonElement>()
     const onChange = vi.fn()
-    await act(async () =>
-      root.render(<ColorField dot className="track__swatch" ref={ref} label="Couleur du point" value="#ff5a36" onChange={onChange} />),
-    )
+    await act(async () => root.render(<ColorField dot className="track__swatch" ref={ref} label="Couleur du point" value="#ff5a36" onChange={onChange} />))
     expect(host.querySelectorAll('button').length).toBe(1)
     expect(host.querySelector('[role="listbox"]')).toBeNull()
     expect(ref.current).toBe(button())

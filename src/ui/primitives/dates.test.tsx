@@ -27,7 +27,11 @@ afterEach(async () => {
 
 /** jsdom has no `matchMedia`: without it the segments are used, as on a desktop. */
 const coarsePointer = () =>
-  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)', addEventListener: () => undefined, removeEventListener: () => undefined }))
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === '(pointer: coarse)',
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }))
 
 const render = (ui: React.ReactElement) => act(async () => root.render(ui))
 const segment = (type: string) => host.querySelector<HTMLElement>(`[data-type="${type}"]`)!
@@ -67,10 +71,12 @@ describe('DateField', () => {
     expect(host.querySelector('[role="group"]')?.getAttribute('aria-labelledby')).toContain('day-label')
     expect(['day', 'month', 'year'].map((type) => segment(type).textContent)).toEqual(['15', '06', '2026'])
     // French order: day, month, year
-    expect([...host.querySelectorAll('[data-type]')].filter((el) => el.getAttribute('data-type') !== 'literal').map((el) => el.getAttribute('data-type'))).toEqual(['day', 'month', 'year'])
+    expect(
+      [...host.querySelectorAll('[data-type]')].filter((el) => el.getAttribute('data-type') !== 'literal').map((el) => el.getAttribute('data-type')),
+    ).toEqual(['day', 'month', 'year'])
   })
 
-  it('calls back with the day as YYYY-MM-DD when a segment changes (arrows); a day cleared in part waits, \'\' comes once every segment is cleared', async () => {
+  it("calls back with the day as YYYY-MM-DD when a segment changes (arrows); a day cleared in part waits, '' comes once every segment is cleared", async () => {
     const onChange = vi.fn()
     await renderLoaded(<DayHarness onChange={onChange} />)
     await act(async () => segment('day').focus())
@@ -80,7 +86,12 @@ describe('DateField', () => {
     expect(onChange).toHaveBeenLastCalledWith('2026-05-16')
     // Backspace takes one character off a segment: a day left incomplete is not stored
     onChange.mockClear()
-    for (const [type, count] of [['day', 2], ['month', 1], ['year', 4]] as const) for (let i = 0; i < count; i++) await press(segment(type), 'Backspace')
+    for (const [type, count] of [
+      ['day', 2],
+      ['month', 1],
+      ['year', 4],
+    ] as const)
+      for (let i = 0; i < count; i++) await press(segment(type), 'Backspace')
     expect(onChange.mock.calls.slice(0, -1).every(([value]) => value !== '')).toBe(true)
     expect(onChange).toHaveBeenLastCalledWith('')
   })
@@ -109,7 +120,7 @@ describe('DateField', () => {
     expect(segment('day').getAttribute('data-placeholder')).toBe('true')
   })
 
-  it('is the browser\'s own date input on a touch screen: same value, same call, `id`, label and `required` kept', async () => {
+  it("is the browser's own date input on a touch screen: same value, same call, `id`, label and `required` kept", async () => {
     coarsePointer()
     const onChange = vi.fn()
     await render(
@@ -154,7 +165,7 @@ describe('TimeField', () => {
     expect(host.querySelector('[data-type="dayPeriod"]')).toBeNull()
   })
 
-  it('calls back with the time as HH:mm when a segment changes, and with \'\' once both are cleared', async () => {
+  it("calls back with the time as HH:mm when a segment changes, and with '' once both are cleared", async () => {
     const onChange = vi.fn()
     await renderLoaded(<TimeHarness onChange={onChange} />)
     await act(async () => segment('hour').focus())
@@ -172,7 +183,7 @@ describe('TimeField', () => {
     expect(onChange).toHaveBeenLastCalledWith('')
   })
 
-  it('is the browser\'s own time input on a touch screen', async () => {
+  it("is the browser's own time input on a touch screen", async () => {
     coarsePointer()
     const onChange = vi.fn()
     await render(<TimeField aria-label="Départ" required value="08:00" onChange={onChange} />)

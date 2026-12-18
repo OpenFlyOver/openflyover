@@ -48,9 +48,7 @@ describe('URLs', () => {
 
   it('builds the activity list and streams URLs', () => {
     expect(activitiesUrl(2)).toBe('https://www.strava.com/api/v3/athlete/activities?page=2&per_page=30')
-    expect(streamsUrl(987)).toBe(
-      'https://www.strava.com/api/v3/activities/987/streams?keys=latlng,time,altitude,heartrate,cadence,watts&key_by_type=true',
-    )
+    expect(streamsUrl(987)).toBe('https://www.strava.com/api/v3/activities/987/streams?keys=latlng,time,altitude,heartrate,cadence,watts&key_by_type=true')
   })
 
   it('gives localhost as callback domain for development and the desktop app, else the host of the site', () => {
@@ -145,8 +143,10 @@ describe('createApiPacer', () => {
 describe('requests', () => {
   it('gives up on a request that never answers after STRAVA_REQUEST_TIMEOUT_MS, as unreachable', async () => {
     vi.useFakeTimers()
-    vi.stubGlobal('fetch', (_url: string, init?: RequestInit) =>
-      new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))),
+    vi.stubGlobal(
+      'fetch',
+      (_url: string, init?: RequestInit) =>
+        new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))),
     )
     try {
       const outcome = expect(connect(APP, 'c0de')).rejects.toThrow('Strava est injoignable')

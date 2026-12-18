@@ -98,7 +98,14 @@ describe('sampleLocations', () => {
   })
 
   it('leaves the elevation to the provider when the track has none', () => {
-    expect(sampleLocations(pathOf([{ lon: 6.8, lat: 45.9 }, { lon: 6.9, lat: 45.9 }]))[0]).toEqual({ lon: 6.8, lat: 45.9 })
+    expect(
+      sampleLocations(
+        pathOf([
+          { lon: 6.8, lat: 45.9 },
+          { lon: 6.9, lat: 45.9 },
+        ]),
+      )[0],
+    ).toEqual({ lon: 6.8, lat: 45.9 })
   })
 })
 
@@ -138,7 +145,16 @@ describe('outingDays', () => {
 
 describe('buildArchiveUrl', () => {
   it('asks for UTC unix times, all places in one request, elevations when all known', () => {
-    const url = new URL(buildArchiveUrl([{ lon: 6.8, lat: 45.89, ele: 1000 }, { lon: 6.9, lat: 45.89, ele: 1170 }], '2025-07-12', '2025-07-13'))
+    const url = new URL(
+      buildArchiveUrl(
+        [
+          { lon: 6.8, lat: 45.89, ele: 1000 },
+          { lon: 6.9, lat: 45.89, ele: 1170 },
+        ],
+        '2025-07-12',
+        '2025-07-13',
+      ),
+    )
     expect(url.origin + url.pathname).toBe('https://archive-api.open-meteo.com/v1/archive')
     expect(url.searchParams.get('latitude')).toBe('45.89,45.89')
     expect(url.searchParams.get('longitude')).toBe('6.80,6.90')
@@ -261,16 +277,19 @@ describe('fetchOutingWeather', () => {
     await expect(limited('Minutely API request limit exceeded. Please try again in one minute.')).rejects.toThrow('par minute')
     await expect(limited('Hourly API request limit exceeded. Please try again in the next hour.')).rejects.toThrow('par heure')
     await expect(limited('Daily API request limit exceeded. Please try again tomorrow.')).rejects.toThrow('réessayez demain')
-    await expect(
-      run(async () => Response.json({ error: true, reason: 'Parameter x is invalid' }, { status: 400 })),
-    ).rejects.toThrow('Open-Meteo a refusé la demande (Parameter x is invalid).')
+    await expect(run(async () => Response.json({ error: true, reason: 'Parameter x is invalid' }, { status: 400 }))).rejects.toThrow(
+      'Open-Meteo a refusé la demande (Parameter x is invalid).',
+    )
     await expect(run(async () => new Response('oops', { status: 502 }))).rejects.toThrow('erreur 502')
     await expect(
       run(async () => {
         throw new TypeError('Failed to fetch')
       }),
     ).rejects.toThrow('Impossible de joindre Open-Meteo')
-    const untimed = pathOf([{ lon: 6.8, lat: 45.9 }, { lon: 6.9, lat: 45.9 }])
+    const untimed = pathOf([
+      { lon: 6.8, lat: 45.9 },
+      { lon: 6.9, lat: 45.9 },
+    ])
     await expect(fetchOutingWeather(untimed, { fetch: vi.fn(), now: NOW })).rejects.toMatchObject({ kind: 'unavailable' })
   })
 

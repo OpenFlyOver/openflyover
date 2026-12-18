@@ -72,7 +72,10 @@ export function detectFlights(path: TrackPath, ground: ArrayLike<number>): Fligh
   const clearance = resampleElevation({ ...path, ele: path.ele.map((e, i) => e - ground[i]) }, FLIGHT_STEP_M)
   if (!clearance) return []
   const smooth = movingAverage(clearance, Math.round(FLIGHT_SMOOTHING_M / FLIGHT_STEP_M / 2))
-  const first = flightRuns(smooth, deviceOffset(clearance, () => false))
+  const first = flightRuns(
+    smooth,
+    deviceOffset(clearance, () => false),
+  )
   const offsetM = deviceOffset(smooth, (i) => first.some(([a, b]) => i >= a && i <= b), GROUND_OFFSET_SHARE)
   return flightRuns(smooth, offsetM).map(([a, b]) => {
     // the highest point above the ground: the ground is only known here (the tiles of the moment are not kept), so it is kept with the flight

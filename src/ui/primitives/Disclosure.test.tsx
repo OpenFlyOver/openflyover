@@ -30,7 +30,15 @@ describe('Disclosure', () => {
   it('is a button that controls a body kept mounted and hidden while folded', async () => {
     const bodyRef = createRef<HTMLDivElement>()
     await render(
-      <Disclosure head="Exposition" headTestId="head" bodyTestId="body" bodyRef={bodyRef} className="setting-row" headClassName="setting-row__head" bodyClassName="setting-row__body">
+      <Disclosure
+        head="Exposition"
+        headTestId="head"
+        bodyTestId="body"
+        bodyRef={bodyRef}
+        className="setting-row"
+        headClassName="setting-row__head"
+        bodyClassName="setting-row__body"
+      >
         <input data-testid="field" />
       </Disclosure>,
     )

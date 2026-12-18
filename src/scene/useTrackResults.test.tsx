@@ -27,7 +27,10 @@ afterEach(() => {
   root = null
 })
 
-function mount(initial: { enabled: boolean; tracks: readonly Track[] }, fetch: (t: Track, onStart: () => void, signal: AbortSignal) => Promise<{ id: string }[]>) {
+function mount(
+  initial: { enabled: boolean; tracks: readonly Track[] },
+  fetch: (t: Track, onStart: () => void, signal: AbortSignal) => Promise<{ id: string }[]>,
+) {
   const seen: { current: TrackResults<{ id: string }[]> | null } = { current: null }
   function Probe({ enabled, tracks }: { enabled: boolean; tracks: readonly Track[] }) {
     seen.current = useTrackResults(enabled, tracks, fetch)
@@ -62,7 +65,10 @@ describe('useTrackResults', () => {
 
   it('asks once per track, shows each answer as it comes and merges them by track', async () => {
     const [a, b] = [track('A', 45), track('B', 45.1)]
-    const answers = new Map([[a.id, deferred<{ id: string }[]>()], [b.id, deferred<{ id: string }[]>()]])
+    const answers = new Map([
+      [a.id, deferred<{ id: string }[]>()],
+      [b.id, deferred<{ id: string }[]>()],
+    ])
     const fetch = vi.fn((t: Track) => answers.get(t.id)!.promise)
     const { seen, render } = mount({ enabled: true, tracks: [a, b] }, fetch)
     expect(fetch).toHaveBeenCalledTimes(2)
@@ -81,7 +87,10 @@ describe('useTrackResults', () => {
 
   it('tells when the queue has reached a request still waiting', async () => {
     const [a, b] = [track('A', 45), track('B', 45.1)]
-    const answers = new Map([[a.id, deferred<{ id: string }[]>()], [b.id, deferred<{ id: string }[]>()]])
+    const answers = new Map([
+      [a.id, deferred<{ id: string }[]>()],
+      [b.id, deferred<{ id: string }[]>()],
+    ])
     const starts = new Map<string, () => void>()
     const { seen } = mount({ enabled: true, tracks: [a, b] }, (t, onStart) => {
       starts.set(t.id, onStart)
@@ -100,7 +109,10 @@ describe('useTrackResults', () => {
 
   it('forgets a removed track, and ignores its answer when it comes late', async () => {
     const [a, b] = [track('A', 45), track('B', 45.1)]
-    const answers = new Map([[a.id, deferred<{ id: string }[]>()], [b.id, deferred<{ id: string }[]>()]])
+    const answers = new Map([
+      [a.id, deferred<{ id: string }[]>()],
+      [b.id, deferred<{ id: string }[]>()],
+    ])
     const { seen, render } = mount({ enabled: true, tracks: [a, b] }, (t) => answers.get(t.id)!.promise)
     await act(async () => answers.get(a.id)!.resolve([{ id: 'w1' }]))
 

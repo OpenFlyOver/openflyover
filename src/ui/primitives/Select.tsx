@@ -50,7 +50,13 @@ function renderChoices<V extends string | number>(
   option: (option: SelectOption<V>, key: string) => ReactNode,
 ): ReactNode[] {
   return choices.map((choice, i) =>
-    isGroup(choice) ? group(choice, `group-${i}`, choice.options.map((o) => option(o, String(o.value)))) : option(choice, String(choice.value)),
+    isGroup(choice)
+      ? group(
+          choice,
+          `group-${i}`,
+          choice.options.map((o) => option(o, String(o.value))),
+        )
+      : option(choice, String(choice.value)),
   )
 }
 
@@ -107,7 +113,17 @@ function NativeSelect<V extends string | number>({ value, onChange, options, dis
   )
 }
 
-function ListSelect<V extends string | number>({ value, onChange, options, disabled, look = 'field', id, className, 'data-testid': testId, ...rest }: SelectProps<V>) {
+function ListSelect<V extends string | number>({
+  value,
+  onChange,
+  options,
+  disabled,
+  look = 'field',
+  id,
+  className,
+  'data-testid': testId,
+  ...rest
+}: SelectProps<V>) {
   const [container, setContainer] = useState<Element | undefined>()
   const flat = flatten(options)
   const key = String(value)
@@ -133,7 +149,14 @@ function ListSelect<V extends string | number>({ value, onChange, options, disab
         <HeroSelect.Value className="select-value" />
         <HeroSelect.Indicator />
       </HeroSelect.Trigger>
-      <HeroSelect.Popover className={panelClass('select-panel')} placement="bottom start" offset={4} containerPadding={8} data-local-escape="" UNSTABLE_portalContainer={container}>
+      <HeroSelect.Popover
+        className={panelClass('select-panel')}
+        placement="bottom start"
+        offset={4}
+        containerPadding={8}
+        data-local-escape=""
+        UNSTABLE_portalContainer={container}
+      >
         <ListBox className="select-list">
           {renderChoices(
             options,

@@ -4,8 +4,10 @@ export default {
   'policy.ign': 'Licence ouverte Etalab 2.0',
   'policy.swisstopo': 'Usage personnel : swisstopo préfère son service de téléchargement pour le hors ligne, gardez un couloir court.',
   'policy.basemapAt': 'CC BY 4.0 : copie permise avec mention ; basemap.at propose lui-même des téléchargements hors ligne, restez raisonnable.',
-  'policy.gsi': 'Licence des données publiques du Japon (PDL 1.0) : copie permise avec mention ; aucune règle de téléchargement en masse publiée, usage personnel, couloir court.',
-  'policy.usgs': 'Domaine public (NAIP) sur le territoire continental, mais l’imagerie SPOT de l’Alaska est consultable seulement : usage personnel, évitez de la télécharger.',
+  'policy.gsi':
+    'Licence des données publiques du Japon (PDL 1.0) : copie permise avec mention ; aucune règle de téléchargement en masse publiée, usage personnel, couloir court.',
+  'policy.usgs':
+    'Domaine public (NAIP) sur le territoire continental, mais l’imagerie SPOT de l’Alaska est consultable seulement : usage personnel, évitez de la télécharger.',
   'policy.mapterhorn': 'Données ouvertes ; Mapterhorn propose lui-même le téléchargement de zones',
   'policy.aws': 'Archive publique AWS Open Data, faite pour être téléchargée',
   'policy.openData': 'Licence ouverte : copie permise avec mention.',

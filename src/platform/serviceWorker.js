@@ -1,6 +1,6 @@
 /**
  * Service worker of the website (not of the desktop app), emitted as `sw.js` by vite.config.ts, which fills the three
- * constants below. Rules (ARCHITECTURE.md "Installable web app"):
+ * constants below. Rules (docs/architecture/desktop-mobile.md "Installable web app"):
  * - the app shell and the build files are precached at install, in a cache named after the build; a file with a
  *   fingerprint in its name (`assets/index-DJmkmaKt.js`) may come from the HTTP cache (the page has just loaded it),
  *   the others (page, worker, public files) are always asked of the network so that an update arrives;
@@ -34,9 +34,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
-      .then((cache) =>
-        cache.addAll(PRECACHE.map((path) => new Request(new URL(path, scope()), FINGERPRINTED.test(path) ? undefined : { cache: 'reload' }))),
-      ),
+      .then((cache) => cache.addAll(PRECACHE.map((path) => new Request(new URL(path, scope()), FINGERPRINTED.test(path) ? undefined : { cache: 'reload' })))),
   )
 })
 
@@ -62,9 +60,7 @@ async function receiveShare(request) {
   await caches.delete(SHARE_CACHE)
   const cache = await caches.open(SHARE_CACHE)
   await Promise.all(
-    files.map((file, i) =>
-      cache.put(new URL(`share/${i}`, scope()), new Response(file, { headers: { 'x-file-name': encodeURIComponent(file.name) } })),
-    ),
+    files.map((file, i) => cache.put(new URL(`share/${i}`, scope()), new Response(file, { headers: { 'x-file-name': encodeURIComponent(file.name) } }))),
   )
   return Response.redirect(new URL('./?partage', scope()).href, 303)
 }

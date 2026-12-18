@@ -35,12 +35,13 @@ export function CardFields({ card }: { card: CardId }) {
     return (
       <>
         <TextField label={t('inspector.card.title')} value={title.title} placeholder={placeholder} onChange={(value) => setTitle({ title: value })} />
-        <TextField label={t('inspector.card.subtitle')} value={title.subtitle} placeholder={t('inspector.card.subtitlePlaceholder')} onChange={(subtitle) => setTitle({ subtitle })} />
-        <Checkbox
-          checked={title.showDate && hasTime}
-          disabled={!hasTime}
-          onChange={(on) => setTitle({ showDate: on })}
-        >
+        <TextField
+          label={t('inspector.card.subtitle')}
+          value={title.subtitle}
+          placeholder={t('inspector.card.subtitlePlaceholder')}
+          onChange={(subtitle) => setTitle({ subtitle })}
+        />
+        <Checkbox checked={title.showDate && hasTime} disabled={!hasTime} onChange={(on) => setTitle({ showDate: on })}>
           {t('inspector.card.showDate')}
         </Checkbox>
         {!hasTime && <p className="type-hint">{t('inspector.card.dateNeedsTime')}</p>}
@@ -57,11 +58,7 @@ export function CardFields({ card }: { card: CardId }) {
     <>
       <TextField label={t('inspector.card.title')} value={end.title} placeholder={placeholder} onChange={(title) => setEnd({ title })} />
       <CardExtrasFields card="end" />
-      <Checkbox
-        checked={end.showWeather && hasWeather}
-        disabled={!hasWeather}
-        onChange={(on) => setEnd({ showWeather: on })}
-      >
+      <Checkbox checked={end.showWeather && hasWeather} disabled={!hasWeather} onChange={(on) => setEnd({ showWeather: on })}>
         {t('inspector.card.showWeather')}
       </Checkbox>
       {!hasWeather && <p className="type-hint">{t('overlay.panel.weatherWaiting')}</p>}

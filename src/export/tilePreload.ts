@@ -128,7 +128,8 @@ async function preloadPass(urls: readonly string[], deps: PreloadDeps, report: b
         // the earliest URL of a server with room
         let pick: { indices: number[]; next: number; running: number } | undefined
         for (const server of servers.values()) {
-          if (server.next < server.indices.length && server.running < server.max && (!pick || server.indices[server.next] < pick.indices[pick.next])) pick = server
+          if (server.next < server.indices.length && server.running < server.max && (!pick || server.indices[server.next] < pick.indices[pick.next]))
+            pick = server
         }
         if (!pick) break
         const server = pick

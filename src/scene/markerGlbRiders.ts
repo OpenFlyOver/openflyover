@@ -19,11 +19,22 @@ type Source = Material & { color: Color; name: string; map?: Texture | null }
 
 /** Bones the rider is posed with: from the pelvis to the head, each leg and each arm. */
 const CHAINS = [
-  ['Hips', 'Abdomen'], ['Abdomen', 'Torso'], ['Torso', 'Chest'], ['Chest', 'Neck'], ['Neck', 'Head'],
-  ['UpperLegL', 'LowerLegL'], ['UpperLegR', 'LowerLegR'], ['UpperArmL', 'LowerArmL'], ['UpperArmR', 'LowerArmR'],
-  ['LowerArmL', 'WristL'], ['LowerArmR', 'WristR'],
+  ['Hips', 'Abdomen'],
+  ['Abdomen', 'Torso'],
+  ['Torso', 'Chest'],
+  ['Chest', 'Neck'],
+  ['Neck', 'Head'],
+  ['UpperLegL', 'LowerLegL'],
+  ['UpperLegR', 'LowerLegR'],
+  ['UpperArmL', 'LowerArmL'],
+  ['UpperArmR', 'LowerArmR'],
+  ['LowerArmL', 'WristL'],
+  ['LowerArmR', 'WristR'],
 ] as const
-const ENDS = [['LowerLegL', 'UpperLegL'], ['LowerLegR', 'UpperLegR']] as const
+const ENDS = [
+  ['LowerLegL', 'UpperLegL'],
+  ['LowerLegR', 'UpperLegR'],
+] as const
 /** What a figure's pose function can set: where each hand and each ankle goes, and how the trunk leans. */
 export interface Rig {
   /** the pelvis goes to `point` (the units of the figure) */
@@ -92,7 +103,12 @@ export function createFigure({ stand: standIn, main, accent, vehicle: vehicleSpe
   let posture: ((phase: number) => void) | null = null
   let animate: ((phase: number) => void) | null = null
 
-  const loaded = Promise.all([loadFile('models/adventurer.glb'), import('three/addons/utils/SkeletonUtils.js'), vehicle?.loaded, animalSpec ? loadFile(animalSpec.file) : undefined]).then(([{ scene }, { clone }, , animalFile]) => {
+  const loaded = Promise.all([
+    loadFile('models/adventurer.glb'),
+    import('three/addons/utils/SkeletonUtils.js'),
+    vehicle?.loaded,
+    animalSpec ? loadFile(animalSpec.file) : undefined,
+  ]).then(([{ scene }, { clone }, , animalFile]) => {
     let animal: Animal | null = null
     if (animalSpec && animalFile) {
       const beast = clone(animalFile.scene) as Group
@@ -122,7 +138,7 @@ export function createFigure({ stand: standIn, main, accent, vehicle: vehicleSpe
       action.play()
       const bone = new Matrix4()
       animate = (phase) => {
-        action.time = (((phase / (2 * Math.PI)) % 1) + 1) % 1 * clip.duration
+        action.time = ((((phase / (2 * Math.PI)) % 1) + 1) % 1) * clip.duration
         mixer.update(0)
       }
       animal = {
@@ -162,7 +178,12 @@ export function createFigure({ stand: standIn, main, accent, vehicle: vehicleSpe
     const local = (name: string, out: Vector3) => out.copy(aimer.position(name)).applyMatrix4(inverse)
     inverse.copy(root.matrixWorld).invert()
     const reach = (a: string, b: string) => local(a, new Vector3()).distanceTo(local(b, new Vector3()))
-    const lengths = { upperLeg: reach('UpperLegL', 'LowerLegL'), lowerLeg: reach('LowerLegL', 'FootL'), upperArm: reach('UpperArmL', 'LowerArmL'), lowerArm: reach('LowerArmL', 'WristL') + 0.05 }
+    const lengths = {
+      upperLeg: reach('UpperLegL', 'LowerLegL'),
+      lowerLeg: reach('LowerLegL', 'FootL'),
+      upperArm: reach('UpperArmL', 'LowerArmL'),
+      lowerArm: reach('LowerArmL', 'WristL') + 0.05,
+    }
     const aim = (name: string, direction: Vector3) => aimer.aim(name, dir.copy(direction).transformDirection(root.matrixWorld))
     const up = new Vector3()
     const hip = new Vector3()
@@ -290,7 +311,10 @@ export function createFigure({ stand: standIn, main, accent, vehicle: vehicleSpe
   }
 }
 
-const SIDES = [['L', 1], ['R', -1]] as const
+const SIDES = [
+  ['L', 1],
+  ['R', -1],
+] as const
 /** Height of the ankle above the ground or the snow, as for the flat figures. */
 const ANKLE = 0.05
 const BLACK = '#2b2d30'
@@ -553,7 +577,10 @@ export const paraglider = (stand: () => MarkerModel): MarkerModel => {
 
       // the harness: a seat pod, a back protector, a rounded rim, and the helmet
       parts.mesh('Harness', DARK, new SphereGeometry(1, 20, 14).scale(0.27, 0.12, 0.42).translate(seat.x, seat.y - 0.06, seat.z + 0.1))
-      const back = new SphereGeometry(1, 20, 14).scale(0.25, 0.36, 0.09).rotateX(-0.4).translate(seat.x, seat.y + 0.34, seat.z - 0.2)
+      const back = new SphereGeometry(1, 20, 14)
+        .scale(0.25, 0.36, 0.09)
+        .rotateX(-0.4)
+        .translate(seat.x, seat.y + 0.34, seat.z - 0.2)
       parts.mesh('Harness', DARK, back)
       const helmet = parts.mesh('Helmet', '#e9e9e4', new SphereGeometry(0.17, 18, 14).scale(1, 0.92, 1.1))
 

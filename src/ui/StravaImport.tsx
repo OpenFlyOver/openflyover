@@ -158,17 +158,11 @@ function ConnectForm({ notice, onConnected }: { notice: string | null; onConnect
       {waiting ? (
         <div className={ACTIONS}>
           <p className="type-hint">{t('strava.waiting')}</p>
-          <Button onClick={() => pending.current?.abort()}>
-            {t('common.cancel')}
-          </Button>
+          <Button onClick={() => pending.current?.abort()}>{t('common.cancel')}</Button>
         </div>
       ) : (
         <div className={ACTIONS}>
-          {hasSaved && (
-            <Button onClick={forget}>
-              {t('strava.forget')}
-            </Button>
-          )}
+          {hasSaved && <Button onClick={forget}>{t('strava.forget')}</Button>}
           <Button variant="primary" type="submit" disabled={!clientId.trim() || !clientSecret.trim()}>
             {t('strava.connect')}
           </Button>
@@ -273,8 +267,7 @@ function ActivityPicker({ onSignedOut, onImported }: { onSignedOut(message: stri
         ))}
       </ul>
       <p id={`${id}-status`} className="type-hint">
-        {busy ? t('strava.loading') : shown.length === 0 ? t('strava.none') : t('strava.shownToYou')}
-        {' '}Powered by Strava
+        {busy ? t('strava.loading') : shown.length === 0 ? t('strava.none') : t('strava.shownToYou')} Powered by Strava
       </p>
       {error && (
         <p className="type-hint" role="alert">

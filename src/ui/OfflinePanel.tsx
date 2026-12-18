@@ -89,16 +89,16 @@ export function OfflinePanel() {
         <>
           {/* a terrain whose tiles may not be stored: no pack to plan, the sentence below says why */}
           {terrainPolicy.allowed && (
-          <fieldset className="field min-w-0" disabled={job !== null}>
-            <legend className="type-label mb-1">{t('offline.panel.corridor')}</legend>
-            <RadioGroup aria-label={t('offline.panel.corridor')} value={corridorM} onChange={(width) => setCorridorM(width)}>
-              {CORRIDOR_WIDTHS_M.map((width) => (
-                <Radio key={width} value={width}>
-                  {width / 1000} km
-                </Radio>
-              ))}
-            </RadioGroup>
-          </fieldset>
+            <fieldset className="field min-w-0" disabled={job !== null}>
+              <legend className="type-label mb-1">{t('offline.panel.corridor')}</legend>
+              <RadioGroup aria-label={t('offline.panel.corridor')} value={corridorM} onChange={(width) => setCorridorM(width)}>
+                {CORRIDOR_WIDTHS_M.map((width) => (
+                  <Radio key={width} value={width}>
+                    {width / 1000} km
+                  </Radio>
+                ))}
+              </RadioGroup>
+            </fieldset>
           )}
 
           <p className="type-hint">
@@ -172,24 +172,16 @@ export function OfflinePanel() {
                       })}
                     </span>
                   </span>
-                  <Button
-                    className="flex-none"
-                    onClick={() => void deletePack(pack.id)}
-                    disabled={job?.packId === pack.id}
-                  >
+                  <Button className="flex-none" onClick={() => void deletePack(pack.id)} disabled={job?.packId === pack.id}>
                     {t('common.delete')}
                   </Button>
                 </li>
               ))}
             </ul>
           )}
-          {packs.some((p) => !p.complete) && (
-            <p className="type-hint">{t('offline.panel.incompleteHint')}</p>
-          )}
+          {packs.some((p) => !p.complete) && <p className="type-hint">{t('offline.panel.incompleteHint')}</p>}
           {usage && usage.quotaBytes > 0 && (
-            <p className="type-hint">
-              {t('offline.panel.usage', { used: formatSize(usage.usedBytes), quota: formatSize(usage.quotaBytes) })}
-            </p>
+            <p className="type-hint">{t('offline.panel.usage', { used: formatSize(usage.usedBytes), quota: formatSize(usage.quotaBytes) })}</p>
           )}
         </>
       )}

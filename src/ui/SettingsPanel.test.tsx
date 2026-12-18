@@ -65,7 +65,9 @@ describe('« Ombres des nuages »', () => {
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
     await act(async () => root.render(<LightSettings />))
-    const box = [...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find((i) => i.closest('label')?.textContent?.includes('Ombres des nuages'))!
+    const box = [...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find((i) =>
+      i.closest('label')?.textContent?.includes('Ombres des nuages'),
+    )!
     expect(box.disabled).toBe(true)
     expect(host.textContent).toContain('pas de nuages en volume')
     await act(async () => setSetting('clouds', { ...settings.clouds, mode: 'manuel' }))
@@ -184,12 +186,19 @@ describe('Folded sections', () => {
     getPlatform().storage.remove(FOLDS_KEY)
     document.body.innerHTML = ''
   })
-  const states = (host: HTMLElement) => Object.fromEntries([...host.querySelectorAll<HTMLDetailsElement>('details[data-panel-section]')].map((d) => [d.dataset.panelSection, d.open]))
+  const states = (host: HTMLElement) =>
+    Object.fromEntries([...host.querySelectorAll<HTMLDetailsElement>('details[data-panel-section]')].map((d) => [d.dataset.panelSection, d.open]))
 
   it('a tab opens on its first section only, the others show a summary; what the person left wins', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
-    await act(async () => root.render(<div className="tabpanel-frame"><MapSettings /></div>))
+    await act(async () =>
+      root.render(
+        <div className="tabpanel-frame">
+          <MapSettings />
+        </div>,
+      ),
+    )
     expect(states(host)).toMatchObject({ 'Fond de carte': true, Relief: false })
     expect(host.querySelector('[data-panel-section="Relief"] [data-testid="section-summary"]')!.textContent).toMatch(/^Exagération du relief ×/)
     act(() => root.unmount())
@@ -197,7 +206,13 @@ describe('Folded sections', () => {
     getPlatform().storage.set(FOLDS_KEY, JSON.stringify({ Relief: true, 'Fond de carte': false }))
     const again = document.body.appendChild(document.createElement('div'))
     const root2 = createRoot(again)
-    await act(async () => root2.render(<div className="tabpanel-frame"><MapSettings /></div>))
+    await act(async () =>
+      root2.render(
+        <div className="tabpanel-frame">
+          <MapSettings />
+        </div>,
+      ),
+    )
     expect(states(again)).toMatchObject({ 'Fond de carte': false, Relief: true })
     act(() => root2.unmount())
   })
@@ -206,7 +221,13 @@ describe('Folded sections', () => {
     const stored = () => JSON.parse(getPlatform().storage.get(FOLDS_KEY) ?? '{}') as Record<string, boolean>
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
-    await act(async () => root.render(<div className="tabpanel-frame"><MapSettings /></div>))
+    await act(async () =>
+      root.render(
+        <div className="tabpanel-frame">
+          <MapSettings />
+        </div>,
+      ),
+    )
     expect(states(host)).toMatchObject({ Relief: false })
     // the toggle event of the default fold comes after it, as a task: let it pass
     await act(async () => new Promise((resolve) => setTimeout(resolve, 20)))

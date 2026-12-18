@@ -32,10 +32,7 @@ export function getPlatform(): Platform {
  * Why no video can be encoded here, null when WebCodecs is present (hint of the export panel, shown when no codec was
  * found). Desktop without WebCodecs: ffmpeg is missing.
  */
-export function videoEncoderMissingHint(
-  capabilities: Capabilities = getPlatform().capabilities,
-  touch = touchScreen(globalThis),
-): string | null {
+export function videoEncoderMissingHint(capabilities: Capabilities = getPlatform().capabilities, touch = touchScreen(globalThis)): string | null {
   switch (capabilities.videoEncoder) {
     case 'webcodecs':
       return null

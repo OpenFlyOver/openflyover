@@ -48,7 +48,13 @@ interface BarButtonProps {
 function BarButton({ icon, name, tip = name, onClick, disabled, on, className }: BarButtonProps) {
   return (
     <Tip text={tip} side="top">
-      <Button variant="icon" className={['btn-chrome', on && 'text-accent-light [&_svg]:fill-current', className].filter(Boolean).join(' ')} onClick={onClick} disabled={disabled} aria-label={name}>
+      <Button
+        variant="icon"
+        className={['btn-chrome', on && 'text-accent-light [&_svg]:fill-current', className].filter(Boolean).join(' ')}
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={name}
+      >
         <Icon name={icon} size={18} />
       </Button>
     </Tip>
@@ -299,60 +305,80 @@ export function TimelineBar({
         </div>
       )}
       {!centred && (
-      <div className={`contents${collapsed ? ' phone-any:hidden' : ''}`} data-testid="timeline-tools">
-        {(film.audio.length > 0 || film.media.some(clipHasSound)) && (
+        <div className={`contents${collapsed ? ' phone-any:hidden' : ''}`} data-testid="timeline-tools">
+          {(film.audio.length > 0 || film.media.some(clipHasSound)) && (
+            <BarButton
+              icon={muted ? 'volume-x' : 'volume-2'}
+              name={muted ? t('timeline.bar.unmute') : t('timeline.bar.mute')}
+              tip={muted ? t('timeline.bar.unmuteTip') : t('timeline.bar.muteTip')}
+              onClick={() => useMusicPreview.getState().setMuted(!muted)}
+            />
+          )}
+          <Select
+            look="bar"
+            aria-label={t('timeline.bar.speed')}
+            value={speed}
+            options={SPEEDS.map((value) => ({ value, label: `×${formatNumber(value, value % 1 === 0 ? 0 : 1)}` }))}
+            onChange={setSpeed}
+          />
+          <div className={centred ? 'hidden' : 'flex items-center gap-0.5'} role="group" aria-label={t('timeline.zoom.group')}>
+            <BarButton
+              icon="zoom-out"
+              name={t('timeline.zoom.out')}
+              tip={withShortcut(t('timeline.zoom.out'), 'zoom')}
+              onClick={() => zoomBy(1 / BUTTON_ZOOM)}
+              disabled={zoom <= ZOOM_RANGE.min}
+            />
+            <Slider
+              className="mx-0.5 w-22 [--slider-accent:var(--color-accent-light)] @max-[1200px]/film-tl:w-16"
+              min={0}
+              max={ZOOM_SLIDER_STEPS}
+              step={1}
+              value={zoomToSlider(zoom)}
+              aria-label={t('timeline.zoom.slider')}
+              spoken={() => `×${formatNumber(zoom, 1)}`}
+              onChange={(v) => zoomBy(sliderToZoom(v) / zoom)}
+            />
+            <BarButton
+              icon="zoom-in"
+              name={t('timeline.zoom.in')}
+              tip={withShortcut(t('timeline.zoom.in'), 'zoom')}
+              onClick={() => zoomBy(BUTTON_ZOOM)}
+              disabled={zoom >= ZOOM_RANGE.max}
+            />
+            <BarButton
+              icon="maximize"
+              name={t('timeline.zoom.selection')}
+              tip={withShortcut(t('timeline.zoom.selectionTip'), 'zoom-selection')}
+              onClick={() => zoomToSelection()}
+              disabled={!hasTrack}
+            />
+            <BarButton
+              icon="move-horizontal"
+              name={t('timeline.zoom.fit')}
+              tip={t('timeline.zoom.fitTip')}
+              onClick={fitZoom}
+              disabled={zoom <= ZOOM_RANGE.min}
+            />
+          </div>
+          {workSpan && (
+            <BarButton
+              icon="rotate-cw"
+              name={t('timeline.workArea.clear')}
+              tip={t('timeline.workArea.clearTip', { from: formatFilmTime(workSpan.inS), to: formatFilmTime(workSpan.outS) })}
+              on
+              onClick={() => setWorkArea(null)}
+            />
+          )}
           <BarButton
-            icon={muted ? 'volume-x' : 'volume-2'}
-            name={muted ? t('timeline.bar.unmute') : t('timeline.bar.mute')}
-            tip={muted ? t('timeline.bar.unmuteTip') : t('timeline.bar.muteTip')}
-            onClick={() => useMusicPreview.getState().setMuted(!muted)}
+            icon="magnet"
+            name={magnet ? t('timeline.magnet.off') : t('timeline.magnet.on')}
+            tip={magnet ? t('timeline.magnet.onTip') : t('timeline.magnet.offTip')}
+            on={magnet}
+            onClick={() => setPreferences({ timelineMagnet: !magnet })}
           />
-        )}
-        <Select
-          look="bar"
-          aria-label={t('timeline.bar.speed')}
-          value={speed}
-          options={SPEEDS.map((value) => ({ value, label: `×${formatNumber(value, value % 1 === 0 ? 0 : 1)}` }))}
-          onChange={setSpeed}
-        />
-        <div className={centred ? 'hidden' : 'flex items-center gap-0.5'} role="group" aria-label={t('timeline.zoom.group')}>
-          <BarButton
-            icon="zoom-out"
-            name={t('timeline.zoom.out')}
-            tip={withShortcut(t('timeline.zoom.out'), 'zoom')}
-            onClick={() => zoomBy(1 / BUTTON_ZOOM)}
-            disabled={zoom <= ZOOM_RANGE.min}
-          />
-          <Slider
-            className="mx-0.5 w-22 [--slider-accent:var(--color-accent-light)] @max-[1200px]/film-tl:w-16"
-            min={0}
-            max={ZOOM_SLIDER_STEPS}
-            step={1}
-            value={zoomToSlider(zoom)}
-            aria-label={t('timeline.zoom.slider')}
-            spoken={() => `×${formatNumber(zoom, 1)}`}
-            onChange={(v) => zoomBy(sliderToZoom(v) / zoom)}
-          />
-          <BarButton
-            icon="zoom-in"
-            name={t('timeline.zoom.in')}
-            tip={withShortcut(t('timeline.zoom.in'), 'zoom')}
-            onClick={() => zoomBy(BUTTON_ZOOM)}
-            disabled={zoom >= ZOOM_RANGE.max}
-          />
-          <BarButton icon="maximize" name={t('timeline.zoom.selection')} tip={withShortcut(t('timeline.zoom.selectionTip'), 'zoom-selection')} onClick={() => zoomToSelection()} disabled={!hasTrack} />
-          <BarButton icon="move-horizontal" name={t('timeline.zoom.fit')} tip={t('timeline.zoom.fitTip')} onClick={fitZoom} disabled={zoom <= ZOOM_RANGE.min} />
+          <FilmOptions autoStops={film.autoStops} autoStopsPlaces={film.autoStopsPlaces === true} onAutoStops={switchAutoStops} sheet={false} />
         </div>
-        {workSpan && <BarButton icon="rotate-cw" name={t('timeline.workArea.clear')} tip={t('timeline.workArea.clearTip', { from: formatFilmTime(workSpan.inS), to: formatFilmTime(workSpan.outS) })} on onClick={() => setWorkArea(null)} />}
-        <BarButton
-          icon="magnet"
-          name={magnet ? t('timeline.magnet.off') : t('timeline.magnet.on')}
-          tip={magnet ? t('timeline.magnet.onTip') : t('timeline.magnet.offTip')}
-          on={magnet}
-          onClick={() => setPreferences({ timelineMagnet: !magnet })}
-        />
-        <FilmOptions autoStops={film.autoStops} autoStopsPlaces={film.autoStopsPlaces === true} onAutoStops={switchAutoStops} sheet={false} />
-      </div>
       )}
       <Tip text={collapsed ? t('timeline.fold.unfold') : t('timeline.fold.fold')} side="top" align="end">
         <Button

@@ -72,7 +72,9 @@ export async function runCliRenderIfAsked(invoke: Invoke = tauriInvoke): Promise
     if (request.preset !== null) {
       // names are kept normalized (spaces trimmed and collapsed), as the panel saves them
       const name = normalizePresetName(request.preset)
-      const preset = getPresetStore().list().find((p) => p.name === name)
+      const preset = getPresetStore()
+        .list()
+        .find((p) => p.name === name)
       if (!preset) return await exit(2, `Préréglage introuvable : « ${request.preset} ».`)
       applySettings(presetSettings(preset, useAppStore.getState().settings))
     }

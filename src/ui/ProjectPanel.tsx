@@ -6,7 +6,18 @@ import { getPlatform } from '../platform'
 import type { ProjectEntry, ProjectVersion } from '../platform'
 import { applySettings } from '../project/apply'
 import { getSettingsHistory } from '../project/history'
-import { PRESETS_FILE_NAME, PRESET_NAME_MAX, PRESET_SCOPE_LABELS, PRESET_SCOPES, getPresetStore, mergePresets, normalizePresetName, parsePresetsFile, presetSettings, serializePresets } from '../project/presets'
+import {
+  PRESETS_FILE_NAME,
+  PRESET_NAME_MAX,
+  PRESET_SCOPE_LABELS,
+  PRESET_SCOPES,
+  getPresetStore,
+  mergePresets,
+  normalizePresetName,
+  parsePresetsFile,
+  presetSettings,
+  serializePresets,
+} from '../project/presets'
 import type { PresetScope } from '../project/presets'
 import { useBatchStore } from '../export/batch'
 import { isExportBusy, useExportStore } from '../export/store'
@@ -116,12 +127,8 @@ function ProjectSection() {
               <Button autoFocus onClick={() => question.answer('save')}>
                 {t('common.save')}
               </Button>
-              <Button onClick={() => question.answer('close')}>
-                {t('project.library.closeNoSave')}
-              </Button>
-              <Button onClick={() => question.answer('cancel')}>
-                {t('common.cancel')}
-              </Button>
+              <Button onClick={() => question.answer('close')}>{t('project.library.closeNoSave')}</Button>
+              <Button onClick={() => question.answer('cancel')}>{t('common.cancel')}</Button>
             </div>
           </>
         ) : (
@@ -132,34 +139,25 @@ function ProjectSection() {
                 {t('project.panel.new')}
               </Button>
               <Tip text={withShortcut(t('topbar.openTip'), 'open')}>
-                <Button
-                  onClick={() => void chooseFilesToOpen()}
-                  disabled={busy || closing}
-                >
+                <Button onClick={() => void chooseFilesToOpen()} disabled={busy || closing}>
                   <Icon name="folder-open" size={18} />
                   {t('project.panel.open')}
                 </Button>
               </Tip>
               <Tip text={withShortcut(t('project.panel.saveTip'), 'save')}>
-                <Button
-                  onClick={() => void saveProject()}
-                  disabled={busy || closing}
-                >
+                <Button onClick={() => void saveProject()} disabled={busy || closing}>
                   <Icon name="save" size={18} />
                   {t('common.save')}
                 </Button>
               </Tip>
               {/* without a file picker (Firefox, Safari, a phone) it would download a copy, like « Enregistrer » */}
               {getPlatform().capabilities.canStreamToDisk && (
-              <Tip text={withShortcut(t('project.panel.saveAsTip'), 'save-as')}>
-                <Button
-                  onClick={() => void saveProjectAs()}
-                  disabled={busy || closing}
-                >
-                  <Icon name="save" size={18} />
-                  {t('project.panel.saveAs')}
-                </Button>
-              </Tip>
+                <Tip text={withShortcut(t('project.panel.saveAsTip'), 'save-as')}>
+                  <Button onClick={() => void saveProjectAs()} disabled={busy || closing}>
+                    <Icon name="save" size={18} />
+                    {t('project.panel.saveAs')}
+                  </Button>
+                </Tip>
               )}
             </div>
           </>
@@ -209,94 +207,90 @@ function LibrarySection() {
       </div>
       <div className={BODY}>
         <>
-            <p className="type-hint">{t(platform.capabilities.isDesktop ? 'project.panel.keptDesktop' : 'project.panel.keptBrowser')}</p>
-            {currentId === null ? (
-              <Button onClick={() => void keepOpenProject()} disabled={!hasTracks}>
-                {t('project.panel.keep')}
-              </Button>
-            ) : (
-              <p className="type-hint">{t('project.panel.keepOpen')}</p>
-            )}
+          <p className="type-hint">{t(platform.capabilities.isDesktop ? 'project.panel.keptDesktop' : 'project.panel.keptBrowser')}</p>
+          {currentId === null ? (
+            <Button onClick={() => void keepOpenProject()} disabled={!hasTracks}>
+              {t('project.panel.keep')}
+            </Button>
+          ) : (
+            <p className="type-hint">{t('project.panel.keepOpen')}</p>
+          )}
 
-            {entries.length === 0 ? (
-              <p className={EMPTY}>{t('project.panel.empty')}</p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {entries.map((entry) => {
-                  const current = entry.id === currentId
-                  return (
-                    <li key={entry.id} className={`${CARD} ${current ? 'border-brand bg-accent-tint' : 'border-edge'}`} aria-current={current || undefined}>
-                      {/* the view at the last save; an empty frame for older entries */}
-                      {entry.thumbnail ? (
-                        <img className={THUMB} src={entry.thumbnail} alt="" />
-                      ) : (
-                        <span className={THUMB} aria-hidden="true" />
-                      )}
-                      {renaming?.id === entry.id ? (
-                        <form
-                          className={`${FIELD_ROW} col-start-2`}
-                          onSubmit={(e) => {
-                            e.preventDefault()
-                            void rename()
+          {entries.length === 0 ? (
+            <p className={EMPTY}>{t('project.panel.empty')}</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {entries.map((entry) => {
+                const current = entry.id === currentId
+                return (
+                  <li key={entry.id} className={`${CARD} ${current ? 'border-brand bg-accent-tint' : 'border-edge'}`} aria-current={current || undefined}>
+                    {/* the view at the last save; an empty frame for older entries */}
+                    {entry.thumbnail ? <img className={THUMB} src={entry.thumbnail} alt="" /> : <span className={THUMB} aria-hidden="true" />}
+                    {renaming?.id === entry.id ? (
+                      <form
+                        className={`${FIELD_ROW} col-start-2`}
+                        onSubmit={(e) => {
+                          e.preventDefault()
+                          void rename()
+                        }}
+                      >
+                        <TextField
+                          className="min-w-0 flex-1"
+                          aria-label={t('project.panel.newName')}
+                          value={renaming.name}
+                          maxLength={120}
+                          autoFocus
+                          onChange={(name) => setRenaming({ id: entry.id, name })}
+                          onKeyDown={(e) => e.key === 'Escape' && setRenaming(null)}
+                        />
+                        <Button type="submit" className="flex-none" disabled={!renaming.name.trim()}>
+                          {t('project.panel.rename')}
+                        </Button>
+                      </form>
+                    ) : (
+                      <span className="col-start-2 font-semibold wrap-anywhere">
+                        {entry.name}
+                        {current && <span className="ml-2 text-hint font-normal text-(--text-info)">{t('project.panel.badgeOpen')}</span>}
+                      </span>
+                    )}
+                    <span className="type-hint col-start-2">{entry.summary}</span>
+                    <span className="type-hint col-start-2">
+                      {formatDate(entry.updatedAt, { dateStyle: 'medium', timeStyle: 'short' })} · {formatProjectSize(entry.sizeBytes)}
+                    </span>
+                    {confirmingId === entry.id ? (
+                      <div className={`${ROW} col-span-full mt-1`}>
+                        <Button
+                          size="sm"
+                          className="px-2"
+                          onClick={() => {
+                            setConfirmingId(null)
+                            void deleteEntry(entry)
                           }}
                         >
-                          <TextField
-                            className="min-w-0 flex-1"
-                            aria-label={t('project.panel.newName')}
-                            value={renaming.name}
-                            maxLength={120}
-                            autoFocus
-                            onChange={(name) => setRenaming({ id: entry.id, name })}
-                            onKeyDown={(e) => e.key === 'Escape' && setRenaming(null)}
-                          />
-                          <Button type="submit" className="flex-none" disabled={!renaming.name.trim()}>
-                            {t('project.panel.rename')}
-                          </Button>
-                        </form>
-                      ) : (
-                        <span className="col-start-2 font-semibold wrap-anywhere">
-                          {entry.name}
-                          {current && <span className="ml-2 text-hint font-normal text-(--text-info)">{t('project.panel.badgeOpen')}</span>}
-                        </span>
-                      )}
-                      <span className="type-hint col-start-2">{entry.summary}</span>
-                      <span className="type-hint col-start-2">
-                        {formatDate(entry.updatedAt, { dateStyle: 'medium', timeStyle: 'short' })} · {formatProjectSize(entry.sizeBytes)}
-                      </span>
-                      {confirmingId === entry.id ? (
-                        <div className={`${ROW} col-span-full mt-1`}>
-                          <Button
-                            size="sm"
-                            className="px-2"
-                            onClick={() => {
-                              setConfirmingId(null)
-                              void deleteEntry(entry)
-                            }}
-                          >
-                            {t('project.panel.deleteForever')}
-                          </Button>
-                          <Button size="sm" className="px-2" onClick={() => setConfirmingId(null)}>
-                            {t('common.cancel')}
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className={`${ROW} col-span-full mt-1`}>
-                          <Button size="sm" className="px-2" onClick={() => void open(entry)} disabled={current}>
-                            {t('project.panel.openEntry')}
-                          </Button>
-                          <Button size="sm" className="px-2" onClick={() => setRenaming({ id: entry.id, name: entry.name })}>
-                            {t('project.panel.rename')}
-                          </Button>
-                          <Button size="sm" className="px-2" onClick={() => setConfirmingId(entry.id)}>
-                            {t('common.delete')}
-                          </Button>
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
+                          {t('project.panel.deleteForever')}
+                        </Button>
+                        <Button size="sm" className="px-2" onClick={() => setConfirmingId(null)}>
+                          {t('common.cancel')}
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className={`${ROW} col-span-full mt-1`}>
+                        <Button size="sm" className="px-2" onClick={() => void open(entry)} disabled={current}>
+                          {t('project.panel.openEntry')}
+                        </Button>
+                        <Button size="sm" className="px-2" onClick={() => setRenaming({ id: entry.id, name: entry.name })}>
+                          {t('project.panel.rename')}
+                        </Button>
+                        <Button size="sm" className="px-2" onClick={() => setConfirmingId(entry.id)}>
+                          {t('common.delete')}
+                        </Button>
+                      </div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </>
       </div>
     </section>
@@ -521,7 +515,10 @@ function PresetSection() {
   const filters = () => [{ name: translate('project.panel.presetsFilter'), extensions: ['json'] }]
   const exportPresets = async () => {
     try {
-      const outcome = await getPlatform().saveDocument(async () => new Blob([serializePresets(presetStore.list())], { type: 'application/json' }), { fileName: PRESETS_FILE_NAME, filters: filters() })
+      const outcome = await getPlatform().saveDocument(async () => new Blob([serializePresets(presetStore.list())], { type: 'application/json' }), {
+        fileName: PRESETS_FILE_NAME,
+        filters: filters(),
+      })
       if (outcome.saved) showToast({ kind: 'success', text: translate('project.actions.fileSaved', { fileName: outcome.fileName }) })
     } catch (err) {
       showToast({ kind: 'error', text: translate('project.actions.fileSaveFailed', { fileName: PRESETS_FILE_NAME, reason: errorMessage(err) }) })
@@ -542,7 +539,11 @@ function PresetSection() {
       showToast(
         !stored
           ? { kind: 'error', text: translate('project.panel.presetFull') }
-          : { kind: 'success', text: translate(replaced.length > 0 ? 'project.panel.presetsImportedReplacing' : 'project.panel.presetsImported', { count }), action: { label: translate('common.undo'), run: undo } },
+          : {
+              kind: 'success',
+              text: translate(replaced.length > 0 ? 'project.panel.presetsImportedReplacing' : 'project.panel.presetsImported', { count }),
+              action: { label: translate('common.undo'), run: undo },
+            },
       )
     } catch (err) {
       showToast({ kind: 'error', text: errorMessage(err) })
@@ -574,7 +575,10 @@ function PresetSection() {
                   { value: '', label: t('project.panel.choose') },
                   ...presets.map((preset) => ({
                     value: preset.name,
-                    label: preset.scope && preset.scope !== 'tout' ? t('project.panel.presetOption', { name: preset.name, scope: PRESET_SCOPE_LABELS[preset.scope] }) : preset.name,
+                    label:
+                      preset.scope && preset.scope !== 'tout'
+                        ? t('project.panel.presetOption', { name: preset.name, scope: PRESET_SCOPE_LABELS[preset.scope] })
+                        : preset.name,
                   })),
                 ]}
                 onChange={(name) => setSelectedPreset(name)}

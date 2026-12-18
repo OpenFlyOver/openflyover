@@ -35,7 +35,12 @@ export function offsetFor(anchor: OverlayAnchor, width: number, area: Rect, safe
  * Resizing by the bottom-right handle: the size multiplier follows the distance from the box's top-left corner to the
  * pointer (1 at the press), clamped; the box is taken to scale with it, which is enough to keep its corner in place.
  */
-export function resizedBox(size0: number, box: Rect, start: { x: number; y: number }, pointer: { x: number; y: number }): { size: number; w: number; h: number } | null {
+export function resizedBox(
+  size0: number,
+  box: Rect,
+  start: { x: number; y: number },
+  pointer: { x: number; y: number },
+): { size: number; w: number; h: number } | null {
   const d0 = Math.hypot(start.x - box.x, start.y - box.y)
   if (d0 < 1 || size0 <= 0) return null
   const size = Math.round(Math.max(WIDGET_SIZE_MIN, Math.min(WIDGET_SIZE_MAX, (size0 * Math.hypot(pointer.x - box.x, pointer.y - box.y)) / d0)) * 100) / 100

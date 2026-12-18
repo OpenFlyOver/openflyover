@@ -6,12 +6,14 @@ const messages: Messages['offline'] = {
   'policy.ign': 'Offene Lizenz Etalab 2.0',
   'policy.swisstopo': 'Persönliche Nutzung: swisstopo bevorzugt für Offline-Daten seinen Download-Dienst, einen kurzen Korridor wählen.',
   'policy.basemapAt': 'CC BY 4.0: Kopieren mit Quellenangabe erlaubt; basemap.at bietet selbst Offline-Downloads an, bleiben Sie maßvoll.',
-  'policy.gsi': 'Japans Public Data License (PDL 1.0): Kopieren mit Quellenangabe erlaubt; keine Regel zu Massendownloads veröffentlicht, private Nutzung, kurzer Korridor.',
+  'policy.gsi':
+    'Japans Public Data License (PDL 1.0): Kopieren mit Quellenangabe erlaubt; keine Regel zu Massendownloads veröffentlicht, private Nutzung, kurzer Korridor.',
   'policy.usgs': 'Gemeinfrei (NAIP) in den USA, aber die SPOT-Bilder Alaskas sind nur zur Ansicht freigegeben: private Nutzung, nicht herunterladen.',
   'policy.mapterhorn': 'Offene Daten; Mapterhorn bietet selbst den Download von Gebieten an',
   'policy.aws': 'Öffentliches AWS-Open-Data-Archiv, zum Herunterladen gedacht',
   'policy.openData': 'Offene Lizenz: Kopieren mit Quellenangabe erlaubt.',
-  'policy.openDataCareful': 'Offene Lizenz: Kopieren mit Quellenangabe erlaubt; keine Regel zu Massendownloads veröffentlicht, private Nutzung, kurzer Korridor.',
+  'policy.openDataCareful':
+    'Offene Lizenz: Kopieren mit Quellenangabe erlaubt; keine Regel zu Massendownloads veröffentlicht, private Nutzung, kurzer Korridor.',
   'policy.esri': 'Die Bedingungen von Esri verbieten das Herunterladen der Kartenbilder außerhalb der eigenen Werkzeuge.',
   'policy.opentopomap': 'Persönliche Nutzung: Server von Freiwilligen, Download auf 2.000 Kartenbilder pro Tag begrenzt.',
   'policy.unknown': 'Bedingungen dieser Quelle für die Offline-Nutzung nicht geprüft.',
@@ -45,7 +47,8 @@ const messages: Messages['offline'] = {
   'panel.prepare': 'Offline vorbereiten',
   'panel.pack': '{date} · {tiles} Kartenbilder · {size}',
   'panel.packIncomplete': '{date} · {tiles} Kartenbilder · {size} · unvollständig',
-  'panel.incompleteHint': 'Ein unvollständiges Paket wird fertiggestellt, indem „Offline vorbereiten“ mit demselben Track und denselben Einstellungen erneut gestartet wird.',
+  'panel.incompleteHint':
+    'Ein unvollständiges Paket wird fertiggestellt, indem „Offline vorbereiten“ mit demselben Track und denselben Einstellungen erneut gestartet wird.',
   'panel.usage': 'Von der Seite belegter Speicher: {used} von {quota}, die der Browser erlaubt.',
 }
 

@@ -36,8 +36,7 @@ async function type(input: HTMLInputElement, text: string) {
 }
 const focus = (input: HTMLInputElement) => act(async () => input.focus())
 const blur = (input: HTMLInputElement) => act(async () => input.blur())
-const key = (input: HTMLInputElement, k: string) =>
-  act(async () => void input.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })))
+const key = (input: HTMLInputElement, k: string) => act(async () => void input.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })))
 
 describe('WidgetPosition: free position typed in percent', () => {
   afterEach(async () => {

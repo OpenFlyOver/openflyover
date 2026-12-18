@@ -45,7 +45,10 @@ export function distanceMap(before: Segments, after: Segments, { reversed = fals
   if (reversed) return { map: (d) => Math.max(0, total - d), removed: () => false }
 
   // intervals of the old distance on removed ground, open at the ends (the first point kept survives)
-  const gaps = removed.map(({ from, to }): [number, number] => [from > 0 ? old[from - 1] : Number.NEGATIVE_INFINITY, to < old.length - 1 ? old[to + 1] : Number.POSITIVE_INFINITY])
+  const gaps = removed.map(({ from, to }): [number, number] => [
+    from > 0 ? old[from - 1] : Number.NEGATIVE_INFINITY,
+    to < old.length - 1 ? old[to + 1] : Number.POSITIVE_INFINITY,
+  ])
   const oldPoints = before.flatMap((s) => s.points)
   const newPoints = after.flatMap((s) => s.points)
   const pairs: [number, number][] = []

@@ -9,17 +9,7 @@ import type { Track, TrackPoint } from '../core/types'
 import { cumulativeDistances } from '../geo/lonLat'
 import { t } from '../i18n'
 
-export const TRACK_COLOR_MODES = [
-  'none',
-  'speed',
-  'slope',
-  'elevation',
-  'verticalSpeed',
-  'heartRate',
-  'cadence',
-  'power',
-  'temperature',
-] as const
+export const TRACK_COLOR_MODES = ['none', 'speed', 'slope', 'elevation', 'verticalSpeed', 'heartRate', 'cadence', 'power', 'temperature'] as const
 /** 'none' = the track's own colour. */
 export type TrackColorBy = (typeof TRACK_COLOR_MODES)[number]
 export type TrackMetric = Exclude<TrackColorBy, 'none'>
@@ -28,15 +18,9 @@ export type TrackMetric = Exclude<TrackColorBy, 'none'>
 export type Colormap = readonly string[]
 
 /** matplotlib viridis sampled every 0.1. */
-export const VIRIDIS: Colormap = [
-  '#440154', '#482475', '#414487', '#355f8d', '#2a788e', '#21918c',
-  '#22a884', '#44bf70', '#7ad151', '#bddf26', '#fde725',
-]
+export const VIRIDIS: Colormap = ['#440154', '#482475', '#414487', '#355f8d', '#2a788e', '#21918c', '#22a884', '#44bf70', '#7ad151', '#bddf26', '#fde725']
 /** matplotlib magma sampled every 0.1 from 0.2: its near-black start would vanish on dark imagery. */
-export const MAGMA: Colormap = [
-  '#3b0f70', '#641a80', '#8c2981', '#b73779', '#de4968',
-  '#f7705c', '#fe9f6d', '#fecf92', '#fcfdbf',
-]
+export const MAGMA: Colormap = ['#3b0f70', '#641a80', '#8c2981', '#b73779', '#de4968', '#f7705c', '#fe9f6d', '#fecf92', '#fcfdbf']
 
 /**
  * Colour of the points without a value (charte « ink-soft »): a neutral grey that no colormap above contains.
@@ -53,14 +37,72 @@ export interface MetricInfo {
 }
 
 export const TRACK_METRICS: Record<TrackMetric, MetricInfo> = {
-  speed: { get label() { return t('track.metric.speed') }, unit: 'km/h', fractionDigits: 1, colormap: VIRIDIS },
-  slope: { get label() { return t('track.metric.slope') }, unit: '%', fractionDigits: 0, colormap: VIRIDIS },
-  elevation: { get label() { return t('track.metric.elevation') }, unit: 'm', fractionDigits: 0, colormap: VIRIDIS },
-  verticalSpeed: { get label() { return t('track.metric.verticalSpeed') }, unit: 'm/s', fractionDigits: 1, colormap: VIRIDIS },
-  heartRate: { get label() { return t('track.metric.heartRate') }, unit: 'bpm', fractionDigits: 0, colormap: MAGMA },
-  cadence: { get label() { return t('track.metric.cadence') }, get unit() { return t('track.metric.cadenceUnit') }, fractionDigits: 0, colormap: VIRIDIS },
-  power: { get label() { return t('track.metric.power') }, unit: 'W', fractionDigits: 0, colormap: MAGMA },
-  temperature: { get label() { return t('track.metric.temperature') }, unit: '°C', fractionDigits: 0, colormap: MAGMA },
+  speed: {
+    get label() {
+      return t('track.metric.speed')
+    },
+    unit: 'km/h',
+    fractionDigits: 1,
+    colormap: VIRIDIS,
+  },
+  slope: {
+    get label() {
+      return t('track.metric.slope')
+    },
+    unit: '%',
+    fractionDigits: 0,
+    colormap: VIRIDIS,
+  },
+  elevation: {
+    get label() {
+      return t('track.metric.elevation')
+    },
+    unit: 'm',
+    fractionDigits: 0,
+    colormap: VIRIDIS,
+  },
+  verticalSpeed: {
+    get label() {
+      return t('track.metric.verticalSpeed')
+    },
+    unit: 'm/s',
+    fractionDigits: 1,
+    colormap: VIRIDIS,
+  },
+  heartRate: {
+    get label() {
+      return t('track.metric.heartRate')
+    },
+    unit: 'bpm',
+    fractionDigits: 0,
+    colormap: MAGMA,
+  },
+  cadence: {
+    get label() {
+      return t('track.metric.cadence')
+    },
+    get unit() {
+      return t('track.metric.cadenceUnit')
+    },
+    fractionDigits: 0,
+    colormap: VIRIDIS,
+  },
+  power: {
+    get label() {
+      return t('track.metric.power')
+    },
+    unit: 'W',
+    fractionDigits: 0,
+    colormap: MAGMA,
+  },
+  temperature: {
+    get label() {
+      return t('track.metric.temperature')
+    },
+    unit: '°C',
+    fractionDigits: 0,
+    colormap: MAGMA,
+  },
 }
 
 /**
@@ -160,10 +202,7 @@ function verticalSpeed(points: readonly TrackPoint[]): Float64Array {
 }
 
 /** Mean of the known values within ±SENSOR_HALF_WINDOW_S; a point without value stays unknown. */
-function sensorValues(
-  points: readonly TrackPoint[],
-  field: (typeof SENSOR_FIELDS)[keyof typeof SENSOR_FIELDS],
-): Float64Array {
+function sensorValues(points: readonly TrackPoint[], field: (typeof SENSOR_FIELDS)[keyof typeof SENSOR_FIELDS]): Float64Array {
   const n = points.length
   const raw = Float64Array.from(points, (p) => finiteOrNaN(p[field]))
   const t = Float64Array.from(points, (p) => finiteOrNaN(p.time) / 1000)
@@ -223,7 +262,9 @@ export function hasMetric(track: Track, metric: TrackMetric): boolean {
           : metric === 'slope' || metric === 'elevation'
             ? p.ele
             : metric === 'verticalSpeed'
-              ? p.time === undefined ? undefined : p.ele
+              ? p.time === undefined
+                ? undefined
+                : p.ele
               : p[SENSOR_FIELDS[metric]]
       if (value !== undefined && Number.isFinite(value) && ++count >= needed) return true
     }
@@ -237,11 +278,7 @@ export interface ValueRange {
 }
 
 /** [low, high] percentiles of every known value (nearest rank); null when there is none. */
-export function robustRange(
-  series: Iterable<ArrayLike<number>>,
-  low = RANGE_LOW_PERCENTILE,
-  high = RANGE_HIGH_PERCENTILE,
-): ValueRange | null {
+export function robustRange(series: Iterable<ArrayLike<number>>, low = RANGE_LOW_PERCENTILE, high = RANGE_HIGH_PERCENTILE): ValueRange | null {
   const known: number[] = []
   for (const values of series) {
     for (let i = 0; i < values.length; i++) if (!Number.isNaN(values[i])) known.push(values[i])
@@ -288,11 +325,7 @@ export function trackLegend(tracks: readonly Track[], colorBy: TrackColorBy): Tr
  * original points as the same objects, in order): inserted points are linearly interpolated, and stay
  * unknown when either neighbour is.
  */
-export function resampleValues(
-  points: readonly TrackPoint[],
-  values: ArrayLike<number>,
-  densified: readonly TrackPoint[],
-): Float64Array {
+export function resampleValues(points: readonly TrackPoint[], values: ArrayLike<number>, densified: readonly TrackPoint[]): Float64Array {
   const out = new Float64Array(densified.length).fill(Number.NaN)
   if (points.length === 0) return out
   out[0] = values[0]
@@ -320,12 +353,7 @@ function hexToRgb(hex: string, out: Float32Array | number[], offset: number): vo
  * sRGB colour (rgb per value) of each value: position in `range` (clamped; the middle when the range is
  * empty) mapped through `colormap`, MISSING_COLOR for unknown values.
  */
-export function colorizeValues(
-  values: ArrayLike<number>,
-  range: ValueRange,
-  colormap: Colormap,
-  out = new Float32Array(values.length * 3),
-): Float32Array {
+export function colorizeValues(values: ArrayLike<number>, range: ValueRange, colormap: Colormap, out = new Float32Array(values.length * 3)): Float32Array {
   const stops = new Float32Array(colormap.length * 3)
   colormap.forEach((hex, i) => hexToRgb(hex, stops, i * 3))
   const missing = [0, 0, 0]

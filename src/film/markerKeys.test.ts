@@ -58,7 +58,7 @@ describe('markerAt', () => {
     expect(markerAt(film([key('marker-1', 100, 'image')]), { ...DEFAULT_MARKER, image: 'data:base' }, 500, FADE).to.image).toBe('data:base')
   })
 
-  it('a key brings its own colours and size, the settings\' where it sets none; they cross-fade with the look', () => {
+  it("a key brings its own colours and size, the settings' where it sets none; they cross-fade with the look", () => {
     const own = film([{ ...key('marker-1', 1000, 'boule'), color: '#ff0000', figureColor: '', size: 2 }, key('marker-2', 2000, 'boule')])
     expect(markerAt(own, DEFAULT_MARKER, 1050, FADE).to).toMatchObject({ color: '#ff0000', figureColor: '', size: 2 })
     // the next key sets nothing: back to the settings, fading from the colours of the key before it
@@ -137,7 +137,7 @@ describe('film model', () => {
     expect(sortedMarkerKeys([key('b', 9, 'boule'), key('a', 1, 'boule')]).map((k) => k.id)).toEqual(['a', 'b'])
   })
 
-  it('a new key takes the colours and size of the previous key, else follows the settings\'', () => {
+  it("a new key takes the colours and size of the previous key, else follows the settings'", () => {
     const settings = { ...DEFAULT_MARKER, color: '#112233', figureColor: '', size: 1.5 }
     expect(markerKeyLook(undefined, settings)).toEqual({ kind: 'boule', figure: 'auto' })
     const first = addMarkerKey(film([]), 100, markerKeyLook(undefined, settings)).film
@@ -147,9 +147,7 @@ describe('film model', () => {
     const second = addMarkerKey(own, 900, markerKeyLook(own.markerKeys[0], settings)).film.markerKeys[1]
     expect(second).toMatchObject({ color: '#ff0000', size: 3 })
     // adding a key does not change the marker there
-    expect(markerAt(addMarkerKey(own, 900, markerKeyLook(own.markerKeys[0], settings)).film, settings, 900, 50).to).toEqual(
-      markerAt(own, settings, 900, 50).to,
-    )
+    expect(markerAt(addMarkerKey(own, 900, markerKeyLook(own.markerKeys[0], settings)).film, settings, 900, 50).to).toEqual(markerAt(own, settings, 900, 50).to)
   })
 
   it('a key at each junction that has none, with the given look', () => {

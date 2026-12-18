@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildTrack } from './import/stats'
 import { getPlatform } from './platform'
 
@@ -14,13 +14,24 @@ const counted = (name: string) => () => {
 vi.mock('./ui/Stage', () => ({ Stage: counted('Stage') }))
 vi.mock('./ui/Timeline', () => ({ Timeline: counted('Timeline') }))
 vi.mock('./ui/TrackList', () => ({ TrackList: counted('TrackList') }))
-vi.mock('./ui/SettingsPanel', () => ({ MapSettings: counted('MapSettings'), WeatherSettings: counted('WeatherSettings'), LightSettings: counted('LightSettings') }))
+vi.mock('./ui/SettingsPanel', () => ({
+  MapSettings: counted('MapSettings'),
+  WeatherSettings: counted('WeatherSettings'),
+  LightSettings: counted('LightSettings'),
+}))
 vi.mock('./ui/TrackMarkerSection', () => ({ TrackStyleSection: counted('TrackStyleSection'), MarkerSection: counted('MarkerSection') }))
 vi.mock('./ui/LandmarkPanel', async () => {
   const { SectionLink } = await import('./ui/PanelSection')
   const mark = counted('LandmarkPanel')
   // a link to a section that the shell draws itself (the other panels are mocked)
-  return { LandmarkPanel: () => <>{mark()}<SectionLink title="shell.section.offline" /></> }
+  return {
+    LandmarkPanel: () => (
+      <>
+        {mark()}
+        <SectionLink title="shell.section.offline" />
+      </>
+    ),
+  }
 })
 vi.mock('./ui/WeatherPanel', () => ({ WeatherPanel: counted('WeatherPanel'), WeatherSection: counted('WeatherPanel') }))
 vi.mock('./ui/GradingPanel', () => ({ GradingPanel: counted('GradingPanel') }))
@@ -35,6 +46,9 @@ const { default: App } = await import('./App')
 const { useAppStore } = await import('./state/store')
 const { PREFERENCES_KEY, setPreferences, usePreferences } = await import('./ui/preferences')
 const { useTour } = await import('./ui/tourSteps')
+
+// a tour started by a slower test before (its 1.5 s delay) stays open in its store: every test starts without it
+beforeEach(() => useTour.setState({ open: false, step: 0, steps: [] }))
 
 /** names of the mocked parts shown in tab `tab` */
 const mocksIn = (tab: string) => [...document.querySelectorAll(`[data-testid="tab-panel-${tab}"] [data-mock]`)].map((el) => el.getAttribute('data-mock'))
@@ -73,7 +87,12 @@ describe('App shell', () => {
     expect(before.get('CameraPanel')).toBeGreaterThan(0)
 
     // a group of the rail, then the button of its switch (the last tab of the group that is shown)
-    for (const [group, button, tab] of [['decor', 0, 'carte'], ['camera', 0, 'survol'], ['projet', 0, 'projet'], ['reglages', 0, 'reglages']] as const) {
+    for (const [group, button, tab] of [
+      ['decor', 0, 'carte'],
+      ['camera', 0, 'survol'],
+      ['projet', 0, 'projet'],
+      ['reglages', 0, 'reglages'],
+    ] as const) {
       await openGroup(group)
       if (groupSwitch().length > 0) await act(async () => groupSwitch()[button].click())
       // the shown panel is the only tab panel; the other nine stay mounted, inert
@@ -173,7 +192,11 @@ describe('App shell: the tabs in five groups', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     await act(async () => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })))
     const results = () => [...document.querySelectorAll<HTMLElement>('[data-testid="settings-search-results"] button')]
-    await act(async () => results().find((b) => b.textContent?.startsWith('Soleil'))!.click())
+    await act(async () =>
+      results()
+        .find((b) => b.textContent?.startsWith('Soleil'))!
+        .click(),
+    )
     expect(shownTab()).toBe('lumiere')
     expect(railTab('decor').getAttribute('aria-selected')).toBe('true')
     act(() => root.unmount())
@@ -227,7 +250,12 @@ describe('App shell: the bar of a selected block on a phone', () => {
     Element.prototype.scrollIntoView = () => {}
     const matchMedia = window.matchMedia
     // a phone upright: the bottom sheets and the block bar
-    window.matchMedia = ((query: string) => ({ matches: query.includes('max-width: 699px'), media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('max-width: 699px'),
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia
     const segments = [{ points: [6.8, 6.81, 6.82].map((lon) => ({ lon, lat: 45.9 })) }]
     useAppStore.setState({ tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments })] })
     const { addStop, addText } = await import('./film/timeline')
@@ -263,8 +291,6 @@ describe('First launch: « Combien de réglages voulez-vous voir ? »', () => {
   const launch = async () => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
     Element.prototype.scrollIntoView = () => {}
-    // a tour started by a slower test before (its 1.5 s delay) stays open in its store: the question must be judged alone
-    useTour.setState({ open: false, step: 0, steps: [] })
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
     await act(async () => root.render(<App />))

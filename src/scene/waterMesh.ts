@@ -235,4 +235,3 @@ export function lakeLevel(heights: ArrayLike<number>, fade: ArrayLike<number>): 
   if (all.length === 0) return Number.NaN
   return inner.length >= MIN_INNER_VERTICES ? percentile(inner, LAKE_INNER_PERCENTILE) : percentile(all, LAKE_ALL_PERCENTILE)
 }
-

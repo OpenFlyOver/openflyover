@@ -76,7 +76,7 @@ The build contains `sw.js` (service worker) and `manifest.webmanifest`, at the r
 installing the site on a phone and the offline app shell need nothing else from the server, HTTPS apart. The worker
 precaches the app (~3.7 MB) on the first visit, once the page has loaded and the browser is idle (the files the page has
 just loaded come from the browser's cache, not from the server a second time), and the sky and cloud textures (~12 MB) the first time they are shown;
-it never caches the tiles, the weather, the landmarks nor Strava (see [`ARCHITECTURE.md`](../ARCHITECTURE.md),
+it never caches the tiles, the weather, the landmarks nor Strava (see [`architecture/desktop-mobile.md`](architecture/desktop-mobile.md#installable-web-app-and-mobile),
 "Installable web app and mobile").
 
 - `sw.js` and `manifest.webmanifest` must not be cached for long: `Cache-Control: no-cache` (nginx above). Browsers
@@ -194,7 +194,7 @@ contour lines. The `.ico` and `.icns` are lists of PNG frames; keep only the fil
   `ffmpeg`, which must be installed (`sudo apt install ffmpeg`): MP4 H.264, with AAC audio (WebM VP9 and Opus if the
   name ends with ".webm"). Without ffmpeg, the export panel
   says so and the still image works. The overlay alone (transparent WebM) goes through `ffmpeg` too
-  ([`ARCHITECTURE.md`](../ARCHITECTURE.md), "Video export without WebCodecs (Linux)"; not verified yet). On Windows (Edge)
+  ([`architecture/desktop-mobile.md`](architecture/desktop-mobile.md#video-export-without-webcodecs-linux), "Video export without WebCodecs (Linux)"; not verified yet). On Windows (Edge)
   and on macOS (WebKit, WebCodecs since Safari 16.4), video export should go through WebCodecs as in the
   browser (not verified yet).
 - Preferences and caches stay in the window storage (like `localStorage` in a browser), specific to the

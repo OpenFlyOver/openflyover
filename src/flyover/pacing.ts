@@ -1,7 +1,7 @@
 /**
  * Variable pacing of the flyover: stops, speed portions and night pauses of the film.
  * Progress stays the fraction of the track distance; only the film time -> progress mapping changes
- * (raised-cosine transitions, pauses, speed portions, `keepDuration`: ARCHITECTURE.md "Flyover", Pacing).
+ * (raised-cosine transitions, pauses, speed portions, `keepDuration`: docs/architecture/flyover-camera.md "Flyover", Pacing).
  * Nothing to do gives the identity pacing. Pure functions (no DOM, React, Three or store).
  */
 import { isRecord } from '../core/guards'
@@ -338,7 +338,18 @@ export function flightPacing(
   const scale = settings.keepDuration ? (durationS - squeezed) / moving : 1
 
   const xTable = Float64Array.from(xs)
-  const uTable = timed ? stagedMovingTime(stages, xs, raw, L, durationS, settings.keepDuration, pauseAt, stops.map((s, k) => (s.extra ? 0 : pauseS[k]))) : raw.map((u) => u * scale)
+  const uTable = timed
+    ? stagedMovingTime(
+        stages,
+        xs,
+        raw,
+        L,
+        durationS,
+        settings.keepDuration,
+        pauseAt,
+        stops.map((s, k) => (s.extra ? 0 : pauseS[k])),
+      )
+    : raw.map((u) => u * scale)
   const U = uTable[n - 1]
 
   // pauses: moving time of the paused node. The ease into a pause is limited by the pause before it, the ease out of it by the pause after it (both by the ends of the track): two pauses almost at the same place (the recap of a

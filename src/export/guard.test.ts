@@ -161,7 +161,13 @@ describe('export guard', () => {
   })
 
   it('a storage that refuses writes does not stop the export', () => {
-    const storage = { getItem: () => null, removeItem: () => undefined, setItem: () => { throw new Error('quota') } }
+    const storage = {
+      getItem: () => null,
+      removeItem: () => undefined,
+      setItem: () => {
+        throw new Error('quota')
+      },
+    }
     const screen = lock()
     stop = installExportGuard(screen, storage, {})
     expect(() => useExportStore.getState().start(REQUEST)).not.toThrow()
@@ -255,7 +261,13 @@ describe('interrupted export', () => {
   })
 
   it('a storage that throws is no interruption', () => {
-    const broken = { getItem: () => { throw new Error('denied') }, setItem: () => undefined, removeItem: () => undefined }
+    const broken = {
+      getItem: () => {
+        throw new Error('denied')
+      },
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    }
     expect(takeInterruptedExport(broken)).toBeNull()
     expect(() => writeBreadcrumb('pagehide', broken)).not.toThrow()
   })
@@ -274,10 +286,12 @@ describe('interrupted export', () => {
     expect(describeBreadcrumb({ ...step, ...counters }, { event: 'export : image 90 / 1848', at: 0 })).toMatch(
       /^export : image 100 \/ 1848 à .* · 136 tex, 126 géo, 161 images de carte \(12 en attente\), 180 bitmaps ~45 Mo, 160 grilles, 4 en vol, file 2, 37 re-drapages, \+11,0 s$/,
     )
-    expect(describeSteps([{ event: 'a', at: 0 }, { event: 'b', at: 2_500 }])).toEqual([
-      expect.stringMatching(/^a à [^·]*$/),
-      expect.stringMatching(/^b à .* · \+2,5 s$/),
-    ])
+    expect(
+      describeSteps([
+        { event: 'a', at: 0 },
+        { event: 'b', at: 2_500 },
+      ]),
+    ).toEqual([expect.stringMatching(/^a à [^·]*$/), expect.stringMatching(/^b à .* · \+2,5 s$/)])
   })
 
   it('notes 1 frame in 10 from 50 to 200, 1 in 25 elsewhere, and the first 3', () => {

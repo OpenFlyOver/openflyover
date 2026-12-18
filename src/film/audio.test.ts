@@ -419,7 +419,11 @@ class FakeContext {
     return node(new FakeParam())
   }
   createBufferSource() {
-    const source = { ...node(), buffer: null as unknown as AudioBuffer, start: (at: number, from: number, len: number) => this.sources.push({ ...source, at, from, len }) }
+    const source = {
+      ...node(),
+      buffer: null as unknown as AudioBuffer,
+      start: (at: number, from: number, len: number) => this.sources.push({ ...source, at, from, len }),
+    }
     return source
   }
   async startRendering() {
@@ -467,7 +471,10 @@ describe('export mix (Web Audio fake)', () => {
   it('the sound of the video clips added, the music lowered under them when asked; each file decoded once', async () => {
     const audio = [clip({ startS: 0, durationS: 10, fadeInS: 0, fadeOutS: 0 }), clip({ id: 'music-2', startS: 10, durationS: 5, fadeInS: 0, fadeOutS: 0 })]
     const media = [video({ startS: 4, durationS: 3 })]
-    const assets: Record<string, MediaAsset> = { 'audio-1': music('flat:0.5:20', 20), 'video-1': { data: 'data:video/mp4;base64,', name: 'v.mp4', durationS: 30 } }
+    const assets: Record<string, MediaAsset> = {
+      'audio-1': music('flat:0.5:20', 20),
+      'video-1': { data: 'data:video/mp4;base64,', name: 'v.mp4', durationS: 30 },
+    }
     decodeClipSound.mockImplementation(async () => synthetic('flat:0.2:3'))
 
     const ducked = (await mixFilmAudio(film({ audio, media, duckMusic: true }), (src) => assets[src], { offsetS: 0, lengthS: 15 }))!

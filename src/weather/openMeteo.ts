@@ -161,12 +161,7 @@ export function outingDays(startMs: number, endMs: number, nowMs: number): { sou
  * Archive request (or forecast request, with `baseUrl`) for several places over whole UTC days, times as Unix
  * seconds in UTC.
  */
-export function buildArchiveUrl(
-  locations: readonly WeatherLocation[],
-  startDay: string,
-  endDay: string,
-  baseUrl = OPEN_METEO_ARCHIVE_URL,
-): string {
+export function buildArchiveUrl(locations: readonly WeatherLocation[], startDay: string, endDay: string, baseUrl = OPEN_METEO_ARCHIVE_URL): string {
   const params = new URLSearchParams({
     latitude: locations.map((l) => l.lat.toFixed(2)).join(','),
     longitude: locations.map((l) => l.lon.toFixed(2)).join(','),
@@ -387,7 +382,10 @@ async function readArchive(fetchFn: typeof fetch, url: string, signal: AbortSign
     throw new WeatherError('error', t('weather.err.network'))
   }
   if (response.status === 429) {
-    const reason = await response.json().then((b: { reason?: unknown } | null) => b?.reason, () => undefined)
+    const reason = await response.json().then(
+      (b: { reason?: unknown } | null) => b?.reason,
+      () => undefined,
+    )
     throw new WeatherError('error', tooManyMessage(reason))
   }
   let body: unknown
@@ -398,10 +396,7 @@ async function readArchive(fetchFn: typeof fetch, url: string, signal: AbortSign
   }
   if (!response.ok) {
     const reason = (body as { reason?: unknown } | null)?.reason
-    throw new WeatherError(
-      'error',
-      typeof reason === 'string' ? t('weather.err.refused', { reason }) : t('weather.err.http', { status: response.status }),
-    )
+    throw new WeatherError('error', typeof reason === 'string' ? t('weather.err.refused', { reason }) : t('weather.err.http', { status: response.status }))
   }
   return body
 }
@@ -420,8 +415,7 @@ export async function fetchOutingWeather(path: TrackPath, opts: FetchWeatherOpti
   const days = listDays(startDay, endDay)
   const locations = sampleLocations(path)
   const cache = opts.cache ?? getSharedCache()
-  const keyOf = (location: WeatherLocation, day: string) =>
-    forecast ? forecastCacheKey(location, day, now) : weatherCacheKey(location, day)
+  const keyOf = (location: WeatherLocation, day: string) => (forecast ? forecastCacheKey(location, day, now) : weatherCacheKey(location, day))
 
   const missing = locations.filter((l) => days.some((d) => !cache.get(keyOf(l, d))))
   if (missing.length > 0) {
@@ -441,11 +435,7 @@ export async function fetchOutingWeather(path: TrackPath, opts: FetchWeatherOpti
 }
 
 /** Hourly values of `location` over `days`, from the cache (filled just before; missing data = unreadable reply). */
-function cachedStation(
-  location: WeatherLocation,
-  days: readonly string[],
-  cachedDay: (day: string) => WeatherDay | undefined,
-): WeatherStation {
+function cachedStation(location: WeatherLocation, days: readonly string[], cachedDay: (day: string) => WeatherDay | undefined): WeatherStation {
   const values = {} as Record<WeatherVariable, number[]>
   for (const v of WEATHER_VARIABLES) values[v] = []
   for (const day of days) {

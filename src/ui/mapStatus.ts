@@ -66,20 +66,44 @@ export interface FetchChip {
 }
 
 const CHIP_LABELS: Record<StatusChip, string> = {
-  get weather() { return t('settings.preferences.status.weather') },
-  get landmarks() { return t('settings.preferences.status.landmarks') },
-  get region() { return t('settings.preferences.status.region') },
-  get water() { return t('settings.preferences.status.water') },
-  get forest() { return t('settings.preferences.status.forest') },
-  get glacier() { return t('settings.preferences.status.glacier') },
+  get weather() {
+    return t('settings.preferences.status.weather')
+  },
+  get landmarks() {
+    return t('settings.preferences.status.landmarks')
+  },
+  get region() {
+    return t('settings.preferences.status.region')
+  },
+  get water() {
+    return t('settings.preferences.status.water')
+  },
+  get forest() {
+    return t('settings.preferences.status.forest')
+  },
+  get glacier() {
+    return t('settings.preferences.status.glacier')
+  },
 }
 const CHIP_SOURCES: Record<StatusChip, string> = {
-  get weather() { return t('status.source.weather') },
-  get landmarks() { return t('status.source.landmarks') },
-  get region() { return t('status.source.region') },
-  get water() { return t('status.source.water') },
-  get forest() { return t('status.source.forest') },
-  get glacier() { return t('status.source.glacier') },
+  get weather() {
+    return t('status.source.weather')
+  },
+  get landmarks() {
+    return t('status.source.landmarks')
+  },
+  get region() {
+    return t('status.source.region')
+  },
+  get water() {
+    return t('status.source.water')
+  },
+  get forest() {
+    return t('status.source.forest')
+  },
+  get glacier() {
+    return t('status.source.glacier')
+  },
 }
 
 /**
@@ -148,7 +172,10 @@ export function perfParts(sample: PerfSample, shown: Record<PerfItem, boolean>):
   if (shown.memory && sample.heapBytes !== undefined) parts.push(t('status.perf.js', { value: formatMemory(sample.heapBytes) }))
   if (shown.system && sample.system) {
     const { usedMemoryBytes, totalMemoryBytes, cpuPercent } = sample.system
-    parts.push(t('status.perf.ram', { used: formatMemory(usedMemoryBytes), total: formatMemory(totalMemoryBytes) }), t('status.perf.cpu', { value: formatNumber(cpuPercent) }))
+    parts.push(
+      t('status.perf.ram', { used: formatMemory(usedMemoryBytes), total: formatMemory(totalMemoryBytes) }),
+      t('status.perf.cpu', { value: formatNumber(cpuPercent) }),
+    )
   }
   return parts
 }
@@ -186,7 +213,12 @@ export const SOURCE_CREDITS: Readonly<Record<string, readonly CreditItem[]>> = {
   'nrw-dop': [{ text: 'Geobasis NRW', href: 'https://www.govdata.de/dl-de/zero-2-0' }],
   'bayern-dop': [{ text: 'Bayerische Vermessungsverwaltung', href: 'https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html' }],
   'pnoa-es': [{ text: 'PNOA © IGN España', href: 'https://creativecommons.org/licenses/by/4.0/deed.es' }],
-  'cuzk-ortofoto': [{ text: '© ČÚZK, 2025', href: 'https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx' }],
+  'cuzk-ortofoto': [
+    {
+      text: '© ČÚZK, 2025',
+      href: 'https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx',
+    },
+  ],
   'pdok-luchtfoto': [{ text: 'Beeldmateriaal Nederland, PDOK', href: 'https://www.pdok.nl/introductie/-/article/pdok-luchtfoto-rgb-open-' }],
   'lu-ortho': [{ text: 'ACT Luxembourg', href: 'https://data.public.lu/fr/datasets/bd-l-ortho-webservices-wms-et-wmts' }],
   opentopomap: [OSM_CREDIT, { text: '© OpenTopoMap', href: 'https://opentopomap.org/about' }],

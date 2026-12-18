@@ -232,9 +232,7 @@ describe('buildFrameSchedule', () => {
 
   it('a linear progressAt gives the default ramp', () => {
     const linear = buildFrameSchedule({ durationS: 3, fps: 10 })
-    expect(buildFrameSchedule({ durationS: 3, fps: 10, progressAt: (t) => t / 3 })).toEqual(
-      linear.map((p) => expect.closeTo(p, 12)),
-    )
+    expect(buildFrameSchedule({ durationS: 3, fps: 10, progressAt: (t) => t / 3 })).toEqual(linear.map((p) => expect.closeTo(p, 12)))
   })
 
   it('60 s at 30 fps with the default holds', () => {

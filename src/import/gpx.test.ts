@@ -113,9 +113,7 @@ describe('parseGpx', () => {
   })
 
   it('throws when the document has no point', () => {
-    expect(() => parseGpx('<gpx xmlns="http://www.topografix.com/GPX/1/1"></gpx>', 'empty.gpx')).toThrow(
-      'Fichier GPX invalide : aucun point trouvé',
-    )
+    expect(() => parseGpx('<gpx xmlns="http://www.topografix.com/GPX/1/1"></gpx>', 'empty.gpx')).toThrow('Fichier GPX invalide : aucun point trouvé')
     expect(() => parseGpx('<gpx><trk><trkseg/></trk></gpx>', 'empty.gpx')).toThrow(/aucun point/)
     expect(() => parseGpx('<kml><Placemark/></kml>', 'x.gpx')).toThrow(/Fichier GPX invalide/)
   })

@@ -26,7 +26,14 @@ const path = buildTrackPath(
   buildTrack({
     name: 't',
     source: 'gpx',
-    segments: [{ points: [{ lon: 6.85, lat: 45.88, ele: 1000 }, { lon: 6.85, lat: 45.92, ele: 1000 }] }],
+    segments: [
+      {
+        points: [
+          { lon: 6.85, lat: 45.88, ele: 1000 },
+          { lon: 6.85, lat: 45.92, ele: 1000 },
+        ],
+      },
+    ],
   }),
 )
 const flat = () => 1000
@@ -60,7 +67,10 @@ function positions(clock: ReturnType<typeof clockOf>, camera: CameraSettings, fr
 function maxAcceleration(points: Vector3[]): number {
   let max = 0
   for (let i = 2; i < points.length; i++) {
-    const a = points[i].clone().sub(points[i - 1]).sub(points[i - 1].clone().sub(points[i - 2]))
+    const a = points[i]
+      .clone()
+      .sub(points[i - 1])
+      .sub(points[i - 1].clone().sub(points[i - 2]))
     max = Math.max(max, a.length())
   }
   return max
@@ -203,7 +213,9 @@ describe('anticipated raise', () => {
     for (let t = 20; t < 40; t += 0.37) {
       const raise = anticipatedRaise(raiseAt, t)
       const instants = (reach: number) =>
-        Array.from({ length: 200 }, (_, k) => k * ANTICIPATION_STEP_S).filter((s) => Math.abs(s - t) <= reach).map(raiseAt)
+        Array.from({ length: 200 }, (_, k) => k * ANTICIPATION_STEP_S)
+          .filter((s) => Math.abs(s - t) <= reach)
+          .map(raiseAt)
       expect(raise).toBeGreaterThanOrEqual(Math.max(...instants(ANTICIPATION_HOLD_S)) - 1e-9)
       expect(raise).toBeLessThanOrEqual(Math.max(...instants(ANTICIPATION_REACH_S)) + 80)
     }

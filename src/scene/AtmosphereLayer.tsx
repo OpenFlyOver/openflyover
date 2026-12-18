@@ -1,6 +1,6 @@
 /**
  * AtmosphereLayer — physically based sky, sun / sky lighting and aerial perspective (Takram's precomputed
- * atmospheric scattering). Rendered inside TerrainLayer; see ARCHITECTURE.md "Atmosphere" for the pass chain.
+ * atmospheric scattering). Rendered inside TerrainLayer; see docs/architecture/atmosphere.md "Atmosphere" for the pass chain.
  *
  * The local frame gives the world -> ECEF matrix, raised by the geoid undulation: scene heights are above sea level,
  * Takram expects ellipsoid heights (geo/geoid.ts).
@@ -218,13 +218,19 @@ export function AtmosphereLayer() {
       const marker = samplePath(path, Math.min(1, Math.max(0, under.progress)) * path.lengthM)
       // the « Météo » keys fade the weather towards a clear sky (0: none of it)
       const keyed = paramAt(film, 1, 'weather', playback.progress * lengthM)
-      weather = sceneWeatherAt(under.series, date.getTime(), marker.lon, marker.lat, { ...settings.weatherScene, strength: settings.weatherScene.strength * keyed })
+      weather = sceneWeatherAt(under.series, date.getTime(), marker.lon, marker.lat, {
+        ...settings.weatherScene,
+        strength: settings.weatherScene.strength * keyed,
+      })
       const ground = engine?.sampleHeight(marker.lon, marker.lat) ?? marker.ele ?? 0
       hazeBaseY = frame.toLocal(marker.lon, marker.lat, ground * settings.exaggeration, _marker).y
     }
     weatherRef.current = weather
 
-    gl.toneMappingExposure = sceneExposure(elevation, paramAt(film, settings.exposureEv, 'exposure', playback.progress * lengthM) + weather.exposureCompensationEv)
+    gl.toneMappingExposure = sceneExposure(
+      elevation,
+      paramAt(film, settings.exposureEv, 'exposure', playback.progress * lengthM) + weather.exposureCompensationEv,
+    )
     // the markers (unlit, placed after this) take a little of this frame's light
     setMarkerLight(markerLight(elevation, weather))
     if (nightFillRef.current) nightFillRef.current.intensity = nightFillIntensity(elevation, settings.nightLightEv)
@@ -288,11 +294,7 @@ export function AtmosphereLayer() {
     const sinElevation = Math.max(0, Math.sin(sunElevation(atmosphere.sunDirection, up)))
     const skyIrradiance = sky.sh.getIrradianceAt(WORLD_UP, _irradiance).multiplyScalar(sky.intensity)
     const sunIrradiance = sun.intensity * sinElevation
-    color.setRGB(
-      skyIrradiance.x + sun.color.r * sunIrradiance,
-      skyIrradiance.y + sun.color.g * sunIrradiance,
-      skyIrradiance.z + sun.color.b * sunIrradiance,
-    )
+    color.setRGB(skyIrradiance.x + sun.color.r * sunIrradiance, skyIrradiance.y + sun.color.g * sunIrradiance, skyIrradiance.z + sun.color.b * sunIrradiance)
     color.multiplyScalar(HAZE_ALBEDO / Math.PI)
     // haze under a cloud deck is lit by white diffuse light: the tint of the low sun fades with the veil
     const grey = 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b

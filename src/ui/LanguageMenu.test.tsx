@@ -38,7 +38,8 @@ afterEach(async () => {
 
 const button = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!
 const items = () => [...host.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
-const key = (target: Element, name: string) => act(async () => void target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })))
+const key = (target: Element, name: string) =>
+  act(async () => void target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })))
 const open = () => act(async () => button().click())
 
 describe('LanguageMenu', () => {

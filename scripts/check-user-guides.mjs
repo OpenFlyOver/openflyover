@@ -40,7 +40,10 @@ for (const code of codes) {
   for (const key of ['ids', 'anchors', 'pictures']) {
     if (page[key].join('\n') !== english[key].join('\n')) problems.push(`${file}: its ${key} differ from ${fileOf('en')}`)
   }
-  const expected = codes.map(fileOf).map((f) => f.replace('docs/', '')).sort()
+  const expected = codes
+    .map(fileOf)
+    .map((f) => f.replace('docs/', ''))
+    .sort()
   if ([...page.languages].sort().join() !== expected.join()) problems.push(`${file}: the language links should be ${expected.join(', ')}`)
 }
 

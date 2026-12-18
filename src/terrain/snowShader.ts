@@ -1,7 +1,7 @@
 /**
  * Snow on the terrain tiles: the material of a tile (MeshStandardMaterial) extended in `onBeforeCompile` to blend a
  * snow albedo over the imagery above the snow line, so the sun, the shadows, the exposure and the grading treat it as
- * any other ground. See ARCHITECTURE.md "Snow".
+ * any other ground. See docs/architecture/atmosphere.md "Snow".
  *
  * The line comes from three uniforms shared by every tile (`snowUniforms`, set each frame by scene/SnowLayer.tsx from
  * the settings and the weather): a pure function of the film progress, so the export draws what the preview shows.
@@ -92,7 +92,8 @@ function after(source: string, chunk: string, code: string): string {
 export function applySnow(material: MeshStandardMaterial): void {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, snowUniforms)
-    shader.vertexShader = vertexHead + after(after(shader.vertexShader, '#include <beginnormal_vertex>', vertexNormal), '#include <begin_vertex>', vertexPosition)
+    shader.vertexShader =
+      vertexHead + after(after(shader.vertexShader, '#include <beginnormal_vertex>', vertexNormal), '#include <begin_vertex>', vertexPosition)
     shader.fragmentShader = fragmentHead + after(shader.fragmentShader, '#include <map_fragment>', fragmentSnow)
   }
   material.customProgramCacheKey = () => 'openflyover-terrain-snow'

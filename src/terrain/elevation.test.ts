@@ -36,7 +36,13 @@ function trackOf(...segments: TrackPoint[][]): Track {
 /** Straight eastward line from (6.8, 45.9), one point every `stepM`, without elevation. */
 function line(lengthM: number, stepM = 100): TrackPoint[] {
   const degPerM = 1 / (111_320 * Math.cos((45.9 * Math.PI) / 180))
-  return densify([{ lon: 6.8, lat: 45.9 }, { lon: 6.8 + lengthM * degPerM, lat: 45.9 }], stepM)
+  return densify(
+    [
+      { lon: 6.8, lat: 45.9 },
+      { lon: 6.8 + lengthM * degPerM, lat: 45.9 },
+    ],
+    stepM,
+  )
 }
 
 /** Constant grid per tile: every height of tile `key` is `heightOf(key)`. */
@@ -181,9 +187,15 @@ describe('createGridLoader', () => {
 
   it('reads a 4xx as no data and lets a network failure through', async () => {
     const url = 'https://tiles.mapterhorn.com/12/0/0.webp'
-    const missing = createGridLoader(mapterhorn, fetcherOf(() => Promise.reject(new TileFetchError(url, 404))))
+    const missing = createGridLoader(
+      mapterhorn,
+      fetcherOf(() => Promise.reject(new TileFetchError(url, 404))),
+    )
     expect(await missing({ z: 12, x: 0, y: 0 })).toBeNull()
-    const failing = createGridLoader(mapterhorn, fetcherOf(() => Promise.reject(new TileFetchError(url, 503))))
+    const failing = createGridLoader(
+      mapterhorn,
+      fetcherOf(() => Promise.reject(new TileFetchError(url, 503))),
+    )
     await expect(failing({ z: 12, x: 0, y: 0 })).rejects.toThrow('503')
   })
 })

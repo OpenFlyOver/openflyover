@@ -75,7 +75,11 @@ describe('useKeyedValue', () => {
     store.setProgress(0.25)
     let slider: readonly [number, (value: number) => void] = [0, () => {}]
     function Probe() {
-      const result = useKeyedValue('sunHour', useAppStore((s) => s.settings.sunHour), (hour) => useAppStore.getState().setSetting('sunHour', hour))
+      const result = useKeyedValue(
+        'sunHour',
+        useAppStore((s) => s.settings.sunHour),
+        (hour) => useAppStore.getState().setSetting('sunHour', hour),
+      )
       useEffect(() => {
         slider = result
       })
@@ -83,7 +87,14 @@ describe('useKeyedValue', () => {
     }
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
-    await act(async () => root.render(<><Probe /><PanelKeys target={{ kind: 'param', param: 'sunHour' }} /></>))
+    await act(async () =>
+      root.render(
+        <>
+          <Probe />
+          <PanelKeys target={{ kind: 'param', param: 'sunHour' }} />
+        </>,
+      ),
+    )
     const keys = () => useAppStore.getState().settings.film.paramKeys
 
     // no key: the slider is the setting
@@ -123,7 +134,14 @@ describe('WeatherPanel', () => {
     store.setProgress(0.25)
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
-    await act(async () => root.render(<><WeatherPanel /><PanelKeys target={{ kind: 'param', param: 'weather' }} /></>))
+    await act(async () =>
+      root.render(
+        <>
+          <WeatherPanel />
+          <PanelKeys target={{ kind: 'param', param: 'weather' }} />
+        </>,
+      ),
+    )
     const toggle = () => host.querySelector<HTMLInputElement>('input[type="checkbox"], [role="switch"]')!
     const checked = () => toggle().getAttribute('aria-checked') === 'true' || (toggle() as HTMLInputElement).checked === true
     const keys = () => useAppStore.getState().settings.film.paramKeys

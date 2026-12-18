@@ -74,7 +74,7 @@ describe('diagnostic report', () => {
     expect(device).toMatchObject({
       Version: '0.1.0, site web',
       Navigateur: IPHONE_UA,
-      'Écran': '390 × 844, densité 3',
+      Écran: '390 × 844, densité 3',
       'Mémoire annoncée': 'inconnue',
       'Carte graphique': 'Apple GPU',
       'Texture max': '16384 px',
@@ -95,7 +95,7 @@ describe('diagnostic report', () => {
       Demande: 'film',
       Taille: '1280 × 720',
       'Images par seconde': '30',
-      'Qualité': 'standard',
+      Qualité: 'standard',
       'Rendu effectif': 'nuages low, 4 rendus par image au plus',
       'Débit vidéo (H.264)': '4,1 Mbit/s',
       Destination: 'mémoire',
@@ -109,14 +109,20 @@ describe('diagnostic report', () => {
     expect(rowsOf(privateInput({ request: undefined }), 'Export')).toMatchObject({ Demande: 'aucune (réglages actuels)', Destination: 'mémoire' })
     // a phone lowers the clouds of its export, whether its preview keeps up or not: said, so two « Coût des couches » compare
     expect(rowsOf(privateInput({ previewRung: 0 }), 'Export')['Nuages de l’export']).toBe('75 % de la résolution, ombre une tranche sur 4 (aperçu complet)')
-    expect(rowsOf(privateInput({ previewRung: 1 }), 'Export')['Nuages de l’export']).toBe('75 % de la résolution, ombre une tranche sur 4 (aperçu allégé, palier 1)')
+    expect(rowsOf(privateInput({ previewRung: 1 }), 'Export')['Nuages de l’export']).toBe(
+      '75 % de la résolution, ombre une tranche sur 4 (aperçu allégé, palier 1)',
+    )
     expect(rowsOf(privateInput({ budget: DESKTOP_BUDGET, previewRung: 0 }), 'Export')['Nuages de l’export']).toBe('75 % de la résolution (aperçu complet)')
   })
 
   it('says when « Export de test sans encodage » is on, a switch of the tab only', () => {
     expect(rowsOf(privateInput({ noEncoding: true }), 'Export').Encodage).toBe('désactivé (test)')
     const map = new Map<string, string>()
-    const storage = { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) }
+    const storage = {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => void map.set(k, v),
+      removeItem: (k: string) => void map.delete(k),
+    }
     expect(noEncodingTest(storage)).toBe(false)
     setNoEncodingTest(true, storage)
     expect(noEncodingTest(storage)).toBe(true)
@@ -137,7 +143,10 @@ describe('diagnostic report', () => {
       'Workers du terrain': 'non pris en charge par ce navigateur : les tuiles sont construites par la page',
     })
     expect(phone({ ...gpu }, { state: 'dropped', workers: 0, built: 8 })['Workers du terrain']).toMatch(/^abandonnés/)
-    expect(phone(null, { state: 'untried', workers: 0, built: 0 })).toMatchObject({ 'Temps de la carte graphique mesurable': 'inconnu', 'Workers du terrain': 'pas encore utilisés' })
+    expect(phone(null, { state: 'untried', workers: 0, built: 0 })).toMatchObject({
+      'Temps de la carte graphique mesurable': 'inconnu',
+      'Workers du terrain': 'pas encore utilisés',
+    })
     expect(rowsOf(privateInput(), 'Appareil')['Workers du terrain']).toBe('inconnus')
   })
 
@@ -153,9 +162,13 @@ describe('diagnostic report', () => {
     expect(rowsOf(privateInput({ budget: DESKTOP_BUDGET, gpuWait: 'on' }), 'Export')['Attente de la carte graphique']).toBe('oui (demandée dans cet onglet)')
   })
 
-  it('« ?export-gpu-wait=on|off|default » sets the tab\'s choice, and nothing without it', () => {
+  it("« ?export-gpu-wait=on|off|default » sets the tab's choice, and nothing without it", () => {
     const map = new Map<string, string>()
-    const storage = { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) }
+    const storage = {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => void map.set(k, v),
+      removeItem: (k: string) => void map.delete(k),
+    }
     expect(gpuWaitSetting(storage)).toBeNull()
     applyGpuWaitParam('?other=1', storage)
     applyGpuWaitParam('', storage)
@@ -177,7 +190,7 @@ describe('diagnostic report', () => {
   it('tells every setting that weighs on memory, the tracks and the media by kind and size', () => {
     const settings = rowsOf(privateInput(), 'Réglages')
     expect(settings).toMatchObject({
-      'Atmosphère': 'oui',
+      Atmosphère: 'oui',
       Ombres: 'oui',
       'Exagération du relief': expect.stringMatching(/^× /),
       Marqueur: expect.any(String),
@@ -245,7 +258,14 @@ describe('diagnostic report', () => {
     expect(rows['Tuiles']).toBe('0 image(s) au délai, 1 image(s) aux tuiles abandonnées')
     expect(rows['Temps GPU']).toBeUndefined()
     expect(rows['Ombres']).toBeUndefined()
-    const shadowed = resultSection({ phase: 'done', error: null, frame: 1, frameCount: 1, timings: { ...timings, shadowTiles: 44, shadowOffscreenTiles: 22 }, result: null })
+    const shadowed = resultSection({
+      phase: 'done',
+      error: null,
+      frame: 1,
+      frameCount: 1,
+      timings: { ...timings, shadowTiles: 44, shadowOffscreenTiles: 22 },
+      result: null,
+    })
     expect(Object.fromEntries(shadowed.rows)['Ombres']).toContain('2 tuiles (1 hors champ)')
     // stored with the report of the export, shown with it in « Dernier export »
     const report = withResult(withResult(buildReport(privateInput()), result), result)
@@ -253,10 +273,24 @@ describe('diagnostic report', () => {
     const merged = withLastExport(buildReport(privateInput({ request: undefined })), parseReport(JSON.stringify(report)))
     expect(merged.sections[3].rows).toContainEqual(['Erreur', error])
     expect(rows['Image vidéo']).toBeUndefined()
-    const handed = resultSection({ phase: 'done', error: null, frame: 1, frameCount: 1, timings: { ...timings, gpuWaitMs: 2000, composeMs: 1000, handover: 'bitmap' }, result: null })
+    const handed = resultSection({
+      phase: 'done',
+      error: null,
+      frame: 1,
+      frameCount: 1,
+      timings: { ...timings, gpuWaitMs: 2000, composeMs: 1000, handover: 'bitmap' },
+      result: null,
+    })
     expect(Object.fromEntries(handed.rows)['Image vidéo']).toBe('méthode copie bitmap')
     expect(Object.fromEntries(handed.rows)['Répartition']).toContain('attente de la carte graphique 2,0 s')
-    const unmeasured = resultSection({ phase: 'done', error: null, frame: 1, frameCount: 1, timings: EMPTY_TIMINGS, result: { codec: 'mp4/avc', hardware: true } as never })
+    const unmeasured = resultSection({
+      phase: 'done',
+      error: null,
+      frame: 1,
+      frameCount: 1,
+      timings: EMPTY_TIMINGS,
+      result: { codec: 'mp4/avc', hardware: true } as never,
+    })
     expect(Object.fromEntries(unmeasured.rows)['Temps GPU']).toMatch(/^non mesuré/)
     expect(Object.fromEntries(unmeasured.rows)['Fichier']).toBe('mp4/avc, encodeur matériel')
   })

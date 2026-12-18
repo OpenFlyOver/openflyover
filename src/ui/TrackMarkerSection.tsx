@@ -39,7 +39,16 @@ import {
   TRACK_TAIL_LENGTH_RANGE,
   TRACK_WIDTH_RANGE,
 } from '../scene/markerSettings'
-import type { MarkerBallStyle, MarkerFigure, MarkerKind, MarkerSettings, TrackDash, TrackRibbonSettings, TrackStyle, TrackTailSettings } from '../scene/markerSettings'
+import type {
+  MarkerBallStyle,
+  MarkerFigure,
+  MarkerKind,
+  MarkerSettings,
+  TrackDash,
+  TrackRibbonSettings,
+  TrackStyle,
+  TrackTailSettings,
+} from '../scene/markerSettings'
 import type { SettingPath } from '../project/apply'
 import { addJunctionMarkerKeys, useFilmSequence, useFilmTrack } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
@@ -156,14 +165,8 @@ function MarkerImageField({ marker, update }: { marker: MarkerSettings; update(p
   return (
     <div className="field">
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={() => void choose()}>
-          {marker.image ? t('marker.image.change') : t('marker.image.choose')}
-        </Button>
-        {marker.image && (
-          <Button onClick={() => update({ image: '' })}>
-            {t('marker.image.remove')}
-          </Button>
-        )}
+        <Button onClick={() => void choose()}>{marker.image ? t('marker.image.change') : t('marker.image.choose')}</Button>
+        {marker.image && <Button onClick={() => update({ image: '' })}>{t('marker.image.remove')}</Button>}
       </div>
       {error ? (
         <p className="type-hint" role="alert">
@@ -223,18 +226,28 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
   return (
     <PanelSection
       title={t('marker.track.title')}
-      summary={[trackColorBy === 'none' ? t('marker.track.solid') : TRACK_METRICS[trackColorBy].label, `${formatShort(style.width)} px`, TRACK_DASH_LABELS[style.dash]].join(' · ')}
-      keys={['trackColorBy', 'trackLegendAnchor', 'trackLegendShown', 'trackLegendFree', 'trackStyle', 'trackTail', 'trackRibbon']} hidden={hidden}>
+      summary={[
+        trackColorBy === 'none' ? t('marker.track.solid') : TRACK_METRICS[trackColorBy].label,
+        `${formatShort(style.width)} px`,
+        TRACK_DASH_LABELS[style.dash],
+      ].join(' · ')}
+      keys={['trackColorBy', 'trackLegendAnchor', 'trackLegendShown', 'trackLegendFree', 'trackStyle', 'trackTail', 'trackRibbon']}
+      hidden={hidden}
+    >
       <h3 className={GROUP}>{t('marker.track.animationGroup')}</h3>
       <div className="flex items-center gap-1">
-        <Switch checked={style.drawOn || bilan} disabled={bilan} onChange={(on) => updateStyle({ drawOn: on })}>{t('marker.track.drawOn')}</Switch>
+        <Switch checked={style.drawOn || bilan} disabled={bilan} onChange={(on) => updateStyle({ drawOn: on })}>
+          {t('marker.track.drawOn')}
+        </Switch>
         <InfoTip text={t('marker.track.drawOnTip')} />
       </div>
       {bilan && <p className="type-hint">{t('marker.track.drawOnBilan')}</p>}
       {style.drawOn && !bilan && (
         <>
           <div className="flex items-center gap-1">
-            <Switch checked={tail.enabled} onChange={(enabled) => updateTail({ enabled })}>{t('marker.track.tail')}</Switch>
+            <Switch checked={tail.enabled} onChange={(enabled) => updateTail({ enabled })}>
+              {t('marker.track.tail')}
+            </Switch>
             <InfoTip text={t('marker.track.tailTip')} />
           </div>
           {tail.enabled && (
@@ -249,7 +262,9 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
             </SettingRow>
           )}
           <div className="flex items-center gap-1">
-            <Switch checked={style.comet} onChange={(comet) => updateStyle({ comet })}>{t('marker.track.comet')}</Switch>
+            <Switch checked={style.comet} onChange={(comet) => updateStyle({ comet })}>
+              {t('marker.track.comet')}
+            </Switch>
             <InfoTip text={t('marker.track.cometTip')} />
           </div>
           {style.comet && (
@@ -295,7 +310,9 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
       </SettingRow>
       <div className="flex items-center gap-1">
         {/* (switched on, it stays free to switch off) */}
-        <Switch checked={ribbon.enabled} disabled={!ribbonPossible && !ribbon.enabled} onChange={(enabled) => updateRibbon({ enabled })}>{t('marker.track.ribbon')}</Switch>
+        <Switch checked={ribbon.enabled} disabled={!ribbonPossible && !ribbon.enabled} onChange={(enabled) => updateRibbon({ enabled })}>
+          {t('marker.track.ribbon')}
+        </Switch>
         <InfoTip text={t('marker.track.ribbonTip')} />
       </div>
       {!ribbonPossible && <p className="type-hint">{t('marker.track.ribbonNone')}</p>}
@@ -309,7 +326,9 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
               <Select
                 id={`${id}-ribbon`}
                 value={ribbon.metric}
-                options={colorModes.filter(({ mode }) => mode !== 'none').map(({ mode, label, available }) => ({ value: mode as TrackMetric, label, disabled: !available }))}
+                options={colorModes
+                  .filter(({ mode }) => mode !== 'none')
+                  .map(({ mode, label, available }) => ({ value: mode as TrackMetric, label, disabled: !available }))}
                 onChange={(metric) => updateRibbon({ metric })}
               />
             </div>
@@ -329,16 +348,14 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
       {(trackColorBy !== 'none' || ribbon.enabled) && (
         <>
           <div className="flex items-center gap-1">
-            <Switch checked={legendShown} onChange={(on) => setSetting('trackLegendShown', on)}>{t('marker.track.legendShown')}</Switch>
+            <Switch checked={legendShown} onChange={(on) => setSetting('trackLegendShown', on)}>
+              {t('marker.track.legendShown')}
+            </Switch>
             <InfoTip text={t('marker.track.legendShownTip')} />
           </div>
           {legendShown && (
             <SettingRow label={t('marker.track.legendAnchor')} value={OVERLAY_ANCHOR_LABELS[legendAnchor]} paths={['trackLegendAnchor', 'trackLegendFree']}>
-              <AnchorPicker
-                label={t('marker.track.legendAnchor')}
-                value={legendAnchor}
-                onChange={(anchor) => setSetting('trackLegendAnchor', anchor)}
-              />
+              <AnchorPicker label={t('marker.track.legendAnchor')} value={legendAnchor} onChange={(anchor) => setSetting('trackLegendAnchor', anchor)} />
               <FreePosition anchor={legendAnchor} free={legendFree ?? undefined} onChange={(free) => setSetting('trackLegendFree', free)} />
             </SettingRow>
           )}
@@ -374,7 +391,9 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
         />
       </SettingRow>
       <h3 className={GROUP}>{t('marker.track.haloGroup')}</h3>
-      <Switch checked={style.glow} onChange={(on) => updateStyle({ glow: on })}>{t('marker.track.glow')}</Switch>
+      <Switch checked={style.glow} onChange={(on) => updateStyle({ glow: on })}>
+        {t('marker.track.glow')}
+      </Switch>
       {style.glow && (
         <>
           <SettingRow label={t('marker.track.glowIntensity')} value={formatPercent(style.glowIntensity)} paths={['trackStyle.glowIntensity']}>
@@ -424,7 +443,9 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
         <>
           <h3 className={GROUP}>{t('marker.track.flightGroup')}</h3>
           <div className="flex items-center gap-1">
-            <Switch checked={style.flightCurtain} onChange={(on) => updateStyle({ flightCurtain: on })}>{t('marker.track.flightCurtain')}</Switch>
+            <Switch checked={style.flightCurtain} onChange={(on) => updateStyle({ flightCurtain: on })}>
+              {t('marker.track.flightCurtain')}
+            </Switch>
             <InfoTip text={t('marker.track.flightCurtainTip')} />
           </div>
           {style.flightCurtain && (
@@ -440,7 +461,9 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
             </SettingRow>
           )}
           <div className="flex items-center gap-1">
-            <Switch checked={style.flightShadow} onChange={(on) => updateStyle({ flightShadow: on })}>{t('marker.track.flightShadow')}</Switch>
+            <Switch checked={style.flightShadow} onChange={(on) => updateStyle({ flightShadow: on })}>
+              {t('marker.track.flightShadow')}
+            </Switch>
             <InfoTip text={t('marker.track.flightShadowTip')} />
           </div>
         </>
@@ -531,7 +554,7 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
     <PanelSection title={t('marker.section.title')} summary={MARKER_KIND_LABELS[marker.kind]} keys={['marker', 'markerValue']} hidden={hidden}>
       {/* from the first marker key on, the keys give the marker its look */}
       <ModeGate min="expert" paths={['film.markerKeys']}>
-      {markerKeyCount > 0 && <p className="type-hint">{t('marker.section.keyed', { count: markerKeyCount })}</p>}
+        {markerKeyCount > 0 && <p className="type-hint">{t('marker.section.keyed', { count: markerKeyCount })}</p>}
       </ModeGate>
       <SegmentedChoice
         label={t('marker.section.shape')}
@@ -562,7 +585,9 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
         />
       )}
       {figurine && (
-        <Checkbox checked={marker.animated} onChange={(on) => updateMarker({ animated: on })}>{t('marker.section.animate')}</Checkbox>
+        <Checkbox checked={marker.animated} onChange={(on) => updateMarker({ animated: on })}>
+          {t('marker.section.animate')}
+        </Checkbox>
       )}
       {/* every figure has a 3D model: it faces along the track and moves with the film, and is animated from the start */}
       {figurine && (
@@ -600,7 +625,9 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
         />
       )}
       {/* the paraglider's wing has an accent (its tips), whatever the colour mode */}
-      {model3dAlways && (marker.figure === 'auto' ? activityFigure : marker.figure) === 'parapente' && <AccentColorRow value={marker.accentColor} onChange={(accentColor) => updateMarker({ accentColor })} />}
+      {model3dAlways && (marker.figure === 'auto' ? activityFigure : marker.figure) === 'parapente' && (
+        <AccentColorRow value={marker.accentColor} onChange={(accentColor) => updateMarker({ accentColor })} />
+      )}
       {marker.kind !== 'boule' && !model3dAlways && (
         <MarkerColorRow
           label={alone ? t('marker.section.outlineColor') : t('marker.section.edgeColor')}
@@ -621,81 +648,88 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
         />
       </SettingRow>
       {!model3dAlways && (
-      <div className="flex items-center gap-1">
-        <Switch checked={marker.stick} onChange={(on) => updateMarker({ stick: on })}>{t('marker.section.stick')}</Switch>
-        <InfoTip text={t('marker.section.stickTip')} />
-      </div>
+        <div className="flex items-center gap-1">
+          <Switch checked={marker.stick} onChange={(on) => updateMarker({ stick: on })}>
+            {t('marker.section.stick')}
+          </Switch>
+          <InfoTip text={t('marker.section.stickTip')} />
+        </div>
       )}
       <ModeGate min="expert" paths={['film.markerKeys']}>
-      <div className="field">
-        <div className="flex items-center gap-1">
-          <span className="type-label">{t('marker.section.changes')}</span>
-          <InfoTip text={t('marker.section.changesTip')} />
-        </div>
-        <PanelKeys target={{ kind: 'marker' }} />
-      </div>
-      {junctions > 0 && (
         <div className="field">
-          <Button
-            onClick={() => {
-              const added = addJunctionMarkerKeys()
-              showToast({ kind: 'success', text: added > 0 ? t('marker.section.added', { count: added }) : t('marker.section.allKeyed') })
-            }}
-          >
-            {t(sequence ? 'marker.section.perStage' : 'marker.section.perDay', { count: junctions })}
-          </Button>
-          <p className="type-hint">{t('marker.section.junctionHint')}</p>
+          <div className="flex items-center gap-1">
+            <span className="type-label">{t('marker.section.changes')}</span>
+            <InfoTip text={t('marker.section.changesTip')} />
+          </div>
+          <PanelKeys target={{ kind: 'marker' }} />
         </div>
-      )}
+        {junctions > 0 && (
+          <div className="field">
+            <Button
+              onClick={() => {
+                const added = addJunctionMarkerKeys()
+                showToast({ kind: 'success', text: added > 0 ? t('marker.section.added', { count: added }) : t('marker.section.allKeyed') })
+              }}
+            >
+              {t(sequence ? 'marker.section.perStage' : 'marker.section.perDay', { count: junctions })}
+            </Button>
+            <p className="type-hint">{t('marker.section.junctionHint')}</p>
+          </div>
+        )}
       </ModeGate>
       <ModeGate min="expert" paths={['markerValue', 'marker.shape', 'marker.label', 'marker.labelText']}>
-      <details>
-        <summary className="fold-head">
-          {t('marker.section.more')}
-          <Icon name="chevron-down" size={16} />
-        </summary>
-        <div className="mt-1 flex flex-col gap-3">
-          {figurine && !model3dAlways && (
-            <SegmentedChoice
-              label={t('marker.section.badge')}
-              options={MARKER_SHAPES}
-              value={marker.shape}
-              labels={MARKER_SHAPE_LABELS}
-              onChange={(shape) => updateMarker({ shape })}
-            />
-          )}
-          {!model3dAlways && (<>
-          <SegmentedChoice
-            label={t('marker.section.label')}
-            options={MARKER_LABEL_MODES}
-            value={marker.label}
-            labels={MARKER_LABEL_MODE_LABELS}
-            onChange={(label) => updateMarker({ label })}
-          />
-          {marker.label === 'texte' && (
-            <TextField
-              label={t('marker.section.labelText')}
-              value={marker.labelText}
-              placeholder={firstTrack?.name}
-              onChange={(labelText) => updateMarker({ labelText: labelText.slice(0, MARKER_LABEL_MAX_CHARS) })}
-            />
-          )}
-          {marker.label !== 'aucune' && racing && <p className="type-hint">{t('marker.section.otherLabels')}</p>}
-          </>)}
-          <div className="field">
-            <label className="type-label" htmlFor={`${id}-value`}>
-              {t('marker.section.value')}
-            </label>
-            <Select
-              id={`${id}-value`}
-              value={markerValue}
-              options={[{ value: 'aucune', label: t('marker.labelMode.aucune') }, ...MARKER_VALUE_IDS.map((value) => ({ value, label: t(`overlay.counter.${value}`) }))]}
-              onChange={(value) => setSetting('markerValue', value)}
-            />
-            <p className="type-hint">{t('marker.section.valueTip')}</p>
+        <details>
+          <summary className="fold-head">
+            {t('marker.section.more')}
+            <Icon name="chevron-down" size={16} />
+          </summary>
+          <div className="mt-1 flex flex-col gap-3">
+            {figurine && !model3dAlways && (
+              <SegmentedChoice
+                label={t('marker.section.badge')}
+                options={MARKER_SHAPES}
+                value={marker.shape}
+                labels={MARKER_SHAPE_LABELS}
+                onChange={(shape) => updateMarker({ shape })}
+              />
+            )}
+            {!model3dAlways && (
+              <>
+                <SegmentedChoice
+                  label={t('marker.section.label')}
+                  options={MARKER_LABEL_MODES}
+                  value={marker.label}
+                  labels={MARKER_LABEL_MODE_LABELS}
+                  onChange={(label) => updateMarker({ label })}
+                />
+                {marker.label === 'texte' && (
+                  <TextField
+                    label={t('marker.section.labelText')}
+                    value={marker.labelText}
+                    placeholder={firstTrack?.name}
+                    onChange={(labelText) => updateMarker({ labelText: labelText.slice(0, MARKER_LABEL_MAX_CHARS) })}
+                  />
+                )}
+                {marker.label !== 'aucune' && racing && <p className="type-hint">{t('marker.section.otherLabels')}</p>}
+              </>
+            )}
+            <div className="field">
+              <label className="type-label" htmlFor={`${id}-value`}>
+                {t('marker.section.value')}
+              </label>
+              <Select
+                id={`${id}-value`}
+                value={markerValue}
+                options={[
+                  { value: 'aucune', label: t('marker.labelMode.aucune') },
+                  ...MARKER_VALUE_IDS.map((value) => ({ value, label: t(`overlay.counter.${value}`) })),
+                ]}
+                onChange={(value) => setSetting('markerValue', value)}
+              />
+              <p className="type-hint">{t('marker.section.valueTip')}</p>
+            </div>
           </div>
-        </div>
-      </details>
+        </details>
       </ModeGate>
     </PanelSection>
   )

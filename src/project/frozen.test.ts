@@ -45,7 +45,10 @@ describe('frozen project files, one per format version', () => {
       const { settings, name } = parseProject(text)
       expect(name, `v${version}`).toBe('Lac Blanc')
       expect(settings.exaggeration, `v${version}`).toBe(1.7)
-      expect(settings.film.texts.map((s) => s.id), `v${version}`).toEqual(['text-1'])
+      expect(
+        settings.film.texts.map((s) => s.id),
+        `v${version}`,
+      ).toEqual(['text-1'])
     }
   })
 

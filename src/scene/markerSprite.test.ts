@@ -116,7 +116,8 @@ describe('markerRadius with a real size', () => {
     setMarkerReferenceDistance(null)
     setMarkerViewportHeight(1000)
   })
-  const onScreenPx = (distance: number, height: number) => (markerRadius(at(distance), target, 1) / (distance * Math.tan((CAMERA_FOV_DEG * Math.PI) / 360))) * (height / 2)
+  const onScreenPx = (distance: number, height: number) =>
+    (markerRadius(at(distance), target, 1) / (distance * Math.tan((CAMERA_FOV_DEG * Math.PI) / 360))) * (height / 2)
 
   it('keeps the world size it has at the reference distance, whatever the camera does', () => {
     setMarkerViewportHeight(1080)
@@ -175,7 +176,14 @@ describe('placeMarker', () => {
 describe('headsLeft', () => {
   const frame = createLocalFrame(6.5, 45.5)
   const track = {
-    segments: [{ points: [{ lon: 6.49, lat: 45.5 }, { lon: 6.51, lat: 45.5 }] }],
+    segments: [
+      {
+        points: [
+          { lon: 6.49, lat: 45.5 },
+          { lon: 6.51, lat: 45.5 },
+        ],
+      },
+    ],
   } as unknown as Track
   const path = buildTrackPath(track)
   const at = frame.toLocal(6.5, 45.5, 0)
@@ -199,7 +207,14 @@ describe('headsLeft', () => {
 
   it('leans with the slope of the track on screen, and not at all for a track that runs along the line of sight', () => {
     const climbing = {
-      segments: [{ points: [{ lon: 6.49, lat: 45.5, ele: 0 }, { lon: 6.51, lat: 45.5, ele: 600 }] }],
+      segments: [
+        {
+          points: [
+            { lon: 6.49, lat: 45.5, ele: 0 },
+            { lon: 6.51, lat: 45.5, ele: 600 },
+          ],
+        },
+      ],
     } as unknown as Track
     const up = frame.toLocal(6.5, 45.5, 1).sub(at)
     const south = frame.toLocal(6.5, 45.49, 0).sub(at)
@@ -359,7 +374,16 @@ describe('figureHeading', () => {
   it('does not flicker where the track runs a little off the vertical after a clear run', () => {
     // east, then a gentle drift to the west and straight on up the screen: the first run past a threshold read from
     // the track behind flipped the side four times a second there
-    const frames = fly(pathOf([[-600, 0], [0, 0], [-40, 120], [-40, 500]]), 30, chasing)
+    const frames = fly(
+      pathOf([
+        [-600, 0],
+        [0, 0],
+        [-40, 120],
+        [-40, 500],
+      ]),
+      30,
+      chasing,
+    )
     expect(changes(frames.map((f) => Math.sign(f.facing)))).toBeLessThanOrEqual(2)
   })
 

@@ -36,7 +36,8 @@ const messages: Messages['strava'] = {
   step3Browser: '«Connetti» apre Strava nel browser: autorizza la lettura delle tue attività.',
   step3Window: '«Connetti» apre Strava in una finestra: autorizza la lettura delle tue attività.',
   step4: 'Scegli le attività da importare.',
-  privacy: 'Restano su questo dispositivo e vengono inviati solo a Strava. Sola lettura delle tue attività, comprese quelle private, traccia intera (comprese le zone di privacy). Le condizioni dell’API di Strava riservano la visualizzazione dei tuoi dati a te soltanto: non diffondere un film tratto da un’attività Strava senza averci riflettuto.',
+  privacy:
+    'Restano su questo dispositivo e vengono inviati solo a Strava. Sola lettura delle tue attività, comprese quelle private, traccia intera (comprese le zone di privacy). Le condizioni dell’API di Strava riservano la visualizzazione dei tuoi dati a te soltanto: non diffondere un film tratto da un’attività Strava senza averci riflettuto.',
   waiting: 'In attesa della tua autorizzazione su Strava…',
   forget: 'Dimentica queste credenziali',
   connect: 'Connetti',

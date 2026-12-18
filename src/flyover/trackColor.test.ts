@@ -49,17 +49,26 @@ describe('metricValues', () => {
   })
 
   it('slope: elevation change over the distance window in percent', () => {
-    const slope = metricValues(line(50, 5, (i) => ({ ele: 1000 + i * 0.5 })), 'slope')
+    const slope = metricValues(
+      line(50, 5, (i) => ({ ele: 1000 + i * 0.5 })),
+      'slope',
+    )
     for (const v of slope) expect(v).toBeCloseTo(10, 6)
     // too short a run (< 20 m) is unknown
-    const short = metricValues(line(2, 5, (i) => ({ ele: 1000 + i })), 'slope')
+    const short = metricValues(
+      line(2, 5, (i) => ({ ele: 1000 + i })),
+      'slope',
+    )
     expect(Array.from(short).every(Number.isNaN)).toBe(true)
   })
 
   it('vertical speed: m/s from the elevation over time, positive climbing, negative sinking', () => {
     // 40 s climbing at 2 m/s, then 40 s sinking at 1.5 m/s
     const ele = (i: number) => (i < 40 ? 1000 + 2 * i : 1080 - 1.5 * (i - 40))
-    const vspeed = metricValues(line(80, 5, (i) => ({ ele: ele(i) })), 'verticalSpeed')
+    const vspeed = metricValues(
+      line(80, 5, (i) => ({ ele: ele(i) })),
+      'verticalSpeed',
+    )
     expect(vspeed[20]).toBeCloseTo(2, 6)
     expect(vspeed[60]).toBeCloseTo(-1.5, 6)
     // at the top the window straddles the turn: between the two, no jump
@@ -69,12 +78,18 @@ describe('metricValues', () => {
 
   it('vertical speed: smoothed over about 16 s, so a noisy GPS height does not speckle the colours', () => {
     // a steady 1 m/s climb with ±3 m of alternating noise: the raw difference of two samples is 7 m/s
-    const noisy = metricValues(line(120, 5, (i) => ({ ele: 1000 + i + (i % 2 === 0 ? 3 : -3) })), 'verticalSpeed')
+    const noisy = metricValues(
+      line(120, 5, (i) => ({ ele: 1000 + i + (i % 2 === 0 ? 3 : -3) })),
+      'verticalSpeed',
+    )
     for (const v of noisy.slice(20, 100)) expect(Math.abs(v - 1)).toBeLessThan(0.5)
   })
 
   it('vertical speed: unknown without time or elevation, and a pause is not bridged', () => {
-    const noTime = metricValues(line(20, 5, (i) => ({ ele: 1000 + i })).map(({ time: _time, ...p }) => p), 'verticalSpeed')
+    const noTime = metricValues(
+      line(20, 5, (i) => ({ ele: 1000 + i })).map(({ time: _time, ...p }) => p),
+      'verticalSpeed',
+    )
     expect(Array.from(noTime).every(Number.isNaN)).toBe(true)
     const noEle = metricValues(line(20, 5), 'verticalSpeed')
     expect(Array.from(noEle).every(Number.isNaN)).toBe(true)
@@ -163,8 +178,7 @@ describe('colorizeValues', () => {
   it('maps the range ends to the colormap ends, clamps beyond, and greys out unknown values', () => {
     const out = colorizeValues([0, 100, -50, 500, Number.NaN, 50], { min: 0, max: 100 }, VIRIDIS)
     const at = (i: number) => Array.from(out.slice(i * 3, i * 3 + 3))
-    const close = (actual: number[], expected: number[]) =>
-      actual.forEach((v, c) => expect(v).toBeCloseTo(expected[c], 5))
+    const close = (actual: number[], expected: number[]) => actual.forEach((v, c) => expect(v).toBeCloseTo(expected[c], 5))
     close(at(0), rgb(VIRIDIS[0]))
     close(at(1), rgb(VIRIDIS[VIRIDIS.length - 1]))
     close(at(2), rgb(VIRIDIS[0]))

@@ -46,9 +46,21 @@ const leftOf = (t: { x: number; width: number; align: string }) => (t.align === 
 
 const track = parseGpx(sampleGpx, 'tour-du-mont-blanc-j1.gpx')[0]
 const credits = ['Relief : Mapterhorn', 'Imagerie : Esri, Maxar, Earthstar Geographics', '© contributeurs OpenStreetMap (ODbL)']
-const content = posterContent({ tracks: [track], race: false, poster: { ...DEFAULT_POSTER, subtitle: 'Étape 1' }, projectName: 'Tour du Mont-Blanc', climbs: [4], credits })
+const content = posterContent({
+  tracks: [track],
+  race: false,
+  poster: { ...DEFAULT_POSTER, subtitle: 'Étape 1' },
+  projectName: 'Tour du Mont-Blanc',
+  climbs: [4],
+  credits,
+})
 /** six outings with long names: the most the list holds */
-const outings = Array.from({ length: 6 }, (_, i) => ({ ...track, id: `t${i}`, name: `Sortie numéro ${i + 1} par le très long chemin des crêtes`, color: '#C23B22' }))
+const outings = Array.from({ length: 6 }, (_, i) => ({
+  ...track,
+  id: `t${i}`,
+  name: `Sortie numéro ${i + 1} par le très long chemin des crêtes`,
+  color: '#C23B22',
+}))
 const several = posterContent({ tracks: outings, race: false, poster: DEFAULT_POSTER, projectName: 'Été', climbs: outings.map(() => 4), credits })
 
 describe('poster drawing', () => {
@@ -121,7 +133,8 @@ describe('poster arrangements', () => {
     return { layout, ...result }
   }
   // some styles draw capitals
-  const at = (texts: ReturnType<typeof fakeContext>['texts'], text: string) => texts.find((t) => t.text.toLocaleLowerCase('fr') === text.toLocaleLowerCase('fr'))!
+  const at = (texts: ReturnType<typeof fakeContext>['texts'], text: string) =>
+    texts.find((t) => t.text.toLocaleLowerCase('fr') === text.toLocaleLowerCase('fr'))!
 
   it('keeps the plan of a single track in the content, none for several tracks', () => {
     expect(content.outline?.x.length).toBeGreaterThan(10)

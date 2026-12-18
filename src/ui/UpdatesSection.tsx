@@ -65,7 +65,8 @@ export function UpdatesSection() {
         return state.percent === null ? t('settings.updates.installingUnknown') : t('settings.updates.installing', { percent: state.percent })
       case 'available': {
         const { version, date } = state.update
-        const published = date && !Number.isNaN(Date.parse(date)) ? ` ${t('settings.updates.published', { date: formatDate(Date.parse(date), { dateStyle: 'long' }) })}` : ''
+        const published =
+          date && !Number.isNaN(Date.parse(date)) ? ` ${t('settings.updates.published', { date: formatDate(Date.parse(date), { dateStyle: 'long' }) })}` : ''
         return `${t('settings.updates.available', { version })}${published}`
       }
       default:

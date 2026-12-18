@@ -2,7 +2,7 @@
  * « Records de la sortie »: the feats of an outing found in its points (steepest stretch, fastest descent, highest and
  * lowest points, fastest and slowest kilometre, longest climb, peak heart rate and power; on flights, the best thermal
  * and the greatest height above the ground), each one a place along the track with its value. Pure functions (no DOM, React or Three); the landmark list turns them into landmarks
- * (`recordLandmarks`, `osm/landmarks.ts`). See ARCHITECTURE.md "Records".
+ * (`recordLandmarks`, `osm/landmarks.ts`). See docs/architecture/data.md "Records".
  *
  * Computed from the points only, never from the figures corrected by hand: elevations are the despiked, smoothed ones of
  * the climbs (`resampleElevation`), times count the time spent moving (a pause is not a slow kilometre), and a stretch
@@ -274,7 +274,7 @@ export function detectRecords(track: Track): TrackRecord[] {
     const top = Math.max(...tried.map((x) => x.gradient))
     const steep = tried.filter((x) => x.gradient >= top - GRADIENT_TOLERANCE).at(-1)
     if (steep && steep.gradient >= MIN_STEEP_GRADIENT) {
-      at((steep.from * STEP_M + steep.lengthM / 2), { kind: 'steepestClimb', value: steep.gradient * 100, lengthM: steep.lengthM })
+      at(steep.from * STEP_M + steep.lengthM / 2, { kind: 'steepestClimb', value: steep.gradient * 100, lengthM: steep.lengthM })
     }
 
     // fastest descent: the kilometre going down at the highest mean speed
@@ -385,7 +385,10 @@ export function recordValueText(record: TrackRecord): string {
   const { value, lengthM = 0 } = record
   switch (record.kind) {
     case 'steepestClimb':
-      return t('landmarks.record.over', { value: t('format.percent', { value: formatNumber(value, value < 10 ? 1 : 0) }), length: `${formatNumber(lengthM)} m` })
+      return t('landmarks.record.over', {
+        value: t('format.percent', { value: formatNumber(value, value < 10 ? 1 : 0) }),
+        length: `${formatNumber(lengthM)} m`,
+      })
     case 'fastestDescent':
       return t('landmarks.record.over', { value: t('camera.speed.kmh', { value: formatNumber(value) }), length: '1 km' })
     case 'highest':
@@ -395,7 +398,10 @@ export function recordValueText(record: TrackRecord): string {
     case 'slowestKm':
       return formatKmTime(value)
     case 'longestClimb':
-      return t('landmarks.record.climb', { length: `${formatNumber(value / 1000, 1)} km`, gradient: t('format.percent', { value: formatNumber(record.gradientPct ?? 0, 1) }) })
+      return t('landmarks.record.climb', {
+        length: `${formatNumber(value / 1000, 1)} km`,
+        gradient: t('format.percent', { value: formatNumber(record.gradientPct ?? 0, 1) }),
+      })
     case 'maxHeartRate':
       return `${formatNumber(value)} bpm`
     case 'maxPower':

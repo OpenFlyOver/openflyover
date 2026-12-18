@@ -14,7 +14,18 @@ import { aimTowardsPins, pinLocalPosition, PIN_MARKER_MARGIN, type AimPin } from
 const frame = createLocalFrame(6.85, 45.9)
 /** ~4.4 km straight north at 1000 m */
 const path = buildTrackPath(
-  buildTrack({ name: 't', source: 'gpx', segments: [{ points: [{ lon: 6.85, lat: 45.88, ele: 1000 }, { lon: 6.85, lat: 45.92, ele: 1000 }] }] }),
+  buildTrack({
+    name: 't',
+    source: 'gpx',
+    segments: [
+      {
+        points: [
+          { lon: 6.85, lat: 45.88, ele: 1000 },
+          { lon: 6.85, lat: 45.92, ele: 1000 },
+        ],
+      },
+    ],
+  }),
 )
 const flat = () => 1000
 const clockWith = (cameraKeys: FilmCameraKey[] = []) =>
@@ -35,7 +46,7 @@ const at = (t: number, pins?: readonly AimPin[], c = clock, extra: Partial<FilmV
   computeFilmView(path, c, t, c.progressAtTime(t), frame, flat, { ...options, ...extra, pins })
 
 describe('the camera turns towards a photo pin', () => {
-  it('leaves the view alone without a pin, out of the photo\'s window, or with the setting off', () => {
+  it("leaves the view alone without a pin, out of the photo's window, or with the setting off", () => {
     const plain = at(33)
     expect(at(33, []).target.distanceTo(plain.target)).toBe(0)
     expect(at(10, [pin]).target.distanceTo(at(10).target)).toBe(0)
@@ -57,7 +68,7 @@ describe('the camera turns towards a photo pin', () => {
     expect(shift.length()).toBeLessThan(PIN_AIM_SHARE * (wanted.length() + plain.position.distanceTo(foot) * PIN_AIM_RAISE) + 1e-6)
   })
 
-  it('eases in over the approach, up to the pin\'s share', () => {
+  it("eases in over the approach, up to the pin's share", () => {
     const shifts = [30 - PIN_APPROACH_S, 30 - PIN_APPROACH_S / 2, 30].map((t) => at(t, [pin]).target.distanceTo(at(t).target))
     expect(shifts[0]).toBe(0)
     expect(shifts[1]).toBeGreaterThan(0)

@@ -80,8 +80,7 @@ export const PARAM_SPECS: Record<FilmParam, ParamSpec> = {
     min: 0,
     max: 24,
     step: 0.25,
-    format: (v) =>
-      t('film.param.sunHourValue', { hours: Math.floor(Math.round(v * 60) / 60), minutes: String(Math.round(v * 60) % 60).padStart(2, '0') }),
+    format: (v) => t('film.param.sunHourValue', { hours: Math.floor(Math.round(v * 60) / 60), minutes: String(Math.round(v * 60) % 60).padStart(2, '0') }),
   },
   saturation: gradingSpec(() => t('film.param.saturation'), 'saturation'),
   contrast: gradingSpec(() => t('film.param.contrast'), 'contrast'),
@@ -111,15 +110,33 @@ export const PARAM_SPECS: Record<FilmParam, ParamSpec> = {
 
 /** Names of the timeline lanes, one per keyed parameter (shorter than the labels of `PARAM_SPECS`). */
 export const PARAM_LANE_LABELS: Record<FilmParam, string> = {
-  get speed() { return t('film.lane.speed') },
-  get exposure() { return t('film.lane.exposure') },
-  get sunHour() { return t('film.lane.sunHour') },
-  get saturation() { return t('film.lane.saturation') },
-  get contrast() { return t('film.lane.contrast') },
-  get warmth() { return t('film.lane.warmth') },
-  get vignette() { return t('film.lane.vignette') },
-  get labels() { return t('film.lane.labels') },
-  get weather() { return t('film.lane.weather') },
+  get speed() {
+    return t('film.lane.speed')
+  },
+  get exposure() {
+    return t('film.lane.exposure')
+  },
+  get sunHour() {
+    return t('film.lane.sunHour')
+  },
+  get saturation() {
+    return t('film.lane.saturation')
+  },
+  get contrast() {
+    return t('film.lane.contrast')
+  },
+  get warmth() {
+    return t('film.lane.warmth')
+  },
+  get vignette() {
+    return t('film.lane.vignette')
+  },
+  get labels() {
+    return t('film.lane.labels')
+  },
+  get weather() {
+    return t('film.lane.weather')
+  },
 }
 
 /** The keys of one parameter among `keys` (the film's or the clock's: any key with a `param`), in their order. */

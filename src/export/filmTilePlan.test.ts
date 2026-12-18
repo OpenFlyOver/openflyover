@@ -54,7 +54,8 @@ function keyOf(url: string): TileKey {
   return url.includes('arcgis') ? { z: +m[1], y: +m[2], x: +m[3] } : { z: +m[1], x: +m[2], y: +m[3] }
 }
 /** the root tiles of the area of `base` */
-const planFilmTilesRoots = () => createRootNodes(base.area, terrain.minZoom, terrain.maxZoom, { frame, segments: DEFAULT_SEGMENTS, exaggeration: 1 }, DEFAULT_TUNING.rootTileBudget)
+const planFilmTilesRoots = () =>
+  createRootNodes(base.area, terrain.minZoom, terrain.maxZoom, { frame, segments: DEFAULT_SEGMENTS, exaggeration: 1 }, DEFAULT_TUNING.rootTileBudget)
 const terrainKeys = (urls: string[]) => urls.filter((u) => u.includes('mapterhorn')).map(keyOf)
 
 describe('planFilmTiles', () => {
@@ -199,11 +200,16 @@ describe('planFilmTiles with the relief already loaded', () => {
 describe('planFilmTiles ledger', () => {
   const reliefOf = (node: TileNode) => buildTileUrl(terrain, demSourceTile(terrain, node.key, DEFAULT_SEGMENTS).key)
   /** a camera flying down the track, then pulled up and turned aside, so that some nodes are only ever culled */
-  const poses = [{
-    timeS: 0,
-    position: frame.toLocal(6.87, 45.92 - 90 * 0.0009, 4000),
-    target: frame.toLocal(6.89, 45.92 - 90 * 0.0009, 1500),
-  }, followPose(1, 45.92 - 5 * 0.0009), followPose(2, 45.92 - 40 * 0.0009), followPose(3, 45.92 - 80 * 0.0009)]
+  const poses = [
+    {
+      timeS: 0,
+      position: frame.toLocal(6.87, 45.92 - 90 * 0.0009, 4000),
+      target: frame.toLocal(6.89, 45.92 - 90 * 0.0009, 1500),
+    },
+    followPose(1, 45.92 - 5 * 0.0009),
+    followPose(2, 45.92 - 40 * 0.0009),
+    followPose(3, 45.92 - 80 * 0.0009),
+  ]
 
   it('matches the real selection once everything is loaded: same shown and shadow tiles, same first and last times', () => {
     const plan = planFilmTiles({ ...base, poses })
@@ -237,7 +243,13 @@ describe('planFilmTiles ledger', () => {
         }
         node.priority = 0
       })
-      const params: SelectionParams = { errorTargetPx: base.errorTargetPx, maxZoom: terrain.maxZoom, frame: frameNo, detailArea: base.detailArea, outerMaxZoom: OUTER_MAX_ZOOM }
+      const params: SelectionParams = {
+        errorTargetPx: base.errorTargetPx,
+        maxZoom: terrain.maxZoom,
+        frame: frameNo,
+        detailArea: base.detailArea,
+        outerMaxZoom: OUTER_MAX_ZOOM,
+      }
       selectTiles(roots, state, params)
       if (!collect) return
       // a node visited by this pass: culled when queued with a negative priority, shown otherwise (a refined parent keeps 0)
@@ -314,7 +326,13 @@ describe('sampleFilmPoses', () => {
 
   it('copies the placement: a view reused by the caller does not change a pose already taken', () => {
     const shared = { position: new Vector3(), target: new Vector3() }
-    const poses = sampleFilmPoses([0, 1], [0, 1], (_p, t) => (shared.position.set(t, 0, 0), shared), () => true, 0.5)
+    const poses = sampleFilmPoses(
+      [0, 1],
+      [0, 1],
+      (_p, t) => (shared.position.set(t, 0, 0), shared),
+      () => true,
+      0.5,
+    )
     expect(poses.map((p) => p.position.x)).toEqual([0, 1])
   })
 })

@@ -6,7 +6,8 @@ const messages: Messages['offline'] = {
   'policy.ign': 'Licenza aperta Etalab 2.0',
   'policy.swisstopo': 'Uso personale: swisstopo preferisce il proprio servizio di download per l’uso offline, mantieni un corridoio stretto.',
   'policy.basemapAt': 'CC BY 4.0: copia consentita con citazione; basemap.at offre download offline, restate ragionevoli.',
-  'policy.gsi': 'Licenza dei dati pubblici del Giappone (PDL 1.0): copia consentita con citazione; nessuna regola pubblicata sui download in blocco, uso personale, corridoio corto.',
+  'policy.gsi':
+    'Licenza dei dati pubblici del Giappone (PDL 1.0): copia consentita con citazione; nessuna regola pubblicata sui download in blocco, uso personale, corridoio corto.',
   'policy.usgs': 'Dominio pubblico (NAIP) negli Stati Uniti, ma le immagini SPOT dell’Alaska sono solo consultabili: uso personale, evitate di scaricarle.',
   'policy.mapterhorn': 'Dati aperti; Mapterhorn offre direttamente il download di aree',
   'policy.aws': 'Archivio pubblico AWS Open Data, fatto per essere scaricato',
@@ -23,7 +24,10 @@ const messages: Messages['offline'] = {
   'error.notSaved': 'Immagini di mappa non salvate: {error}',
   'error.running': 'Una preparazione è già in corso.',
   'panel.packName': { one: '{name} e un altro', other: '{name} e altri {count}' },
-  'panel.failed': { one: 'Offline: {value} immagine di mappa non riuscita. Riavvia per riprovare.', other: 'Offline: {value} immagini di mappa non riuscite. Riavvia per riprovarle.' },
+  'panel.failed': {
+    one: 'Offline: {value} immagine di mappa non riuscita. Riavvia per riprovare.',
+    other: 'Offline: {value} immagini di mappa non riuscite. Riavvia per riprovarle.',
+  },
   'panel.ready': 'Pronto offline: {name}',
   'panel.limited': 'Limite giornaliero raggiunto per questa fonte. Riavvia domani per finire.',
   'panel.stopped': 'Preparazione interrotta. {error}',

@@ -52,7 +52,8 @@ const messages: Messages['marker'] = {
   'track.tailTip': 'Resta tracciato solo l’ultimo tratto dietro al marcatore: un anello o un’andata e ritorno restano leggibili.',
   'track.tailLength': 'Lunghezza della scia',
   'track.ribbon': 'Nastro di dati',
-  'track.ribbonTip': 'Un muro traslucido corre lungo la traccia. La sua altezza e il suo colore seguono una grandezza registrata, sulla scala comune delle tracce.',
+  'track.ribbonTip':
+    'Un muro traslucido corre lungo la traccia. La sua altezza e il suo colore seguono una grandezza registrata, sulla scala comune delle tracce.',
   'track.ribbonMetric': 'Grandezza del nastro',
   'track.ribbonHeight': 'Altezza del nastro',
   'track.comet': 'Cometa',
@@ -88,7 +89,10 @@ const messages: Messages['marker'] = {
   'track.width': 'Spessore della traccia',
   'track.dash': 'Tratto',
   'section.title': 'Marcatore',
-  'section.keyed': { one: '{count} keyframe del marcatore cambia l’aspetto lungo la traccia: questo pannello imposta l’aspetto prima di esso.', other: '{count} keyframe del marcatore cambiano l’aspetto lungo la traccia: questo pannello imposta l’aspetto prima del primo.' },
+  'section.keyed': {
+    one: '{count} keyframe del marcatore cambia l’aspetto lungo la traccia: questo pannello imposta l’aspetto prima di esso.',
+    other: '{count} keyframe del marcatore cambiano l’aspetto lungo la traccia: questo pannello imposta l’aspetto prima del primo.',
+  },
   'section.shape': 'Forma',
   'section.style': 'Stile',
   'section.figurine': 'Figurina',

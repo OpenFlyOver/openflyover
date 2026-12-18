@@ -33,6 +33,7 @@ On the development machines, Node 24 may not be on the default path:
 ```
 npm run typecheck
 npm run lint
+npm run format   # lays the code out (oxfmt, .oxfmtrc.json); CI runs format:check
 npx vitest run --maxWorkers=1
 npm run build
 ```
@@ -44,7 +45,7 @@ The CI runs the same checks on each pull request, plus `cargo test` when `src-ta
 - Two targets, both always working: the hosted static website (no application server, no Node at run time) and the desktop application (Tauri); disk access and storage go through the common interface of `src/platform` (browser / Tauri).
 - No API key and no paid service: open sources only, cached, with their terms of use respected.
 - Strict TypeScript, with `import type` and no `enum`.
-- Interface in French, English, Spanish, Italian and German (`src/i18n`, see "Internationalisation" in [`ARCHITECTURE.md`](ARCHITECTURE.md)): no text in the code, every string goes through `t('domain.key')` and has a message in each language.
+- Interface in French, English, Spanish, Italian and German (`src/i18n`, see "Internationalisation" in [`docs/architecture/interface.md`](docs/architecture/interface.md#internationalisation)): no text in the code, every string goes through `t('domain.key')` and has a message in each language.
 - Visual identity in [`src/ui/theme.css`](src/ui/theme.css). Styling in Tailwind utilities (shared `@utility` classes in `src/ui/utilities.css`), interactive components on HeroUI behind the wrappers of `src/ui/primitives/` (screens never import `@heroui/react`): see "Primitives" and "Styling" in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 - Open, keyless sources only; any new source goes into `src/terrain/sources.ts` and `docs/sources.md`.
 - The documentation (README, `ARCHITECTURE.md`, `docs/`) is written in English; interface labels quoted from the app stay in French.

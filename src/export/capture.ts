@@ -114,11 +114,7 @@ export type FrameOutcome = 'complete' | 'timeout' | 'missing'
  * The last frame is still in the WebGL drawing buffer when the promise settles: capture it right away, without
  * awaiting anything else first.
  */
-export async function renderSettledFrame(
-  progress: number,
-  deps: RenderFrameDeps,
-  options: SettleOptions = DEFAULT_SETTLE,
-): Promise<FrameOutcome> {
+export async function renderSettledFrame(progress: number, deps: RenderFrameDeps, options: SettleOptions = DEFAULT_SETTLE): Promise<FrameOutcome> {
   const start = deps.now()
   const left = (): SettleOptions => ({ ...options, timeoutMs: Math.max(0, options.timeoutMs - (deps.now() - start)) })
   const outcome = (complete: boolean): FrameOutcome => (!complete ? 'timeout' : (deps.missingTiles?.() ?? 0) > 0 ? 'missing' : 'complete')
@@ -156,10 +152,13 @@ const CANCEL_POLL_MS = 250
 export function within<T>(promise: Promise<T>, timeoutMs: number, message: () => string, isCanceled: () => boolean): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const start = performance.now()
-    const timer = setInterval(() => {
-      if (isCanceled()) finish(() => reject(new ExportCanceledError()))
-      else if (performance.now() - start >= timeoutMs) finish(() => reject(new ExportStalledError(message())))
-    }, Math.min(CANCEL_POLL_MS, timeoutMs))
+    const timer = setInterval(
+      () => {
+        if (isCanceled()) finish(() => reject(new ExportCanceledError()))
+        else if (performance.now() - start >= timeoutMs) finish(() => reject(new ExportStalledError(message())))
+      },
+      Math.min(CANCEL_POLL_MS, timeoutMs),
+    )
     let done = false
     const finish = (settle: () => void) => {
       if (done) return
@@ -239,13 +238,13 @@ export function tileFailureMessage(
   pending: number,
   timeoutMs: number,
 ): string {
-  const named = failures.slice(0, NAMED_TILES).map((f) => t('export.capture.failure', { count: f.attempts, host: f.host, tile: f.tile, layer: f.layer, cause: f.cause, attempts: f.attempts }))
+  const named = failures
+    .slice(0, NAMED_TILES)
+    .map((f) => t('export.capture.failure', { count: f.attempts, host: f.host, tile: f.tile, layer: f.layer, cause: f.cause, attempts: f.attempts }))
   const more = failures.length - named.length
   const list = [...named, ...(more > 0 ? [t('export.capture.more', { count: more })] : [])].join(' ; ')
   const head =
-    outcome === 'missing'
-      ? t('export.capture.missing', { frame })
-      : t('export.capture.timeout', { min: Math.round(timeoutMs / 60_000), frame, pending })
+    outcome === 'missing' ? t('export.capture.missing', { frame }) : t('export.capture.timeout', { min: Math.round(timeoutMs / 60_000), frame, pending })
   return list ? t('export.capture.stoppedList', { head, list }) : t('export.capture.stopped', { head })
 }
 
@@ -253,13 +252,7 @@ export function tileFailureMessage(
 const SKY_GRADIENT: readonly [string, string] = ['#A9CCD9', '#F5F2EA']
 
 /** Fill a box with the sky gradient, top to bottom (behind a film frame, or the poster's placeholder view). */
-export function fillSky(
-  ctx: Context2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-): void {
+export function fillSky(ctx: Context2D, x: number, y: number, width: number, height: number): void {
   const sky = ctx.createLinearGradient(0, y, 0, y + height)
   sky.addColorStop(0, SKY_GRADIENT[0])
   sky.addColorStop(1, SKY_GRADIENT[1])
@@ -268,39 +261,20 @@ export function fillSky(
 }
 
 /** Encoder canvas content for one frame: sky gradient, WebGL image scaled to the video size, overlay. */
-export function composeFrame(
-  ctx: Context2D,
-  source: CanvasImageSource,
-  at: FrameAt,
-  width: number,
-  height: number,
-  drawOverlay?: DrawOverlay,
-): void {
+export function composeFrame(ctx: Context2D, source: CanvasImageSource, at: FrameAt, width: number, height: number, drawOverlay?: DrawOverlay): void {
   fillSky(ctx, 0, 0, width, height)
   ctx.drawImage(source, 0, 0, width, height)
   drawOverlayOn(ctx, at, width, height, drawOverlay)
 }
 
 /** Encoder canvas content for one frame of the overlay alone: cleared to transparent, then the overlay. */
-export function composeOverlayFrame(
-  ctx: OffscreenCanvasRenderingContext2D,
-  at: FrameAt,
-  width: number,
-  height: number,
-  drawOverlay?: DrawOverlay,
-): void {
+export function composeOverlayFrame(ctx: OffscreenCanvasRenderingContext2D, at: FrameAt, width: number, height: number, drawOverlay?: DrawOverlay): void {
   ctx.clearRect(0, 0, width, height)
   drawOverlayOn(ctx, at, width, height, drawOverlay)
 }
 
 /** The overlay drawn without leaking its context state (transforms, styles) into the next frame. */
-function drawOverlayOn(
-  ctx: Context2D,
-  at: FrameAt,
-  width: number,
-  height: number,
-  drawOverlay?: DrawOverlay,
-): void {
+function drawOverlayOn(ctx: Context2D, at: FrameAt, width: number, height: number, drawOverlay?: DrawOverlay): void {
   if (!drawOverlay) return
   ctx.save()
   try {

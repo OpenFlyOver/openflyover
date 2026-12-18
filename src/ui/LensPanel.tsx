@@ -15,11 +15,31 @@ const SLIDERS: { key: keyof LensSettings; label: string; tip: string; preset?: P
   {
     key: 'shutter',
     preset: 'shutter',
-    get label() { return t('lens.shutter.label') },
-    get tip() { return t('lens.shutter.tip') },
+    get label() {
+      return t('lens.shutter.label')
+    },
+    get tip() {
+      return t('lens.shutter.tip')
+    },
   },
-  { key: 'bloom', get label() { return t('lens.bloom.label') }, get tip() { return t('lens.bloom.tip') } },
-  { key: 'depthOfField', get label() { return t('lens.dof.label') }, get tip() { return t('lens.dof.tip') } },
+  {
+    key: 'bloom',
+    get label() {
+      return t('lens.bloom.label')
+    },
+    get tip() {
+      return t('lens.bloom.tip')
+    },
+  },
+  {
+    key: 'depthOfField',
+    get label() {
+      return t('lens.dof.label')
+    },
+    get tip() {
+      return t('lens.dof.tip')
+    },
+  },
 ]
 
 /** « Objectif » tab (scene/lens.ts): motion blur, bloom and depth of field open; flare and bloom radius as rows. */
@@ -33,36 +53,50 @@ export function LensPanel() {
   return (
     <PanelSection
       title={t('lens.title')}
-      summary={SLIDERS.filter(({ key }) => lens[key] > 0).map(({ label }) => label).join(' · ') || t('common.off')}
+      summary={
+        SLIDERS.filter(({ key }) => lens[key] > 0)
+          .map(({ label }) => label)
+          .join(' · ') || t('common.off')
+      }
       keys={['lens']}
       min="expert"
     >
       {SLIDERS.map(({ key, label, tip, preset }) => (
-        <RangeField key={key} label={label} tip={tip} preset={preset} {...LENS_RANGES[key]} value={lens[key]} defaultValue={DEFAULT_SETTINGS.lens[key]} format={formatAmount} onChange={(value) => set(key, value)} />
+        <RangeField
+          key={key}
+          label={label}
+          tip={tip}
+          preset={preset}
+          {...LENS_RANGES[key]}
+          value={lens[key]}
+          defaultValue={DEFAULT_SETTINGS.lens[key]}
+          format={formatAmount}
+          onChange={(value) => set(key, value)}
+        />
       ))}
       {(atmosphere || lens.flare > 0) && (
-      <SettingRow label={t('lens.flare.label')} value={formatAmount(lens.flare)} paths={['lens.flare']}>
-        <RangeField
-          label={t('lens.flare.label')}
-          tip={t('lens.flare.tip')}
-          {...LENS_RANGES.flare}
-          value={lens.flare}
-          format={formatAmount}
-          disabled={!atmosphere}
-          onChange={(value) => set('flare', value)}
-        />
-      </SettingRow>
+        <SettingRow label={t('lens.flare.label')} value={formatAmount(lens.flare)} paths={['lens.flare']}>
+          <RangeField
+            label={t('lens.flare.label')}
+            tip={t('lens.flare.tip')}
+            {...LENS_RANGES.flare}
+            value={lens.flare}
+            format={formatAmount}
+            disabled={!atmosphere}
+            onChange={(value) => set('flare', value)}
+          />
+        </SettingRow>
       )}
       {lens.bloom > 0 && (
-      <SettingRow label={t('lens.bloomRadius.label')} value={formatPercent(lens.bloomRadius)} paths={['lens.bloomRadius']}>
-        <RangeField
-          label={t('lens.bloomRadius.label')}
-          {...LENS_RANGES.bloomRadius}
-          value={lens.bloomRadius}
-          format={formatPercent}
-          onChange={(value) => set('bloomRadius', value)}
-        />
-      </SettingRow>
+        <SettingRow label={t('lens.bloomRadius.label')} value={formatPercent(lens.bloomRadius)} paths={['lens.bloomRadius']}>
+          <RangeField
+            label={t('lens.bloomRadius.label')}
+            {...LENS_RANGES.bloomRadius}
+            value={lens.bloomRadius}
+            format={formatPercent}
+            onChange={(value) => set('bloomRadius', value)}
+          />
+        </SettingRow>
       )}
     </PanelSection>
   )

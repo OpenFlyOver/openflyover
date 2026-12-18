@@ -34,7 +34,8 @@ export default {
   step3Browser: '« Se connecter » ouvre Strava dans votre navigateur : autorisez la lecture de vos activités.',
   step3Window: '« Se connecter » ouvre Strava dans une fenêtre : autorisez la lecture de vos activités.',
   step4: 'Choisissez les activités à importer.',
-  privacy: 'Ils restent sur cet appareil et ne sont envoyés qu’à Strava. Lecture seule de vos activités, privées comprises, trace entière (zones de confidentialité comprises). Les conditions de l’API Strava réservent l’affichage de vos données à vous seul : ne diffusez pas un film tiré d’une activité Strava sans y avoir réfléchi.',
+  privacy:
+    'Ils restent sur cet appareil et ne sont envoyés qu’à Strava. Lecture seule de vos activités, privées comprises, trace entière (zones de confidentialité comprises). Les conditions de l’API Strava réservent l’affichage de vos données à vous seul : ne diffusez pas un film tiré d’une activité Strava sans y avoir réfléchi.',
   waiting: 'En attente de votre autorisation sur Strava…',
   forget: 'Oublier ces identifiants',
   connect: 'Se connecter',

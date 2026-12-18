@@ -115,4 +115,3 @@ describe('frame cap while the film plays', () => {
     play(false)
   })
 })
-

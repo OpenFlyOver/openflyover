@@ -10,7 +10,6 @@ import { t } from '../i18n'
 export const THEMES = ['light', 'dark', 'system'] as const
 export type Theme = (typeof THEMES)[number]
 
-
 export interface Appearance {
   theme: Theme
   /** '#rrggbb', the colour of primary buttons and selections (`--color-accent`) */
@@ -26,23 +25,88 @@ const LEGACY_DEFAULTS = { accent: '#b8361a', chrome: '#1c2a33' }
 
 /** Accent colours offered beside the free picker; each keeps white text at 4.5:1 or more as it is. */
 export const ACCENT_PRESETS: readonly { color: string; label: string }[] = [
-  { color: '#2557d6', get label() { return t('settings.preferences.accent.blue') } },
-  { color: '#b42318', get label() { return t('settings.preferences.accent.red') } },
-  { color: '#3a6446', get label() { return t('settings.preferences.accent.green') } },
-  { color: '#8a5700', get label() { return t('settings.preferences.accent.amber') } },
-  { color: '#7a3b69', get label() { return t('settings.preferences.accent.plum') } },
-  { color: '#4a55b8', get label() { return t('settings.preferences.accent.indigo') } },
-  { color: '#00766f', get label() { return t('settings.preferences.accent.turquoise') } },
-  { color: '#4e5c65', get label() { return t('settings.preferences.accent.slate') } },
+  {
+    color: '#2557d6',
+    get label() {
+      return t('settings.preferences.accent.blue')
+    },
+  },
+  {
+    color: '#b42318',
+    get label() {
+      return t('settings.preferences.accent.red')
+    },
+  },
+  {
+    color: '#3a6446',
+    get label() {
+      return t('settings.preferences.accent.green')
+    },
+  },
+  {
+    color: '#8a5700',
+    get label() {
+      return t('settings.preferences.accent.amber')
+    },
+  },
+  {
+    color: '#7a3b69',
+    get label() {
+      return t('settings.preferences.accent.plum')
+    },
+  },
+  {
+    color: '#4a55b8',
+    get label() {
+      return t('settings.preferences.accent.indigo')
+    },
+  },
+  {
+    color: '#00766f',
+    get label() {
+      return t('settings.preferences.accent.turquoise')
+    },
+  },
+  {
+    color: '#4e5c65',
+    get label() {
+      return t('settings.preferences.accent.slate')
+    },
+  },
 ]
 
 /** Colours offered for the bar and the rail; the secondary text of the bar keeps 4.5:1 on each. */
 export const CHROME_PRESETS: readonly { color: string; label: string }[] = [
-  { color: '#14171c', get label() { return t('settings.preferences.chrome.ink') } },
-  { color: '#20384a', get label() { return t('settings.preferences.chrome.night') } },
-  { color: '#1f3d33', get label() { return t('settings.preferences.chrome.forest') } },
-  { color: '#3b1d38', get label() { return t('settings.preferences.chrome.plum') } },
-  { color: '#2b2f33', get label() { return t('settings.preferences.chrome.graphite') } },
+  {
+    color: '#14171c',
+    get label() {
+      return t('settings.preferences.chrome.ink')
+    },
+  },
+  {
+    color: '#20384a',
+    get label() {
+      return t('settings.preferences.chrome.night')
+    },
+  },
+  {
+    color: '#1f3d33',
+    get label() {
+      return t('settings.preferences.chrome.forest')
+    },
+  },
+  {
+    color: '#3b1d38',
+    get label() {
+      return t('settings.preferences.chrome.plum')
+    },
+  },
+  {
+    color: '#2b2f33',
+    get label() {
+      return t('settings.preferences.chrome.graphite')
+    },
+  },
 ]
 
 // ---------------------------------------------------------------------------
@@ -71,7 +135,15 @@ export function normalizeHex(value: unknown): string | null {
 
 const toRgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb
 
-const toHex = (rgb: Rgb) => '#' + rgb.map((c) => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, '0')).join('')
+const toHex = (rgb: Rgb) =>
+  '#' +
+  rgb
+    .map((c) =>
+      Math.round(Math.min(255, Math.max(0, c)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')
 
 /** `a` moved toward `b` by `t` (0 = a, 1 = b). */
 export function mixHex(a: string, b: string, t: number): string {

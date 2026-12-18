@@ -1,6 +1,6 @@
 /**
  * Rendering on demand: the canvas (`frameloop="demand"`) draws only while something moves, instead of 60 times a
- * second while the view sits still (ARCHITECTURE.md "On-demand rendering"). A frame is asked for every frame while the
+ * second while the view sits still (docs/architecture/overview.md "On-demand rendering"). A frame is asked for every frame while the
  * film plays, tiles load or the camera fits; for WAKE_FRAMES frames after any change of the stores the scene reads
  * (`wakeScene`), long enough for the temporal upscaling of the clouds to fill (~16 frames); by the clouds until a still
  * view has averaged CLOUD_SETTLE_FRAMES frames; and by the orbit controls and R3F themselves.

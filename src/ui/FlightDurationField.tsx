@@ -58,7 +58,13 @@ export function FlightDurationField() {
   const flown = track ? (sequence ? sequence.stages.map((s) => s.track) : [track]) : []
   const movingS = track ? movingTotalS(flown.map(movingTimeS)) : undefined
   // the distance that goes with that time, for the pace really kept
-  const paceKmh = movingS !== undefined ? speedKmh(flown.reduce((sum, tr) => sum + movingDistanceM(tr), 0), movingS) : undefined
+  const paceKmh =
+    movingS !== undefined
+      ? speedKmh(
+          flown.reduce((sum, tr) => sum + movingDistanceM(tr), 0),
+          movingS,
+        )
+      : undefined
   const keepDuration = useAppStore((s) => s.settings.pacing.keepDuration)
   const stopCount = film.stops.length
   // « À la suite »: the stages whose flight time is set on the timeline take theirs out of the duration
@@ -98,13 +104,14 @@ export function FlightDurationField() {
     stopsAddedS: film.stops.reduce((sum, s) => sum + s.addedS, 0),
     nightsS: film.nights.map(nightPauseS),
   })
-  const extraParts = extras && extras.deltaS > 0
-    ? [
-        extras.nights > 0 && t('camera.duration.extraNights', { count: extras.nights, duration: formatSeconds(Math.round(extras.nightsS)) }),
-        extras.stopsS >= 0.5 && t('camera.duration.extraStops', { duration: formatSeconds(Math.round(extras.stopsS)) }),
-        extras.otherS >= 0.5 && t('camera.duration.extraOther', { duration: formatSeconds(Math.round(extras.otherS)) }),
-      ].filter(Boolean)
-    : []
+  const extraParts =
+    extras && extras.deltaS > 0
+      ? [
+          extras.nights > 0 && t('camera.duration.extraNights', { count: extras.nights, duration: formatSeconds(Math.round(extras.nightsS)) }),
+          extras.stopsS >= 0.5 && t('camera.duration.extraStops', { duration: formatSeconds(Math.round(extras.stopsS)) }),
+          extras.otherS >= 0.5 && t('camera.duration.extraOther', { duration: formatSeconds(Math.round(extras.otherS)) }),
+        ].filter(Boolean)
+      : []
 
   return (
     <div className="field">
@@ -186,7 +193,8 @@ export function FlightDurationField() {
       {asSpeed && <p className="type-hint">{asSpeed}</p>}
       {lengthM > 0 && (
         <p className="type-hint">
-          {t(shown === 'duration' ? 'camera.speed.hintDuration' : 'camera.speed.hintSpeed')} {keepDuration ? t('camera.speed.hintKept') : extras && extras.stopsS + extras.otherS >= 0.5 ? t('camera.speed.hintAdded') : ''}
+          {t(shown === 'duration' ? 'camera.speed.hintDuration' : 'camera.speed.hintSpeed')}{' '}
+          {keepDuration ? t('camera.speed.hintKept') : extras && extras.stopsS + extras.otherS >= 0.5 ? t('camera.speed.hintAdded') : ''}
           {shown === 'speed' && !upRange && ` ${t('camera.speed.hintUntimed')}`}
           {(stageIds?.length ?? 0) > 1 && ` ${t('camera.speed.hintStages')}`}
         </p>
@@ -204,7 +212,9 @@ export function FlightDurationField() {
           closing: formatSeconds(Math.round(film.closingS)),
         })}
         {extras && extras.deltaS > 0 && ` ${t('camera.duration.extra', { duration: formatSeconds(durationS), parts: extraParts.join(' + ') })}`}
-        {extras && extras.deltaS < 0 && ` ${t('camera.duration.shorter', { duration: formatSeconds(durationS), flight: formatSeconds(Math.round(film.flightS)) })}`}
+        {extras &&
+          extras.deltaS < 0 &&
+          ` ${t('camera.duration.shorter', { duration: formatSeconds(durationS), flight: formatSeconds(Math.round(film.flightS)) })}`}
         {timedStages > 0 && ` · ${t('camera.duration.timedStages', { count: timedStages })}`}
       </p>
     </div>

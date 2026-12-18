@@ -7,10 +7,7 @@ import { Toast } from './primitives'
 export function Toaster() {
   const t = useT()
   const toasts = useToastStore((s) => s.toasts)
-  const messages = useMemo(
-    () => toasts.map((toast) => ({ ...toast, duration: toast.kind === 'error' ? undefined : toastDuration(toast.text) })),
-    [toasts],
-  )
+  const messages = useMemo(() => toasts.map((toast) => ({ ...toast, duration: toast.kind === 'error' ? undefined : toastDuration(toast.text) })), [toasts])
   return (
     <Toast
       toasts={messages}

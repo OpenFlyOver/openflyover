@@ -2,7 +2,7 @@
  * Reordering the stages « À la suite » (`race.order`): everything the film anchors in metres along the sequence follows
  * its stage to the new place of the stage, and the junctions follow their pair of stages. Pure module (no DOM, no React,
  * no store); the store action (`reorderTracks`, scene/usePacing.ts) builds the two lists of stage spans, calls this and
- * writes the order and the film as one undo step. See ARCHITECTURE.md "Several tracks".
+ * writes the order and the film as one undo step. See docs/architecture/track.md "Several tracks".
  *
  * Texts, media and music keep their film seconds; those attached to a stop follow it through `followStops`, which the
  * caller runs with the clocks of the two orders.

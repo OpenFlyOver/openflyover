@@ -46,7 +46,15 @@ describe('buildRiverStrip', () => {
   })
 
   it('mitres a bend without spiking', () => {
-    const bend = buildRiverStrip([[6.8, LAT], [6.8 + 100 / K, LAT], [6.8 + 100 / K, LAT + 100 / M]], 10, 1000)
+    const bend = buildRiverStrip(
+      [
+        [6.8, LAT],
+        [6.8 + 100 / K, LAT],
+        [6.8 + 100 / K, LAT + 100 / M],
+      ],
+      10,
+      1000,
+    )
     const left = local(bend, 3)
     const right = local(bend, 5)
     // at the corner the banks are further than half a width from the line, never more than twice
@@ -57,7 +65,15 @@ describe('buildRiverStrip', () => {
 
   it('is empty for a line without length', () => {
     expect(buildRiverStrip([], 10).index).toHaveLength(0)
-    expect(buildRiverStrip([[6.8, LAT], [6.8, LAT]], 10).index).toHaveLength(0)
+    expect(
+      buildRiverStrip(
+        [
+          [6.8, LAT],
+          [6.8, LAT],
+        ],
+        10,
+      ).index,
+    ).toHaveLength(0)
   })
 })
 

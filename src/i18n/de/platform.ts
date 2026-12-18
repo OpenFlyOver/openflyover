@@ -17,8 +17,10 @@ const messages: Messages['platform'] = {
   'app.reload': 'Neu laden',
   'app.gotIt': 'Verstanden',
   shareSave: 'Teilen / Speichern',
-  encoderNative: 'ffmpeg installieren (sudo apt install ffmpeg), das das Video auf diesem System kodiert, dann die App neu starten; das Standbild bleibt hier verfügbar.',
-  encoderTouch: 'dieser Browser kann kein Video kodieren. Auf Smartphone oder Tablet aus Chrome (Android) oder Safari 16.4 oder neuer (iPhone, iPad) exportieren; das Standbild bleibt hier verfügbar.',
+  encoderNative:
+    'ffmpeg installieren (sudo apt install ffmpeg), das das Video auf diesem System kodiert, dann die App neu starten; das Standbild bleibt hier verfügbar.',
+  encoderTouch:
+    'dieser Browser kann kein Video kodieren. Auf Smartphone oder Tablet aus Chrome (Android) oder Safari 16.4 oder neuer (iPhone, iPad) exportieren; das Standbild bleibt hier verfügbar.',
   encoderMissing: 'dieser Browser kann kein Video kodieren. Aus Chrome, Edge oder einem aktuellen Firefox exportieren; das Standbild bleibt hier verfügbar.',
   'error.noUpdate': 'Kein Update zu installieren: zuerst die Suche starten.',
 }

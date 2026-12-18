@@ -2,7 +2,7 @@
  * GPU and memory budget of the device, read once at start-up where the limits live (canvas pixel ratio, tile caches,
  * imagery texture size, preview clouds, export resolution). Phones and tablets (touch screen as the main pointer) get
  * lower limits; computers keep the values they always had. iOS gives no per-tab WebGL budget and reloads a page that
- * holds too many textures (WebKit bug 300782): the mobile values are conservative. See ARCHITECTURE.md "Device budget".
+ * holds too many textures (WebKit bug 300782): the mobile values are conservative. See docs/architecture/desktop-mobile.md "Device budget".
  */
 
 export type DeviceKind = 'desktop' | 'tablet' | 'phone'
@@ -104,7 +104,19 @@ export const DESKTOP_BUDGET: Readonly<DeviceBudget> = {
   anisotropy: 16,
 }
 
-const MOBILE_BUDGET: Omit<DeviceBudget, 'kind' | 'exportCloudResolutionScale' | 'exportCloudShadowEvery' | 'maxExportShortSide' | 'maxLodHeightPx' | 'maxVideoBitrate' | 'memoryWarnBytes' | 'maxResidentTiles' | 'tileTextureBytes' | 'maxTileLoads'> = {
+const MOBILE_BUDGET: Omit<
+  DeviceBudget,
+  | 'kind'
+  | 'exportCloudResolutionScale'
+  | 'exportCloudShadowEvery'
+  | 'maxExportShortSide'
+  | 'maxLodHeightPx'
+  | 'maxVideoBitrate'
+  | 'memoryWarnBytes'
+  | 'maxResidentTiles'
+  | 'tileTextureBytes'
+  | 'maxTileLoads'
+> = {
   maxPixelRatio: 2,
   movingPixelRatio: 1.5,
   tileBitmaps: 200,
@@ -168,7 +180,16 @@ export function budgetFor({ coarsePointer, shortSidePx, memoryGb }: DeviceTraits
     maxTileLoads: phone ? 6 : 12,
   }
   if (memoryGb !== undefined && memoryGb <= LOW_MEMORY_GB) {
-    return { ...budget, maxPixelRatio: 1.5, movingPixelRatio: 1, tileBitmaps: 120, heightGrids: 100, shadowMapSize: 1024, maxResidentTiles: 90, maxTrees: 30_000 }
+    return {
+      ...budget,
+      maxPixelRatio: 1.5,
+      movingPixelRatio: 1,
+      tileBitmaps: 120,
+      heightGrids: 100,
+      shadowMapSize: 1024,
+      maxResidentTiles: 90,
+      maxTrees: 30_000,
+    }
   }
   return budget
 }

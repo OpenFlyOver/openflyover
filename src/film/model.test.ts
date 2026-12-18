@@ -72,7 +72,8 @@ describe('film model', () => {
   it('the nights chosen by hand (pause taken away, pause added) are optional lists of keys', () => {
     expect(isValidFilm({ ...DEFAULT_FILM, nights: { ...DEFAULT_FILM.nights, skipped: ['2026-06-01'], added: ['2026-06-02'] } })).toBe(true)
     for (const list of ['2026-06-01', [1]]) {
-      for (const key of ['skipped', 'added']) expect(isValidFilm({ ...DEFAULT_FILM, nights: { ...DEFAULT_FILM.nights, [key]: list } as unknown as typeof DEFAULT_FILM.nights })).toBe(false)
+      for (const key of ['skipped', 'added'])
+        expect(isValidFilm({ ...DEFAULT_FILM, nights: { ...DEFAULT_FILM.nights, [key]: list } as unknown as typeof DEFAULT_FILM.nights })).toBe(false)
     }
   })
 
@@ -90,7 +91,10 @@ describe('film model', () => {
     expect(DEFAULT_FILM.opening.transition).toBeUndefined()
     expect(shotCuts(DEFAULT_FILM.opening)).toBe(false)
     expect(shotCuts({ style: 'descente', durationS: 6, transition: 'coupe' })).toBe(true)
-    const dipped = film({ opening: { style: 'descente', durationS: 6, transition: 'fondu-noir', dipS: 0.3 }, closing: { style: 'saut', durationS: 5, transition: 'fondu-blanc', dipS: 2 } })
+    const dipped = film({
+      opening: { style: 'descente', durationS: 6, transition: 'fondu-noir', dipS: 0.3 },
+      closing: { style: 'saut', durationS: 5, transition: 'fondu-blanc', dipS: 2 },
+    })
     expect(isValidFilm(dipped)).toBe(true)
     expect(isValidSetting('film', dipped)).toBe(true)
     // a film saved before the transitions loads as it was
@@ -144,7 +148,16 @@ describe('film model', () => {
   })
 
   it('region shot: framing and moving sun optional (automatic, still by default), each field within its range', () => {
-    const framed = { style: 'situation', durationS: 9, tiltDeg: 10, distanceKm: 35, heading: 'boussole', bearingDeg: 0, headroomPct: 10, moveSun: true } as const
+    const framed = {
+      style: 'situation',
+      durationS: 9,
+      tiltDeg: 10,
+      distanceKm: 35,
+      heading: 'boussole',
+      bearingDeg: 0,
+      headroomPct: 10,
+      moveSun: true,
+    } as const
     expect(isValidFilm(film({ opening: framed }))).toBe(true)
     const bad: Partial<FilmShot>[] = [
       { tiltDeg: 0 },
@@ -167,7 +180,13 @@ describe('film model', () => {
 
   it('day cards: optional, each field within its range', () => {
     expect(isValidFilm(film({ dayCards: DEFAULT_DAY_CARDS }))).toBe(true)
-    expect(isValidFilm(film({ dayCards: { ...DEFAULT_DAY_CARDS, enabled: true, view: true, title: 'Jour {n}', durationS: 8, overrides: { text: '#ffffff', textBacking: 'shadow' } } }))).toBe(true)
+    expect(
+      isValidFilm(
+        film({
+          dayCards: { ...DEFAULT_DAY_CARDS, enabled: true, view: true, title: 'Jour {n}', durationS: 8, overrides: { text: '#ffffff', textBacking: 'shadow' } },
+        }),
+      ),
+    ).toBe(true)
     const bad: Partial<FilmDayCards>[] = [
       { enabled: 'oui' as never },
       { durationS: 1 },
@@ -289,7 +308,14 @@ describe('film model', () => {
 
   it('keyframes: pose within the keyframe ranges (aim shift optional), unique ids; none in a film saved before', () => {
     expect(DEFAULT_FILM.cameraKeys).toEqual([])
-    const key = (id: string, patch: Partial<FilmCameraKey> = {}): FilmCameraKey => ({ id, atM: 2000, distance: 2, pitchDeg: 60, headingOffsetDeg: -90, ...patch })
+    const key = (id: string, patch: Partial<FilmCameraKey> = {}): FilmCameraKey => ({
+      id,
+      atM: 2000,
+      distance: 2,
+      pitchDeg: 60,
+      headingOffsetDeg: -90,
+      ...patch,
+    })
     // a key saved before the aim shift and the exact pose, and one taken from a 3D view
     const good = film({ cameraKeys: [key('camera-2', { atM: 500 }), key('camera-1', { distance: 0.05, pitchDeg: 89.9, aimRightM: -40.2, aimAheadM: 3 })] })
     expect(isValidFilm(good)).toBe(true)
@@ -323,7 +349,12 @@ describe('film model', () => {
     expect(isValidFilm(film({ media: [{ ...clip, volume: 1.5 }] }))).toBe(false)
     expect(isValidFilm(film({ duckMusic: 'oui' as unknown as boolean }))).toBe(false)
     // a film saved before: its clips stay silent, its music is not lowered; the clips saved since keep their sound
-    const { duckMusic: _, ...saved } = film({ media: [{ ...clip, muted: undefined, volume: undefined }, { ...clip, id: 'media-2' }] })
+    const { duckMusic: _, ...saved } = film({
+      media: [
+        { ...clip, muted: undefined, volume: undefined },
+        { ...clip, id: 'media-2' },
+      ],
+    })
     const loaded = sanitizeSettings({ film: saved }).settings.film
     expect(loaded.duckMusic).toBe(false)
     expect(loaded.media.map((m) => m.muted)).toEqual([true, false])
@@ -407,7 +438,10 @@ describe('film model', () => {
     const bare = { id: 'media-1', startS: 10, durationS: 5, kind: 'image', src: 'photo-1' }
     expect(sanitizeSettings({ film: { ...DEFAULT_FILM, media: [bare] } }).settings.film.media).toEqual([media('media-1')])
     // the `epochs` key of earlier versions is dropped, the film still opens
-    const old = { ...film({ texts: [text('text-1')] }), epochs: [{ id: 'epoch-1', startS: 4, durationS: 6, imagerySourceId: 'ign-ortho-1950-1965', badge: true }] }
+    const old = {
+      ...film({ texts: [text('text-1')] }),
+      epochs: [{ id: 'epoch-1', startS: 4, durationS: 6, imagerySourceId: 'ign-ortho-1950-1965', badge: true }],
+    }
     expect(sanitizeSettings({ film: old })).toEqual({ settings: { ...DEFAULT_SETTINGS, film: film({ texts: [text('text-1')] }) }, invalid: [] })
   })
 
@@ -426,7 +460,11 @@ describe('film model', () => {
     const { film: _, ...before } = doc.settings
     expect(parseProject(JSON.stringify({ ...doc, settings: before })).settings.film).toEqual(
       // its stages « À la suite » kept their fades: the nights were off (v3)
-      film({ autoStops: false, nights: { ...DEFAULT_FILM.nights, enabled: false }, junctionDefault: { kind: 'fondu-noir', holdS: 1.5, card: true, night: false } }),
+      film({
+        autoStops: false,
+        nights: { ...DEFAULT_FILM.nights, enabled: false },
+        junctionDefault: { kind: 'fondu-noir', holdS: 1.5, card: true, night: false },
+      }),
     )
   })
 

@@ -456,9 +456,7 @@ export function installCloseGuard(exporting: () => boolean, save: () => Promise<
   }
   const { ask } = platform
   const stopGuard =
-    ask && platform.guardClose
-      ? platform.guardClose(() => confirmClose({ flush: flushAutosave, loss, ask: (l) => askBeforeClose(ask, l), save }))
-      : null
+    ask && platform.guardClose ? platform.guardClose(() => confirmClose({ flush: flushAutosave, loss, ask: (l) => askBeforeClose(ask, l), save })) : null
   window.addEventListener('pagehide', flush)
   document.addEventListener('visibilitychange', flushIfHidden)
   if (!stopGuard) window.addEventListener('beforeunload', onBeforeUnload)

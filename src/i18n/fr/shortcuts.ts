@@ -24,14 +24,16 @@ export default {
   'label.redo': 'Rétablir',
   'label.nudge': 'Décaler le bloc sélectionné d’une seconde (Maj : d’un dixième)',
   'label.magnet': 'Inverser l’aimantation pendant un glissement (timeline et aperçu)',
-  'label.marquee': 'Sélectionner plusieurs images clés : Ctrl + glisser sur le fond des pistes (Ctrl + clic sur une image clé : l’ajouter ou la retirer), puis les déplacer ou les supprimer ensemble',
+  'label.marquee':
+    'Sélectionner plusieurs images clés : Ctrl + glisser sur le fond des pistes (Ctrl + clic sur une image clé : l’ajouter ou la retirer), puis les déplacer ou les supprimer ensemble',
   'label.add-stop': 'Ajouter un arrêt à la position du marqueur',
   'label.add-text': 'Ajouter un texte à la tête de lecture',
   'label.remove': 'Supprimer le bloc sélectionné',
   'label.duplicate': 'Dupliquer le texte ou la photo sélectionné, juste après',
   'label.split': 'Couper le texte ou la photo sélectionné à la tête de lecture',
   'label.scroll': 'Faire défiler la timeline zoomée (la tête de lecture reste en vue pendant la lecture)',
-  'label.pick-blocks': 'Ctrl + clic sur un texte, une photo ou une musique : l’ajouter à la sélection ou l’en retirer ; glisser l’un d’eux déplace tout le groupe',
+  'label.pick-blocks':
+    'Ctrl + clic sur un texte, une photo ou une musique : l’ajouter à la sélection ou l’en retirer ; glisser l’un d’eux déplace tout le groupe',
   'label.copy-paste': 'Copier les blocs sélectionnés (textes, photos, musique) · les coller à la tête de lecture, avec leurs écarts',
   'label.ripple': 'Maj + Suppr : supprimer en refermant l’espace · Maj + glisser le bord d’un bloc : les suivants suivent',
   'label.zoom-selection': 'Zoomer la timeline sur le bloc sélectionné (ou la zone de lecture, ou tout le film)',

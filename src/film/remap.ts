@@ -2,7 +2,7 @@
  * The film after a track tool changed the points of a track (« Outils de la trace »: trim, cut, reverse, pauses…):
  * everything the film anchors in metres along the film track (stops, camera / parameter / marker keys, speed portions)
  * follows the places it was set on. Pure module (no DOM, no React, no store); `applyTrackTool` (ui/applyTrackTool.ts) runs it
- * in the same step as the replacement of the track. See ARCHITECTURE.md "Track tools".
+ * in the same step as the replacement of the track. See docs/architecture/track.md "Track tools".
  *
  * The film track is the first track, or the sequence of the stages « À la suite » (`StageSpan`: metres along the whole
  * sequence). The edited track is one stage; the items of the stages after it move with the change of their stage's start,
@@ -41,7 +41,8 @@ export function remapFilm(film: Film, before: readonly StageSpan[], after: reado
     return now.startM + Math.min(distances.map(local), now.endM - now.startM)
   }
   /** `atM` of stage `k` stood on a removed stretch */
-  const gone = (atM: number, k: number): boolean => k === edited && distances.removed(Math.min(Math.max(atM - before[k].startM, 0), before[k].endM - before[k].startM))
+  const gone = (atM: number, k: number): boolean =>
+    k === edited && distances.removed(Math.min(Math.max(atM - before[k].startM, 0), before[k].endM - before[k].startM))
 
   let dropped = 0
   let changed = false
@@ -81,6 +82,13 @@ export function remapFilm(film: Film, before: readonly StageSpan[], after: reado
     return kept.map((p, i) => ({ ...speed, id: i === 0 ? speed.id : `speed-${++speedNumber}`, fromM: p.fromM, toM: p.toM }))
   })
 
-  const next: Film = { ...film, stops: moved(film.stops), speeds, cameraKeys: moved(film.cameraKeys), paramKeys: moved(film.paramKeys), markerKeys: moved(film.markerKeys) }
+  const next: Film = {
+    ...film,
+    stops: moved(film.stops),
+    speeds,
+    cameraKeys: moved(film.cameraKeys),
+    paramKeys: moved(film.paramKeys),
+    markerKeys: moved(film.markerKeys),
+  }
   return changed ? { film: next, dropped } : { film, dropped: 0 }
 }

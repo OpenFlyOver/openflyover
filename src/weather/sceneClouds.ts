@@ -26,7 +26,7 @@ export type CloudQualitySetting = (typeof CLOUD_QUALITY_SETTINGS)[number]
 
 /**
  * Noise slices averaged per exported frame. Each slice is one noisy march per pixel; with 2 / 4 / 6 the exported
- * frames kept a visible grain on the dense sea of clouds (measured, see ARCHITECTURE.md).
+ * frames kept a visible grain on the dense sea of clouds (measured, see docs/architecture/atmosphere.md).
  */
 export const EXPORT_SAMPLES: Record<CloudQuality, number> = { low: 16, medium: 24, high: 32 }
 
@@ -64,7 +64,17 @@ export interface CloudSettings {
 }
 
 /** `seaRender`: « Nappe » by default on a phone or tablet (core/deviceBudget.ts) */
-export const DEFAULT_CLOUDS: CloudSettings = { mode: 'meteo', coverage: 0.4, altitudeM: 1200, seaTopM: 2000, seaRender: deviceBudget().seaRender, quality: 'auto', windKmh: 15, windDirection: 'meteo', windByHand: false }
+export const DEFAULT_CLOUDS: CloudSettings = {
+  mode: 'meteo',
+  coverage: 0.4,
+  altitudeM: 1200,
+  seaTopM: 2000,
+  seaRender: deviceBudget().seaRender,
+  quality: 'auto',
+  windKmh: 15,
+  windDirection: 'meteo',
+  windByHand: false,
+}
 
 export const CLOUD_ALTITUDE_RANGE = { min: 200, max: 4000, step: 100 } as const
 export const SEA_TOP_RANGE = { min: 300, max: 5000, step: 50 } as const
@@ -266,7 +276,7 @@ export function sceneCloudsFrom(covers: CloudCovers | null, geometry: CloudGeome
  *
  * Thickness SEA_THICKNESS_M below the top: the base stays above the valley floors, so a camera under the sea sees an
  * overcast ceiling rather than a white-out. The tuning (coverage just below 1, exponent, crisp threshold, density 0.15)
- * keeps the tops within a few hundred metres and erodes them into cumulus billows (ARCHITECTURE.md "Volumetric clouds").
+ * keeps the tops within a few hundred metres and erodes them into cumulus billows (docs/architecture/atmosphere.md "Volumetric clouds").
  */
 export function seaOfClouds(seaTopM: number, exaggeration: number): SceneClouds {
   const k = Number.isFinite(exaggeration) && exaggeration > 0 ? exaggeration : 1
@@ -297,9 +307,7 @@ export function seaOfClouds(seaTopM: number, exaggeration: number): SceneClouds 
 export function zonedCloudsFrom(covers: CloudCovers, geometry: CloudGeometry): SceneClouds | null {
   const base = sceneCloudsFrom(covers, geometry)
   if (!base) return null
-  const layers = base.layers.map((layer, i) =>
-    layer.heightM > 0 ? { ...layer, densityScale: DENSITY[i], weatherExponent: 1 } : layer,
-  )
+  const layers = base.layers.map((layer, i) => (layer.heightM > 0 ? { ...layer, densityScale: DENSITY[i], weatherExponent: 1 } : layer))
   return { ...base, layers: layers as SceneClouds['layers'] }
 }
 
@@ -478,7 +486,7 @@ export function cloudCoverField(series: WeatherSeries, timeMs: number, frame: Fi
       // UV offset of the texel centre from the centre of the field, then metres towards east / north (inverse Jacobian)
       const du = ((col + 0.5) / size - 0.5) * 2 * halfUv
       const dv = ((row + 0.5) / size - 0.5) * 2 * halfUv
-      const place = { lon: frame.lon + ((vn * du - un * dv) / det) / metresPerLon, lat: frame.lat + ((ue * dv - ve * du) / det) / metresPerLat }
+      const place = { lon: frame.lon + (vn * du - un * dv) / det / metresPerLon, lat: frame.lat + (ue * dv - ve * du) / det / metresPerLat }
       let wSum = 0
       const mixed = [0, 0, 0]
       for (const { station, covers } of stations) {

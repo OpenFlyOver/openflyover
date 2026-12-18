@@ -1,7 +1,7 @@
 /**
  * CloudSeaSurface — the sea of clouds drawn as a lit surface (« Nappe », `settings.clouds.seaRender` 'surface'),
  * inside AtmosphereLayer instead of the volumetric clouds: no ray marching, so no grain, at the cost of a single
- * opaque top (seen from below, an overcast ceiling). See ARCHITECTURE.md "Volumetric clouds".
+ * opaque top (seen from below, an overcast ceiling). See docs/architecture/atmosphere.md "Volumetric clouds".
  *
  * One camera-centred radial mesh (scene/cloudSea.ts) lifted in the vertex shader to the top of the sea along the
  * curvature of the Earth and displaced into cumulus billows drifting with the wind x film time; the fragment shader

@@ -26,7 +26,10 @@ afterEach(async () => {
 
 const render = (ui: React.ReactElement) => act(async () => root.render(ui))
 const tabs = () => [...host.querySelectorAll<HTMLElement>('[role="tab"]')]
-const selected = () => tabs().filter((tab) => tab.getAttribute('aria-selected') === 'true').map((tab) => tab.dataset.testid)
+const selected = () =>
+  tabs()
+    .filter((tab) => tab.getAttribute('aria-selected') === 'true')
+    .map((tab) => tab.dataset.testid)
 const key = (el: Element, name: string) => act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true })))
 /** A mouse press and release on `el`, as the browser sends them. */
 const click = (el: Element) =>

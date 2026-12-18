@@ -100,7 +100,7 @@ describe('planOfflineTiles', () => {
   it('splits a tile about 6 tile sizes away at 1080 px, twice as far at 2160 px', () => {
     const key = { z: 14, x: 8505, y: 5824 }
     const r = splitDistanceM(key, 1080)
-    const size = 40_075_016.7 * Math.cos((45.9 * Math.PI) / 180) / 2 ** 14
+    const size = (40_075_016.7 * Math.cos((45.9 * Math.PI) / 180)) / 2 ** 14
     expect(r / size).toBeCloseTo(6.03, 1)
     expect(splitDistanceM(key, 2160)).toBeCloseTo(2 * r, 6)
   })
@@ -144,13 +144,18 @@ describe('planOfflineTiles', () => {
     const aws = planOfflineTiles(input({ terrain: getTerrainSource('aws-terrarium') }))
     expect(aws.maxTerrainZoom).toBe(15)
     const imageryZooms = (offset: number) =>
-      Math.max(...planOfflineTiles(input({ imageryZoomOffset: offset })).tiles.filter((t) => t.sourceId === 'ign-ortho').map((t) => Number(/TILEMATRIX=(\d+)/.exec(t.url)?.[1])))
+      Math.max(
+        ...planOfflineTiles(input({ imageryZoomOffset: offset }))
+          .tiles.filter((t) => t.sourceId === 'ign-ortho')
+          .map((t) => Number(/TILEMATRIX=(\d+)/.exec(t.url)?.[1])),
+      )
     expect(imageryZooms(0)).toBe(17)
     expect(imageryZooms(1)).toBe(18)
     // the finer imagery only on the deepest relief tiles, as the engine draws it: elsewhere the relief's own zoom
     const fine = planOfflineTiles(input({ imageryZoomOffset: 1 }))
     const coarse = planOfflineTiles(input({ imageryZoomOffset: 0 }))
-    const ignZooms = (plan: typeof fine) => new Set(plan.tiles.filter((t) => t.sourceId === 'ign-ortho').map((t) => Number(/TILEMATRIX=(\d+)/.exec(t.url)?.[1])))
+    const ignZooms = (plan: typeof fine) =>
+      new Set(plan.tiles.filter((t) => t.sourceId === 'ign-ortho').map((t) => Number(/TILEMATRIX=(\d+)/.exec(t.url)?.[1])))
     expect([...ignZooms(fine)].filter((z) => z < 17)).toEqual([...ignZooms(coarse)].filter((z) => z < 17))
     expect(fine.imageryTiles).toBeLessThan(coarse.imageryTiles + 4 * (fine.terrainByZoom[17] ?? 0))
     // OpenTopoMap stops at 17: deeper terrain tiles reuse (crop) the same imagery tiles
@@ -218,7 +223,11 @@ describe('packs', () => {
     expect(sourcePrefixes(getImagerySource('ign-ortho'))[0]).toContain('LAYER=ORTHOIMAGERY.ORTHOPHOTOS&')
     expect(sourcePrefixes(getImagerySource('ign-ortho'))).not.toEqual(sourcePrefixes(getImagerySource('ign-plan')))
     // one prefix per subdomain, never a bare « https:// » that every URL starts with
-    expect(sourcePrefixes(getImagerySource('opentopomap'))).toEqual(['https://a.tile.opentopomap.org/', 'https://b.tile.opentopomap.org/', 'https://c.tile.opentopomap.org/'])
+    expect(sourcePrefixes(getImagerySource('opentopomap'))).toEqual([
+      'https://a.tile.opentopomap.org/',
+      'https://b.tile.opentopomap.org/',
+      'https://c.tile.opentopomap.org/',
+    ])
   })
 
   it('keeps the list in the storage and ignores damaged entries', () => {
@@ -248,7 +257,18 @@ describe('packs', () => {
     const cache = { get: vi.fn(async () => new Blob(['x'])) }
     const reader = createStoredTileReader(registry, cache)
     expect(reader.covers(tiles[0].url)).toBe(false)
-    registry.save({ id: 'p', name: '', createdAt: 0, terrainSourceId: 'mapterhorn', imagerySourceId: null, corridorM: 0, tiles: 0, bytes: 0, complete: false, prefixes: sourcePrefixes(getTerrainSource('mapterhorn')) })
+    registry.save({
+      id: 'p',
+      name: '',
+      createdAt: 0,
+      terrainSourceId: 'mapterhorn',
+      imagerySourceId: null,
+      corridorM: 0,
+      tiles: 0,
+      bytes: 0,
+      complete: false,
+      prefixes: sourcePrefixes(getTerrainSource('mapterhorn')),
+    })
     expect(reader.covers(tiles[0].url)).toBe(true)
     expect(reader.covers('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/1/0/0.png')).toBe(false)
     expect(await reader.get(tiles[0].url)).toBeInstanceOf(Blob)

@@ -2,7 +2,7 @@
  * Native video encoder of the desktop app, where the webview has no WebCodecs (WebKitGTK on Linux): the system's
  * ffmpeg, run by the Rust commands of src-tauri/src/video.rs, writing the file picked in the save dialog. Same contract
  * as the WebCodecs session (`VideoEncodeSession`): each frame is read back and sent as raw RGBA bytes (a binary body,
- * not JSON). See ARCHITECTURE.md "Video export without WebCodecs (Linux)".
+ * not JSON). See docs/architecture/desktop-mobile.md "Video export without WebCodecs (Linux)".
  *
  * Also the choice between both encoders: `exportCodec` (what the export panel shows) and `createExportEncoder`.
  */
@@ -75,7 +75,8 @@ export async function encodableCodecs(
 ): Promise<VideoCodecChoice[]> {
   const found = await Promise.all(
     VIDEO_CODEC_CHOICES.map(async (codec) =>
-      codec === 'auto' || (await exportCodec({ ...options, transparent: false, encoding: { ...(options.encoding ?? DEFAULT_ENCODING), codec } }, capabilities, invoke))
+      codec === 'auto' ||
+      (await exportCodec({ ...options, transparent: false, encoding: { ...(options.encoding ?? DEFAULT_ENCODING), codec } }, capabilities, invoke))
         ? codec
         : null,
     ),
@@ -136,6 +137,22 @@ export function wavFile({ sampleRate, channels }: MixedAudio): Uint8Array {
   return bytes
 }
 
+/** The failures video.rs answers as `code: detail`: the code picks the sentence, the detail is ffmpeg's or the system's own words. */
+const NATIVE_ERRORS = {
+  'ffmpeg-failed': 'export.native.ffmpegFailed',
+  'ffmpeg-stopped': 'export.native.ffmpegStopped',
+  'ffmpeg-silent': 'export.native.ffmpegSilent',
+  'ffmpeg-start': 'export.native.ffmpegStart',
+  'sound-write': 'export.native.soundWrite',
+} as const
+
+/** A failure of a video command in the user's language; anything else is passed on as it came. */
+export function nativeError(raw: unknown): unknown {
+  const [, code, detail] = typeof raw === 'string' ? (/^([a-z-]+): (.*)$/s.exec(raw) ?? []) : []
+  const key = NATIVE_ERRORS[code as keyof typeof NATIVE_ERRORS]
+  return key ? t(key, { detail }) : raw
+}
+
 /**
  * Start ffmpeg on the destination file (it must have a path: picked in the save dialog or in the batch folder) and
  * hand it the frames drawn in `canvas`, which keeps the size of the video.
@@ -143,8 +160,12 @@ export function wavFile({ sampleRate, channels }: MixedAudio): Uint8Array {
 export async function createNativeVideoEncoder(
   canvas: OffscreenCanvas,
   options: VideoEncodeOptions,
-  invoke: Invoke = tauriInvoke,
+  rawInvoke: Invoke = tauriInvoke,
 ): Promise<VideoEncodeSession> {
+  const invoke: Invoke = (...call) =>
+    rawInvoke(...call).catch((error: unknown) => {
+      throw nativeError(error)
+    })
   const { width, height, fps, destination, audio, encoding, transparent = false } = options
   if (!destination?.path) throw new Error(t('export.native.needsDisk'))
   // created with `compositorAttributes` by the export: this returns that context

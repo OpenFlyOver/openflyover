@@ -74,8 +74,21 @@ function createBiped(spec: Spec): MarkerModel {
   const headBall = ball(build, 0.088)
   const hats = spec.hat === 'none' ? [] : HATS[spec.hat].map(([size, offset]) => ({ mesh: ellipsoid(build, size.x, size.y, size.z), offset }))
 
-  const arms = SIDES.map((side) => ({ side, upper: limb(build, 0.052, 0.04), lower: limb(build, 0.04, 0.032), elbow: ball(build, 0.04), hand: ball(build, 0.038) }))
-  const legs = SIDES.map((side) => ({ side, thigh: limb(build, 0.07, 0.052), shin: limb(build, 0.052, 0.038), knee: ball(build, 0.052), foot: ellipsoid(build, 0.05, 0.045, 0.09), sole: inkBall(build, 0.052, 0.012, 0.092) }))
+  const arms = SIDES.map((side) => ({
+    side,
+    upper: limb(build, 0.052, 0.04),
+    lower: limb(build, 0.04, 0.032),
+    elbow: ball(build, 0.04),
+    hand: ball(build, 0.038),
+  }))
+  const legs = SIDES.map((side) => ({
+    side,
+    thigh: limb(build, 0.07, 0.052),
+    shin: limb(build, 0.052, 0.038),
+    knee: ball(build, 0.052),
+    foot: ellipsoid(build, 0.05, 0.045, 0.09),
+    sole: inkBall(build, 0.052, 0.012, 0.092),
+  }))
   const goggles = spec.hat === 'helmet' || spec.hat === 'swim' ? inkBall(build, 0.082, 0.026, 0.03) : null
   const after = spec.extras?.(build, s)
 
@@ -353,7 +366,14 @@ function createRider(): MarkerModel {
       limb(build, 0.08, 0.045).link(v(0, 1.54, 0.8), v(0, 1.3, 1.0))
       for (const side of SIDES) ellipsoid(build, 0.022, 0.06, 0.022, v(0.05 * side, 1.64, 0.76))
       limb(build, 0.05, 0.016).link(v(0, 1.12, -0.58), v(0, 0.72, -0.8))
-      const limbs = reach.map((top, i) => ({ top, upper: limb(build, 0.075, 0.048), lower: limb(build, 0.048, 0.034), knee: ball(build, 0.048), hoof: ball(build, 0.04), offset: [0, 0.45, Math.PI, Math.PI + 0.45][i] }))
+      const limbs = reach.map((top, i) => ({
+        top,
+        upper: limb(build, 0.075, 0.048),
+        lower: limb(build, 0.048, 0.034),
+        knee: ball(build, 0.048),
+        hoof: ball(build, 0.04),
+        offset: [0, 0.45, Math.PI, Math.PI + 0.45][i],
+      }))
       const middle = v()
       const target = v()
       return (st) => {
@@ -460,9 +480,34 @@ function plain(size: number, parts: (build: Build) => ((phase: number) => void) 
 function createCar(): MarkerModel {
   return plain(0.7, (build) => {
     // the side view of the body: a hood, a cabin, a trunk
-    extrusion(build, [[-1.1, 0.22], [-1.1, 0.56], [-0.92, 0.64], [-0.55, 0.68], [-0.32, 1.02], [0.34, 1.02], [0.66, 0.7], [1.0, 0.64], [1.12, 0.52], [1.12, 0.22]], 0.9)
+    extrusion(
+      build,
+      [
+        [-1.1, 0.22],
+        [-1.1, 0.56],
+        [-0.92, 0.64],
+        [-0.55, 0.68],
+        [-0.32, 1.02],
+        [0.34, 1.02],
+        [0.66, 0.7],
+        [1.0, 0.64],
+        [1.12, 0.52],
+        [1.12, 0.22],
+      ],
+      0.9,
+    )
     for (const side of SIDES) {
-      pane(build, [[-0.5, 0.72], [-0.31, 0.97], [0.3, 0.97], [0.55, 0.72]], 0.5, side)
+      pane(
+        build,
+        [
+          [-0.5, 0.72],
+          [-0.31, 0.97],
+          [0.3, 0.97],
+          [0.55, 0.72],
+        ],
+        0.5,
+        side,
+      )
       for (const z of [-0.72, 0.72]) {
         // the tyre in the dark, the rim in the colour of the car
         const x = 0.5 * side
@@ -482,7 +527,18 @@ function createPlane(): MarkerModel {
     ellipsoid(build, 0.5, 0.03, 0.13, v(0, 0.62, -0.84))
     ellipsoid(build, 0.03, 0.3, 0.14, v(0, 0.8, -0.86))
     ellipsoid(build, 0.1, 0.1, 0.12, v(0, 0.55, 0.98))
-    for (const side of SIDES) pane(build, [[-0.12, 0.62], [0.02, 0.76], [0.3, 0.76], [0.42, 0.62]], 0.17, side)
+    for (const side of SIDES)
+      pane(
+        build,
+        [
+          [-0.12, 0.62],
+          [0.02, 0.76],
+          [0.3, 0.76],
+          [0.42, 0.62],
+        ],
+        0.17,
+        side,
+      )
     for (const side of SIDES) {
       bar(build, 0.012, v(0.45 * side, 0.76, 0.12), v(0.14 * side, 0.45, 0.12))
       bar(build, 0.014, v(0.15 * side, 0.4, 0.18), v(0.28 * side, 0.1, 0.18))

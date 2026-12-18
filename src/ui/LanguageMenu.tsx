@@ -63,7 +63,11 @@ export function LanguageMenu() {
         </Button>
       </Tip>
       {open && (
-        <div className="overlay-frame overlay-sheet absolute top-[calc(100%+6px)] right-0 z-20 flex min-w-40 flex-col p-1" role="menu" aria-label={t('topbar.language.menu')}>
+        <div
+          className="overlay-frame overlay-sheet absolute top-[calc(100%+6px)] right-0 z-20 flex min-w-40 flex-col p-1"
+          role="menu"
+          aria-label={t('topbar.language.menu')}
+        >
           {LANGUAGES.map((l) => (
             <button
               key={l.code}

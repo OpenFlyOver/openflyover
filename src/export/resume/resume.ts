@@ -3,7 +3,7 @@
  * packets are stored one GOP (a key frame and the frames that follow it) per chunk, with a small manifest; the rule of
  * the resume point, the fingerprint that ties a stored export to its project, and the cleanup decision live here, with
  * no browser API. The storage (`storage.ts`), the recorder (`recorder.ts`) and the dialog are built on it.
- * See ARCHITECTURE.md « Resumable export ».
+ * See docs/architecture/desktop-mobile.md « Resumable export ».
  */
 
 /** A stored export older than this is deleted, whatever its project. */
@@ -200,7 +200,9 @@ export function storeConfig(config: {
     ...(config.codedWidth !== undefined && { codedWidth: config.codedWidth }),
     ...(config.codedHeight !== undefined && { codedHeight: config.codedHeight }),
     ...(description !== undefined && { description }),
-    ...(colorSpace && { colorSpace: { primaries: colorSpace.primaries, transfer: colorSpace.transfer, matrix: colorSpace.matrix, fullRange: colorSpace.fullRange } }),
+    ...(colorSpace && {
+      colorSpace: { primaries: colorSpace.primaries, transfer: colorSpace.transfer, matrix: colorSpace.matrix, fullRange: colorSpace.fullRange },
+    }),
   }
 }
 
@@ -231,9 +233,7 @@ export interface ResumeHooks {
 /** JSON with the keys sorted and `undefined` dropped: the same value gives the same text, whatever the order it was built in. */
 export function stableJson(value: unknown): string {
   return JSON.stringify(value, (_key, v: unknown) =>
-    v && typeof v === 'object' && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
-      : v,
+    v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : v,
   )
 }
 

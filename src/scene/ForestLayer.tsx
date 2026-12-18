@@ -1,5 +1,5 @@
 /**
- * ForestLayer — trees on the forests of OpenStreetMap (osm/forest.ts), inside TerrainLayer. See ARCHITECTURE.md
+ * ForestLayer — trees on the forests of OpenStreetMap (osm/forest.ts), inside TerrainLayer. See docs/architecture/atmosphere.md
  * "Forests".
  *
  * `placeTrees` (scene/forestPoints.ts, pure) gives the trees in chunks of the ground; each chunk is two `InstancedMesh`
@@ -156,7 +156,10 @@ function drapeEntry(entry: Entry, forest: Forest, d: Drape): void {
     const v = chunk.variation[i]
     mesh.setColorAt(index, _c.setRGB(0.78 + 0.34 * v, 0.84 + 0.2 * v, 0.72 + 0.3 * (1 - v)))
   }
-  for (const [mesh, count] of [[entry.conifer, used.conifer], [entry.broadleaf, used.broadleaf]] as const) {
+  for (const [mesh, count] of [
+    [entry.conifer, used.conifer],
+    [entry.broadleaf, used.broadleaf],
+  ] as const) {
     if (!mesh) continue
     mesh.count = count
     mesh.instanceMatrix.needsUpdate = true
@@ -205,16 +208,40 @@ export function ForestLayer() {
   const get = useThree((s) => s.get)
   // one Overpass query per track of the film (cached, one at a time); nothing is sent while the setting is off, and a track
   // that fails shows no trees (the status chip says so). The forests of all the tracks are drawn together.
-  const { results, loading, started, failed } = useTrackResults(enabled, tracks, (track, onStart, signal) => fetchTrackForest(track, signal, undefined, onStart))
+  const { results, loading, started, failed } = useTrackResults(enabled, tracks, (track, onStart, signal) =>
+    fetchTrackForest(track, signal, undefined, onStart),
+  )
   // « en attente » until the Overpass queue reaches the first request still waiting, then « chargement »
   useEffect(
     () => setForestStatus(!enabled || tracks.length === 0 ? 'idle' : loading ? (started ? 'loading' : 'queued') : failed ? 'error' : 'ready'),
     [enabled, tracks, loading, started, failed],
   )
-  const polygons = useMemo(() => mergeByTrack(results, tracks.map((t) => t.id)), [results, tracks])
-  const paths = useMemo(() => tracks.map((track) => simplifyLine(track.segments.flatMap((s) => s.points), PATH_TOLERANCE_M)), [tracks])
+  const polygons = useMemo(
+    () =>
+      mergeByTrack(
+        results,
+        tracks.map((t) => t.id),
+      ),
+    [results, tracks],
+  )
+  const paths = useMemo(
+    () =>
+      tracks.map((track) =>
+        simplifyLine(
+          track.segments.flatMap((s) => s.points),
+          PATH_TOLERANCE_M,
+        ),
+      ),
+    [tracks],
+  )
   // Placing takes up to a second or more: once the queue is empty, not at each answer (the trees of the tracks asked before stay meanwhile)
-  const [placed, setPlaced] = useState<{ polygons: unknown; density: number; paths: unknown; maxTrees: number; chunks: ForestChunk[] }>({ polygons, density, paths, maxTrees, chunks: [] })
+  const [placed, setPlaced] = useState<{ polygons: unknown; density: number; paths: unknown; maxTrees: number; chunks: ForestChunk[] }>({
+    polygons,
+    density,
+    paths,
+    maxTrees,
+    chunks: [],
+  })
   if (!loading && (placed.polygons !== polygons || placed.density !== density || placed.paths !== paths || placed.maxTrees !== maxTrees)) {
     setPlaced({ polygons, density, paths, maxTrees, chunks: placeTrees(polygons, { density, maxTrees, paths }) })
   }

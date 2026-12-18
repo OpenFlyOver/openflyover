@@ -64,7 +64,11 @@ export function smoothNormals(geometry: BufferGeometry): BufferAttribute {
   }
   const normals = new Float32Array(position.count * 3)
   const out = new Vector3()
-  for (let v = 0; v < position.count; v++) out.copy(sums.get(key(v)) ?? n.set(0, 1, 0)).normalize().toArray(normals, v * 3)
+  for (let v = 0; v < position.count; v++)
+    out
+      .copy(sums.get(key(v)) ?? n.set(0, 1, 0))
+      .normalize()
+      .toArray(normals, v * 3)
   return new BufferAttribute(normals, 3)
 }
 
@@ -107,7 +111,13 @@ export function createPainter({ main, shade, light: lighter, colors = {} }: { ma
         flat = new MeshBasicMaterial({ map: source.map ?? null })
         cache.set(source, flat)
         // a file may carry no colour at all (white): `colors` gives the base colour of a material by name
-        parts.push({ name: source.name, material: flat, base: colors[source.name] ? new Color(colors[source.name]) : source.color.clone(), role: source.name === main ? 'main' : source.name === shade ? 'shade' : source.name === lighter ? 'light' : 'fixed', shells: [] })
+        parts.push({
+          name: source.name,
+          material: flat,
+          base: colors[source.name] ? new Color(colors[source.name]) : source.color.clone(),
+          role: source.name === main ? 'main' : source.name === shade ? 'shade' : source.name === lighter ? 'light' : 'fixed',
+          shells: [],
+        })
       }
       return flat
     },
@@ -119,7 +129,6 @@ export function createPainter({ main, shade, light: lighter, colors = {} }: { ma
     },
   }
 }
-
 
 /**
  * The feet of the « Adventurer » characters, drawn large in their cartoon style, read as clogs at the size of a marker:
@@ -150,9 +159,24 @@ export function createBoneAimer(model: Object3D, chains: readonly (readonly [str
   const rotation = (o: Object3D) => o.getWorldQuaternion(new Quaternion())
   /** direction of a bone towards its child at rest, in its own frame */
   const axis = new Map<string, Vector3>()
-  for (const [name, child] of chains) axis.set(name, world(bone(child)).sub(world(bone(name))).normalize().applyQuaternion(rotation(bone(name)).invert()))
+  for (const [name, child] of chains)
+    axis.set(
+      name,
+      world(bone(child))
+        .sub(world(bone(name)))
+        .normalize()
+        .applyQuaternion(rotation(bone(name)).invert()),
+    )
   // an end bone (the shin) goes the way the bone it follows does
-  for (const [name, like] of ends) axis.set(name, axis.get(like)!.clone().applyQuaternion(rotation(bone(like))).applyQuaternion(rotation(bone(name)).invert()))
+  for (const [name, like] of ends)
+    axis.set(
+      name,
+      axis
+        .get(like)!
+        .clone()
+        .applyQuaternion(rotation(bone(like)))
+        .applyQuaternion(rotation(bone(name)).invert()),
+    )
   const turn = new Quaternion()
   return {
     bone,

@@ -87,11 +87,7 @@ export function fileAdders({
     const photos = read.length - videos
     const n = placements.length
     const located =
-      n === 0
-        ? ''
-        : n === 1
-          ? ` ${t(photos === 1 ? 'timeline.located.single' : 'timeline.located.oneOf')}`
-          : ` ${t('timeline.located.many', { count: n })}`
+      n === 0 ? '' : n === 1 ? ` ${t(photos === 1 ? 'timeline.located.single' : 'timeline.located.oneOf')}` : ` ${t('timeline.located.many', { count: n })}`
     const filmed =
       syncs.length === 0
         ? ''
@@ -111,7 +107,9 @@ export function fileAdders({
         const clockNow = filmClockFor(getFilmSource())
         return { film: syncs.reduce((g, c) => syncClip(g, c.id, c.sync, path, clockNow, c.fileS) ?? g, f) }
       })
-    const what = formatList([photos > 0 ? t('timeline.photoCount', { count: photos }) : '', videos > 0 ? t('timeline.videoCount', { count: videos }) : ''].filter(Boolean))
+    const what = formatList(
+      [photos > 0 ? t('timeline.photoCount', { count: photos }) : '', videos > 0 ? t('timeline.videoCount', { count: videos }) : ''].filter(Boolean),
+    )
     showToast({
       kind: errors || unsupported ? 'info' : 'success',
       text: `${t('timeline.mediaAdded', { count: read.length, what })}${located}${filmed}${errors}${unsupported}`,

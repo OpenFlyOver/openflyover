@@ -21,14 +21,7 @@ import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import type { LocalFrame, TerrainEngine, Track, TrackPoint } from '../core/types'
-import {
-  TRACK_METRICS,
-  colorizeValues,
-  resampleValues,
-  metricRange,
-  trackMetricValues,
-  type TrackColorBy,
-} from '../flyover/trackColor'
+import { TRACK_METRICS, colorizeValues, resampleValues, metricRange, trackMetricValues, type TrackColorBy } from '../flyover/trackColor'
 import { flightEase, flightOffsetAt, trackHeightM } from '../flyover/flights'
 import type { HeightSampler } from '../flyover/flights'
 import { smoothPoints } from '../flyover/smooth'
@@ -152,12 +145,7 @@ export function buildDrapeBuffer(points: readonly TrackPoint[], frame: LocalFram
  * Compute the draped local positions (xyz per point) into `out`:
  * height = `trackHeightM` (terrain ?? recorded elevation ?? 0, the recorded one in a flight) * exaggeration + LINE_LIFT_M.
  */
-export function computeDrapedPositions(
-  buffer: DrapeBuffer,
-  sample: HeightSampler | null,
-  exaggeration: number,
-  out: Float32Array,
-): Float32Array {
+export function computeDrapedPositions(buffer: DrapeBuffer, sample: HeightSampler | null, exaggeration: number, out: Float32Array): Float32Array {
   const { count, lon, lat, ele, flight, base, up } = buffer
   for (let i = 0; i < count; i++) {
     const y = trackHeightM(sample?.(lon[i], lat[i]), ele[i], flight[i]) * exaggeration + LINE_LIFT_M
@@ -279,7 +267,10 @@ export function passUnder(buffer: DrapeBuffer, piece: FlightPiece, tops: Float64
   const trackM = piece.curtain.geometry.getAttribute('trackM') as BufferAttribute
   const metresPerLat = 111_320
   const metresPerLon = metresPerLat * Math.cos((lat[piece.first] * Math.PI) / 180)
-  const cellOf = (k: number) => [Math.floor((lon[piece.first + k] * metresPerLon) / CURTAIN_STACK_RADIUS_M), Math.floor((lat[piece.first + k] * metresPerLat) / CURTAIN_STACK_RADIUS_M)]
+  const cellOf = (k: number) => [
+    Math.floor((lon[piece.first + k] * metresPerLon) / CURTAIN_STACK_RADIUS_M),
+    Math.floor((lat[piece.first + k] * metresPerLat) / CURTAIN_STACK_RADIUS_M),
+  ]
   const cells = new Map<string, number[]>()
   for (let k = 0; k < piece.count; k++) {
     const key = cellOf(k).join(',')
@@ -423,11 +414,7 @@ export interface TrackLineSet {
   dim: number
 }
 
-function createLineMaterials(
-  color: string,
-  width: number,
-  height: number,
-): { solid: LineMaterial; glow: LineMaterial; comet: LineMaterial } {
+function createLineMaterials(color: string, width: number, height: number): { solid: LineMaterial; glow: LineMaterial; comet: LineMaterial } {
   const solid = new LineMaterial({
     color: new Color(color),
     linewidth: LINE_WIDTH_PX,
@@ -447,13 +434,7 @@ function createLineMaterials(
   return { solid, glow, comet }
 }
 
-export function buildTrackLineSet(
-  track: Track,
-  frame: LocalFrame,
-  width: number,
-  height: number,
-  smoothingM = 0,
-): TrackLineSet {
+export function buildTrackLineSet(track: Track, frame: LocalFrame, width: number, height: number, smoothingM = 0): TrackLineSet {
   const object = new Group()
   object.name = `track:${track.id}`
   const materials = createLineMaterials(track.color, width, height)
@@ -478,7 +459,11 @@ export function buildTrackLineSet(
     const geometry = new LineGeometry()
     setTrackDistances(geometry, dist)
     // the width follows the depth in the air, easing in and out at the ends of a flight
-    if (flights.length > 0) setFlightWeights(geometry, Float32Array.from(dist, (d) => flightEase(track.flights, d)))
+    if (flights.length > 0)
+      setFlightWeights(
+        geometry,
+        Float32Array.from(dist, (d) => flightEase(track.flights, d)),
+      )
     const solid = new Line2(geometry, materials.solid)
     solid.name = 'track-line'
     solid.renderOrder = 2
@@ -742,4 +727,3 @@ export function syncTrackLineSets(
   }
   return built
 }
-

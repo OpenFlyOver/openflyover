@@ -1,4 +1,4 @@
-/** « Objectif » effects of a composer, with or without the atmosphere (ARCHITECTURE.md, « Objectif »). */
+/** « Objectif » effects of a composer, with or without the atmosphere (docs/architecture/flyover-camera.md, « Objectif »). */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { disposePassWithoutEffects } from '@react-three/postprocessing'

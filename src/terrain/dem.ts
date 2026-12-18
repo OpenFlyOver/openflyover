@@ -17,12 +17,7 @@ const TERRARIUM_NODATA = -32768
  * Decode raw RGBA pixels (as returned by `getImageData`) into a height grid. Pure and synchronous.
  * `rgba` must hold at least `width * height * 4` bytes.
  */
-export function decodeDemPixels(
-  rgba: Uint8ClampedArray,
-  width: number,
-  height: number,
-  encoding: DemEncoding,
-): HeightGrid {
+export function decodeDemPixels(rgba: Uint8ClampedArray, width: number, height: number, encoding: DemEncoding): HeightGrid {
   const count = width * height
   if (rgba.length < count * 4) {
     throw new RangeError(`decodeDemPixels: expected ${count * 4} bytes for ${width}x${height}, got ${rgba.length}`)
@@ -71,10 +66,7 @@ export function createCanvas(width: number, height: number): OffscreenCanvas | H
 /** One module-level scratch canvas, grown on demand: decoding is synchronous so sharing is safe. */
 function acquireContext(width: number, height: number): Canvas2D {
   if (!scratch || scratch.canvas.width < width || scratch.canvas.height < height) {
-    const canvas = createCanvas(
-      Math.max(width, scratch?.canvas.width ?? 0),
-      Math.max(height, scratch?.canvas.height ?? 0),
-    )
+    const canvas = createCanvas(Math.max(width, scratch?.canvas.width ?? 0), Math.max(height, scratch?.canvas.height ?? 0))
     const ctx = canvas.getContext('2d', { willReadFrequently: true }) as Canvas2D | null
     if (!ctx) throw new Error('2D canvas context unavailable: cannot decode elevation tiles.')
     scratch = { canvas, ctx }

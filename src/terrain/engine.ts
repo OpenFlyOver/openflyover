@@ -1,6 +1,6 @@
 /**
  * Terrain engine: owns the quadtree, streams DEM + imagery tiles, builds meshes into a THREE.Group and drives the
- * level of detail once per frame. Framework-agnostic (no React). Design: ARCHITECTURE.md "Terrain engine".
+ * level of detail once per frame. Framework-agnostic (no React). Design: docs/architecture/terrain.md "Terrain engine".
  *
  * Data access (fetcher, DEM decoding, height field, imagery compositing) is injected through `EngineDeps` so the engine
  * can be driven in tests without network, canvas or WebGL.
@@ -232,11 +232,7 @@ function resolveOptions(raw: TerrainEngineOptions): ResolvedOptions {
 // Engine
 // ---------------------------------------------------------------------------
 
-export function createTerrainEngine(
-  options: TerrainEngineOptions,
-  deps: Partial<EngineDeps> = {},
-  tuning: Partial<EngineTuning> = {},
-): TerrainEngine {
+export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial<EngineDeps> = {}, tuning: Partial<EngineTuning> = {}): TerrainEngine {
   const cfg: EngineTuning = { ...DEFAULT_TUNING, ...tuning }
   const ownsFetcher = deps.fetcher === undefined
   const now = deps.now ?? (() => performance.now())
@@ -415,15 +411,13 @@ export function createTerrainEngine(
     let imageryFailed = false
     let imageryError: unknown
     const texturePromise: Promise<Texture | undefined> = wantsImagery
-      ? io
-          .loadImageryTexture(node.key, imagery, io.fetcher, { zoomOffset: offset, signal, priority: rank })
-          .catch((error: unknown) => {
-            if (!isAbortError(error)) {
-              imageryFailed = true
-              imageryError = error
-            }
-            return undefined
-          })
+      ? io.loadImageryTexture(node.key, imagery, io.fetcher, { zoomOffset: offset, signal, priority: rank }).catch((error: unknown) => {
+          if (!isAbortError(error)) {
+            imageryFailed = true
+            imageryError = error
+          }
+          return undefined
+        })
       : Promise.resolve(undefined)
     const imageryFailure = () =>
       describeTileError(imageryError ?? new Error(t('terrain.cause.incompleteImagery')), buildTileUrl(imagery, node.key), t('terrain.layer.imagery'))
@@ -1009,7 +1003,8 @@ export function createTerrainEngine(
         node.mesh.visible = true
         rendered.push(node)
         // the view is final once its near tiles have the imagery level the screen shows
-        if (node.key.z >= opts.maxZoom && upgradeImagery(node, i, upgradingCount < cfg.maxConcurrentLoads || node.imageryUpgrade !== undefined)) upgradesPending++
+        if (node.key.z >= opts.maxZoom && upgradeImagery(node, i, upgradingCount < cfg.maxConcurrentLoads || node.imageryUpgrade !== undefined))
+          upgradesPending++
       }
     }
     for (let i = 0; i < roots.length; i++) collectCasters(roots[i])
@@ -1091,7 +1086,8 @@ export function createTerrainEngine(
     const ahead = prefetchSelection.toRender
     for (let i = 0; i < ahead.length && upgradingCount < limit && !(totalTextureBytes > cfg.textureBudgetBytes * PREFETCH_BUDGET_SHARE); i++) {
       const node = ahead[i]
-      if (node.key.z >= opts.maxZoom && node.imageryUpgrade === undefined && upgradeImagery(node, PREFETCH_RANK + i, true) && node.imageryUpgrade !== undefined) started++
+      if (node.key.z >= opts.maxZoom && node.imageryUpgrade === undefined && upgradeImagery(node, PREFETCH_RANK + i, true) && node.imageryUpgrade !== undefined)
+        started++
     }
     return started
   }

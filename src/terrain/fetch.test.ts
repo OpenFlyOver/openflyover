@@ -1,5 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { BACKGROUND_PRIORITY, TILE_ANSWER_TIMEOUT_MS, TILE_HEDGE_MAX_MS, TILE_HEDGE_MIN_MS, TILE_REQUEST_TIMEOUT_MS, TileFetchError, TileTimeoutError, createTileFetcher, downloadTile, fetchTileBlob, hedgeDelayMs, resetAnswerTimes, setStoredTileReader } from './fetch'
+import {
+  BACKGROUND_PRIORITY,
+  TILE_ANSWER_TIMEOUT_MS,
+  TILE_HEDGE_MAX_MS,
+  TILE_HEDGE_MIN_MS,
+  TILE_REQUEST_TIMEOUT_MS,
+  TileFetchError,
+  TileTimeoutError,
+  createTileFetcher,
+  downloadTile,
+  fetchTileBlob,
+  hedgeDelayMs,
+  resetAnswerTimes,
+  setStoredTileReader,
+} from './fetch'
 import type { StoredTileReader } from './fetch'
 
 interface Deferred<T> {

@@ -34,7 +34,11 @@ const SECTIONS: readonly SectionEntry[] = [
   { tab: 'lumiere', title: 'light.nights.title' },
   { tab: 'lumiere', title: 'light.grading.title' },
   // « Mouvement » and « Hauteur » are the two questions of « Caméra »; the older words (preset, style, distance, tilt) still lead there
-  { tab: 'survol', title: 'camera.panel.camera', also: ['camera.panel.motion', 'camera.panel.height', 'camera.panel.preset', 'camera.panel.style', 'camera.slider.distance', 'camera.slider.pitch'] },
+  {
+    tab: 'survol',
+    title: 'camera.panel.camera',
+    also: ['camera.panel.motion', 'camera.panel.height', 'camera.panel.preset', 'camera.panel.style', 'camera.slider.distance', 'camera.slider.pitch'],
+  },
   { tab: 'survol', title: 'camera.panel.durationSection' },
   { tab: 'objectif', title: 'lens.title', min: 'expert' },
   { tab: 'habillage', title: 'overlay.panel.title' },

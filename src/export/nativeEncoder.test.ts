@@ -156,7 +156,8 @@ describe('createNativeVideoEncoder', () => {
   })
 
   it('surfaces the errors of ffmpeg', async () => {
-    const { invoke } = fakeInvoke({ video_frame: 'ffmpeg a échoué : Unknown encoder libx264' })
+    // video.rs answers a code and ffmpeg's words: the sentence is the user's language
+    const { invoke } = fakeInvoke({ video_frame: 'ffmpeg-failed: Unknown encoder libx264' })
     const session = await createNativeVideoEncoder(fakeCanvas(), { ...OPTIONS, destination: fakeFile() }, invoke)
     await expect(session.addFrame(0)).rejects.toBe('ffmpeg a échoué : Unknown encoder libx264')
   })

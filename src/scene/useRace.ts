@@ -13,7 +13,13 @@ export function useRace(): Race | null {
   const sync = useAppStore((s) => s.settings.race.sync)
   const smoothingM = useAppStore(appliedSmoothingM)
   return useMemo(
-    () => (tracks.length >= 2 ? buildRace(tracks.map((t) => raceTrackOf(t, smoothingM)), sync) : null),
+    () =>
+      tracks.length >= 2
+        ? buildRace(
+            tracks.map((t) => raceTrackOf(t, smoothingM)),
+            sync,
+          )
+        : null,
     [tracks, sync, smoothingM],
   )
 }
