@@ -393,7 +393,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <section id="import">
   <div class="sec-head"><span class="num">03</span><h2>Import a track</h2></div>
   <ol class="steps">
-    <li><div><strong>Drop a file.</strong> Drag one or more <code>.gpx</code> or <code>.fit</code> files anywhere into the window. The home screen ("Votre sortie, vue du ciel") says in one sentence what the app does, shows what is new in the latest version ("Nouveau en …", a click opens "Nouveautés"), links, on the website, to the desktop app; it also offers "Choisir un fichier" (choose a file), "Essayer avec l'exemple" (a real hike in the Ariège Pyrenees, the Étang d'Ayguelongue and the Pic de l'Homme), "Ouvrir un projet…" and, under "Récents", your latest projects. Until a track is loaded, the rail shows only "Projet"; the other tabs and "Exporter" appear with the first track.</div></li>
+    <li><div><strong>Drop a file.</strong> Drag one or more <code>.gpx</code> or <code>.fit</code> files anywhere into the window (64 MB at most per file). The home screen ("Votre sortie, vue du ciel") says in one sentence what the app does, shows what is new in the latest version ("Nouveau en …", a click opens "Nouveautés"), links, on the website, to the desktop app; it also offers "Choisir un fichier" (choose a file), "Essayer avec l'exemple" (a real hike in the Ariège Pyrenees, the Étang d'Ayguelongue and the Pic de l'Homme), "Ouvrir un projet…" and, under "Récents", your latest projects. Until a track is loaded, the rail shows only "Projet"; the other tabs and "Exporter" appear with the first track.</div></li>
     <li><div><strong>Let the view frame it.</strong> The camera frames the track. In France or Switzerland the imagery switches to IGN or swisstopo aerial photos, unless you already chose a source.</div></li>
     <li><div><strong>Add more if needed.</strong> "+ Ajouter" (add) in the track list adds tracks: "Fichiers GPX ou FIT…" or "Activités Strava…". "Ouvrir" (<kbd>Ctrl+O</kbd>) accepts a track or a saved project; when a project with tracks is open, opening or dropping a GPX, FIT, IGC or KML file asks "Que faire de ce fichier ?": add the track to this project, start a new project with it, or cancel.</div></li>
   </ol>
@@ -839,6 +839,10 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <details>
       <summary>Where are my presets and projects kept?</summary>
       <div class="answer"><p>In the browser's storage (or the desktop app's own folder). To move a project to another machine, use "Enregistrer" and copy the <code>.opnflvr</code> file.</p></div>
+    </details>
+    <details>
+      <summary>A part of the screen says "Cette partie n’a pas pu s’afficher".</summary>
+      <div class="answer"><p>That part failed on its own and the rest of the app still works: "Réessayer" shows it again. If the message offers "Recharger" instead, a new version is probably online: save your project if needed, then reload the page.</p></div>
     </details>
   </div>
 </section>
