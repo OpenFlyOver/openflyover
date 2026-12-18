@@ -6,7 +6,7 @@ import { getPlatform } from '../platform'
 import type { ProjectEntry, ProjectVersion } from '../platform'
 import { applySettings } from '../project/apply'
 import { getSettingsHistory } from '../project/history'
-import { PRESET_NAME_MAX, PRESET_SCOPE_LABELS, PRESET_SCOPES, getPresetStore, normalizePresetName, presetSettings } from '../project/presets'
+import { PRESETS_FILE_NAME, PRESET_NAME_MAX, PRESET_SCOPE_LABELS, PRESET_SCOPES, getPresetStore, mergePresets, normalizePresetName, parsePresetsFile, presetSettings, serializePresets } from '../project/presets'
 import type { PresetScope } from '../project/presets'
 import { useBatchStore } from '../export/batch'
 import { isExportBusy, useExportStore } from '../export/store'
@@ -23,7 +23,7 @@ import {
   unsavedChangesText,
   useLibraryStore,
 } from './library'
-import { chooseFilesToOpen, newProject, openProject, restoreVersion, saveProject, saveProjectAs } from './projectActions'
+import { chooseFilesToOpen, newProject, openProject, pickFiles, restoreVersion, saveProject, saveProjectAs } from './projectActions'
 import type { CloseAnswer } from './projectActions'
 import { withShortcut } from './shortcuts'
 import { showToast } from './toast'
@@ -517,6 +517,38 @@ function PresetSection() {
     })
   }
 
+  // to take the presets to another device: one JSON file, saved and opened as a project file is
+  const filters = () => [{ name: translate('project.panel.presetsFilter'), extensions: ['json'] }]
+  const exportPresets = async () => {
+    try {
+      const outcome = await getPlatform().saveDocument(async () => new Blob([serializePresets(presetStore.list())], { type: 'application/json' }), { fileName: PRESETS_FILE_NAME, filters: filters() })
+      if (outcome.saved) showToast({ kind: 'success', text: translate('project.actions.fileSaved', { fileName: outcome.fileName }) })
+    } catch (err) {
+      showToast({ kind: 'error', text: translate('project.actions.fileSaveFailed', { fileName: PRESETS_FILE_NAME, reason: errorMessage(err) }) })
+    }
+  }
+  const importPresets = async () => {
+    const [file] = await pickFiles({ filters: filters() })
+    if (!file) return
+    try {
+      const { added, replaced, stored } = mergePresets(presetStore, parsePresetsFile(await file.text()))
+      setPresets(presetStore.list())
+      const count = added.length + replaced.length
+      const undo = () => {
+        for (const name of added) presetStore.remove(name)
+        for (const preset of replaced) presetStore.restore(preset)
+        setPresets(presetStore.list())
+      }
+      showToast(
+        !stored
+          ? { kind: 'error', text: translate('project.panel.presetFull') }
+          : { kind: 'success', text: translate(replaced.length > 0 ? 'project.panel.presetsImportedReplacing' : 'project.panel.presetsImported', { count }), action: { label: translate('common.undo'), run: undo } },
+      )
+    } catch (err) {
+      showToast({ kind: 'error', text: errorMessage(err) })
+    }
+  }
+
   return (
     <section aria-labelledby={`${id}-title`}>
       <div className="panel-head">
@@ -590,6 +622,13 @@ function PresetSection() {
             </Button>
           </div>
         </form>
+
+        <div className={ROW}>
+          <Button onClick={() => void exportPresets()} disabled={presets.length === 0}>
+            {t('project.panel.exportPresets')}
+          </Button>
+          <Button onClick={() => void importPresets()}>{t('project.panel.importPresets')}</Button>
+        </div>
       </div>
     </section>
   )
