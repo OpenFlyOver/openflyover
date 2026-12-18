@@ -137,6 +137,22 @@ export function wavFile({ sampleRate, channels }: MixedAudio): Uint8Array {
   return bytes
 }
 
+/** The failures video.rs answers as `code: detail`: the code picks the sentence, the detail is ffmpeg's or the system's own words. */
+const NATIVE_ERRORS = {
+  'ffmpeg-failed': 'export.native.ffmpegFailed',
+  'ffmpeg-stopped': 'export.native.ffmpegStopped',
+  'ffmpeg-silent': 'export.native.ffmpegSilent',
+  'ffmpeg-start': 'export.native.ffmpegStart',
+  'sound-write': 'export.native.soundWrite',
+} as const
+
+/** A failure of a video command in the user's language; anything else is passed on as it came. */
+export function nativeError(raw: unknown): unknown {
+  const [, code, detail] = typeof raw === 'string' ? (/^([a-z-]+): (.*)$/s.exec(raw) ?? []) : []
+  const key = NATIVE_ERRORS[code as keyof typeof NATIVE_ERRORS]
+  return key ? t(key, { detail }) : raw
+}
+
 /**
  * Start ffmpeg on the destination file (it must have a path: picked in the save dialog or in the batch folder) and
  * hand it the frames drawn in `canvas`, which keeps the size of the video.
@@ -144,8 +160,12 @@ export function wavFile({ sampleRate, channels }: MixedAudio): Uint8Array {
 export async function createNativeVideoEncoder(
   canvas: OffscreenCanvas,
   options: VideoEncodeOptions,
-  invoke: Invoke = tauriInvoke,
+  rawInvoke: Invoke = tauriInvoke,
 ): Promise<VideoEncodeSession> {
+  const invoke: Invoke = (...call) =>
+    rawInvoke(...call).catch((error: unknown) => {
+      throw nativeError(error)
+    })
   const { width, height, fps, destination, audio, encoding, transparent = false } = options
   if (!destination?.path) throw new Error(t('export.native.needsDisk'))
   // created with `compositorAttributes` by the export: this returns that context

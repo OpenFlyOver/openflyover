@@ -218,8 +218,9 @@ JavaScript.
   and passed before opening (`video_sound`: a new file in the temporary folder, random name, `create_new` so that a link left at that name is never followed), as ffmpeg's second input, encoded as AAC 192 kbit/s (Opus in WebM); temporary file
   deleted at the end of the session (success, failure, cancel) or if `video_open` fails.
 - **Errors**: ffmpeg runs with `-loglevel error`; if it stops (write refused on its input) or ends in
-  failure, the command returns "ffmpeg a échoué :" and its last three error lines, and deletes the partial
-  file. `video_cancel` kills ffmpeg and deletes the file; no effect on a session that has already finished.
+  failure, the command returns `ffmpeg-failed: ` and its last three error lines, and deletes the partial
+  file. The five failures a user can meet come as `code: detail`; `nativeError` (`nativeEncoder.ts`) says the code in
+  the language of the interface and keeps the detail. `video_cancel` kills ffmpeg and deletes the file; no effect on a session that has already finished.
 - **JavaScript side** (`src/export/nativeEncoder.ts`): `createNativeVideoEncoder` has the `VideoEncodeSession` contract
   (`addFrame`, `finish`, `cancel`); `createExportEncoder` picks it when `videoEncoder` is `'native'`, otherwise
   WebCodecs (`ExportController`); `exportCodec` replaces `pickCodec` in the drawer and the batch: MP4 / H.264 (WebM / VP9 for the

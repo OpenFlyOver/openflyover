@@ -285,10 +285,11 @@ impl Session {
             Ok(status) if complete && status.success() => fs::metadata(&output).map(|m| m.len()).map_err(|e| e.to_string()),
             failed => {
                 let _ = fs::remove_file(&output);
+                // `code: detail`: nativeEncoder.ts says the code in the user's language (`NATIVE_ERRORS`)
                 Err(match failed {
-                    Ok(_) if !stderr.is_empty() => format!("ffmpeg a échoué : {}", error_tail(&stderr)),
-                    Ok(status) => format!("ffmpeg s'est arrêté ({status})."),
-                    Err(error) => format!("ffmpeg ne répond plus : {error}"),
+                    Ok(_) if !stderr.is_empty() => format!("ffmpeg-failed: {}", error_tail(&stderr)),
+                    Ok(status) => format!("ffmpeg-stopped: {status}"),
+                    Err(error) => format!("ffmpeg-silent: {error}"),
                 })
             }
         }
@@ -340,7 +341,7 @@ pub async fn video_sound(request: Request<'_>, videos: State<'_, VideoState>) ->
     let wav = raw_body(&request)?;
     let mut videos = lock(&videos);
     let id = videos.new_id();
-    let path = write_temp_wav(wav, id).map_err(|e| format!("Impossible d'écrire le son du film : {e}"))?;
+    let path = write_temp_wav(wav, id).map_err(|e| format!("sound-write: {e}"))?;
     videos.sounds.insert(id, path);
     Ok(id)
 }
@@ -357,7 +358,7 @@ fn start(app: &AppHandle, output: PathBuf, width: u32, height: u32, fps: u32, ra
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| format!("Impossible de lancer ffmpeg : {e}"))?;
+        .map_err(|e| format!("ffmpeg-start: {e}"))?;
     let input = ffmpeg.stdin.take().ok_or("Entrée de ffmpeg indisponible.")?;
     let mut stderr = ffmpeg.stderr.take().ok_or("Sortie d'erreur de ffmpeg indisponible.")?;
     let errors = std::thread::spawn(move || {
