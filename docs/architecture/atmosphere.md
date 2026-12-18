@@ -1,6 +1,6 @@
 # Atmosphere and scene layers
 
-The look of the scene: atmosphere, colour grading, weather, clouds, water, contour lines, vivid colours, snow, forests and glaciers.
+The look of the scene: atmosphere, colour grading, weather, clouds, water, imagery colours, snow, forests and glaciers.
 
 ## Atmosphere
 
@@ -104,12 +104,14 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, conto
 
 ## Color grading ("Couleurs")
 
-- **Setting** `settings.grading` (`src/scene/grading.ts`, pure and tested): `contrast`, `saturation`, `warmth` (−1..1),
+- **Setting** `settings.grading` (`src/scene/grading.ts`, pure and tested): `contrast`, `saturation`, `vibrance`, `warmth`, `tint`, `shadows`, `highlights` (−1..1),
   `vignette` (0..1), and `preset` (`naturel`, `lumineux`, `doux`, `contraste`, `chaud-du-soir`, `froid-altitude`,
   `noir-et-blanc`, or `personnalise`). The preset always follows the values (`withGradingValue` → `matchingPreset`: a
   slider brought back to a preset's values selects it again). Validated when a project is opened (`isValidGrading`).
 - **Effect** (`src/scene/gradingEffect.ts`): a single `postprocessing` `Effect`, per pixel, with no texture or depth:
-  white balance (R / B gains, luminance preserved) → saturation (mix with the Rec. 709 luminance) → S-curve
+  white balance (`whiteBalanceGain` of `src/core/color.ts`: R / B gains for the temperature, G against R + B for the tint, luminance preserved) → saturation (mix with the Rec. 709 luminance, times
+  `1 + vibrance × (1 − chroma)`: dull colours move more than vivid ones) → shadows and highlights (gain by the luma in
+  sRGB, `toneGain`: two bumps centred on 1/3 and 2/3 that are 0 at black and white, ±40 % at most, monotonic: no banding) → S-curve
   around middle gray in sRGB (0 and 1 fixed, nothing clips; slope 2^contrast) → vignetting (down to −60% in the
   corners, distance in frame units: same rendering at any resolution). A slider only changes uniforms (no
   recompilation). The overlay (2D canvas on top, composited after the scene in the export) is not graded:
@@ -124,7 +126,8 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, conto
   interpolated in sRGB like the CSS): the sky is graded too and the output is opaque; the export, which paints this gradient under
   the canvas (`fillSky`), gets the same image. Chosen over grading in the export's 2D compositor: a single
   code path for the preview and the export.
-- **Default**: a new project starts on « Contrasté » (`DEFAULT_GRADING`, the `contraste` preset), with the halo of the track on
+- **Default**: a new project starts on « Naturel » (`DEFAULT_GRADING`, every value 0: the look of the map images is set by
+  « Couleurs de l’imagerie » below), with the halo of the track on
   (`DEFAULT_TRACK_STYLE.glow`); a project saved before keeps its look (`withLookOfItsTime` in `project/document.ts`, `LEGACY_TRACK_GLOW`
   in `markerSettings.ts`: frozen values, no format version).
 - **Cost**: "Naturel" (natural; zero values, `isIdentityGrading`) mounts **nothing** (no effect, no pass; without atmosphere, no
@@ -417,24 +420,23 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, conto
   A single merged geometry (one draw call), `raycast` neutralized (track picker, camera), `depthWrite` off. No polygon offset: the canvas uses a logarithmic depth buffer, where
   the fragment shader writes the depth and the offset has no effect.
 - **Rendering**: `MeshStandardMaterial` (roughness 0.08: sun glint from the `SunLight`, terrain shadows) extended in
-  `onBeforeCompile`: normals from four sine waves (23, 9, 4.1 and 1.7 m) animated by the **film time**
-  (`playback.timeS`, otherwise `clock.timeAtProgress`), faded out when their wavelength covers fewer than ~8 pixels (no
-  shimmering in the distance); sky reflection = Schlick Fresnel (F0 0.02) × 1.5 × irradiance of the Takram sky probe (`lightProbe`)
+  `onBeforeCompile`: a flat surface (normals up; the waves it once had faded out below ~8 pixels, so a flyover never
+  showed them); sky reflection = Schlick Fresnel (F0 0.02) × 1.5 × irradiance of the Takram sky probe (`lightProbe`)
   in the reflected direction raised above the horizon / π (fixed glacier color without the atmosphere); opacity = bank fade
-  × mix(0.82, 1, Fresnel) × `strength` (1 for the sea: `waterAmount = mix(waterStrength, 1, waterSea)`, the slider is that of the lakes and rivers). A function of the film time only: the export stays deterministic. The sea is told
-  from the rest by a vertex attribute (`waterSea`): its waves are 3 × longer and 1.5 × taller.
+  × mix(0.82, 1, Fresnel) × `strength` (1 for the sea: `waterAmount = mix(waterStrength, 1, waterSea)`, the slider is that of the lakes and rivers). A function of the settings only: the export stays deterministic. The sea is told
+  from the rest by a vertex attribute (`waterSea`).
   **Ice**: a second attribute, `waterLake`, marks the lakes (not the river areas, the sea or the ribbons). The material reads the terrain's own
   `snowUniforms` (`snowLine`, `snowBand`, `snowExaggeration`, the same objects, no copy) and, for a lake whose altitude
   (`(y + r²/2R) / exaggeration`, like the terrain's) is above the line, blends over the same `smoothstep` of the band `waterIce` from 0 to 1: albedo
-  (0.78, 0.83, 0.90) (the snow's, a little bluer), roughness 1 (no sun glint), no sky reflection, waves × (1 − ice), opacity 1 × strength. The limit is torn by the terrain's own noise (`SNOW_NOISE_GLSL`, `snowRagGlsl`), so the lake and its shore reach full white together. « Manuelle » and « Aucune » follow the same uniforms; a function of the uniforms only, so
+  (0.78, 0.83, 0.90) (the snow's, a little bluer), roughness 1 (no sun glint), no sky reflection, opacity 1 × strength. The limit is torn by the terrain's own noise (`SNOW_NOISE_GLSL`, `snowRagGlsl`), so the lake and its shore reach full white together. « Manuelle » and « Aucune » follow the same uniforms; a function of the uniforms only, so
   the export is deterministic.
   **Minimum width of a ribbon**: the drape gives each vertex of a ribbon `waterEdge`, its offset from the middle vertex (`ribbonEdgeOffsets`, zero elsewhere); the vertex shader
   pushes the banks along it so that the ribbon is at least `MIN_STREAM_FRACTION` of the frame high on screen (1.5 px of a 1080 p frame: size of a pixel at
   its depth `depth × 2 / projection[1][1] × fraction`), up to `MAX_STREAM_WIDENING` (4) × its width. The fraction of the frame rather than pixels: a function of the camera and the
   projection only, so the export frames the same streams as the preview, whatever its resolution.
-- **Setting**: `settings.water { enabled, strength }` (true, 1; `SETTING_CHECKS`: 0 ≤ strength ≤ 1), "Eau reflétante (lacs
-  et rivières)" (reflective water: lakes and rivers; the field is the same as in the older labels, so the
-  render history and the old projects are unchanged) checkbox and "Intensité des lacs et rivières" (lakes and rivers intensity) slider in the "Fond de carte" section.
+- **Setting**: `settings.water { enabled, strength }` (true, 1; `SETTING_CHECKS`: 0 ≤ strength ≤ 1), "Reflets sur les lacs
+  et rivières" (reflections on lakes and rivers; the field is the same as in the older labels, so the
+  render history and the old projects are unchanged) checkbox and "Intensité des reflets" (reflection intensity) slider in the "Fond de carte" section.
 - **Limits**: the reflection is that of the average sky (SH probe), neither of mountains nor of clouds; lakes at DEM level (no OSM
   level); only the 8 km corridor is queried (4 km for the lines); the sea is flat (no tide, no swell, no depth colour) and its shore is
   the OSM coast cut by the relief, so a DEM below 0.5 m just inside the OSM coast is flooded (tidal flats, estuaries up to the
@@ -444,40 +446,34 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, conto
   export) reads « Repères et eau » when the water is drawn (`overlayCredits` `water`, `useWaterStore.polygons`: sea polygons and
   lines count with the lakes).
 
-## Contour lines (« Courbes de niveau »)
+## Imagery colours (« Couleurs de l’imagerie »)
 
-Lines on the terrain at every multiple of an altitude step, in « Carte » (`settings.contours { enabled, intervalM, opacity,
-color }`, interval 10–500 m, default off, 50 m, 60 %, white; checked by `isValidContours`).
+Six sliders in « Carte › Fond de carte » (`settings.imageryGrading { brightness, contrast, saturation, warmth, tint,
+greenery }`; the first five centred, −1..+1, « Verdure » (`greenery`) 0..1 from the left; checked by `isValidImageryGrading`).
+They change the aerial and satellite images of the relief only: the film grading above acts on the whole image (sky, track,
+labels) and cannot fix a yellow image alone. Any imagery source gets it. The ↺ of « Fond de carte » resets the six.
 
-- **Shader** (`src/terrain/contourShader.ts`): `applyContours(material)` wraps the `onBeforeCompile` of the tile material
-  (after `applySnow`, in `terrain/engine.ts`: it reads the snow's `vSnowPos` and `snowExaggeration`) and adds the lines
-  after `<color_fragment>`, so they come after the snow and take the sun, the shadows, the exposure and the grading like the
-  photo. Altitude = scene height ÷ exaggeration + the drop of the curved ground, like the snow: the interval is in real
-  metres. Line = distance in pixels to the nearest multiple (`fwidth`), about 1 px wide (2 px and stronger for every fifth
-  one), faded out where lines come closer than ~3 px (`contourPx` 0.2–0.4). The patches share one program
-  (`openflyover-terrain-snow-contours-vivid`, with the vivid colours below); `contourOpacity` = 0 skips the code, so
-  nothing changes when off.
-- **Uniforms** (`contourUniforms`): set each frame by `scene/ContourLayer.tsx` from the settings, a pure function of them:
-  the export draws what the preview shows.
-- **Left out**: altitude labels on the lines.
-
-## Vivid colours (« Couleurs vives »)
-
-A slider in « Carte › Fond de carte » that makes the IGN aerial photos livelier (`settings.imageryVivid`, 0 to 1, default 1;
-checked 0..1 by `SETTING_CHECKS`; shown from « Confirmé », only while `imagerySourceId` is `ign-ortho`). Not for `ign-plan`
-(a drawn map) nor for any other imagery: they are drawn as they are, and the value is kept in the project.
-
-- **Shader** (`src/terrain/vividShader.ts`): `applyVivid(material)` wraps the `onBeforeCompile` of the tile material (last,
-  after `applyContours`, in `terrain/engine.ts`) and adds its code right after `<map_fragment>`, so the snow is blended over
-  the livened photo. The colour is turned into sRGB, worked on there, and turned back to linear. Steps, with `s` the
-  strength: the hue of clear yellows leans to yellow-green (up to 20° × `s`, weighted by saturation and by the distance to
-  yellow, so pale rocks and scree barely move); saturation × (1 + 0.6 `s`) and brightness × (1 − 0.1 `s`); contrast
-  × (1 + 0.15 `s`) around the luma 0.4; clamped. `vividColour` is the same formula in TypeScript, tested; the GLSL follows it
-  step by step.
-- **Uniform** (`vividUniforms.imageryVivid`): set each frame by `TerrainLayer` (`setVividUniforms`) to the setting with the
-  IGN photos, else 0. At 0 the code is skipped (`if (imageryVivid > 0.0)`), so the photo is exactly its own colour; a tile
-  without a photo (`USE_MAP` off) keeps its flat colour. Moving the slider only changes the uniform: no tile is rebuilt or
-  loaded again.
+- **Defaults**: all 0, except for a new project on the IGN photos (the default source), which starts on `IGN_IMAGERY_GRADING`
+  (brightness −0.13, contrast 0.31, saturation 0.22, greenery 0.35, lowered from 1: too green): the look of the former « Couleurs vives » slider, fitted
+  on the new sliders (see the comment of the constant). When the source changes (the picker through `chooseImagerySource`, in
+  the same undo step, or the first track through `addTracks`), `imageryGradingForSource` moves the untouched sliders: all 0
+  become the IGN look when going to the IGN photos, the IGN look becomes 0 when leaving them. Sliders the user moved are
+  never rewritten.
+- **Old projects**: « Couleurs vives » (`imageryVivid`, 0..1, IGN only) is gone. `withVividAsGrading` (`project/document.ts`,
+  run by `parseProject` like `withLookOfItsTime`) opens a file that has the key, or has no `imageryGrading`, with the sliders
+  of `IGN_IMAGERY_GRADING` times the old value when its source is the IGN photos (a file without the key had it at 1), else
+  at 0. No project version change: the old file is told by its keys.
+- **Shader** (`src/terrain/imageryGradingShader.ts`): `applyImageryGrading(material)` is applied after `applySnow`, so its
+  code runs first after `<map_fragment>`, before the snow and the lighting: the sun, the sky, the haze, the track, the labels
+  and the overlay are untouched. First « Verdure » (`greenerColour`, tested, the GLSL follows it step by step): in sRGB the
+  hue of yellows and beiges leans towards green (up to 24° × `greenery` and 30% more saturation, weighted by the closeness
+  of the hue to yellow: full from 40° to 60°, none beyond 25° and 75°; not by saturation, since dry grass is a dull beige, only
+  a tiny gate keeps greys, snow and pale rock out). Greens, blues and reds do not move. Then, in the order of the film grading: gain (white balance of
+  `src/core/color.ts`, times 2^brightness: ±1 stop) → saturation (mix with the luminance, clamped) → S curve in sRGB
+  (slope 2^contrast).
+- **Uniforms** (`imageryGradingUniforms`): set each frame by `TerrainLayer` from `shaderParams`, which is null when the six are 0:
+  `imageryGradeOn` is then 0 and the code is skipped (`if (imageryGradeOn > 0.0)`), so the cost at 0 is one test. No tile is rebuilt.
+  The programs stay shared (`openflyover-terrain-snow-imagery-grading`).
 
 ## Snow (« Neige »)
 

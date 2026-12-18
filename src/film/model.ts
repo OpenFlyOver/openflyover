@@ -185,7 +185,7 @@ export const isRegionId = (v: unknown): v is string => typeof v === 'string' && 
 /** Duration given to a shot switched to 'situation' while it had its default duration (seconds): the dive is long. */
 export const SITUATION_DURATION_S = 9
 /** Hold on the region view of a 'situation' shot (seconds; also its validity range in a loaded project). */
-export const SITUATION_HOLD_RANGE = { min: 0, max: 10, step: 0.5 } as const
+export const SITUATION_HOLD_RANGE = { min: 0, max: 10, step: 0.1 } as const
 
 /** Hold of a 'situation' shot and its move (seconds), within its duration: hold + move = `durationS`. */
 export function situationTiming(shot: Pick<FilmShot, 'durationS' | 'holdS'>): { holdS: number; moveS: number } {
@@ -347,7 +347,7 @@ export interface FilmAudio {
 export const AUDIO_DEFAULTS: Pick<FilmAudio, 'volume' | 'fadeInS' | 'fadeOutS'> = { volume: 1, fadeInS: 0.5, fadeOutS: 2 }
 /** Ranges of a music clip (also its validity ranges in a loaded project), seconds. */
 export const AUDIO_DURATION_RANGE = { min: 0.5, max: 3600 } as const
-export const FADE_RANGE = { min: 0, max: 30, step: 0.5 } as const
+export const FADE_RANGE = { min: 0, max: 30, step: 0.1 } as const
 
 /** A point of interest placed by hand: a name at a place on the ground, shown as a label in the view and the film. */
 export const POI_ICONS = ['epingle', 'refuge', 'bivouac', 'sommet', 'vue', 'photo', 'drapeau', 'eau', 'repas', 'trophee'] as const
@@ -451,7 +451,7 @@ export interface FilmNights {
   added?: string[]
 }
 /** Range of each part of a night (seconds at ×1; also their validity range in a loaded project). */
-export const NIGHT_PART_RANGE = { min: 0, max: 20, step: 0.5 } as const
+export const NIGHT_PART_RANGE = { min: 0, max: 20, step: 0.1 } as const
 /** The three parts of a night, with their label and tip in the settings and in the inspector of a « Nuit » junction. */
 export const NIGHT_PARTS: { key: 'duskS' | 'nightS' | 'dawnS'; label: string; tip: string }[] = [
   {
@@ -488,7 +488,7 @@ export const DEFAULT_NIGHTS: FilmNights = { enabled: true, duskS: 3, nightS: 2, 
 export const DAY_CARD_FIELDS = ['date', 'distance', 'ascent', 'duration', 'start', 'weather'] as const
 export type DayCardField = (typeof DAY_CARD_FIELDS)[number]
 /** How long a day card stays (seconds at ×1; also its validity range in a loaded project). */
-export const DAY_CARD_DURATION_RANGE = { min: 2, max: 15, step: 0.5 } as const
+export const DAY_CARD_DURATION_RANGE = { min: 2, max: 15, step: 0.1 } as const
 
 /**
  * The card that opens each day of a multi-day track (« Cartes de jour »): drawn from the track and the clock at every
@@ -573,7 +573,7 @@ export const JUNCTION_KIND_LABELS: Record<JunctionKind, string> = {
 /** Time a junction is held on the clock (seconds; also its validity range in a loaded project, 0 is « Coupe »). */
 export const JUNCTION_HOLD_RANGE = { min: 0.5, max: 10, step: 0.1 } as const
 /** Length of a stage card (seconds; also its validity range in a loaded project) and its default. */
-export const JUNCTION_CARD_RANGE = { min: 1, max: 15, step: 0.5 } as const
+export const JUNCTION_CARD_RANGE = { min: 1, max: 15, step: 0.1 } as const
 export const JUNCTION_CARD_DEFAULT_S = 5
 /** Flight time of one stage « À la suite » set by hand (seconds; also its validity range in a loaded project). */
 export const STAGE_DURATION_RANGE = { min: 5, max: 600, step: 0.1 } as const
@@ -681,7 +681,7 @@ export interface Film {
 }
 
 /** Slider ranges (also the validity ranges of a loaded project), seconds. */
-export const SHOT_DURATION_RANGE = { min: 0.5, max: 30, step: 0.5 } as const
+export const SHOT_DURATION_RANGE = { min: 0.5, max: 30, step: 0.1 } as const
 /** « Inclinaison » of a stop (degrees added to the pitch of the camera). */
 export const STOP_TILT_RANGE = { min: -40, max: 40, step: 1 } as const
 export const STOP_DURATION_RANGE = { min: 0.5, max: 60, step: 0.5 } as const

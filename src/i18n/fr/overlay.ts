@@ -179,7 +179,7 @@ export default {
   'panel.creditsTip': "Les licences du relief, de l'imagerie, de la météo et d'OpenStreetMap demandent de citer les sources dans le film publié.",
   'panel.styleHint': 'Changer de style replace titre, carte de clôture, compteurs, profil, mini-carte et météo selon ce style.',
   'panel.styleMoved': 'Style « {style} » : titre, carte de clôture, compteurs, profil, mini-carte et météo remis à la place du style.',
-  // Eau reflétante : la mer, les rivières tracées en ligne
+  // Reflets sur les lacs et rivières : la mer, les rivières tracées en ligne
   'draw.counter.outings': 'Sorties',
   'draw.stat.outings': 'Sorties',
   'draw.regionTitle': 'Région {n} sur {count}',

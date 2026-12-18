@@ -76,9 +76,9 @@ export const DEFAULT_CLOUDS: CloudSettings = {
   windByHand: false,
 }
 
-export const CLOUD_ALTITUDE_RANGE = { min: 200, max: 4000, step: 100 } as const
-export const SEA_TOP_RANGE = { min: 300, max: 5000, step: 50 } as const
-export const CLOUD_WIND_RANGE = { min: 0, max: 100, step: 5 } as const
+export const CLOUD_ALTITUDE_RANGE = { min: 200, max: 4000, step: 20 } as const
+export const SEA_TOP_RANGE = { min: 300, max: 5000, step: 10 } as const
+export const CLOUD_WIND_RANGE = { min: 0, max: 100, step: 1 } as const
 
 /** Settings saved before the sea of clouds get its top and rendering by default (a saved quality stays as chosen). */
 export const withCloudDefaults = withDefaults(DEFAULT_CLOUDS)

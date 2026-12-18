@@ -30,7 +30,7 @@ describe('searchSections', () => {
   })
 
   it('finds a section by the settings it holds', () => {
-    expect(searchSections('vives', SHELL_TABS)[0]).toMatchObject({ tab: 'carte', title: 'Fond de carte' })
+    expect(searchSections('verdure', SHELL_TABS)[0]).toMatchObject({ tab: 'carte', title: 'Fond de carte' })
   })
 
   it('finds « Caméra » by « mouvement » and « hauteur », and by the older words', () => {

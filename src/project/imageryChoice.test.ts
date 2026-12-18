@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { CAMERA_PRESETS, DEFAULT_CAMERA } from '../flyover/cameraSettings'
 import { resetAppStore, useAppStore } from '../state/store'
+import { DEFAULT_IMAGERY_GRADING, IGN_IMAGERY_GRADING } from '../terrain/imageryGradingShader'
 import { applySettings } from './apply'
 import { getSettingsHistory } from './history'
 import { chooseImagerySource } from './imageryChoice'
@@ -35,6 +36,16 @@ describe('chooseImagerySource', () => {
   it('opening a project that uses the satellite photos keeps its camera', () => {
     applySettings({ ...settings(), imagerySourceId: 'eox-s2cloudless' })
     expect(settings().camera).toEqual(DEFAULT_CAMERA)
+  })
+
+  it('the untouched colour sliders follow the source, in the same undo step', () => {
+    chooseImagerySource('arcgis-world-imagery')
+    expect(settings().imageryGrading).toEqual(DEFAULT_IMAGERY_GRADING)
+    chooseImagerySource('ign-ortho')
+    expect(settings().imageryGrading).toEqual(IGN_IMAGERY_GRADING)
+    getSettingsHistory().undo()
+    expect(settings().imagerySourceId).toBe('arcgis-world-imagery')
+    expect(settings().imageryGrading).toEqual(DEFAULT_IMAGERY_GRADING)
   })
 
   it('choosing the « Satellite » camera does not change the imagery', () => {

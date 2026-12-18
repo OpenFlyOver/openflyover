@@ -21,7 +21,7 @@ export const MAX_FOREST_POLYGONS = 600
 export const MAX_FOREST_VERTICES = 40_000
 
 /** Trees per hectare offered by the « Densité des arbres » slider. */
-export const FOREST_DENSITY_RANGE = { min: 20, max: 150, step: 10 } as const
+export const FOREST_DENSITY_RANGE = { min: 20, max: 150, step: 1 } as const
 
 /** The user setting (`settings.forest`): trees drawn where OpenStreetMap has forests, `density` in trees per hectare. */
 export interface ForestSettings {

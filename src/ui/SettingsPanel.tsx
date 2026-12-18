@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useState } from 'react'
 import { CLOUD_QUALITY_NAMES, effectiveRender } from '../export/qualityTier'
 import { t, useT } from '../i18n'
 import { formatDate } from '../i18n/format'
-import { hasParamKeys } from '../film/paramKeys'
+import { hasParamKeys, signedPercentText } from '../film/paramKeys'
 import { trackPathOf } from '../flyover/path'
 import { playsBilan, playsInSequence } from '../flyover/sequence'
 import { PLAIN_DAY, SUN_CHIP_LABELS, SUN_CHIPS, SUN_HOUR_RANGE, clockHourOfSolar, solarDay, sunChipHour, sunDayMs } from '../flyover/sun'
@@ -33,9 +33,9 @@ import { useWeatherStore, weatherSeriesOf } from '../weather/store'
 import { NightSettings } from './NightSettings'
 import { PanelKeys } from './KeyControls'
 import { InfoTip, ModeGate, PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
-import { CONTOUR_INTERVAL_RANGE, CONTOUR_OPACITY_RANGE } from '../terrain/contours'
-import { formatEv, formatNumber, formatPercent } from './format'
-import { Button, Checkbox, ColorField, DateField, Radio, RadioGroup, Select, Slider, Switch } from './primitives'
+import { GREENERY_RANGE, IMAGERY_GRADING_RANGE, type ImageryGrading } from '../terrain/imageryGradingShader'
+import { formatEv, formatNumber, formatPercent, formatShort } from './format'
+import { Button, Checkbox, DateField, Radio, RadioGroup, Select, Slider, Switch } from './primitives'
 
 const ZOOM_OFFSETS: { value: Settings['imageryZoomOffset']; label: string }[] = [
   {
@@ -60,13 +60,13 @@ const ZOOM_OFFSETS: { value: Settings['imageryZoomOffset']; label: string }[] = 
 
 const EXAGGERATION_MIN = 1
 const EXAGGERATION_MAX = 3
-const EXAGGERATION_STEP = 0.1
+const EXAGGERATION_STEP = 0.01
 
 /** « Clarté des nuits »: stops added to the night fill light, none to a full moon's worth */
 const NIGHT_LIGHT_EV_MAX = 4
-const NIGHT_LIGHT_EV_STEP = 0.5
+const NIGHT_LIGHT_EV_STEP = 0.05
 
-const WEATHER_STRENGTH_STEP = 0.05
+const WEATHER_STRENGTH_STEP = 0.01
 
 /** 10.5 -> "10 h 30" */
 function formatHour(hour: number): string {
@@ -489,7 +489,7 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
           label={t('light.clouds.cover')}
           min={0}
           max={1}
-          step={0.05}
+          step={0.01}
           value={clouds.coverage}
           defaultValue={DEFAULT_SETTINGS.clouds.coverage}
           format={formatPercent}
@@ -619,7 +619,7 @@ function WaterControl() {
             label={t('light.water.strength')}
             min={0}
             max={1}
-            step={0.05}
+            step={0.01}
             value={water.strength}
             format={formatPercent}
             onChange={(strength) => setSetting('water', { ...water, strength })}
@@ -692,6 +692,50 @@ function DemCleanControl() {
   )
 }
 
+const IMAGERY_SLIDERS: { key: keyof ImageryGrading; label(): string; tip?(): string; rail?: string }[] = [
+  { key: 'brightness', label: () => t('light.map.brightness'), rail: 'slider--light' },
+  { key: 'contrast', label: () => t('light.grading.contrast'), rail: 'slider--contrast' },
+  { key: 'saturation', label: () => t('light.grading.saturation'), rail: 'slider--saturation' },
+  { key: 'warmth', label: () => t('light.grading.warmth'), tip: () => t('light.grading.warmthTip'), rail: 'slider--warmth' },
+  { key: 'tint', label: () => t('light.grading.tint'), tip: () => t('light.grading.tintTip'), rail: 'slider--tint' },
+  { key: 'greenery', label: () => t('light.map.greenery'), tip: () => t('light.map.greeneryTip'), rail: 'slider--greenery' },
+]
+
+/** « Couleurs de l’imagerie »: any imagery source (terrain/imageryGradingShader.ts). The ↺ of « Fond de carte » resets the six. */
+function ImageryColours() {
+  const t = useT()
+  const grading = useAppStore((s) => s.settings.imageryGrading)
+  const setSetting = useAppStore((s) => s.setSetting)
+  return (
+    <fieldset className="field min-w-0" data-testid="imagery-colours">
+      <legend className="type-label mb-1">{t('light.map.imageryColours')}</legend>
+      <p className="type-hint">{t('light.map.imageryColoursHint')}</p>
+      {IMAGERY_SLIDERS.map((slider) => {
+        // « Verdure » goes one way, from the left: no origin
+        const signed = slider.key !== 'greenery'
+        const range = signed ? IMAGERY_GRADING_RANGE : GREENERY_RANGE
+        return (
+          <RangeField
+            key={slider.key}
+            label={slider.label()}
+            tip={slider.tip?.()}
+            className={slider.rail}
+            min={range.min}
+            max={range.max}
+            step={range.step}
+            origin={signed ? 0 : undefined}
+            value={grading[slider.key]}
+            defaultValue={0}
+            format={signed ? signedPercentText : formatPercent}
+            onChange={(value) => setSetting('imageryGrading', { ...grading, [slider.key]: value })}
+            wide={false}
+          />
+        )
+      })}
+    </fieldset>
+  )
+}
+
 /** « Carte » tab, before the track and the landmarks: sections Fond de carte and Relief. */
 export function MapSettings() {
   const t = useT()
@@ -710,7 +754,7 @@ export function MapSettings() {
       <PanelSection
         title={t('light.map.background')}
         summary={getImagerySource(settings.imagerySourceId).name}
-        keys={['imageryZoomOffset', 'imageryVivid', 'water', 'forest']}
+        keys={['imageryZoomOffset', 'imageryGrading', 'water', 'forest']}
       >
         <div className="field">
           <label className="type-label" htmlFor={imageryId}>
@@ -740,21 +784,7 @@ export function MapSettings() {
 
         <ImageryDateControl />
 
-        {/* only the IGN photos are livened (terrain/vividShader.ts); the value is kept with another imagery */}
-        {settings.imagerySourceId === 'ign-ortho' && (
-          <SettingRow label={t('light.map.vivid')} value={formatPercent(settings.imageryVivid)} paths={['imageryVivid']}>
-            <RangeField
-              label={t('light.map.vivid')}
-              tip={t('light.map.vividTip')}
-              min={0}
-              max={1}
-              step={0.05}
-              value={settings.imageryVivid}
-              format={formatPercent}
-              onChange={(vivid) => setSetting('imageryVivid', vivid)}
-            />
-          </SettingRow>
-        )}
+        <ImageryColours />
 
         <WaterControl />
 
@@ -783,7 +813,7 @@ export function MapSettings() {
 
       <PanelSection
         title={t('light.map.terrain')}
-        summary={`${t('light.map.exaggeration')} ×${formatNumber(settings.exaggeration, 1)}`}
+        summary={`${t('light.map.exaggeration')} ×${formatShort(settings.exaggeration)}`}
         keys={['exaggeration', 'demClean', 'terrainSourceId']}
       >
         <SettingRow label={t('light.map.terrainSource')} value={terrainName} paths={['terrainSourceId']} min="expert">
@@ -808,7 +838,7 @@ export function MapSettings() {
           step={EXAGGERATION_STEP}
           value={settings.exaggeration}
           defaultValue={DEFAULT_SETTINGS.exaggeration}
-          format={(v) => `×${formatNumber(v, 1)}`}
+          format={(v) => `×${formatShort(v)}`}
           onChange={(exaggeration) => setSetting('exaggeration', exaggeration)}
           wide={false}
         />
@@ -817,58 +847,7 @@ export function MapSettings() {
           <DemCleanControl />
         </ModeGate>
       </PanelSection>
-
-      <ContoursSection />
     </>
-  )
-}
-
-/** « Courbes de niveau »: lines on the terrain at every multiple of an altitude step, every fifth one stronger. */
-function ContoursSection() {
-  const t = useT()
-  const contours = useAppStore((s) => s.settings.contours)
-  const setSetting = useAppStore((s) => s.setSetting)
-  const id = useId()
-  const update = (patch: Partial<typeof contours>) => setSetting('contours', { ...contours, ...patch })
-  return (
-    <PanelSection
-      title={t('light.map.contours')}
-      summary={contours.enabled ? `${formatNumber(contours.intervalM)} m · ${formatPercent(contours.opacity)}` : t('common.off')}
-      keys={['contours']}
-    >
-      <div className="flex items-center gap-1">
-        <Switch checked={contours.enabled} onChange={(enabled) => update({ enabled })}>
-          {t('light.map.contours')}
-        </Switch>
-        <InfoTip text={t('light.map.contoursTip')} />
-      </div>
-      {contours.enabled && (
-        <>
-          <RangeField
-            label={t('light.map.contoursInterval')}
-            {...CONTOUR_INTERVAL_RANGE}
-            value={contours.intervalM}
-            defaultValue={DEFAULT_SETTINGS.contours.intervalM}
-            format={(v) => `${formatNumber(v)} m`}
-            onChange={(intervalM) => update({ intervalM })}
-          />
-          <RangeField
-            label={t('light.map.contoursOpacity')}
-            {...CONTOUR_OPACITY_RANGE}
-            value={contours.opacity}
-            defaultValue={DEFAULT_SETTINGS.contours.opacity}
-            format={formatPercent}
-            onChange={(opacity) => update({ opacity })}
-          />
-          <div className="field">
-            <label className="type-label" htmlFor={`${id}-contour-color`}>
-              {t('light.map.contoursColor')}
-            </label>
-            <ColorField id={`${id}-contour-color`} label={t('light.map.contoursColor')} value={contours.color} onChange={(color) => update({ color })} />
-          </div>
-        </>
-      )}
-    </PanelSection>
   )
 }
 

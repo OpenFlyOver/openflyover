@@ -192,7 +192,7 @@ export interface SnowSettings {
 
 export const DEFAULT_SNOW: SnowSettings = { mode: 'meteo', lineM: 2000 }
 /** Range of the manual snow line (metres). */
-export const SNOW_LINE_RANGE = { min: 0, max: 4500, step: 50 } as const
+export const SNOW_LINE_RANGE = { min: 0, max: 4500, step: 10 } as const
 /** Transition of the manual snow line (metres). */
 export const MANUAL_BAND_M = 200
 

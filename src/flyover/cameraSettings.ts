@@ -99,16 +99,16 @@ export function withCameraDefaults(raw: unknown): unknown {
 export const TOP_MIN_PITCH_DEG = 70
 
 export const CAMERA_RANGES = {
-  distance: { min: 0.3, max: 4, step: 0.1 },
+  distance: { min: 0.3, max: 4, step: 0.02 },
   pitchDeg: { min: 5, max: 85, step: 1 },
-  headingOffsetDeg: { min: -180, max: 180, step: 5 },
+  headingOffsetDeg: { min: -180, max: 180, step: 1 },
   smoothing: { min: 0.25, max: 4, step: 0.25 },
   turnSmoothingM: { min: 0, max: 6_000, step: 50 },
-  aimSmoothingS: { min: 0, max: 5, step: 0.5 },
-  cameraSmoothingS: { min: 0, max: 10, step: 0.5 },
-  endingS: { min: 0, max: 5, step: 0.5 },
-  orbitTurns: { min: 0.5, max: 5, step: 0.5 },
-  leadRoomPct: { min: 0, max: 40, step: 5 },
+  aimSmoothingS: { min: 0, max: 5, step: 0.05 },
+  cameraSmoothingS: { min: 0, max: 10, step: 0.1 },
+  endingS: { min: 0, max: 5, step: 0.05 },
+  orbitTurns: { min: 0.5, max: 5, step: 0.05 },
+  leadRoomPct: { min: 0, max: 40, step: 1 },
   bankDeg: { min: 0, max: 10, step: 1 },
 } as const satisfies Partial<Record<keyof CameraSettings, { min: number; max: number; step: number }>>
 

@@ -11,7 +11,7 @@ export interface SpikeOptions {
 }
 
 export const DEFAULT_SPIKES: SpikeOptions = { factor: 4, minJumpM: 100 }
-export const SPIKE_FACTOR_RANGE = { min: 2, max: 20, step: 1 }
+export const SPIKE_FACTOR_RANGE = { min: 2, max: 20, step: 0.1 }
 
 /** Speed (m/s) of the leg a → b, Infinity for a jump in no time, undefined without times. */
 function legSpeed(a: TrackPoint, b: TrackPoint, distanceM: number): number | undefined {

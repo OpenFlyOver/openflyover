@@ -44,9 +44,8 @@ import {
   type SelectionParams,
   type TileFailureCause,
 } from './quadtree'
-import { applyContours } from './contourShader'
 import { applySnow } from './snowShader'
-import { applyVivid } from './vividShader'
+import { applyImageryGrading } from './imageryGradingShader'
 import { buildTileUrl, hostOf } from './sources'
 import type { MeshJob, TileJob, TileResult } from './tileJob'
 import { buildMeshOffThread, buildTileOffThread } from './tileWorker'
@@ -319,8 +318,7 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
       side: FrontSide,
     })
     applySnow(material)
-    applyContours(material)
-    applyVivid(material)
+    applyImageryGrading(material)
     return material
   }
 

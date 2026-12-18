@@ -314,6 +314,8 @@ export function RangeField({
   preset,
   spoken = format,
   defaultValue,
+  origin,
+  className,
 }: {
   label: string
   min: number
@@ -324,6 +326,10 @@ export function RangeField({
   onChange(value: number): void
   /** what a double click on the slider puts back; by default the default of the one setting of the `SettingRow` around it */
   defaultValue?: number
+  /** the value drawn in the middle of the track, for a signed setting (see `Slider`) */
+  origin?: number
+  /** a rail of its own (`slider--warmth`, `slider--tint`, `slider--light`…, see slider.css) */
+  className?: string
   disabled?: boolean
   wide?: boolean
   /** explanation in an ⓘ next to the label */
@@ -360,6 +366,8 @@ export function RangeField({
         spoken={spoken}
         onChange={onChange}
         resetTo={resetTo}
+        origin={origin}
+        className={className}
       />
     </div>
   )

@@ -5,6 +5,7 @@ import { DEFAULT_FILM } from '../film/model'
 import { DEFAULT_OVERLAY } from '../overlay/settings'
 import { DEFAULT_POSTER } from '../poster/settings'
 import { AREA_MARGIN_M } from '../terrain/engine'
+import { DEFAULT_IMAGERY_GRADING } from '../terrain/imageryGradingShader'
 import { getImagerySource, getTerrainSource } from '../terrain/sources'
 import { DEFAULT_GRADING } from './grading'
 import { DEFAULT_LENS } from './lens'
@@ -99,7 +100,7 @@ describe('engine options from settings', () => {
     imagerySourceId: 'arcgis-world-imagery',
     imageryDate: '',
     imageryZoomOffset: 1 as const,
-    imageryVivid: 1,
+    imageryGrading: DEFAULT_IMAGERY_GRADING,
     exaggeration: 1,
     atmosphere: true,
     shadows: true,
@@ -151,7 +152,6 @@ describe('engine options from settings', () => {
     water: { enabled: true, strength: 1 },
     snow: { mode: 'meteo' as const, lineM: 2000 },
     trackRibbon: { enabled: false, metric: 'speed' as const, heightM: 250 },
-    contours: { enabled: false, intervalM: 50, opacity: 0.6, color: '#ffffff' },
     markerValue: 'aucune' as const,
     forest: { enabled: true, density: 60 },
     overlay: DEFAULT_OVERLAY,

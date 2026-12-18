@@ -56,6 +56,75 @@
   background: var(--slider-accent, var(--accent));
 }
 
+/*
+ * With an `origin` (a signed setting) the fill is the Slider's own element, from the origin to the thumb, and a tick marks the
+ * origin. The fill has no rounded end at the origin and starts at the exact place (no half thumb to hide behind).
+ */
+.slider--field[data-orientation] .slider__fill.slider__fill--origin {
+  position: absolute;
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  border-radius: 0;
+}
+
+.slider--field .slider__origin {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 1px;
+  background: var(--text-1);
+}
+
+/* « Température »: the rail shows the way, cool blue to the left, warm amber to the right (the fill would hide it) */
+.slider--field.slider--warmth .slider__track::before {
+  background: linear-gradient(to right, var(--color-accent-light), var(--color-white), var(--color-amber-light));
+}
+
+/* « Teinte »: green to the left, magenta to the right (the theme has no magenta: a plain value) */
+.slider--field.slider--tint .slider__track::before {
+  background: linear-gradient(to right, var(--color-moss-light), var(--color-white), #e58fd3);
+}
+
+/* « Verdure »: yellow to the left, green to the right */
+.slider--field.slider--greenery .slider__track::before {
+  background: linear-gradient(to right, var(--color-amber-light), var(--color-moss-light));
+}
+
+/* « Saturation », « Vibrance »: grey to the left, a vivid colour to the right */
+.slider--field.slider--saturation .slider__track::before {
+  background: linear-gradient(to right, var(--color-line-strong), var(--color-glacier), var(--color-accent-light));
+}
+
+/* « Luminosité », « Exposition »: dark to the left, light to the right */
+.slider--field.slider--light .slider__track::before {
+  background: linear-gradient(to right, var(--color-ink), var(--color-white));
+}
+
+/* « Ombres »: dark to mid grey; « Hautes lumières »: mid grey to light */
+.slider--field.slider--shadows .slider__track::before {
+  background: linear-gradient(to right, var(--color-ink), var(--color-line-strong));
+}
+
+.slider--field.slider--highlights .slider__track::before {
+  background: linear-gradient(to right, var(--color-line-strong), var(--color-white));
+}
+
+/* « Contraste »: a flat mid grey to the left, a hard black and white split to the right */
+/* black and white stripes under a grey veil that thins to the right: flat on the left, sharp on the right */
+.slider--field.slider--contrast .slider__track::before {
+  background:
+    linear-gradient(to right, var(--color-line-strong), color-mix(in srgb, var(--color-line-strong) 0%, transparent)),
+    repeating-linear-gradient(90deg, var(--color-ink) 0 3px, var(--color-white) 3px 6px);
+}
+
+/* the fill would hide the hint of these rails (the tick of the origin stays on top) */
+.slider--field:is(.slider--warmth, .slider--tint, .slider--greenery, .slider--saturation, .slider--light, .slider--shadows, .slider--highlights, .slider--contrast)[data-orientation]
+  .slider__fill {
+  background: transparent;
+}
+
 .slider--field[data-orientation] .slider__thumb {
   top: 50%;
   width: 16px;

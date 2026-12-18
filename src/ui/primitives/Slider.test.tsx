@@ -13,6 +13,56 @@ beforeAll(() => {
 const track = (host: Element) => host.querySelector('.slider__track')!
 const dblclick = (el: Element) => act(async () => void el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })))
 
+describe('Slider: an origin makes the fill start in the middle', () => {
+  const signed = (v: number) => `${v > 0 ? '+' : ''}${v}`
+  const mount = async (value: number, origin?: number) => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () =>
+      root.render(<Slider aria-label="Contraste" min={-1} max={1} step={0.01} value={value} origin={origin} format={signed} onChange={() => {}} />),
+    )
+    return { host, unmount: () => act(() => root.unmount()) }
+  }
+
+  it('fills from the origin to the thumb on the right, with a tick on the origin', async () => {
+    const { host, unmount } = await mount(0.5, 0)
+    const fill = host.querySelector<HTMLElement>('.slider__fill--origin')!
+    expect([fill.style.left, fill.style.width]).toEqual(['50%', '25%'])
+    expect(host.querySelector<HTMLElement>('.slider__origin')!.style.left).toBe('50%')
+    unmount()
+  })
+
+  it('fills from the thumb to the origin on the left of it', async () => {
+    const { host, unmount } = await mount(-0.5, 0)
+    const fill = host.querySelector<HTMLElement>('.slider__fill--origin')!
+    expect([fill.style.left, fill.style.width]).toEqual(['25%', '25%'])
+    unmount()
+  })
+
+  it('a double click on the thumb puts the origin back', async () => {
+    const seen: number[] = []
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () =>
+      root.render(<Slider aria-label="Contraste" min={-1} max={1} step={0.01} value={0.5} origin={0} resetTo={0} onChange={(v) => seen.push(v)} />),
+    )
+    await dblclick(host.querySelector('.slider__thumb')!)
+    expect(seen).toEqual([0])
+    act(() => root.unmount())
+  })
+
+  it('reads the signed value, and keeps the library fill without an origin', async () => {
+    const { host, unmount } = await mount(-0.25, 0)
+    expect(host.querySelector('input')!.getAttribute('aria-valuetext')).toBe('-0.25')
+    unmount()
+    const plain = await mount(0.5)
+    expect(plain.host.querySelector('.slider__fill--origin')).toBeNull()
+    expect(plain.host.querySelector('.slider__origin')).toBeNull()
+    expect(plain.host.querySelector('.slider__fill')).not.toBeNull()
+    plain.unmount()
+  })
+})
+
 describe('Slider: a double click puts the default back', () => {
   it('gives `resetTo` (kept in the range), and does nothing without it', async () => {
     const seen: number[] = []
