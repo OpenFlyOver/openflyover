@@ -163,11 +163,11 @@ describe('Modes of the interface', () => {
     document.body.innerHTML = ''
   })
 
-  it('« Carte » shows the choice of images, water, forest and contours in Confirmé, the rest in Expert', async () => {
+  it('« Carte » shows the choice of images, water and forest in Confirmé, the rest in Expert', async () => {
     useAppStore.getState().replaceTracks([{ ...buildTrack({ name: 't', source: 'gpx', segments: [{ points }] }), color: '#ff5a36' }])
     usePreferences.setState({ uiMode: 'confirme' })
     const { host, unmount } = await mount(<MapSettings />)
-    expect(sections(host)).toEqual(['Fond de carte', 'Relief', 'Courbes de niveau'])
+    expect(sections(host)).toEqual(['Fond de carte', 'Relief'])
     expect(host.textContent).toContain('Imagerie')
     expect(host.textContent).toContain('Forêts')
     expect(host.textContent).not.toContain('Date des photos')

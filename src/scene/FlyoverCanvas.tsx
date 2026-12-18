@@ -39,7 +39,6 @@ import { HEMISPHERE_GROUND, HEMISPHERE_INTENSITY, HEMISPHERE_SKY, SKY_HORIZON_CO
 import { watchTouchGesture } from './touchGesture'
 import { TerrainLayer } from './TerrainLayer'
 import { TrackLines } from './TrackLines'
-import { ContourLayer } from './ContourLayer'
 import { MarkerValue } from './MarkerValueLabel'
 import { SnowLayer } from './SnowLayer'
 import { ForestLayer } from './ForestLayer'
@@ -191,7 +190,6 @@ export function FlyoverCanvas({ className, style }: FlyoverCanvasProps) {
             <GlacierLayer />
             <WaterLayer />
             <SnowLayer />
-            <ContourLayer />
             <ForestLayer />
             <RegionHighlight />
             <FlyoverRig />

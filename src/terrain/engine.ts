@@ -44,7 +44,6 @@ import {
   type SelectionParams,
   type TileFailureCause,
 } from './quadtree'
-import { applyContours } from './contourShader'
 import { applySnow } from './snowShader'
 import { applyImageryGrading } from './imageryGradingShader'
 import { buildTileUrl, hostOf } from './sources'
@@ -319,7 +318,6 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
       side: FrontSide,
     })
     applySnow(material)
-    applyContours(material)
     applyImageryGrading(material)
     return material
   }

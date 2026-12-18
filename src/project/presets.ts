@@ -68,7 +68,6 @@ export const PRESET_SCOPE_KEYS: Record<Exclude<PresetScope, 'tout'>, readonly (k
     'clouds',
     'water',
     'snow',
-    'contours',
     'forest',
   ],
   trace: ['trackColorBy', 'trackLegendAnchor', 'trackLegendShown', 'trackLegendFree', 'trackStyle', 'trackTail', 'trackRibbon', 'marker', 'markerValue'],

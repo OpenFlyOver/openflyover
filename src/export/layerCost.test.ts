@@ -11,7 +11,6 @@ const BASE: Settings = {
   clouds: { ...DEFAULT_SETTINGS.clouds, mode: 'meteo' },
   forest: { ...DEFAULT_SETTINGS.forest, enabled: true },
   water: { ...DEFAULT_SETTINGS.water, enabled: false },
-  contours: { ...DEFAULT_SETTINGS.contours, enabled: false },
   labels: { ...DEFAULT_SETTINGS.labels, waypoints: true },
   overlay: { ...DEFAULT_SETTINGS.overlay, enabled: true },
 }

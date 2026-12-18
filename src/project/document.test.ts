@@ -226,6 +226,14 @@ describe('serializeProject / parseProject', () => {
     expect(read({ ...ign, imageryGrading: DEFAULT_IMAGERY_GRADING })).toEqual(DEFAULT_IMAGERY_GRADING)
   })
 
+  it('opens a project saved with the removed « Courbes de niveau » without a warning, the setting dropped', () => {
+    const contours = { enabled: true, intervalM: 50, opacity: 0.6, color: '#ffffff' }
+    expect(sanitizeSettings({ contours })).toMatchObject({ invalid: [] })
+    const loaded = parseProject(JSON.stringify({ ...doc(), settings: { contours } }))
+    expect(loaded.warnings).toEqual([])
+    expect(loaded.settings).not.toHaveProperty('contours')
+  })
+
   it('opens a grading saved before the tint, shadows, highlights and vibrance with them at 0, and refuses one out of range', () => {
     const read = (grading: object) => sanitizeSettings({ grading })
     const old = { preset: 'personnalise', contrast: 0.2, saturation: 0.1, warmth: 0.3, vignette: 0.2 }

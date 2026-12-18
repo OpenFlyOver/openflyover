@@ -72,7 +72,7 @@ adding a setting needs no new version. The blocks, with their units:
 | `trackColorBy`, `trackLegendAnchor`, `trackLegendShown`, `trackLegendFree`, `trackStyle`, `marker`, `markerValue`, `trackTail`, `trackRibbon` | how the tracks and the progress marker are drawn |
 | `camera`, `flyoverDurationS`, `pacing`, `film` | the flight: camera style (distances as a multiplier, angles in degrees, smoothing in seconds); the duration at x1 in seconds; the transitions (`pacing`, seconds); the film on the timeline |
 | `labels`, `landmarks`, `race` | 3D labels (`kmStep` in km, `rangeKm` in km from the camera), OpenStreetMap landmarks (`maxDistanceM` in metres), ghost race and stages |
-| `weather`, `weatherScene`, `clouds`, `water`, `snow`, `contours`, `forest` | weather and its scene (strengths from 0 to 1), clouds, water, snow line, contour lines, trees |
+| `weather`, `weatherScene`, `clouds`, `water`, `snow`, `forest` | weather and its scene (strengths from 0 to 1), clouds, water, snow line, trees |
 | `overlay`, `video`, `poster` | the film's overlay and its widgets (free positions as a share of the safe area, sizes as a multiplier), the export (aspect, resolution, frame rate, quality), the poster |
 
 The film (`settings.film`) is the one block with its own lists, all positions along the track in metres of distance
@@ -95,8 +95,8 @@ The film (`settings.film`) is the one block with its own lists, all positions al
 
 Many things were added between these versions without a new version, because a missing key takes its default and a
 grown block is completed by its `SETTING_UPGRADES` line: the overlay widgets, the camera options, the lens, clouds,
-snow, contours, forest, poster, landmark density, `labels`, `trackStyle`, `marker`. Removed options follow the same
-rule (`landmarkTitles` and `camera.focalMm` simply go, a file that had a focal length other than 26 mm opens with the message
+snow, forest, poster, landmark density, `labels`, `trackStyle`, `marker`. Removed options follow the same
+rule (`landmarkTitles`, `contours` and `camera.focalMm` simply go, a file that had a focal length other than 26 mm opens with the message
 `project.doc.focalRemoved`; a removed imagery source opens in its successor).
 
 A default that changes is not a format change as long as a file can be told from a new project. A new project starts

@@ -47,7 +47,6 @@ import { IMAGERY_SOURCES, TERRAIN_SOURCES } from '../terrain/sources'
 import { isImageryDate } from '../terrain/imageryDates'
 import { isValidClouds, withCloudDefaults } from '../weather/sceneClouds'
 import { isValidMarkerValue } from '../scene/markerValue'
-import { isValidContours } from '../terrain/contours'
 import { isValidDemClean, withDemCleanDefaults } from '../terrain/demClean'
 import { IGN_IMAGERY_GRADING, isValidImageryGrading } from '../terrain/imageryGradingShader'
 import { isValidSnow } from '../weather/snowLine'
@@ -156,7 +155,6 @@ export const SETTING_CHECKS: { [K in keyof Settings]?: (value: Settings[K]) => b
   clouds: isValidClouds,
   water: (v) => v.strength >= 0 && v.strength <= 1,
   snow: isValidSnow,
-  contours: isValidContours,
   forest: isValidForest,
   trackColorBy: (v) => (TRACK_COLOR_MODES as readonly string[]).includes(v),
   trackLegendAnchor: (v) => (OVERLAY_ANCHORS as readonly string[]).includes(v),
@@ -318,7 +316,6 @@ const SETTING_SECTIONS: Partial<Record<keyof Settings, MessageKey>> = {
   imageryZoomOffset: 'shell.tab.carte',
   imageryGrading: 'shell.tab.carte',
   exaggeration: 'shell.tab.carte',
-  contours: 'shell.tab.carte',
   water: 'shell.tab.carte',
   forest: 'shell.tab.carte',
   landmarks: 'shell.tab.carte',

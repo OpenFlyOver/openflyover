@@ -213,7 +213,7 @@ if (imageryGradeOn > 0.0) {
 #endif
 `
 
-/** Extend the material of a tile after `applyContours` (the later a patch is applied, the nearer to the image it runs); every tile shares one program. */
+/** Extend the material of a tile after `applySnow` (the later a patch is applied, the nearer to the image it runs); every tile shares one program. */
 export function applyImageryGrading(material: MeshStandardMaterial): void {
   const previous = material.onBeforeCompile.bind(material)
   material.onBeforeCompile = (shader, renderer) => {
@@ -223,5 +223,5 @@ export function applyImageryGrading(material: MeshStandardMaterial): void {
     Object.assign(shader.uniforms, imageryGradingUniforms)
     shader.fragmentShader = fragmentHead + shader.fragmentShader.replace(chunk, `${chunk}\n${fragmentGrade}`)
   }
-  material.customProgramCacheKey = () => 'openflyover-terrain-snow-contours-imagery-grading'
+  material.customProgramCacheKey = () => 'openflyover-terrain-snow-imagery-grading'
 }

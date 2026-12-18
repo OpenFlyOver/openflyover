@@ -250,7 +250,7 @@ The video export (encoders, render queue, quality) and the poster.
   wait back to time the GPU.
 - **« Mesurer le coût des couches »** (Réglages › Diagnostic; `export/layerCost.ts` pure and tested, `layerCostRun.ts` the
   run on the device, loaded when the button is pressed): the time of an image with each layer off in turn (clouds, shadows,
-  atmosphere, forest, water, contour lines, 3D labels, overlay) and with half the pixels on each side, as a « Coût des
+  atmosphere, forest, water, 3D labels, overlay) and with half the pixels on each side, as a « Coût des
   couches » section added to the report (French, copied like the rest). It exists because Safari has no GPU timer
   (`hasGpuTimer`), so on an iPhone this is the only way to know which layer to lighten. Each measure is
   `WINDOW_FRAMES` (12) frames in the middle of the flight (`ExportRequest.window`, `ScheduleOptions.window`: the schedule keeps
