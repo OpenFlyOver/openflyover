@@ -3,12 +3,13 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { VideoEncoderKind } from '../platform/platform'
+import { useExportStore } from '../export/store'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { ExportPanel } from './ExportPanel'
 import { setPreferences } from './preferences'
 
 // the video encoder and the folder picker of the device, as each test sets them
-const device = vi.hoisted(() => ({ videoEncoder: 'webcodecs' as VideoEncoderKind, folders: true }))
+const device = vi.hoisted(() => ({ videoEncoder: 'webcodecs' as VideoEncoderKind, folders: true, share: null as ((file: File) => Promise<void>) | null }))
 vi.mock('../platform', async (importOriginal) => {
   const original = await importOriginal<typeof import('../platform')>()
   return {
@@ -18,6 +19,7 @@ vi.mock('../platform', async (importOriginal) => {
       return {
         ...web,
         capabilities: { ...web.capabilities, videoEncoder: device.videoEncoder, isDesktop: device.folders, canStreamToDisk: device.folders },
+        ...(device.share && { canShareFile: () => true, shareFile: device.share }),
       }
     },
   }
@@ -35,6 +37,8 @@ beforeEach(() => {
 afterEach(() => {
   device.videoEncoder = 'webcodecs'
   device.folders = true
+  device.share = null
+  useExportStore.getState().reset()
   document.body.innerHTML = ''
 })
 
@@ -95,6 +99,31 @@ describe('ExportPanel, « Vidéo »: what each output sets', () => {
     const { video } = await mount()
     expect(video().textContent).not.toContain('Encodage')
     expect(video().querySelector('[role="alert"]')).not.toBeNull()
+  })
+})
+
+describe('ExportPanel, the film once exported', () => {
+  const written = new File(['film'], 'sortie.mp4', { type: 'video/mp4' })
+  const done = () =>
+    useExportStore.setState({
+      phase: 'done',
+      result: { url: null, fileName: 'sortie.mp4', file: async () => written, mimeType: 'video/mp4', sizeBytes: 4, codec: 'mp4/avc', incompleteFrames: 0 },
+    })
+  const shareButton = (host: HTMLElement) => [...host.querySelectorAll('button')].find((b) => b.textContent === 'Partager')
+
+  it('« Partager » hands the file written to disk to the share sheet, where the browser shares files', async () => {
+    device.share = vi.fn(async () => undefined)
+    const { host } = await mount()
+    await act(async () => done())
+    await act(async () => shareButton(host)!.click())
+    expect(device.share).toHaveBeenCalledWith(written)
+  })
+
+  it('no « Partager » where the browser does not share files', async () => {
+    const { host } = await mount()
+    await act(async () => done())
+    expect(host.textContent).toContain('sortie.mp4')
+    expect(shareButton(host)).toBeUndefined()
   })
 })
 

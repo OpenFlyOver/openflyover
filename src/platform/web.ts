@@ -133,6 +133,7 @@ export async function writableOf(handle: FileSystemFileHandle, remove: () => Pro
   let state: 'open' | 'closed' | 'discarded' = 'open'
   return {
     fileName: handle.name,
+    file: () => handle.getFile(),
     write: (data, position) => writable.write({ type: 'write', data: data as Uint8Array<ArrayBuffer>, position }),
     async close() {
       await writable.close()
@@ -233,6 +234,13 @@ export function createWebPlatform(capabilities: Capabilities): Platform {
       return platform.saveFile(await produce(), options)
     },
     createWritableFile,
+    canShareFile: (fileName, mimeType) => !capabilities.sharesFiles && !!navigator.canShare?.({ files: [new File([], fileName, { type: mimeType })] }),
+    async shareFile(file) {
+      await navigator.share({ files: [file] }).catch((error: unknown) => {
+        // the sheet closed without a choice: nothing to report
+        if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+      })
+    },
     droppedFiles,
     tileCache: globalThis.caches ? createWebTileCache(globalThis.caches, globalThis.navigator?.storage) : null,
     projectLibrary: globalThis.caches ? createProjectLibrary(createWebLibraryFiles(globalThis.caches, globalThis.navigator?.storage)) : null,
