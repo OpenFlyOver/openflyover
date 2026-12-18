@@ -7,6 +7,7 @@ import type { AutoFilmId } from '../film/autoFilm'
 import { trackDays } from '../film/days'
 import { trackPathOf } from '../flyover/path'
 import { filmSequenceOf, filmTrackOf } from '../flyover/sequence'
+import type { MarkerFigure } from '../scene/markerSettings'
 import { followFlightTiming } from '../scene/usePacing'
 import { applySettings } from '../project/apply'
 import { getSettingsHistory } from '../project/history'
@@ -14,8 +15,11 @@ import { useAppStore } from '../state/store'
 import { t } from '../i18n'
 import { showToast } from './toast'
 
-/** Apply gabarit `id` to the film of the open project; false when there is no track to apply it to. */
-export function applyAutoFilm(id: AutoFilmId): boolean {
+/**
+ * Apply gabarit `id` to the film of the open project; false when there is no track to apply it to.
+ * `figure` (the activity read at the import) also becomes the marker, in the same undo step.
+ */
+export function applyAutoFilm(id: AutoFilmId, figure?: MarkerFigure): boolean {
   const { tracks, settings: before } = useAppStore.getState()
   const track = filmTrackOf(tracks, before.race)
   if (!track) return false
@@ -23,7 +27,8 @@ export function applyAutoFilm(id: AutoFilmId): boolean {
   const days = stages ? 0 : trackDays(trackPathOf(track), track.utcOffsetMin).length
   const history = getSettingsHistory()
   history.transaction(() => {
-    applySettings(autoFilmSettings(before, id, { days, stages }))
+    const from: typeof before = figure ? { ...before, marker: { ...before.marker, kind: 'figurine', figure } } : before
+    applySettings(autoFilmSettings(from, id, { days, stages }))
     // the texts and media attached to a stop follow the new duration
     followFlightTiming(before)
   })

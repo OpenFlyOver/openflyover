@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { buildTrack } from '../import/stats'
 import { getSettingsHistory } from '../project/history'
 import { DEFAULT_SETTINGS, resetAppStore, useAppStore } from '../state/store'
+import { figureOfActivity } from '../scene/markerSettings'
 import { applyAutoFilm } from './autoFilm'
+import { runImport } from './projectActions'
 import { useToastStore } from './toast'
 
 const rando = () =>
@@ -49,5 +51,32 @@ describe('applyAutoFilm', () => {
     useAppStore.getState().setSetting('exaggeration', 2)
     toast.action?.run()
     expect(useAppStore.getState().settings.exaggeration).toBe(2)
+  })
+})
+
+describe('the first track of a project', () => {
+  const importRando = (activityType?: string) => runImport([{ label: 'rando.gpx', run: async () => [{ ...rando(), activityType }] }])
+  const applied = () => useToastStore.getState().toasts.find((toast) => toast.text.includes('Standard 1 min'))
+
+  it('gets the « Standard » film and the marker of its activity, and the preview plays', async () => {
+    await importRando('cycling')
+    const { settings, playback } = useAppStore.getState()
+    expect(settings.flyoverDurationS + settings.film.opening.durationS + settings.film.closing.durationS).toBe(60)
+    expect(settings.marker).toMatchObject({ kind: 'figurine', figure: figureOfActivity('cycling') })
+    expect(playback.playing).toBe(true)
+  })
+
+  it('« Annuler » in the message gives the raw track back', async () => {
+    await importRando('cycling')
+    applied()!.action!.run()
+    expect(useAppStore.getState().settings).toEqual(DEFAULT_SETTINGS)
+  })
+
+  it('leaves the film alone when a track is added to it', async () => {
+    useAppStore.getState().addTracks([rando()])
+    await importRando('cycling')
+    expect(useAppStore.getState().settings).toEqual(DEFAULT_SETTINGS)
+    expect(useAppStore.getState().playback.playing).toBe(false)
+    expect(applied()).toBeUndefined()
   })
 })

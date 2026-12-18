@@ -22,6 +22,8 @@ export const AUTO_FILM_IDS = ['reel', 'resume', 'souvenir'] as const
 /** The line of a « Film automatique »: it draws itself as the marker goes, with a light glow of its own colour. */
 export const AUTO_FILM_TRACK = { drawOn: true, glow: true, glowIntensity: 0.4, glowWidth: 16 } as const
 export type AutoFilmId = (typeof AUTO_FILM_IDS)[number]
+/** The gabarit applied by itself to the first track of a project. */
+export const FIRST_AUTO_FILM: AutoFilmId = 'resume'
 
 export interface AutoFilmTemplate {
   /** the whole film, seconds: the opening shot, the flight and the closing shot (nights and stage transitions come on top) */
