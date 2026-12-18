@@ -27,7 +27,8 @@ beforeAll(() => {
     )) as unknown as typeof HTMLCanvasElement.prototype.getContext
   vi.stubGlobal('devicePixelRatio', 3)
   vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => setTimeout(() => f(0), 0))
-  vi.stubGlobal('cancelAnimationFrame', () => undefined)
+  // a real cancel: a draw asked just before an export starts must not run during it
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
 })
 
 afterEach(async () => {
