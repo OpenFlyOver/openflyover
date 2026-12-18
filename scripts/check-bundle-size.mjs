@@ -34,6 +34,6 @@ const gzip = files.reduce((sum, f) => sum + f.gzip, 0)
 for (const f of files.slice(0, 8)) console.log(`${kb(f.gzip).padStart(5)} kB gzip  ${kb(f.raw).padStart(5)} kB  ${f.name}`)
 console.log(`first screen: ${files.length} files, ${kb(raw)} kB, ${kb(gzip)} kB gzip (budget ${FIRST_SCREEN_GZIP_KB} kB gzip)`)
 if (gzip / 1000 > FIRST_SCREEN_GZIP_KB) {
-  console.error(`over the budget by ${kb(gzip - FIRST_SCREEN_GZIP_KB * 1000)} kB gzip: see « Loading (bundle splitting) » in ARCHITECTURE.md`)
+  console.error(`over the budget by ${kb(gzip - FIRST_SCREEN_GZIP_KB * 1000)} kB gzip: see « Loading (bundle splitting) » in docs/architecture/overview.md`)
   process.exit(1)
 }

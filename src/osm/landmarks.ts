@@ -5,7 +5,7 @@
  * `DEDUPE_RADIUS_M` and the best `maxCount` kept by `landmarkPriority` (a share of them kept for places, `PLACE_SHARE`),
  * ordered along the track. The pinned ones (`pinnedIds`) are exempt from the cap and the deduplication; the dismissed ones
  * are left out after the cap, so they do not free a slot for another.
- * See ARCHITECTURE.md "OpenStreetMap landmarks".
+ * See docs/architecture/data.md "OpenStreetMap landmarks".
  *
  * Priority range [0, 50): below the GPX waypoints and the climbs of the 3D labels. Peaks rank by elevation (a proxy for
  * prominence) and closeness, places by population. No React, no DOM, no network.

@@ -1,7 +1,7 @@
 /**
  * Music of the film (« Musique » lane): reading a sound file into the media table, its waveform, the volume of a
  * clip over time, the playback along the preview and the mix of the exported film (video clip sound included).
- * See ARCHITECTURE.md "Film and timeline", Music.
+ * See docs/architecture/film.md "Film and timeline", Music.
  *
  * Preview and export share the same volume breakpoints (`musicEnvelope`, fades, ducking), so both sound alike.
  * The export mix is deterministic, never real time (OfflineAudioContext over the exact film length).

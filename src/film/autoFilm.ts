@@ -3,7 +3,7 @@
  * camera, the pacing, the overlay style, the opening title and the closing card with their figures, the day or stage
  * cards and the format of the export. A gabarit only fills the settings that already exist (`autoFilmSettings`); what
  * the user wrote (titles, lines, credits, pictures) and the stops placed by hand are never touched. No music.
- * Pure module (no DOM, React or store): ARCHITECTURE.md "Automatic film".
+ * Pure module (no DOM, React or store): docs/architecture/film.md "Automatic film".
  */
 import { clamp } from '../core/math'
 import { withPlatformPreset } from '../export/schedule'

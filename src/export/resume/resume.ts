@@ -3,7 +3,7 @@
  * packets are stored one GOP (a key frame and the frames that follow it) per chunk, with a small manifest; the rule of
  * the resume point, the fingerprint that ties a stored export to its project, and the cleanup decision live here, with
  * no browser API. The storage (`storage.ts`), the recorder (`recorder.ts`) and the dialog are built on it.
- * See ARCHITECTURE.md « Resumable export ».
+ * See docs/architecture/desktop-mobile.md « Resumable export ».
  */
 
 /** A stored export older than this is deleted, whatever its project. */

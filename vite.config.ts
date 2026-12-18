@@ -131,7 +131,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 800,
     rolldownOptions: {
       // React changes less often than the app: its own file stays cached across releases. The heavy features
-      // (3D scene, export drawer, FIT decoder, mediabunny) are split by their dynamic import()s, see ARCHITECTURE.md.
+      // (3D scene, export drawer, FIT decoder, mediabunny) are split by their dynamic import()s, see docs/architecture/overview.md.
       output: { codeSplitting: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] } },
     },
   },

@@ -1,5 +1,5 @@
 /**
- * ForestLayer — trees on the forests of OpenStreetMap (osm/forest.ts), inside TerrainLayer. See ARCHITECTURE.md
+ * ForestLayer — trees on the forests of OpenStreetMap (osm/forest.ts), inside TerrainLayer. See docs/architecture/atmosphere.md
  * "Forests".
  *
  * `placeTrees` (scene/forestPoints.ts, pure) gives the trees in chunks of the ground; each chunk is two `InstancedMesh`

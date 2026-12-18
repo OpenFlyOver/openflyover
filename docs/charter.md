@@ -108,6 +108,6 @@ Le français d'abord, quatre autres langues ensuite. Des phrases courtes, à la 
 | Réussi | `--color-moss` / `--color-moss-light` | `#1D7A52` / `#72D6A4` |
 | Attention | `--color-amber` / `--color-amber-light` | `#86580A` / `#F4C75A` |
 
-Le thème sombre redéfinit les rôles : fond des panneaux `#0F1217`, cartes `#181C23`, champs et barres `#0A0C10`, texte `#EEF1F6`. Les contrastes mesurés sont dans `ARCHITECTURE.md`.
+Le thème sombre redéfinit les rôles : fond des panneaux `#0F1217`, cartes `#181C23`, champs et barres `#0A0C10`, texte `#EEF1F6`. Les contrastes mesurés sont dans `docs/architecture/interface.md`.
 
 La police des titres est `--font-heading` (Manrope), celle de la carte et de l'habillage `barlow` dans `OVERLAY_FONT_IDS`. L'accent par défaut est le bleu ; « Réglages » › « Apparence » permet toujours d'en choisir un autre. Les rayons sont `--radius-sm` (8 px) et `--radius-md` (14 px), les ombres `--shadow-card` et `--shadow-pop`. Le logo plat : `public/favicon.svg`. L'icône en verre : `src-tauri/icons/source/`. Les habillages du film ont leurs propres palettes et ne suivent pas cette charte.

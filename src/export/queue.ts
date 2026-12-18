@@ -3,7 +3,7 @@
  * the exact text of `serializeProject` taken when it was added (a later edit does not change its film), the formats
  * ticked in « Plusieurs formats » and its status. The queue is kept in the platform `storage` like the render history
  * (`parseQueue` never throws): a run cut short by closing the app comes back as « en attente », « interrompu », and starts
- * again from the first image (no resume inside a film). See ARCHITECTURE.md "Video export".
+ * again from the first image (no resume inside a film). See docs/architecture/export.md "Video export".
  *
  * Pure (tested): the stored form, `runQueue` (sequencing with an injected runner), `mergeQueue`. `runRenderQueue` drives
  * the app: it loads each snapshot the way « Ouvrir » does, renders its films through `exportJob` (batch.ts, one export at

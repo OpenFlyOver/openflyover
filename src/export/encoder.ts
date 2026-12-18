@@ -2,7 +2,7 @@
  * Video encoder — WebCodecs through mediabunny, writing the file in memory or, given a destination, straight to disk.
  * Codec choice (H.264, else HEVC, else VP9, else VP8: first one the GPU's encoder takes at the requested size, rate and
  * bitrate, else the first any encoder takes; or the codec chosen in « Encodage »), soundtrack and disk layout:
- * ARCHITECTURE.md "Video export".
+ * docs/architecture/export.md "Video export".
  *
  * On disk the MP4 has no fast start (`moov` after the frames, header size patched at the end): a plain MP4 every player
  * and editor reads, where a fragmented one is less widely supported.

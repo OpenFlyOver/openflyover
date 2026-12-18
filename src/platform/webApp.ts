@@ -1,7 +1,7 @@
 /**
  * Installable web app (website only, never in the desktop app): registers the service worker built from
  * `serviceWorker.js`, looks for a new one while the app is open, offers « Nouvelle version disponible » when it waits,
- * and tells iOS users once how to add the app to the home screen (iOS has no install prompt). See ARCHITECTURE.md "Installable web app".
+ * and tells iOS users once how to add the app to the home screen (iOS has no install prompt). See docs/architecture/desktop-mobile.md "Installable web app".
  */
 import { showToast } from '../ui/toast'
 import { getPlatform } from './index'

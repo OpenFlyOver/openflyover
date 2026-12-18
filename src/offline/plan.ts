@@ -1,6 +1,6 @@
 /**
  * Tiles an offline pack needs: the ones the terrain engine loads during a flyover of the tracks, limited to a
- * corridor for the fine levels. Pure (tested). See ARCHITECTURE.md "Offline packs".
+ * corridor for the fine levels. Pure (tested). See docs/architecture/data.md "Offline packs".
  *
  * The engine (quadtree.ts) splits a tile when one grid cell looks bigger than 3 px, i.e. when the camera comes closer
  * than about 6 x the tile's ground size (H = 1080 px). Along a flyover the camera stays near the track,

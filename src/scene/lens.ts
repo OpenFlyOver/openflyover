@@ -1,4 +1,4 @@
-/** « Objectif » setting (`settings.lens`) and the pure parts of its effects (ARCHITECTURE.md, « Objectif »). */
+/** « Objectif » setting (`settings.lens`) and the pure parts of its effects (docs/architecture/flyover-camera.md, « Objectif »). */
 import { withDefaults } from '../core/guards'
 import { clamp } from '../core/math'
 import type { FilmClock } from '../film/clock'

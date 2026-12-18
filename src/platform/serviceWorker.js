@@ -1,6 +1,6 @@
 /**
  * Service worker of the website (not of the desktop app), emitted as `sw.js` by vite.config.ts, which fills the three
- * constants below. Rules (ARCHITECTURE.md "Installable web app"):
+ * constants below. Rules (docs/architecture/desktop-mobile.md "Installable web app"):
  * - the app shell and the build files are precached at install, in a cache named after the build; a file with a
  *   fingerprint in its name (`assets/index-DJmkmaKt.js`) may come from the HTTP cache (the page has just loaded it),
  *   the others (page, worker, public files) are always asked of the network so that an update arrives;

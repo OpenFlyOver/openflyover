@@ -1,7 +1,7 @@
 /**
  * Pictures and video clips of the film's media lane, and the sound files of its music lane: the media table of the
  * project document, file access and decoding of the pictures (the clips: `video.ts`; the music: `audio.ts`).
- * See ARCHITECTURE.md "Film and timeline", Media.
+ * See docs/architecture/film.md "Film and timeline", Media.
  *
  * The table maps an id (`film.media[].src`) to the picture (downscaled JPEG data URL) or to the original clip / sound
  * bytes, so a project stays one self-contained file while the settings and the undo history only hold ids. An entry

@@ -1,6 +1,6 @@
 /**
  * Motion blur: radial speed blur, then the average of the export sub-frames or a trail while the preview plays
- * (ARCHITECTURE.md, « Objectif »).
+ * (docs/architecture/flyover-camera.md, « Objectif »).
  */
 import { BlendFunction, Effect, ShaderPass } from 'postprocessing'
 import { HalfFloatType, NoBlending, ShaderMaterial, Uniform, Vector2, WebGLRenderTarget } from 'three'

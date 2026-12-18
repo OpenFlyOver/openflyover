@@ -2,7 +2,7 @@
  * What a map layer (water, forests) fetches for each track of the film: one request per track, through the shared
  * Overpass queue and cache (osm/overpass.ts), kept by track id. A track that is removed (or whose points change), the
  * layer switched off or gone, gives its request up (`signal`): `sharedOverpassQuery` cancels a query once nobody waits
- * for it any more, so it no longer holds the single queue. See ARCHITECTURE.md "Several tracks".
+ * for it any more, so it no longer holds the single queue. See docs/architecture/track.md "Several tracks".
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Track } from '../core/types'

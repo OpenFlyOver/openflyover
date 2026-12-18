@@ -2,7 +2,7 @@
  * The ◀ ◇ ▶ group of the keys: go to the previous key, add a key at the playhead, go to the next key. One group per kind
  * of key, where its keys are set: the camera keys and the speed keys in the header of their timeline lane (`Timeline`),
  * the other parameters under their slider and the marker keys in the « Marqueur » section (`PanelKeys`, which follows
- * the playhead itself). ARCHITECTURE.md "Film and timeline", "Keyframes".
+ * the playhead itself). docs/architecture/film.md "Film and timeline", "Keyframes".
  */
 import type { ReactNode } from 'react'
 import type { FilmClock } from '../film/clock'

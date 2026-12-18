@@ -2,7 +2,7 @@
  * Poster layout as pure functions: boxes in pixels for the 3D view, the text panel and each text row, and text fitting
  * (shrunk, then cut with « … »). The box geometry depends only on the size, the style and which rows are present, never
  * on measured text: the size of the 3D view to render is known before the fonts are measured, and the drawing cannot
- * push a row onto its neighbour. See ARCHITECTURE.md "Poster".
+ * push a row onto its neighbour. See docs/architecture/export.md "Poster".
  *
  * Units: 1 u = 1 % of the shorter side. Portrait and square posters stack the view above the text; landscape ones put
  * the text in a column beside the view.

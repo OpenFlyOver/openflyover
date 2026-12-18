@@ -1,4 +1,4 @@
-/** Lens flare, atmosphere only (ARCHITECTURE.md, « Objectif »). */
+/** Lens flare, atmosphere only (docs/architecture/flyover-camera.md, « Objectif »). */
 import { BlendFunction, Effect } from 'postprocessing'
 import { Uniform, Vector2 } from 'three'
 import type { Texture, WebGLRenderTarget, WebGLRenderer } from 'three'

@@ -1,5 +1,5 @@
 /**
- * FlyoverCanvas — the React Three Fiber root of the viewer (layers and lighting: ARCHITECTURE.md "Atmosphere").
+ * FlyoverCanvas — the React Three Fiber root of the viewer (layers and lighting: docs/architecture/atmosphere.md "Atmosphere").
  *
  * Without the atmosphere the canvas is transparent over a CSS sky gradient, lit by a fixed hemisphere + a sun from
  * the south-east, and tone mapping is disabled (`flat`): orthophotos are display-referred already, a filmic curve

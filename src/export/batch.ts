@@ -2,7 +2,7 @@
  * Batch export (« Plusieurs formats »): the same film in several formats in one go, plus optionally a still image and
  * the poster. The jobs run one after the other through the export store (one export at a time, the view restored
  * after each, the tile cache shared). « Un film par trace »: the same films for each GPX / FIT file of a folder
- * (`trackFilms.ts`). See ARCHITECTURE.md "Video export".
+ * (`trackFilms.ts`). See docs/architecture/export.md "Video export".
  *
  * Pure (tested): the job list, the names, the estimate, the progress lines, `runBatch` and `runTrackFilms` (sequencing
  * with an injected runner). `exportJob` drives the real export store; the batch store keeps the selection and last run.

@@ -469,7 +469,7 @@ export function lastFilm<T extends RateEntry>(entries: readonly T[]): T | undefi
 }
 
 /**
- * Extra cost of the forest and snow layers on the time of a frame, as fractions of it. Where they come from (ARCHITECTURE « Forests »,
+ * Extra cost of the forest and snow layers on the time of a frame, as fractions of it. Where they come from (docs/architecture/atmosphere.md « Forests »,
  * « Snow »): the forests add about 16 % of triangles to the scene at 60 trees per hectare (130,000 trees in range, 15,000 in
  * view, +0.43 M over 2.7 M), taken as 15 % of the frame at that density and proportional to it; the snow is one more term in
  * the terrain's fragment shader, 3 %. Estimates, not measures: tile waiting and encoding, which they do not change, are

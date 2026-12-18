@@ -1,6 +1,6 @@
 /**
  * Terrain engine: owns the quadtree, streams DEM + imagery tiles, builds meshes into a THREE.Group and drives the
- * level of detail once per frame. Framework-agnostic (no React). Design: ARCHITECTURE.md "Terrain engine".
+ * level of detail once per frame. Framework-agnostic (no React). Design: docs/architecture/terrain.md "Terrain engine".
  *
  * Data access (fetcher, DEM decoding, height field, imagery compositing) is injected through `EngineDeps` so the engine
  * can be driven in tests without network, canvas or WebGL.

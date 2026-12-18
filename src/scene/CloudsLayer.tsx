@@ -1,6 +1,6 @@
 /**
  * CloudsLayer — volumetric clouds (`@takram/three-clouds`), inside the EffectComposer of AtmosphereLayer and before
- * its aerial perspective, which composites them over the scene (ARCHITECTURE.md "Volumetric clouds").
+ * its aerial perspective, which composites them over the scene (docs/architecture/atmosphere.md "Volumetric clouds").
  *
  * Every frame, at the sun date under the marker: coverage, altitudes and thinning from the weather of the outing or the
  * manual setting (weather/sceneClouds.ts); the clouds drift with the wind x film time (offsets set directly, no
