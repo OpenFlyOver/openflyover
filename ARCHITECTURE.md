@@ -45,7 +45,7 @@ the same code runs in the browser and in the Tauri desktop app with offline pack
 | `src/import/chain.ts` | track chaining (see "Track chaining") | `chainTracks(tracks): Track`, `chainOrder`, `chainName`, `replaceByChain`, `followEachOther`, `CHAIN_OFFER_MAX_GAP_MS` |
 | `src/import/tools/*` | track tools (see "Track tools"): pure functions on the segments of a track | `trim`, `cutSection`, `removeSpikes` / `findSpikes`, `removePauses` / `findPauses`, `simplify`, `reverse`, `shiftTime`, `trackToGpx` / `gpxFileName`, `withSegments` (`common.ts`) |
 | `src/import/routing.ts` | route drawn by hand (see "Drawn route"): legs along the paths | pure, tested: `ignCovers`, `ignUrl`, `osmUrl`, `parseRoute`, `routeLeg(from, to, profile, fetchJson, signal?)` (IGN for walkers in France, then OSRM FOSSGIS; null when nothing routes), `joinLegs` |
-| `src/import/index.ts` | entry point | `importFile(file: File, colorIndex?): Promise<Track[]>`, `importText(text, fileName, colorIndex?)`, `TRACK_COLORS`, `assignColors` |
+| `src/import/index.ts` | entry point | `importFile(file: File, colorIndex?): Promise<Track[]>` (a track file over `MAX_TRACK_FILE_BYTES`, 64 MB like the KML of a KMZ, is refused unread with its name, size and the limit), `importText(text, fileName, colorIndex?)`, `TRACK_COLORS`, `assignColors` |
 | `src/strava/*` | Strava import (see "Strava import") | `api.ts`: pure, tested: `authorizeUrl`, `tokenRequestBody`, `activitiesUrl`, `streamsUrl`, `callbackDomain`, `parseCallback`, `needsRefresh`, `tokensFromResponse`, `stravaError`, `StravaAuthError`; storage and requests: `loadApp`, `saveApp`, `forgetApp`, `loadTokens`, `disconnect`, `connect`, `listActivities`, `fetchStreams`; `track.ts`: `streamsToTrack`, `stravaActivityType`, `stravaSportLabel` |
 | `src/terrain/sources.ts` | source catalog | `TERRAIN_SOURCES: TerrainSource[]`, `IMAGERY_SOURCES: ImagerySource[]`, `buildTileUrl(source, key): string`, `getTerrainSource(id)`, `getImagerySource(id)`, `sourceCovers(source, bounds \| point)` |
 | `src/terrain/fetch.ts` | fetch + bitmap cache | `createTileFetcher(opts?: {concurrency?, maxEntries?, retryDelayMs?, storedTiles?}): TileFetcher`, `TileFetchError` (`status`, `url`), `isAbortError(e)`, `downloadTile(url, signal?, retryDelayMs?, priority?, retryNetworkErrors?)` (same retry policy), `TileTimeoutError`, `setStoredTileReader(reader)` + `StoredTileReader` (`covers`, `get`: offline packs read before the network) |
@@ -105,7 +105,7 @@ the same code runs in the browser and in the Tauri desktop app with offline pack
 | `src/scene/touchGesture.ts` | fingers moving the 3D view (lower pixel ratio, see "Device budget") | tested: `watchTouchGesture`, `TOUCH_SETTLE_MS` |
 | `src/offline/*` | offline tile packs (see "Offline packs") | pure, tested: `planOfflineTiles`, `packImageryLevel`, `splitDistanceM`, `CORRIDOR_WIDTHS_M`, `MAX_PACK_TILES` (`plan.ts`); `offlinePolicy`, `OFFLINE_POLICIES` (`policy.ts`); `startPackDownload`, `createDailyQuota` (`download.ts`); `createPackRegistry`, `createStoredTileReader`, `packIdFor`, `sourcePrefixes` (`packs.ts`); not pure: `useOfflineStore`, `installOfflineTiles`, `preparePack`, `pausePack`, `resumePack`, `cancelPack`, `deletePack` (`store.ts`), `OfflinePanel` (`src/ui`) |
 | `src/state/store.ts` | zustand state | `useAppStore`, `Settings`, `Playback`, `AppState`, `resetAppStore` |
-| `src/ui/*` + `src/App.tsx` | interface | `App` (shell); `shell.ts` (pure, tested: `frameRect`, `routeOpenedFiles`, `openedTracksAction`, `nextGridIndex`, `shellReducer`, `parseShellPrefs`, `effectiveProjectName`, `isProjectDirty`, `dismissSheet`, `BOTTOM_SHEET_QUERY`, `COMPACT_QUERY`); `SheetHandle`; `TopBar`, `Stage`, `icons.tsx` (`Icon`, `AspectIcon`); `projectActions.ts` (`saveProject`, `openProject`, `chooseFilesToOpen`, `saveExportedFile`, `importTrackFiles`, `runImport`, `loadSample`, `chainLoadedTracks`); `importFlow.ts` (import orchestration without React, tested); `openChoice.ts` + `OpenChoiceDialog.tsx` (« Que faire de ce fichier ? », see "Project"); `StatusBar.tsx` (see "Status bar"), `ErrorBoundary.tsx` |
+| `src/ui/*` + `src/App.tsx` | interface | `App` (shell); `shell.ts` (pure, tested: `frameRect`, `routeOpenedFiles`, `openedTracksAction`, `nextGridIndex`, `shellReducer`, `parseShellPrefs`, `effectiveProjectName`, `isProjectDirty`, `dismissSheet`, `BOTTOM_SHEET_QUERY`, `COMPACT_QUERY`); `SheetHandle`; `TopBar`, `Stage`, `icons.tsx` (`Icon`, `AspectIcon`); `projectActions.ts` (`saveProject`, `openProject`, `chooseFilesToOpen`, `saveExportedFile`, `importTrackFiles`, `runImport`, `loadSample`, `chainLoadedTracks`); `importFlow.ts` (import orchestration without React, tested); `openChoice.ts` + `OpenChoiceDialog.tsx` (« Que faire de ce fichier ? », see "Project"); `StatusBar.tsx` (see "Status bar"), `ErrorBoundary.tsx` + `errorToasts.ts` (see "Errors") |
 | `src/ui/primitives/*` | HeroUI wrappers: the only place that imports `@heroui/react` (see "Interface", « Primitives ») | `Button`, `Tip`, `Menu`, `Popover`, `Modal`, `Toast`, `Tabs` / `TabList` / `Tab` / `TabPanel`, `Disclosure`, `Switch`, `Checkbox`, `Chip`, `RadioGroup` / `Radio`, `ToggleButtonGroup`, `ColorField`, `Select`, `Slider`, `NumberField`, `TextField`, `DateField`, `TimeField`, `Titled`; `overlay.ts` (`isModalOpen`, `openDialog`, panel classes); `coarse.ts` (`useCoarsePointer`); `index.ts` exports them; the skins are `<name>.css` |
 | `src/ui/theme.css` + `utilities.css` + `src/index.css` | styling (see "Interface", « Styling ») | Tailwind setup, tokens (`@theme`), named variants and HeroUI imports (`theme.css`); `@utility` classes (`utilities.css`); reset and page base (`index.css`); `fonts.css`, `appearance.css` |
 
@@ -271,7 +271,9 @@ once it is still (see "Volumetric clouds", Quality); the export goes back to the
    WebView), where a bitmap is an `<img>` (`decodeWithImageElement`), where the worker cannot read pixels back
    (`unsupported`: the pool is dropped for good), where it errors or dies, or when a test injects `decodeDem`,
    `buildTileOffThread` resolves undefined and the engine decodes and meshes on the main thread as before (a bad tile
-   throws there, with its usual message). The worker script comes from the page's own origin (`worker-src 'self'` of the
+   throws there, with its usual message). A worker that holds a request for `WORKER_ANSWER_TIMEOUT_MS` (30 s; a tile
+   takes well under a second) is taken for dead (iOS can kill one without an `error` event): it is terminated and
+   replaced, and the tiles it held resolve undefined, so the page builds them. The worker script comes from the page's own origin (`worker-src 'self'` of the
    desktop CSP). The rebuild after an exaggeration change stays on the main thread, 4 tiles a frame.
 4. **Imagery** (`imagery.ts`): for the terrain tile (z,x,y) and `zoomOffset = k`, fetch the `2^k × 2^k` sub-tiles
    at z+k and draw them into a `tileSize·2^k` canvas → `CanvasTexture` (sRGB, mipmaps, anisotropy of the device budget: 16 on a computer, 4 on a phone or tablet; three clamps it to the graphics card's maximum). A cached bitmap is probed for a blank tile once (`WeakMap`), and a tile with nothing to draw gets no texture (grey colour, no canvas).
@@ -683,6 +685,16 @@ pointer (`appearance.css`).
   défaut · Annuler" (`resetSettings` returns a guarded undo: it only acts if the settings are still those it
   returned, so never on a later or earlier step; the message disappears on the next settings change).
   Also photos added to the timeline and placed where they were taken ("Annuler" puts them back at the playhead).
+- **Errors** (`ErrorBoundary.tsx`, `errorToasts.ts`): one boundary around the whole app (`main.tsx`: the last-resort card,
+  « Enregistrer le projet » / « Recharger »), and the same component with `zone` around the 3D view and its overlay
+  (`Stage`), each tab of the side panel, the inspector and the export drawer: a crash there shows "Cette partie n’a pas pu
+  s’afficher." with « Réessayer » (mounts the zone again) in its place, the rest of the shell stays usable. A lazy chunk
+  that could not be fetched (`isChunkLoadError`: an app left open across a release asks for files the server no longer has)
+  shows « Recharger » instead, as React keeps the failed import. `installErrorToasts` (`main.tsx`) listens to
+  `unhandledrejection` and `error` on `window`: one generic error toast at most every 5 s, nothing for an `AbortError` or
+  an `error` event without an error object (cross-origin « Script error. », « ResizeObserver loop »); a chunk failure, or
+  Vite's `vite:preloadError`, gives the toast « … rechargez la page » › « Recharger ». Nothing reloads by itself (unsaved
+  work), and nothing is kept from the console (no `preventDefault`).
 - **Drop anywhere**: `dragover` / `drop` on `window` (in `App`): `.gpx` / `.fit` files imported, `.opnflvr` (or an older `.json`) opened
   as a project (`openFiles`, routing `routeOpenedFiles`), full-screen veil "Déposez vos traces GPX ou FIT" (drop your GPX or FIT tracks)
   (`pointer-events: none`) during the drag (`isFileDrag`). A drop already handled (`defaultPrevented`: the timeline
@@ -2471,7 +2483,9 @@ The format of the file (document fields, units, what each version introduced, th
   to the track's elevation: ~10 °C of difference in the mountains), over the UTC days of the outing (±1 h) in a single request
   (`timezone=GMT`, `timeformat=unixtime`). Refused without a request: track without timestamps, start more than 16 days ahead or before 1940,
   outing longer than 31 days. An outing that ends after today goes through the **forecast** (see "Planned outing").
-  `visibility` is always null in the archive and is not requested.
+  `visibility` is always null in the archive and is not requested. A request, body included, is aborted after
+  `WEATHER_REQUEST_TIMEOUT_MS` (30 s) and fails like a network error, so a network that stops answering ends in an
+  error that "Failed fetches" tries again.
 - **Cache**: per rounded location and UTC day, in memory then `getPlatform().storage` (`openflyover.weather.v1`, ≤ 300 location-days, LRU,
   every access inside try/catch); days less than 7 days old are not persisted because the archive revises them.
 - **Series** (`src/weather/series.ts`, pure): 14 hourly variables per location (NaN if missing; `snowDepth`, in metres, was added with « Neige »: a day stored before it is fetched again). `weatherAt` interpolates
@@ -4244,7 +4258,8 @@ ticked ones.
   → `StravaAuthError`, tokens cleared, back to the "Se connecter" (connect) form. Client ID / Secret refused
   (`Application` error) → message, form kept. 429 → "100 par quart d'heure, 1 000 par jour" (100 per 15 minutes,
   1,000 per day). "Déconnecter" (disconnect) clears the tokens; "Oublier ces identifiants" (forget these credentials)
-  clears the application.
+  clears the application. Every request, body included, is aborted after `STRAVA_REQUEST_TIMEOUT_MS` (30 s) and fails
+  as « injoignable » (unreachable), so a network that stops answering never leaves the list or an import waiting.
 - **Activities**: `/athlete/activities`, 30 per page ("Plus" (more)), search by name among those loaded (the API has
   none). Import: one `ImportJob` per activity (`runImport` in `projectActions.ts`: colors, messages and chaining offer
   as for files), streams `latlng,time,altitude,heartrate,cadence,watts` (`key_by_type`) → `streamsToTrack` →

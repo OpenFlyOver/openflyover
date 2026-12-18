@@ -393,7 +393,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <section id="import">
   <div class="sec-head"><span class="num">03</span><h2>Importer une trace</h2></div>
   <ol class="steps">
-    <li><div><strong>Déposez un fichier.</strong> Faites glisser un ou plusieurs fichiers <code>.gpx</code> ou <code>.fit</code> n’importe où dans la fenêtre. L’écran d’accueil (« Votre sortie, vue du ciel ») dit en une phrase ce que fait l’application, présente les nouveautés de la dernière version (« Nouveau en … » ; un clic ouvre « Nouveautés »), donne, sur le site web, un lien vers l’application de bureau ; il propose aussi « Choisir un fichier », « Essayer avec l’exemple » (une vraie randonnée dans les Pyrénées ariégeoises, l’étang d’Ayguelongue et le pic de l’Homme), « Ouvrir un projet… » et, sous « Récents », vos derniers projets. Tant qu’aucune trace n’est chargée, la colonne n’affiche que « Projet » ; les autres onglets et « Exporter » apparaissent avec la première trace.</div></li>
+    <li><div><strong>Déposez un fichier.</strong> Faites glisser un ou plusieurs fichiers <code>.gpx</code> ou <code>.fit</code> n’importe où dans la fenêtre (64 Mo au plus par fichier). L’écran d’accueil (« Votre sortie, vue du ciel ») dit en une phrase ce que fait l’application, présente les nouveautés de la dernière version (« Nouveau en … » ; un clic ouvre « Nouveautés »), donne, sur le site web, un lien vers l’application de bureau ; il propose aussi « Choisir un fichier », « Essayer avec l’exemple » (une vraie randonnée dans les Pyrénées ariégeoises, l’étang d’Ayguelongue et le pic de l’Homme), « Ouvrir un projet… » et, sous « Récents », vos derniers projets. Tant qu’aucune trace n’est chargée, la colonne n’affiche que « Projet » ; les autres onglets et « Exporter » apparaissent avec la première trace.</div></li>
     <li><div><strong>Laissez la vue la cadrer.</strong> La caméra cadre la trace. En France ou en Suisse, l’imagerie passe aux photos aériennes de l’IGN ou de swisstopo, sauf si vous avez déjà choisi une source.</div></li>
     <li><div><strong>Ajoutez-en d’autres si besoin.</strong> « Ajouter » dans la liste des traces ajoute des traces : « Fichiers GPX, FIT, IGC ou KML… » ou « Activités Strava… ». « Ouvrir » (<kbd>Ctrl+O</kbd>) accepte une trace ou un projet enregistré ; quand un projet avec des traces est ouvert, ouvrir ou déposer un fichier GPX, FIT, IGC ou KML demande « Que faire de ce fichier ? » : ajouter la trace à ce projet, commencer un nouveau projet avec elle, ou annuler.</div></li>
   </ol>
@@ -839,6 +839,10 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <details>
       <summary>Où sont gardés mes préréglages et mes projets ?</summary>
       <div class="answer"><p>Dans le stockage du navigateur (ou dans le dossier propre à l’application de bureau). Pour déplacer un projet vers une autre machine, utilisez « Enregistrer » et copiez le fichier <code>.opnflvr</code>.</p></div>
+    </details>
+    <details>
+      <summary>Une partie de l’écran affiche « Cette partie n’a pas pu s’afficher ».</summary>
+      <div class="answer"><p>Seule cette partie a échoué, le reste de l’application fonctionne : « Réessayer » l’affiche à nouveau. Si le message propose « Recharger », une nouvelle version est sans doute en ligne : enregistrez votre projet si besoin, puis rechargez la page.</p></div>
     </details>
   </div>
 </section>
