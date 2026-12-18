@@ -53,6 +53,8 @@ const DEDUP_ELE_M = 200
 const PERSIST_AFTER_DAYS = 7
 const STORAGE_KEY = 'openflyover.weather.v1'
 const MAX_STORED_DAYS = 300
+/** A request (answer and body) that outlasts this fails like a network error, then is retried (`state/retry.ts`). */
+export const WEATHER_REQUEST_TIMEOUT_MS = 30_000
 
 const DAY_MS = 86_400_000
 const HOUR_MS = 3_600_000
@@ -360,6 +362,23 @@ function tooManyMessage(reason: unknown): string {
 }
 
 async function requestArchive(fetchFn: typeof fetch, url: string, signal?: AbortSignal): Promise<unknown> {
+  // a network that stops answering must not hold the weather for ever, over the body as well
+  const hung = new AbortController()
+  const timer = setTimeout(() => hung.abort(), WEATHER_REQUEST_TIMEOUT_MS)
+  const onAbort = () => hung.abort()
+  signal?.addEventListener('abort', onAbort, { once: true })
+  try {
+    return await readArchive(fetchFn, url, hung.signal)
+  } catch (e) {
+    if (hung.signal.aborted && !signal?.aborted) throw new WeatherError('error', t('weather.err.network'))
+    throw e
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', onAbort)
+  }
+}
+
+async function readArchive(fetchFn: typeof fetch, url: string, signal: AbortSignal): Promise<unknown> {
   let response: Response
   try {
     response = await fetchFn(url, { signal })
