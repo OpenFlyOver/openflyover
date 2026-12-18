@@ -5,7 +5,7 @@
  *
  * The recorder watches the export store: the run starts at `begin` (phase 'rendering', after every confirmation
  * dialog), so its wall-clock time is the render alone; it ends on done / error / canceled. Batches go through the same
- * store, one entry per file. Still images are not recorded.
+ * store, one entry per file. Still images and drafts are not recorded.
  */
 import { create } from 'zustand'
 import { getPlatform } from '../platform'
@@ -72,8 +72,8 @@ export function installExportHistory(now: () => number = () => performance.now()
     if (state.phase === previous.phase) return
     if (state.phase === 'rendering') {
       const { request } = state
-      // a still image is not recorded, nor a measure of the cost of the layers (`probe`)
-      run = request && !request.still && !request.probe ? { request, startedAt: now(), settings: useAppStore.getState().settings } : null
+      // a still image is not recorded, nor a measure of the cost of the layers (`probe`), nor a draft (« Réutiliser » would put back its cheap quality, its time would skew the estimate)
+      run = request && !request.still && !request.probe && !request.draft ? { request, startedAt: now(), settings: useAppStore.getState().settings } : null
       return
     }
     const outcome = OUTCOMES[state.phase]

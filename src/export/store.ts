@@ -73,6 +73,8 @@ export interface ExportRequest {
    * The caller also sets « Export de test sans encodage » so that nothing is encoded.
    */
   probe?: boolean
+  /** « Brouillon rapide » (`draftRequest`): clouds at their cheapest even when chosen by hand, one render per frame, nothing kept to resume, nothing in the history of renders */
+  draft?: boolean
 }
 
 export interface ExportResult {
@@ -239,6 +241,36 @@ export function overlayBaseName(name: string): string {
   return `${name} habillage`
 }
 
+/** Short side and frame rate of a « Brouillon rapide ». */
+export const DRAFT_SHORT_SIDE = 360
+export const DRAFT_FPS = 15
+
+/**
+ * « Brouillon rapide »: the same film (duration, pacing, overlay and texts, aspect) made cheap, to check the framing,
+ * the pacing and the texts before the final render. Only the request changes: the user's settings are not touched.
+ */
+export function draftRequest(request: Omit<ExportRequest, 'id'>): Omit<ExportRequest, 'id'> {
+  const scale = Math.min(1, DRAFT_SHORT_SIDE / Math.min(request.width, request.height))
+  // even sizes: the video encoders refuse odd ones
+  const even = (n: number) => Math.max(2, 2 * Math.round((n * scale) / 2))
+  return {
+    ...request,
+    // 360 on the short side, about 1/9 of the pixels of a 1080p film; same aspect, so the overlay keeps its layout
+    width: even(request.width),
+    height: even(request.height),
+    // half the frames of 30 i/s or fewer: the pacing still reads
+    fps: Math.min(request.fps, DRAFT_FPS),
+    // the lowest tier: the lowest clouds and bitrate (the clouds chosen by hand and the sub-frames: `draft`)
+    quality: 'standard',
+    // a bitrate set by hand for the final film would be far too large for this size
+    ...(request.encoding && { encoding: { ...request.encoding, bitrateMbps: null } }),
+    // a draft is not continued after a failure: it is quick to start again
+    resumeStored: false,
+    baseName: `${request.baseName} brouillon`,
+    draft: true,
+  }
+}
+
 let nextId = 1
 
 const IDLE = {
@@ -354,7 +386,8 @@ export const useExportStore = create<ExportState>()((set, get) => ({
 
   complete(result) {
     const { request, timings, frameCount, secondsPerMegapixel } = get()
-    const rate = request && !request.still ? filmRate(timings, frameCount, request.width, request.height) : null
+    // a draft's speed says nothing of the final film's
+    const rate = request && !request.still && !request.draft ? filmRate(timings, frameCount, request.width, request.height) : null
     set({ phase: 'done', request: null, cancelRequested: false, etaS: null, result, secondsPerMegapixel: rate ?? secondsPerMegapixel })
   },
 

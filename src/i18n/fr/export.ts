@@ -222,6 +222,8 @@ export default {
   'panel.noCodecChosen': 'Cet appareil ne sait pas encoder en {codec} à {width} × {height} pixels : choisissez le codec « Automatique ».',
   'panel.exportOverlay': "Exporter l'habillage",
   'panel.exportVideo': 'Exporter la vidéo',
+  'panel.draft': 'Brouillon rapide',
+  'panel.draftHint': 'Brouillon rapide : le film entier en petite image au rendu grossier, pour vérifier le cadrage, le rythme et les textes.',
   'panel.progressAria': "Progression de l'export",
   'panel.preparing': 'Préparation…',
   'panel.preloading': 'Préparation des images de carte du film : {done} / {total}',

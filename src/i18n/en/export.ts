@@ -224,6 +224,8 @@ const messages: Messages['export'] = {
   'panel.noCodecChosen': 'This device cannot encode in {codec} at {width} × {height} pixels: choose the “Automatic” codec.',
   'panel.exportOverlay': 'Export the overlay',
   'panel.exportVideo': 'Export the video',
+  'panel.draft': 'Quick draft',
+  'panel.draftHint': 'Quick draft: the whole film in a small, rough image, to check the framing, the pacing and the texts.',
   'panel.progressAria': 'Export progress',
   'panel.preparing': 'Preparing…',
   'panel.preloading': "Preparing the film's map images: {done} / {total}",

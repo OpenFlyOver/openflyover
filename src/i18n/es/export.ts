@@ -224,6 +224,8 @@ const messages: Messages['export'] = {
   'panel.noCodecChosen': 'Este dispositivo no puede codificar en {codec} a {width} × {height} píxeles: elige el códec «Automático».',
   'panel.exportOverlay': 'Exportar los gráficos',
   'panel.exportVideo': 'Exportar el vídeo',
+  'panel.draft': 'Borrador rápido',
+  'panel.draftHint': 'Borrador rápido: la película entera en imagen pequeña y tosca, para comprobar el encuadre, el ritmo y los textos.',
   'panel.progressAria': 'Progreso de la exportación',
   'panel.preparing': 'Preparando…',
   'panel.preloading': 'Preparando las imágenes de mapa de la película: {done} / {total}',

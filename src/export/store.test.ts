@@ -4,6 +4,7 @@ import {
   EMPTY_TIMINGS,
   MEMORY_WARN_BYTES,
   chooseVideoDestination,
+  draftRequest,
   warnsInMemory,
   estimateRemainingS,
   exportRenderScale,
@@ -68,6 +69,35 @@ describe('helpers', () => {
 
   it('names the overlay alone after the track', () => {
     expect(videoFileName(overlayBaseName('Tour du Mont-Blanc'), '.webm')).toBe('Tour du Mont-Blanc habillage.webm')
+  })
+
+  it('« Brouillon rapide »: the same film, aspect and overlay, at a lower size, frame rate and quality', () => {
+    const encoding = { bitrateMbps: 40, codec: 'avc' as const, keyframeIntervalS: 2, audioKbps: 192 }
+    const progressAt = (t: number) => t / 30
+    const film = { ...REQUEST, width: 1920, height: 1080, fps: 30, quality: 'max' as const, durationS: 30, progressAt, holdStartS: 1, holdEndS: 2, encoding, overlayOnly: false, resumeStored: true }
+    const before = structuredClone({ ...film, progressAt: undefined })
+    const draft = draftRequest(film)
+    expect(draft).toMatchObject({ width: 640, height: 360, fps: 15, quality: 'standard', draft: true, resumeStored: false })
+    expect(draft.encoding).toEqual({ ...encoding, bitrateMbps: null })
+    // the film itself: duration, pacing, holds, overlay
+    expect(draft).toMatchObject({ durationS: 30, progressAt, holdStartS: 1, holdEndS: 2, overlayOnly: false })
+    expect(videoFileName(draft.baseName, '.mp4')).toBe('Tour brouillon.mp4')
+    // the request it came from (and so the settings it was built from) is untouched
+    expect({ ...film, progressAt: undefined }).toEqual(before)
+    // portrait and 4:5 keep their aspect, even sizes; a film already small is not enlarged
+    expect(draftRequest({ ...REQUEST, width: 1080, height: 1920 })).toMatchObject({ width: 360, height: 640 })
+    expect(draftRequest({ ...REQUEST, width: 1080, height: 1350 })).toMatchObject({ width: 360, height: 450 })
+    expect(draftRequest(REQUEST)).toMatchObject({ width: 320, height: 180, fps: 10 })
+  })
+
+  it('a draft leaves no speed for the estimate of the next film', () => {
+    const store = useExportStore.getState()
+    store.start(draftRequest(REQUEST))
+    const { id } = useExportStore.getState().request!
+    store.begin(id, 10, 0)
+    store.reportFrame(10, 1000, { ...EMPTY_TIMINGS, renderMs: 1000 })
+    store.complete(RESULT)
+    expect(useExportStore.getState().secondsPerMegapixel).toBeNull()
   })
 
   it('knows the busy phases', () => {
