@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from '../state/store'
-import { PRESETS_STORAGE_KEY, PRESET_SCOPE_KEYS, createPresetStore, getPresetStore, presetSettings } from './presets'
+import { PRESETS_STORAGE_KEY, PRESET_SCOPE_KEYS, createPresetStore, getPresetStore, mergePresets, parsePresetsFile, presetSettings, serializePresets } from './presets'
 
 function memoryStorage(initial?: string) {
   const data = new Map<string, string>()
@@ -66,6 +66,36 @@ describe('createPresetStore', () => {
     const stored = JSON.parse(localStorage.getItem(PRESETS_STORAGE_KEY) ?? '[]') as { name: string }[]
     expect(stored.map((p) => p.name)).toEqual(['Ancien', 'Nouveau'])
     localStorage.removeItem(PRESETS_STORAGE_KEY)
+  })
+})
+
+describe('presets file', () => {
+  it('takes every preset to another device and back as it was', () => {
+    const store = createPresetStore(memoryStorage())
+    store.save('Vue aérienne', { ...DEFAULT_SETTINGS, exaggeration: 2 })
+    store.save('Plan large', DEFAULT_SETTINGS, 'prise-de-vue')
+    const other = createPresetStore(memoryStorage())
+    expect(mergePresets(other, parsePresetsFile(serializePresets(store.list())))).toEqual({ added: ['Plan large', 'Vue aérienne'], replaced: [], stored: true })
+    expect(other.list()).toEqual(store.list())
+  })
+
+  it('refuses any other JSON: a project, the stored list, another kind, a newer version, not JSON at all', () => {
+    for (const text of ['{oops', '[{"name":"a","settings":{}}]', '{"name":"Tour","settings":{}}', '{"kind":"other","version":1,"presets":[]}', '{"kind":"openflyover-presets","version":2,"presets":[]}']) {
+      expect(() => parsePresetsFile(text)).toThrow('Ce fichier ne contient pas de préréglages OpenFlyover.')
+    }
+    // the invalid entries of a presets file are left out, the others kept
+    const mixed = JSON.stringify({ kind: 'openflyover-presets', version: 1, presets: [{ name: '  ok ', settings: {} }, { name: 3 }, { name: 'x', scope: 'tout-et-rien', settings: {} }] })
+    expect(parsePresetsFile(mixed)).toEqual([{ name: 'ok', settings: {} }])
+  })
+
+  it('replaces a preset of the same name and says which, so that « Annuler » can put it back', () => {
+    const store = createPresetStore(memoryStorage())
+    store.save('A', { ...DEFAULT_SETTINGS, exaggeration: 2 }, 'carte')
+    const [old] = store.list()
+    const { added, replaced } = mergePresets(store, [{ name: 'A', scope: 'carte', settings: { exaggeration: 3 } }, { name: 'B', settings: {} }])
+    expect(added).toEqual(['B'])
+    expect(replaced).toEqual([old])
+    expect(store.list().map((p) => [p.name, p.settings.exaggeration])).toEqual([['A', 3], ['B', undefined]])
   })
 })
 
