@@ -2,6 +2,18 @@ export default {
   title: 'Nouveautés',
   hint: 'Ce qui a changé dans OpenFlyover, version après version.',
   version: 'Version {version}',
+  'v11.film.title': 'Votre premier film, tout seul',
+  'v11.film.text': 'Ajoutez une trace et un film d’une minute démarre seul. Choisissez Court, Standard ou Long, puis Partagez-le à la fin de l’export.',
+  'v11.ui.title': 'Une interface plus claire',
+  'v11.ui.text': 'Un mot par notion, une recherche pour chaque réglage, la visite guidée à la demande. Un export raté propose Réessayer.',
+  'v11.draft.title': 'Brouillon rapide',
+  'v11.draft.text': 'Un bouton exporte tout le film en basse qualité, pour le vérifier vite. Vos réglages ne bougent pas.',
+  'v11.files.title': 'Des fichiers qui voyagent',
+  'v11.files.text':
+    'Ouvrez une trace depuis l’explorateur de fichiers dans l’application pour ordinateur. Passez vos préréglages d’un appareil à l’autre dans un fichier.',
+  'v11.colours.title': 'Couleurs des images de la carte',
+  'v11.colours.text':
+    'Luminosité, contraste, température et plus pour les images aériennes, avec des curseurs plus fins. L’eau est plate, les courbes de niveau ont disparu.',
   'v10.film.title': 'Votre sortie en film 3D',
   'v10.film.text':
     'Déposez une trace GPX, FIT, IGC ou KML : OpenFlyover la survole en 3D, sur le vrai relief et les photos aériennes ouvertes de son pays. Six styles de caméra, une ouverture, une clôture, des arrêts et des panoramas 360°.',

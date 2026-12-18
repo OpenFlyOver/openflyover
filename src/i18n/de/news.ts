@@ -4,6 +4,18 @@ const messages: Messages['news'] = {
   title: 'Neuheiten',
   hint: 'Was sich in OpenFlyover geändert hat, Version für Version.',
   version: 'Version {version}',
+  'v11.film.title': 'Ihr erster Film, von allein',
+  'v11.film.text':
+    'Fügen Sie eine Strecke hinzu, und ein Film von einer Minute startet von selbst. Wählen Sie Kurz, Standard oder Lang und teilen Sie ihn nach dem Export.',
+  'v11.ui.title': 'Eine klarere Oberfläche',
+  'v11.ui.text': 'Ein Wort pro Begriff, eine Suche für jede Einstellung, die Führung auf Wunsch. Ein fehlgeschlagener Export bietet Wiederholen an.',
+  'v11.draft.title': 'Schneller Entwurf',
+  'v11.draft.text': 'Eine Taste exportiert den ganzen Film in niedriger Qualität, zum schnellen Prüfen. Ihre Einstellungen bleiben unverändert.',
+  'v11.files.title': 'Dateien, die mitreisen',
+  'v11.files.text':
+    'Öffnen Sie eine Strecke aus dem Datei-Explorer in der Desktop-App. Bringen Sie Ihre Voreinstellungen in einer Datei auf ein anderes Gerät.',
+  'v11.colours.title': 'Farben der Kartenbilder',
+  'v11.colours.text': 'Helligkeit, Kontrast, Temperatur und mehr für die Luftbilder, mit feineren Reglern. Das Wasser ist glatt, die Höhenlinien sind weg.',
   'v10.film.title': 'Ihre Tour als 3D-Film',
   'v10.film.text':
     'Ziehen Sie einen GPX-, FIT-, IGC- oder KML-Track hinein: OpenFlyover überfliegt ihn in 3D, über dem echten Gelände und den offenen Luftbildern seines Landes. Sechs Kamerastile, eine Eröffnung, ein Abschluss, Stopps und 360°-Panoramen.',
