@@ -102,12 +102,6 @@ const messages: Messages['film'] = {
   'auto.resume.name': 'Standard 1 min',
   'auto.souvenir.name': 'Lungo 1 min 30',
   'auto.souvenir.hint': 'Orizzontale 16:9, 1 min 30, esportazione YouTube HD: camera tranquilla, soste ai passi, alle cime e ai luoghi attraversati, schede di giorno o di tappa, contatori, titolo di apertura e scheda di chiusura.',
-  'auto.afterImport': 'Film automatico…',
-  'activity.title': 'Quale attività?',
-  'activity.hint': 'È selezionata l’attività letta dal file. La camera, il marcatore, la grafica e la durata del film si adattano. Tutto resta modificabile in seguito.',
-  'activity.apply': 'Applica',
-  'activity.skip': 'Salta',
-  'activity.applied': 'Film «{name}» applicato. Tutto resta modificabile.',
   // ---- Film automatique: the gabarit cards (src/ui/AutoFilmDialog.tsx)
   'auto.card.formatVertical': '9:16 Reels',
   'auto.card.formatWide': '16:9 YouTube',

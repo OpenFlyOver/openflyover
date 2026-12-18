@@ -102,11 +102,14 @@ const MODAL = '[role="dialog"][data-modal]'
 const modalClosed = (page) => until(page, (selector) => !document.querySelector(selector), MODAL)
 
 /** Clicks the first visible button whose text contains `text`. */
-/** « Quelle activité ? » opens after the first track of a project (`ActivityDialog`): « Passer » keeps the film as it is. */
-async function skipActivity(page, press = (button) => button.click()) {
-  const skip = await page.waitForSelector('[role="dialog"] button::-p-text(Passer)', { visible: true, timeout: STEP_MS })
-  await press(skip)
-  await page.waitForSelector('[role="dialog"] button::-p-text(Passer)', { hidden: true, timeout: STEP_MS })
+/**
+ * The first track of a project gets the « Standard » film and plays (`runImport`). The scenarios are written for the raw
+ * track at rest: the film is paused, then « Annuler » in its message takes it back.
+ */
+async function rawTrack(page, act = (button) => button.click()) {
+  await press(page, 'button[aria-label="Mettre en pause"]', act)
+  await press(page, '[data-testid="toast"] button::-p-text(Annuler)', act)
+  await page.waitForSelector('[data-testid="toast"] button::-p-text(Annuler)', { hidden: true, timeout: STEP_MS })
 }
 
 async function clickButton(page, text, timeout = STEP_MS) {
@@ -314,7 +317,7 @@ const SCENARIOS = [
       assert(homeTabs.join() === 'projet', `onglets de l'accueil : ${homeTabs.join(', ')}`)
       assert(!(await page.$('[data-testid="topbar-export"]')), '« Exporter » est affiché sans trace')
       await clickButton(page, "Essayer avec l'exemple")
-      await skipActivity(page)
+      await rawTrack(page)
       await until(page, () => {
         const lane = document.querySelector('[role="group"][aria-label="Plans"]')
         const text = lane?.textContent ?? ''
@@ -1187,7 +1190,7 @@ const SCENARIOS = [
         await page.goto(url, { waitUntil: 'domcontentloaded', timeout: STEP_MS })
         const tap = (selector) => press(page, selector, (button) => button.tap())
         await tap("button::-p-text(Essayer avec l'exemple)")
-        await skipActivity(page, (button) => button.tap())
+        await rawTrack(page, (button) => button.tap())
         // the timeline is open under the preview, its playhead in the middle
         await page.waitForSelector('[data-testid="timeline"][data-centred] [role="group"][aria-label="Plans"] [data-testid="timeline-block"]', { visible: true, timeout: STEP_MS })
         /**

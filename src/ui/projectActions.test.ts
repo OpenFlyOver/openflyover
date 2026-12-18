@@ -578,8 +578,6 @@ describe('openFiles with a project that holds tracks', () => {
     await done
     await vi.waitFor(() => expect(names()).toEqual(['a']), IMPORTED)
     expect(useAppStore.getState().settings.exaggeration).toBe(DEFAULT_SETTINGS.exaggeration)
-    // the first import of a project: the message offers « Film automatique »
-    expect(useToastStore.getState().toasts.some((toast) => toast.action?.label === 'Film automatique…')).toBe(true)
   })
 
   it('a new project with unsaved changes asks « Fermer sans enregistrer ? » first; « Annuler » keeps everything', async () => {

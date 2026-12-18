@@ -2266,11 +2266,10 @@ The interface and the texts drawn into the films and posters exist in **French**
   `pinAim.test.ts` (the turn in `computeFilmView`; a frame is the same alone or after others), `pinLayout.test.ts`,
   `labelModel.test.ts` (the setting and its migration).
 
-## Activity at import
+## The film at import
 
-- **What**: after the first import into an empty project (`runImport`, `src/ui/projectActions.ts`: `first`), `proposeActivity(figureOfActivity(first track))` fills `useActivityProposal` (`src/ui/activityProposal.ts`). `App.tsx` then loads `ActivityDialog` (`React.lazy`, the first screen is at its bundle budget): a grid of the 17 `MARKER_FIGURES` with their `FigureIcon`, the guess chosen; « Appliquer » or « Passer » (or closing) empties the proposal. Opening a saved project, or importing into a project that has tracks, never proposes.
-- **The films** (`src/film/activityFilms.ts`, pure): `ACTIVITY_FILMS` maps each figure to a `CAMERA_PRESETS` id, an overlay style and a flight duration; `activityFilmSettings(settings, figure)` returns the settings with that camera, the marker as a figurine of the figure, the style (`withStyleLayout`, the texts untouched) and the duration. The video format is not touched. Applying (`applyActivityFilm`) is the path of « Film automatique »: `applySettings` in one history transaction, `followFlightTiming`, a message with « Annuler ».
-- **Tests**: `film/activityFilms.test.ts` (every figure has a film made of existing values), `ui/ActivityDialog.test.tsx` (choose, skip, once only).
+- **What**: after the first import into an empty project (`runImport`, `src/ui/projectActions.ts`: `first`), `applyAutoFilm(FIRST_AUTO_FILM, figureOfActivity(first track))` applies the « Standard » gabarit with the marker of the activity read from the file, in one undo step, then `setPlaying(true)` starts the preview. Nothing is asked. Opening a saved project, or importing into a project that has tracks, changes no setting.
+- **Tests**: `ui/autoFilm.test.ts` (« the first track of a project »).
 
 ## Automatic film (« Film automatique »)
 
@@ -2307,11 +2306,9 @@ The interface and the texts drawn into the films and posters exist in **French**
   `getSettingsHistory().transaction`, `followFlightTiming` (texts and media attached to a stop follow the new duration), `setFreeFraming(false)`
   when the aspect changes (like a platform chip), then a message with « Annuler » that undoes only while nothing else has
   changed since. Applying it again replaces its own choices; the result is the same whichever gabarit came before.
-  **Second entry point**: the dialog has one open state, `useAutoFilmOpen` (`src/ui/autoFilmOpen.ts`, `setAutoFilmOpen`), read by
-  `AutoFilmSection` (always mounted: the tab panels are force-mounted) so that there is one dialog and one logic. `runImport`
-  (`projectActions.ts`) gives the success message of an import an action « Film automatique… » (`film.auto.afterImport`) that calls
-  `setAutoFilmOpen(true)`, only when the app had no track before the import (not when a track is added to a film). The home screen
-  (`EmptyState`) says in one sentence under the sample button (`home.empty.autoFilm`) that it exists; no button there, there is no track yet.
+  `figure` (optional) also sets the marker in the same step: `runImport` (`projectActions.ts`) passes it with `FIRST_AUTO_FILM` for the
+  first track of a project (« The film at import »). The dialog has one open state, `useAutoFilmOpen` (`src/ui/autoFilmOpen.ts`). The home screen
+  (`EmptyState`) says in one sentence under the sample button (`home.empty.autoFilm`) that the film is made at import.
   Strings: `film.auto.*` (five languages), « Nouveautés ». Tests: `film/autoFilm.test.ts`, `ui/autoFilm.test.ts`,
   `ui/CameraPanel.test.tsx`.
 
