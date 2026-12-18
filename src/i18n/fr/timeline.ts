@@ -110,7 +110,7 @@ export default {
   'zoom.fitTip': 'Voir tout le film',
   'magnet.off': 'Désactiver l’aimantation',
   'magnet.on': 'Activer l’aimantation',
-  'magnet.onTip': 'Aimantation : les blocs s’alignent sur les bords, les centres, la tête de lecture…, l’habillage sur le centre de l’aperçu et les autres éléments (Alt pendant un glissement : l’inverse)',
+  'magnet.onTip': 'Aimantation : les blocs s’alignent sur les bords et la tête de lecture (Alt pendant un glissement : l’inverse)',
   'magnet.offTip': 'Aimantation désactivée (Alt pendant un glissement : l’activer)',
   'fold.unfold': 'Déplier les pistes',
   'fold.fold': 'Replier les pistes',

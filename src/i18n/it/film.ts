@@ -100,7 +100,7 @@ const messages: Messages['film'] = {
   'express.vertical': 'Verticale 9:16',
   'express.activity': 'Attività',
   'express.customize': 'Personalizza',
-  'express.customizeHint': 'Apre l’editor completo su questo film: tutte le schede di impostazioni e la timeline. Non si perde nulla. Per tornare qui: Impostazioni › Modalità dell’interfaccia › Principiante.',
+  'express.customizeHint': 'Apre l’editor completo su questo film, senza perdere nulla. Per tornare qui: Impostazioni › Modalità dell’interfaccia › Principiante.',
   'auto.intro': 'Tutto resta modificabile in seguito, e «Annulla» riporta indietro.',
   'auto.apply': 'Applica',
   'auto.applyNamed': 'Applica il modello «{name}»',

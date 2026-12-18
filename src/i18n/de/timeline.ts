@@ -112,7 +112,7 @@ const messages: Messages['timeline'] = {
   'zoom.fitTip': 'Ganzen Film sehen',
   'magnet.off': 'Einrasten deaktivieren',
   'magnet.on': 'Einrasten aktivieren',
-  'magnet.onTip': 'Einrasten: Die Blöcke richten sich an Rändern, Mitten, Abspielkopf… aus, das Overlay an der Mitte der Vorschau und den anderen Elementen (Alt beim Ziehen: umgekehrt)',
+  'magnet.onTip': 'Einrasten: Die Blöcke richten sich an Rändern und am Abspielkopf aus (Alt beim Ziehen: umgekehrt)',
   'magnet.offTip': 'Einrasten deaktiviert (Alt beim Ziehen: aktivieren)',
   'fold.unfold': 'Spuren ausklappen',
   'fold.fold': 'Spuren einklappen',

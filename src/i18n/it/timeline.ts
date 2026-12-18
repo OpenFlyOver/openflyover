@@ -112,7 +112,7 @@ const messages: Messages['timeline'] = {
   'zoom.fitTip': 'Mostra tutto il film',
   'magnet.off': 'Disattiva l’aggancio',
   'magnet.on': 'Attiva l’aggancio',
-  'magnet.onTip': 'Aggancio: i blocchi si allineano a bordi, centri, testina di lettura…, l’overlay al centro dell’anteprima e agli altri elementi (Alt durante un trascinamento: il contrario)',
+  'magnet.onTip': 'Aggancio: i blocchi si allineano ai bordi e alla testina di lettura (Alt durante un trascinamento: il contrario)',
   'magnet.offTip': 'Aggancio disattivato (Alt durante un trascinamento: attivarlo)',
   'fold.unfold': 'Espandi le corsie',
   'fold.fold': 'Comprimi le corsie',

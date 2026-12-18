@@ -82,9 +82,9 @@ const messages: Messages['landmarks'] = {
   hideAll: 'Alle ausblenden',
   keepPinned: 'Nur „Immer“ behalten',
   keepPinnedTip: 'Verwirft alle anderen Landmarken, ohne neue vorzuschlagen',
-  hint: 'Öffnen Sie die Karte, um die Landmarken zu wählen: Ein Klick stellt eine ein (Auto, Immer, Nie) und gibt ihr einen „Stopp“ (der Film hält dort für die angegebene Zeit an).',
+  hint: 'Ein Klick auf eine Landmarke auf der Karte stellt sie ein (Auto, Immer, Nie) und gibt ihr einen „Stopp“.',
   labelsWhere: 'Ihre 3D-Beschriftungen (Größe, Reichweite, Farben) werden unter Overlay › 3D-Beschriftungen eingestellt.',
-  hintAuto: 'Automatische Stopps (⋯ Filmoptionen, auf der Timeline): die hier angezeigten überquerten Pässe und nahen Gipfel ergeben einige Stopps, die markantesten zuerst; Typen, Dichte oder Abstand ändern sie, einen zu bearbeiten friert sie ein.',
+  hintAuto: 'Die hier angezeigten Pässe und Gipfel ergeben einige automatische Stopps (⋯ Filmoptionen). Eine zu bearbeiten friert sie ein.',
   'map.open': 'Auf Karte und Profil wählen',
   'map.title': 'Landmarken entlang des Tracks',
   'map.profile': 'Höhenprofil: Klicken, um zu einem Punkt zu springen',
@@ -145,13 +145,13 @@ const messages: Messages['landmarks'] = {
   'record.thermal': '+{value} m/s',
   // the switch and the recomputation of the records
   'records.enable': 'Rekorde der Tour',
-  'records.tip': 'Die Höchstleistungen der Tour, aus der Spur berechnet: je ein 3D-Etikett und, bei den wichtigsten, ein automatischer Stopp. Ausgeschaltet sind sie ausgeblendet, nichts wird gelöscht.',
+  'records.tip': 'Die Höchstleistungen der Tour, aus dem Track berechnet: je ein 3D-Etikett. Ausgeschaltet sind sie ausgeblendet.',
   'records.recompute': 'Rekorde neu berechnen',
   'records.recomputeTip': 'Liest die Spur erneut und gleicht dann die automatischen Stopps des Films mit den Rekorden ab: Ihre eigenen Stopps bleiben, wo sie sind.',
   'records.removed': { one: '{count} Rekord entfernt', other: '{count} Rekorde entfernt' },
   'records.added': { one: '{count} Rekord hinzugefügt', other: '{count} Rekorde hinzugefügt' },
   'records.unchanged': 'Nichts hat sich geändert',
-  hintRecords: 'Rekorde sind die Höchstleistungen der Tour (steilster Anstieg, schnellste Abfahrt, höchster Punkt…): Sie werden aus der Spur selbst berechnet, und von Hand korrigierte Zahlen ändern sie nicht. Anstiege, Abfahrten und Kilometer lassen die Flugabschnitte aus, die ihren eigenen besten Aufwind und ihre größte Höhe über Grund haben. Nur der steilste Anstieg, der höchste Punkt, die schnellste Abfahrt und der beste Aufwind ergeben einen automatischen Stopp; die anderen bleiben Etiketten.',
+  hintRecords: 'Rekorde werden aus dem Track berechnet: Zahlen von Hand zu korrigieren ändert sie nicht.',
   metaRecord: 'km {km}',
 }
 

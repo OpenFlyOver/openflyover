@@ -112,7 +112,7 @@ const messages: Messages['timeline'] = {
   'zoom.fitTip': 'See the whole film',
   'magnet.off': 'Turn snapping off',
   'magnet.on': 'Turn snapping on',
-  'magnet.onTip': 'Snapping: blocks align with edges, centres, the playhead…, the overlay with the centre of the preview and the other elements (Alt while dragging: the opposite)',
+  'magnet.onTip': 'Snapping: blocks align to edges and the playhead (Alt while dragging: the opposite)',
   'magnet.offTip': 'Snapping off (Alt while dragging: turn it on)',
   'fold.unfold': 'Expand the lanes',
   'fold.fold': 'Collapse the lanes',

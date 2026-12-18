@@ -98,7 +98,7 @@ export default {
   'express.vertical': 'Vertical 9:16',
   'express.activity': 'Activité',
   'express.customize': 'Personnaliser',
-  'express.customizeHint': 'Ouvre l’éditeur complet sur ce film : tous les onglets de réglages et la timeline. Rien n’est perdu. Pour revenir ici : Réglages › Mode de l’interface › Débutant.',
+  'express.customizeHint': 'Ouvre l’éditeur complet sur ce film, sans rien perdre. Retour ici : Réglages › Mode de l’interface › Débutant.',
   'auto.intro': 'Tout reste modifiable ensuite, et « Annuler » revient en arrière.',
   'auto.apply': 'Appliquer',
   'auto.applyNamed': 'Appliquer le gabarit « {name} »',

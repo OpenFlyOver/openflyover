@@ -100,7 +100,7 @@ const messages: Messages['film'] = {
   'express.vertical': 'Hochformat 9:16',
   'express.activity': 'Aktivität',
   'express.customize': 'Anpassen',
-  'express.customizeHint': 'Öffnet den vollständigen Editor mit diesem Film: alle Einstellungs-Tabs und die Zeitleiste. Nichts geht verloren. Zurück hierher: Einstellungen › Modus der Oberfläche › Einsteiger.',
+  'express.customizeHint': 'Öffnet den vollständigen Editor mit diesem Film, nichts geht verloren. Zurück hierher: Einstellungen › Modus der Oberfläche › Einsteiger.',
   'auto.intro': 'Danach bleibt alles änderbar, und „Rückgängig“ nimmt es zurück.',
   'auto.apply': 'Anwenden',
   'auto.applyNamed': 'Vorlage „{name}“ anwenden',
