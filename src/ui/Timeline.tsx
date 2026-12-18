@@ -1137,7 +1137,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     if (added) editFilm(() => added)
     else showToast({ kind: 'error', text: t('timeline.noRoom') })
   }
-  /** photos and clips added at the playhead, one after the other (one undo step); offers to place photos on the track */
+  /** photos and clips added at the playhead, one after the other (one undo step); the photos taken along the track are then placed there */
   const addMediaFiles = async (files: readonly File[]) => {
     const images = files.filter(isMediaFile)
     const others = files.length - images.length
@@ -1197,18 +1197,24 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
         : syncs.length === 1
           ? ` ${t(videos === 1 ? 'timeline.filmed.single' : 'timeline.filmed.oneOf')}`
           : ` ${t('timeline.filmed.many', { count: syncs.length })}`
-    /** photos placed, clips synced with the film clock of the moment (one undo step) */
-    const place = () =>
+    // the photos taken along the track go where the marker passes there, in an undo step of their own
+    if (n > 0) editFilm((f) => ({ film: placements.reduce((g, p) => updateMedia(g, p.id, { startS: p.startS }), f) }))
+    const placed = useAppStore.getState().settings
+    /** back at the playhead, only while nothing else has changed since */
+    const unplace = () => {
+      if (useAppStore.getState().settings === placed) getSettingsHistory().undo()
+    }
+    /** clips synced with the film clock of the moment (one undo step) */
+    const sync = () =>
       editFilm((f) => {
         const clockNow = filmClockFor(getFilmSource())
-        const placed = placements.reduce((g, p) => updateMedia(g, p.id, { startS: p.startS }), f)
-        return { film: syncs.reduce((g, c) => syncClip(g, c.id, c.sync, path, clockNow, c.fileS) ?? g, placed) }
+        return { film: syncs.reduce((g, c) => syncClip(g, c.id, c.sync, path, clockNow, c.fileS) ?? g, f) }
       })
     const what = formatList([photos > 0 ? t('timeline.photoCount', { count: photos }) : '', videos > 0 ? t('timeline.videoCount', { count: videos }) : ''].filter(Boolean))
     showToast({
       kind: errors || unsupported ? 'info' : 'success',
       text: `${t('timeline.mediaAdded', { count: read.length, what })}${located}${filmed}${errors}${unsupported}`,
-      action: n + syncs.length > 0 ? { label: n > 0 ? t('timeline.placeOnRoute') : t('timeline.syncWithRoute'), run: place } : undefined,
+      action: syncs.length > 0 ? { label: t('timeline.syncWithRoute'), run: sync } : n > 0 ? { label: t('common.undo'), run: unplace } : undefined,
     })
   }
   /** sound files added after the music already there (one undo step); offers to fit the film to the music */

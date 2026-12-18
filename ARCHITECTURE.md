@@ -682,7 +682,7 @@ pointer (`appearance.css`).
   prête", failure, "Export annulé"), "Réglages remis par
   défaut · Annuler" (`resetSettings` returns a guarded undo: it only acts if the settings are still those it
   returned, so never on a later or earlier step; the message disappears on the next settings change).
-  Also photos added to the timeline ("Placer sur le parcours" (place on the route) as the action).
+  Also photos added to the timeline and placed where they were taken ("Annuler" puts them back at the playhead).
 - **Drop anywhere**: `dragover` / `drop` on `window` (in `App`): `.gpx` / `.fit` files imported, `.opnflvr` (or an older `.json`) opened
   as a project (`openFiles`, routing `routeOpenedFiles`), full-screen veil "Déposez vos traces GPX ou FIT" (drop your GPX or FIT tracks)
   (`pointer-events: none`) during the drag (`isFileDrag`). A drop already handled (`defaultPrevented`: the timeline
@@ -2103,7 +2103,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   (`photoFilmTime`, pure): track point closest to the position (within 2 km; on an out-and-back, the
   recorded pass closest to the time, `nearestOnPath`), otherwise the point recorded at the photo's time (timestamped
   track, 15 min tolerance at the ends, `distanceAtTime`); film time = `clock.timeAtProgress(distance /
-  length)`. The message (toast) offers "Placer sur le parcours" (one more undo step).
+  length)`. The photos that have such a time are placed there at once, in an undo step of their own after the one that added them; the message (toast) says so and offers "Annuler" (guarded: only while nothing else changed). The others stay at the playhead.
 - **Videos** (`src/film/video.ts`): MP4, WebM or QuickTime (`isMediaFile`: type `video/*`, or extension `.mp4`,
   `.m4v`, `.mov`, `.webm` without a type), of at most `MAX_VIDEO_BYTES` (50 MB), with a clear message beyond that: the file is kept
   as is (no cheap way to shrink it in the page) so the project stays a single file, on the web as on the
@@ -2130,7 +2130,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   (`distanceAtTime` → `clock.timeAtProgress`); a video started before the outing begins at the start of the flight, `inS` skips the
   earlier part; duration: when following the flyover, until passing the point recorded at its end (or the end of the outing), otherwise
   its length in the file from there, at most its current duration; nothing outside the outing or without times. Offered by the
-  toast on addition ("Caler sur le parcours" (sync to the route), or "Placer sur le parcours" when there are photos as well: a single undo
+  toast on addition ("Caler sur le parcours" (sync to the route): a single undo
   step, clock at that moment) and by the inspector ("Calage sur le parcours" block: filming time, approximate
   flag, "Caler" (sync) / "Recaler" (resync) button, "Décalage de l'horloge (s)" (clock offset) and "Suivre la vitesse du survol" (follow the flyover speed) checkbox, which
   resync immediately, `syncClip`; outside the outing, only `sync` is kept and a message says so). The placement is not
