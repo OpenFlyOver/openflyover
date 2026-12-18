@@ -274,6 +274,14 @@ table.wide { min-width: 640px; }
 .faq details[open] summary::before { content: "−"; }
 .faq .answer { padding: 0 16px 14px calc(16px + 1.2em + 8px); display: grid; gap: 8px; }
 
+/* option tables, folded under one line: the page stays short and nothing is lost */
+.fold { border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.fold summary { cursor: pointer; padding: 10px 16px; font-weight: 600; list-style: none; display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 8px; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: "+"; font-family: var(--font-mono); color: var(--accent-ink); }
+.fold[open] summary::before { content: "−"; }
+.fold .table-wrap { margin: 0 16px 14px; }
+
 footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16px; font-size: var(--step--1); color: var(--ink-soft); }
 /* screenshots */
 .shot img { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
@@ -532,21 +540,24 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Set it on the right and read the effect: distance, ascent, duration and points before → after.</div></li>
     <li><div>Click "Appliquer". "Annuler", in the window or in the message, puts the track back.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
-      <tbody>
-        <tr><td>"Rogner le début et la fin" (trim)</td><td>Cuts before the real start or after the finish. Drag on the profile or use the two sliders. The remaining times are kept.</td></tr>
-        <tr><td>"Retirer une section" (remove a section)</td><td>Removes a stretch in the middle. "Relier en ligne droite" joins both sides. "Couper en deux morceaux" draws and counts nothing between them.</td></tr>
-        <tr><td>"Supprimer les pics GPS" (remove spikes)</td><td>Removes points thrown far away: at least 100 m, more than 4 times your usual speed. "Seuil" makes it stricter or more tolerant.</td></tr>
-        <tr><td>"Retirer les pauses" (remove pauses)</td><td>Removes the stops (within 15 m for more than 2 minutes), lists them and brings the later times forward. Needs times.</td></tr>
-        <tr><td>"Simplifier"</td><td>Removes aligned points, within 2 m by default. A warning appears beyond 8 m.</td></tr>
-        <tr><td>"Inverser le sens" (reverse)</td><td>Runs the track backwards. Times stay increasing.</td></tr>
-        <tr><td>"Décaler l'heure" (shift the time)</td><td>Shifts every time, or sets a new start date and time. Weather and snow follow. Needs times.</td></tr>
-        <tr><td>"Exporter la trace en GPX"</td><td>Saves the retouched track, with heart rate, cadence, power and temperature if it had them.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (8 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>"Rogner le début et la fin" (trim)</td><td>Cuts before the real start or after the finish. Drag on the profile or use the two sliders. The remaining times are kept.</td></tr>
+          <tr><td>"Retirer une section" (remove a section)</td><td>Removes a stretch in the middle. "Relier en ligne droite" joins both sides. "Couper en deux morceaux" draws and counts nothing between them.</td></tr>
+          <tr><td>"Supprimer les pics GPS" (remove spikes)</td><td>Removes points thrown far away: at least 100 m, more than 4 times your usual speed. "Seuil" makes it stricter or more tolerant.</td></tr>
+          <tr><td>"Retirer les pauses" (remove pauses)</td><td>Removes the stops (within 15 m for more than 2 minutes), lists them and brings the later times forward. Needs times.</td></tr>
+          <tr><td>"Simplifier"</td><td>Removes aligned points, within 2 m by default. A warning appears beyond 8 m.</td></tr>
+          <tr><td>"Inverser le sens" (reverse)</td><td>Runs the track backwards. Times stay increasing.</td></tr>
+          <tr><td>"Décaler l'heure" (shift the time)</td><td>Shifts every time, or sets a new start date and time. Weather and snow follow. Needs times.</td></tr>
+          <tr><td>"Exporter la trace en GPX"</td><td>Saves the retouched track, with heart rate, cadence, power and temperature if it had them.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>A tool retouches the track of the project, never the original file. A tool that would change nothing says so.</li>
     <li>Stops, camera keyframes and speed sections follow the track.</li>
@@ -558,18 +569,21 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <section id="multi">
   <div class="sec-head"><span class="num">06</span><h2>Several tracks, stages, year in review</h2></div>
   <p>From two tracks on, "Plusieurs traces" (several tracks), in the "Trace" tab, chooses how the film plays them.</p>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Choice</th><th>The film</th></tr></thead>
-      <tbody>
-        <tr><td>"La première" (the first)</td><td>Flies over the first track and draws the others. This is the default.</td></tr>
-        <tr><td>"À la suite" (one after another)</td><td>Flies over every track in the order of the list. Each is a stage, with its colour, its name and its figures.</td></tr>
-        <tr><td>"En parallèle" (side by side)</td><td>Replays the tracks together, like a ghost race.</td></tr>
-        <tr><td>"Bilan" (year in review)</td><td>Draws the outings of a season one after another, seen from above.</td></tr>
-        <tr><td>"Enchaîner en une seule trace" (chain)</td><td>Merges the tracks in the order of their start time: one colour, one set of figures. "Annuler" in the message.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (5 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Choice</th><th>The film</th></tr></thead>
+        <tbody>
+          <tr><td>"La première" (the first)</td><td>Flies over the first track and draws the others. This is the default.</td></tr>
+          <tr><td>"À la suite" (one after another)</td><td>Flies over every track in the order of the list. Each is a stage, with its colour, its name and its figures.</td></tr>
+          <tr><td>"En parallèle" (side by side)</td><td>Replays the tracks together, like a ghost race.</td></tr>
+          <tr><td>"Bilan" (year in review)</td><td>Draws the outings of a season one after another, seen from above.</td></tr>
+          <tr><td>"Enchaîner en une seule trace" (chain)</td><td>Merges the tracks in the order of their start time: one colour, one set of figures. "Annuler" in the message.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>The flyover, the weather, the landmarks and the climbs follow the first track.</li>
     <li>The arrow of another track makes it the first. Its colour chip changes its colour.</li>
@@ -581,21 +595,24 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Set in "Plusieurs traces" the transition and the card shared by all stages.</div></li>
     <li><div>Click a block of the "Étapes" (stages) track, or a card of the "Textes" track, to set that one apart.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Passage"</td><td>"Coupe" (cut), "Fondu au noir" (fade to black, the default) or "Fondu au blanc" (fade to white). The film stops for its "Durée", 1.5 s by default.</td></tr>
-        <tr><td>"Passer la nuit" (spend the night)</td><td>On by default. Shows the night between two stages of two different days, with dusk and dawn.</td></tr>
-        <tr><td>"Revoir l'étape finie" (review the stage)</td><td>The camera rises for a few seconds at the end of the stage to show all of it.</td></tr>
-        <tr><td>"Une carte au début de chaque étape"</td><td>Shows or hides every card. "Automatique": the name, "Étape 2 sur 3" and the ticked figures (date, distance, ascent, duration, start time, weather).</td></tr>
-        <tr><td>"Mon texte" (my text)</td><td>Your text, with {name} {n} {count} {date} {distance} {ascent}. Position, size, colours and duration are set in the same place.</td></tr>
-        <tr><td>"Réglage commun…", "Réglage propre…"</td><td>Says whether a block follows the shared setting. "Reprendre le réglage commun" brings it back to it.</td></tr>
-        <tr><td>"Utiliser pour toutes les transitions"</td><td>Makes one transition the shared transition.</td></tr>
-        <tr><td>"Durée du survol" of a stage</td><td>Fixes the duration of that stage. The others keep their share. "Durée automatique" undoes it.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (8 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Passage"</td><td>"Coupe" (cut), "Fondu au noir" (fade to black, the default) or "Fondu au blanc" (fade to white). The film stops for its "Durée", 1.5 s by default.</td></tr>
+          <tr><td>"Passer la nuit" (spend the night)</td><td>On by default. Shows the night between two stages of two different days, with dusk and dawn.</td></tr>
+          <tr><td>"Revoir l'étape finie" (review the stage)</td><td>The camera rises for a few seconds at the end of the stage to show all of it.</td></tr>
+          <tr><td>"Une carte au début de chaque étape"</td><td>Shows or hides every card. "Automatique": the name, "Étape 2 sur 3" and the ticked figures (date, distance, ascent, duration, start time, weather).</td></tr>
+          <tr><td>"Mon texte" (my text)</td><td>Your text, with {name} {n} {count} {date} {distance} {ascent}. Position, size, colours and duration are set in the same place.</td></tr>
+          <tr><td>"Réglage commun…", "Réglage propre…"</td><td>Says whether a block follows the shared setting. "Reprendre le réglage commun" brings it back to it.</td></tr>
+          <tr><td>"Utiliser pour toutes les transitions"</td><td>Makes one transition the shared transition.</td></tr>
+          <tr><td>"Durée du survol" of a stage</td><td>Fixes the duration of that stage. The others keep their share. "Durée automatique" undoes it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Other ways to order: <kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, the up arrow of a track, or dragging a stage block on the timeline.</li>
     <li>With a finger, press the handle for a moment first.</li>
@@ -640,21 +657,24 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <section id="view">
   <div class="sec-head"><span class="num">07</span><h2>Look around and play</h2></div>
   <p>The 3D view is handled with the mouse and the film plays from the timeline.</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Action</th><th>How</th></tr></thead>
-      <tbody>
-        <tr><td>Orbit, pan, zoom</td><td>Left drag, right drag, wheel.</td></tr>
-        <tr><td>Back to the overview</td><td>Crosshair button at the top right of the view, or <kbd>F</kbd>.</td></tr>
-        <tr><td>Play or pause</td><td>▶ in the timeline, or <kbd>Space</kbd>. ■ goes back to the start.</td></tr>
-        <tr><td>Move in time</td><td>Click or drag on the profile. <kbd>←</kbd> <kbd>→</kbd>: 1 s, 5 s with <kbd>Shift</kbd>. <kbd>Home</kbd>, <kbd>End</kbd>.</td></tr>
-        <tr><td>Go to a place</td><td>Click the track in the 3D view.</td></tr>
-        <tr><td>Change the playback speed</td><td>From ×0.5 to ×4.</td></tr>
-        <tr><td>Mute</td><td>Speaker button. It mutes playback only, the export keeps the sound.</td></tr>
-        <tr><td>Open the menu of the view</td><td>Right click: "Ajouter un arrêt ici" (stop), "Ajouter un texte ici" (text), "Point d'intérêt ici" (point of interest), "Accélérer / ralentir ici" (speed).</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (8 rows)</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>Orbit, pan, zoom</td><td>Left drag, right drag, wheel.</td></tr>
+          <tr><td>Back to the overview</td><td>Crosshair button at the top right of the view, or <kbd>F</kbd>.</td></tr>
+          <tr><td>Play or pause</td><td>▶ in the timeline, or <kbd>Space</kbd>. ■ goes back to the start.</td></tr>
+          <tr><td>Move in time</td><td>Click or drag on the profile. <kbd>←</kbd> <kbd>→</kbd>: 1 s, 5 s with <kbd>Shift</kbd>. <kbd>Home</kbd>, <kbd>End</kbd>.</td></tr>
+          <tr><td>Go to a place</td><td>Click the track in the 3D view.</td></tr>
+          <tr><td>Change the playback speed</td><td>From ×0.5 to ×4.</td></tr>
+          <tr><td>Mute</td><td>Speaker button. It mutes playback only, the export keeps the sound.</td></tr>
+          <tr><td>Open the menu of the view</td><td>Right click: "Ajouter un arrêt ici" (stop), "Ajouter un texte ici" (text), "Point d'intérêt ici" (point of interest), "Accélérer / ralentir ici" (speed).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>While paused, you orbit freely around the marker.</li>
     <li>"Revenir à la vue du film" (the clapperboard) puts the camera back where the film places it.</li>
@@ -697,17 +717,20 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Move the slider, or type the value below.</div></li>
     <li><div>Read the detail under the duration, for example "Film : 44 s · 1 arrêt".</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Durée"</td><td>The "Durée du survol", from 15 s to 10 min, to the second.</td></tr>
-        <tr><td>"Vitesse du marqueur"</td><td>The average speed of the marker, as "× votre allure réelle" (times your real pace) or in km/h. A track with no times has km/h only.</td></tr>
-        <tr><td>"Garder la durée du survol"</td><td>Ticked by default: stops and speed sections are taken out of the duration. Unticked, they come on top.</td></tr>
-        <tr><td>"Durée des changements de vitesse"</td><td>How gently the marker slows down and starts again around stops, pauses and speed sections.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (4 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Durée"</td><td>The "Durée du survol", from 15 s to 10 min, to the second.</td></tr>
+          <tr><td>"Vitesse du marqueur"</td><td>The average speed of the marker, as "× votre allure réelle" (times your real pace) or in km/h. A track with no times has km/h only.</td></tr>
+          <tr><td>"Garder la durée du survol"</td><td>Ticked by default: stops and speed sections are taken out of the duration. Unticked, they come on top.</td></tr>
+          <tr><td>"Durée des changements de vitesse"</td><td>How gently the marker slows down and starts again around stops, pauses and speed sections.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>"× votre allure réelle" counts the time spent moving.</li>
     <li>Pauses (within 15 m for 2 minutes), bivouacs and nights are left out.</li>
@@ -726,39 +749,45 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Set the "Hauteur" (height) on one of its six notches.</div></li>
     <li><div>Start playback to judge the result.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>"Mouvement"</th><th>The camera</th></tr></thead>
-      <tbody>
-        <tr><td>"Suivre" (follow)</td><td>Stays behind the marker.</td></tr>
-        <tr><td>"Balancer" (sway)</td><td>Sways towards the outside of bends.</td></tr>
-        <tr><td>"Tourner autour" (orbit)</td><td>Turns around the marker. "Tours d'orbite" sets the number of turns, 1 by default.</td></tr>
-        <tr><td>"Cinéma"</td><td>Stands further away, with a slow sideways move.</td></tr>
-        <tr><td>"Du dessus" (from above)</td><td>Looks almost straight down.</td></tr>
-        <tr><td>"Libre" (free)</td><td>Follows nothing: still on the whole track, or from one keyframe to the next. "Hauteur" and framing are hidden.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (6 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>"Mouvement"</th><th>The camera</th></tr></thead>
+        <tbody>
+          <tr><td>"Suivre" (follow)</td><td>Stays behind the marker.</td></tr>
+          <tr><td>"Balancer" (sway)</td><td>Sways towards the outside of bends.</td></tr>
+          <tr><td>"Tourner autour" (orbit)</td><td>Turns around the marker. "Tours d'orbite" sets the number of turns, 1 by default.</td></tr>
+          <tr><td>"Cinéma"</td><td>Stands further away, with a slow sideways move.</td></tr>
+          <tr><td>"Du dessus" (from above)</td><td>Looks almost straight down.</td></tr>
+          <tr><td>"Libre" (free)</td><td>Follows nothing: still on the whole track, or from one keyframe to the next. "Hauteur" and framing are hidden.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Notches of "Hauteur", from nearest to farthest: "Au ras", "Proche" (the default), "Hélicoptère", "Drone haut", "Avion", "Satellite".</li>
     <li>The height sets the distance and the tilt together. It reads "Personnalisé" (custom) when they match no notch.</li>
   </ul>
   <h3 class="sub">Camera options</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Distance", "Inclinaison" (tilt)</td><td>The detail of the height, from "Confirmé" mode on.</td></tr>
-        <tr><td>"Visée" (aim)</td><td>The direction of the camera relative to the track.</td></tr>
-        <tr><td>"Lissage des virages"</td><td>The length of track that gives the direction. "Auto" by default.</td></tr>
-        <tr><td>"Lissage de la visée"</td><td>In seconds: stops and speed changes do not shake the picture.</td></tr>
-        <tr><td>"Lissage de la caméra"</td><td>In seconds: the camera anticipates bends and ignores GPS noise.</td></tr>
-        <tr><td>"Fin en douceur" (soft ending)</td><td>The camera slows down in the last seconds and watches the marker finish.</td></tr>
-        <tr><td>"Espace devant" (lead room)</td><td>15% by default: the marker sits behind the centre. It comes back to it when stopped.</td></tr>
-        <tr><td>"Inclinaison dans les virages" (banking)</td><td>0° by default, 10° at most: the horizon leans in bends.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (8 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Distance", "Inclinaison" (tilt)</td><td>The detail of the height, from "Confirmé" mode on.</td></tr>
+          <tr><td>"Visée" (aim)</td><td>The direction of the camera relative to the track.</td></tr>
+          <tr><td>"Lissage des virages"</td><td>The length of track that gives the direction. "Auto" by default.</td></tr>
+          <tr><td>"Lissage de la visée"</td><td>In seconds: stops and speed changes do not shake the picture.</td></tr>
+          <tr><td>"Lissage de la caméra"</td><td>In seconds: the camera anticipates bends and ignores GPS noise.</td></tr>
+          <tr><td>"Fin en douceur" (soft ending)</td><td>The camera slows down in the last seconds and watches the marker finish.</td></tr>
+          <tr><td>"Espace devant" (lead room)</td><td>15% by default: the marker sits behind the centre. It comes back to it when stopped.</td></tr>
+          <tr><td>"Inclinaison dans les virages" (banking)</td><td>0° by default, 10° at most: the horizon leans in bends.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
   </ul>
   <h3 class="sub">Force a view at one moment of the film</h3>
@@ -781,24 +810,27 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Choose the style of the shot under "Plan de caméra".</div></li>
     <li><div>Set its durations, its framing and its sun.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>Style</td><td>"Depuis la région" starts very high and dives to the track. "Balayage" turns the overview before coming down. "Aucune" removes the shot.</td></tr>
-        <tr><td>"Transition"</td><td>"Enchaîné" (continuous), "Coupe", "Fondu au noir" or "Fondu au blanc".</td></tr>
-        <tr><td>"Hauteur de départ"</td><td>"Région" or "Pays" (country).</td></tr>
-        <tr><td>"Mettre en avant la région"</td><td>Frames the administrative region of the outing: outside darkened, border glowing, name in the middle, a dot pulsing on the outing.</td></tr>
-        <tr><td>"Région"</td><td>Another area that holds the track: national park, protected area, regional park, island, massif, another administrative level. "Automatique" by default.</td></tr>
-        <tr><td>"Durées"</td><td>"Maintien" holds the view still, then "Plongée" ("Remontée" at the closing) is the move.</td></tr>
-        <tr><td>"Distance"</td><td>From "Auto" to 12,000 km. From 500 km on, the Earth looks round.</td></tr>
-        <tr><td>"Écart à la verticale", "Marge"</td><td>The angle of the view and the room above the place.</td></tr>
-        <tr><td>"Cap" (heading)</td><td>"Libre" (the side of the flight) or "Boussole" (north up, turned by "Orientation").</td></tr>
-        <tr><td>"Capturer la vue actuelle"</td><td>Takes the tilt, the distance and the heading of the 3D view.</td></tr>
-        <tr><td>"Soleil" (sun)</td><td>"Plein jour" (full daylight), "Heure du survol" (time of the flyover) or "Accéléré" (time-lapse). "Heures de soleil": 1 to 12 h, 4 by default.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (11 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>Style</td><td>"Depuis la région" starts very high and dives to the track. "Balayage" turns the overview before coming down. "Aucune" removes the shot.</td></tr>
+          <tr><td>"Transition"</td><td>"Enchaîné" (continuous), "Coupe", "Fondu au noir" or "Fondu au blanc".</td></tr>
+          <tr><td>"Hauteur de départ"</td><td>"Région" or "Pays" (country).</td></tr>
+          <tr><td>"Mettre en avant la région"</td><td>Frames the administrative region of the outing: outside darkened, border glowing, name in the middle, a dot pulsing on the outing.</td></tr>
+          <tr><td>"Région"</td><td>Another area that holds the track: national park, protected area, regional park, island, massif, another administrative level. "Automatique" by default.</td></tr>
+          <tr><td>"Durées"</td><td>"Maintien" holds the view still, then "Plongée" ("Remontée" at the closing) is the move.</td></tr>
+          <tr><td>"Distance"</td><td>From "Auto" to 12,000 km. From 500 km on, the Earth looks round.</td></tr>
+          <tr><td>"Écart à la verticale", "Marge"</td><td>The angle of the view and the room above the place.</td></tr>
+          <tr><td>"Cap" (heading)</td><td>"Libre" (the side of the flight) or "Boussole" (north up, turned by "Orientation").</td></tr>
+          <tr><td>"Capturer la vue actuelle"</td><td>Takes the tilt, the distance and the heading of the 3D view.</td></tr>
+          <tr><td>"Soleil" (sun)</td><td>"Plein jour" (full daylight), "Heure du survol" (time of the flyover) or "Accéléré" (time-lapse). "Heures de soleil": 1 to 12 h, 4 by default.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>The "Ouverture" panel holds the opening title and the camera shot.</li>
     <li>The "Clôture" panel holds the closing card and the closing shot.</li>
@@ -806,17 +838,20 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Add lens effects</h3>
   <p>The "Objectif" (lens) tab, in "Expert" mode, adds four effects. All are on "Non" by default and identical in the preview and the export.</p>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Effect</th><th>What it does</th></tr></thead>
-      <tbody>
-        <tr><td>"Flou de bougé (obturateur)" (motion blur)</td><td>The edges streak along the motion, the centre stays sharp. None while stopped. The export computes up to 8 renders per frame and takes longer.</td></tr>
-        <tr><td>"Halo lumineux" (bloom)</td><td>A glow on the sun, the snow and the water. "Rayon du halo" sets its size.</td></tr>
-        <tr><td>"Reflet d'objectif" (lens flare)</td><td>Flares when the sun is in the picture. Needs the atmosphere.</td></tr>
-        <tr><td>"Profondeur de champ" (depth of field)</td><td>Sharp on the marker, blurred in front and behind.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (4 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Effect</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>"Flou de bougé (obturateur)" (motion blur)</td><td>The edges streak along the motion, the centre stays sharp. None while stopped. The export computes up to 8 renders per frame and takes longer.</td></tr>
+          <tr><td>"Halo lumineux" (bloom)</td><td>A glow on the sun, the snow and the water. "Rayon du halo" sets its size.</td></tr>
+          <tr><td>"Reflet d'objectif" (lens flare)</td><td>Flares when the sun is in the picture. Needs the atmosphere.</td></tr>
+          <tr><td>"Profondeur de champ" (depth of field)</td><td>Sharp on the marker, blurred in front and behind.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
 </section>
 
 <!-- ================================================================== 10 -->
@@ -829,24 +864,27 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Turn on water, forests or contour lines as the film needs.</div></li>
     <li><div>Set the terrain exaggeration if the outing looks flat.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>Basemap chosen on import</td><td>The open photos of the country of the track: IGN (France), swisstopo (Switzerland), PNOA (Spain), Czechia, the Netherlands, Luxembourg, North Rhine-Westphalia, Bavaria, Austria, Japan, the United States.</td></tr>
-        <tr><td>Esri World Imagery</td><td>The basemap elsewhere in the world. A warning recalls that Esri's terms reserve its photos for its customers.</td></tr>
-        <tr><td>Sentinel-2 2016 (EOX)</td><td>For distant views. Blurred up close: choosing it sets the camera to "Satellite".</td></tr>
-        <tr><td>"Ne couvrent pas la trace"</td><td>The national sources that show nothing where the track is.</td></tr>
-        <tr><td>"Date des photos"</td><td>With the IGN or Esri, "Chercher les dates disponibles ici" lists older photos. Where they are missing, the latest fill in.</td></tr>
-        <tr><td>"Couleurs vives" (vivid colours)</td><td>With the IGN BD ORTHO photos: 100% by default, 0% shows them as they are.</td></tr>
-        <tr><td>"Eau reflétante (lacs et rivières)"</td><td>Draws the lakes, rivers and streams of OpenStreetMap with the reflections of the sky. "Intensité des lacs et rivières" sets their strength.</td></tr>
-        <tr><td>"Forêts"</td><td>Off by default. 3D trees where OpenStreetMap has forests. "Densité des arbres": 20 to 150 per hectare.</td></tr>
-        <tr><td>"Courbes de niveau" (contours)</td><td>Off by default. "Équidistance" from 10 to 500 m, one line in five stronger, intensity and colour adjustable.</td></tr>
-        <tr><td>Terrain exaggeration</td><td>Stresses the heights. Contour lines stay in real metres.</td></tr>
-        <tr><td>"Nettoyer le relief en mer"</td><td>Off by default. Removes lone spikes on the sea. "Ramener la mer à 0 m" also flattens real depressions.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (11 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>Basemap chosen on import</td><td>The open photos of the country of the track: IGN (France), swisstopo (Switzerland), PNOA (Spain), Czechia, the Netherlands, Luxembourg, North Rhine-Westphalia, Bavaria, Austria, Japan, the United States.</td></tr>
+          <tr><td>Esri World Imagery</td><td>The basemap elsewhere in the world. A warning recalls that Esri's terms reserve its photos for its customers.</td></tr>
+          <tr><td>Sentinel-2 2016 (EOX)</td><td>For distant views. Blurred up close: choosing it sets the camera to "Satellite".</td></tr>
+          <tr><td>"Ne couvrent pas la trace"</td><td>The national sources that show nothing where the track is.</td></tr>
+          <tr><td>"Date des photos"</td><td>With the IGN or Esri, "Chercher les dates disponibles ici" lists older photos. Where they are missing, the latest fill in.</td></tr>
+          <tr><td>"Couleurs vives" (vivid colours)</td><td>With the IGN BD ORTHO photos: 100% by default, 0% shows them as they are.</td></tr>
+          <tr><td>"Eau reflétante (lacs et rivières)"</td><td>Draws the lakes, rivers and streams of OpenStreetMap with the reflections of the sky. "Intensité des lacs et rivières" sets their strength.</td></tr>
+          <tr><td>"Forêts"</td><td>Off by default. 3D trees where OpenStreetMap has forests. "Densité des arbres": 20 to 150 per hectare.</td></tr>
+          <tr><td>"Courbes de niveau" (contours)</td><td>Off by default. "Équidistance" from 10 to 500 m, one line in five stronger, intensity and colour adjustable.</td></tr>
+          <tr><td>Terrain exaggeration</td><td>Stresses the heights. Contour lines stay in real metres.</td></tr>
+          <tr><td>"Nettoyer le relief en mer"</td><td>Off by default. Removes lone spikes on the sea. "Ramener la mer à 0 m" also flattens real depressions.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Water, forests and glaciers need a connection once per track.</li>
   </ul>
@@ -862,23 +900,26 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Set each landmark to "Auto", "Toujours" (always) or "Jamais" (never).</div></li>
     <li><div>Tick "Arrêt" (stop) for the film to stop there, and type the duration in seconds.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Types"</td><td>The families shown. The "Villes", "Villages" and "Hameaux" chips choose the places.</td></tr>
-        <tr><td>"Densité"</td><td>"Peu" (few), "Normal" or "Beaucoup" (many): how many landmarks are kept, the most important first.</td></tr>
-        <tr><td>"Distance à la trace"</td><td>The width of the band where landmarks are searched.</td></tr>
-        <tr><td>"Auto", "Toujours", "Jamais"</td><td>The density decides, the landmark is always kept, or it has neither label nor stop.</td></tr>
-        <tr><td>Arrows of a landmark</td><td>Rank it. The best ranked keeps its label when two overlap.</td></tr>
-        <tr><td>"Garder les « Toujours »"</td><td>Sets all the others aside from the list.</td></tr>
-        <tr><td>"Relancer la recherche"</td><td>Asks OpenStreetMap again and brings back the landmarks set aside.</td></tr>
-        <tr><td>"Tout masquer", "Tout remettre en auto"</td><td>Sets everything to "Jamais", or clears every choice.</td></tr>
-        <tr><td>"Records de la sortie"</td><td>Shows or hides all the records, without deleting anything.</td></tr>
-        <tr><td>"Recalculer les records"</td><td>Reads the track again and aligns the automatic stops with the records, without touching your stops. A single undo step.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (10 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Types"</td><td>The families shown. The "Villes", "Villages" and "Hameaux" chips choose the places.</td></tr>
+          <tr><td>"Densité"</td><td>"Peu" (few), "Normal" or "Beaucoup" (many): how many landmarks are kept, the most important first.</td></tr>
+          <tr><td>"Distance à la trace"</td><td>The width of the band where landmarks are searched.</td></tr>
+          <tr><td>"Auto", "Toujours", "Jamais"</td><td>The density decides, the landmark is always kept, or it has neither label nor stop.</td></tr>
+          <tr><td>Arrows of a landmark</td><td>Rank it. The best ranked keeps its label when two overlap.</td></tr>
+          <tr><td>"Garder les « Toujours »"</td><td>Sets all the others aside from the list.</td></tr>
+          <tr><td>"Relancer la recherche"</td><td>Asks OpenStreetMap again and brings back the landmarks set aside.</td></tr>
+          <tr><td>"Tout masquer", "Tout remettre en auto"</td><td>Sets everything to "Jamais", or clears every choice.</td></tr>
+          <tr><td>"Records de la sortie"</td><td>Shows or hides all the records, without deleting anything.</td></tr>
+          <tr><td>"Recalculer les records"</td><td>Reads the track again and aligns the automatic stops with the records, without touching your stops. A single undo step.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Your own points of interest are in the list. Create one with a right click on the view: "Point d'intérêt ici".</li>
   </ul>
@@ -913,19 +954,22 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Keep or turn off "Météo du jour de la sortie" (weather of the day).</div></li>
     <li><div>Choose the clouds: "Météo", "Manuel" or "Mer de nuages" (sea of clouds).</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Météo de la sortie"</td><td>Two lines: the outing, then the moment at the marker. It feeds the haze, the veil on the sun and the clouds.</td></tr>
-        <tr><td>"Vent", "Direction du vent"</td><td>How fast the clouds drift (0: still) and where the wind comes from. In "Météo" mode, tick "Choisir le vent à la main".</td></tr>
-        <tr><td>"Mer de nuages"</td><td>A sea of low clouds that fills the valleys. "Sommet de la mer de nuages" sets its top.</td></tr>
-        <tr><td>"Rendu de la mer de nuages"</td><td>"Volumétrique" (in volume, costlier) or "Nappe" (a surface, lighter).</td></tr>
-        <tr><td>"Ombres des nuages" (cloud shadows)</td><td>In "Lumière" › "Atmosphère". On by default.</td></tr>
-        <tr><td>"Pluie et brume" (rain and haze)</td><td>Rain, snow and haze in the picture, and their strength. In "Expert" mode.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (6 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Météo de la sortie"</td><td>Two lines: the outing, then the moment at the marker. It feeds the haze, the veil on the sun and the clouds.</td></tr>
+          <tr><td>"Vent", "Direction du vent"</td><td>How fast the clouds drift (0: still) and where the wind comes from. In "Météo" mode, tick "Choisir le vent à la main".</td></tr>
+          <tr><td>"Mer de nuages"</td><td>A sea of low clouds that fills the valleys. "Sommet de la mer de nuages" sets its top.</td></tr>
+          <tr><td>"Rendu de la mer de nuages"</td><td>"Volumétrique" (in volume, costlier) or "Nappe" (a surface, lighter).</td></tr>
+          <tr><td>"Ombres des nuages" (cloud shadows)</td><td>In "Lumière" › "Atmosphère". On by default.</td></tr>
+          <tr><td>"Pluie et brume" (rain and haze)</td><td>Rain, snow and haze in the picture, and their strength. In "Expert" mode.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
   </ul>
   <h3 class="sub">Put snow on the terrain</h3>
@@ -959,21 +1003,24 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Under "Pause à chaque nuit", tick or untick each night.</div></li>
     <li><div>Turn on "Cartes de jour" for a card at the start of each day.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Pause à chaque nuit"</td><td>Lists the nights and the distance covered at night. In automatic: a pause for a night of rest, a flight in the dark for a night on the move.</td></tr>
-        <tr><td>"Tout remettre en automatique"</td><td>Undoes your night-by-night choices.</td></tr>
-        <tr><td>"Cartes de jour" (day cards)</td><td>One card per day, drawn from the track, the nights and the weather.</td></tr>
-        <tr><td>"Informations"</td><td>The chips of the card: date, distance, ascent, duration, start time, weather.</td></tr>
-        <tr><td>"Titre"</td><td>"Jour {n}" by default. {n}: number of the day, {count}: number of days, {date}: date.</td></tr>
-        <tr><td>"Couleurs et polices"</td><td>Colours, fonts, background or shadow of the text, for all days at once.</td></tr>
-        <tr><td>"Vue haute pendant la nuit"</td><td>The camera rises during the night to show the route of the day, then comes back to the marker at dawn.</td></tr>
-        <tr><td>"Clarté des nuits" (night brightness)</td><td>In "Lumière" › "Atmosphère": from 0 EV (very dark) to +4 EV. Changes nothing by day.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (8 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Pause à chaque nuit"</td><td>Lists the nights and the distance covered at night. In automatic: a pause for a night of rest, a flight in the dark for a night on the move.</td></tr>
+          <tr><td>"Tout remettre en automatique"</td><td>Undoes your night-by-night choices.</td></tr>
+          <tr><td>"Cartes de jour" (day cards)</td><td>One card per day, drawn from the track, the nights and the weather.</td></tr>
+          <tr><td>"Informations"</td><td>The chips of the card: date, distance, ascent, duration, start time, weather.</td></tr>
+          <tr><td>"Titre"</td><td>"Jour {n}" by default. {n}: number of the day, {count}: number of days, {date}: date.</td></tr>
+          <tr><td>"Couleurs et polices"</td><td>Colours, fonts, background or shadow of the text, for all days at once.</td></tr>
+          <tr><td>"Vue haute pendant la nuit"</td><td>The camera rises during the night to show the route of the day, then comes back to the marker at dawn.</td></tr>
+          <tr><td>"Clarté des nuits" (night brightness)</td><td>In "Lumière" › "Atmosphère": from 0 EV (very dark) to +4 EV. Changes nothing by day.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>A night with a pause is a block of the "Nuits" track.</li>
     <li><kbd>Del</kbd>, or "Supprimer cette nuit", removes its pause.</li>
@@ -999,47 +1046,53 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Open "Plus d'options" for the badge, the text and the figure shown.</div></li>
   </ol>
   <h3 class="sub">Line options</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Trace qui se dessine"</td><td>On in a new project: only the part already covered is drawn.</td></tr>
-        <tr><td>"Traînée" (trail)</td><td>Keeps the last stretch only, over its "Longueur de la traînée". Useful for a loop or an out-and-back.</td></tr>
-        <tr><td>"Comète"</td><td>A bright tail behind each marker. "Longueur de la comète", "Intensité de la comète".</td></tr>
-        <tr><td>"Colorer selon" (colour by)</td><td>Speed, slope, elevation, heart rate, cadence, power, temperature. "Vitesse verticale" (vertical speed) for a track with times.</td></tr>
-        <tr><td>"Ruban de données" (data ribbon)</td><td>A translucent wall along the track. "Mesure du ruban" chooses the quantity, "Hauteur du ruban" its height.</td></tr>
-        <tr><td>"Afficher la légende"</td><td>Shows the legend of the colour and of the ribbon. "Position de la légende": nine places, or "Position libre".</td></tr>
-        <tr><td>"Lissage de la trace"</td><td>Averages the positions over a distance, when the track zigzags or the camera shakes.</td></tr>
-        <tr><td>Width, "Trait", colour</td><td>The thickness, the dashes and the colour of the line.</td></tr>
-        <tr><td>"Halo de la trace" (glow)</td><td>On in a new project. "Intensité du halo", "Largeur du halo", "Couleur du halo" (that of the track by default).</td></tr>
-        <tr><td>"Rideau sous le vol" (curtain)</td><td>For a flight: a veil from the line down to the terrain. "Longueur du rideau": 20 m to 1000 m, or "Jusqu'au sol".</td></tr>
-        <tr><td>"Ombre au sol du vol"</td><td>For a flight: a soft shadow on the terrain, under the line.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (11 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Trace qui se dessine"</td><td>On in a new project: only the part already covered is drawn.</td></tr>
+          <tr><td>"Traînée" (trail)</td><td>Keeps the last stretch only, over its "Longueur de la traînée". Useful for a loop or an out-and-back.</td></tr>
+          <tr><td>"Comète"</td><td>A bright tail behind each marker. "Longueur de la comète", "Intensité de la comète".</td></tr>
+          <tr><td>"Colorer selon" (colour by)</td><td>Speed, slope, elevation, heart rate, cadence, power, temperature. "Vitesse verticale" (vertical speed) for a track with times.</td></tr>
+          <tr><td>"Ruban de données" (data ribbon)</td><td>A translucent wall along the track. "Mesure du ruban" chooses the quantity, "Hauteur du ruban" its height.</td></tr>
+          <tr><td>"Afficher la légende"</td><td>Shows the legend of the colour and of the ribbon. "Position de la légende": nine places, or "Position libre".</td></tr>
+          <tr><td>"Lissage de la trace"</td><td>Averages the positions over a distance, when the track zigzags or the camera shakes.</td></tr>
+          <tr><td>Width, "Trait", colour</td><td>The thickness, the dashes and the colour of the line.</td></tr>
+          <tr><td>"Halo de la trace" (glow)</td><td>On in a new project. "Intensité du halo", "Largeur du halo", "Couleur du halo" (that of the track by default).</td></tr>
+          <tr><td>"Rideau sous le vol" (curtain)</td><td>For a flight: a veil from the line down to the terrain. "Longueur du rideau": 20 m to 1000 m, or "Jusqu'au sol".</td></tr>
+          <tr><td>"Ombre au sol du vol"</td><td>For a flight: a soft shadow on the terrain, under the line.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>The legend is part of the picture: it is in the video, even with no overlay.</li>
     <li>The "Vol" (flight) part only appears when a track holds a flight: paraglider, kite, cable car. Its two settings are on by default.</li>
   </ul>
   <h3 class="sub">Marker options</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Style", "Couleur"</td><td>For the ball: Disque, Halo or Pulsation, and a free colour or "Celle de la trace" (that of the track).</td></tr>
-        <tr><td>Figure</td><td>"Selon l'activité" (by activity) by default, or hiker, runner, cyclist, skier, paraglider, trail runner, e-bike, ski touring, swimmer, kayak, rider…</td></tr>
-        <tr><td>"Couleur du badge"</td><td>The colour of the badge of the figure, and that of its rim.</td></tr>
-        <tr><td>"Modèle 3D"</td><td>A 3D character instead of the badge. Bikes appear with no rider.</td></tr>
-        <tr><td>"Animer la figurine (pas et balancement)"</td><td>The figure walks in step with the marker and stops with it.</td></tr>
-        <tr><td>"Taille du marqueur"</td><td>Its size. The marker has a real size: small from afar, it grows as the camera comes down.</td></tr>
-        <tr><td>"Tige et ombre au sol"</td><td>Stands the marker on a stem, its shadow on the ground.</td></tr>
-        <tr><td>"Badge"</td><td>Rond, Épingle, Carré arrondi or Silhouette.</td></tr>
-        <tr><td>"Texte sous le marqueur"</td><td>None, the name of the track or a free text.</td></tr>
-        <tr><td>"Donnée au-dessus du marqueur"</td><td>One value of the counters as a large figure: elevation, slope, speed, heart rate, time…</td></tr>
-        <tr><td>"Couleur d'accent de la voile"</td><td>With the 3D paraglider: the colour of the tips of the wing.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (11 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Style", "Couleur"</td><td>For the ball: Disque, Halo or Pulsation, and a free colour or "Celle de la trace" (that of the track).</td></tr>
+          <tr><td>Figure</td><td>"Selon l'activité" (by activity) by default, or hiker, runner, cyclist, skier, paraglider, trail runner, e-bike, ski touring, swimmer, kayak, rider…</td></tr>
+          <tr><td>"Couleur du badge"</td><td>The colour of the badge of the figure, and that of its rim.</td></tr>
+          <tr><td>"Modèle 3D"</td><td>A 3D character instead of the badge. Bikes appear with no rider.</td></tr>
+          <tr><td>"Animer la figurine (pas et balancement)"</td><td>The figure walks in step with the marker and stops with it.</td></tr>
+          <tr><td>"Taille du marqueur"</td><td>Its size. The marker has a real size: small from afar, it grows as the camera comes down.</td></tr>
+          <tr><td>"Tige et ombre au sol"</td><td>Stands the marker on a stem, its shadow on the ground.</td></tr>
+          <tr><td>"Badge"</td><td>Rond, Épingle, Carré arrondi or Silhouette.</td></tr>
+          <tr><td>"Texte sous le marqueur"</td><td>None, the name of the track or a free text.</td></tr>
+          <tr><td>"Donnée au-dessus du marqueur"</td><td>One value of the counters as a large figure: elevation, slope, speed, heart rate, time…</td></tr>
+          <tr><td>"Couleur d'accent de la voile"</td><td>With the 3D paraglider: the colour of the tips of the wing.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
   </ul>
   <h3 class="sub">Change the marker during the film</h3>
@@ -1067,37 +1120,43 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Drag the block to move it, or its edges to stretch it.</div></li>
     <li><div>Press <kbd>Del</kbd> to delete it, <kbd>Esc</kbd> to close the inspector.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>To add</th><th>How</th></tr></thead>
-      <tbody>
-        <tr><td>A stop</td><td>The "+" of the "Plans" track, or <kbd>S</kbd>, at the marker.</td></tr>
-        <tr><td>A text</td><td>The "+" of the "Textes" track, or <kbd>T</kbd>, at the playhead. "Couleur et police" gives it its own.</td></tr>
-        <tr><td>A photo, a video</td><td>The "+" of the "Médias" track, or a drop on the timeline.</td></tr>
-        <tr><td>A music</td><td>The "+" of the "Musique" track, or a drop of the file.</td></tr>
-        <tr><td>A speed section</td><td>The "+" of the "Vitesse" track, or right click on the track › "Accélérer / ralentir ici".</td></tr>
-        <tr><td>A camera keyframe</td><td>The ◇ of the "Plans" track: see <a href="#camera">Change the camera</a>.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (6 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>To add</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>A stop</td><td>The "+" of the "Plans" track, or <kbd>S</kbd>, at the marker.</td></tr>
+          <tr><td>A text</td><td>The "+" of the "Textes" track, or <kbd>T</kbd>, at the playhead. "Couleur et police" gives it its own.</td></tr>
+          <tr><td>A photo, a video</td><td>The "+" of the "Médias" track, or a drop on the timeline.</td></tr>
+          <tr><td>A music</td><td>The "+" of the "Musique" track, or a drop of the file.</td></tr>
+          <tr><td>A speed section</td><td>The "+" of the "Vitesse" track, or right click on the track › "Accélérer / ralentir ici".</td></tr>
+          <tr><td>A camera keyframe</td><td>The ◇ of the "Plans" track: see <a href="#camera">Change the camera</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <h3 class="sub">Add a stop</h3>
   <ol class="steps">
     <li><div>Place the playhead where you want it.</div></li>
     <li><div>Click the "+" of the "Plans" track: a stop at the marker, or at a highlight.</div></li>
     <li><div>Set in the inspector its duration and the "Caméra pendant l'arrêt" (camera during the stop).</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Caméra pendant l'arrêt"</td><td>"Comme le film" (like the film), "Tour lent" (slow turn), "Vue large" (wide view), "Fixe" (still) or "Panorama 360°".</td></tr>
-        <tr><td>"Panorama 360°"</td><td>A full turn that shows the labels of the landmarks displayed. Allow 10 seconds or more.</td></tr>
-        <tr><td>"Inclinaison"</td><td>From −40° to +40°: lowers or raises the camera during the stop.</td></tr>
-        <tr><td>"Arrêts automatiques"</td><td>In "Options du film". Unticked by default. Stops at passes, summits and records, at most one per 15 s of film.</td></tr>
-        <tr><td>"Aussi aux lieux traversés"</td><td>Unticked by default. Adds villages, huts, lakes, waterfalls and viewpoints. Passes and summits come first.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (5 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Caméra pendant l'arrêt"</td><td>"Comme le film" (like the film), "Tour lent" (slow turn), "Vue large" (wide view), "Fixe" (still) or "Panorama 360°".</td></tr>
+          <tr><td>"Panorama 360°"</td><td>A full turn that shows the labels of the landmarks displayed. Allow 10 seconds or more.</td></tr>
+          <tr><td>"Inclinaison"</td><td>From −40° to +40°: lowers or raises the camera during the stop.</td></tr>
+          <tr><td>"Arrêts automatiques"</td><td>In "Options du film". Unticked by default. Stops at passes, summits and records, at most one per 15 s of film.</td></tr>
+          <tr><td>"Aussi aux lieux traversés"</td><td>Unticked by default. Adds villages, huts, lakes, waterfalls and viewpoints. Passes and summits come first.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Automatic stops are chosen among the <a href="#landmarks">landmarks displayed</a>. Two close landmarks make a single stop.</li>
     <li>Turning them on replaces the stops you made by hand. A message says how many, and <kbd>Ctrl+Z</kbd> brings them back.</li>
@@ -1111,23 +1170,26 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Drag the edges of the block to set its length.</div></li>
   </ol>
   <h3 class="sub">Timeline tools</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Tool</th><th>Use</th></tr></thead>
-      <tbody>
-        <tr><td>Zoom</td><td>The zoom slider, "Ajuster" (fit), or <kbd>Ctrl</kbd> + wheel. <kbd>Z</kbd> zooms on the selection, else on the play area, else on the whole film.</td></tr>
-        <tr><td>Snapping</td><td>A dragged block aligns with the edges and centres of other blocks, keyframes, transitions, the playhead and the ruler marks. The magnet button turns it off, <kbd>Alt</kbd> inverts it.</td></tr>
-        <tr><td>Play area</td><td><kbd>I</kbd> and <kbd>O</kbd> set its start and its end: the preview loops between the two. <kbd>Shift+X</kbd> removes it.</td></tr>
-        <tr><td>Fold, lock</td><td>Point at the name of a track: the chevron folds it, the padlock locks its blocks.</td></tr>
-        <tr><td>Several blocks</td><td><kbd>Ctrl</kbd> + click on texts, photos or music. They move and are deleted together.</td></tr>
-        <tr><td>Close the gap</td><td><kbd>Shift+Del</kbd>, or "Supprimer et fermer l'espace". <kbd>Shift</kbd> + dragging the end of a block moves the next ones.</td></tr>
-        <tr><td>Several keyframes</td><td><kbd>Ctrl</kbd> + drawing a rectangle on the background of a track. <kbd>Ctrl</kbd> + click adds or removes one.</td></tr>
-        <tr><td>Right click</td><td>"Ajouter une image clé ici", "Supprimer", "Couper ici", "Dupliquer", "Copier", "Coller ici", "Zoomer sur ce bloc".</td></tr>
-        <tr><td>Size of the timeline</td><td>Drag the bar between the view and the timeline. Double-click: original size. Not on a phone.</td></tr>
-        <tr><td>"Attaché à" (attached to)</td><td>Ties a text, a photo or a video to a stop: it follows it, and is free again if the stop is deleted.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (10 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Tool</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Zoom</td><td>The zoom slider, "Ajuster" (fit), or <kbd>Ctrl</kbd> + wheel. <kbd>Z</kbd> zooms on the selection, else on the play area, else on the whole film.</td></tr>
+          <tr><td>Snapping</td><td>A dragged block aligns with the edges and centres of other blocks, keyframes, transitions, the playhead and the ruler marks. The magnet button turns it off, <kbd>Alt</kbd> inverts it.</td></tr>
+          <tr><td>Play area</td><td><kbd>I</kbd> and <kbd>O</kbd> set its start and its end: the preview loops between the two. <kbd>Shift+X</kbd> removes it.</td></tr>
+          <tr><td>Fold, lock</td><td>Point at the name of a track: the chevron folds it, the padlock locks its blocks.</td></tr>
+          <tr><td>Several blocks</td><td><kbd>Ctrl</kbd> + click on texts, photos or music. They move and are deleted together.</td></tr>
+          <tr><td>Close the gap</td><td><kbd>Shift+Del</kbd>, or "Supprimer et fermer l'espace". <kbd>Shift</kbd> + dragging the end of a block moves the next ones.</td></tr>
+          <tr><td>Several keyframes</td><td><kbd>Ctrl</kbd> + drawing a rectangle on the background of a track. <kbd>Ctrl</kbd> + click adds or removes one.</td></tr>
+          <tr><td>Right click</td><td>"Ajouter une image clé ici", "Supprimer", "Couper ici", "Dupliquer", "Copier", "Coller ici", "Zoomer sur ce bloc".</td></tr>
+          <tr><td>Size of the timeline</td><td>Drag the bar between the view and the timeline. Double-click: original size. Not on a phone.</td></tr>
+          <tr><td>"Attaché à" (attached to)</td><td>Ties a text, a photo or a video to a stop: it follows it, and is free again if the stop is deleted.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>The play area is not saved in the project and does not change the export. Drag its ends to move it.</li>
     <li>Texts, photos and videos that are not attached keep their place on the route when the speed, a stop or the duration change.</li>
@@ -1140,18 +1202,21 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Move the playhead and change the value: another keyframe is created.</div></li>
     <li><div>Select a keyframe to set its value in the inspector.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Track</th><th>What varies</th><th>Where ◀ ◇ ▶ are</th></tr></thead>
-      <tbody>
-        <tr><td>"Vitesse"</td><td>The speed of the marker.</td><td>Header of the "Vitesse" track.</td></tr>
-        <tr><td>"Exposition", "Soleil"</td><td>The exposure, the time of the sun.</td><td>"Lumière" tab.</td></tr>
-        <tr><td>"Saturation", "Contraste", "Température", "Vignettage"</td><td>The colours.</td><td>"Lumière" › "Couleurs".</td></tr>
-        <tr><td>"Étiquettes"</td><td>The opacity of the 3D labels.</td><td>"Habillage" › "Étiquettes 3D".</td></tr>
-        <tr><td>"Météo"</td><td>The share of weather visible, from 0 to 100%: sky, clouds in "Météo" mode, weather panel.</td><td>"Météo", under "Météo de la sortie".</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (5 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Track</th><th>What varies</th><th>Where ◀ ◇ ▶ are</th></tr></thead>
+        <tbody>
+          <tr><td>"Vitesse"</td><td>The speed of the marker.</td><td>Header of the "Vitesse" track.</td></tr>
+          <tr><td>"Exposition", "Soleil"</td><td>The exposure, the time of the sun.</td><td>"Lumière" tab.</td></tr>
+          <tr><td>"Saturation", "Contraste", "Température", "Vignettage"</td><td>The colours.</td><td>"Lumière" › "Couleurs".</td></tr>
+          <tr><td>"Étiquettes"</td><td>The opacity of the 3D labels.</td><td>"Habillage" › "Étiquettes 3D".</td></tr>
+          <tr><td>"Météo"</td><td>The share of weather visible, from 0 to 100%: sky, clouds in "Météo" mode, weather panel.</td><td>"Météo", under "Météo de la sortie".</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>The value glides from one keyframe to the next.</li>
     <li>It holds before the first and after the last, and does not move during a stop.</li>
@@ -1171,19 +1236,22 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Click a block to choose card or full screen, its position and its duration.</div></li>
     <li><div>For a video filmed during the outing, accept "Caler sur la trace" (sync with the track).</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Caler sur la trace"</td><td>Places the video where the marker passes at the time it was filmed.</td></tr>
-        <tr><td>"Décalage de l'horloge"</td><td>Corrects a wrong camera clock.</td></tr>
-        <tr><td>"Suivre la vitesse du survol"</td><td>Plays the video at the pace of the marker. It is then silent.</td></tr>
-        <tr><td>"Photos sur le relief"</td><td>In "Habillage" › "Étiquettes 3D". On by default: each media stands on the terrain as a pin with a thumbnail.</td></tr>
-        <tr><td>"Photos, là où elles ont été prises"</td><td>Only places a name on the map, at the GPS position of the photo.</td></tr>
-        <tr><td>"Position libre"</td><td>Places a photo or a text shown as a card to the percent.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (6 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Caler sur la trace"</td><td>Places the video where the marker passes at the time it was filmed.</td></tr>
+          <tr><td>"Décalage de l'horloge"</td><td>Corrects a wrong camera clock.</td></tr>
+          <tr><td>"Suivre la vitesse du survol"</td><td>Plays the video at the pace of the marker. It is then silent.</td></tr>
+          <tr><td>"Photos sur le relief"</td><td>In "Habillage" › "Étiquettes 3D". On by default: each media stands on the terrain as a pin with a thumbnail.</td></tr>
+          <tr><td>"Photos, là où elles ont été prises"</td><td>Only places a name on the map, at the GPS position of the photo.</td></tr>
+          <tr><td>"Position libre"</td><td>Places a photo or a text shown as a card to the percent.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Other media are added at the playhead.</li>
     <li>Videos keep their sound, are added over 30 s at most and can be trimmed.</li>
@@ -1216,37 +1284,43 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>In "Titres", turn on "Titre d'ouverture" (opening title) and "Carte de clôture" (closing card).</div></li>
     <li><div>Click their block, on the "Textes" track, to write the text and choose the figures.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>"Style"</th><th>Look</th></tr></thead>
-      <tbody>
-        <tr><td>"Éditorial", "Diffusion", "Application"</td><td>Three styles with panels.</td></tr>
-        <tr><td>"Néon nuit"</td><td>A coloured glow. "Couleur du néon" changes it, cyan by default.</td></tr>
-        <tr><td>"Cinéma"</td><td>Black bars, figures on a subtitle line.</td></tr>
-        <tr><td>"Journal de bord"</td><td>A sheet of paper on the left: figures in a list, map, profile.</td></tr>
-        <tr><td>"Tableau sportif"</td><td>A dark band with large figures above the profile.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (5 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>"Style"</th><th>Look</th></tr></thead>
+        <tbody>
+          <tr><td>"Éditorial", "Diffusion", "Application"</td><td>Three styles with panels.</td></tr>
+          <tr><td>"Néon nuit"</td><td>A coloured glow. "Couleur du néon" changes it, cyan by default.</td></tr>
+          <tr><td>"Cinéma"</td><td>Black bars, figures on a subtitle line.</td></tr>
+          <tr><td>"Journal de bord"</td><td>A sheet of paper on the left: figures in a list, map, profile.</td></tr>
+          <tr><td>"Tableau sportif"</td><td>A dark band with large figures above the profile.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>The last three styles place the elements themselves. You can move them afterwards.</li>
     <li>Each style also applies to the poster, with its own layout.</li>
   </ul>
   <h3 class="sub">Overlay options</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Element</th><th>Settings</th></tr></thead>
-      <tbody>
-        <tr><td>"Compteurs" (counters)</td><td>Distance, elevation, ascent, slope, elapsed time, clock time, speed, pace in min/km, heart rate, power, temperature. The side-by-side ranking is set here.</td></tr>
-        <tr><td>Profile, minimap</td><td>The position dot of each has its colour, that of the marker by default.</td></tr>
-        <tr><td>Logo</td><td>"Ajouter un logo": up to four. "Opacité" in its "Style" tab. "Supprimer ce logo".</td></tr>
-        <tr><td>"Fond du texte" (text background)</td><td>For styles with no panel: "Cadre en verre dépoli" (frosted glass), "Ombre du texte seulement" (shadow), "Contour du texte seulement" (outline).</td></tr>
-        <tr><td>Colours and fonts</td><td>Force a colour or a font on the style. In "Expert" mode.</td></tr>
-        <tr><td>"Position libre"</td><td>Two fields in percent of the safe zone, for example "Depuis la gauche", "Depuis le bas".</td></tr>
-        <tr><td>"Crédits des sources"</td><td>"Dans le film": "Discrets" (the default), "Complets" or "À la fin seulement". See <a href="#privacy">Data and licences</a>.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (7 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Element</th><th>Settings</th></tr></thead>
+        <tbody>
+          <tr><td>"Compteurs" (counters)</td><td>Distance, elevation, ascent, slope, elapsed time, clock time, speed, pace in min/km, heart rate, power, temperature. The side-by-side ranking is set here.</td></tr>
+          <tr><td>Profile, minimap</td><td>The position dot of each has its colour, that of the marker by default.</td></tr>
+          <tr><td>Logo</td><td>"Ajouter un logo": up to four. "Opacité" in its "Style" tab. "Supprimer ce logo".</td></tr>
+          <tr><td>"Fond du texte" (text background)</td><td>For styles with no panel: "Cadre en verre dépoli" (frosted glass), "Ombre du texte seulement" (shadow), "Contour du texte seulement" (outline).</td></tr>
+          <tr><td>Colours and fonts</td><td>Force a colour or a font on the style. In "Expert" mode.</td></tr>
+          <tr><td>"Position libre"</td><td>Two fields in percent of the safe zone, for example "Depuis la gauche", "Depuis le bas".</td></tr>
+          <tr><td>"Crédits des sources"</td><td>"Dans le film": "Discrets" (the default), "Complets" or "À la fin seulement". See <a href="#privacy">Data and licences</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>A counter the track does not record is greyed.</li>
     <li>The opening title and the closing card show even when the overlay is off. So do the texts and photos of the timeline.</li>
@@ -1254,19 +1328,22 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>An element keeps the same place in every format. The overlay adapts by itself: an element that touches another is shifted, then shrunk.</li>
   </ul>
   <h3 class="sub">Options of the opening title and the closing card</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>Text, date, weather, credits</td><td>What the card writes. Its position, its size and its colours are set in the same place.</td></tr>
-        <tr><td>"Début (s)", "Durée (s)"</td><td>Place the card like a text. You can also drag the block or its edges.</td></tr>
-        <tr><td>"Chiffres" (figures)</td><td>Distance, ascent, descent, highest and lowest elevations, duration, top and average speeds, date.</td></tr>
-        <tr><td>"Ligne libre"</td><td>A line of your own text, under the title.</td></tr>
-        <tr><td>"Profil d'altitude", "Mini-carte de la trace"</td><td>The profile and the map of the whole outing, on the card.</td></tr>
-        <tr><td>"Logo ou image"</td><td>A picture above the title.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (6 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>Text, date, weather, credits</td><td>What the card writes. Its position, its size and its colours are set in the same place.</td></tr>
+          <tr><td>"Début (s)", "Durée (s)"</td><td>Place the card like a text. You can also drag the block or its edges.</td></tr>
+          <tr><td>"Chiffres" (figures)</td><td>Distance, ascent, descent, highest and lowest elevations, duration, top and average speeds, date.</td></tr>
+          <tr><td>"Ligne libre"</td><td>A line of your own text, under the title.</td></tr>
+          <tr><td>"Profil d'altitude", "Mini-carte de la trace"</td><td>The profile and the map of the whole outing, on the card.</td></tr>
+          <tr><td>"Logo ou image"</td><td>A picture above the title.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li><kbd>Del</kbd> turns the card off. Its switch in "Habillage" brings it back with its settings.</li>
   </ul>
@@ -1329,25 +1406,28 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>"Partager" exists where the browser can share a file: Chrome and Edge on Android and Windows, Safari.</li>
   </ul>
   <h3 class="sub">Video options</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
-      <tbody>
-        <tr><td>"Pour une plateforme"</td><td>YouTube 4K, YouTube HD, Reels / TikTok / Shorts, Instagram / Facebook, Square: proportions, size, frame rate, codec and margins.</td></tr>
-        <tr><td>"Résolution"</td><td>From 720p to 4K.</td></tr>
-        <tr><td>"Images par seconde"</td><td>24, 30 or 60.</td></tr>
-        <tr><td>"Qualité de rendu" (render quality)</td><td>"Standard", "Haute" or "Maximale": how fine the clouds and the motion blur are, and the bitrate.</td></tr>
-        <tr><td>"Débit vidéo" (bitrate)</td><td>"Selon la qualité" (from the quality), or "Manuel" from 1 to 80 Mbit/s.</td></tr>
-        <tr><td>"Codec et conteneur"</td><td>H.264, HEVC, VP9, AV1: only those the device can encode. "Automatique" takes H.264 first.</td></tr>
-        <tr><td>"Images clés" (keyframes)</td><td>One every 0.5 to 10 s.</td></tr>
-        <tr><td>"Son" (sound)</td><td>From 96 to 320 kbit/s.</td></tr>
-        <tr><td>"Normaliser le volume"</td><td>Sets the loudness to −14 LUFS (web), −16 or −23 LUFS (television), never above −1 dB peak.</td></tr>
-        <tr><td>"Modèle du nom de fichier"</td><td>For example <code>{project}-{format}-{resolution}</code>. Variables: <code>{project}</code>, <code>{track}</code>, <code>{format}</code>, <code>{resolution}</code>, <code>{fps}</code>, <code>{date}</code>.</td></tr>
-        <tr><td>"Copier les crédits"</td><td>Copies the credits and their links, to paste into the description of the video.</td></tr>
-        <tr><td>"Brouillon rapide" (quick draft)</td><td>The whole film at 360p, 15 frames per second and "Standard" quality, ready fast, to check the framing, the pacing and the texts. File "… brouillon"; your settings do not change.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (12 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>"Pour une plateforme"</td><td>YouTube 4K, YouTube HD, Reels / TikTok / Shorts, Instagram / Facebook, Square: proportions, size, frame rate, codec and margins.</td></tr>
+          <tr><td>"Résolution"</td><td>From 720p to 4K.</td></tr>
+          <tr><td>"Images par seconde"</td><td>24, 30 or 60.</td></tr>
+          <tr><td>"Qualité de rendu" (render quality)</td><td>"Standard", "Haute" or "Maximale": how fine the clouds and the motion blur are, and the bitrate.</td></tr>
+          <tr><td>"Débit vidéo" (bitrate)</td><td>"Selon la qualité" (from the quality), or "Manuel" from 1 to 80 Mbit/s.</td></tr>
+          <tr><td>"Codec et conteneur"</td><td>H.264, HEVC, VP9, AV1: only those the device can encode. "Automatique" takes H.264 first.</td></tr>
+          <tr><td>"Images clés" (keyframes)</td><td>One every 0.5 to 10 s.</td></tr>
+          <tr><td>"Son" (sound)</td><td>From 96 to 320 kbit/s.</td></tr>
+          <tr><td>"Normaliser le volume"</td><td>Sets the loudness to −14 LUFS (web), −16 or −23 LUFS (television), never above −1 dB peak.</td></tr>
+          <tr><td>"Modèle du nom de fichier"</td><td>For example <code>{project}-{format}-{resolution}</code>. Variables: <code>{project}</code>, <code>{track}</code>, <code>{format}</code>, <code>{resolution}</code>, <code>{fps}</code>, <code>{date}</code>.</td></tr>
+          <tr><td>"Copier les crédits"</td><td>Copies the credits and their links, to paste into the description of the video.</td></tr>
+          <tr><td>"Brouillon rapide" (quick draft)</td><td>The whole film at 360p, 15 frames per second and "Standard" quality, ready fast, to check the framing, the pacing and the texts. File "… brouillon"; your settings do not change.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>The video adds 1 s at the start and 2 s at the end.</li>
     <li>An "Imposé par Haute" chip marks a setting fixed by the quality. Your own choice wins.</li>
@@ -1357,37 +1437,43 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>Without direct writing to disk, the video is built in memory, about twice its size. A warning appears beyond 1.5 GB.</li>
   </ul>
   <h3 class="sub">If the export stops</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Situation</th><th>What to do</th></tr></thead>
-      <tbody>
-        <tr><td>An error shows</td><td>"Réessayer" (retry) starts the export again. "Reprendre à l'image N" (resume at frame N) starts from the frames already encoded.</td></tr>
-        <tr><td>A tile server fails</td><td>After a few minutes of retries, the export stops and names the server. Try again later or change the basemap.</td></tr>
-        <tr><td>Locked screen, closed tab, crash</td><td>When the project is reopened, "Reprendre l'export" starts from the last frame kept. "Abandonner" deletes it.</td></tr>
-        <tr><td>A step does not finish</td><td>The export stops with a message after a few minutes. "Annuler" works at any time.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (4 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Situation</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>An error shows</td><td>"Réessayer" (retry) starts the export again. "Reprendre à l'image N" (resume at frame N) starts from the frames already encoded.</td></tr>
+          <tr><td>A tile server fails</td><td>After a few minutes of retries, the export stops and names the server. Try again later or change the basemap.</td></tr>
+          <tr><td>Locked screen, closed tab, crash</td><td>When the project is reopened, "Reprendre l'export" starts from the last frame kept. "Abandonner" deletes it.</td></tr>
+          <tr><td>A step does not finish</td><td>The export stops with a message after a few minutes. "Annuler" works at any time.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>The frames kept stay three days in the private storage of the browser. Resuming starts two seconds at most before the stop.</li>
     <li>No resuming without this storage, nor for the desktop app with ffmpeg, the frame sequence and the overlay alone.</li>
     <li>After an interruption, the next start says so. "Détails" opens the "Rapport de diagnostic".</li>
   </ul>
   <h3 class="sub">Other outputs</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Output</th><th>What you get</th></tr></thead>
-      <tbody>
-        <tr><td>"Image fixe" (still)</td><td>In the "Affiche" mode. The frame at the playhead, at the size of the video, overlay included. "Type d'image": PNG or JPEG.</td></tr>
-        <tr><td>"Affiche" (poster)</td><td>A4 or A3 at 300 dpi, portrait or landscape, or square. Title, date, key figures, profile, weather, credits.</td></tr>
-        <tr><td>"Habillage seul (fond transparent)"</td><td>Counters, profile, map, titles and credits on a transparent WebM, with no sound, matched frame by frame to the video.</td></tr>
-        <tr><td>"Séquence d'images PNG"</td><td>One numbered PNG per frame (<code>Name_00001.png</code>…) in a folder, with no sound. Chrome, Edge or the desktop app.</td></tr>
-        <tr><td>"Plusieurs formats" (several formats)</td><td>Several format × resolution pairs in one go, plus the still and the poster. "Tout exporter".</td></tr>
-        <tr><td>"Un film par trace"</td><td>"Choisir le dossier des traces…": one film per track file of the folder.</td></tr>
-        <tr><td>"File d'exports" (export queue)</td><td>Several projects rendered one after another.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (7 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Output</th><th>What you get</th></tr></thead>
+        <tbody>
+          <tr><td>"Image fixe" (still)</td><td>In the "Affiche" mode. The frame at the playhead, at the size of the video, overlay included. "Type d'image": PNG or JPEG.</td></tr>
+          <tr><td>"Affiche" (poster)</td><td>A4 or A3 at 300 dpi, portrait or landscape, or square. Title, date, key figures, profile, weather, credits.</td></tr>
+          <tr><td>"Habillage seul (fond transparent)"</td><td>Counters, profile, map, titles and credits on a transparent WebM, with no sound, matched frame by frame to the video.</td></tr>
+          <tr><td>"Séquence d'images PNG"</td><td>One numbered PNG per frame (<code>Name_00001.png</code>…) in a folder, with no sound. Chrome, Edge or the desktop app.</td></tr>
+          <tr><td>"Plusieurs formats" (several formats)</td><td>Several format × resolution pairs in one go, plus the still and the poster. "Tout exporter".</td></tr>
+          <tr><td>"Un film par trace"</td><td>"Choisir le dossier des traces…": one film per track file of the folder.</td></tr>
+          <tr><td>"File d'exports" (export queue)</td><td>Several projects rendered one after another.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Poster: several tracks each keep their colour. "Carte à plat" gives a map seen from above.</li>
     <li>Poster: "Vue 3D" chooses "Vue d'ensemble" (overview) or "Vue actuelle de la caméra" (current view).</li>
@@ -1448,21 +1534,24 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Click "Enregistrer" (<kbd>Ctrl+S</kbd>) and choose the place.</div></li>
     <li><div>Reopen it with "Ouvrir" (<kbd>Ctrl+O</kbd>), or from "Mes projets".</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Function</th><th>What it does</th></tr></thead>
-      <tbody>
-        <tr><td>"Enregistrer"</td><td>Then rewrites the same file without asking (Chrome, Edge, desktop app). Firefox, Safari and the iPhone download a new copy.</td></tr>
-        <tr><td>"Enregistrer sous…" (save as)</td><td><kbd>Ctrl+Shift+S</kbd>, or "Projet" tab. Always asks where to save.</td></tr>
-        <tr><td>"Mes projets" (my projects)</td><td>"Projet" tab. Keeps by itself any project with a track and saves it a few seconds after each change.</td></tr>
-        <tr><td>"Versions"</td><td>"Enregistrer une version" keeps the project as it is. "Revenir à cette version" goes back to it, and keeps the project from before as a version.</td></tr>
-        <tr><td>"Nouveau projet"</td><td>Closes the project, then asks for the track files to import.</td></tr>
-        <tr><td>"Préréglages" (presets)</td><td>Save under a name all the settings or one family, with no tracks or photos.</td></tr>
-        <tr><td>"Exporter les préréglages…", "Importer des préréglages…"</td><td>Take all your presets from one device to another in a <code>.json</code> file. An imported preset replaces the one with the same name, "Annuler" puts it back.</td></tr>
-        <tr><td>Undo, redo</td><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd>, for every setting. One slider drag counts as one step.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (8 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>"Enregistrer"</td><td>Then rewrites the same file without asking (Chrome, Edge, desktop app). Firefox, Safari and the iPhone download a new copy.</td></tr>
+          <tr><td>"Enregistrer sous…" (save as)</td><td><kbd>Ctrl+Shift+S</kbd>, or "Projet" tab. Always asks where to save.</td></tr>
+          <tr><td>"Mes projets" (my projects)</td><td>"Projet" tab. Keeps by itself any project with a track and saves it a few seconds after each change.</td></tr>
+          <tr><td>"Versions"</td><td>"Enregistrer une version" keeps the project as it is. "Revenir à cette version" goes back to it, and keeps the project from before as a version.</td></tr>
+          <tr><td>"Nouveau projet"</td><td>Closes the project, then asks for the track files to import.</td></tr>
+          <tr><td>"Préréglages" (presets)</td><td>Save under a name all the settings or one family, with no tracks or photos.</td></tr>
+          <tr><td>"Exporter les préréglages…", "Importer des préréglages…"</td><td>Take all your presets from one device to another in a <code>.json</code> file. An imported preset replaces the one with the same name, "Annuler" puts it back.</td></tr>
+          <tr><td>Undo, redo</td><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd>, for every setting. One slider drag counts as one step.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>With no name, the project takes that of the first track. Old <code>.json</code> projects still open.</li>
     <li>"Mes projets" shows a thumbnail of the 3D view and reopens a project in one click.</li>
@@ -1511,19 +1600,22 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>The app targets Safari on iOS 16.4 or later and Chrome on Android.</li>
   </ul>
   <h3 class="sub">Layout</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Area</th><th>On a phone held upright</th></tr></thead>
-      <tbody>
-        <tr><td>3D view</td><td>Always at the top. The button at its bottom left makes it full screen, "✕" leaves. Turning the phone during playback does the same.</td></tr>
-        <tr><td>Playback row</td><td>Play, time, "Images clés", "Ajouter" and "⋯" ("Options du film": playback speed, sound, snapping).</td></tr>
-        <tr><td>Timeline</td><td>The playhead stays in the middle. Drag the tracks under it. Pinch to zoom.</td></tr>
-        <tr><td>Tapped block</td><td>The tab bar offers "Modifier" (edit), "Couper" (split), "Dupliquer", "Supprimer" and "Terminé" (done).</td></tr>
-        <tr><td>Tabs</td><td>Settings open in a half-height panel, over the timeline. "✓" or a swipe down closes it.</td></tr>
-        <tr><td>Top bar</td><td>Project name, "Annuler", "Rétablir", format, "Plus d'actions" (⋯) with "Ouvrir…" and "Enregistrer", "Exporter".</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (6 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Area</th><th>On a phone held upright</th></tr></thead>
+        <tbody>
+          <tr><td>3D view</td><td>Always at the top. The button at its bottom left makes it full screen, "✕" leaves. Turning the phone during playback does the same.</td></tr>
+          <tr><td>Playback row</td><td>Play, time, "Images clés", "Ajouter" and "⋯" ("Options du film": playback speed, sound, snapping).</td></tr>
+          <tr><td>Timeline</td><td>The playhead stays in the middle. Drag the tracks under it. Pinch to zoom.</td></tr>
+          <tr><td>Tapped block</td><td>The tab bar offers "Modifier" (edit), "Couper" (split), "Dupliquer", "Supprimer" and "Terminé" (done).</td></tr>
+          <tr><td>Tabs</td><td>Settings open in a half-height panel, over the timeline. "✓" or a swipe down closes it.</td></tr>
+          <tr><td>Top bar</td><td>Project name, "Annuler", "Rétablir", format, "Plus d'actions" (⋯) with "Ouvrir…" and "Enregistrer", "Exporter".</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>The logo is not in the bar: the entries of the OpenFlyover menu are at the top of "Plus d'actions".</li>
     <li>The language is chosen in "Réglages".</li>
@@ -1531,37 +1623,43 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>Tablet: tabs on the left, panel and export drawer over the view, timeline open below.</li>
   </ul>
   <h3 class="sub">Gestures in the 3D view</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Gesture</th><th>Effect</th></tr></thead>
-      <tbody>
-        <tr><td>One finger</td><td>Orbit around the scene.</td></tr>
-        <tr><td>Two fingers</td><td>Pinch to zoom, drag to pan.</td></tr>
-        <tr><td>Tap the track</td><td>Move the playhead there.</td></tr>
-        <tr><td>Double tap</td><td>"Recadrer la vue" (reframe the view).</td></tr>
-        <tr><td>Long press</td><td>The right-click menu: "Ajouter un arrêt ici", "Ajouter un texte ici", "Point d'intérêt ici"…</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (5 rows)</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gesture</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>One finger</td><td>Orbit around the scene.</td></tr>
+          <tr><td>Two fingers</td><td>Pinch to zoom, drag to pan.</td></tr>
+          <tr><td>Tap the track</td><td>Move the playhead there.</td></tr>
+          <tr><td>Double tap</td><td>"Recadrer la vue" (reframe the view).</td></tr>
+          <tr><td>Long press</td><td>The right-click menu: "Ajouter un arrêt ici", "Ajouter un texte ici", "Point d'intérêt ici"…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
 </section>
 
 <!-- ================================================================== 22 -->
 <section id="desktop">
   <div class="sec-head"><span class="num">22</span><h2>With the desktop app</h2></div>
   <p>The desktop app is the same application, with the file dialogs of the system and batch rendering.</p>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Feature</th><th>Detail</th></tr></thead>
-      <tbody>
-        <tr><td>Files</td><td>A double-click on an <code>.opnflvr</code> file opens it, on a <code>.gpx</code>, <code>.fit</code>, <code>.igc</code>, <code>.kml</code> or <code>.kmz</code> track imports it. Offline packs and "Mes projets" are in the folder of the app.</td></tr>
-        <tr><td>Title bar</td><td>The top bar. Drag an empty part to move the window, double-click to maximise it. The three buttons are after "Exporter", on the left on a Mac.</td></tr>
-        <tr><td>Result of an export</td><td>"Ouvrir le dossier" shows the file in the file manager.</td></tr>
-        <tr><td>Updates</td><td>Logo menu › "À propos et mises à jour" › "Rechercher une mise à jour". Nothing is checked or installed automatically.</td></tr>
-        <tr><td>Windows</td><td>The installer offers the current user or all users (administrator prompt).</td></tr>
-        <tr><td>Linux</td><td>Video is encoded by the <code>ffmpeg</code> of the system (<code>sudo apt install ffmpeg</code>). Without it, only stills can be exported.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (6 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Feature</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td>Files</td><td>A double-click on an <code>.opnflvr</code> file opens it, on a <code>.gpx</code>, <code>.fit</code>, <code>.igc</code>, <code>.kml</code> or <code>.kmz</code> track imports it. Offline packs and "Mes projets" are in the folder of the app.</td></tr>
+          <tr><td>Title bar</td><td>The top bar. Drag an empty part to move the window, double-click to maximise it. The three buttons are after "Exporter", on the left on a Mac.</td></tr>
+          <tr><td>Result of an export</td><td>"Ouvrir le dossier" shows the file in the file manager.</td></tr>
+          <tr><td>Updates</td><td>Logo menu › "À propos et mises à jour" › "Rechercher une mise à jour". Nothing is checked or installed automatically.</td></tr>
+          <tr><td>Windows</td><td>The installer offers the current user or all users (administrator prompt).</td></tr>
+          <tr><td>Linux</td><td>Video is encoded by the <code>ffmpeg</code> of the system (<code>sudo apt install ffmpeg</code>). Without it, only stills can be exported.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <h3 class="sub">Render one film per track of a folder, with no click</h3>
   <ol class="steps">
     <li><div>Put the track files directly in a folder.</div></li>
@@ -1569,17 +1667,20 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Wait for the window to close, then read <code>rendu-en-lot.txt</code> next to the films.</div></li>
   </ol>
   <pre><code>openflyover --rendu ~/Tracks/2026 --sortie ~/Films --prereglage "Mountain" --formats 16:9@1080p,9:16@1080p</code></pre>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
-      <tbody>
-        <tr><td><code>--rendu</code></td><td>The folder of the tracks. Subfolders are not read.</td></tr>
-        <tr><td><code>--sortie</code></td><td>The output folder, created if missing. By default, the folder of the tracks.</td></tr>
-        <tr><td><code>--prereglage</code></td><td>A preset saved in the app. Otherwise, the current settings.</td></tr>
-        <tr><td><code>--formats</code></td><td>format@resolution, comma-separated: <code>16:9</code>, <code>9:16</code>, <code>1:1</code>, <code>4:5</code>, <code>21:9</code> and <code>720p</code>, <code>1080p</code>, <code>1440p</code>, <code>4k</code>.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (4 rows)</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>--rendu</code></td><td>The folder of the tracks. Subfolders are not read.</td></tr>
+          <tr><td><code>--sortie</code></td><td>The output folder, created if missing. By default, the folder of the tracks.</td></tr>
+          <tr><td><code>--prereglage</code></td><td>A preset saved in the app. Otherwise, the current settings.</td></tr>
+          <tr><td><code>--formats</code></td><td>format@resolution, comma-separated: <code>16:9</code>, <code>9:16</code>, <code>1:1</code>, <code>4:5</code>, <code>21:9</code> and <code>720p</code>, <code>1080p</code>, <code>1440p</code>, <code>4k</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <p>Exit code 0: everything is done. 1: a film failed. 2: the command could not run.</p>
 </section>
 
@@ -1587,19 +1688,22 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <section id="settings">
   <div class="sec-head"><span class="num">23</span><h2>Set up the app</h2></div>
   <p>The "Réglages" tab gathers the preferences of the app. They apply to this device, not to the project.</p>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Section</th><th>Settings</th></tr></thead>
-      <tbody>
-        <tr><td>"Apparence"</td><td>"Thème": "Clair" (light), "Sombre" (dark) or "Système". Accent colour. Colour of the bar and the rail. "Rétablir l'apparence par défaut".</td></tr>
-        <tr><td>"Langue"</td><td>The language of the interface and of the texts drawn into films.</td></tr>
-        <tr><td>"Mode de l'interface"</td><td>"Débutant", "Confirmé" or "Expert": see <a href="#modes">The three modes</a>.</td></tr>
-        <tr><td>"Timeline"</td><td>"Afficher l'heure enregistrée" (recorded time), "Timecode à l'image" (frame timecode), and what the snapping catches.</td></tr>
-        <tr><td>"Aperçu 3D"</td><td>"Qualité de l'aperçu" (preview quality): "Auto", "Légère" (light) or "Complète" (full).</td></tr>
-        <tr><td>"Diagnostic"</td><td>"Afficher le rapport", "Mesurer le coût des couches", "Export de test sans encodage".</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Show the details (6 rows)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Section</th><th>Settings</th></tr></thead>
+        <tbody>
+          <tr><td>"Apparence"</td><td>"Thème": "Clair" (light), "Sombre" (dark) or "Système". Accent colour. Colour of the bar and the rail. "Rétablir l'apparence par défaut".</td></tr>
+          <tr><td>"Langue"</td><td>The language of the interface and of the texts drawn into films.</td></tr>
+          <tr><td>"Mode de l'interface"</td><td>"Débutant", "Confirmé" or "Expert": see <a href="#modes">The three modes</a>.</td></tr>
+          <tr><td>"Timeline"</td><td>"Afficher l'heure enregistrée" (recorded time), "Timecode à l'image" (frame timecode), and what the snapping catches.</td></tr>
+          <tr><td>"Aperçu 3D"</td><td>"Qualité de l'aperçu" (preview quality): "Auto", "Légère" (light) or "Complète" (full).</td></tr>
+          <tr><td>"Diagnostic"</td><td>"Afficher le rapport", "Mesurer le coût des couches", "Export de test sans encodage".</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>"Réglages" also chooses the layers the status bar names and the performance figures "À propos" shows.</li>
     <li>The diagnostic report describes the device, the settings and the last export.</li>

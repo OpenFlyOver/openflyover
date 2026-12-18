@@ -274,6 +274,14 @@ table.wide { min-width: 640px; }
 .faq details[open] summary::before { content: "−"; }
 .faq .answer { padding: 0 16px 14px calc(16px + 1.2em + 8px); display: grid; gap: 8px; }
 
+/* option tables, folded under one line: the page stays short and nothing is lost */
+.fold { border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.fold summary { cursor: pointer; padding: 10px 16px; font-weight: 600; list-style: none; display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 8px; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: "+"; font-family: var(--font-mono); color: var(--accent-ink); }
+.fold[open] summary::before { content: "−"; }
+.fold .table-wrap { margin: 0 16px 14px; }
+
 footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16px; font-size: var(--step--1); color: var(--ink-soft); }
 /* screenshots */
 .shot img { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
@@ -532,21 +540,24 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Réglez-le à droite et lisez l’effet : distance, D+, durée et points avant → après.</div></li>
     <li><div>Cliquez sur « Appliquer ». « Annuler », dans la fenêtre ou dans le message, remet la trace en place.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Outil</th><th>Ce qu’il fait</th></tr></thead>
-      <tbody>
-        <tr><td>« Rogner le début et la fin »</td><td>Coupe avant le vrai départ ou après l’arrivée. Glissez sur le profil ou utilisez les deux curseurs. Les horaires restants sont conservés.</td></tr>
-        <tr><td>« Retirer une section »</td><td>Retire un passage au milieu. « Relier en ligne droite » joint les deux côtés. « Couper en deux morceaux » ne dessine ni ne compte rien entre eux.</td></tr>
-        <tr><td>« Supprimer les pics GPS »</td><td>Retire les points projetés loin : au moins 100 m, plus de 4 fois votre vitesse habituelle. « Seuil » le rend plus strict ou plus tolérant.</td></tr>
-        <tr><td>« Retirer les pauses »</td><td>Retire les arrêts (15 m de rayon pendant plus de 2 minutes), les liste et avance les horaires suivants. Demande des horaires.</td></tr>
-        <tr><td>« Simplifier »</td><td>Retire les points alignés, à 2 m près par défaut. Un avertissement apparaît au-delà de 8 m.</td></tr>
-        <tr><td>« Inverser le sens »</td><td>Parcourt la trace à l’envers. Les horaires restent croissants.</td></tr>
-        <tr><td>« Décaler l’heure »</td><td>Décale tous les horaires, ou fixe une nouvelle date et heure de départ. La météo et la neige suivent. Demande des horaires.</td></tr>
-        <tr><td>« Exporter la trace en GPX »</td><td>Enregistre la trace retouchée, avec fréquence cardiaque, cadence, puissance et température si elle les avait.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (8 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Outil</th><th>Ce qu’il fait</th></tr></thead>
+        <tbody>
+          <tr><td>« Rogner le début et la fin »</td><td>Coupe avant le vrai départ ou après l’arrivée. Glissez sur le profil ou utilisez les deux curseurs. Les horaires restants sont conservés.</td></tr>
+          <tr><td>« Retirer une section »</td><td>Retire un passage au milieu. « Relier en ligne droite » joint les deux côtés. « Couper en deux morceaux » ne dessine ni ne compte rien entre eux.</td></tr>
+          <tr><td>« Supprimer les pics GPS »</td><td>Retire les points projetés loin : au moins 100 m, plus de 4 fois votre vitesse habituelle. « Seuil » le rend plus strict ou plus tolérant.</td></tr>
+          <tr><td>« Retirer les pauses »</td><td>Retire les arrêts (15 m de rayon pendant plus de 2 minutes), les liste et avance les horaires suivants. Demande des horaires.</td></tr>
+          <tr><td>« Simplifier »</td><td>Retire les points alignés, à 2 m près par défaut. Un avertissement apparaît au-delà de 8 m.</td></tr>
+          <tr><td>« Inverser le sens »</td><td>Parcourt la trace à l’envers. Les horaires restent croissants.</td></tr>
+          <tr><td>« Décaler l’heure »</td><td>Décale tous les horaires, ou fixe une nouvelle date et heure de départ. La météo et la neige suivent. Demande des horaires.</td></tr>
+          <tr><td>« Exporter la trace en GPX »</td><td>Enregistre la trace retouchée, avec fréquence cardiaque, cadence, puissance et température si elle les avait.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Un outil retouche la trace du projet, jamais le fichier d’origine. Un outil qui ne changerait rien le dit.</li>
     <li>Les arrêts, les images clés de caméra et les portions de vitesse suivent la trace.</li>
@@ -558,18 +569,21 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <section id="multi">
   <div class="sec-head"><span class="num">06</span><h2>Plusieurs traces, étapes, bilan</h2></div>
   <p>À partir de deux traces, « Plusieurs traces », dans l’onglet « Trace », choisit comment le film les joue.</p>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Choix</th><th>Le film</th></tr></thead>
-      <tbody>
-        <tr><td>« La première »</td><td>Survole la première trace et dessine les autres. C’est le choix par défaut.</td></tr>
-        <tr><td>« À la suite »</td><td>Survole toutes les traces dans l’ordre de la liste. Chacune est une étape, avec sa couleur, son nom et ses chiffres.</td></tr>
-        <tr><td>« En parallèle »</td><td>Rejoue les traces ensemble, comme une course de fantômes.</td></tr>
-        <tr><td>« Bilan »</td><td>Dessine les sorties d’une saison l’une après l’autre, vues de haut.</td></tr>
-        <tr><td>« Enchaîner en une seule trace »</td><td>Fusionne les traces dans l’ordre de leur heure de départ : une couleur, un seul jeu de chiffres. « Annuler » dans le message.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (5 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Choix</th><th>Le film</th></tr></thead>
+        <tbody>
+          <tr><td>« La première »</td><td>Survole la première trace et dessine les autres. C’est le choix par défaut.</td></tr>
+          <tr><td>« À la suite »</td><td>Survole toutes les traces dans l’ordre de la liste. Chacune est une étape, avec sa couleur, son nom et ses chiffres.</td></tr>
+          <tr><td>« En parallèle »</td><td>Rejoue les traces ensemble, comme une course de fantômes.</td></tr>
+          <tr><td>« Bilan »</td><td>Dessine les sorties d’une saison l’une après l’autre, vues de haut.</td></tr>
+          <tr><td>« Enchaîner en une seule trace »</td><td>Fusionne les traces dans l’ordre de leur heure de départ : une couleur, un seul jeu de chiffres. « Annuler » dans le message.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Le survol, la météo, les repères et les montées suivent la première trace.</li>
     <li>La flèche d’une autre trace en fait la première. Sa pastille de couleur change sa couleur.</li>
@@ -581,21 +595,24 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Réglez dans « Plusieurs traces » la transition et la carte communes à toutes les étapes.</div></li>
     <li><div>Cliquez sur un bloc de la piste « Étapes », ou sur une carte de la piste « Textes », pour régler celui-là à part.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Passage »</td><td>« Coupe », « Fondu au noir » (par défaut) ou « Fondu au blanc ». Le film s’arrête pendant sa « Durée », 1,5 s par défaut.</td></tr>
-        <tr><td>« Passer la nuit »</td><td>Activé par défaut. Montre la nuit entre deux étapes de deux jours différents, avec crépuscule et aube.</td></tr>
-        <tr><td>« Revoir l’étape finie »</td><td>La caméra monte quelques secondes à la fin de l’étape pour la montrer en entier.</td></tr>
-        <tr><td>« Une carte au début de chaque étape »</td><td>Affiche ou masque toutes les cartes. « Automatique » : nom, « Étape 2 sur 3 » et les chiffres cochés (date, distance, D+, durée, heure de départ, météo).</td></tr>
-        <tr><td>« Mon texte »</td><td>Votre texte, avec {name} {n} {count} {date} {distance} {ascent}. Position, taille, couleurs et durée se règlent au même endroit.</td></tr>
-        <tr><td>« Réglage commun… », « Réglage propre… »</td><td>Dit si un bloc suit le réglage commun. « Reprendre le réglage commun » l’y ramène.</td></tr>
-        <tr><td>« Utiliser pour toutes les transitions »</td><td>Fait d’une transition la transition commune.</td></tr>
-        <tr><td>« Durée du survol » d’une étape</td><td>Fixe la durée de cette étape. Les autres gardent leur part. « Durée automatique » l’annule.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (8 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Passage »</td><td>« Coupe », « Fondu au noir » (par défaut) ou « Fondu au blanc ». Le film s’arrête pendant sa « Durée », 1,5 s par défaut.</td></tr>
+          <tr><td>« Passer la nuit »</td><td>Activé par défaut. Montre la nuit entre deux étapes de deux jours différents, avec crépuscule et aube.</td></tr>
+          <tr><td>« Revoir l’étape finie »</td><td>La caméra monte quelques secondes à la fin de l’étape pour la montrer en entier.</td></tr>
+          <tr><td>« Une carte au début de chaque étape »</td><td>Affiche ou masque toutes les cartes. « Automatique » : nom, « Étape 2 sur 3 » et les chiffres cochés (date, distance, D+, durée, heure de départ, météo).</td></tr>
+          <tr><td>« Mon texte »</td><td>Votre texte, avec {name} {n} {count} {date} {distance} {ascent}. Position, taille, couleurs et durée se règlent au même endroit.</td></tr>
+          <tr><td>« Réglage commun… », « Réglage propre… »</td><td>Dit si un bloc suit le réglage commun. « Reprendre le réglage commun » l’y ramène.</td></tr>
+          <tr><td>« Utiliser pour toutes les transitions »</td><td>Fait d’une transition la transition commune.</td></tr>
+          <tr><td>« Durée du survol » d’une étape</td><td>Fixe la durée de cette étape. Les autres gardent leur part. « Durée automatique » l’annule.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Autres façons d’ordonner : <kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, la flèche vers le haut d’une trace, ou glisser un bloc d’étape sur la timeline.</li>
     <li>Au doigt, appuyez d’abord un instant sur la poignée.</li>
@@ -640,21 +657,24 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <section id="view">
   <div class="sec-head"><span class="num">07</span><h2>Regarder et naviguer</h2></div>
   <p>La vue 3D se manipule à la souris et le film se lit depuis la timeline.</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Action</th><th>Comment</th></tr></thead>
-      <tbody>
-        <tr><td>Tourner, déplacer, zoomer</td><td>Glisser avec le bouton gauche, glisser avec le bouton droit, molette.</td></tr>
-        <tr><td>Revenir à la vue d’ensemble</td><td>Bouton à réticule en haut à droite de la vue, ou <kbd>F</kbd>.</td></tr>
-        <tr><td>Lire ou mettre en pause</td><td>▶ dans la timeline, ou <kbd>Espace</kbd>. ■ revient au début.</td></tr>
-        <tr><td>Se déplacer dans le temps</td><td>Cliquer ou glisser sur le profil. <kbd>←</kbd> <kbd>→</kbd> : 1 s, 5 s avec <kbd>Maj</kbd>. <kbd>Début</kbd>, <kbd>Fin</kbd>.</td></tr>
-        <tr><td>Aller à un endroit</td><td>Cliquer sur la trace dans la vue 3D.</td></tr>
-        <tr><td>Changer la vitesse de lecture</td><td>De ×0,5 à ×4.</td></tr>
-        <tr><td>Couper le son</td><td>Bouton haut-parleur. Il coupe la lecture seulement, l’export garde le son.</td></tr>
-        <tr><td>Ouvrir le menu de la vue</td><td>Clic droit : « Ajouter un arrêt ici », « Ajouter un texte ici », « Point d’intérêt ici », « Accélérer / ralentir ici ».</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (8 lignes)</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Comment</th></tr></thead>
+        <tbody>
+          <tr><td>Tourner, déplacer, zoomer</td><td>Glisser avec le bouton gauche, glisser avec le bouton droit, molette.</td></tr>
+          <tr><td>Revenir à la vue d’ensemble</td><td>Bouton à réticule en haut à droite de la vue, ou <kbd>F</kbd>.</td></tr>
+          <tr><td>Lire ou mettre en pause</td><td>▶ dans la timeline, ou <kbd>Espace</kbd>. ■ revient au début.</td></tr>
+          <tr><td>Se déplacer dans le temps</td><td>Cliquer ou glisser sur le profil. <kbd>←</kbd> <kbd>→</kbd> : 1 s, 5 s avec <kbd>Maj</kbd>. <kbd>Début</kbd>, <kbd>Fin</kbd>.</td></tr>
+          <tr><td>Aller à un endroit</td><td>Cliquer sur la trace dans la vue 3D.</td></tr>
+          <tr><td>Changer la vitesse de lecture</td><td>De ×0,5 à ×4.</td></tr>
+          <tr><td>Couper le son</td><td>Bouton haut-parleur. Il coupe la lecture seulement, l’export garde le son.</td></tr>
+          <tr><td>Ouvrir le menu de la vue</td><td>Clic droit : « Ajouter un arrêt ici », « Ajouter un texte ici », « Point d’intérêt ici », « Accélérer / ralentir ici ».</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>En pause, vous tournez librement autour du marqueur.</li>
     <li>« Revenir à la vue du film » (le clap) remet la caméra là où le film la place.</li>
@@ -697,17 +717,20 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Bougez le curseur, ou saisissez la valeur dessous.</div></li>
     <li><div>Lisez le détail sous la durée, par exemple « Film : 44 s · 1 arrêt ».</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Durée »</td><td>La « Durée du survol », de 15 s à 10 min, à la seconde.</td></tr>
-        <tr><td>« Vitesse du marqueur »</td><td>La vitesse moyenne du marqueur, en « × votre allure réelle » ou en km/h. Une trace sans horaires n’a que les km/h.</td></tr>
-        <tr><td>« Garder la durée du survol »</td><td>Coché par défaut : les arrêts et les portions de vitesse sont pris sur la durée. Décoché, ils s’y ajoutent.</td></tr>
-        <tr><td>« Durée des changements de vitesse »</td><td>La douceur avec laquelle le marqueur ralentit et repart autour des arrêts, des pauses et des portions de vitesse.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (4 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Durée »</td><td>La « Durée du survol », de 15 s à 10 min, à la seconde.</td></tr>
+          <tr><td>« Vitesse du marqueur »</td><td>La vitesse moyenne du marqueur, en « × votre allure réelle » ou en km/h. Une trace sans horaires n’a que les km/h.</td></tr>
+          <tr><td>« Garder la durée du survol »</td><td>Coché par défaut : les arrêts et les portions de vitesse sont pris sur la durée. Décoché, ils s’y ajoutent.</td></tr>
+          <tr><td>« Durée des changements de vitesse »</td><td>La douceur avec laquelle le marqueur ralentit et repart autour des arrêts, des pauses et des portions de vitesse.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>« × votre allure réelle » compte le temps en mouvement.</li>
     <li>Les pauses (15 m de rayon pendant 2 minutes), les bivouacs et les nuits sont exclus.</li>
@@ -726,39 +749,45 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Réglez la « Hauteur » sur l’un de ses six crans.</div></li>
     <li><div>Lancez la lecture pour juger le résultat.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>« Mouvement »</th><th>La caméra</th></tr></thead>
-      <tbody>
-        <tr><td>« Suivre »</td><td>Reste derrière le marqueur.</td></tr>
-        <tr><td>« Balancer »</td><td>Se balance vers l’extérieur des virages.</td></tr>
-        <tr><td>« Tourner autour »</td><td>Tourne autour du marqueur. « Tours d’orbite » règle le nombre de tours, 1 par défaut.</td></tr>
-        <tr><td>« Cinéma »</td><td>Se tient plus loin, avec un lent mouvement latéral.</td></tr>
-        <tr><td>« Du dessus »</td><td>Regarde presque à la verticale.</td></tr>
-        <tr><td>« Libre »</td><td>Ne suit rien : fixe sur toute la trace, ou d’une image clé à l’autre. « Hauteur » et cadrage sont masqués.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (6 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>« Mouvement »</th><th>La caméra</th></tr></thead>
+        <tbody>
+          <tr><td>« Suivre »</td><td>Reste derrière le marqueur.</td></tr>
+          <tr><td>« Balancer »</td><td>Se balance vers l’extérieur des virages.</td></tr>
+          <tr><td>« Tourner autour »</td><td>Tourne autour du marqueur. « Tours d’orbite » règle le nombre de tours, 1 par défaut.</td></tr>
+          <tr><td>« Cinéma »</td><td>Se tient plus loin, avec un lent mouvement latéral.</td></tr>
+          <tr><td>« Du dessus »</td><td>Regarde presque à la verticale.</td></tr>
+          <tr><td>« Libre »</td><td>Ne suit rien : fixe sur toute la trace, ou d’une image clé à l’autre. « Hauteur » et cadrage sont masqués.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Crans de « Hauteur », du plus près au plus loin : « Au ras », « Proche » (par défaut), « Hélicoptère », « Drone haut », « Avion », « Satellite ».</li>
     <li>La hauteur règle ensemble la distance et l’inclinaison. Elle indique « Personnalisé » quand elles ne correspondent à aucun cran.</li>
   </ul>
   <h3 class="sub">Options de la caméra</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Distance », « Inclinaison »</td><td>Le détail de la hauteur, à partir du mode « Confirmé ».</td></tr>
-        <tr><td>« Visée »</td><td>La direction de la caméra par rapport à la trace.</td></tr>
-        <tr><td>« Lissage des virages »</td><td>La longueur de trace qui donne la direction. « Auto » par défaut.</td></tr>
-        <tr><td>« Lissage de la visée »</td><td>En secondes : les arrêts et les changements de vitesse ne secouent pas l’image.</td></tr>
-        <tr><td>« Lissage de la caméra »</td><td>En secondes : la caméra anticipe les virages et ignore le bruit du GPS.</td></tr>
-        <tr><td>« Fin en douceur »</td><td>La caméra ralentit dans les dernières secondes et regarde le marqueur finir.</td></tr>
-        <tr><td>« Espace devant »</td><td>15 % par défaut : le marqueur se place en arrière du centre. Il y revient à l’arrêt.</td></tr>
-        <tr><td>« Inclinaison dans les virages »</td><td>0° par défaut, 10° au plus : l’horizon penche dans les virages.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (8 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Distance », « Inclinaison »</td><td>Le détail de la hauteur, à partir du mode « Confirmé ».</td></tr>
+          <tr><td>« Visée »</td><td>La direction de la caméra par rapport à la trace.</td></tr>
+          <tr><td>« Lissage des virages »</td><td>La longueur de trace qui donne la direction. « Auto » par défaut.</td></tr>
+          <tr><td>« Lissage de la visée »</td><td>En secondes : les arrêts et les changements de vitesse ne secouent pas l’image.</td></tr>
+          <tr><td>« Lissage de la caméra »</td><td>En secondes : la caméra anticipe les virages et ignore le bruit du GPS.</td></tr>
+          <tr><td>« Fin en douceur »</td><td>La caméra ralentit dans les dernières secondes et regarde le marqueur finir.</td></tr>
+          <tr><td>« Espace devant »</td><td>15 % par défaut : le marqueur se place en arrière du centre. Il y revient à l’arrêt.</td></tr>
+          <tr><td>« Inclinaison dans les virages »</td><td>0° par défaut, 10° au plus : l’horizon penche dans les virages.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
   </ul>
   <h3 class="sub">Imposer une vue à un moment du film</h3>
@@ -781,24 +810,27 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Choisissez le style du plan sous « Plan de caméra ».</div></li>
     <li><div>Réglez ses durées, son cadrage et son soleil.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>Style</td><td>« Depuis la région » part de très haut et plonge vers la trace. « Balayage » fait tourner la vue d’ensemble avant de descendre. « Aucune » retire le plan.</td></tr>
-        <tr><td>« Transition »</td><td>« Enchaîné », « Coupe », « Fondu au noir » ou « Fondu au blanc ».</td></tr>
-        <tr><td>« Hauteur de départ »</td><td>« Région » ou « Pays ».</td></tr>
-        <tr><td>« Mettre en avant la région »</td><td>Cadre la région administrative de la sortie : extérieur assombri, frontière brillante, nom au milieu, point qui pulse sur la sortie.</td></tr>
-        <tr><td>« Région »</td><td>Une autre zone qui contient la trace : parc national, aire protégée, parc naturel régional, île, massif, autre niveau administratif. « Automatique » par défaut.</td></tr>
-        <tr><td>« Durées »</td><td>« Maintien » tient la vue immobile, puis « Plongée » (« Remontée » à la clôture) est le mouvement.</td></tr>
-        <tr><td>« Distance »</td><td>De « Auto » à 12 000 km. Dès 500 km, la Terre apparaît ronde.</td></tr>
-        <tr><td>« Écart à la verticale », « Marge »</td><td>L’angle de la vue et l’espace au-dessus du lieu.</td></tr>
-        <tr><td>« Cap »</td><td>« Libre » (le côté du vol) ou « Boussole » (le nord en haut, tourné selon « Orientation »).</td></tr>
-        <tr><td>« Capturer la vue actuelle »</td><td>Reprend l’inclinaison, la distance et le cap de la vue 3D.</td></tr>
-        <tr><td>« Soleil »</td><td>« Plein jour », « Heure du survol » ou « Accéléré ». « Heures de soleil » : de 1 à 12 h, 4 par défaut.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (11 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>Style</td><td>« Depuis la région » part de très haut et plonge vers la trace. « Balayage » fait tourner la vue d’ensemble avant de descendre. « Aucune » retire le plan.</td></tr>
+          <tr><td>« Transition »</td><td>« Enchaîné », « Coupe », « Fondu au noir » ou « Fondu au blanc ».</td></tr>
+          <tr><td>« Hauteur de départ »</td><td>« Région » ou « Pays ».</td></tr>
+          <tr><td>« Mettre en avant la région »</td><td>Cadre la région administrative de la sortie : extérieur assombri, frontière brillante, nom au milieu, point qui pulse sur la sortie.</td></tr>
+          <tr><td>« Région »</td><td>Une autre zone qui contient la trace : parc national, aire protégée, parc naturel régional, île, massif, autre niveau administratif. « Automatique » par défaut.</td></tr>
+          <tr><td>« Durées »</td><td>« Maintien » tient la vue immobile, puis « Plongée » (« Remontée » à la clôture) est le mouvement.</td></tr>
+          <tr><td>« Distance »</td><td>De « Auto » à 12 000 km. Dès 500 km, la Terre apparaît ronde.</td></tr>
+          <tr><td>« Écart à la verticale », « Marge »</td><td>L’angle de la vue et l’espace au-dessus du lieu.</td></tr>
+          <tr><td>« Cap »</td><td>« Libre » (le côté du vol) ou « Boussole » (le nord en haut, tourné selon « Orientation »).</td></tr>
+          <tr><td>« Capturer la vue actuelle »</td><td>Reprend l’inclinaison, la distance et le cap de la vue 3D.</td></tr>
+          <tr><td>« Soleil »</td><td>« Plein jour », « Heure du survol » ou « Accéléré ». « Heures de soleil » : de 1 à 12 h, 4 par défaut.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Le panneau « Ouverture » réunit le titre d’ouverture et le plan de caméra.</li>
     <li>Le panneau « Clôture » réunit la carte de clôture et le plan de clôture.</li>
@@ -806,17 +838,20 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Ajouter des effets d’objectif</h3>
   <p>L’onglet « Objectif », en mode « Expert », ajoute quatre effets. Tous sont sur « Non » par défaut et identiques dans l’aperçu et à l’export.</p>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Effet</th><th>Ce qu’il fait</th></tr></thead>
-      <tbody>
-        <tr><td>« Flou de bougé (obturateur) »</td><td>Les bords filent dans le sens du déplacement, le centre reste net. Nul à l’arrêt. L’export calcule jusqu’à 8 rendus par image et dure plus longtemps.</td></tr>
-        <tr><td>« Halo lumineux »</td><td>Une lueur sur le soleil, la neige et l’eau. « Rayon du halo » règle sa taille.</td></tr>
-        <tr><td>« Reflet d’objectif »</td><td>Des reflets quand le soleil est dans l’image. Demande l’atmosphère.</td></tr>
-        <tr><td>« Profondeur de champ »</td><td>Net sur le marqueur, flou devant et derrière.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (4 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Effet</th><th>Ce qu’il fait</th></tr></thead>
+        <tbody>
+          <tr><td>« Flou de bougé (obturateur) »</td><td>Les bords filent dans le sens du déplacement, le centre reste net. Nul à l’arrêt. L’export calcule jusqu’à 8 rendus par image et dure plus longtemps.</td></tr>
+          <tr><td>« Halo lumineux »</td><td>Une lueur sur le soleil, la neige et l’eau. « Rayon du halo » règle sa taille.</td></tr>
+          <tr><td>« Reflet d’objectif »</td><td>Des reflets quand le soleil est dans l’image. Demande l’atmosphère.</td></tr>
+          <tr><td>« Profondeur de champ »</td><td>Net sur le marqueur, flou devant et derrière.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
 </section>
 
 <!-- ================================================================== 10 -->
@@ -829,24 +864,27 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Activez l’eau, les forêts ou les courbes de niveau selon le film.</div></li>
     <li><div>Réglez l’exagération du relief si la sortie paraît plate.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>Fond choisi à l’import</td><td>Les photos ouvertes du pays de la trace : IGN (France), swisstopo (Suisse), PNOA (Espagne), Tchéquie, Pays-Bas, Luxembourg, Rhénanie-du-Nord-Westphalie, Bavière, Autriche, Japon, États-Unis.</td></tr>
-        <tr><td>Esri World Imagery</td><td>Le fond ailleurs dans le monde. Un avertissement rappelle que les conditions d’Esri réservent ses photos à ses clients.</td></tr>
-        <tr><td>Sentinel-2 2016 (EOX)</td><td>Pour les vues lointaines. Flou de près : le choisir met la caméra sur « Satellite ».</td></tr>
-        <tr><td>« Ne couvrent pas la trace »</td><td>Les sources nationales qui ne montrent rien là où se trouve la trace.</td></tr>
-        <tr><td>« Date des photos »</td><td>Avec l’IGN ou Esri, « Chercher les dates disponibles ici » liste des photos plus anciennes. Là où elles manquent, les plus récentes complètent.</td></tr>
-        <tr><td>« Couleurs vives »</td><td>Avec les photos IGN BD ORTHO : 100 % par défaut, 0 % les montre telles quelles.</td></tr>
-        <tr><td>« Eau reflétante (lacs et rivières) »</td><td>Dessine les lacs, rivières et ruisseaux d’OpenStreetMap avec les reflets du ciel. « Intensité des lacs et rivières » règle leur force.</td></tr>
-        <tr><td>« Forêts »</td><td>Désactivé par défaut. Des arbres 3D là où OpenStreetMap a des forêts. « Densité des arbres » : de 20 à 150 par hectare.</td></tr>
-        <tr><td>« Courbes de niveau »</td><td>Désactivé par défaut. « Équidistance » de 10 à 500 m, une ligne sur cinq plus marquée, intensité et couleur réglables.</td></tr>
-        <tr><td>Exagération du relief</td><td>Accentue les hauteurs. Les courbes de niveau restent en mètres réels.</td></tr>
-        <tr><td>« Nettoyer le relief en mer »</td><td>Désactivé par défaut. Retire les pics isolés sur la mer. « Ramener la mer à 0 m » aplanit aussi les vraies dépressions.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (11 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>Fond choisi à l’import</td><td>Les photos ouvertes du pays de la trace : IGN (France), swisstopo (Suisse), PNOA (Espagne), Tchéquie, Pays-Bas, Luxembourg, Rhénanie-du-Nord-Westphalie, Bavière, Autriche, Japon, États-Unis.</td></tr>
+          <tr><td>Esri World Imagery</td><td>Le fond ailleurs dans le monde. Un avertissement rappelle que les conditions d’Esri réservent ses photos à ses clients.</td></tr>
+          <tr><td>Sentinel-2 2016 (EOX)</td><td>Pour les vues lointaines. Flou de près : le choisir met la caméra sur « Satellite ».</td></tr>
+          <tr><td>« Ne couvrent pas la trace »</td><td>Les sources nationales qui ne montrent rien là où se trouve la trace.</td></tr>
+          <tr><td>« Date des photos »</td><td>Avec l’IGN ou Esri, « Chercher les dates disponibles ici » liste des photos plus anciennes. Là où elles manquent, les plus récentes complètent.</td></tr>
+          <tr><td>« Couleurs vives »</td><td>Avec les photos IGN BD ORTHO : 100 % par défaut, 0 % les montre telles quelles.</td></tr>
+          <tr><td>« Eau reflétante (lacs et rivières) »</td><td>Dessine les lacs, rivières et ruisseaux d’OpenStreetMap avec les reflets du ciel. « Intensité des lacs et rivières » règle leur force.</td></tr>
+          <tr><td>« Forêts »</td><td>Désactivé par défaut. Des arbres 3D là où OpenStreetMap a des forêts. « Densité des arbres » : de 20 à 150 par hectare.</td></tr>
+          <tr><td>« Courbes de niveau »</td><td>Désactivé par défaut. « Équidistance » de 10 à 500 m, une ligne sur cinq plus marquée, intensité et couleur réglables.</td></tr>
+          <tr><td>Exagération du relief</td><td>Accentue les hauteurs. Les courbes de niveau restent en mètres réels.</td></tr>
+          <tr><td>« Nettoyer le relief en mer »</td><td>Désactivé par défaut. Retire les pics isolés sur la mer. « Ramener la mer à 0 m » aplanit aussi les vraies dépressions.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>L’eau, les forêts et les glaciers demandent une connexion une fois par trace.</li>
   </ul>
@@ -862,23 +900,26 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Réglez chaque repère sur « Auto », « Toujours » ou « Jamais ».</div></li>
     <li><div>Cochez « Arrêt » pour que le film s’y arrête, et saisissez la durée en secondes.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Types »</td><td>Les familles affichées. Les pastilles « Villes », « Villages » et « Hameaux » choisissent les lieux.</td></tr>
-        <tr><td>« Densité »</td><td>« Peu », « Normal » ou « Beaucoup » : combien de repères sont gardés, les plus importants d’abord.</td></tr>
-        <tr><td>« Distance à la trace »</td><td>La largeur de la bande où les repères sont cherchés.</td></tr>
-        <tr><td>« Auto », « Toujours », « Jamais »</td><td>La densité décide, le repère est toujours gardé, ou il n’a ni étiquette ni arrêt.</td></tr>
-        <tr><td>Flèches d’un repère</td><td>Le classent. Le mieux classé garde son étiquette quand deux se chevauchent.</td></tr>
-        <tr><td>« Garder les « Toujours » »</td><td>Écarte tous les autres de la liste.</td></tr>
-        <tr><td>« Relancer la recherche »</td><td>Interroge de nouveau OpenStreetMap et fait revenir les repères écartés.</td></tr>
-        <tr><td>« Tout masquer », « Tout remettre en auto »</td><td>Met tout sur « Jamais », ou efface tous les choix.</td></tr>
-        <tr><td>« Records de la sortie »</td><td>Affiche ou masque tous les records, sans rien effacer.</td></tr>
-        <tr><td>« Recalculer les records »</td><td>Relit la trace et accorde les arrêts automatiques aux records, sans toucher à vos arrêts. Une seule étape annulable.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (10 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Types »</td><td>Les familles affichées. Les pastilles « Villes », « Villages » et « Hameaux » choisissent les lieux.</td></tr>
+          <tr><td>« Densité »</td><td>« Peu », « Normal » ou « Beaucoup » : combien de repères sont gardés, les plus importants d’abord.</td></tr>
+          <tr><td>« Distance à la trace »</td><td>La largeur de la bande où les repères sont cherchés.</td></tr>
+          <tr><td>« Auto », « Toujours », « Jamais »</td><td>La densité décide, le repère est toujours gardé, ou il n’a ni étiquette ni arrêt.</td></tr>
+          <tr><td>Flèches d’un repère</td><td>Le classent. Le mieux classé garde son étiquette quand deux se chevauchent.</td></tr>
+          <tr><td>« Garder les « Toujours » »</td><td>Écarte tous les autres de la liste.</td></tr>
+          <tr><td>« Relancer la recherche »</td><td>Interroge de nouveau OpenStreetMap et fait revenir les repères écartés.</td></tr>
+          <tr><td>« Tout masquer », « Tout remettre en auto »</td><td>Met tout sur « Jamais », ou efface tous les choix.</td></tr>
+          <tr><td>« Records de la sortie »</td><td>Affiche ou masque tous les records, sans rien effacer.</td></tr>
+          <tr><td>« Recalculer les records »</td><td>Relit la trace et accorde les arrêts automatiques aux records, sans toucher à vos arrêts. Une seule étape annulable.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Vos propres points d’intérêt sont dans la liste. Créez-en un par clic droit sur la vue : « Point d’intérêt ici ».</li>
   </ul>
@@ -913,19 +954,22 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Gardez ou coupez « Météo du jour de la sortie ».</div></li>
     <li><div>Choisissez les nuages : « Météo », « Manuel » ou « Mer de nuages ».</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Météo de la sortie »</td><td>Deux lignes : la sortie, puis le moment au niveau du marqueur. Elle alimente la brume, le voile du soleil et les nuages.</td></tr>
-        <tr><td>« Vent », « Direction du vent »</td><td>La vitesse de dérive des nuages (0 : immobiles) et d’où vient le vent. En mode « Météo », cochez « Choisir le vent à la main ».</td></tr>
-        <tr><td>« Mer de nuages »</td><td>Une mer de nuages bas qui remplit les vallées. « Sommet de la mer de nuages » règle son dessus.</td></tr>
-        <tr><td>« Rendu de la mer de nuages »</td><td>« Volumétrique » (en volume, plus coûteux) ou « Nappe » (une surface, plus légère).</td></tr>
-        <tr><td>« Ombres des nuages »</td><td>Dans « Lumière » › « Atmosphère ». Activé par défaut.</td></tr>
-        <tr><td>« Pluie et brume »</td><td>La pluie, la neige et la brume dans l’image, et leur intensité. En mode « Expert ».</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (6 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Météo de la sortie »</td><td>Deux lignes : la sortie, puis le moment au niveau du marqueur. Elle alimente la brume, le voile du soleil et les nuages.</td></tr>
+          <tr><td>« Vent », « Direction du vent »</td><td>La vitesse de dérive des nuages (0 : immobiles) et d’où vient le vent. En mode « Météo », cochez « Choisir le vent à la main ».</td></tr>
+          <tr><td>« Mer de nuages »</td><td>Une mer de nuages bas qui remplit les vallées. « Sommet de la mer de nuages » règle son dessus.</td></tr>
+          <tr><td>« Rendu de la mer de nuages »</td><td>« Volumétrique » (en volume, plus coûteux) ou « Nappe » (une surface, plus légère).</td></tr>
+          <tr><td>« Ombres des nuages »</td><td>Dans « Lumière » › « Atmosphère ». Activé par défaut.</td></tr>
+          <tr><td>« Pluie et brume »</td><td>La pluie, la neige et la brume dans l’image, et leur intensité. En mode « Expert ».</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
   </ul>
   <h3 class="sub">Mettre de la neige</h3>
@@ -959,21 +1003,24 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Sous « Pause à chaque nuit », cochez ou décochez chaque nuit.</div></li>
     <li><div>Activez « Cartes de jour » pour une carte au début de chaque jour.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Pause à chaque nuit »</td><td>Liste les nuits et la distance parcourue de nuit. En automatique : pause pour une nuit de repos, vol dans le noir pour une nuit roulée.</td></tr>
-        <tr><td>« Tout remettre en automatique »</td><td>Annule vos choix nuit par nuit.</td></tr>
-        <tr><td>« Cartes de jour »</td><td>Une carte par jour, tirée de la trace, des nuits et de la météo.</td></tr>
-        <tr><td>« Informations »</td><td>Les pastilles de la carte : date, distance, dénivelé, durée, heure de départ, météo.</td></tr>
-        <tr><td>« Titre »</td><td>« Jour {n} » par défaut. {n} : numéro du jour, {count} : nombre de jours, {date} : date.</td></tr>
-        <tr><td>« Couleurs et polices »</td><td>Couleurs, polices, fond ou ombre du texte, pour tous les jours à la fois.</td></tr>
-        <tr><td>« Vue haute pendant la nuit »</td><td>La caméra monte pendant la nuit pour montrer l’itinéraire du jour, puis revient au marqueur à l’aube.</td></tr>
-        <tr><td>« Clarté des nuits »</td><td>Dans « Lumière » › « Atmosphère » : de 0 IL (très sombre) à +4 IL. Ne change rien le jour.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (8 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Pause à chaque nuit »</td><td>Liste les nuits et la distance parcourue de nuit. En automatique : pause pour une nuit de repos, vol dans le noir pour une nuit roulée.</td></tr>
+          <tr><td>« Tout remettre en automatique »</td><td>Annule vos choix nuit par nuit.</td></tr>
+          <tr><td>« Cartes de jour »</td><td>Une carte par jour, tirée de la trace, des nuits et de la météo.</td></tr>
+          <tr><td>« Informations »</td><td>Les pastilles de la carte : date, distance, dénivelé, durée, heure de départ, météo.</td></tr>
+          <tr><td>« Titre »</td><td>« Jour {n} » par défaut. {n} : numéro du jour, {count} : nombre de jours, {date} : date.</td></tr>
+          <tr><td>« Couleurs et polices »</td><td>Couleurs, polices, fond ou ombre du texte, pour tous les jours à la fois.</td></tr>
+          <tr><td>« Vue haute pendant la nuit »</td><td>La caméra monte pendant la nuit pour montrer l’itinéraire du jour, puis revient au marqueur à l’aube.</td></tr>
+          <tr><td>« Clarté des nuits »</td><td>Dans « Lumière » › « Atmosphère » : de 0 IL (très sombre) à +4 IL. Ne change rien le jour.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Une nuit en pause est un bloc de la piste « Nuits ».</li>
     <li><kbd>Suppr</kbd>, ou « Supprimer cette nuit », lui retire sa pause.</li>
@@ -999,47 +1046,53 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Ouvrez « Plus d’options » pour le badge, le texte et la donnée affichée.</div></li>
   </ol>
   <h3 class="sub">Options de la ligne</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Trace qui se dessine »</td><td>Activé dans un nouveau projet : seule la partie parcourue est dessinée.</td></tr>
-        <tr><td>« Traînée »</td><td>Ne garde que le dernier tronçon, sur sa « Longueur de la traînée ». Utile pour une boucle ou un aller-retour.</td></tr>
-        <tr><td>« Comète »</td><td>Une traînée lumineuse derrière chaque marqueur. « Longueur de la comète », « Intensité de la comète ».</td></tr>
-        <tr><td>« Colorer selon »</td><td>Vitesse, pente, altitude, fréquence cardiaque, cadence, puissance, température. « Vitesse verticale » pour une trace avec heures.</td></tr>
-        <tr><td>« Ruban de données »</td><td>Un mur translucide le long de la trace. « Mesure du ruban » choisit la grandeur, « Hauteur du ruban » sa hauteur.</td></tr>
-        <tr><td>« Afficher la légende »</td><td>Montre la légende de la couleur et du ruban. « Position de la légende » : neuf emplacements, ou « Position libre ».</td></tr>
-        <tr><td>« Lissage de la trace »</td><td>Fait la moyenne des positions sur une distance, quand la trace zigzague ou que la caméra tremble.</td></tr>
-        <tr><td>Largeur, « Trait », couleur</td><td>L’épaisseur, les tirets et la couleur de la ligne.</td></tr>
-        <tr><td>« Halo de la trace »</td><td>Activé dans un nouveau projet. « Intensité du halo », « Largeur du halo », « Couleur du halo » (celle de la trace par défaut).</td></tr>
-        <tr><td>« Rideau sous le vol »</td><td>Pour un vol : un voile de la ligne jusqu’au relief. « Longueur du rideau » : de 20 m à 1000 m, ou « Jusqu’au sol ».</td></tr>
-        <tr><td>« Ombre au sol du vol »</td><td>Pour un vol : une ombre douce sur le relief, sous la ligne.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (11 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Trace qui se dessine »</td><td>Activé dans un nouveau projet : seule la partie parcourue est dessinée.</td></tr>
+          <tr><td>« Traînée »</td><td>Ne garde que le dernier tronçon, sur sa « Longueur de la traînée ». Utile pour une boucle ou un aller-retour.</td></tr>
+          <tr><td>« Comète »</td><td>Une traînée lumineuse derrière chaque marqueur. « Longueur de la comète », « Intensité de la comète ».</td></tr>
+          <tr><td>« Colorer selon »</td><td>Vitesse, pente, altitude, fréquence cardiaque, cadence, puissance, température. « Vitesse verticale » pour une trace avec heures.</td></tr>
+          <tr><td>« Ruban de données »</td><td>Un mur translucide le long de la trace. « Mesure du ruban » choisit la grandeur, « Hauteur du ruban » sa hauteur.</td></tr>
+          <tr><td>« Afficher la légende »</td><td>Montre la légende de la couleur et du ruban. « Position de la légende » : neuf emplacements, ou « Position libre ».</td></tr>
+          <tr><td>« Lissage de la trace »</td><td>Fait la moyenne des positions sur une distance, quand la trace zigzague ou que la caméra tremble.</td></tr>
+          <tr><td>Largeur, « Trait », couleur</td><td>L’épaisseur, les tirets et la couleur de la ligne.</td></tr>
+          <tr><td>« Halo de la trace »</td><td>Activé dans un nouveau projet. « Intensité du halo », « Largeur du halo », « Couleur du halo » (celle de la trace par défaut).</td></tr>
+          <tr><td>« Rideau sous le vol »</td><td>Pour un vol : un voile de la ligne jusqu’au relief. « Longueur du rideau » : de 20 m à 1000 m, ou « Jusqu’au sol ».</td></tr>
+          <tr><td>« Ombre au sol du vol »</td><td>Pour un vol : une ombre douce sur le relief, sous la ligne.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>La légende fait partie de l’image : elle figure dans la vidéo, même sans habillage.</li>
     <li>La partie « Vol » n’apparaît que si une trace contient un vol : parapente, kite, téléphérique. Ses deux réglages sont activés par défaut.</li>
   </ul>
   <h3 class="sub">Options du marqueur</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Style », « Couleur »</td><td>Pour la boule : Disque, Halo ou Pulsation, et une couleur libre ou « Celle de la trace ».</td></tr>
-        <tr><td>Figurine</td><td>« Selon l’activité » par défaut, ou randonneur, coureur, cycliste, skieur, parapentiste, traileur, vélo électrique, ski de randonnée, nageur, kayak, cavalier…</td></tr>
-        <tr><td>« Couleur du badge »</td><td>La couleur du badge de la figurine, et celle de son bord.</td></tr>
-        <tr><td>« Modèle 3D »</td><td>Un personnage en 3D à la place du badge. Les vélos apparaissent sans cycliste.</td></tr>
-        <tr><td>« Animer la figurine (pas et balancement) »</td><td>La figurine marche au pas du marqueur et s’arrête avec lui.</td></tr>
-        <tr><td>« Taille du marqueur »</td><td>Sa taille. Le marqueur a une taille réelle : petit de loin, il grandit quand la caméra descend.</td></tr>
-        <tr><td>« Tige et ombre au sol »</td><td>Dresse le marqueur sur une tige, son ombre posée au sol.</td></tr>
-        <tr><td>« Badge »</td><td>Rond, Épingle, Carré arrondi ou Silhouette.</td></tr>
-        <tr><td>« Texte sous le marqueur »</td><td>Aucun, le nom de la trace ou un texte libre.</td></tr>
-        <tr><td>« Donnée au-dessus du marqueur »</td><td>Une valeur des compteurs en grand chiffre : altitude, pente, vitesse, fréquence cardiaque, temps…</td></tr>
-        <tr><td>« Couleur d’accent de la voile »</td><td>Avec le parapente en 3D : la couleur des bouts de la voile.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (11 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Style », « Couleur »</td><td>Pour la boule : Disque, Halo ou Pulsation, et une couleur libre ou « Celle de la trace ».</td></tr>
+          <tr><td>Figurine</td><td>« Selon l’activité » par défaut, ou randonneur, coureur, cycliste, skieur, parapentiste, traileur, vélo électrique, ski de randonnée, nageur, kayak, cavalier…</td></tr>
+          <tr><td>« Couleur du badge »</td><td>La couleur du badge de la figurine, et celle de son bord.</td></tr>
+          <tr><td>« Modèle 3D »</td><td>Un personnage en 3D à la place du badge. Les vélos apparaissent sans cycliste.</td></tr>
+          <tr><td>« Animer la figurine (pas et balancement) »</td><td>La figurine marche au pas du marqueur et s’arrête avec lui.</td></tr>
+          <tr><td>« Taille du marqueur »</td><td>Sa taille. Le marqueur a une taille réelle : petit de loin, il grandit quand la caméra descend.</td></tr>
+          <tr><td>« Tige et ombre au sol »</td><td>Dresse le marqueur sur une tige, son ombre posée au sol.</td></tr>
+          <tr><td>« Badge »</td><td>Rond, Épingle, Carré arrondi ou Silhouette.</td></tr>
+          <tr><td>« Texte sous le marqueur »</td><td>Aucun, le nom de la trace ou un texte libre.</td></tr>
+          <tr><td>« Donnée au-dessus du marqueur »</td><td>Une valeur des compteurs en grand chiffre : altitude, pente, vitesse, fréquence cardiaque, temps…</td></tr>
+          <tr><td>« Couleur d’accent de la voile »</td><td>Avec le parapente en 3D : la couleur des bouts de la voile.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
   </ul>
   <h3 class="sub">Changer de marqueur en cours de film</h3>
@@ -1067,37 +1120,43 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Glissez le bloc pour le déplacer, ou ses bords pour l’étirer.</div></li>
     <li><div>Appuyez sur <kbd>Suppr</kbd> pour le supprimer, sur <kbd>Échap</kbd> pour fermer l’inspecteur.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Pour ajouter</th><th>Comment</th></tr></thead>
-      <tbody>
-        <tr><td>Un arrêt</td><td>Le « + » de la piste « Plans », ou <kbd>S</kbd>, au niveau du marqueur.</td></tr>
-        <tr><td>Un texte</td><td>Le « + » de la piste « Textes », ou <kbd>T</kbd>, à la tête de lecture. « Couleur et police » lui donne les siennes.</td></tr>
-        <tr><td>Une photo, une vidéo</td><td>Le « + » de la piste « Médias », ou un dépôt sur la timeline.</td></tr>
-        <tr><td>Une musique</td><td>Le « + » de la piste « Musique », ou un dépôt du fichier.</td></tr>
-        <tr><td>Une portion de vitesse</td><td>Le « + » de la piste « Vitesse », ou clic droit sur la trace › « Accélérer / ralentir ici ».</td></tr>
-        <tr><td>Une image clé de caméra</td><td>Le ◇ de la piste « Plans » : voir <a href="#camera">Changer la caméra</a>.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (6 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Pour ajouter</th><th>Comment</th></tr></thead>
+        <tbody>
+          <tr><td>Un arrêt</td><td>Le « + » de la piste « Plans », ou <kbd>S</kbd>, au niveau du marqueur.</td></tr>
+          <tr><td>Un texte</td><td>Le « + » de la piste « Textes », ou <kbd>T</kbd>, à la tête de lecture. « Couleur et police » lui donne les siennes.</td></tr>
+          <tr><td>Une photo, une vidéo</td><td>Le « + » de la piste « Médias », ou un dépôt sur la timeline.</td></tr>
+          <tr><td>Une musique</td><td>Le « + » de la piste « Musique », ou un dépôt du fichier.</td></tr>
+          <tr><td>Une portion de vitesse</td><td>Le « + » de la piste « Vitesse », ou clic droit sur la trace › « Accélérer / ralentir ici ».</td></tr>
+          <tr><td>Une image clé de caméra</td><td>Le ◇ de la piste « Plans » : voir <a href="#camera">Changer la caméra</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <h3 class="sub">Ajouter un arrêt</h3>
   <ol class="steps">
     <li><div>Placez la tête de lecture à l’endroit voulu.</div></li>
     <li><div>Cliquez sur le « + » de la piste « Plans » : un arrêt au niveau du marqueur, ou à un temps fort.</div></li>
     <li><div>Réglez dans l’inspecteur sa durée et la « Caméra pendant l’arrêt ».</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Caméra pendant l’arrêt »</td><td>« Comme le film », « Tour lent », « Vue large », « Fixe » ou « Panorama 360° ».</td></tr>
-        <tr><td>« Panorama 360° »</td><td>Un tour complet qui montre les étiquettes des repères affichés. Prévoyez 10 secondes ou plus.</td></tr>
-        <tr><td>« Inclinaison »</td><td>De −40° à +40° : abaisse ou relève la caméra pendant l’arrêt.</td></tr>
-        <tr><td>« Arrêts automatiques »</td><td>Dans « Options du film ». Décoché par défaut. Des arrêts aux cols, sommets et records, au plus un toutes les 15 s de film.</td></tr>
-        <tr><td>« Aussi aux lieux traversés »</td><td>Décoché par défaut. Ajoute villages, refuges, lacs, cascades et points de vue. Les cols et sommets passent d’abord.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (5 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Caméra pendant l’arrêt »</td><td>« Comme le film », « Tour lent », « Vue large », « Fixe » ou « Panorama 360° ».</td></tr>
+          <tr><td>« Panorama 360° »</td><td>Un tour complet qui montre les étiquettes des repères affichés. Prévoyez 10 secondes ou plus.</td></tr>
+          <tr><td>« Inclinaison »</td><td>De −40° à +40° : abaisse ou relève la caméra pendant l’arrêt.</td></tr>
+          <tr><td>« Arrêts automatiques »</td><td>Dans « Options du film ». Décoché par défaut. Des arrêts aux cols, sommets et records, au plus un toutes les 15 s de film.</td></tr>
+          <tr><td>« Aussi aux lieux traversés »</td><td>Décoché par défaut. Ajoute villages, refuges, lacs, cascades et points de vue. Les cols et sommets passent d’abord.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Les arrêts automatiques se choisissent parmi les <a href="#landmarks">repères affichés</a>. Deux repères proches font un seul arrêt.</li>
     <li>Les activer remplace vos arrêts faits à la main. Un message dit combien, et <kbd>Ctrl+Z</kbd> les fait revenir.</li>
@@ -1111,23 +1170,26 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Glissez les bords du bloc pour régler sa longueur.</div></li>
   </ol>
   <h3 class="sub">Outils de la timeline</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Outil</th><th>Usage</th></tr></thead>
-      <tbody>
-        <tr><td>Zoom</td><td>Le curseur de zoom, « Ajuster », ou <kbd>Ctrl</kbd> + molette. <kbd>Z</kbd> zoome sur la sélection, sinon sur la zone de lecture, sinon sur tout le film.</td></tr>
-        <tr><td>Aimantation</td><td>Un bloc glissé s’aligne sur les bords et centres des autres blocs, les images clés, les transitions, la tête de lecture et les graduations. Le bouton aimant la coupe, <kbd>Alt</kbd> l’inverse.</td></tr>
-        <tr><td>Zone de lecture</td><td><kbd>I</kbd> et <kbd>O</kbd> posent son début et sa fin : l’aperçu tourne en boucle entre les deux. <kbd>Maj+X</kbd> la retire.</td></tr>
-        <tr><td>Replier, verrouiller</td><td>Pointez le nom d’une piste : le chevron la replie, le cadenas bloque ses blocs.</td></tr>
-        <tr><td>Plusieurs blocs</td><td><kbd>Ctrl</kbd> + clic sur des textes, photos ou musiques. Ils se déplacent et se suppriment ensemble.</td></tr>
-        <tr><td>Refermer l’espace</td><td><kbd>Maj+Suppr</kbd>, ou « Supprimer et fermer l’espace ». <kbd>Maj</kbd> + glisser la fin d’un bloc déplace les suivants.</td></tr>
-        <tr><td>Plusieurs images clés</td><td><kbd>Ctrl</kbd> + tracer un rectangle sur le fond d’une piste. <kbd>Ctrl</kbd> + clic en ajoute ou en retire une.</td></tr>
-        <tr><td>Clic droit</td><td>« Ajouter une image clé ici », « Supprimer », « Couper ici », « Dupliquer », « Copier », « Coller ici », « Zoomer sur ce bloc ».</td></tr>
-        <tr><td>Taille de la timeline</td><td>Glissez la barre entre la vue et la timeline. Double-clic : taille d’origine. Pas sur téléphone.</td></tr>
-        <tr><td>« Attaché à »</td><td>Relie un texte, une photo ou une vidéo à un arrêt : il le suit, et redevient libre si l’arrêt est supprimé.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (10 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Outil</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td>Zoom</td><td>Le curseur de zoom, « Ajuster », ou <kbd>Ctrl</kbd> + molette. <kbd>Z</kbd> zoome sur la sélection, sinon sur la zone de lecture, sinon sur tout le film.</td></tr>
+          <tr><td>Aimantation</td><td>Un bloc glissé s’aligne sur les bords et centres des autres blocs, les images clés, les transitions, la tête de lecture et les graduations. Le bouton aimant la coupe, <kbd>Alt</kbd> l’inverse.</td></tr>
+          <tr><td>Zone de lecture</td><td><kbd>I</kbd> et <kbd>O</kbd> posent son début et sa fin : l’aperçu tourne en boucle entre les deux. <kbd>Maj+X</kbd> la retire.</td></tr>
+          <tr><td>Replier, verrouiller</td><td>Pointez le nom d’une piste : le chevron la replie, le cadenas bloque ses blocs.</td></tr>
+          <tr><td>Plusieurs blocs</td><td><kbd>Ctrl</kbd> + clic sur des textes, photos ou musiques. Ils se déplacent et se suppriment ensemble.</td></tr>
+          <tr><td>Refermer l’espace</td><td><kbd>Maj+Suppr</kbd>, ou « Supprimer et fermer l’espace ». <kbd>Maj</kbd> + glisser la fin d’un bloc déplace les suivants.</td></tr>
+          <tr><td>Plusieurs images clés</td><td><kbd>Ctrl</kbd> + tracer un rectangle sur le fond d’une piste. <kbd>Ctrl</kbd> + clic en ajoute ou en retire une.</td></tr>
+          <tr><td>Clic droit</td><td>« Ajouter une image clé ici », « Supprimer », « Couper ici », « Dupliquer », « Copier », « Coller ici », « Zoomer sur ce bloc ».</td></tr>
+          <tr><td>Taille de la timeline</td><td>Glissez la barre entre la vue et la timeline. Double-clic : taille d’origine. Pas sur téléphone.</td></tr>
+          <tr><td>« Attaché à »</td><td>Relie un texte, une photo ou une vidéo à un arrêt : il le suit, et redevient libre si l’arrêt est supprimé.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>La zone de lecture n’est pas enregistrée dans le projet et ne change pas l’export. Glissez ses extrémités pour la déplacer.</li>
     <li>Les textes, photos et vidéos non attachés gardent leur place sur l’itinéraire quand la vitesse, un arrêt ou la durée changent.</li>
@@ -1140,18 +1202,21 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Déplacez la tête de lecture et changez la valeur : une autre image clé est créée.</div></li>
     <li><div>Sélectionnez une image clé pour régler sa valeur dans l’inspecteur.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Piste</th><th>Ce qui varie</th><th>Où sont ◀ ◇ ▶</th></tr></thead>
-      <tbody>
-        <tr><td>« Vitesse »</td><td>La vitesse du marqueur.</td><td>En-tête de la piste « Vitesse ».</td></tr>
-        <tr><td>« Exposition », « Soleil »</td><td>L’exposition, l’heure du soleil.</td><td>Onglet « Lumière ».</td></tr>
-        <tr><td>« Saturation », « Contraste », « Température », « Vignettage »</td><td>Les couleurs.</td><td>« Lumière » › « Couleurs ».</td></tr>
-        <tr><td>« Étiquettes »</td><td>L’opacité des étiquettes 3D.</td><td>« Habillage » › « Étiquettes 3D ».</td></tr>
-        <tr><td>« Météo »</td><td>La part de météo visible, de 0 à 100 % : ciel, nuages en mode « Météo », panneau météo.</td><td>« Météo », sous « Météo de la sortie ».</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (5 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Piste</th><th>Ce qui varie</th><th>Où sont ◀ ◇ ▶</th></tr></thead>
+        <tbody>
+          <tr><td>« Vitesse »</td><td>La vitesse du marqueur.</td><td>En-tête de la piste « Vitesse ».</td></tr>
+          <tr><td>« Exposition », « Soleil »</td><td>L’exposition, l’heure du soleil.</td><td>Onglet « Lumière ».</td></tr>
+          <tr><td>« Saturation », « Contraste », « Température », « Vignettage »</td><td>Les couleurs.</td><td>« Lumière » › « Couleurs ».</td></tr>
+          <tr><td>« Étiquettes »</td><td>L’opacité des étiquettes 3D.</td><td>« Habillage » › « Étiquettes 3D ».</td></tr>
+          <tr><td>« Météo »</td><td>La part de météo visible, de 0 à 100 % : ciel, nuages en mode « Météo », panneau météo.</td><td>« Météo », sous « Météo de la sortie ».</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>La valeur passe en douceur d’une image clé à la suivante.</li>
     <li>Elle tient avant la première et après la dernière, et ne bouge pas pendant un arrêt.</li>
@@ -1171,19 +1236,22 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Cliquez sur un bloc pour choisir carte ou plein écran, sa position et sa durée.</div></li>
     <li><div>Pour une vidéo filmée pendant la sortie, acceptez « Caler sur la trace ».</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Caler sur la trace »</td><td>Place la vidéo là où passe le marqueur à l’heure où elle a été filmée.</td></tr>
-        <tr><td>« Décalage de l’horloge »</td><td>Corrige une horloge d’appareil fausse.</td></tr>
-        <tr><td>« Suivre la vitesse du survol »</td><td>Lit la vidéo à l’allure du marqueur. Elle est alors muette.</td></tr>
-        <tr><td>« Photos sur le relief »</td><td>Dans « Habillage » › « Étiquettes 3D ». Activé par défaut : chaque média se dresse sur le relief comme une épingle à miniature.</td></tr>
-        <tr><td>« Photos, là où elles ont été prises »</td><td>Place seulement un nom sur la carte, à la position GPS de la photo.</td></tr>
-        <tr><td>« Position libre »</td><td>Place une photo ou un texte en carte au pourcentage près.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (6 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Caler sur la trace »</td><td>Place la vidéo là où passe le marqueur à l’heure où elle a été filmée.</td></tr>
+          <tr><td>« Décalage de l’horloge »</td><td>Corrige une horloge d’appareil fausse.</td></tr>
+          <tr><td>« Suivre la vitesse du survol »</td><td>Lit la vidéo à l’allure du marqueur. Elle est alors muette.</td></tr>
+          <tr><td>« Photos sur le relief »</td><td>Dans « Habillage » › « Étiquettes 3D ». Activé par défaut : chaque média se dresse sur le relief comme une épingle à miniature.</td></tr>
+          <tr><td>« Photos, là où elles ont été prises »</td><td>Place seulement un nom sur la carte, à la position GPS de la photo.</td></tr>
+          <tr><td>« Position libre »</td><td>Place une photo ou un texte en carte au pourcentage près.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Les autres médias sont ajoutés à la tête de lecture.</li>
     <li>Les vidéos gardent leur son, sont ajoutées sur 30 s au plus et se recadrent.</li>
@@ -1216,37 +1284,43 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Dans « Titres », activez « Titre d’ouverture » et « Carte de clôture ».</div></li>
     <li><div>Cliquez sur leur bloc, piste « Textes », pour écrire le texte et choisir les chiffres.</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>« Style »</th><th>Aspect</th></tr></thead>
-      <tbody>
-        <tr><td>« Éditorial », « Diffusion », « Application »</td><td>Trois styles à panneaux.</td></tr>
-        <tr><td>« Néon nuit »</td><td>Un halo coloré. « Couleur du néon » le change, cyan par défaut.</td></tr>
-        <tr><td>« Cinéma »</td><td>Bandes noires, chiffres sur une ligne de sous-titre.</td></tr>
-        <tr><td>« Journal de bord »</td><td>Une feuille de papier à gauche : chiffres en liste, carte, profil.</td></tr>
-        <tr><td>« Tableau sportif »</td><td>Un bandeau sombre à grands chiffres au-dessus du profil.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (5 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>« Style »</th><th>Aspect</th></tr></thead>
+        <tbody>
+          <tr><td>« Éditorial », « Diffusion », « Application »</td><td>Trois styles à panneaux.</td></tr>
+          <tr><td>« Néon nuit »</td><td>Un halo coloré. « Couleur du néon » le change, cyan par défaut.</td></tr>
+          <tr><td>« Cinéma »</td><td>Bandes noires, chiffres sur une ligne de sous-titre.</td></tr>
+          <tr><td>« Journal de bord »</td><td>Une feuille de papier à gauche : chiffres en liste, carte, profil.</td></tr>
+          <tr><td>« Tableau sportif »</td><td>Un bandeau sombre à grands chiffres au-dessus du profil.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Les trois derniers styles placent eux-mêmes les éléments. Vous pouvez les déplacer ensuite.</li>
     <li>Chaque style vaut aussi pour l’affiche, avec sa propre disposition.</li>
   </ul>
   <h3 class="sub">Options de l’habillage</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Élément</th><th>Réglages</th></tr></thead>
-      <tbody>
-        <tr><td>« Compteurs »</td><td>Distance, altitude, D+, pente, temps écoulé, heure, vitesse, allure en min/km, fréquence cardiaque, puissance, température. Le classement en parallèle s’y règle.</td></tr>
-        <tr><td>Profil, mini-carte</td><td>Le point de position de chacun a sa couleur, celle du marqueur par défaut.</td></tr>
-        <tr><td>Logo</td><td>« Ajouter un logo » : jusqu’à quatre. « Opacité » dans son onglet « Style ». « Supprimer ce logo ».</td></tr>
-        <tr><td>« Fond du texte »</td><td>Pour les styles sans panneau : « Cadre en verre dépoli », « Ombre du texte seulement », « Contour du texte seulement ».</td></tr>
-        <tr><td>Couleurs et polices</td><td>Imposent une couleur ou une police au style. En mode « Expert ».</td></tr>
-        <tr><td>« Position libre »</td><td>Deux champs en pourcentage de la zone de sécurité, par exemple « Depuis la gauche », « Depuis le bas ».</td></tr>
-        <tr><td>« Crédits des sources »</td><td>« Dans le film » : « Discrets » (par défaut), « Complets » ou « À la fin seulement ». Voir <a href="#privacy">Données et licences</a>.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (7 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Élément</th><th>Réglages</th></tr></thead>
+        <tbody>
+          <tr><td>« Compteurs »</td><td>Distance, altitude, D+, pente, temps écoulé, heure, vitesse, allure en min/km, fréquence cardiaque, puissance, température. Le classement en parallèle s’y règle.</td></tr>
+          <tr><td>Profil, mini-carte</td><td>Le point de position de chacun a sa couleur, celle du marqueur par défaut.</td></tr>
+          <tr><td>Logo</td><td>« Ajouter un logo » : jusqu’à quatre. « Opacité » dans son onglet « Style ». « Supprimer ce logo ».</td></tr>
+          <tr><td>« Fond du texte »</td><td>Pour les styles sans panneau : « Cadre en verre dépoli », « Ombre du texte seulement », « Contour du texte seulement ».</td></tr>
+          <tr><td>Couleurs et polices</td><td>Imposent une couleur ou une police au style. En mode « Expert ».</td></tr>
+          <tr><td>« Position libre »</td><td>Deux champs en pourcentage de la zone de sécurité, par exemple « Depuis la gauche », « Depuis le bas ».</td></tr>
+          <tr><td>« Crédits des sources »</td><td>« Dans le film » : « Discrets » (par défaut), « Complets » ou « À la fin seulement ». Voir <a href="#privacy">Données et licences</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Un compteur que la trace n’enregistre pas est grisé.</li>
     <li>Le titre d’ouverture et la carte de clôture s’affichent même quand l’habillage est désactivé. Les textes et photos de la timeline aussi.</li>
@@ -1254,19 +1328,22 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>Un élément garde la même place dans chaque format. L’habillage s’adapte seul : un élément qui en touche un autre est décalé, puis réduit.</li>
   </ul>
   <h3 class="sub">Options du titre d’ouverture et de la carte de clôture</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>Texte, date, météo, crédits</td><td>Ce que la carte écrit. Sa position, sa taille et ses couleurs se règlent au même endroit.</td></tr>
-        <tr><td>« Début (s) », « Durée (s) »</td><td>Placent la carte comme un texte. Vous pouvez aussi glisser le bloc ou ses bords.</td></tr>
-        <tr><td>« Chiffres »</td><td>Distance, D+, D−, altitudes maximale et minimale, durée, vitesses maximale et moyenne, date.</td></tr>
-        <tr><td>« Ligne libre »</td><td>Une ligne de votre texte, sous le titre.</td></tr>
-        <tr><td>« Profil d’altitude », « Mini-carte de la trace »</td><td>Le profil et le plan de toute la sortie, sur la carte.</td></tr>
-        <tr><td>« Logo ou image »</td><td>Une image au-dessus du titre.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (6 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>Texte, date, météo, crédits</td><td>Ce que la carte écrit. Sa position, sa taille et ses couleurs se règlent au même endroit.</td></tr>
+          <tr><td>« Début (s) », « Durée (s) »</td><td>Placent la carte comme un texte. Vous pouvez aussi glisser le bloc ou ses bords.</td></tr>
+          <tr><td>« Chiffres »</td><td>Distance, D+, D−, altitudes maximale et minimale, durée, vitesses maximale et moyenne, date.</td></tr>
+          <tr><td>« Ligne libre »</td><td>Une ligne de votre texte, sous le titre.</td></tr>
+          <tr><td>« Profil d’altitude », « Mini-carte de la trace »</td><td>Le profil et le plan de toute la sortie, sur la carte.</td></tr>
+          <tr><td>« Logo ou image »</td><td>Une image au-dessus du titre.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li><kbd>Suppr</kbd> désactive la carte. Son interrupteur dans « Habillage » la fait revenir avec ses réglages.</li>
   </ul>
@@ -1329,25 +1406,28 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>« Partager » existe là où le navigateur sait partager un fichier : Chrome et Edge sur Android et Windows, Safari.</li>
   </ul>
   <h3 class="sub">Options de la vidéo</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
-      <tbody>
-        <tr><td>« Pour une plateforme »</td><td>YouTube 4K, YouTube HD, Reels / TikTok / Shorts, Instagram / Facebook, Carré : proportions, taille, cadence, codec et marges.</td></tr>
-        <tr><td>« Résolution »</td><td>De 720p à 4K.</td></tr>
-        <tr><td>« Images par seconde »</td><td>24, 30 ou 60.</td></tr>
-        <tr><td>« Qualité de rendu »</td><td>« Standard », « Haute » ou « Maximale » : la finesse des nuages et du flou de bougé, et le débit.</td></tr>
-        <tr><td>« Débit vidéo »</td><td>« Selon la qualité », ou « Manuel » de 1 à 80 Mbit/s.</td></tr>
-        <tr><td>« Codec et conteneur »</td><td>H.264, HEVC, VP9, AV1 : seulement ceux que l’appareil sait encoder. « Automatique » prend H.264 d’abord.</td></tr>
-        <tr><td>« Images clés »</td><td>Une toutes les 0,5 à 10 s.</td></tr>
-        <tr><td>« Son »</td><td>De 96 à 320 kbit/s.</td></tr>
-        <tr><td>« Normaliser le volume »</td><td>Règle le volume à −14 LUFS (web), −16 ou −23 LUFS (télévision), sans dépasser −1 dB en crête.</td></tr>
-        <tr><td>« Modèle du nom de fichier »</td><td>Par exemple <code>{project}-{format}-{resolution}</code>. Variables : <code>{project}</code>, <code>{track}</code>, <code>{format}</code>, <code>{resolution}</code>, <code>{fps}</code>, <code>{date}</code>.</td></tr>
-        <tr><td>« Copier les crédits »</td><td>Copie les crédits et leurs liens, à coller dans la description de la vidéo.</td></tr>
-        <tr><td>« Brouillon rapide »</td><td>Le film entier en 360p, 15 images par seconde et qualité « Standard », vite prêt, pour vérifier le cadrage, le rythme et les textes. Fichier « … brouillon », vos réglages ne changent pas.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (12 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
+        <tbody>
+          <tr><td>« Pour une plateforme »</td><td>YouTube 4K, YouTube HD, Reels / TikTok / Shorts, Instagram / Facebook, Carré : proportions, taille, cadence, codec et marges.</td></tr>
+          <tr><td>« Résolution »</td><td>De 720p à 4K.</td></tr>
+          <tr><td>« Images par seconde »</td><td>24, 30 ou 60.</td></tr>
+          <tr><td>« Qualité de rendu »</td><td>« Standard », « Haute » ou « Maximale » : la finesse des nuages et du flou de bougé, et le débit.</td></tr>
+          <tr><td>« Débit vidéo »</td><td>« Selon la qualité », ou « Manuel » de 1 à 80 Mbit/s.</td></tr>
+          <tr><td>« Codec et conteneur »</td><td>H.264, HEVC, VP9, AV1 : seulement ceux que l’appareil sait encoder. « Automatique » prend H.264 d’abord.</td></tr>
+          <tr><td>« Images clés »</td><td>Une toutes les 0,5 à 10 s.</td></tr>
+          <tr><td>« Son »</td><td>De 96 à 320 kbit/s.</td></tr>
+          <tr><td>« Normaliser le volume »</td><td>Règle le volume à −14 LUFS (web), −16 ou −23 LUFS (télévision), sans dépasser −1 dB en crête.</td></tr>
+          <tr><td>« Modèle du nom de fichier »</td><td>Par exemple <code>{project}-{format}-{resolution}</code>. Variables : <code>{project}</code>, <code>{track}</code>, <code>{format}</code>, <code>{resolution}</code>, <code>{fps}</code>, <code>{date}</code>.</td></tr>
+          <tr><td>« Copier les crédits »</td><td>Copie les crédits et leurs liens, à coller dans la description de la vidéo.</td></tr>
+          <tr><td>« Brouillon rapide »</td><td>Le film entier en 360p, 15 images par seconde et qualité « Standard », vite prêt, pour vérifier le cadrage, le rythme et les textes. Fichier « … brouillon », vos réglages ne changent pas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>La vidéo ajoute 1 s au début et 2 s à la fin.</li>
     <li>Une pastille « Imposé par Haute » signale un réglage fixé par la qualité. Votre propre choix l’emporte.</li>
@@ -1357,37 +1437,43 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>Sans écriture directe sur le disque, la vidéo est construite en mémoire, environ deux fois sa taille. Un avertissement apparaît au-delà de 1,5 Go.</li>
   </ul>
   <h3 class="sub">Si l’export s’arrête</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Situation</th><th>Que faire</th></tr></thead>
-      <tbody>
-        <tr><td>Une erreur s’affiche</td><td>« Réessayer » relance l’export. « Reprendre à l’image N » repart des images déjà encodées.</td></tr>
-        <tr><td>Un serveur d’images de carte échoue</td><td>Après quelques minutes d’essais, l’export s’arrête et nomme le serveur. Réessayez plus tard ou changez de fond de carte.</td></tr>
-        <tr><td>Écran verrouillé, onglet fermé, plantage</td><td>À la réouverture du projet, « Reprendre l’export » repart de la dernière image gardée. « Abandonner » la supprime.</td></tr>
-        <tr><td>Une étape ne finit pas</td><td>L’export s’arrête avec un message après quelques minutes. « Annuler » marche à tout moment.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (4 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Situation</th><th>Que faire</th></tr></thead>
+        <tbody>
+          <tr><td>Une erreur s’affiche</td><td>« Réessayer » relance l’export. « Reprendre à l’image N » repart des images déjà encodées.</td></tr>
+          <tr><td>Un serveur d’images de carte échoue</td><td>Après quelques minutes d’essais, l’export s’arrête et nomme le serveur. Réessayez plus tard ou changez de fond de carte.</td></tr>
+          <tr><td>Écran verrouillé, onglet fermé, plantage</td><td>À la réouverture du projet, « Reprendre l’export » repart de la dernière image gardée. « Abandonner » la supprime.</td></tr>
+          <tr><td>Une étape ne finit pas</td><td>L’export s’arrête avec un message après quelques minutes. « Annuler » marche à tout moment.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Les images gardées restent trois jours dans le stockage privé du navigateur. La reprise repart deux secondes au plus avant l’arrêt.</li>
     <li>Pas de reprise sans ce stockage, ni pour l’application de bureau avec ffmpeg, la séquence d’images et l’habillage seul.</li>
     <li>Après une interruption, le démarrage suivant le signale. « Détails » ouvre le « Rapport de diagnostic ».</li>
   </ul>
   <h3 class="sub">Autres sorties</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Sortie</th><th>Ce que vous obtenez</th></tr></thead>
-      <tbody>
-        <tr><td>« Image fixe »</td><td>Dans le mode « Affiche ». L’image à la tête de lecture, à la taille de la vidéo, habillage compris. « Type d’image » : PNG ou JPEG.</td></tr>
-        <tr><td>« Affiche »</td><td>A4 ou A3 à 300 dpi, portrait ou paysage, ou carré. Titre, date, chiffres clés, profil, météo, crédits.</td></tr>
-        <tr><td>« Habillage seul (fond transparent) »</td><td>Compteurs, profil, carte, titres et crédits sur un WebM transparent, sans son, calé image par image sur la vidéo.</td></tr>
-        <tr><td>« Séquence d’images PNG »</td><td>Un PNG numéroté par image (<code>Name_00001.png</code>…) dans un dossier, sans son. Chrome, Edge ou application de bureau.</td></tr>
-        <tr><td>« Plusieurs formats »</td><td>Plusieurs couples format × résolution en une fois, plus l’image fixe et l’affiche. « Tout exporter ».</td></tr>
-        <tr><td>« Un film par trace »</td><td>« Choisir le dossier des traces… » : un film par fichier de trace du dossier.</td></tr>
-        <tr><td>« File d’exports »</td><td>Plusieurs projets rendus l’un après l’autre.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (7 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Sortie</th><th>Ce que vous obtenez</th></tr></thead>
+        <tbody>
+          <tr><td>« Image fixe »</td><td>Dans le mode « Affiche ». L’image à la tête de lecture, à la taille de la vidéo, habillage compris. « Type d’image » : PNG ou JPEG.</td></tr>
+          <tr><td>« Affiche »</td><td>A4 ou A3 à 300 dpi, portrait ou paysage, ou carré. Titre, date, chiffres clés, profil, météo, crédits.</td></tr>
+          <tr><td>« Habillage seul (fond transparent) »</td><td>Compteurs, profil, carte, titres et crédits sur un WebM transparent, sans son, calé image par image sur la vidéo.</td></tr>
+          <tr><td>« Séquence d’images PNG »</td><td>Un PNG numéroté par image (<code>Name_00001.png</code>…) dans un dossier, sans son. Chrome, Edge ou application de bureau.</td></tr>
+          <tr><td>« Plusieurs formats »</td><td>Plusieurs couples format × résolution en une fois, plus l’image fixe et l’affiche. « Tout exporter ».</td></tr>
+          <tr><td>« Un film par trace »</td><td>« Choisir le dossier des traces… » : un film par fichier de trace du dossier.</td></tr>
+          <tr><td>« File d’exports »</td><td>Plusieurs projets rendus l’un après l’autre.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Affiche : plusieurs traces gardent chacune leur couleur. « Carte à plat » donne une carte vue de dessus.</li>
     <li>Affiche : « Vue 3D » choisit « Vue d’ensemble » ou « Vue actuelle de la caméra ».</li>
@@ -1448,21 +1534,24 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Cliquez sur « Enregistrer » (<kbd>Ctrl+S</kbd>) et choisissez l’emplacement.</div></li>
     <li><div>Rouvrez-le avec « Ouvrir » (<kbd>Ctrl+O</kbd>), ou depuis « Mes projets ».</div></li>
   </ol>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Fonction</th><th>Ce qu’elle fait</th></tr></thead>
-      <tbody>
-        <tr><td>« Enregistrer »</td><td>Réécrit ensuite le même fichier sans rien demander (Chrome, Edge, application de bureau). Firefox, Safari et l’iPhone téléchargent une nouvelle copie.</td></tr>
-        <tr><td>« Enregistrer sous… »</td><td><kbd>Ctrl+Maj+S</kbd>, ou onglet « Projet ». Demande toujours où enregistrer.</td></tr>
-        <tr><td>« Mes projets »</td><td>Onglet « Projet ». Garde seul tout projet qui a une trace et l’enregistre quelques secondes après chaque modification.</td></tr>
-        <tr><td>« Versions »</td><td>« Enregistrer une version » garde le projet tel qu’il est. « Revenir à cette version » y retourne, et garde le projet d’avant en version.</td></tr>
-        <tr><td>« Nouveau projet »</td><td>Ferme le projet, puis demande les fichiers de trace à importer.</td></tr>
-        <tr><td>« Préréglages »</td><td>Enregistrent sous un nom tous les réglages ou une famille, sans traces ni photos.</td></tr>
-        <tr><td>« Exporter les préréglages… », « Importer des préréglages… »</td><td>Passent tous vos préréglages d’un appareil à l’autre dans un fichier <code>.json</code>. Un préréglage importé remplace celui du même nom, « Annuler » le remet.</td></tr>
-        <tr><td>Annuler, rétablir</td><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Maj+Z</kbd> ou <kbd>Ctrl+Y</kbd>, pour tous les réglages. Un glissement de curseur compte pour une étape.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (8 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Fonction</th><th>Ce qu’elle fait</th></tr></thead>
+        <tbody>
+          <tr><td>« Enregistrer »</td><td>Réécrit ensuite le même fichier sans rien demander (Chrome, Edge, application de bureau). Firefox, Safari et l’iPhone téléchargent une nouvelle copie.</td></tr>
+          <tr><td>« Enregistrer sous… »</td><td><kbd>Ctrl+Maj+S</kbd>, ou onglet « Projet ». Demande toujours où enregistrer.</td></tr>
+          <tr><td>« Mes projets »</td><td>Onglet « Projet ». Garde seul tout projet qui a une trace et l’enregistre quelques secondes après chaque modification.</td></tr>
+          <tr><td>« Versions »</td><td>« Enregistrer une version » garde le projet tel qu’il est. « Revenir à cette version » y retourne, et garde le projet d’avant en version.</td></tr>
+          <tr><td>« Nouveau projet »</td><td>Ferme le projet, puis demande les fichiers de trace à importer.</td></tr>
+          <tr><td>« Préréglages »</td><td>Enregistrent sous un nom tous les réglages ou une famille, sans traces ni photos.</td></tr>
+          <tr><td>« Exporter les préréglages… », « Importer des préréglages… »</td><td>Passent tous vos préréglages d’un appareil à l’autre dans un fichier <code>.json</code>. Un préréglage importé remplace celui du même nom, « Annuler » le remet.</td></tr>
+          <tr><td>Annuler, rétablir</td><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Maj+Z</kbd> ou <kbd>Ctrl+Y</kbd>, pour tous les réglages. Un glissement de curseur compte pour une étape.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Sans nom, le projet prend celui de la première trace. Les anciens projets <code>.json</code> s’ouvrent toujours.</li>
     <li>« Mes projets » montre une miniature de la vue 3D et rouvre un projet en un clic.</li>
@@ -1511,19 +1600,22 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>L’application vise Safari sur iOS 16.4 ou plus récent et Chrome sur Android.</li>
   </ul>
   <h3 class="sub">Disposition</h3>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Zone</th><th>Sur téléphone tenu droit</th></tr></thead>
-      <tbody>
-        <tr><td>Vue 3D</td><td>Toujours en haut. Le bouton en bas à gauche la met en plein écran, « ✕ » en sort. Tourner le téléphone pendant la lecture fait de même.</td></tr>
-        <tr><td>Rangée de lecture</td><td>Lecture, temps, « Images clés », « Ajouter » et « ⋯ » (« Options du film » : vitesse de lecture, son, aimantation).</td></tr>
-        <tr><td>Timeline</td><td>La tête de lecture reste au milieu. Glissez les pistes sous elle. Pincez pour zoomer.</td></tr>
-        <tr><td>Bloc touché</td><td>La barre d’onglets propose « Modifier », « Couper », « Dupliquer », « Supprimer » et « Terminé ».</td></tr>
-        <tr><td>Onglets</td><td>Les réglages s’ouvrent dans un panneau à mi-hauteur, par-dessus la timeline. « ✓ » ou un glissement vers le bas le ferme.</td></tr>
-        <tr><td>Barre du haut</td><td>Nom du projet, « Annuler », « Rétablir », format, « Plus d’actions » (⋯) avec « Ouvrir… » et « Enregistrer », « Exporter ».</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (6 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Zone</th><th>Sur téléphone tenu droit</th></tr></thead>
+        <tbody>
+          <tr><td>Vue 3D</td><td>Toujours en haut. Le bouton en bas à gauche la met en plein écran, « ✕ » en sort. Tourner le téléphone pendant la lecture fait de même.</td></tr>
+          <tr><td>Rangée de lecture</td><td>Lecture, temps, « Images clés », « Ajouter » et « ⋯ » (« Options du film » : vitesse de lecture, son, aimantation).</td></tr>
+          <tr><td>Timeline</td><td>La tête de lecture reste au milieu. Glissez les pistes sous elle. Pincez pour zoomer.</td></tr>
+          <tr><td>Bloc touché</td><td>La barre d’onglets propose « Modifier », « Couper », « Dupliquer », « Supprimer » et « Terminé ».</td></tr>
+          <tr><td>Onglets</td><td>Les réglages s’ouvrent dans un panneau à mi-hauteur, par-dessus la timeline. « ✓ » ou un glissement vers le bas le ferme.</td></tr>
+          <tr><td>Barre du haut</td><td>Nom du projet, « Annuler », « Rétablir », format, « Plus d’actions » (⋯) avec « Ouvrir… » et « Enregistrer », « Exporter ».</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>Le logo n’est pas dans la barre : les entrées du menu OpenFlyover sont en tête de « Plus d’actions ».</li>
     <li>La langue se choisit dans « Réglages ».</li>
@@ -1531,37 +1623,43 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>Tablette : onglets à gauche, panneau et tiroir d’export par-dessus la vue, timeline ouverte en dessous.</li>
   </ul>
   <h3 class="sub">Gestes dans la vue 3D</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Geste</th><th>Effet</th></tr></thead>
-      <tbody>
-        <tr><td>Un doigt</td><td>Tourner autour de la scène.</td></tr>
-        <tr><td>Deux doigts</td><td>Pincer pour zoomer, glisser pour se déplacer.</td></tr>
-        <tr><td>Toucher la trace</td><td>Y déplacer la tête de lecture.</td></tr>
-        <tr><td>Double toucher</td><td>« Recadrer la vue ».</td></tr>
-        <tr><td>Appui long</td><td>Le menu du clic droit : « Ajouter un arrêt ici », « Ajouter un texte ici », « Point d’intérêt ici »…</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (5 lignes)</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Geste</th><th>Effet</th></tr></thead>
+        <tbody>
+          <tr><td>Un doigt</td><td>Tourner autour de la scène.</td></tr>
+          <tr><td>Deux doigts</td><td>Pincer pour zoomer, glisser pour se déplacer.</td></tr>
+          <tr><td>Toucher la trace</td><td>Y déplacer la tête de lecture.</td></tr>
+          <tr><td>Double toucher</td><td>« Recadrer la vue ».</td></tr>
+          <tr><td>Appui long</td><td>Le menu du clic droit : « Ajouter un arrêt ici », « Ajouter un texte ici », « Point d’intérêt ici »…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
 </section>
 
 <!-- ================================================================== 22 -->
 <section id="desktop">
   <div class="sec-head"><span class="num">22</span><h2>Avec l’application de bureau</h2></div>
   <p>L’application de bureau est la même application, avec les fenêtres de fichiers du système et le rendu en lot.</p>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Particularité</th><th>Détail</th></tr></thead>
-      <tbody>
-        <tr><td>Fichiers</td><td>Un double-clic sur un fichier <code>.opnflvr</code> l’ouvre, sur une trace <code>.gpx</code>, <code>.fit</code>, <code>.igc</code>, <code>.kml</code> ou <code>.kmz</code> l’importe. Les packs hors ligne et « Mes projets » sont dans le dossier de l’application.</td></tr>
-        <tr><td>Barre de titre</td><td>La barre du haut. Glissez une partie vide pour déplacer la fenêtre, double-cliquez pour l’agrandir. Les trois boutons sont après « Exporter », à gauche sur Mac.</td></tr>
-        <tr><td>Résultat d’un export</td><td>« Ouvrir le dossier » montre le fichier dans le gestionnaire de fichiers.</td></tr>
-        <tr><td>Mises à jour</td><td>Menu du logo › « À propos et mises à jour » › « Rechercher une mise à jour ». Rien n’est vérifié ni installé automatiquement.</td></tr>
-        <tr><td>Windows</td><td>Le programme d’installation propose l’utilisateur actuel ou tous les utilisateurs (demande d’autorisation administrateur).</td></tr>
-        <tr><td>Linux</td><td>La vidéo est encodée par le <code>ffmpeg</code> du système (<code>sudo apt install ffmpeg</code>). Sans lui, seules les images fixes s’exportent.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (6 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Particularité</th><th>Détail</th></tr></thead>
+        <tbody>
+          <tr><td>Fichiers</td><td>Un double-clic sur un fichier <code>.opnflvr</code> l’ouvre, sur une trace <code>.gpx</code>, <code>.fit</code>, <code>.igc</code>, <code>.kml</code> ou <code>.kmz</code> l’importe. Les packs hors ligne et « Mes projets » sont dans le dossier de l’application.</td></tr>
+          <tr><td>Barre de titre</td><td>La barre du haut. Glissez une partie vide pour déplacer la fenêtre, double-cliquez pour l’agrandir. Les trois boutons sont après « Exporter », à gauche sur Mac.</td></tr>
+          <tr><td>Résultat d’un export</td><td>« Ouvrir le dossier » montre le fichier dans le gestionnaire de fichiers.</td></tr>
+          <tr><td>Mises à jour</td><td>Menu du logo › « À propos et mises à jour » › « Rechercher une mise à jour ». Rien n’est vérifié ni installé automatiquement.</td></tr>
+          <tr><td>Windows</td><td>Le programme d’installation propose l’utilisateur actuel ou tous les utilisateurs (demande d’autorisation administrateur).</td></tr>
+          <tr><td>Linux</td><td>La vidéo est encodée par le <code>ffmpeg</code> du système (<code>sudo apt install ffmpeg</code>). Sans lui, seules les images fixes s’exportent.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <h3 class="sub">Rendre un film par trace d’un dossier, sans clic</h3>
   <ol class="steps">
     <li><div>Placez les fichiers de trace directement dans un dossier.</div></li>
@@ -1569,17 +1667,20 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Attendez la fermeture de la fenêtre, puis lisez <code>rendu-en-lot.txt</code> à côté des films.</div></li>
   </ol>
   <pre><code>openflyover --rendu ~/Traces/2026 --sortie ~/Films --prereglage "Montagne" --formats 16:9@1080p,9:16@1080p</code></pre>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Option</th><th>Signification</th></tr></thead>
-      <tbody>
-        <tr><td><code>--rendu</code></td><td>Le dossier des traces. Les sous-dossiers ne sont pas lus.</td></tr>
-        <tr><td><code>--sortie</code></td><td>Le dossier de sortie, créé s’il manque. Par défaut, le dossier des traces.</td></tr>
-        <tr><td><code>--prereglage</code></td><td>Un préréglage enregistré dans l’application. Sinon, les réglages actuels.</td></tr>
-        <tr><td><code>--formats</code></td><td>format@résolution, séparés par des virgules : <code>16:9</code>, <code>9:16</code>, <code>1:1</code>, <code>4:5</code>, <code>21:9</code> et <code>720p</code>, <code>1080p</code>, <code>1440p</code>, <code>4k</code>.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (4 lignes)</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Option</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td><code>--rendu</code></td><td>Le dossier des traces. Les sous-dossiers ne sont pas lus.</td></tr>
+          <tr><td><code>--sortie</code></td><td>Le dossier de sortie, créé s’il manque. Par défaut, le dossier des traces.</td></tr>
+          <tr><td><code>--prereglage</code></td><td>Un préréglage enregistré dans l’application. Sinon, les réglages actuels.</td></tr>
+          <tr><td><code>--formats</code></td><td>format@résolution, séparés par des virgules : <code>16:9</code>, <code>9:16</code>, <code>1:1</code>, <code>4:5</code>, <code>21:9</code> et <code>720p</code>, <code>1080p</code>, <code>1440p</code>, <code>4k</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <p>Code de sortie 0 : tout est fait. 1 : un film a échoué. 2 : la commande n’a pas pu s’exécuter.</p>
 </section>
 
@@ -1587,19 +1688,22 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <section id="settings">
   <div class="sec-head"><span class="num">23</span><h2>Régler l’application</h2></div>
   <p>L’onglet « Réglages » réunit les préférences de l’application. Elles valent pour cet appareil, pas pour le projet.</p>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>Section</th><th>Réglages</th></tr></thead>
-      <tbody>
-        <tr><td>« Apparence »</td><td>« Thème » : « Clair », « Sombre » ou « Système ». Couleur d’accentuation. Couleur de la barre et du rail. « Rétablir l’apparence par défaut ».</td></tr>
-        <tr><td>« Langue »</td><td>La langue de l’interface et des textes dessinés dans les films.</td></tr>
-        <tr><td>« Mode de l’interface »</td><td>« Débutant », « Confirmé » ou « Expert » : voir <a href="#modes">Les trois modes</a>.</td></tr>
-        <tr><td>« Timeline »</td><td>« Afficher l’heure enregistrée », « Timecode à l’image », et ce à quoi l’aimantation s’accroche.</td></tr>
-        <tr><td>« Aperçu 3D »</td><td>« Qualité de l’aperçu » : « Auto », « Légère » ou « Complète ».</td></tr>
-        <tr><td>« Diagnostic »</td><td>« Afficher le rapport », « Mesurer le coût des couches », « Export de test sans encodage ».</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="fold">
+    <summary>Voir le détail (6 lignes)</summary>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead><tr><th>Section</th><th>Réglages</th></tr></thead>
+        <tbody>
+          <tr><td>« Apparence »</td><td>« Thème » : « Clair », « Sombre » ou « Système ». Couleur d’accentuation. Couleur de la barre et du rail. « Rétablir l’apparence par défaut ».</td></tr>
+          <tr><td>« Langue »</td><td>La langue de l’interface et des textes dessinés dans les films.</td></tr>
+          <tr><td>« Mode de l’interface »</td><td>« Débutant », « Confirmé » ou « Expert » : voir <a href="#modes">Les trois modes</a>.</td></tr>
+          <tr><td>« Timeline »</td><td>« Afficher l’heure enregistrée », « Timecode à l’image », et ce à quoi l’aimantation s’accroche.</td></tr>
+          <tr><td>« Aperçu 3D »</td><td>« Qualité de l’aperçu » : « Auto », « Légère » ou « Complète ».</td></tr>
+          <tr><td>« Diagnostic »</td><td>« Afficher le rapport », « Mesurer le coût des couches », « Export de test sans encodage ».</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
   <ul>
     <li>« Réglages » choisit aussi les calques que la barre d’état nomme et les chiffres de performance qu’« À propos » affiche.</li>
     <li>Le rapport de diagnostic décrit l’appareil, les réglages et le dernier export.</li>
