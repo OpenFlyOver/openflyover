@@ -4,6 +4,17 @@ const messages: Messages['news'] = {
   title: 'Novedades',
   hint: 'Lo que ha cambiado en OpenFlyover, versión tras versión.',
   version: 'Versión {version}',
+  'v11.film.title': 'Su primera película, sola',
+  'v11.film.text': 'Añada un track y una película de un minuto empieza sola. Elija Corta, Estándar o Larga y compártala al terminar la exportación.',
+  'v11.ui.title': 'Una interfaz más clara',
+  'v11.ui.text': 'Una palabra por concepto, una búsqueda para cada ajuste, la visita guiada a petición. Una exportación fallida ofrece Reintentar.',
+  'v11.draft.title': 'Borrador rápido',
+  'v11.draft.text': 'Un botón exporta toda la película en baja calidad, para revisarla deprisa. Sus ajustes no cambian.',
+  'v11.files.title': 'Archivos que viajan',
+  'v11.files.text': 'Abra un track desde el explorador de archivos en la aplicación de escritorio. Pase sus preajustes de un dispositivo a otro en un archivo.',
+  'v11.colours.title': 'Colores de las imágenes del mapa',
+  'v11.colours.text':
+    'Brillo, contraste, temperatura y más para las imágenes aéreas, con deslizadores más finos. El agua es plana y las curvas de nivel ya no están.',
   'v10.film.title': 'Su salida en película 3D',
   'v10.film.text':
     'Suelte un track GPX, FIT, IGC o KML: OpenFlyover lo sobrevuela en 3D, sobre el relieve real y las fotos aéreas abiertas de su país. Seis estilos de cámara, una apertura, un cierre, paradas y panoramas de 360°.',
