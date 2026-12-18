@@ -46,6 +46,7 @@ import { formatClock, formatDistance, formatDistanceGap, formatNumber, formatSec
 import { Icon } from './icons'
 import { JunctionTransitionFields, StageCardFields } from './JunctionFields'
 import { unsavedChangesText } from './library'
+import { SectionLink } from './PanelSection'
 import { chainLoadedTracks, chooseTracksToImport, removeTrackOrCloseProject } from './projectActions'
 import type { CloseAnswer } from './projectActions'
 import { DrawRouteDialog } from './DrawRouteDialog'
@@ -152,7 +153,11 @@ function StageDefaults() {
         recap={recap}
         onChange={(patch) => editFilm((f) => ({ film: withDefaultJunction(f, patch) }), { step: patch.holdS === undefined })}
       />
-      {night && <p className="type-hint">{t('track.stages.nightInfo', { pause: formatSecondsShort(nightPauseS(film.nights)) })}</p>}
+      {night && (
+        <p className="type-hint">
+          {t('track.stages.nightInfo', { pause: formatSecondsShort(nightPauseS(film.nights)) })} <SectionLink title="light.nights.title" />
+        </p>
+      )}
       {ownTransitions > 0 && (
         <>
           <p className="type-hint">{t('track.stages.ownTransitions', { count: ownTransitions })}</p>
@@ -162,7 +167,11 @@ function StageDefaults() {
       <Switch checked={card} onChange={(on) => editFilm((f) => ({ film: withDefaultCard(f, on) }))}>
         {t('track.stageCard')}
       </Switch>
-      {card && titleShown && <p className="type-hint">{t('track.stages.firstCard')}</p>}
+      {card && titleShown && (
+        <p className="type-hint">
+          {t('track.stages.firstCard')} <SectionLink title="overlay.panel.titles" />
+        </p>
+      )}
       {card && <StageCardFields card={commonCardOf(film)} onChange={(patch) => editFilm((f) => ({ film: withCardSettings(f, patch) }), { step: false })} />}
       {ownCards > 0 && (
         <>
@@ -287,7 +296,9 @@ function RacePanel({ tracks }: { tracks: readonly Track[] }) {
             <p className="type-hint">{t('track.race.cameraOnHint')}</p>
           </div>
           {/* the leaderboard of the film is set in Habillage › Compteurs, its one place */}
-          <p className="type-hint">{t('track.race.boardWhere')}</p>
+          <p className="type-hint">
+            {t('track.race.boardWhere')} <SectionLink title="overlay.panel.counters" />
+          </p>
           <RaceBoard race={race} tracks={tracks} />
           <p className="type-hint">{t('track.race.gap')}</p>
         </>

@@ -49,7 +49,7 @@ import { AnchorPicker } from './AnchorPicker'
 import { formatNumber, formatPercent } from './format'
 import { PanelKeys } from './KeyControls'
 import { LabelSettings } from './LabelSettings'
-import { InfoTip, ModeGate, PanelSection, RangeField, SettingRow } from './PanelSection'
+import { InfoTip, ModeGate, PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
 import { Button, Checkbox, Chip, ColorField as ColorFieldControl, NumberField, Radio, RadioGroup, Select, Switch, TextField, ToggleButton, ToggleButtonGroup } from './primitives'
 
 const COUNTER_LABELS: Record<CounterId, string> = {
@@ -631,7 +631,9 @@ export function OverlayPanel() {
         <LabelSettings />
         <LabelColors overlay={overlay} onChange={(next) => setSetting('overlay', next)} />
         <p className="type-hint">{t('overlay.panel.labels3dHint')}</p>
-        <p className="type-hint">{t('overlay.panel.labels3dWhich')}</p>
+        <p className="type-hint">
+          {t('overlay.panel.labels3dWhich')} <SectionLink title="landmarks.title" />
+        </p>
         <PanelKeys target={{ kind: 'param', param: 'labels' }} />
       </PanelSection>
 
@@ -770,9 +772,13 @@ export function OverlayPanel() {
               style={hasWeather ? <SizeField value={overlay.weather.size} onChange={(size) => setWidget('weather', { size })} /> : undefined}
             >
               <p className="type-hint">
-                {hasWeather
-                  ? t('overlay.panel.weatherReady')
-                  : t('overlay.panel.weatherWaiting')}
+                {hasWeather ? (
+                  t('overlay.panel.weatherReady')
+                ) : (
+                  <>
+                    {t('overlay.panel.weatherWaiting')} <SectionLink title="shell.section.weather" />
+                  </>
+                )}
               </p>
             </WidgetGroup>
 

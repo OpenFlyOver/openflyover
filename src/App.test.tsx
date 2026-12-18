@@ -16,7 +16,12 @@ vi.mock('./ui/Timeline', () => ({ Timeline: counted('Timeline') }))
 vi.mock('./ui/TrackList', () => ({ TrackList: counted('TrackList') }))
 vi.mock('./ui/SettingsPanel', () => ({ MapSettings: counted('MapSettings'), WeatherSettings: counted('WeatherSettings'), LightSettings: counted('LightSettings') }))
 vi.mock('./ui/TrackMarkerSection', () => ({ TrackStyleSection: counted('TrackStyleSection'), MarkerSection: counted('MarkerSection') }))
-vi.mock('./ui/LandmarkPanel', () => ({ LandmarkPanel: counted('LandmarkPanel') }))
+vi.mock('./ui/LandmarkPanel', async () => {
+  const { SectionLink } = await import('./ui/PanelSection')
+  const mark = counted('LandmarkPanel')
+  // a link to a section that the shell draws itself (the other panels are mocked)
+  return { LandmarkPanel: () => <>{mark()}<SectionLink title="shell.section.offline" /></> }
+})
 vi.mock('./ui/WeatherPanel', () => ({ WeatherPanel: counted('WeatherPanel'), WeatherSection: counted('WeatherPanel') }))
 vi.mock('./ui/GradingPanel', () => ({ GradingPanel: counted('GradingPanel') }))
 vi.mock('./ui/CameraPanel', () => ({ CameraPanel: counted('CameraPanel') }))
@@ -171,6 +176,32 @@ describe('App shell: the tabs in five groups', () => {
     await act(async () => results().find((b) => b.textContent?.startsWith('Soleil'))!.click())
     expect(shownTab()).toBe('lumiere')
     expect(railTab('decor').getAttribute('aria-selected')).toBe('true')
+    act(() => root.unmount())
+    document.body.innerHTML = ''
+    getPlatform().storage.remove(PREFERENCES_KEY)
+  })
+
+  it('opens the tab and the section that a link of a panel names, unfolded', async () => {
+    getPlatform().storage.set(PREFERENCES_KEY, JSON.stringify({ language: 'fr' }))
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    Element.prototype.scrollIntoView = () => {}
+    const segments = [{ points: [6.8, 6.81, 6.82].map((lon) => ({ lon, lat: 45.9 })) }]
+    useAppStore.setState({ tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments })] })
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => root.render(<App />))
+    await openGroup('decor')
+    await act(async () => groupSwitch()[0].click())
+    expect(shownTab()).toBe('carte')
+    const section = document.querySelector<HTMLDetailsElement>('details[data-panel-section="Hors ligne"]')!
+    section.open = false
+    const link = document.querySelector<HTMLButtonElement>('[data-testid="tab-panel-carte"] [data-testid="section-link"]')!
+    expect(link.textContent).toBe('Hors ligne')
+    await act(async () => link.click())
+    // the section opens on the frame after the tab is drawn
+    await act(() => new Promise((done) => requestAnimationFrame(done)))
+    expect(shownTab()).toBe('projet')
+    expect(section.open).toBe(true)
     act(() => root.unmount())
     document.body.innerHTML = ''
     getPlatform().storage.remove(PREFERENCES_KEY)
