@@ -5,7 +5,12 @@ import { CARD_MIN_S, END_CARD_ID, TITLE_CARD_ID, cardShown, cardWindow, dragCard
 
 /** 6 s opening, 60 s flight, 5 s closing */
 const clock = { openingS: 6, flightS: 60, totalTime: () => 71 }
-const on: OverlaySettings = { ...DEFAULT_OVERLAY, enabled: true, title: { ...DEFAULT_OVERLAY.title, enabled: true }, end: { ...DEFAULT_OVERLAY.end, enabled: true } }
+const on: OverlaySettings = {
+  ...DEFAULT_OVERLAY,
+  enabled: true,
+  title: { ...DEFAULT_OVERLAY.title, enabled: true },
+  end: { ...DEFAULT_OVERLAY.end, enabled: true },
+}
 
 describe('cards on the timeline', () => {
   it('shows a card while its switch is on, the overlay on or off', () => {
@@ -101,7 +106,9 @@ describe('withCardTimes', () => {
     const moved = withCardTimes(overlay, TITLE_CARD_ID, clock, { startS: 10, durationS: 4 })
     expect(moved.title.window).toEqual({ startS: 10, endS: 14 })
     // kept in the film and at least CARD_MIN_S long
-    expect(withCardTimes(overlay, TITLE_CARD_ID, clock, { durationS: 0 }).title.window!.endS - cardWindow(overlay, TITLE_CARD_ID, clock).startS).toBe(CARD_MIN_S)
+    expect(withCardTimes(overlay, TITLE_CARD_ID, clock, { durationS: 0 }).title.window!.endS - cardWindow(overlay, TITLE_CARD_ID, clock).startS).toBe(
+      CARD_MIN_S,
+    )
     expect(cardWindow(withCardTimes(overlay, END_CARD_ID, clock, { startS: 200 }), END_CARD_ID, clock).endS).toBe(70)
   })
 })

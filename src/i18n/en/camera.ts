@@ -55,7 +55,10 @@ const messages: Messages['camera'] = {
   'panel.preset': 'Preset',
   'panel.camera': 'Camera',
   'panel.durationSection': 'Duration and pacing',
-  'panel.keyed': { one: '{count} camera keyframe (“Shots” lane) drives the view: these settings apply to the rest of the film.', other: '{count} camera keyframes (“Shots” lane) drive the view: these settings apply before and after.' },
+  'panel.keyed': {
+    one: '{count} camera keyframe (“Shots” lane) drives the view: these settings apply to the rest of the film.',
+    other: '{count} camera keyframes (“Shots” lane) drive the view: these settings apply before and after.',
+  },
   'slider.distance': 'Distance',
   'slider.distanceTip': 'Multiple of the automatic distance, chosen from the length of the track.',
   'slider.pitch': 'Tilt',
@@ -83,7 +86,10 @@ const messages: Messages['camera'] = {
   'duration.noStops': 'no holds',
   'duration.stops': { one: '{count} hold', other: '{count} holds' },
   'duration.film': 'Film: {duration} · {stops}',
-  'duration.timedStages': { one: '{count} stage with a set duration (stage inspector): the others keep their share of the flyover duration, the film changes by the difference', other: '{count} stages with a set duration (stage inspector): the others keep their share of the flyover duration, the film changes by the difference' },
+  'duration.timedStages': {
+    one: '{count} stage with a set duration (stage inspector): the others keep their share of the flyover duration, the film changes by the difference',
+    other: '{count} stages with a set duration (stage inspector): the others keep their share of the flyover duration, the film changes by the difference',
+  },
   'pacing.keep': 'Keep the flyover duration',
   'pacing.keepHint': 'Ticked, the flyover lasts exactly the set duration: it speeds up to absorb holds and slow-downs.',
   'shot.hint': 'A shot’s style, duration and framing are set in its panel, or from its block on the “Shots” lane.',

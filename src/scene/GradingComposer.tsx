@@ -27,10 +27,7 @@ export function useGradingEffect(options?: GradingEffectOptions): { effect: Grad
   const keyed = useAppStore((s) => hasGradingKeys(s.settings.film))
   const top = options?.skyBackdrop?.top
   const horizon = options?.skyBackdrop?.horizon
-  const effect = useMemo(
-    () => new GradingEffect(top !== undefined && horizon !== undefined ? { skyBackdrop: { top, horizon } } : {}),
-    [top, horizon],
-  )
+  const effect = useMemo(() => new GradingEffect(top !== undefined && horizon !== undefined ? { skyBackdrop: { top, horizon } } : {}), [top, horizon])
   useEffect(() => () => effect.dispose(), [effect])
   useLayoutEffect(() => effect.setGrading(grading), [effect, grading, keyed])
   useFrame(() => {

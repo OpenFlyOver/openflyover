@@ -50,7 +50,10 @@ export function PlayheadReadouts({
     <>
       {/* fixed widths (tabular digits): a longer value never wraps the bar, so the view never resizes while it plays */}
       <span className={TIME}>
-        <strong className="text-accent-light" data-testid="timeline-time">{frameTimecode ? formatFrameTimecode(playheadS, fps) : formatTimecode(playheadS, true)}</strong> / {frameTimecode ? formatFrameTimecode(clock.totalTime(), fps) : formatTimecode(clock.totalTime())}
+        <strong className="text-accent-light" data-testid="timeline-time">
+          {frameTimecode ? formatFrameTimecode(playheadS, fps) : formatTimecode(playheadS, true)}
+        </strong>{' '}
+        / {frameTimecode ? formatFrameTimecode(clock.totalTime(), fps) : formatTimecode(clock.totalTime())}
       </span>
       <span className={`${READOUT} ${centred ? 'hidden' : collapsed ? '@max-[1200px]/film-tl:hidden phone-any:hidden' : '@max-[1200px]/film-tl:hidden'}`}>
         <span className="inline-block text-right" style={{ minWidth: `${formatDistance(lengthM).length + 1}ch` }}>
@@ -82,7 +85,19 @@ export function PlayheadReadouts({
 }
 
 /** The playhead: a line across the lanes. */
-export function Playhead({ frozen, clock, pad, pxPerS, centred }: { frozen: Playback | null; clock: FilmClock; pad: number; pxPerS: number; centred: boolean }) {
+export function Playhead({
+  frozen,
+  clock,
+  pad,
+  pxPerS,
+  centred,
+}: {
+  frozen: Playback | null
+  clock: FilmClock
+  pad: number
+  pxPerS: number
+  centred: boolean
+}) {
   const playheadS = playheadOf(useShownPlayback(frozen), clock)
   return <div className={centred ? 'hidden' : PLAYHEAD} data-testid="timeline-playhead" style={{ left: pad + playheadS * pxPerS }} aria-hidden="true" />
 }

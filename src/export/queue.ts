@@ -3,7 +3,7 @@
  * the exact text of `serializeProject` taken when it was added (a later edit does not change its film), the formats
  * ticked in « Plusieurs formats » and its status. The queue is kept in the platform `storage` like the render history
  * (`parseQueue` never throws): a run cut short by closing the app comes back as « en attente », « interrompu », and starts
- * again from the first image (no resume inside a film). See ARCHITECTURE.md "Video export".
+ * again from the first image (no resume inside a film). See docs/architecture/export.md "Video export".
  *
  * Pure (tested): the stored form, `runQueue` (sequencing with an injected runner), `mergeQueue`. `runRenderQueue` drives
  * the app: it loads each snapshot the way « Ouvrir » does, renders its films through `exportJob` (batch.ts, one export at
@@ -92,14 +92,16 @@ export interface QueueItem {
  */
 export function serialiseQueue(items: readonly QueueItem[]): string {
   let room = MAX_STORED_CHARS
-  const list = items.slice(0, MAX_LISTED_ITEMS).map(({ id, name, formats, still, poster, progress, status, error, snapshot, interrupted, files, stored, step, percent }) => {
-    const waiting = status === 'pending' || status === 'running'
-    // a snapshot in a file is not copied into the storage
-    const keep = waiting && !stored && snapshot !== null && snapshot.length <= Math.min(MAX_SNAPSHOT_CHARS, room)
-    if (keep) room -= snapshot.length
-    const running = status === 'running' ? { step, percent } : {}
-    return { id, name, formats, still, poster, progress, status, error, interrupted, files, stored, ...running, snapshot: keep ? snapshot : null }
-  })
+  const list = items
+    .slice(0, MAX_LISTED_ITEMS)
+    .map(({ id, name, formats, still, poster, progress, status, error, snapshot, interrupted, files, stored, step, percent }) => {
+      const waiting = status === 'pending' || status === 'running'
+      // a snapshot in a file is not copied into the storage
+      const keep = waiting && !stored && snapshot !== null && snapshot.length <= Math.min(MAX_SNAPSHOT_CHARS, room)
+      if (keep) room -= snapshot.length
+      const running = status === 'running' ? { step, percent } : {}
+      return { id, name, formats, still, poster, progress, status, error, interrupted, files, stored, ...running, snapshot: keep ? snapshot : null }
+    })
   return JSON.stringify({ v: QUEUE_VERSION, items: list })
 }
 
@@ -196,8 +198,7 @@ export async function runQueue(runner: QueueRunner): Promise<void> {
 }
 
 /** Films, still image and poster of an item: its jobs (`buildBatchJobs`). */
-export const jobCount = (item: Pick<QueueItem, 'formats' | 'still' | 'poster'>): number =>
-  item.formats.length + (item.still ? 1 : 0) + (item.poster ? 1 : 0)
+export const jobCount = (item: Pick<QueueItem, 'formats' | 'still' | 'poster'>): number => item.formats.length + (item.still ? 1 : 0) + (item.poster ? 1 : 0)
 
 /** Index of the nearest « en attente » item before (`-1`) or after (`1`) the one at `index`, or -1. */
 function neighbour(items: readonly QueueItem[], index: number, direction: -1 | 1): number {
@@ -271,7 +272,10 @@ export async function snapshotsWritten(): Promise<void> {
 }
 
 function forgetSnapshot(item: QueueItem): void {
-  if (item.stored) void queueSnapshots()?.remove(item.id).catch(() => undefined)
+  if (item.stored)
+    void queueSnapshots()
+      ?.remove(item.id)
+      .catch(() => undefined)
 }
 
 // ---------------------------------------------------------------------------
@@ -532,7 +536,10 @@ async function renderItem(item: QueueItem, { folder, save }: QueueRunOptions, ca
 export async function runRenderQueue(options: QueueRunOptions): Promise<boolean> {
   const batch = useBatchStore.getState()
   if (batch.phase === 'running' || isExportBusy(useExportStore.getState().phase)) return false
-  const started = useQueueStore.getState().items.filter((i) => i.status === 'pending').map((i) => i.id)
+  const started = useQueueStore
+    .getState()
+    .items.filter((i) => i.status === 'pending')
+    .map((i) => i.id)
   if (started.length === 0) return false
   const putBack = keepOpenProject()
   // nothing recorded in the undo history while the queue's projects are shown
@@ -576,12 +583,7 @@ function announceQueue(ids: readonly string[]): void {
   const items = useQueueStore.getState().items.filter((i) => ids.includes(i.id))
   const count = (status: QueueStatus) => items.filter((i) => i.status === status).length
   const [done, failed, left] = [count('done'), count('error'), count('pending')]
-  const text =
-    left > 0
-      ? t('export.queue.stopped', { done, left })
-      : failed > 0
-        ? t('export.queue.failedSome', { done, failed })
-        : t('export.queue.finished')
+  const text = left > 0 ? t('export.queue.stopped', { done, left }) : failed > 0 ? t('export.queue.failedSome', { done, failed }) : t('export.queue.finished')
   const kind = failed > 0 ? 'error' : left > 0 ? 'info' : 'success'
   showToast({ kind, text })
   notifyWhenAway(text)

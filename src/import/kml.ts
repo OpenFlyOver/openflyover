@@ -136,7 +136,11 @@ export function parseKml(text: string, fileName: string): Track[] {
   for (const placemark of root.getElementsByTagNameNS('*', 'Placemark')) {
     const point = [...placemark.getElementsByTagNameNS('*', 'Point')].map((p) => parsePosition(textOf(childNamed(p, 'coordinates')))).find(Boolean)
     if (!point) continue
-    const waypoint: Waypoint = { lon: point.lon, lat: point.lat, name: textOf(childNamed(placemark, 'name')) || t('imports.kml.defaultPoint', { n: waypoints.length + 1 }) }
+    const waypoint: Waypoint = {
+      lon: point.lon,
+      lat: point.lat,
+      name: textOf(childNamed(placemark, 'name')) || t('imports.kml.defaultPoint', { n: waypoints.length + 1 }),
+    }
     if (point.ele !== undefined && point.ele !== 0) waypoint.ele = point.ele
     waypoints.push(waypoint)
   }

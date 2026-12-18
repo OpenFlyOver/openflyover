@@ -183,7 +183,18 @@ describe('mini-map outline', () => {
   })
 
   it('handles a track that does not move, and no track', () => {
-    const still = buildTrack({ name: 'arrêt', source: 'gpx', segments: [{ points: [{ lon: 6.8, lat: 45.9 }, { lon: 6.8, lat: 45.9 }] }] })
+    const still = buildTrack({
+      name: 'arrêt',
+      source: 'gpx',
+      segments: [
+        {
+          points: [
+            { lon: 6.8, lat: 45.9 },
+            { lon: 6.8, lat: 45.9 },
+          ],
+        },
+      ],
+    })
     const frame = overlayFrameAt(prepareOverlayTrack(still), 0.5)
     expect(frame.track.outline).toMatchObject({ width: 0, height: 0 })
     expect(frame.mapPoint).toEqual({ x: 0, y: 0 })
@@ -201,7 +212,9 @@ describe('overlayCredits', () => {
     expect(overlayCredits({ ...sources, weather: true, landmarks: true }).slice(2)).toEqual([openMeteoAttribution(), `Repères : ${osmAttribution()}`])
     // each OpenStreetMap layer drawn is named in the credit, and only those
     expect(overlayCredits({ ...sources, landmarks: true, water: true })[2]).toBe(`Repères et eau : ${osmAttribution()}`)
-    expect(overlayCredits({ ...sources, landmarks: true, water: true, forests: true, glaciers: true })[2]).toBe(`Repères, eau, forêts et glaciers : ${osmAttribution()}`)
+    expect(overlayCredits({ ...sources, landmarks: true, water: true, forests: true, glaciers: true })[2]).toBe(
+      `Repères, eau, forêts et glaciers : ${osmAttribution()}`,
+    )
     expect(overlayCredits({ ...sources, landmarks: true, forests: true })[2]).toBe(`Repères et forêts : ${osmAttribution()}`)
     // a 3D model that asks for a credit is named with its author and licence, in the film and in the description
     const models = [{ title: 'Parachute', author: 'Poly by Google', license: 'CC BY 3.0', sourceUrl: 'https://poly.pizza/m/3Z7vJ96JIEB', required: true }]
@@ -418,7 +431,9 @@ describe('« À la suite »', () => {
       cutsS: [30],
       junctions: [{ kind: 'fondu-noir' as const, startS: 12, holdStartS: 30, holdEndS: 32, endS: 33 }],
     })
-    const own = withJunctionCard(withJunctionCard(DEFAULT_FILM, null, { durationS: 3, anchor: 'top-left', size: 1.4, text: '{name}' }), a.id, { enabled: false })
+    const own = withJunctionCard(withJunctionCard(DEFAULT_FILM, null, { durationS: 3, anchor: 'top-left', size: 1.4, text: '{name}' }), a.id, {
+      enabled: false,
+    })
     expect(stageCardAt(sequence, time(8), own)).toMatchObject({ durationS: 3, anchor: 'top-left', size: 1.4, text: '{name}' })
     expect(stageCardAt(sequence, time(9), own)).toBeNull()
     // the junction after the first stage is the one keyed by its track; its card is the second stage's
@@ -476,10 +491,18 @@ describe('« Bilan »', () => {
   const DAY = 86_400_000
   // two outings of the Alps, ten minutes each, a day apart, and one in the Pyrenees a week later
   const alps = (name: string, day: number, lat = 45.9) =>
-    buildTrack({ name, source: 'gpx', segments: [{ points: line(11, (i) => ({ lat: lat + (i * 100) / M_PER_DEG, ele: 1000 + i * 10, time: T0 + day * DAY + i * 60_000 })) }] })
+    buildTrack({
+      name,
+      source: 'gpx',
+      segments: [{ points: line(11, (i) => ({ lat: lat + (i * 100) / M_PER_DEG, ele: 1000 + i * 10, time: T0 + day * DAY + i * 60_000 })) }],
+    })
   const march = alps('Mars', 0)
   const april = alps('Avril', 1, 45.95)
-  const pyrenees = buildTrack({ name: 'Pyrénées', source: 'gpx', segments: [{ points: line(11, (i) => ({ lon: 0.5, lat: 42.8 + (i * 100) / M_PER_DEG, ele: 2000 + i * 10, time: T0 + 7 * DAY + i * 60_000 })) }] })
+  const pyrenees = buildTrack({
+    name: 'Pyrénées',
+    source: 'gpx',
+    segments: [{ points: line(11, (i) => ({ lon: 0.5, lat: 42.8 + (i * 100) / M_PER_DEG, ele: 2000 + i * 10, time: T0 + 7 * DAY + i * 60_000 })) }],
+  })
   const race = { enabled: false, sync: 'elapsed' as const, sequence: true, bilan: true }
   const sequence = filmSequenceOf([pyrenees, april, march], race)!
   const film = prepareOverlayFilm(sequence.track, sequence)
@@ -488,7 +511,10 @@ describe('« Bilan »', () => {
   it('adds the outings up for the closing card: how many, the distances, the climbs, the times, the highest point', () => {
     const { stats } = film.whole
     expect(stats.outings).toBe(3)
-    expect(stats.distanceM).toBeCloseTo(sequence.stages.reduce((sum, s) => sum + (s.endM - s.startM), 0), 6)
+    expect(stats.distanceM).toBeCloseTo(
+      sequence.stages.reduce((sum, s) => sum + (s.endM - s.startM), 0),
+      6,
+    )
     expect(stats.ascentM).toBeCloseTo(march.stats.ascentM + april.stats.ascentM + pyrenees.stats.ascentM, 6)
     expect(stats.durationS).toBeCloseTo(3 * 600, 6)
     expect(stats.maxEleM).toBe(2100)

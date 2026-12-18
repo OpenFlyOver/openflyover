@@ -1,6 +1,6 @@
 /**
  * TrackLines — draws every loaded track draped on the terrain: one Line2 per segment (and its glow), depth-tested so
- * the relief hides the parts behind it; a flight also gets its curtain and its ground shadow (see "Track and marker" in ARCHITECTURE.md; styles in `trackLineStyle.ts`,
+ * the relief hides the parts behind it; a flight also gets its curtain and its ground shadow (see "Track and marker" in docs/architecture/track.md; styles in `trackLineStyle.ts`,
  * colours in `flyover/trackColor.ts`).
  *
  * The line objects, their draping and styles are in `trackLineSet.ts` (no React, so this file only exports the
@@ -98,7 +98,8 @@ export function TrackLines() {
     const sequence = filmSequenceOf(current, settings.race)
     // « Bilan »: the outings draw themselves one after the other whatever the setting, the finished ones dimmer, without a tail
     const bilan = sequence?.bilan !== undefined
-    const distances = settings.trackStyle.drawOn || bilan ? drawOnDistances(flown, playback.progress, settings.race.enabled ? raceRef.current : null, sequence) : null
+    const distances =
+      settings.trackStyle.drawOn || bilan ? drawOnDistances(flown, playback.progress, settings.race.enabled ? raceRef.current : null, sequence) : null
     // « Traînée »: only with the draw-on
     const trailM = distances && settings.trackTail.enabled && !bilan ? settings.trackTail.lengthM : Infinity
     // « Comète »: only with the draw-on, like the trail

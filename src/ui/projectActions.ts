@@ -256,7 +256,11 @@ export async function removeTrackOrCloseProject(id: string, ask: () => Promise<C
     const putBack = keepProject()
     removeTrack(id)
     if (removed && useAppStore.getState().tracks !== tracks) {
-      showUntilTracksChange({ kind: 'success', text: t('project.actions.trackRemoved', { name: removed.name }), action: { label: t('common.undo'), run: () => putBack() } })
+      showUntilTracksChange({
+        kind: 'success',
+        text: t('project.actions.trackRemoved', { name: removed.name }),
+        action: { label: t('common.undo'), run: () => putBack() },
+      })
     }
     return
   }
@@ -322,7 +326,13 @@ export async function openFiles(files: readonly File[]): Promise<void> {
     }
   }
   if (extraProjects.length > 0) {
-    showToast({ kind: 'info', text: t('project.actions.extraProjects', { count: extraProjects.length, names: extraProjects.map((f) => t('common.quoted', { text: f.name })).join(', ') }) })
+    showToast({
+      kind: 'info',
+      text: t('project.actions.extraProjects', {
+        count: extraProjects.length,
+        names: extraProjects.map((f) => t('common.quoted', { text: f.name })).join(', '),
+      }),
+    })
   }
 }
 
@@ -381,7 +391,8 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
   const imported = outcome.tracks
   // its film is made and played at once: « Standard », the marker of the activity read from the file, « Annuler » in the message
   const fastClouds = usePreferences.getState().uiMode === 'debutant'
-  if (first && imported.length > 0 && applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), fastClouds })) useAppStore.getState().setPlaying(true)
+  if (first && imported.length > 0 && applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), fastClouds }))
+    useAppStore.getState().setPlaying(true)
   if (followEachOther(imported)) {
     showUntilTracksChange({
       kind: 'info',
@@ -430,7 +441,9 @@ export function importTrackFiles(files: readonly File[]): void {
 export function loadSample(): void {
   void runImport([
     {
-      get label() { return t('project.actions.sample') },
+      get label() {
+        return t('project.actions.sample')
+      },
       async run(colorIndex) {
         const response = await fetch(SAMPLE_URL)
         if (!response.ok) throw new Error(t('project.actions.sampleUnavailable', { status: response.status }))

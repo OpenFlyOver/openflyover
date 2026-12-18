@@ -145,7 +145,10 @@ const messages: Messages['track'] = {
   'tools.ascent': 'Ascent',
   'tools.duration': 'Duration',
   'tools.points': 'Points',
-  'tools.willClear': { one: '{count} figure corrected by hand will no longer match the track and will be cleared.', other: '{count} figures corrected by hand will no longer match the track and will be cleared.' },
+  'tools.willClear': {
+    one: '{count} figure corrected by hand will no longer match the track and will be cleared.',
+    other: '{count} figures corrected by hand will no longer match the track and will be cleared.',
+  },
   'tools.dropped': { one: '{count} film item placed on the removed part was deleted.', other: '{count} film items placed on the removed part were deleted.' },
   'tools.tooShort': 'No line would be left (two points at least): choose a smaller area.',
   'tools.trim.name': 'Trim the start and the end',
@@ -195,8 +198,14 @@ const messages: Messages['track'] = {
   'tools.list': 'The tools',
   'mode.bilan': 'Year in review',
   'modeHint.bilan': 'A film of a season or a year: the outings draw themselves one after the other, by date, under a high view of their region.',
-  'bilan.regions': { one: 'The outings make {count} region: outings more than 50 km apart make separate chapters.', other: 'The outings make {count} regions: outings more than 50 km apart make separate chapters.' },
-  'bilan.undated': { one: '{count} outing has no date: it comes after the others of its region.', other: '{count} outings have no date: they come after the others of their region.' },
+  'bilan.regions': {
+    one: 'The outings make {count} region: outings more than 50 km apart make separate chapters.',
+    other: 'The outings make {count} regions: outings more than 50 km apart make separate chapters.',
+  },
+  'bilan.undated': {
+    one: '{count} outing has no date: it comes after the others of its region.',
+    other: '{count} outings have no date: they come after the others of their region.',
+  },
   'bilan.card': 'A card at the start of each region',
   'bilan.hint': 'High, fixed camera on each region, tracks drawn one by one, without landmarks, water, forests or weather.',
   'bilan.fixed': 'Fixed in Year in review: the camera stays high over each region, the opening and closing shots do not move it.',

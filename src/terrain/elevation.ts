@@ -126,13 +126,7 @@ export function withTerrainElevation(track: Track, sample: HeightSampler): Track
         const ground = sample(points[i])
         if (!Number.isFinite(ground)) continue
         const t = total > 0 ? span[i - from] / total : 0.5
-        const offset = Number.isFinite(before)
-          ? Number.isFinite(after)
-            ? before + (after - before) * t
-            : before
-          : Number.isFinite(after)
-            ? after
-            : 0
+        const offset = Number.isFinite(before) ? (Number.isFinite(after) ? before + (after - before) * t : before) : Number.isFinite(after) ? after : 0
         out[i] = { ...points[i], ele: Math.round((ground + offset) * 10) / 10 }
         filled++
       }
@@ -149,13 +143,15 @@ export function withTerrainElevation(track: Track, sample: HeightSampler): Track
 }
 
 /** « Effacer l'altitude complétée » is possible: every elevation was computed, or the filled points are known. */
-export const canClearTerrainElevation = (track: Track) => track.elevationEstimated === 'all' || (track.elevationEstimated === 'gaps' && track.elevationFilled !== undefined)
+export const canClearTerrainElevation = (track: Track) =>
+  track.elevationEstimated === 'all' || (track.elevationEstimated === 'gaps' && track.elevationFilled !== undefined)
 
 /** « Effacer » : the track as imported, without the elevation computed on every point (only for 'all'). */
 export function withoutTerrainElevation(track: Track): Track {
   if (!canClearTerrainElevation(track)) return track
   // every point, or the ranges filled in the gaps
-  const cleared = (s: number, i: number) => track.elevationEstimated === 'all' || track.elevationFilled!.some(([seg, first, last]) => seg === s && i >= first && i <= last)
+  const cleared = (s: number, i: number) =>
+    track.elevationEstimated === 'all' || track.elevationFilled!.some(([seg, first, last]) => seg === s && i >= first && i <= last)
   const segments = track.segments.map((segment, s) => ({
     points: segment.points.map((p, i) => {
       if (!cleared(s, i)) return p
@@ -212,12 +208,7 @@ export function withFlights(track: Track, sample: HeightSampler): Track {
  * At import: `withFlights` with the ground of `source` under every point, for a track with recorded elevation that
  * needs at most `maxTiles` tiles (the same track otherwise). Rejects on a network failure.
  */
-async function detectTrackFlights(
-  track: Track,
-  source: TerrainSource,
-  maxTiles: number,
-  options: { load?: GridLoader; signal?: AbortSignal },
-): Promise<Track> {
+async function detectTrackFlights(track: Track, source: TerrainSource, maxTiles: number, options: { load?: GridLoader; signal?: AbortSignal }): Promise<Track> {
   const z = elevationZoom(source)
   if (track.stats.maxEle === undefined || track.elevationEstimated === 'all') return track
   if (sampledPointsByTile(track, z, true).size > maxTiles) return track
@@ -238,11 +229,7 @@ async function fillFromTerrain(track: Track, source: TerrainSource, load: GridLo
  * « Calculer l'altitude » : the track with the elevation of `source` where it has none (the same track when every point
  * has one or the source has no data there). `load` replaces the tile fetcher (tests). Rejects on a network failure.
  */
-export async function computeTrackElevation(
-  track: Track,
-  source: TerrainSource,
-  options: { load?: GridLoader; signal?: AbortSignal } = {},
-): Promise<Track> {
+export async function computeTrackElevation(track: Track, source: TerrainSource, options: { load?: GridLoader; signal?: AbortSignal } = {}): Promise<Track> {
   if (!hasMissingElevation(track)) return track
   if (options.load) return fillFromTerrain(track, source, options.load, options.signal)
   const fetcher = createTileFetcher(FETCHER_OPTIONS)

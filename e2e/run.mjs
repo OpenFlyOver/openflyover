@@ -23,10 +23,7 @@ import puppeteer from 'puppeteer-core'
 import { createServer } from 'vite'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-const DEFAULT_CHROME = join(
-  homedir(),
-  '.cache/ms-playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell',
-)
+const DEFAULT_CHROME = join(homedir(), '.cache/ms-playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell')
 const CHROME = process.env.OPENFLYOVER_CHROME || (existsSync(DEFAULT_CHROME) ? DEFAULT_CHROME : '')
 const SKIP_EXPORT = process.env.OPENFLYOVER_E2E_SKIP_EXPORT === '1'
 // opt-in, for a quicker local run on a real GPU (WSL: also set MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA GALLIUM_DRIVER=d3d12 LD_LIBRARY_PATH=/usr/lib/wsl/lib)
@@ -63,7 +60,11 @@ const seconds = (ms) => `${(ms / 1000).toFixed(1)} s`
  * a narrow one before `;` `?` `!`. A label written here with ordinary spaces, as the interface shows it.
  */
 const fr = (text) =>
-  text.replace(/ (?=:)/g, '\u00A0').replace(/ (?=[;?!])/g, '\u202F').replace(/ (?=»)/g, '\u00A0').replace(/(?<=«) /g, '\u00A0')
+  text
+    .replace(/ (?=:)/g, '\u00A0')
+    .replace(/ (?=[;?!])/g, '\u202F')
+    .replace(/ (?=»)/g, '\u00A0')
+    .replace(/(?<=«) /g, '\u00A0')
 
 // ---------------------------------------------------------------------------------------------------- helpers
 
@@ -74,7 +75,17 @@ const TABS = ['trace', 'carte', 'meteo', 'lumiere', 'survol', 'objectif', 'habil
  * « Réglages » leaves « Projet » for the gear at the foot of the rail (App.tsx), a tab of its own.
  */
 const GROUP_IDS = ['trace', 'decor', 'camera', 'habillage', 'projet', 'reglages']
-const GROUPS = { trace: 'trace', carte: 'decor', meteo: 'decor', lumiere: 'decor', survol: 'camera', objectif: 'camera', habillage: 'habillage', projet: 'projet', reglages: 'reglages' }
+const GROUPS = {
+  trace: 'trace',
+  carte: 'decor',
+  meteo: 'decor',
+  lumiere: 'decor',
+  survol: 'camera',
+  objectif: 'camera',
+  habillage: 'habillage',
+  projet: 'projet',
+  reglages: 'reglages',
+}
 const TAB_NAMES = { carte: 'Carte', meteo: 'Météo', lumiere: 'Lumière', survol: 'Survol', objectif: 'Objectif', projet: 'Projet', reglages: 'Réglages' }
 /**
  * Shows the tab `tab` with its panel unfolded: its group in the rail (a click on the open group would fold the panel), then
@@ -82,7 +93,13 @@ const TAB_NAMES = { carte: 'Carte', meteo: 'Météo', lumiere: 'Lumière', survo
  * the scenarios work on rows, so every section of the tab is opened.
  */
 async function showTab(page, tab) {
-  const shown = () => page.evaluate((t) => document.querySelector(`[data-testid="tab-panel-${t}"]`)?.getAttribute('role') === 'tabpanel' && !document.querySelector('[data-testid="side-panel"]')?.hidden, tab)
+  const shown = () =>
+    page.evaluate(
+      (t) =>
+        document.querySelector(`[data-testid="tab-panel-${t}"]`)?.getAttribute('role') === 'tabpanel' &&
+        !document.querySelector('[data-testid="side-panel"]')?.hidden,
+      tab,
+    )
   const openSections = () =>
     page.evaluate((t) => document.querySelectorAll(`[data-testid="tab-panel-${t}"] details[data-panel-section]`).forEach((d) => (d.open = true)), tab)
   if (await shown()) return openSections()
@@ -154,7 +171,8 @@ async function press(page, selector, act = (element) => element.click(), timeout
 /** The input of the switch labelled `text` in the tab panel `data-testid="tab-panel-<tab>"`. */
 async function switchOf(page, tab, text) {
   const handle = await page.evaluateHandle(
-    (t, label) => [...document.querySelectorAll(`[data-testid="tab-panel-${t}"] input[role="switch"]`)].find((i) => i.labels?.[0]?.textContent.trim() === label) ?? null,
+    (t, label) =>
+      [...document.querySelectorAll(`[data-testid="tab-panel-${t}"] input[role="switch"]`)].find((i) => i.labels?.[0]?.textContent.trim() === label) ?? null,
     tab,
     text,
   )
@@ -190,15 +208,14 @@ async function selectOption(page, scope, label, text) {
 /** Number of stops of the film: the blocks of « Plans » that are neither the opening nor the closing shot. */
 const stopCount = (page) =>
   page.evaluate(
-    () => document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])').length,
+    () =>
+      document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])')
+        .length,
   )
 
 /** Number of blocks in a timeline lane (« Textes », « Médias »…). */
 const laneCount = (page, lane) =>
-  page.evaluate(
-    (name) => document.querySelectorAll(`[role="group"][aria-label="${name}"] [data-testid="timeline-block"]`).length,
-    lane,
-  )
+  page.evaluate((name) => document.querySelectorAll(`[role="group"][aria-label="${name}"] [data-testid="timeline-block"]`).length, lane)
 
 /**
  * The 3D scene, loaded in its own chunk after the timeline shows: its WebGL canvas (three.js tags it) is there, so
@@ -241,7 +258,13 @@ async function exposeStores(page) {
           import('/src/export/history.ts'),
           import('/src/export/historyStore.ts'),
         ])
-        window.__e2e = { exportStore: exportModule.useExportStore, isExportBusy: exportModule.isExportBusy, appStore: appModule.useAppStore, history, historyStore }
+        window.__e2e = {
+          exportStore: exportModule.useExportStore,
+          isExportBusy: exportModule.isExportBusy,
+          appStore: appModule.useAppStore,
+          history,
+          historyStore,
+        }
         return true
       })
     } catch (error) {
@@ -258,7 +281,10 @@ async function exposeStores(page) {
 async function exposeScene(page) {
   await exposeStores(page)
   await page.evaluate(async () => {
-    const url = performance.getEntriesByType('resource').map((e) => e.name).find((name) => name.includes('/@react-three_fiber.js'))
+    const url = performance
+      .getEntriesByType('resource')
+      .map((e) => e.name)
+      .find((name) => name.includes('/@react-three_fiber.js'))
     const fiber = await import(url)
     window.__e2e.scene = [...fiber._roots.values()][0].store
   })
@@ -292,13 +318,15 @@ function poseGap(a, b) {
  */
 async function expectPose(page, pose, timeS, label) {
   let gap = null
-  for (const end = Date.now() + STEP_MS; Date.now() < end; ) {
+  for (const end = Date.now() + STEP_MS; Date.now() < end;) {
     const state = await page.evaluate(() => window.__e2e.appStore.getState().playback)
     gap = poseGap(await cameraPose(page), pose)
     if (Math.abs((state.timeS ?? -1) - timeS) < 1e-3 && gap.across < 0.05 && gap.height < 2 && gap.degrees < 0.25 && gap.fov === 0) return
     await new Promise((resolve) => setTimeout(resolve, 250))
   }
-  throw new Error(`${label} : la vue n’est pas celle de l’image clé (${gap.across.toFixed(3)} m à côté, ${gap.height.toFixed(3)} m en hauteur, ${gap.degrees.toFixed(3)}°)`)
+  throw new Error(
+    `${label} : la vue n’est pas celle de l’image clé (${gap.across.toFixed(3)} m à côté, ${gap.height.toFixed(3)} m en hauteur, ${gap.degrees.toFixed(3)}°)`,
+  )
 }
 
 async function waitForExport(page, label) {
@@ -342,8 +370,15 @@ const SCENARIOS = [
       })
       assert(!(await page.$('[data-testid="empty-state"]')), "l'accueil est resté affiché après le chargement de l'exemple")
       // the tabs come back, on « Trace »
-      await until(page, (all) => [...document.querySelectorAll('[role="tablist"] [role="tab"]')].map((t) => t.dataset.testid.replace('tab-', '')).join() === all, GROUP_IDS.join())
-      assert(await page.$eval('[data-testid="tab-trace"]', (t) => t.getAttribute('aria-selected') === 'true'), "l'onglet Trace n'est pas ouvert après l'exemple")
+      await until(
+        page,
+        (all) => [...document.querySelectorAll('[role="tablist"] [role="tab"]')].map((t) => t.dataset.testid.replace('tab-', '')).join() === all,
+        GROUP_IDS.join(),
+      )
+      assert(
+        await page.$eval('[data-testid="tab-trace"]', (t) => t.getAttribute('aria-selected') === 'true'),
+        "l'onglet Trace n'est pas ouvert après l'exemple",
+      )
       assert(await page.$('[data-testid="topbar-export"]'), "« Exporter » manque après l'exemple")
       // the project name is a text field named by its label: typing renames the project
       const name = await page.waitForSelector('::-p-aria([name="Nom du projet"])', { visible: true })
@@ -366,7 +401,11 @@ const SCENARIOS = [
           page,
           (t) => {
             const panel = document.querySelector(`[data-testid="tab-panel-${t}"]`)
-            return panel?.getAttribute('role') === 'tabpanel' && !document.querySelector('[data-testid="side-panel"]')?.hidden && panel.getBoundingClientRect().width > 100
+            return (
+              panel?.getAttribute('role') === 'tabpanel' &&
+              !document.querySelector('[data-testid="side-panel"]')?.hidden &&
+              panel.getBoundingClientRect().width > 100
+            )
           },
           tab,
         )
@@ -386,7 +425,11 @@ const SCENARIOS = [
       // the rail is one tab stop: the arrows (vertical), Home and End move the focus and show the tab, wrapping at the ends
       const press = async (key, expected) => {
         await page.keyboard.press(key)
-        await until(page, (t) => document.activeElement?.dataset.testid === t && document.querySelector('[role="tab"][aria-selected="true"]')?.dataset.testid === t, expected)
+        await until(
+          page,
+          (t) => document.activeElement?.dataset.testid === t && document.querySelector('[role="tab"][aria-selected="true"]')?.dataset.testid === t,
+          expected,
+        )
       }
       await page.focus('[data-testid="tab-projet"]')
       assert(await page.$eval('[data-testid="side-panel"]', (el) => !el.hidden), 'le focus clavier sur l’onglet ouvert replie le panneau')
@@ -505,9 +548,17 @@ const SCENARIOS = [
       const head = '[data-testid="tab-panel-lumiere"] [data-testid="setting-row-head"]::-p-text(Exposition)'
       const rowState = () =>
         page.evaluate(() => {
-          const button = [...document.querySelectorAll('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-head"]')].find((b) => b.textContent.startsWith('Exposition'))
+          const button = [...document.querySelectorAll('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-head"]')].find((b) =>
+            b.textContent.startsWith('Exposition'),
+          )
           const body = button && document.getElementById(button.getAttribute('aria-controls'))
-          return button && { expanded: button.getAttribute('aria-expanded'), value: button.querySelector('[data-testid="setting-row-value"]').textContent, hidden: body.hidden }
+          return (
+            button && {
+              expanded: button.getAttribute('aria-expanded'),
+              value: button.querySelector('[data-testid="setting-row-value"]').textContent,
+              hidden: body.hidden,
+            }
+          )
         })
       const before = await rowState()
       assert(before && before.expanded === 'false' && before.hidden && before.value.startsWith('0'), `ligne Exposition au départ : ${JSON.stringify(before)}`)
@@ -517,18 +568,26 @@ const SCENARIOS = [
       // the slider is named by its label (role + name, not a class), and the arrows move it by one step
       assert(await page.$('::-p-aria([name="Exposition"][role="slider"])'), 'curseur « Exposition » introuvable par son rôle et son nom')
       await page.keyboard.press('ArrowRight')
-      await until(page, () => document.querySelector('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-value"][data-modified]')?.textContent.startsWith('+0,5'))
+      await until(page, () =>
+        document.querySelector('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-value"][data-modified]')?.textContent.startsWith('+0,5'),
+      )
       // End and Home go to the ends of the range
       await page.keyboard.press('End')
-      await until(page, () => document.querySelector('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-value"][data-modified]')?.textContent.startsWith('+2,0'))
+      await until(page, () =>
+        document.querySelector('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-value"][data-modified]')?.textContent.startsWith('+2,0'),
+      )
       await page.keyboard.press('Home')
-      await until(page, () => document.querySelector('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-value"][data-modified]')?.textContent.startsWith('−2,0'))
+      await until(page, () =>
+        document.querySelector('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-value"][data-modified]')?.textContent.startsWith('−2,0'),
+      )
       // the section's ↺ button puts it back
       await page.click(`[data-testid="tab-panel-lumiere"] button[aria-label="${fr('Rétablir les réglages par défaut : Couleurs')}"]`)
       await until(page, () => !document.querySelector('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-value"][data-modified]'))
       // Enter on the row folds it again
       await page.evaluate(() =>
-        [...document.querySelectorAll('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-head"]')].find((b) => b.textContent.startsWith('Exposition')).focus(),
+        [...document.querySelectorAll('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-head"]')]
+          .find((b) => b.textContent.startsWith('Exposition'))
+          .focus(),
       )
       await page.keyboard.press('Enter')
       const after = await rowState()
@@ -542,24 +601,35 @@ const SCENARIOS = [
     async run({ page }) {
       await exposeStores(page)
       const set = (key, patch) =>
-        page.evaluate((k, p) => {
-          const { settings, setSetting } = window.__e2e.appStore.getState()
-          setSetting(k, { ...settings[k], ...p })
-        }, key, patch)
+        page.evaluate(
+          (k, p) => {
+            const { settings, setSetting } = window.__e2e.appStore.getState()
+            setSetting(k, { ...settings[k], ...p })
+          },
+          key,
+          patch,
+        )
       // a click on the open tab folds the panel
       const openTab = async (tab) => {
         const shown = await page.evaluate((t) => document.querySelector(`[data-testid="tab-panel-${t}"]`)?.offsetParent !== null, tab)
         if (!shown) await showTab(page, tab)
       }
-      const badge = (tab, knob) => page.evaluate((t, k) => document.querySelector(`[data-testid="tab-panel-${t}"] [data-testid="preset-badge-${k}"]`)?.textContent ?? null, tab, knob)
+      const badge = (tab, knob) =>
+        page.evaluate((t, k) => document.querySelector(`[data-testid="tab-panel-${t}"] [data-testid="preset-badge-${k}"]`)?.textContent ?? null, tab, knob)
       try {
         await set('clouds', { mode: 'meteo', quality: 'auto' })
         await set('video', { quality: 'standard' })
         await openTab('meteo')
-        await until(page, () => document.querySelector('[data-testid="tab-panel-meteo"] [data-testid="preset-badge-clouds"]')?.textContent === 'Imposé par Standard')
+        await until(
+          page,
+          () => document.querySelector('[data-testid="tab-panel-meteo"] [data-testid="preset-badge-clouds"]')?.textContent === 'Imposé par Standard',
+        )
         // another quality in the export settings: the badge follows
         await set('video', { quality: 'max' })
-        await until(page, () => document.querySelector('[data-testid="tab-panel-meteo"] [data-testid="preset-badge-clouds"]')?.textContent === 'Imposé par Maximale')
+        await until(
+          page,
+          () => document.querySelector('[data-testid="tab-panel-meteo"] [data-testid="preset-badge-clouds"]')?.textContent === 'Imposé par Maximale',
+        )
         // chosen by hand: « Personnalisé », and the project keeps the choice
         await set('clouds', { quality: 'low' })
         await until(page, () => document.querySelector('[data-testid="tab-panel-meteo"] [data-testid="preset-badge-clouds"]')?.textContent === 'Personnalisé')
@@ -573,7 +643,10 @@ const SCENARIOS = [
         await openTab('objectif')
         assert((await badge('objectif', 'shutter')) === null, 'pastille sur le flou de bougé en qualité Maximale')
         await set('video', { quality: 'standard' })
-        await until(page, () => document.querySelector('[data-testid="tab-panel-objectif"] [data-testid="preset-badge-shutter"]')?.textContent === 'Imposé par Standard')
+        await until(
+          page,
+          () => document.querySelector('[data-testid="tab-panel-objectif"] [data-testid="preset-badge-shutter"]')?.textContent === 'Imposé par Standard',
+        )
       } finally {
         await set('clouds', { mode: 'meteo', quality: 'medium' })
         await set('video', { quality: 'high' })
@@ -650,7 +723,10 @@ const SCENARIOS = [
         await page.keyboard.press('Home')
         await page.click('[data-testid="timeline-key"]')
         await expectPose(page, orbited, 20, 'clic sur le losange')
-        assert(await page.evaluate(() => document.querySelector('button[aria-label="Image clé suivante"]').disabled), '« Image clé suivante » active après la dernière')
+        assert(
+          await page.evaluate(() => document.querySelector('button[aria-label="Image clé suivante"]').disabled),
+          '« Image clé suivante » active après la dernière',
+        )
         // the ◆ between the arrows removes the keyframe under the playhead
         await page.click('button[aria-label="Supprimer l’image clé"]')
         await until(page, () => window.__e2e.appStore.getState().settings.film.cameraKeys.length === 0)
@@ -687,7 +763,14 @@ const SCENARIOS = [
       const stops = await stopCount(page)
       await blur(page)
       await page.keyboard.press('s')
-      await until(page, ([n]) => document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])').length === n + 1, [stops])
+      await until(
+        page,
+        ([n]) =>
+          document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])')
+            .length ===
+          n + 1,
+        [stops],
+      )
       await page.keyboard.press('Escape')
       await blur(page)
       // one text kept for the project round trip
@@ -717,7 +800,11 @@ const SCENARIOS = [
       await exposeStores(page)
       await waitForScene(page)
       const traceOpen = () =>
-        page.evaluate(() => document.querySelector('[data-testid="tab-trace"]')?.getAttribute('aria-selected') === 'true' && !document.querySelector('[data-testid="side-panel"]')?.hidden)
+        page.evaluate(
+          () =>
+            document.querySelector('[data-testid="tab-trace"]')?.getAttribute('aria-selected') === 'true' &&
+            !document.querySelector('[data-testid="side-panel"]')?.hidden,
+        )
       if (!(await traceOpen())) await showTab(page, 'trace')
       await until(page, () => !document.querySelector('[data-testid="tab-panel-trace"]')?.hidden)
       const inspectorShown = () => page.evaluate(() => document.querySelector('aside[aria-label="Inspecteur"]')?.hidden === false)
@@ -733,7 +820,11 @@ const SCENARIOS = [
       const addMenu = '[role="menu"][aria-label="Ajouter des traces"]'
       await page.click(add)
       await page.waitForSelector(addMenu, { visible: true, timeout: STEP_MS })
-      assert((await page.$$eval(`${addMenu} [role="menuitem"]`, (rows) => rows.map((r) => r.textContent.trim()))).join() === 'Fichiers GPX, FIT, IGC ou KML…,Activités Strava…,Tracer sur la carte…', 'lignes du menu « Ajouter »')
+      assert(
+        (await page.$$eval(`${addMenu} [role="menuitem"]`, (rows) => rows.map((r) => r.textContent.trim()))).join() ===
+          'Fichiers GPX, FIT, IGC ou KML…,Activités Strava…,Tracer sur la carte…',
+        'lignes du menu « Ajouter »',
+      )
       assert(await page.$eval(add, (b) => b.getAttribute('aria-expanded') === 'true'), '« Ajouter » ne dit pas que son menu est ouvert')
       await page.keyboard.press('ArrowDown')
       assert((await focusedText()) === 'Fichiers GPX, FIT, IGC ou KML…', `flèche bas : ${await focusedText()}`)
@@ -819,7 +910,10 @@ const SCENARIOS = [
       }
       await openTrackMenu()
       const rows = await page.$$eval(`${trackMenu} [role="menuitem"]`, (all) => all.map((r) => r.textContent.trim()))
-      assert(rows.slice(0, 3).join() === 'Ajouter un arrêt ici,Ajouter un texte ici,Accélérer / ralentir ici', `lignes du menu du clic droit : ${rows.join(', ')}`)
+      assert(
+        rows.slice(0, 3).join() === 'Ajouter un arrêt ici,Ajouter un texte ici,Accélérer / ralentir ici',
+        `lignes du menu du clic droit : ${rows.join(', ')}`,
+      )
       assert((await focusedText()) === 'Ajouter un arrêt ici', `première ligne du menu du clic droit : ${await focusedText()}`)
       await page.keyboard.press('ArrowDown')
       assert((await focusedText()) === 'Ajouter un texte ici', 'flèche bas dans le menu du clic droit')
@@ -829,18 +923,34 @@ const SCENARIOS = [
       await openTrackMenu()
       await page.click(`${trackMenu} [role="menuitem"]::-p-text(Ajouter un arrêt ici)`)
       await gone(trackMenu)
-      await until(page, ([n]) => document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])').length === n + 1, [stops])
+      await until(
+        page,
+        ([n]) =>
+          document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])')
+            .length ===
+          n + 1,
+        [stops],
+      )
       await blur(page)
       await page.keyboard.down('Control')
       await page.keyboard.press('z')
       await page.keyboard.up('Control')
-      await until(page, ([n]) => document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])').length === n, [stops])
+      await until(
+        page,
+        ([n]) =>
+          document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])')
+            .length === n,
+        [stops],
+      )
       // « Point d'intérêt ici » turns the menu into the form that names it, its field focused; Escape closes it
       await rightClickTrack()
       await page.waitForSelector(trackMenu, { visible: true, timeout: STEP_MS })
       await page.click(`${trackMenu} [role="menuitem"]::-p-text(Point d'intérêt ici)`)
       await page.waitForSelector('[role="dialog"][aria-label="Point d\'intérêt"] input', { visible: true, timeout: STEP_MS })
-      assert(await page.evaluate(() => document.activeElement?.matches('[role="dialog"] input[name="name"]')), 'le champ du nom du point d’intérêt n’a pas le focus')
+      assert(
+        await page.evaluate(() => document.activeElement?.matches('[role="dialog"] input[name="name"]')),
+        'le champ du nom du point d’intérêt n’a pas le focus',
+      )
       await page.keyboard.press('Escape')
       await gone('[role="dialog"][aria-label="Point d\'intérêt"]')
       // a click beside the menu closes it
@@ -918,9 +1028,22 @@ const SCENARIOS = [
       const box = `[data-testid="tab-panel-carte"] [data-testid="place"] input[aria-label^="${fr('Arrêt dans le film à « Point d')}"]`
       await page.waitForSelector(box, { timeout: STEP_MS })
       await page.click(box)
-      await until(page, ([n]) => document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])').length === n + 1, [stops])
+      await until(
+        page,
+        ([n]) =>
+          document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])')
+            .length ===
+          n + 1,
+        [stops],
+      )
       await page.click(box)
-      await until(page, ([n]) => document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])').length === n, [stops])
+      await until(
+        page,
+        ([n]) =>
+          document.querySelectorAll('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]:not([data-item="opening"]):not([data-item="closing"])')
+            .length === n,
+        [stops],
+      )
       await page.click('[data-testid="tab-panel-carte"] button[aria-label^="Supprimer le point d\'intérêt"]')
       await blur(page)
     },
@@ -961,9 +1084,7 @@ const SCENARIOS = [
         assert((await page.evaluate(() => window.__e2e.overpass.isIn)) === 1, 'la région n’a pas été cherchée une seule fois')
         await page.evaluate(() => (window.__e2e.overpass.fail = false))
         await retry.click()
-        await until(page, () =>
-          [...document.querySelectorAll('select')].some((s) => [...s.options].some((o) => o.textContent.startsWith('Ariège'))),
-        )
+        await until(page, () => [...document.querySelectorAll('select')].some((s) => [...s.options].some((o) => o.textContent.startsWith('Ariège'))))
         assert((await page.evaluate(() => window.__e2e.overpass.isIn)) === 2, 'la région a été cherchée plus de deux fois')
       } finally {
         // the film and the network as they were (the export does not fly over a region view)
@@ -1006,13 +1127,20 @@ const SCENARIOS = [
       // the sample is kept in « Mes projets » by itself: a change is written by the autosave (« Enregistré » again)
       await showTab(page, 'lumiere')
       // centred first: scrolled to the top edge, the row would sit under the sticky section title and the click hit it
-      await page.$eval('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-head"]::-p-text(Exposition)', (el) => el.scrollIntoView({ block: 'center' }))
+      await page.$eval('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-head"]::-p-text(Exposition)', (el) =>
+        el.scrollIntoView({ block: 'center' }),
+      )
       await page.click('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-head"]::-p-text(Exposition)')
       await until(page, () => document.activeElement?.matches('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-body"] input[type="range"]'))
       await page.keyboard.press('ArrowRight')
       // the save icon: a dot while the change is not saved, then the accent colour once the autosave wrote it
       await until(page, () => document.querySelector('[data-testid="topbar-save"][data-save-state="unsaved"]'))
-      await until(page, () => !document.querySelector('[data-testid="topbar-save"][data-save-state="unsaved"]') && document.querySelector('[data-testid="topbar-save"][data-save-state="saved"]'))
+      await until(
+        page,
+        () =>
+          !document.querySelector('[data-testid="topbar-save"][data-save-state="unsaved"]') &&
+          document.querySelector('[data-testid="topbar-save"][data-save-state="saved"]'),
+      )
       const changed = await exposure()
       assert(changed.startsWith('+0,5'), `exposition après le changement : ${changed}`)
       await blur(page)
@@ -1023,7 +1151,10 @@ const SCENARIOS = [
       // the message closes on its button, inside the one live region
       assert(await page.$('[aria-live] [data-testid="toast"]'), 'message hors de la région live')
       await page.click('[data-testid="toast"] button[aria-label="Fermer le message"]')
-      await until(page, () => ![...document.querySelectorAll('[data-testid="toast"]')].some((el) => el.textContent.includes('rouvert') && el.dataset.exiting !== 'true'))
+      await until(
+        page,
+        () => ![...document.querySelectorAll('[data-testid="toast"]')].some((el) => el.textContent.includes('rouvert') && el.dataset.exiting !== 'true'),
+      )
       await until(page, () => (document.querySelector('[role="group"][aria-label="Plans"]')?.textContent ?? '').includes('Survol'))
       const reopened = { exposure: await exposure(), texts: await laneCount(page, 'Textes'), stops: await stopCount(page) }
       assert(
@@ -1095,7 +1226,7 @@ const SCENARIOS = [
       assert((await blobSize(page, film.result.url)) === film.result.sizeBytes, 'taille du fichier vidéo incohérente')
       const video = await waitForDownload(film.result.fileName.slice(film.result.fileName.lastIndexOf('.')), since)
       const head = readFileSync(video.path).subarray(0, 12)
-      assert(head.includes('ftyp') || head.readUInt32BE(0) === 0x1a45dfa3, 'le fichier vidéo n\'est ni un MP4 ni un WebM')
+      assert(head.includes('ftyp') || head.readUInt32BE(0) === 0x1a45dfa3, "le fichier vidéo n'est ni un MP4 ni un WebM")
       log(`    vidéo : ${film.result.fileName}, ${film.result.codec}, ${video.size} octets, ${film.result.incompleteFrames} image(s) incomplète(s)`)
       // the render history recorded it, with its real duration
       const recorded = await page.evaluate(async () => (await import('/src/export/historyStore.ts')).useExportHistory.getState().entries[0])
@@ -1107,7 +1238,9 @@ const SCENARIOS = [
       // « Image fixe » is in the « Affiche » mode of the drawer; back to « Vidéo » afterwards (the history is there)
       const exportMode = (label) =>
         page.evaluate((text) => {
-          const option = [...document.querySelectorAll('[data-testid="export-dock"] label:has(input[type="radio"])')].find((l) => l.textContent.trim() === text && l.offsetParent)
+          const option = [...document.querySelectorAll('[data-testid="export-dock"] label:has(input[type="radio"])')].find(
+            (l) => l.textContent.trim() === text && l.offsetParent,
+          )
           if (!option) throw new Error(`mode d'export « ${text} » introuvable`)
           option.querySelector('input').click()
         }, label)
@@ -1142,10 +1275,23 @@ const SCENARIOS = [
         const other = { ...settings, shadows: !settings.shadows, camera: { ...settings.camera, style: 'top' }, lens: { ...settings.lens, shutter: 0.5 } }
         store.useExportHistory.getState().clear()
         const base = { timings, encoder: 'webcodecs', frames: 450, encoded: 450, wallMs: 92_400, result: { codec: 'mp4/avc', sizeBytes: 12_000_000 } }
-        store.useExportHistory.getState().add(history.entryOf({ ...base, request: { ...request, baseName: 'Film A' }, outcome: 'done', settings: other, at: Date.now() - 60_000 }))
-        store.useExportHistory.getState().add(
-          history.entryOf({ ...base, request: { ...request, baseName: 'Film B' }, outcome: 'error', error: 'WebGL perdu', result: null, encoded: 12, settings, at: Date.now() }),
-        )
+        store.useExportHistory
+          .getState()
+          .add(history.entryOf({ ...base, request: { ...request, baseName: 'Film A' }, outcome: 'done', settings: other, at: Date.now() - 60_000 }))
+        store.useExportHistory
+          .getState()
+          .add(
+            history.entryOf({
+              ...base,
+              request: { ...request, baseName: 'Film B' },
+              outcome: 'error',
+              error: 'WebGL perdu',
+              result: null,
+              encoded: 12,
+              settings,
+              at: Date.now(),
+            }),
+          )
         return { fps: settings.video.fps, quality: settings.video.quality, style: settings.camera.style }
       })
       await page.waitForSelector(H, { timeout: STEP_MS })
@@ -1155,17 +1301,28 @@ const SCENARIOS = [
       assert(names.join() === 'Film B,Film A', `ordre de l’historique : ${names.join()}`)
       const meta = await page.$eval(`${H} [data-testid="history-item"]:last-child [data-testid="history-meta"]`, (e) => e.textContent)
       assert(meta.includes('réussi') && meta.includes('1:32') && meta.includes('0,3\u00a0s\u00a0/\u00a0image'), `ligne de l’historique : ${meta}`)
-      assert((await page.$eval(`${H} [data-testid="history-item"]:first-child [data-testid="history-meta"]`, (e) => e.textContent)).includes(fr('échoué : WebGL perdu')), 'erreur absente de la ligne')
+      assert(
+        (await page.$eval(`${H} [data-testid="history-item"]:first-child [data-testid="history-meta"]`, (e) => e.textContent)).includes(
+          fr('échoué : WebGL perdu'),
+        ),
+        'erreur absente de la ligne',
+      )
       // detail of the old render, then its settings put back as one step
       await press(page, `${H} [data-testid="history-item"]:last-child [data-testid="history-head"]`)
       await page.waitForSelector(`${H} [data-testid="history-item"]:last-child [data-testid="history-rows"]`, { visible: true })
-      assert((await page.$eval(`${H} [data-testid="history-item"]:last-child [data-testid="history-body"]`, (e) => e.textContent)).includes('Du dessus'), 'détail : style de caméra absent')
+      assert(
+        (await page.$eval(`${H} [data-testid="history-item"]:last-child [data-testid="history-body"]`, (e) => e.textContent)).includes('Du dessus'),
+        'détail : style de caméra absent',
+      )
       await press(page, `${H} [data-testid="history-item"]:last-child [data-testid="history-body"] button::-p-text(Réutiliser ces réglages)`)
       const reused = await page.evaluate(() => {
         const { settings } = window.__e2e.appStore.getState()
         return { fps: settings.video.fps, quality: settings.video.quality, style: settings.camera.style, shutter: settings.lens.shutter }
       })
-      assert(reused.fps === 60 && reused.quality === 'max' && reused.style === 'top' && reused.shutter === 0.5, `réglages réutilisés : ${JSON.stringify(reused)}`)
+      assert(
+        reused.fps === 60 && reused.quality === 'max' && reused.style === 'top' && reused.shutter === 0.5,
+        `réglages réutilisés : ${JSON.stringify(reused)}`,
+      )
       await clickButton(page, 'Annuler')
       const undone = await page.evaluate(() => {
         const { settings } = window.__e2e.appStore.getState()
@@ -1208,7 +1365,10 @@ const SCENARIOS = [
         await tap("button::-p-text(Essayer avec l'exemple)")
         await rawTrack(page, (button) => button.tap())
         // the timeline is open under the preview, its playhead in the middle
-        await page.waitForSelector('[data-testid="timeline"][data-centred] [role="group"][aria-label="Plans"] [data-testid="timeline-block"]', { visible: true, timeout: STEP_MS })
+        await page.waitForSelector('[data-testid="timeline"][data-centred] [role="group"][aria-label="Plans"] [data-testid="timeline-block"]', {
+          visible: true,
+          timeout: STEP_MS,
+        })
         /**
          * the preview is whole on screen: the frame of the format at the full width, never under 30 % of the screen height
          * (PHONE_PREVIEW_MIN_SHARE, src/ui/shell.ts: a 16:9 frame on a 390 px phone is only 219 px)
@@ -1252,7 +1412,10 @@ const SCENARIOS = [
           }),
         )
         assert(tools.length === 3 && tools.every((t) => t.ok), `boutons de la barre de la timeline : ${JSON.stringify(tools)}`)
-        assert(tools[0].name === 'Images clés' && tools[1].name === 'Ajouter', `noms des boutons de la barre de la timeline : ${tools.map((t) => t.name).join()}`)
+        assert(
+          tools[0].name === 'Images clés' && tools[1].name === 'Ajouter',
+          `noms des boutons de la barre de la timeline : ${tools.map((t) => t.name).join()}`,
+        )
         // « Images clés » opens a sheet with the previous / add / next buttons of the camera keys, on screen and at least 36 px wide
         await tap('[data-testid="timeline-tools"] button::-p-text(Images clés)')
         // the group of the desktop row stays in the DOM with no width: only the one that shows counts
@@ -1279,12 +1442,19 @@ const SCENARIOS = [
         await page.touchscreen.touchStart(lanes.x, lanes.y)
         for (let i = 1; i <= 10; i++) await page.touchscreen.touchMove(lanes.x - i * 15, lanes.y)
         await page.touchscreen.touchEnd()
-        await until(page, (t) => {
-          const [m, s] = document.querySelector('[data-testid="timeline-time"]').textContent.split(':')
-          return Number(m) * 60 + Number(s.replace(',', '.')) > t + 1
-        }, before)
+        await until(
+          page,
+          (t) => {
+            const [m, s] = document.querySelector('[data-testid="timeline-time"]').textContent.split(':')
+            return Number(m) * 60 + Number(s.replace(',', '.')) > t + 1
+          },
+          before,
+        )
         // the groups of tabs fit the width of the phone
-        assert(await page.evaluate(() => document.querySelector('[role="tablist"]').clientWidth <= innerWidth), 'la barre d’onglets dépasse la largeur de l’écran')
+        assert(
+          await page.evaluate(() => document.querySelector('[role="tablist"]').clientWidth <= innerWidth),
+          'la barre d’onglets dépasse la largeur de l’écran',
+        )
         // the nine tabs show as five groups on a phone: a group opens the tab of it last shown, the first one here
         const GROUP = { carte: 'decor', projet: 'projet', survol: 'camera' }
         for (const tab of ['carte', 'projet', 'survol']) {
@@ -1307,9 +1477,19 @@ const SCENARIOS = [
         }
         const motion = (text) => `[data-testid="tab-panel-survol"] [role="radiogroup"][aria-label="Mouvement"] button::-p-text(${text})`
         const motionChecked = (text) =>
-          page.evaluate((t) => [...document.querySelectorAll('[data-testid="tab-panel-survol"] [aria-label="Mouvement"] [role="radio"]')].find((b) => b.textContent === t)?.getAttribute('aria-checked') === 'true', text)
+          page.evaluate(
+            (t) =>
+              [...document.querySelectorAll('[data-testid="tab-panel-survol"] [aria-label="Mouvement"] [role="radio"]')]
+                .find((b) => b.textContent === t)
+                ?.getAttribute('aria-checked') === 'true',
+            text,
+          )
         await tap(motion('Balancer'))
-        await until(page, () => [...document.querySelectorAll('[aria-label="Mouvement"] [role="radio"]')].some((b) => b.textContent === 'Balancer' && b.getAttribute('aria-checked') === 'true'))
+        await until(page, () =>
+          [...document.querySelectorAll('[aria-label="Mouvement"] [role="radio"]')].some(
+            (b) => b.textContent === 'Balancer' && b.getAttribute('aria-checked') === 'true',
+          ),
+        )
         assert(await motionChecked('Balancer'), 'le mouvement « Balancer » n’est pas choisi')
         await tap('[data-testid="side-panel"] button[aria-label="Terminé"]')
         await until(page, () => document.querySelector('[data-testid="side-panel"]').hidden)
@@ -1321,14 +1501,23 @@ const SCENARIOS = [
         await page.$eval('[data-item^="stop-"]', (el) => el.scrollIntoView({ block: 'nearest', inline: 'center' }))
         await tap('[data-item^="stop-"]')
         await page.waitForSelector('[role="toolbar"][aria-label="Élément sélectionné"] button::-p-text(Modifier)', { visible: true, timeout: STEP_MS })
-        assert(await page.evaluate(() => document.querySelector('nav[aria-label="Panneaux"]').hidden), 'la barre d’onglets est restée sous la barre contextuelle')
+        assert(
+          await page.evaluate(() => document.querySelector('nav[aria-label="Panneaux"]').hidden),
+          'la barre d’onglets est restée sous la barre contextuelle',
+        )
         await tap('[role="toolbar"][aria-label="Élément sélectionné"] button::-p-text(Modifier)')
         await isHalfSheet('aside[aria-label="Inspecteur"]')
         assert(await previewShown(), 'l’inspecteur couvre l’aperçu')
         await tap('aside[aria-label="Inspecteur"] button[aria-label="Terminé"]')
-        await until(page, () => document.querySelector('aside[aria-label="Inspecteur"]').hidden && document.querySelector('[role="toolbar"][aria-label="Élément sélectionné"]'))
+        await until(
+          page,
+          () => document.querySelector('aside[aria-label="Inspecteur"]').hidden && document.querySelector('[role="toolbar"][aria-label="Élément sélectionné"]'),
+        )
         await tap('[role="toolbar"][aria-label="Élément sélectionné"] button::-p-text(Terminé)')
-        await until(page, () => !document.querySelector('[role="toolbar"][aria-label="Élément sélectionné"]') && !document.querySelector('nav[aria-label="Panneaux"]').hidden)
+        await until(
+          page,
+          () => !document.querySelector('[role="toolbar"][aria-label="Élément sélectionné"]') && !document.querySelector('nav[aria-label="Panneaux"]').hidden,
+        )
         await tap('button[data-testid="topbar-export"]')
         await page.waitForSelector('[data-testid="export-dock"]:not([hidden]) button::-p-text(Exporter la vidéo)', { timeout: STEP_MS })
         await isHalfSheet('[data-testid="export-dock"]')
@@ -1367,7 +1556,12 @@ async function main() {
     puppeteer.launch({
       executablePath: CHROME,
       headless: 'shell',
-      args: [...(GPU ? ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--no-sandbox', '--lang=fr', '--window-size=1440,900'],
+      args: [
+        ...(GPU ? ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
+        '--no-sandbox',
+        '--lang=fr',
+        '--window-size=1440,900',
+      ],
       defaultViewport: { width: 1440, height: 900 },
       protocolTimeout: EXPORT_MS,
       // a busy CI runner once took more than the default 30 s to start Chrome

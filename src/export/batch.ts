@@ -2,7 +2,7 @@
  * Batch export (« Plusieurs formats »): the same film in several formats in one go, plus optionally a still image and
  * the poster. The jobs run one after the other through the export store (one export at a time, the view restored
  * after each, the tile cache shared). « Un film par trace »: the same films for each GPX / FIT file of a folder
- * (`trackFilms.ts`). See ARCHITECTURE.md "Video export".
+ * (`trackFilms.ts`). See docs/architecture/export.md "Video export".
  *
  * Pure (tested): the job list, the names, the estimate, the progress lines, `runBatch` and `runTrackFilms` (sequencing
  * with an injected runner). `exportJob` drives the real export store; the batch store keeps the selection and last run.
@@ -73,8 +73,7 @@ function sized(aspect: VideoAspect, resolution: VideoResolution): SizedJob {
 export function buildBatchJobs(selection: BatchSelection, stillFormat: BatchFormat): BatchJob[] {
   const ticked = new Set(selection.formats)
   const jobs: BatchJob[] = []
-  for (const a of VIDEO_ASPECTS)
-    for (const r of VIDEO_RESOLUTIONS) if (ticked.has(formatKey(a.id, r.id))) jobs.push({ kind: 'video', ...sized(a.id, r.id) })
+  for (const a of VIDEO_ASPECTS) for (const r of VIDEO_RESOLUTIONS) if (ticked.has(formatKey(a.id, r.id))) jobs.push({ kind: 'video', ...sized(a.id, r.id) })
   if (selection.still) {
     const job = sized(stillFormat.aspect, stillFormat.resolution)
     jobs.push({ kind: 'still', ...job, key: `still@${job.key}`, label: t('export.batch.still', { label: job.label }) })
@@ -258,11 +257,7 @@ export function trackOutcome(films: readonly BatchJobState[]): Pick<TrackRunStat
  * failed film marks its track and goes on with the next; a cancel stops the run and cancels the tracks left. What
  * was shown before is put back at the end.
  */
-export async function runTrackFilms(
-  files: readonly FolderFile[],
-  jobs: readonly BatchJob[],
-  runner: TrackFilmsRunner,
-): Promise<TrackRunState[]> {
+export async function runTrackFilms(files: readonly FolderFile[], jobs: readonly BatchJob[], runner: TrackFilmsRunner): Promise<TrackRunState[]> {
   let states: TrackRunState[] = files.map((f) => ({ name: f.name, status: 'pending', jobs: [] }))
   const update = (from: number, to: number, patch: Partial<Omit<TrackRunState, 'name'>>) => {
     states = states.map((s, i) => (i >= from && i < to ? { ...s, ...patch } : s))
@@ -281,7 +276,10 @@ export async function runTrackFilms(
         update(i, i + 1, { status: 'error', error: errorMessage(error) })
         continue
       }
-      const name = trackFilmName(files[i].name, files.map((f) => f.name))
+      const name = trackFilmName(
+        files[i].name,
+        files.map((f) => f.name),
+      )
       const films = await runBatch(jobs, {
         run: (job) => runner.run(job, name),
         canceled: runner.canceled,
@@ -401,7 +399,7 @@ export async function exportJob(job: BatchJob, ctx: BatchContext): Promise<JobOu
       return { status: 'done', result: await writeToFolder(ctx.folder, { ...result, url: result.url }) }
     } catch (error) {
       // the image is not lost: saved like a file kept in memory
-      console.warn("[export] écriture dans le dossier impossible, image enregistrée autrement :", error)
+      console.warn('[export] écriture dans le dossier impossible, image enregistrée autrement :', error)
       showToast({ kind: 'info', text: t('export.batch.folderFailed') })
     }
   }

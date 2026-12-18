@@ -85,12 +85,19 @@ export function PanelSection({
   }, [title])
   if (!useModeShows(min, paths)) return null
   return (
-    <details ref={section} className="group" data-panel-section={title} open={open} hidden={hidden} onToggle={(e) => {
+    <details
+      ref={section}
+      className="group"
+      data-panel-section={title}
+      open={open}
+      hidden={hidden}
+      onToggle={(e) => {
         const now = e.currentTarget.open
         if (now === shown.current) return
         shown.current = now
         saveFold(title, now)
-      }}>
+      }}
+    >
       <summary className="panel-head cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <div className="min-w-0 flex-1">
           <h2 className="panel-title">{title}</h2>
@@ -152,10 +159,10 @@ const ROW_HEAD =
 /** The name, then its render weight; the badge of the export quality goes under it so the value keeps its room. */
 const ROW_LABEL = 'type-label block min-w-0 flex-1'
 const ROW_VALUE = 'max-w-[55%] truncate text-body text-text-2 tabular-nums'
-const ROW_VALUE_MODIFIED = 'max-w-[55%] truncate text-body font-medium text-text-1 tabular-nums before:mr-2 before:inline-block before:size-1.5 before:rounded-full before:bg-brand before:align-middle'
+const ROW_VALUE_MODIFIED =
+  'max-w-[55%] truncate text-body font-medium text-text-1 tabular-nums before:mr-2 before:inline-block before:size-1.5 before:rounded-full before:bg-brand before:align-middle'
 /** The control unfolds under the head; a lone field does not repeat the name of its row (screen readers still read it). */
-const ROW_BODY =
-  'flex flex-col gap-3 pb-3 [&>.field:only-child_.type-label]:sr-only [&>fieldset:only-child>legend]:sr-only'
+const ROW_BODY = 'flex flex-col gap-3 pb-3 [&>.field:only-child_.type-label]:sr-only [&>fieldset:only-child>legend]:sr-only'
 /** The paths of the `SettingRow` around a control: a `RangeField` in a row of one number setting resets it on a double click. */
 const RowPaths = createContext<readonly SettingPath[]>([])
 
@@ -265,7 +272,12 @@ export function SectionLink({ title }: { title: MessageKey }) {
   const match = sectionMatch(title, mode)
   if (!open || !match || (mode === 'debutant' && match.needs)) return null
   return (
-    <button type="button" className="cursor-pointer border-0 bg-transparent p-0 font-[inherit] font-medium text-accent-strong underline hover:text-ink" data-testid="section-link" onClick={() => open(match)}>
+    <button
+      type="button"
+      className="cursor-pointer border-0 bg-transparent p-0 font-[inherit] font-medium text-accent-strong underline hover:text-ink"
+      data-testid="section-link"
+      onClick={() => open(match)}
+    >
       {match.title}
     </button>
   )
@@ -336,7 +348,19 @@ export function RangeField({
       ) : (
         labelEl
       )}
-      <Slider aria-label={label} min={min} max={max} step={step} value={value} disabled={disabled} wide={wide} format={format} spoken={spoken} onChange={onChange} resetTo={resetTo} />
+      <Slider
+        aria-label={label}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        wide={wide}
+        format={format}
+        spoken={spoken}
+        onChange={onChange}
+        resetTo={resetTo}
+      />
     </div>
   )
 }

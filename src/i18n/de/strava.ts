@@ -36,7 +36,8 @@ const messages: Messages['strava'] = {
   step3Browser: '„Verbinden“ öffnet Strava im Browser: Das Lesen der Aktivitäten erlauben.',
   step3Window: '„Verbinden“ öffnet Strava in einem Fenster: Das Lesen der Aktivitäten erlauben.',
   step4: 'Die zu importierenden Aktivitäten auswählen.',
-  privacy: 'Sie bleiben auf diesem Gerät und werden nur an Strava gesendet. Nur Lesezugriff auf die Aktivitäten, auch private, mit dem ganzen Track (Privatsphäre-Zonen eingeschlossen). Die Bedingungen der Strava-API erlauben die Anzeige der Daten nur für die Person selbst: einen aus einer Strava-Aktivität erstellten Film nicht unüberlegt veröffentlichen.',
+  privacy:
+    'Sie bleiben auf diesem Gerät und werden nur an Strava gesendet. Nur Lesezugriff auf die Aktivitäten, auch private, mit dem ganzen Track (Privatsphäre-Zonen eingeschlossen). Die Bedingungen der Strava-API erlauben die Anzeige der Daten nur für die Person selbst: einen aus einer Strava-Aktivität erstellten Film nicht unüberlegt veröffentlichen.',
   waiting: 'Warten auf die Autorisierung bei Strava…',
   forget: 'Diese Zugangsdaten vergessen',
   connect: 'Verbinden',

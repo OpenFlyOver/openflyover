@@ -13,12 +13,24 @@ export type CameraStyle = (typeof CAMERA_STYLES)[number]
 
 /** Labels of the styles (style select). */
 export const CAMERA_STYLE_LABELS: Record<CameraStyle, string> = {
-  get chase() { return t('camera.style.chase') },
-  get sway() { return t('camera.style.sway') },
-  get orbit() { return t('camera.style.orbit') },
-  get top() { return t('camera.style.top') },
-  get cinematic() { return t('camera.style.cinematic') },
-  get free() { return t('camera.style.free') },
+  get chase() {
+    return t('camera.style.chase')
+  },
+  get sway() {
+    return t('camera.style.sway')
+  },
+  get orbit() {
+    return t('camera.style.orbit')
+  },
+  get top() {
+    return t('camera.style.top')
+  },
+  get cinematic() {
+    return t('camera.style.cinematic')
+  },
+  get free() {
+    return t('camera.style.free')
+  },
 }
 
 export interface CameraSettings {
@@ -123,24 +135,98 @@ export interface CameraPreset {
 
 /** The default first, then from the lowest and closest to the highest, then the free camera. */
 export const CAMERA_PRESETS: readonly CameraPreset[] = [
-  { id: 'chase', get name() { return t('camera.preset.chase') }, camera: DEFAULT_CAMERA },
-  { id: 'fast-drone', get name() { return t('camera.preset.fast-drone') }, camera: { ...DEFAULT_CAMERA, distance: 0.5, pitchDeg: 20, smoothing: 0.75, cameraSmoothingS: 1.5 } },
-  { id: 'bird', get name() { return t('camera.preset.bird') }, camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 0.8, pitchDeg: 35, smoothing: 0.5, cameraSmoothingS: 1 } },
-  { id: 'helicopter', get name() { return t('camera.preset.helicopter') }, camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 1.3, pitchDeg: 25, smoothing: 1.5 } },
-  { id: 'orbit', get name() { return t('camera.preset.orbit') }, camera: { ...DEFAULT_CAMERA, style: 'orbit', distance: 1.2, bankDeg: 0 } },
-  { id: 'cinema', get name() { return t('camera.preset.cinema') }, camera: { ...DEFAULT_CAMERA, style: 'cinematic', smoothing: 2 } },
-  { id: 'high-drone', get name() { return t('camera.preset.high-drone') }, camera: { ...DEFAULT_CAMERA, distance: 1.8, pitchDeg: 55, smoothing: 1.5 } },
-  { id: 'glider', get name() { return t('camera.preset.glider') }, camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 2, pitchDeg: 15, smoothing: 2.5, cameraSmoothingS: 5 } },
+  {
+    id: 'chase',
+    get name() {
+      return t('camera.preset.chase')
+    },
+    camera: DEFAULT_CAMERA,
+  },
+  {
+    id: 'fast-drone',
+    get name() {
+      return t('camera.preset.fast-drone')
+    },
+    camera: { ...DEFAULT_CAMERA, distance: 0.5, pitchDeg: 20, smoothing: 0.75, cameraSmoothingS: 1.5 },
+  },
+  {
+    id: 'bird',
+    get name() {
+      return t('camera.preset.bird')
+    },
+    camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 0.8, pitchDeg: 35, smoothing: 0.5, cameraSmoothingS: 1 },
+  },
+  {
+    id: 'helicopter',
+    get name() {
+      return t('camera.preset.helicopter')
+    },
+    camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 1.3, pitchDeg: 25, smoothing: 1.5 },
+  },
+  {
+    id: 'orbit',
+    get name() {
+      return t('camera.preset.orbit')
+    },
+    camera: { ...DEFAULT_CAMERA, style: 'orbit', distance: 1.2, bankDeg: 0 },
+  },
+  {
+    id: 'cinema',
+    get name() {
+      return t('camera.preset.cinema')
+    },
+    camera: { ...DEFAULT_CAMERA, style: 'cinematic', smoothing: 2 },
+  },
+  {
+    id: 'high-drone',
+    get name() {
+      return t('camera.preset.high-drone')
+    },
+    camera: { ...DEFAULT_CAMERA, distance: 1.8, pitchDeg: 55, smoothing: 1.5 },
+  },
+  {
+    id: 'glider',
+    get name() {
+      return t('camera.preset.glider')
+    },
+    camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 2, pitchDeg: 15, smoothing: 2.5, cameraSmoothingS: 5 },
+  },
   {
     id: 'balloon',
-    get name() { return t('camera.preset.balloon') },
+    get name() {
+      return t('camera.preset.balloon')
+    },
     camera: { ...DEFAULT_CAMERA, style: 'cinematic', distance: 2.5, pitchDeg: 40, smoothing: 4, aimSmoothingS: 2, cameraSmoothingS: 7.5, bankDeg: 0 },
   },
-  { id: 'plane', get name() { return t('camera.preset.plane') }, camera: { ...DEFAULT_CAMERA, distance: 3, pitchDeg: 35, smoothing: 3, cameraSmoothingS: 4 } },
-  { id: 'top-view', get name() { return t('camera.preset.top-view') }, camera: { ...DEFAULT_CAMERA, style: 'top', distance: 1.5, pitchDeg: 85, smoothing: 2, northUp: true, bankDeg: 0 } },
-  { id: 'satellite', get name() { return t('camera.preset.satellite') }, camera: { ...DEFAULT_CAMERA, style: 'top', distance: 4, pitchDeg: 85, smoothing: 4, northUp: true, cameraSmoothingS: 5, bankDeg: 0 } },
+  {
+    id: 'plane',
+    get name() {
+      return t('camera.preset.plane')
+    },
+    camera: { ...DEFAULT_CAMERA, distance: 3, pitchDeg: 35, smoothing: 3, cameraSmoothingS: 4 },
+  },
+  {
+    id: 'top-view',
+    get name() {
+      return t('camera.preset.top-view')
+    },
+    camera: { ...DEFAULT_CAMERA, style: 'top', distance: 1.5, pitchDeg: 85, smoothing: 2, northUp: true, bankDeg: 0 },
+  },
+  {
+    id: 'satellite',
+    get name() {
+      return t('camera.preset.satellite')
+    },
+    camera: { ...DEFAULT_CAMERA, style: 'top', distance: 4, pitchDeg: 85, smoothing: 4, northUp: true, cameraSmoothingS: 5, bankDeg: 0 },
+  },
   // follows nothing but the keyframes: last, apart from the views that follow the marker
-  { id: 'free', get name() { return t('camera.preset.free') }, camera: { ...DEFAULT_CAMERA, style: 'free' } },
+  {
+    id: 'free',
+    get name() {
+      return t('camera.preset.free')
+    },
+    camera: { ...DEFAULT_CAMERA, style: 'free' },
+  },
 ]
 
 /**
@@ -164,7 +250,8 @@ export const CAMERA_HEIGHTS = [
  */
 export function cameraHeightStop(camera: Pick<CameraSettings, 'distance' | 'pitchDeg'>): { index: number; custom: boolean } {
   const span = (key: 'distance' | 'pitchDeg') => CAMERA_RANGES[key].max - CAMERA_RANGES[key].min
-  const gap = (h: (typeof CAMERA_HEIGHTS)[number]) => ((camera.distance - h.distance) / span('distance')) ** 2 + ((camera.pitchDeg - h.pitchDeg) / span('pitchDeg')) ** 2
+  const gap = (h: (typeof CAMERA_HEIGHTS)[number]) =>
+    ((camera.distance - h.distance) / span('distance')) ** 2 + ((camera.pitchDeg - h.pitchDeg) / span('pitchDeg')) ** 2
   let index = 0
   CAMERA_HEIGHTS.forEach((h, i) => {
     if (gap(h) < gap(CAMERA_HEIGHTS[index])) index = i

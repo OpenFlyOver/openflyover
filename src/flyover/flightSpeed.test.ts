@@ -175,10 +175,18 @@ describe('moving time of an outing', () => {
   })
 
   it('is the elapsed time when nothing stops, the figure typed in « Corriger les chiffres » when there is one, none without times', () => {
-    const walk = buildTrack({ name: 'a', source: 'gpx', segments: [{ points: Array.from({ length: 11 }, (_, i) => ({ lon: 6, lat: 45 + i * 0.001, ele: 0, time: i * 60_000 })) }] })
+    const walk = buildTrack({
+      name: 'a',
+      source: 'gpx',
+      segments: [{ points: Array.from({ length: 11 }, (_, i) => ({ lon: 6, lat: 45 + i * 0.001, ele: 0, time: i * 60_000 })) }],
+    })
     expect(movingTimeS(walk)).toBe(600)
     expect(movingTimeS({ ...walk, statsOverride: { durationS: 5400 } })).toBe(5400)
-    const planned = buildTrack({ name: 'a', source: 'gpx', segments: [{ points: Array.from({ length: 11 }, (_, i) => ({ lon: 6, lat: 45 + i * 0.001, ele: 0 })) }] })
+    const planned = buildTrack({
+      name: 'a',
+      source: 'gpx',
+      segments: [{ points: Array.from({ length: 11 }, (_, i) => ({ lon: 6, lat: 45 + i * 0.001, ele: 0 })) }],
+    })
     expect(movingTimeS(planned)).toBeUndefined()
   })
 
@@ -203,8 +211,12 @@ describe('recording gaps and the distance of the pace', () => {
     expect(movingTimeS(maintainerOuting())).toBe(495 * 60)
   })
 
-  it('the corrected distance goes with a corrected duration, the file\'s with its own', () => {
-    const track = buildTrack({ name: 'a', source: 'gpx', segments: [{ points: Array.from({ length: 11 }, (_, i) => ({ lon: 6, lat: 45 + i * 0.001, ele: 0, time: i * 60_000 })) }] })
+  it("the corrected distance goes with a corrected duration, the file's with its own", () => {
+    const track = buildTrack({
+      name: 'a',
+      source: 'gpx',
+      segments: [{ points: Array.from({ length: 11 }, (_, i) => ({ lon: 6, lat: 45 + i * 0.001, ele: 0, time: i * 60_000 })) }],
+    })
     expect(movingDistanceM(track)).toBe(track.stats.distanceM)
     expect(movingDistanceM({ ...track, statsOverride: { distanceM: 5000 } })).toBe(track.stats.distanceM)
     expect(movingDistanceM({ ...track, statsOverride: { durationS: 3600, distanceM: 5000 } })).toBe(5000)
@@ -213,7 +225,13 @@ describe('recording gaps and the distance of the pace', () => {
 
 describe('flightExtras when the flight is shorter than the duration set', () => {
   it('gives a negative difference, with no night nor stop added', () => {
-    expect(flightExtras({ flightS: 20, durationS: 25, keepDuration: false, stopsAddedS: 0, nightsS: [] })).toEqual({ deltaS: -5, nights: 0, nightsS: 0, stopsS: 0, otherS: 0 })
+    expect(flightExtras({ flightS: 20, durationS: 25, keepDuration: false, stopsAddedS: 0, nightsS: [] })).toEqual({
+      deltaS: -5,
+      nights: 0,
+      nightsS: 0,
+      stopsS: 0,
+      otherS: 0,
+    })
     expect(flightExtras({ flightS: 25.2, durationS: 25, keepDuration: true, stopsAddedS: 0, nightsS: [] })).toBeUndefined()
   })
 })
@@ -264,7 +282,13 @@ describe('the long outing (16.5 km walked at 2 km/h, 24 h 33 in the file)', () =
     // 25 s + dusk 3 s + night 2 s + dawn 3 s: the 33 s block of the report, not the 25 s typed
     expect(clock.flightS).toBeCloseTo(33, 6)
     expect(clock.totalTime()).toBeCloseTo(clock.openingS + 33 + clock.closingS, 6)
-    expect(flightExtras({ flightS: clock.flightS, durationS: 25, keepDuration: true, stopsAddedS: clock.stops[0].addedS, nightsS: [8] })).toEqual({ deltaS: 8, nights: 1, nightsS: 8, stopsS: 0, otherS: 0 })
+    expect(flightExtras({ flightS: clock.flightS, durationS: 25, keepDuration: true, stopsAddedS: clock.stops[0].addedS, nightsS: [8] })).toEqual({
+      deltaS: 8,
+      nights: 1,
+      nightsS: 8,
+      stopsS: 0,
+      otherS: 0,
+    })
   })
 
   it('without the night the flight lasts exactly the duration set, whatever the stop and the slow-down; unticked, they are added and named', () => {

@@ -38,9 +38,7 @@ export function Popover({ label, trigger, point, onClose, placement = 'bottom en
   if (!trigger && !point) return null
 
   const close = () => (point ? onClose?.() : setOpen(false))
-  const content = (
-    <HeroPopover.Dialog aria-label={label}>{typeof children === 'function' ? children(close) : children}</HeroPopover.Dialog>
-  )
+  const content = <HeroPopover.Dialog aria-label={label}>{typeof children === 'function' ? children(close) : children}</HeroPopover.Dialog>
   const panel = {
     placement,
     offset: 6,

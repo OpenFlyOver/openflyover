@@ -4,7 +4,17 @@
  * « Mes projets » in Cache Storage (HTTPS or localhost only).
  */
 import { droppedFiles, isAppleMobile, keyValueStore, mimeTypeOf, pickerAccept, pickerTypes, rememberFileTarget, saveFilters } from './platform'
-import type { Capabilities, DocumentOutcome, FileTarget, OpenFilesOptions, Platform, SaveDocumentOptions, SaveFileOptions, SaveOutcome, WritableFile } from './platform'
+import type {
+  Capabilities,
+  DocumentOutcome,
+  FileTarget,
+  OpenFilesOptions,
+  Platform,
+  SaveDocumentOptions,
+  SaveFileOptions,
+  SaveOutcome,
+  WritableFile,
+} from './platform'
 import { createProjectLibrary, createWebLibraryFiles } from './projectLibrary'
 import { createWebTileCache } from './tileCache'
 import { t } from '../i18n'

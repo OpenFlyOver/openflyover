@@ -55,7 +55,12 @@ describe('junction defaults', () => {
     expect(junctionOf(film, 'a')).toEqual({ id: 'junction-a', afterTrackId: 'a', kind: 'fondu-noir', holdS: 1.5, night: true, recap: false })
     // a 'nuit' of before v6 reads as a fade that passes the night
     expect(junctionOf({ ...film, junctionDefault: { kind: 'nuit', holdS: 2, card: true } }, 'a')).toMatchObject({ kind: 'fondu-noir', holdS: 2, night: true })
-    expect(junctionOf({ ...film, junctions: [{ id: 'junction-a', afterTrackId: 'a', kind: 'nuit' }], junctionDefault: { kind: 'coupe', holdS: 0, card: true, night: false } }, 'a')).toMatchObject({ kind: 'fondu-noir', night: true })
+    expect(
+      junctionOf(
+        { ...film, junctions: [{ id: 'junction-a', afterTrackId: 'a', kind: 'nuit' }], junctionDefault: { kind: 'coupe', holdS: 0, card: true, night: false } },
+        'a',
+      ),
+    ).toMatchObject({ kind: 'fondu-noir', night: true })
     expect(junctionCardOf(film, 'a')).toEqual({ enabled: true, durationS: 5, anchor: 'center', size: 1 })
     expect(junctionCardOf(film, null)).toEqual(junctionCardOf(film, 'a'))
     expect(hasOwnTransition(film, 'a')).toBe(false)
@@ -66,7 +71,18 @@ describe('junction defaults', () => {
     const chosen: Film = { ...film, junctionDefault: { kind: 'fondu-blanc', holdS: 3, card: false } }
     expect(junctionOf(chosen, 'a')).toMatchObject({ kind: 'fondu-blanc', holdS: 3 })
     expect(junctionCardOf(chosen, 'a').enabled).toBe(false)
-    const own: Film = { ...chosen, junctions: [{ id: 'junction-b', afterTrackId: 'b', kind: 'coupe', holdS: 0, card: { enabled: true, durationS: 8, anchor: 'top-left', size: 1.5, text: 'Jour {n}' } }] }
+    const own: Film = {
+      ...chosen,
+      junctions: [
+        {
+          id: 'junction-b',
+          afterTrackId: 'b',
+          kind: 'coupe',
+          holdS: 0,
+          card: { enabled: true, durationS: 8, anchor: 'top-left', size: 1.5, text: 'Jour {n}' },
+        },
+      ],
+    }
     expect(junctionOf(own, 'b')).toMatchObject({ kind: 'coupe', holdS: 0 })
     expect(junctionCardOf(own, 'b')).toMatchObject({ enabled: true, durationS: 8, text: 'Jour {n}' })
     expect(junctionOf(own, 'a').kind).toBe('fondu-blanc')
@@ -112,7 +128,14 @@ describe('junction edits', () => {
 
   it('withJunctionCard: the card of a stage, stored with its junction (the first one in the film); the junction keeps leaving its transition to the default', () => {
     const edited = withJunctionCard(film, 'a', { text: '{name}', durationS: 99, color: '#aa0000' })
-    expect(junctionCardOf(edited, 'a')).toEqual({ enabled: true, durationS: JUNCTION_CARD_RANGE.max, anchor: 'center', size: 1, text: '{name}', color: '#aa0000' })
+    expect(junctionCardOf(edited, 'a')).toEqual({
+      enabled: true,
+      durationS: JUNCTION_CARD_RANGE.max,
+      anchor: 'center',
+      size: 1,
+      text: '{name}',
+      color: '#aa0000',
+    })
     expect(hasOwnTransition(edited, 'a')).toBe(false)
     expect(junctionOf(edited, 'a')).toMatchObject({ kind: 'fondu-noir', holdS: 1.5, night: true })
     // text back to automatic: the field goes away
@@ -127,7 +150,11 @@ describe('junction edits', () => {
   })
 
   it('applyToAllJunctions: the common transition, every junction back to it, their cards kept', () => {
-    const base = withJunction(withJunctionCard(withJunction(film, 'a', { kind: 'coupe' }), 'a', { durationS: 9 }), 'b', { kind: 'fondu-noir', holdS: 3, night: false })
+    const base = withJunction(withJunctionCard(withJunction(film, 'a', { kind: 'coupe' }), 'a', { durationS: 9 }), 'b', {
+      kind: 'fondu-noir',
+      holdS: 3,
+      night: false,
+    })
     const all = applyToAllJunctions(base, { kind: 'fondu-blanc', holdS: 2.5, night: false, recap: true })
     expect(junctionDefaultOf(all)).toEqual({ kind: 'fondu-blanc', holdS: 2.5, card: true, night: false, recap: true })
     for (const id of ['a', 'b']) {
@@ -189,7 +216,12 @@ describe('selection ids', () => {
     expect(stageCardId(null)).toBe(FIRST_STAGE_CARD_ID)
     expect(stageCardAfterOf('card-stage-t1')).toBe('t1')
     expect(stageCardAfterOf(FIRST_STAGE_CARD_ID)).toBeNull()
-    expect([isJunctionItem('junction-t1'), isStageItem('stage-t1'), isStageCardItem('card-stage-t1'), isJunctionItem('stop-1')]).toEqual([true, true, true, false])
+    expect([isJunctionItem('junction-t1'), isStageItem('stage-t1'), isStageCardItem('card-stage-t1'), isJunctionItem('stop-1')]).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ])
     const ids = ['a', 'b', 'c']
     expect(hasStageItem('junction-a', ids) && hasStageItem('junction-b', ids)).toBe(true)
     // the last stage has no junction after it, nor a card after it
@@ -247,15 +279,28 @@ describe('junctions on the clock', () => {
 
   it('each junction passes as the film says: « Passer la nuit » keeps the night (even with the nights off), off its passage replaces it', () => {
     const atCut = night(3000)
-    const replaced = junctionPlan({ ...withJunction(film, 'a', { kind: 'fondu-blanc', holdS: 2, night: false }), nights: { ...film.nights, enabled: true } }, ids, cuts, [atCut])
+    const replaced = junctionPlan(
+      { ...withJunction(film, 'a', { kind: 'fondu-blanc', holdS: 2, night: false }), nights: { ...film.nights, enabled: true } },
+      ids,
+      cuts,
+      [atCut],
+    )
     expect(replaced.junctions[0]).toMatchObject({ kind: 'fondu-blanc', holdS: 2 })
     expect(replaced.nights).toEqual([])
-    const chosen = junctionPlan({ ...withJunction(film, 'a', { kind: 'coupe', night: true, recap: true }), nights: { ...film.nights, enabled: false } }, ids, cuts, [atCut])
+    const chosen = junctionPlan(
+      { ...withJunction(film, 'a', { kind: 'coupe', night: true, recap: true }), nights: { ...film.nights, enabled: false } },
+      ids,
+      cuts,
+      [atCut],
+    )
     expect(chosen.junctions[0]).toMatchObject({ kind: 'nuit', night: atCut, recap: true })
     // the default passes it with the nights off too
     expect(junctionPlan({ ...film, nights: { ...film.nights, enabled: false } }, ids, cuts, [atCut]).junctions[0].kind).toBe('nuit')
     // no night to pass (the same day): the passage, as long as it holds
-    expect(junctionPlan(withJunction(film, 'a', { kind: 'fondu-blanc', holdS: 2 }), ids, cuts, []).junctions[0]).toMatchObject({ kind: 'fondu-blanc', holdS: 2 })
+    expect(junctionPlan(withJunction(film, 'a', { kind: 'fondu-blanc', holdS: 2 }), ids, cuts, []).junctions[0]).toMatchObject({
+      kind: 'fondu-blanc',
+      holdS: 2,
+    })
   })
 
   it('a night is passed by one junction only (two zero-length stages share a cut)', () => {
@@ -265,7 +310,10 @@ describe('junctions on the clock', () => {
 
   it('a cut stays a cut', () => {
     const plan = junctionPlan(withDefaultJunction(film, { kind: 'coupe' }), ids, cuts, [])
-    expect(plan.junctions.map((j) => [j.kind, j.holdS])).toEqual([['coupe', 0], ['coupe', 0]])
+    expect(plan.junctions.map((j) => [j.kind, j.holdS])).toEqual([
+      ['coupe', 0],
+      ['coupe', 0],
+    ])
   })
 })
 
@@ -320,7 +368,12 @@ describe('dip of a junction', () => {
 })
 
 describe('window of a stage card', () => {
-  const j = (afterTrackId: string, startS: number, holdStartS: number, endS = holdStartS): Pick<ClockJunction, 'afterTrackId' | 'startS' | 'holdStartS' | 'endS'> => ({ afterTrackId, startS, holdStartS, endS })
+  const j = (
+    afterTrackId: string,
+    startS: number,
+    holdStartS: number,
+    endS = holdStartS,
+  ): Pick<ClockJunction, 'afterTrackId' | 'startS' | 'holdStartS' | 'endS'> => ({ afterTrackId, startS, holdStartS, endS })
   const clock = { openingS: 6, junctions: [j('a', 28, 30, 31), j('b', 40, 42, 45)] as ClockJunction[] }
 
   it('from the flight start for the first stage, from the cut for the others, until the card’s duration on the flight of the stage', () => {
@@ -331,7 +384,10 @@ describe('window of a stage card', () => {
   })
 
   it('not past the next junction; none without a sequence or for an unknown junction', () => {
-    expect(stageCardWindow({ openingS: 6, junctions: [j('a', 14, 16)] as ClockJunction[] }, withJunctionCard(film, null, { durationS: 15 }), null)).toEqual({ startS: 6, endS: 14 })
+    expect(stageCardWindow({ openingS: 6, junctions: [j('a', 14, 16)] as ClockJunction[] }, withJunctionCard(film, null, { durationS: 15 }), null)).toEqual({
+      startS: 6,
+      endS: 14,
+    })
     expect(stageCardWindow({ openingS: 6, junctions: [j('a', 28, 30, 31), j('b', 33, 35)] as ClockJunction[] }, film, 'a')).toEqual({ startS: 30, endS: 33 })
     expect(stageCardWindow({ openingS: 6, junctions: [] }, film, null)).toBeNull()
     expect(stageCardWindow(clock, film, 'zz')).toBeNull()
@@ -495,7 +551,13 @@ describe('« Bilan »', () => {
   it('gives every outing the same time: the duration shared, at least the minimum', () => {
     expect(bilanInputs(plan, stageIds, cutsM, 5000, 60).stages.map((s) => s.durationS)).toEqual([12, 12, 12, 12, 12])
     expect(bilanInputs(plan, stageIds, cutsM, 5000, 5).stages.map((s) => s.durationS)).toEqual(Array(5).fill(BILAN_STAGE_MIN_S))
-    expect(bilanInputs(plan, stageIds, cutsM, 5000, 60).stages.map((s) => [s.fromM, s.toM])).toEqual([[0, 1000], [1000, 2000], [2000, 3000], [3000, 4000], [4000, 5000]])
+    expect(bilanInputs(plan, stageIds, cutsM, 5000, 60).stages.map((s) => [s.fromM, s.toM])).toEqual([
+      [0, 1000],
+      [1000, 2000],
+      [2000, 3000],
+      [3000, 4000],
+      [4000, 5000],
+    ])
   })
 
   it('makes a film as long as the outings and the fades, whatever the film says of its junctions', () => {

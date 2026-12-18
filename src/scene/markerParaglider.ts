@@ -161,7 +161,9 @@ function tube(a: Vector3, b: Vector3, radius: number): BufferGeometry {
   const along = new Vector3().subVectors(b, a)
   const g = new CylinderGeometry(radius, radius, along.length(), 4, 1, true)
   g.deleteAttribute('uv')
-  g.applyMatrix4(new Matrix4().compose(new Vector3().addVectors(a, b).multiplyScalar(0.5), new Quaternion().setFromUnitVectors(UP, along.normalize()), new Vector3(1, 1, 1)))
+  g.applyMatrix4(
+    new Matrix4().compose(new Vector3().addVectors(a, b).multiplyScalar(0.5), new Quaternion().setFromUnitVectors(UP, along.normalize()), new Vector3(1, 1, 1)),
+  )
   return g
 }
 

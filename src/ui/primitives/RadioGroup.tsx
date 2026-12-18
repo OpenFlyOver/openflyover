@@ -27,7 +27,16 @@ export interface RadioGroupProps<V extends string | number> {
 const LookContext = createContext<RadioLook>('segmented')
 
 /** The options are `Radio`s; the arrows move to the previous / next one and choose it, the disabled ones are skipped. */
-export function RadioGroup<V extends string | number>({ value, onChange, look = 'segmented', wrap, disabled, className, children, ...rest }: RadioGroupProps<V>) {
+export function RadioGroup<V extends string | number>({
+  value,
+  onChange,
+  look = 'segmented',
+  wrap,
+  disabled,
+  className,
+  children,
+  ...rest
+}: RadioGroupProps<V>) {
   const classes = [look === 'segmented' && 'segmented', look === 'segmented' && wrap && 'segmented--wrap', look === 'chips' && 'chips', className]
     .filter(Boolean)
     .join(' ')

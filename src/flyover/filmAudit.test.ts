@@ -117,7 +117,10 @@ describe('the opening and closing shots of every preset', () => {
         const clock = filmClockFor({ track, film, durationS: 60, pacing: DEFAULT_PACING, landmarks: [] })
         const opts = { exaggeration: 1, liftM: 3, camera, durationS: 60, aspect: 16 / 9 }
         const closingS = clock.openingS + clock.flightS
-        for (const [fromS, toS] of [[0, clock.openingS], [closingS, clock.totalTime()]]) {
+        for (const [fromS, toS] of [
+          [0, clock.openingS],
+          [closingS, clock.totalTime()],
+        ]) {
           const issues = auditFilmCamera(path, clock, where, sample, opts, { fromS, toS }).filter((i) => i.kind !== 'jolt' || style !== 'saut')
           expect(issues, `${name}, ${id}, ${style}, ${fromS === 0 ? 'opening' : 'closing'}`).toEqual([])
         }
@@ -132,7 +135,8 @@ describe('the whole film over the home page example, beyond the opening and the 
   const path = trackPathOf(track)
   const where = createLocalFrame(centroid(track.bounds).lon, centroid(track.bounds).lat)
   const lengthM = path.lengthM
-  const clockOf = (film: Partial<Film>) => filmClockFor({ track, film: { ...DEFAULT_FILM, autoStops: false, ...film }, durationS: 60, pacing: DEFAULT_PACING, landmarks: [] })
+  const clockOf = (film: Partial<Film>) =>
+    filmClockFor({ track, film: { ...DEFAULT_FILM, autoStops: false, ...film }, durationS: 60, pacing: DEFAULT_PACING, landmarks: [] })
   const audit = (film: Partial<Film>, camera: CameraSettings, extra: Record<string, unknown> = {}) =>
     auditFilmCamera(path, clockOf(film), where, hillySampler, { exaggeration: 1, liftM: 3, camera, durationS: 60, aspect: 16 / 9, ...extra })
   const preset = (id: string) => CAMERA_PRESETS.find((p) => p.id === id)!.camera
@@ -140,7 +144,10 @@ describe('the whole film over the home page example, beyond the opening and the 
   it('« Lissage de la caméra » at 0 or 0.5 s: the heading no longer whips round the switchbacks', { timeout: 60_000 }, () => {
     for (const cameraSmoothingS of [0, 0.5]) {
       const issues = audit({}, { ...DEFAULT_CAMERA, distance: 0.5, pitchDeg: 25, cameraSmoothingS })
-      expect(issues.filter((i) => i.kind === 'jolt'), `smoothing ${cameraSmoothingS}`).toEqual([])
+      expect(
+        issues.filter((i) => i.kind === 'jolt'),
+        `smoothing ${cameraSmoothingS}`,
+      ).toEqual([])
     }
   })
 
@@ -167,53 +174,92 @@ describe('the whole film over the home page example, beyond the opening and the 
       { id: 'k2', atM: steepPath.lengthM * 0.5, distance: 1.6, pitchDeg: 25, headingOffsetDeg: -120, aimAheadM: 400 },
       { id: 'k3', atM: steepPath.lengthM * 0.7, distance: 0.8, pitchDeg: 80, headingOffsetDeg: 0 },
     ]
-    const clock = filmClockFor({ track: switchbacks, film: { ...DEFAULT_FILM, autoStops: false, cameraKeys }, durationS: 60, pacing: DEFAULT_PACING, landmarks: [] })
+    const clock = filmClockFor({
+      track: switchbacks,
+      film: { ...DEFAULT_FILM, autoStops: false, cameraKeys },
+      durationS: 60,
+      pacing: DEFAULT_PACING,
+      landmarks: [],
+    })
     for (const camera of [DEFAULT_CAMERA, preset('free')]) {
       const issues = auditFilmCamera(steepPath, clock, steep, steepSampler, { exaggeration: 1, liftM: 3, camera, durationS: 60, aspect: 16 / 9 })
-      expect(issues.filter((i) => i.kind !== 'marker-out'), camera.style).toEqual([])
+      expect(
+        issues.filter((i) => i.kind !== 'marker-out'),
+        camera.style,
+      ).toEqual([])
     }
   })
 
-  it('sharper tiles arriving while the film plays: the camera climbs to its new height over a few frames, no step of a hundred metres', { timeout: 60_000 }, () => {
-    // the terrain of the hills at 0.9–1.3 km cells, then sharpened a little each frame for 3 s (the engine's version rises each time)
-    // the hills three times as high: ridges between the camera and the marker
-    const rugged = (lon: number, lat: number) => 3 * (hillySampler(lon, lat) as number)
-    const ruggedSampler: HeightSampler = rugged
-    const cellLon = 0.012
-    const cellLat = 0.009
-    const coarse: HeightSampler = (lon, lat) => {
-      const [i, j] = [Math.floor(lon / cellLon), Math.floor(lat / cellLat)]
-      const [fx, fy] = [lon / cellLon - i, lat / cellLat - j]
-      const h = (a: number, b: number) => rugged(a * cellLon, b * cellLat)
-      return h(i, j) * (1 - fx) * (1 - fy) + h(i + 1, j) * fx * (1 - fy) + h(i, j + 1) * (1 - fx) * fy + h(i + 1, j + 1) * fx * fy
-    }
-    for (const [id, startS] of [['chase', 20], ['chase', 40], ['cinema', 30], ['cinema', 50]] as const) {
-      const camera = preset(id)
-      const clock = clockOf({})
-      let share = 0
-      let version = 0
-      const sample: HeightSampler = (lon, lat) => (coarse(lon, lat) as number) * (1 - share) + rugged(lon, lat) * share
-      const frames: Vector3[][] = []
-      for (let i = 0; i < 60 + 90 + 90; i++) {
-        if (i >= 60 && i < 150) {
-          share = (i - 59) / 90
-          version++
+  it(
+    'sharper tiles arriving while the film plays: the camera climbs to its new height over a few frames, no step of a hundred metres',
+    { timeout: 60_000 },
+    () => {
+      // the terrain of the hills at 0.9–1.3 km cells, then sharpened a little each frame for 3 s (the engine's version rises each time)
+      // the hills three times as high: ridges between the camera and the marker
+      const rugged = (lon: number, lat: number) => 3 * (hillySampler(lon, lat) as number)
+      const ruggedSampler: HeightSampler = rugged
+      const cellLon = 0.012
+      const cellLat = 0.009
+      const coarse: HeightSampler = (lon, lat) => {
+        const [i, j] = [Math.floor(lon / cellLon), Math.floor(lat / cellLat)]
+        const [fx, fy] = [lon / cellLon - i, lat / cellLat - j]
+        const h = (a: number, b: number) => rugged(a * cellLon, b * cellLat)
+        return h(i, j) * (1 - fx) * (1 - fy) + h(i + 1, j) * fx * (1 - fy) + h(i, j + 1) * (1 - fx) * fy + h(i + 1, j + 1) * fx * fy
+      }
+      for (const [id, startS] of [
+        ['chase', 20],
+        ['chase', 40],
+        ['cinema', 30],
+        ['cinema', 50],
+      ] as const) {
+        const camera = preset(id)
+        const clock = clockOf({})
+        let share = 0
+        let version = 0
+        const sample: HeightSampler = (lon, lat) => (coarse(lon, lat) as number) * (1 - share) + rugged(lon, lat) * share
+        const frames: Vector3[][] = []
+        for (let i = 0; i < 60 + 90 + 90; i++) {
+          if (i >= 60 && i < 150) {
+            share = (i - 59) / 90
+            version++
+          }
+          const t = startS + i / 30
+          const view = computeFilmView(path, clock, t, clock.progressAtTime(t), where, sample, {
+            exaggeration: 1,
+            liftM: 3,
+            camera,
+            durationS: 60,
+            aspect: 16 / 9,
+            terrainVersion: version,
+          })
+          frames.push([view.position, view.target])
         }
-        const t = startS + i / 30
-        const view = computeFilmView(path, clock, t, clock.progressAtTime(t), where, sample, { exaggeration: 1, liftM: 3, camera, durationS: 60, aspect: 16 / 9, terrainVersion: version })
-        frames.push([view.position, view.target])
+        let worst = 0
+        for (let i = 56; i + 1 < frames.length; i++) {
+          const distance = frames[i][0].distanceTo(frames[i][1])
+          for (const k of [0, 1])
+            worst = Math.max(
+              worst,
+              frames[i + 1][k]
+                .clone()
+                .add(frames[i - 1][k])
+                .addScaledVector(frames[i][k], -2)
+                .length() / distance,
+            )
+        }
+        expect(worst, `${id} from ${startS} s`).toBeLessThan(AUDIT_JOLT_LIMIT)
+        // and it gets there: the camera over the final terrain, placed from scratch, is the one 3 s after the last tile
+        const final = computeFilmView(path, clock, startS + 239 / 30, clock.progressAtTime(startS + 239 / 30), where, ruggedSampler, {
+          exaggeration: 1,
+          liftM: 3,
+          camera,
+          durationS: 60,
+          aspect: 16 / 9,
+        })
+        expect(frames[239][0].distanceTo(final.position), `${id} from ${startS} s`).toBeLessThan(1)
       }
-      let worst = 0
-      for (let i = 56; i + 1 < frames.length; i++) {
-        const distance = frames[i][0].distanceTo(frames[i][1])
-        for (const k of [0, 1]) worst = Math.max(worst, frames[i + 1][k].clone().add(frames[i - 1][k]).addScaledVector(frames[i][k], -2).length() / distance)
-      }
-      expect(worst, `${id} from ${startS} s`).toBeLessThan(AUDIT_JOLT_LIMIT)
-      // and it gets there: the camera over the final terrain, placed from scratch, is the one 3 s after the last tile
-      const final = computeFilmView(path, clock, startS + 239 / 30, clock.progressAtTime(startS + 239 / 30), where, ruggedSampler, { exaggeration: 1, liftM: 3, camera, durationS: 60, aspect: 16 / 9 })
-      expect(frames[239][0].distanceTo(final.position), `${id} from ${startS} s`).toBeLessThan(1)
-    }
-  })
+    },
+  )
 
   it('photo pins on the track: the turn to them keeps the marker in the frame, with the default camera and the close ones', { timeout: 60_000 }, () => {
     const clock = clockOf({})
@@ -225,7 +271,10 @@ describe('the whole film over the home page example, beyond the opening and the 
       })
       for (const id of ['chase', 'fast-drone', 'bird']) {
         const issues = audit({}, preset(id), { pins })
-        expect(issues.filter((i) => i.kind === 'marker-out'), `${id}, pins ${shiftM} m from the marker`).toEqual([])
+        expect(
+          issues.filter((i) => i.kind === 'marker-out'),
+          `${id}, pins ${shiftM} m from the marker`,
+        ).toEqual([])
         // and the turn is no jolt of its own: « Drone rapide » reached 0.08 where the room left to the marker dipped
         // as the aim crossed the marker's direction (its own swing is 0.025 at most there)
         for (const issue of issues) expect(issue.worst, `${id}, pins ${shiftM} m from the marker`).toBeLessThan(0.04)
@@ -242,7 +291,15 @@ describe('the whole film over the home page example, beyond the opening and the 
       return { startS, endS: startS + 3, lon: at.lon, lat: at.lat, ele: at.ele }
     })
     const view = (t: number, sample: HeightSampler) =>
-      computeFilmView(path, clock, t, clock.progressAtTime(t), where, sample, { exaggeration: 1, liftM: 3, camera: preset('bird'), durationS: 60, aspect: 16 / 9, pins, terrainVersion: 1 })
+      computeFilmView(path, clock, t, clock.progressAtTime(t), where, sample, {
+        exaggeration: 1,
+        liftM: 3,
+        camera: preset('bird'),
+        durationS: 60,
+        aspect: 16 / 9,
+        pins,
+        terrainVersion: 1,
+      })
     const shared: HeightSampler = (lon, lat) => hillySampler(lon, lat)
     // the instants in a scrambled order: the ones before warm what the next ones read
     for (const t of [47.3, 12.1, 30.4, 18.8, 33.3, 8.2, 52.9, 19.5, 40.1]) {
@@ -264,7 +321,8 @@ describe('camera keys on a long winding road flown fast', () => {
     { id: 'k1', atM: 60_000, distance: 2.5, pitchDeg: 27, headingOffsetDeg: 73 },
     { id: 'k2', atM: 73_000, distance: 1.4, pitchDeg: 15, headingOffsetDeg: 41, aimRightM: -184, aimAheadM: -267 },
   ]
-  const clockOf = (keys: typeof cameraKeys) => filmClockFor({ track: road, film: { ...DEFAULT_FILM, autoStops: false, cameraKeys: keys }, durationS: 15, pacing: DEFAULT_PACING, landmarks: [] })
+  const clockOf = (keys: typeof cameraKeys) =>
+    filmClockFor({ track: road, film: { ...DEFAULT_FILM, autoStops: false, cameraKeys: keys }, durationS: 15, pacing: DEFAULT_PACING, landmarks: [] })
 
   it('a key keeps its pose from a direction that does not whip: the view turns calmly through both, no jolt', { timeout: 60_000 }, () => {
     // the heading of a key was averaged over 6 km of track, which turned 50° a kilometre: the view swung round at 350 deg/s
@@ -284,7 +342,9 @@ describe('camera keys on a long winding road flown fast', () => {
     const film = computeFilmView(path, plain, t, p, where, hillySampler, opts)
     const position = film.target.clone().add(new Vector3(-700, 450, 300))
     const lookAt = film.target.clone().add(new Vector3(30, 0, -20))
-    const clock = clockOf([{ id: 'k', atM: p * path.lengthM, ...keyFramingAt(path, plain, t, p, where, hillySampler, opts, position, lookAt) }] as typeof cameraKeys)
+    const clock = clockOf([
+      { id: 'k', atM: p * path.lengthM, ...keyFramingAt(path, plain, t, p, where, hillySampler, opts, position, lookAt) },
+    ] as typeof cameraKeys)
     expect(computeFilmView(path, clock, clock.cameraKeys[0].timeS, p, where, hillySampler, opts).position.distanceTo(position)).toBeLessThan(0.01)
   })
 
@@ -296,7 +356,8 @@ describe('camera keys on a long winding road flown fast', () => {
       const p = clock.progressAtTime(key.timeS)
       const view = computeFilmView(path, clock, key.timeS, p, where, hillySampler, opts)
       const back = keyFramingAt(path, clock, key.timeS, p, where, hillySampler, opts, view.position, view.target)
-      for (const field of ['distance', 'pitchDeg', 'headingOffsetDeg', 'aimRightM', 'aimAheadM'] as const) expect(back[field], `${key.id} ${field}`).toBeCloseTo(key[field] ?? 0, 3)
+      for (const field of ['distance', 'pitchDeg', 'headingOffsetDeg', 'aimRightM', 'aimAheadM'] as const)
+        expect(back[field], `${key.id} ${field}`).toBeCloseTo(key[field] ?? 0, 3)
     }
   })
 })

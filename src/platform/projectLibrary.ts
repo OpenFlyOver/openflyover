@@ -88,11 +88,7 @@ export function parseProjectEntry(text: string, id: string): ProjectEntry | null
   try {
     const raw = JSON.parse(text) as Partial<ProjectEntry>
     const valid =
-      raw.id === id &&
-      typeof raw.name === 'string' &&
-      typeof raw.summary === 'string' &&
-      Number.isFinite(raw.updatedAt) &&
-      Number.isFinite(raw.sizeBytes)
+      raw.id === id && typeof raw.name === 'string' && typeof raw.summary === 'string' && Number.isFinite(raw.updatedAt) && Number.isFinite(raw.sizeBytes)
     if (!valid) return null
     // a damaged or oversized thumbnail is dropped, the entry kept
     const { thumbnail, ...entry } = raw as ProjectEntry
@@ -102,11 +98,7 @@ export function parseProjectEntry(text: string, id: string): ProjectEntry | null
   }
 }
 
-export function createProjectLibrary(
-  files: LibraryFiles,
-  now: () => number = Date.now,
-  newId: () => string = () => crypto.randomUUID(),
-): ProjectLibrary {
+export function createProjectLibrary(files: LibraryFiles, now: () => number = Date.now, newId: () => string = () => crypto.randomUUID()): ProjectLibrary {
   const readEntry = async (id: string) => {
     const blob = await files.read(projectFileNames(id).entry)
     const entry = blob === null ? null : parseProjectEntry(await blob.text(), id)
@@ -180,7 +172,10 @@ export function createProjectLibrary(
     },
     async removeVersion(id, versionId) {
       const { document } = versionFileNames(id, versionId)
-      await writeVersions(id, (await readVersions(id)).filter((v) => v.id !== versionId))
+      await writeVersions(
+        id,
+        (await readVersions(id)).filter((v) => v.id !== versionId),
+      )
       await files.remove(document)
     },
   }
@@ -233,10 +228,7 @@ export function createDesktopLibraryFiles(loadFs: () => Promise<DesktopFs>): Lib
 }
 
 /** Files in one cache of Cache Storage, the browser asked once not to evict them. */
-export function createWebLibraryFiles(
-  storage: Pick<CacheStorage, 'open'>,
-  manager?: Partial<Pick<StorageManager, 'persist'>>,
-): LibraryFiles {
+export function createWebLibraryFiles(storage: Pick<CacheStorage, 'open'>, manager?: Partial<Pick<StorageManager, 'persist'>>): LibraryFiles {
   let cache: Promise<Cache> | null = null
   let persistAsked = false
   const open = () => (cache ??= storage.open(WEB_PROJECT_CACHE))

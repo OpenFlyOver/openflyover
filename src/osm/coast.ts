@@ -110,7 +110,12 @@ export function clipChainsToBoxes(chains: readonly Pt[][], boxes: readonly LonLa
 export function reduceCoast(chains: readonly Pt[][], maxPoints = MAX_COAST_POINTS): Pt[][] {
   let tolerance = COAST_SIMPLIFY_M
   for (;;) {
-    const reduced = chains.map((c) => simplifyLine(c.map(([lon, lat]): LonLat => ({ lon, lat })), tolerance).map((p): Pt => [p.lon, p.lat]))
+    const reduced = chains.map((c) =>
+      simplifyLine(
+        c.map(([lon, lat]): LonLat => ({ lon, lat })),
+        tolerance,
+      ).map((p): Pt => [p.lon, p.lat]),
+    )
     if (reduced.reduce((n, c) => n + c.length, 0) <= maxPoints || tolerance > 1000) return reduced.filter((c) => c.length >= 2)
     tolerance *= 2
   }

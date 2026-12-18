@@ -66,7 +66,8 @@ export default {
   'tour.import.title': 'Commencez par une trace',
   'tour.import.body': 'Importez un fichier GPX, FIT, IGC ou KML, ou chargez l’exemple pour essayer.',
   'tour.tabs.title': 'Les réglages sont rangés en cinq familles',
-  'tour.tabs.body': 'Chaque famille règle un aspect du film : trace, scène, caméra, habillage, projet. Un sélecteur en haut du panneau passe d’un onglet à l’autre. Ctrl+K trouve un réglage par son nom.',
+  'tour.tabs.body':
+    'Chaque famille règle un aspect du film : trace, scène, caméra, habillage, projet. Un sélecteur en haut du panneau passe d’un onglet à l’autre. Ctrl+K trouve un réglage par son nom.',
   'tour.panel.title': 'Le panneau des réglages',
   'tour.panel.body': 'Les sections s’ouvrent et se ferment. L’aperçu change dès que vous modifiez une valeur.',
   'tour.timeline.title': 'La timeline',

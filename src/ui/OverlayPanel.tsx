@@ -38,7 +38,19 @@ import {
   inStyleSlot,
   placedSettings,
 } from '../overlay/settings'
-import type { CounterId, LabelKind, LogoSettings, OverlayAnchor, OverlayFontId, OverlayOverrides, OverlaySettings, OverlayStyleId, PlacedWidget, StyledWidget, WidgetOffset } from '../overlay/settings'
+import type {
+  CounterId,
+  LabelKind,
+  LogoSettings,
+  OverlayAnchor,
+  OverlayFontId,
+  OverlayOverrides,
+  OverlaySettings,
+  OverlayStyleId,
+  PlacedWidget,
+  StyledWidget,
+  WidgetOffset,
+} from '../overlay/settings'
 import { showToast } from './toast'
 import { panelColorOf, resolveLabelStyle, resolveOverlayTheme, toHex } from '../overlay/themes'
 import { getPlatform } from '../platform'
@@ -50,21 +62,58 @@ import { formatNumber, formatPercent } from './format'
 import { PanelKeys } from './KeyControls'
 import { LabelSettings } from './LabelSettings'
 import { InfoTip, ModeGate, PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
-import { Button, Checkbox, Chip, ColorField as ColorFieldControl, NumberField, Radio, RadioGroup, Select, Switch, TextField, ToggleButton, ToggleButtonGroup } from './primitives'
+import {
+  Button,
+  Checkbox,
+  Chip,
+  ColorField as ColorFieldControl,
+  NumberField,
+  Radio,
+  RadioGroup,
+  Select,
+  Switch,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+} from './primitives'
 
 const COUNTER_LABELS: Record<CounterId, string> = {
-  get distance() { return t('overlay.counter.distance') },
-  get altitude() { return t('overlay.counter.altitude') },
-  get ascent() { return t('overlay.counter.ascent') },
-  get time() { return t('overlay.counter.time') },
-  get speed() { return t('overlay.counter.speed') },
-  get heartRate() { return t('overlay.counter.heartRate') },
-  get slope() { return t('overlay.counter.slope') },
-  get clock() { return t('overlay.counter.clock') },
-  get pace() { return t('overlay.counter.pace') },
-  get power() { return t('overlay.counter.power') },
-  get temperature() { return t('overlay.counter.temperature') },
-  get outings() { return t('overlay.counter.outings') },
+  get distance() {
+    return t('overlay.counter.distance')
+  },
+  get altitude() {
+    return t('overlay.counter.altitude')
+  },
+  get ascent() {
+    return t('overlay.counter.ascent')
+  },
+  get time() {
+    return t('overlay.counter.time')
+  },
+  get speed() {
+    return t('overlay.counter.speed')
+  },
+  get heartRate() {
+    return t('overlay.counter.heartRate')
+  },
+  get slope() {
+    return t('overlay.counter.slope')
+  },
+  get clock() {
+    return t('overlay.counter.clock')
+  },
+  get pace() {
+    return t('overlay.counter.pace')
+  },
+  get power() {
+    return t('overlay.counter.power')
+  },
+  get temperature() {
+    return t('overlay.counter.temperature')
+  },
+  get outings() {
+    return t('overlay.counter.outings')
+  },
 }
 
 type WidgetKey = Exclude<keyof OverlaySettings, 'enabled' | 'style' | 'overrides' | 'logos'>
@@ -73,14 +122,26 @@ const percent = formatPercent
 
 /** Names of the offset fields, by column and by row of the anchor (from the edge, or from the middle). */
 const OFFSET_X_LABELS: Record<string, string> = {
-  get left() { return t('overlay.offset.left') },
-  get center() { return t('overlay.offset.center') },
-  get right() { return t('overlay.offset.right') },
+  get left() {
+    return t('overlay.offset.left')
+  },
+  get center() {
+    return t('overlay.offset.center')
+  },
+  get right() {
+    return t('overlay.offset.right')
+  },
 }
 const OFFSET_Y_LABELS: Record<string, string> = {
-  get top() { return t('overlay.offset.top') },
-  get middle() { return t('overlay.offset.middle') },
-  get bottom() { return t('overlay.offset.bottom') },
+  get top() {
+    return t('overlay.offset.top')
+  },
+  get middle() {
+    return t('overlay.offset.middle')
+  },
+  get bottom() {
+    return t('overlay.offset.bottom')
+  },
 }
 
 /**
@@ -157,7 +218,16 @@ export function FreePosition({ anchor, free, onChange }: { anchor: OverlayAnchor
 }
 
 export const SizeField = ({ value, onChange }: { value: number; onChange(v: number): void }) => (
-  <RangeField label={t('overlay.size')} min={WIDGET_SIZE_MIN} max={WIDGET_SIZE_MAX} step={0.1} value={value} defaultValue={1} format={(v) => `×${formatNumber(v, 1)}`} onChange={onChange} />
+  <RangeField
+    label={t('overlay.size')}
+    min={WIDGET_SIZE_MIN}
+    max={WIDGET_SIZE_MAX}
+    step={0.1}
+    value={value}
+    defaultValue={1}
+    format={(v) => `×${formatNumber(v, 1)}`}
+    onChange={onChange}
+  />
 )
 
 /** A widget of the overlay: its switch under a hairline (none above the first of a section), its options nested under a rule. */
@@ -196,7 +266,9 @@ function WidgetGroup({
   const shown = tabs.includes(tab) ? tab : tabs[0]
   return (
     <div className={WIDGET} role="group" aria-labelledby={id}>
-      <Switch id={id} checked={enabled} onChange={(on) => onToggle(on)}>{label}</Switch>
+      <Switch id={id} checked={enabled} onChange={(on) => onToggle(on)}>
+        {label}
+      </Switch>
       {enabled && (
         <div className={WIDGET_BODY}>
           {position && <WidgetPosition widget={position} index={positionIndex} />}
@@ -230,10 +302,16 @@ function WidgetGroup({
 function changeStyle(overlay: OverlaySettings, style: OverlayStyleId): void {
   const next = withStyleLayout(overlay, style)
   useAppStore.getState().setSetting('overlay', next)
-  const moved = (['title', 'end', 'counters', 'profile', 'minimap', 'weather'] as const).some((key) => JSON.stringify(next[key]) !== JSON.stringify(overlay[key]))
+  const moved = (['title', 'end', 'counters', 'profile', 'minimap', 'weather'] as const).some(
+    (key) => JSON.stringify(next[key]) !== JSON.stringify(overlay[key]),
+  )
   if (!moved) return
   const history = getSettingsHistory()
-  showToast({ kind: 'info', text: t('overlay.panel.styleMoved', { style: OVERLAY_STYLE_LABELS[style] }), action: { label: t('common.undo'), run: () => history.undo() } })
+  showToast({
+    kind: 'info',
+    text: t('overlay.panel.styleMoved', { style: OVERLAY_STYLE_LABELS[style] }),
+    action: { label: t('common.undo'), run: () => history.undo() },
+  })
 }
 
 function CardSwitch({ card, enabled, onToggle }: { card: CardId; enabled: boolean; onToggle(v: boolean): void }) {
@@ -245,15 +323,13 @@ function CardSwitch({ card, enabled, onToggle }: { card: CardId; enabled: boolea
   const label = CARD_LABELS[card]
   return (
     <div className={WIDGET} role="group" aria-labelledby={id}>
-      <Switch id={id} checked={enabled} onChange={(on) => onToggle(on)}>{label}</Switch>
+      <Switch id={id} checked={enabled} onChange={(on) => onToggle(on)}>
+        {label}
+      </Switch>
       <p className="type-hint">{t('overlay.card.hint')}</p>
       {card === TITLE_CARD_ID && sequence && <p className="type-hint">{t('overlay.card.replacesFirstStage')}</p>}
       {enabled && (
-        <Button
-          disabled={!hasTrack}
-          aria-label={t('overlay.card.editAria', { label })}
-          onClick={() => useAppStore.getState().setFilmSelection(card)}
-        >
+        <Button disabled={!hasTrack} aria-label={t('overlay.card.editAria', { label })} onClick={() => useAppStore.getState().setFilmSelection(card)}>
           {t('overlay.card.edit')}
         </Button>
       )}
@@ -265,19 +341,58 @@ function CardSwitch({ card, enabled, onToggle }: { card: CardId; enabled: boolea
 const WIDGET_TABS = ['contenu', 'style'] as const
 type WidgetTab = (typeof WIDGET_TABS)[number]
 const WIDGET_TAB_LABELS: Record<WidgetTab, string> = {
-  get contenu() { return t('overlay.tab.contenu') },
-  get style() { return t('overlay.tab.style') },
+  get contenu() {
+    return t('overlay.tab.contenu')
+  },
+  get style() {
+    return t('overlay.tab.style')
+  },
 }
 
 /** A few colours of the film palette offered beside the colour picker. */
 const SWATCHES: readonly { color: string; label: string }[] = [
-  { color: '#ffffff', get label() { return t('overlay.swatch.white') } },
-  { color: '#f5f2ea', get label() { return t('overlay.swatch.paper') } },
-  { color: '#1c2a33', get label() { return t('overlay.swatch.ink') } },
-  { color: '#ff8a5c', get label() { return t('overlay.swatch.lightRed') } },
-  { color: '#c23b22', get label() { return t('overlay.swatch.red') } },
-  { color: '#a9ccd9', get label() { return t('overlay.swatch.glacier') } },
-  { color: '#3f6b4a', get label() { return t('overlay.swatch.moss') } },
+  {
+    color: '#ffffff',
+    get label() {
+      return t('overlay.swatch.white')
+    },
+  },
+  {
+    color: '#f5f2ea',
+    get label() {
+      return t('overlay.swatch.paper')
+    },
+  },
+  {
+    color: '#1c2a33',
+    get label() {
+      return t('overlay.swatch.ink')
+    },
+  },
+  {
+    color: '#ff8a5c',
+    get label() {
+      return t('overlay.swatch.lightRed')
+    },
+  },
+  {
+    color: '#c23b22',
+    get label() {
+      return t('overlay.swatch.red')
+    },
+  },
+  {
+    color: '#a9ccd9',
+    get label() {
+      return t('overlay.swatch.glacier')
+    },
+  },
+  {
+    color: '#3f6b4a',
+    get label() {
+      return t('overlay.swatch.moss')
+    },
+  },
 ]
 
 /**
@@ -340,7 +455,10 @@ function FontField({
       <Select
         id={id}
         value={value ?? ''}
-        options={[{ value: '', label: inherit ?? t('overlay.font.style') }, ...OVERLAY_FONT_IDS.map((font) => ({ value: font, label: OVERLAY_FONT_LABELS[font] }))]}
+        options={[
+          { value: '', label: inherit ?? t('overlay.font.style') },
+          ...OVERLAY_FONT_IDS.map((font) => ({ value: font, label: OVERLAY_FONT_LABELS[font] })),
+        ]}
         onChange={(font) => onChange(font || undefined)}
       />
     </div>
@@ -468,8 +586,12 @@ export function StyleOverrides({
           <p className="type-hint">{t('overlay.overrides.backingHint')}</p>
         </div>
       )}
-      {fonts.title && <FontField label={t('overlay.overrides.titleFont')} value={own.titleFont} inherit={inherit} onChange={(titleFont) => onChange({ titleFont })} />}
-      {fonts.number && <FontField label={t('overlay.overrides.numberFont')} value={own.numberFont} inherit={inherit} onChange={(numberFont) => onChange({ numberFont })} />}
+      {fonts.title && (
+        <FontField label={t('overlay.overrides.titleFont')} value={own.titleFont} inherit={inherit} onChange={(titleFont) => onChange({ titleFont })} />
+      )}
+      {fonts.number && (
+        <FontField label={t('overlay.overrides.numberFont')} value={own.numberFont} inherit={inherit} onChange={(numberFont) => onChange({ numberFont })} />
+      )}
       <Button disabled={Object.keys(own).length === 0} onClick={() => onChange(null)}>
         {widget ? t('overlay.overrides.restOfOverlay') : t('overlay.overrides.backToStyle')}
       </Button>
@@ -582,7 +704,9 @@ export function OverlayPanel() {
   return (
     <>
       <PanelSection title={t('overlay.panel.title')} summary={OVERLAY_STYLE_LABELS[overlay.style]} keys={['overlay']}>
-        <Switch checked={overlay.enabled} onChange={(on) => set({ enabled: on })}>{t('overlay.panel.show')}</Switch>
+        <Switch checked={overlay.enabled} onChange={(on) => set({ enabled: on })}>
+          {t('overlay.panel.show')}
+        </Switch>
         <p className="type-hint">{t('overlay.panel.showHint')}</p>
 
         {/* the style also draws the 3D labels, the texts and the credits of the film, with the overlay off */}
@@ -616,7 +740,9 @@ export function OverlayPanel() {
       {/* the titles have their own switches: shown whether the rest of the overlay is or not */}
       <PanelSection
         title={t('overlay.panel.titles')}
-        summary={[overlay.title.enabled && CARD_LABELS[TITLE_CARD_ID], overlay.end.enabled && CARD_LABELS[END_CARD_ID]].filter(Boolean).join(' · ') || t('common.off')}
+        summary={
+          [overlay.title.enabled && CARD_LABELS[TITLE_CARD_ID], overlay.end.enabled && CARD_LABELS[END_CARD_ID]].filter(Boolean).join(' · ') || t('common.off')
+        }
       >
         <CardSwitch card={TITLE_CARD_ID} enabled={overlay.title.enabled} onToggle={(enabled) => setWidget('title', { enabled })} />
         <CardSwitch card={END_CARD_ID} enabled={overlay.end.enabled} onToggle={(enabled) => setWidget('end', { enabled })} />
@@ -688,47 +814,49 @@ export function OverlayPanel() {
 
           <PanelSection
             title={t('overlay.panel.profileMinimap')}
-            summary={[overlay.profile.enabled && t('overlay.panel.profile'), overlay.minimap.enabled && t('overlay.panel.minimap')].filter(Boolean).join(' · ') || t('common.off')}
+            summary={
+              [overlay.profile.enabled && t('overlay.panel.profile'), overlay.minimap.enabled && t('overlay.panel.minimap')].filter(Boolean).join(' · ') ||
+              t('common.off')
+            }
             paths={['overlay.profile', 'overlay.minimap']}
           >
             {/* a track without elevations has no profile to draw */}
             {(hasEle || !track) && (
-            <WidgetGroup
-              label={t('overlay.panel.profile')}
-              enabled={overlay.profile.enabled}
-              onToggle={(enabled) => setWidget('profile', { enabled })}
-              position="profile"
-              styled="profile"
-              style={
-                <>
-                  {/* in its place of a style's structure the profile takes the whole width there: only its height counts */}
-                  <RangeField
-                    label={t('overlay.panel.profileWidth')}
-                    min={PROFILE_WIDTH_MIN}
-                    max={PROFILE_WIDTH_MAX}
-                    step={0.01}
-                    value={overlay.profile.width}
-                    defaultValue={DEFAULT_SETTINGS.overlay.profile.width}
-                    format={percent}
-                    disabled={inStyleSlot(overlay, 'profile')}
-                    onChange={(width) => setWidget('profile', { width })}
-                  />
-                  {inStyleSlot(overlay, 'profile') && <p className="type-hint">{t('overlay.panel.profileWidthInStyle')}</p>}
-                  <RangeField
-                    label={t('overlay.panel.profileHeight')}
-                    min={PROFILE_HEIGHT_MIN}
-                    max={PROFILE_HEIGHT_MAX}
-                    step={0.01}
-                    value={overlay.profile.height}
-                    defaultValue={DEFAULT_SETTINGS.overlay.profile.height}
-                    format={percent}
-                    onChange={(height) => setWidget('profile', { height })}
-                  />
-                  <DotColor value={overlay.profile.markerColor} onChange={(markerColor) => setWidget('profile', { markerColor })} />
-                </>
-              }
-            >
-            </WidgetGroup>
+              <WidgetGroup
+                label={t('overlay.panel.profile')}
+                enabled={overlay.profile.enabled}
+                onToggle={(enabled) => setWidget('profile', { enabled })}
+                position="profile"
+                styled="profile"
+                style={
+                  <>
+                    {/* in its place of a style's structure the profile takes the whole width there: only its height counts */}
+                    <RangeField
+                      label={t('overlay.panel.profileWidth')}
+                      min={PROFILE_WIDTH_MIN}
+                      max={PROFILE_WIDTH_MAX}
+                      step={0.01}
+                      value={overlay.profile.width}
+                      defaultValue={DEFAULT_SETTINGS.overlay.profile.width}
+                      format={percent}
+                      disabled={inStyleSlot(overlay, 'profile')}
+                      onChange={(width) => setWidget('profile', { width })}
+                    />
+                    {inStyleSlot(overlay, 'profile') && <p className="type-hint">{t('overlay.panel.profileWidthInStyle')}</p>}
+                    <RangeField
+                      label={t('overlay.panel.profileHeight')}
+                      min={PROFILE_HEIGHT_MIN}
+                      max={PROFILE_HEIGHT_MAX}
+                      step={0.01}
+                      value={overlay.profile.height}
+                      defaultValue={DEFAULT_SETTINGS.overlay.profile.height}
+                      format={percent}
+                      onChange={(height) => setWidget('profile', { height })}
+                    />
+                    <DotColor value={overlay.profile.markerColor} onChange={(markerColor) => setWidget('profile', { markerColor })} />
+                  </>
+                }
+              ></WidgetGroup>
             )}
 
             <WidgetGroup
@@ -757,11 +885,16 @@ export function OverlayPanel() {
           <PanelSection
             title={t('overlay.panel.weatherLogoText')}
             summary={
-              [overlay.weather.enabled && t('overlay.panel.weather'), overlay.logos.some((logo) => logo.enabled && logo.image !== '') && t('overlay.panel.logo'), overlay.text.enabled && t('overlay.panel.text')]
+              [
+                overlay.weather.enabled && t('overlay.panel.weather'),
+                overlay.logos.some((logo) => logo.enabled && logo.image !== '') && t('overlay.panel.logo'),
+                overlay.text.enabled && t('overlay.panel.text'),
+              ]
                 .filter(Boolean)
                 .join(' · ') || t('common.off')
             }
-            paths={['overlay.weather', 'overlay.logos', 'overlay.text']}>
+            paths={['overlay.weather', 'overlay.logos', 'overlay.text']}
+          >
             <WidgetGroup
               label={t('overlay.panel.weather')}
               enabled={overlay.weather.enabled}
@@ -792,42 +925,32 @@ export function OverlayPanel() {
                 positionIndex={i}
                 style={
                   !logo.image ? undefined : (
-                  <>
-                    <SizeField value={logo.size} onChange={(size) => setLogo(i, { size })} />
-                    <RangeField
-                      label={t('overlay.panel.opacity')}
-                      min={0}
-                      max={1}
-                      step={0.05}
-                      value={logo.opacity}
-                      defaultValue={1}
-                      format={percent}
-                      onChange={(opacity) => setLogo(i, { opacity })}
-                    />
-                  </>
+                    <>
+                      <SizeField value={logo.size} onChange={(size) => setLogo(i, { size })} />
+                      <RangeField
+                        label={t('overlay.panel.opacity')}
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={logo.opacity}
+                        defaultValue={1}
+                        format={percent}
+                        onChange={(opacity) => setLogo(i, { opacity })}
+                      />
+                    </>
                   )
                 }
               >
                 <div className="flex gap-2 *:min-w-0 *:flex-1">
-                  <Button onClick={() => void chooseLogo(i)}>
-                    {logo.image ? t('marker.image.change') : t('marker.image.choose')}
-                  </Button>
-                  {logo.image && (
-                    <Button onClick={() => setLogo(i, { image: '' })}>
-                      {t('marker.image.remove')}
-                    </Button>
-                  )}
+                  <Button onClick={() => void chooseLogo(i)}>{logo.image ? t('marker.image.change') : t('marker.image.choose')}</Button>
+                  {logo.image && <Button onClick={() => setLogo(i, { image: '' })}>{t('marker.image.remove')}</Button>}
                 </div>
                 {logoError === i && (
                   <p className="type-hint" role="alert">
                     {t('marker.image.error')}
                   </p>
                 )}
-                {i > 0 && (
-                  <Button onClick={() => set({ logos: overlay.logos.filter((_, at) => at !== i) })}>
-                    {t('overlay.panel.logoRemove')}
-                  </Button>
-                )}
+                {i > 0 && <Button onClick={() => set({ logos: overlay.logos.filter((_, at) => at !== i) })}>{t('overlay.panel.logoRemove')}</Button>}
               </WidgetGroup>
             ))}
             <Button
@@ -846,14 +969,24 @@ export function OverlayPanel() {
               styled={overlay.text.text.trim() !== '' ? 'text' : undefined}
               style={overlay.text.text.trim() !== '' ? <SizeField value={overlay.text.size} onChange={(size) => setWidget('text', { size })} /> : undefined}
             >
-              <TextField label={t('overlay.panel.text')} value={overlay.text.text} placeholder={t('overlay.panel.textPlaceholder')} onChange={(text) => setWidget('text', { text })} />
+              <TextField
+                label={t('overlay.panel.text')}
+                value={overlay.text.text}
+                placeholder={t('overlay.panel.textPlaceholder')}
+                onChange={(text) => setWidget('text', { text })}
+              />
               <p className="type-hint">{t('overlay.panel.freeTextHint')}</p>
             </WidgetGroup>
           </PanelSection>
         </>
       )}
 
-      <PanelSection title={t('overlay.panel.credits')} summary={t(`overlay.panel.creditsMode.${overlay.credits.mode}`)} min="expert" paths={['overlay.credits']}>
+      <PanelSection
+        title={t('overlay.panel.credits')}
+        summary={t(`overlay.panel.creditsMode.${overlay.credits.mode}`)}
+        min="expert"
+        paths={['overlay.credits']}
+      >
         <fieldset className="field min-w-0">
           <legend className="type-label mb-1 flex items-center gap-1">
             {t('overlay.panel.creditsMode')}

@@ -26,7 +26,8 @@ const messages: Messages['inspector'] = {
   'shot.sunHint.day.closing': 'The sun leaves the arrival time for full daylight during the shot.',
   'shot.sunHint.flyover.opening': 'The sun at the departure time, like the flyover.',
   'shot.sunHint.flyover.closing': 'The sun at the arrival time, like the flyover.',
-  'shot.sunHint.accelerated.opening': 'Accelerated: the sun starts {hours} h before the departure and slows down to the flyover time; shadows sweep across the terrain.',
+  'shot.sunHint.accelerated.opening':
+    'Accelerated: the sun starts {hours} h before the departure and slows down to the flyover time; shadows sweep across the terrain.',
   'shot.sunHint.accelerated.closing': 'Accelerated: the sun sets off from the arrival time and advances {hours} h; shadows sweep across the terrain.',
   'shot.sun.day': 'Full daylight',
   'shot.sun.flyover': 'Flyover time',
@@ -160,7 +161,8 @@ const messages: Messages['inspector'] = {
   'markerKey.edgeColor': 'Badge edge colour',
   'markerKey.size': 'Size',
   'markerKey.resetLook': 'Back to the look of the Track tab',
-  'markerKey.hint': 'At {distance}, {time} in the film: the marker takes this look, fading in over a short stretch around this point (less than a second of film). Before the first keyframe, it has the look of the Track panel. These stay as in the panel: label ({label}), stick ({stick}).',
+  'markerKey.hint':
+    'At {distance}, {time} in the film: the marker takes this look, fading in over a short stretch around this point (less than a second of film). Before the first keyframe, it has the look of the Track panel. These stay as in the panel: label ({label}), stick ({stick}).',
   'markerKey.hint3d': 'At {distance}, {time}: the marker takes this look, with a fade.',
   'text.text': 'Text',
   'text.subtitle': 'Subtitle',

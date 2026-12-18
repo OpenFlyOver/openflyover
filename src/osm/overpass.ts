@@ -17,10 +17,7 @@ import { getPlatform, type KeyValueStore } from '../platform'
 import { t } from '../i18n'
 
 /** Main public instance, then VK Maps (no rate limit stated, listed on the OSM wiki); both send CORS headers. */
-export const OVERPASS_ENDPOINTS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
-] as const
+export const OVERPASS_ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'] as const
 
 export function osmAttribution(): string {
   return t('landmarks.attribution')
@@ -49,17 +46,7 @@ const CACHE_PREFIX = 'openflyover.osm.v1.'
 
 export type OsmKind = 'peak' | 'pass' | 'hut' | 'lake' | 'waterfall' | 'place' | 'viewpoint' | 'glacier' | 'waterPoint'
 
-export const OSM_KINDS: readonly OsmKind[] = [
-  'peak',
-  'pass',
-  'hut',
-  'lake',
-  'waterfall',
-  'place',
-  'viewpoint',
-  'glacier',
-  'waterPoint',
-]
+export const OSM_KINDS: readonly OsmKind[] = ['peak', 'pass', 'hut', 'lake', 'waterfall', 'place', 'viewpoint', 'glacier', 'waterPoint']
 
 /** Name of a drinking water point without one (most fountains and taps have none). */
 export const unnamedDrinkingWater = (): string => t('landmarks.overpass.drinkingWater')
@@ -166,7 +153,13 @@ function expand(b: LonLatBounds, marginM: number): LonLatBounds {
  * it spans more than `maxSpanM`, consecutive boxes sharing a vertex so the corridor has no gap.
  */
 export function corridorBoxes(track: Track, marginM = MAX_LANDMARK_DISTANCE_M, maxSpanM = MAX_BOX_SPAN_M): LonLatBounds[] {
-  const points = subdivide(simplifyLine(track.segments.flatMap((s) => s.points), SIMPLIFY_TOLERANCE_M), maxSpanM / 4)
+  const points = subdivide(
+    simplifyLine(
+      track.segments.flatMap((s) => s.points),
+      SIMPLIFY_TOLERANCE_M,
+    ),
+    maxSpanM / 4,
+  )
   if (points.length === 0) return []
   const boxes: LonLatBounds[] = []
   let box: LonLatBounds = { west: points[0].lon, south: points[0].lat, east: points[0].lon, north: points[0].lat }
@@ -504,12 +497,7 @@ function writeCache(storage: OverpassDeps['storage'], key: string, features: rea
  * Landmarks near `track` (all kinds, `MAX_LANDMARK_DISTANCE_M` corridor), from the memory cache, the
  * persistent cache or one queued Overpass query (always the query with `refresh`). A failed or aborted query is not cached.
  */
-export function fetchTrackFeatures(
-  track: Track,
-  signal?: AbortSignal,
-  deps: OverpassDeps = defaultDeps(),
-  refresh = false,
-): Promise<OsmFeature[]> {
+export function fetchTrackFeatures(track: Track, signal?: AbortSignal, deps: OverpassDeps = defaultDeps(), refresh = false): Promise<OsmFeature[]> {
   return cachedOverpassQuery(trackQuery(track), parseOverpass, signal, deps, refresh)
 }
 
@@ -575,7 +563,13 @@ const shared = new Map<string, { promise: Promise<unknown[]>; controller: AbortC
  * is cancelled — never sent, if it still waits in the queue — once the last caller waiting for it has given up. Without
  * this, a layer's queries kept the single queue busy (up to 70 s each) after nobody wanted them.
  */
-export function sharedOverpassQuery<T>(query: string, parse: (json: unknown) => T[], signal?: AbortSignal, deps?: OverpassDeps, onStart?: () => void): Promise<T[]> {
+export function sharedOverpassQuery<T>(
+  query: string,
+  parse: (json: unknown) => T[],
+  signal?: AbortSignal,
+  deps?: OverpassDeps,
+  onStart?: () => void,
+): Promise<T[]> {
   if (signal?.aborted) return Promise.reject(abortError())
   const key = hashQuery(query)
   let entry = shared.get(key)

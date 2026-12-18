@@ -112,7 +112,9 @@ export function autoStops(input: AssembleInput, groupM = AUTO_STOP_GROUP_M, plac
     if (kept.length >= max) break
     if (kept.every((k) => Math.abs(k.atM - c.atM) >= gapM)) kept.push(c)
   }
-  return kept.sort((a, b) => a.atM - b.atM).map(({ atM, label, source }): FilmStop => ({ id: autoStopId(atM), atM, durationS: AUTO_STOP_S, camera: 'orbite', label, source }))
+  return kept
+    .sort((a, b) => a.atM - b.atM)
+    .map(({ atM, label, source }): FilmStop => ({ id: autoStopId(atM), atM, durationS: AUTO_STOP_S, camera: 'orbite', label, source }))
 }
 
 /** `film` with its generated stops written out (`autoStops` cleared): the first edit of a stop on the timeline. */

@@ -22,7 +22,7 @@ describe('advanceProgress', () => {
 })
 
 describe('camera presets', () => {
-  it('start with today\'s chase view and have unique names and cameras', () => {
+  it("start with today's chase view and have unique names and cameras", () => {
     expect(CAMERA_PRESETS[0].camera).toEqual(DEFAULT_CAMERA)
     expect(new Set(CAMERA_PRESETS.map((p) => p.name)).size).toBe(CAMERA_PRESETS.length)
   })
@@ -39,7 +39,11 @@ describe('camera presets', () => {
 
 describe('camera heights (« Hauteur »)', () => {
   it('are values of existing presets, from close to far, the default among them', () => {
-    for (const h of CAMERA_HEIGHTS) expect(CAMERA_PRESETS.some((p) => p.camera.distance === h.distance && p.camera.pitchDeg === h.pitchDeg), h.id).toBe(true)
+    for (const h of CAMERA_HEIGHTS)
+      expect(
+        CAMERA_PRESETS.some((p) => p.camera.distance === h.distance && p.camera.pitchDeg === h.pitchDeg),
+        h.id,
+      ).toBe(true)
     expect(CAMERA_HEIGHTS.map((h) => h.distance)).toEqual([...CAMERA_HEIGHTS.map((h) => h.distance)].sort((a, b) => a - b))
     expect(CAMERA_HEIGHTS[1]).toMatchObject({ distance: DEFAULT_CAMERA.distance, pitchDeg: DEFAULT_CAMERA.pitchDeg })
   })
@@ -81,7 +85,16 @@ describe('validation of a loaded project', () => {
     const saved = { style: 'sway', distance: 1.3, pitchDeg: 25, headingOffsetDeg: 0, smoothing: 1.5, northUp: false }
     const { settings, invalid } = sanitizeSettings({ camera: saved })
     expect(invalid).toEqual([])
-    expect(settings.camera).toEqual({ ...saved, turnSmoothingM: 0, aimSmoothingS: 0, cameraSmoothingS: 3, endingS: 0, orbitTurns: 1, leadRoomPct: 15, bankDeg: 0 })
+    expect(settings.camera).toEqual({
+      ...saved,
+      turnSmoothingM: 0,
+      aimSmoothingS: 0,
+      cameraSmoothingS: 3,
+      endingS: 0,
+      orbitTurns: 1,
+      leadRoomPct: 15,
+      bankDeg: 0,
+    })
     // the same window as before: the automatic one of the track times the multiplier, shown in metres
     expect(turnSmoothingM(settings.camera, 20_000)).toBe(2 * 400 * 1.5)
   })

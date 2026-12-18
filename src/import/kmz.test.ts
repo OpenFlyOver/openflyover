@@ -4,7 +4,8 @@ import { parseKmz } from './kmz'
 // the zip reading is what is tested here (no DOM needed): the KML parser, tested in kml.test.ts, is replaced by its input
 vi.mock('./kml', () => ({ parseKml: (text: string) => [text] }))
 
-const KML = '<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Vol</name><LineString><coordinates>6.1,45.1,1000 6.2,45.2,1100</coordinates></LineString></Placemark></Document></kml>'
+const KML =
+  '<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Vol</name><LineString><coordinates>6.1,45.1,1000 6.2,45.2,1100</coordinates></LineString></Placemark></Document></kml>'
 
 const u16 = (n: number) => [n & 255, (n >> 8) & 255]
 const u32 = (n: number) => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255]
@@ -24,11 +25,55 @@ function zip(parts: Part[], extra: number[] = []): ArrayBuffer {
   for (const p of parts) {
     const name = [...new TextEncoder().encode(p.name)]
     const offset = out.length
-    out.push(...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(p.method), ...u16(0), ...u16(0), ...u32(0), ...u32(p.data.length), ...u32(p.size), ...u16(name.length), ...u16(0), ...name, ...p.data)
-    central.push(...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0), ...u16(p.method), ...u16(0), ...u16(0), ...u32(0), ...u32(p.data.length), ...u32(p.size), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset), ...name)
+    out.push(
+      ...u32(0x04034b50),
+      ...u16(20),
+      ...u16(0),
+      ...u16(p.method),
+      ...u16(0),
+      ...u16(0),
+      ...u32(0),
+      ...u32(p.data.length),
+      ...u32(p.size),
+      ...u16(name.length),
+      ...u16(0),
+      ...name,
+      ...p.data,
+    )
+    central.push(
+      ...u32(0x02014b50),
+      ...u16(20),
+      ...u16(20),
+      ...u16(0),
+      ...u16(p.method),
+      ...u16(0),
+      ...u16(0),
+      ...u32(0),
+      ...u32(p.data.length),
+      ...u32(p.size),
+      ...u16(name.length),
+      ...u16(0),
+      ...u16(0),
+      ...u16(0),
+      ...u16(0),
+      ...u32(0),
+      ...u32(offset),
+      ...name,
+    )
   }
   const start = out.length
-  out.push(...central, ...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(parts.length), ...u16(parts.length), ...u32(central.length), ...u32(start), ...u16(extra.length), ...extra)
+  out.push(
+    ...central,
+    ...u32(0x06054b50),
+    ...u16(0),
+    ...u16(0),
+    ...u16(parts.length),
+    ...u16(parts.length),
+    ...u32(central.length),
+    ...u32(start),
+    ...u16(extra.length),
+    ...extra,
+  )
   return new Uint8Array(out).buffer
 }
 

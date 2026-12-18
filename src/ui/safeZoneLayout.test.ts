@@ -3,8 +3,7 @@ import { VIDEO_ASPECTS } from '../export/schedule'
 import { phoneInterfaceFor, phoneInterfaceOver, safeZones } from './safeZoneLayout'
 import type { FrameBox } from './safeZoneLayout'
 
-const insideFrame = (b: FrameBox) =>
-  b.left >= 0 && b.top >= 0 && b.width > 0 && b.height > 0 && b.left + b.width <= 1 + 1e-12 && b.top + b.height <= 1 + 1e-12
+const insideFrame = (b: FrameBox) => b.left >= 0 && b.top >= 0 && b.width > 0 && b.height > 0 && b.left + b.width <= 1 + 1e-12 && b.top + b.height <= 1 + 1e-12
 
 describe('safeZones', () => {
   it('16:9: action-safe and title-safe margins, centred, nothing shaded', () => {
@@ -65,6 +64,12 @@ describe('phoneInterfaceFor', () => {
     expect(phoneInterfaceFor(1080, 1920)).toEqual(safeZones('9:16').covered)
     expect(phoneInterfaceFor(405, 720)).toEqual(safeZones('9:16').covered)
     expect(phoneInterfaceFor(1080, 1350)).toEqual(safeZones('4:5').covered)
-    for (const [width, height] of [[1920, 1080], [1080, 1080], [2520, 1080], [1080, 1620]]) expect(phoneInterfaceFor(width, height), `${width} x ${height}`).toEqual([])
+    for (const [width, height] of [
+      [1920, 1080],
+      [1080, 1080],
+      [2520, 1080],
+      [1080, 1620],
+    ])
+      expect(phoneInterfaceFor(width, height), `${width} x ${height}`).toEqual([])
   })
 })

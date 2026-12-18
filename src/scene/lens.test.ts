@@ -377,7 +377,7 @@ describe('blur of fewer sub-frames, on a synthetic displacement model', () => {
   const edge = (x: number) => (x >= 0 ? 1 : 0)
   // detail down to the pixel: random values a pixel apart, linearly interpolated
   let seed = 3
-  const knots = Array.from({ length: 400 }, () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296))
+  const knots = Array.from({ length: 400 }, () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296)
   const texture = (x: number) => {
     const i = Math.floor(x)
     const t = x - i

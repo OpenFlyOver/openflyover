@@ -26,11 +26,12 @@ describe('IGN update dates', () => {
 
   it('takes the header of a tile response (mocked: whether IGN sends it is not checked here)', async () => {
     const headers = new Headers({ 'Last-Modified': 'Thu, 12 Mar 2026 23:30:00 GMT' })
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob(['x']), { status: 200, headers })))
-    await fetchTileBlob(ORTHO)
-    expect(updateDateNote(getImagerySource('ign-ortho').urlTemplate, useSourceDates.getState().dates)).toBe(
-      'données mises à jour le 12/03/2026',
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(new Blob(['x']), { status: 200, headers })),
     )
+    await fetchTileBlob(ORTHO)
+    expect(updateDateNote(getImagerySource('ign-ortho').urlTemplate, useSourceDates.getState().dates)).toBe('données mises à jour le 12/03/2026')
   })
 
   it('says when the service sent no date, and nothing for other sources', () => {

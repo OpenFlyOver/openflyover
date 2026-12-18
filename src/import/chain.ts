@@ -83,7 +83,12 @@ export function chainTracks(tracks: readonly Track[]): Track {
   // two recordings is not counted, so each one starts where the previous one ends
   let startM = 0
   const flights = ordered.flatMap((t) => {
-    const moved = (t.flights ?? []).map((f) => ({ ...f, startM: f.startM + startM, endM: f.endM + startM, ...(f.maxHeightAtM !== undefined && { maxHeightAtM: f.maxHeightAtM + startM }) }))
+    const moved = (t.flights ?? []).map((f) => ({
+      ...f,
+      startM: f.startM + startM,
+      endM: f.endM + startM,
+      ...(f.maxHeightAtM !== undefined && { maxHeightAtM: f.maxHeightAtM + startM }),
+    }))
     startM += t.stats.distanceM
     return moved
   })

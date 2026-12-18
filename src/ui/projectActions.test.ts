@@ -29,8 +29,19 @@ vi.mock('../import', async (original) => ({
   importFile: async (file: File) => {
     if (!/\.gpx$/.test(file.name)) throw new Error('Format non supporté')
     return [
-    buildTrack({ name: file.name.replace(/\.gpx$/, ''), source: 'gpx', segments: [{ points: [{ lon: 6.86, lat: 45.92, ele: 1000 }, { lon: 6.87, lat: 45.93, ele: 1100 }] }] }),
-  ]
+      buildTrack({
+        name: file.name.replace(/\.gpx$/, ''),
+        source: 'gpx',
+        segments: [
+          {
+            points: [
+              { lon: 6.86, lat: 45.92, ele: 1000 },
+              { lon: 6.87, lat: 45.93, ele: 1100 },
+            ],
+          },
+        ],
+      }),
+    ]
   },
 }))
 
@@ -51,7 +62,15 @@ const rando = () =>
   buildTrack({
     name: 'Rando',
     source: 'gpx',
-    segments: [{ points: [{ lon: 6.86, lat: 45.92, ele: 1000 }, { lon: 6.87, lat: 45.93, ele: 1100 }, { lon: 6.88, lat: 45.93, ele: 1150 }] }],
+    segments: [
+      {
+        points: [
+          { lon: 6.86, lat: 45.92, ele: 1000 },
+          { lon: 6.87, lat: 45.93, ele: 1100 },
+          { lon: 6.88, lat: 45.93, ele: 1150 },
+        ],
+      },
+    ],
   })
 const toasts = () => useToastStore.getState().toasts.map(({ kind, text }) => ({ kind, text }))
 const dirty = () => {
@@ -237,9 +256,7 @@ describe('openProject', () => {
     const text = JSON.stringify({ format: 'openflyover-project', version: 2, name: 'Vieux', settings: { exaggeration: -1 }, tracks: [] })
     await openProject(new File([text], 'vieux.json'))
     expect(useAppStore.getState().settings.exaggeration).toBe(1)
-    expect(toasts()).toEqual([
-      { kind: 'info', text: 'Projet « Vieux » ouvert.\nRéglages invalides remplacés par leur valeur par défaut : Carte.' },
-    ])
+    expect(toasts()).toEqual([{ kind: 'info', text: 'Projet « Vieux » ouvert.\nRéglages invalides remplacés par leur valeur par défaut : Carte.' }])
   })
 
   it('an unreadable file says why and leaves the open project as it was', async () => {
@@ -253,7 +270,7 @@ describe('openProject', () => {
     await openProject(new File([], 'vide.opnflvr'))
     expect(toasts().at(-1)).toEqual({ kind: 'error', text: "Impossible d'ouvrir « vide.opnflvr » : Le fichier est vide." })
     await openProject(new File(['{"a":'], 'casse.json'))
-    expect(toasts().at(-1)?.text).toContain("ce n’est pas un fichier de projet valide")
+    expect(toasts().at(-1)?.text).toContain('ce n’est pas un fichier de projet valide')
   })
 })
 
@@ -267,11 +284,16 @@ describe('restoreVersion', () => {
       remove: async (name) => void files.delete(name),
     }
   }
-  const exaggerationOf = async (blob: Blob) => (JSON.parse(await decodeProjectFile(new File([blob], 'p.json'))) as { settings: { exaggeration: number } }).settings.exaggeration
+  const exaggerationOf = async (blob: Blob) =>
+    (JSON.parse(await decodeProjectFile(new File([blob], 'p.json'))) as { settings: { exaggeration: number } }).settings.exaggeration
 
   it('brings a version back into the open entry, the project as it was kept as a version first', async () => {
     let ids = 0
-    const library = createProjectLibrary(memoryFiles(), () => 1, () => `id${++ids}`)
+    const library = createProjectLibrary(
+      memoryFiles(),
+      () => 1,
+      () => `id${++ids}`,
+    )
     platform.projectLibrary = library
     useAppStore.getState().addTracks([rando()])
     useAppStore.getState().setProjectName('Rando')
@@ -414,7 +436,10 @@ describe('closeProject / newProject', () => {
     platform.openFiles.mockResolvedValueOnce([])
     await newProject(answering('close'))
     expectEmpty()
-    expect(platform.openFiles).toHaveBeenCalledWith({ filters: [{ name: 'Traces GPX, FIT, IGC ou KML', extensions: ['gpx', 'fit', 'igc', 'kml', 'kmz'] }], multiple: true })
+    expect(platform.openFiles).toHaveBeenCalledWith({
+      filters: [{ name: 'Traces GPX, FIT, IGC ou KML', extensions: ['gpx', 'fit', 'igc', 'kml', 'kmz'] }],
+      multiple: true,
+    })
     expect(toasts()).toEqual([])
   })
 })

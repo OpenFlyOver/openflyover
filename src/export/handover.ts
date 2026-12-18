@@ -1,6 +1,6 @@
 /**
  * How a composed frame reaches the video encoder (WebCodecs): the fastest way depends on the browser and the device, so
- * the export measures them on its first frames and keeps the fastest (ARCHITECTURE.md « Export vidéo », image vidéo).
+ * the export measures them on its first frames and keeps the fastest (docs/architecture/export.md « Export vidéo », image vidéo).
  * All of them hand over the same pixels: the same composition (`composeFrame`) in a sRGB canvas without alpha.
  *  - `offscreen`: an OffscreenCanvas composes, `VideoFrame` reads it (the reference, and what the ffmpeg path keeps).
  *  - `canvas`: a canvas of the page (not shown) composes, `VideoFrame` reads it (accelerated in Safari).
@@ -110,7 +110,8 @@ export interface HandoverOptions {
 export function createFrameHandover(options: HandoverOptions): FrameHandover {
   const { compositor, ctx, width, height, measure, onChosen } = options
   const surfaces = new Map<HandoverMethod, Surface>([['offscreen', { canvas: compositor, ctx }]])
-  const bitmapOf = options.bitmapOf === undefined ? (typeof createImageBitmap === 'function' ? (c: OffscreenCanvas) => createImageBitmap(c) : null) : options.bitmapOf
+  const bitmapOf =
+    options.bitmapOf === undefined ? (typeof createImageBitmap === 'function' ? (c: OffscreenCanvas) => createImageBitmap(c) : null) : options.bitmapOf
   if (measure) {
     const page = (options.pageCanvas ?? pageCanvas)(width, height)
     if (page) surfaces.set('canvas', page)

@@ -13,10 +13,39 @@ import { InfoTip, PanelSection, RangeField, SettingRow } from './PanelSection'
 import { Radio, RadioGroup, Slider } from './primitives'
 
 const SLIDERS: { key: keyof GradingValues; label: string; tip?: string }[] = [
-  { key: 'contrast', get label() { return t('light.grading.contrast') } },
-  { key: 'saturation', get label() { return t('light.grading.saturation') }, get tip() { return t('light.grading.saturationTip') } },
-  { key: 'warmth', get label() { return t('light.grading.warmth') }, get tip() { return t('light.grading.warmthTip') } },
-  { key: 'vignette', get label() { return t('light.grading.vignette') }, get tip() { return t('light.grading.vignetteTip') } },
+  {
+    key: 'contrast',
+    get label() {
+      return t('light.grading.contrast')
+    },
+  },
+  {
+    key: 'saturation',
+    get label() {
+      return t('light.grading.saturation')
+    },
+    get tip() {
+      return t('light.grading.saturationTip')
+    },
+  },
+  {
+    key: 'warmth',
+    get label() {
+      return t('light.grading.warmth')
+    },
+    get tip() {
+      return t('light.grading.warmthTip')
+    },
+  },
+  {
+    key: 'vignette',
+    get label() {
+      return t('light.grading.vignette')
+    },
+    get tip() {
+      return t('light.grading.vignetteTip')
+    },
+  },
 ]
 
 /**
@@ -52,7 +81,11 @@ export function GradingPanel() {
   const atmosphere = useAppStore((s) => s.settings.atmosphere)
 
   return (
-    <PanelSection title={t('light.grading.title')} summary={GRADING_PRESETS.find((preset) => preset.id === grading.preset)?.label} keys={['exposureEv', 'grading']}>
+    <PanelSection
+      title={t('light.grading.title')}
+      summary={GRADING_PRESETS.find((preset) => preset.id === grading.preset)?.label}
+      keys={['exposureEv', 'grading']}
+    >
       <div className="field">
         <span id={`${id}-presets`} className="type-label">
           {t('light.grading.preset')}
@@ -73,9 +106,7 @@ export function GradingPanel() {
         <p className="type-hint">{t('light.grading.custom')}</p>
       </div>
 
-      {keyed && (
-        <p className="type-hint">{t('light.grading.keyed')}</p>
-      )}
+      {keyed && <p className="type-hint">{t('light.grading.keyed')}</p>}
 
       {atmosphere && <ExposureSlider />}
 
@@ -105,9 +136,7 @@ function ExposureSlider() {
         format={formatEv}
         onChange={setExposureEv}
       />
-      {exposureKeyed && (
-        <p className="type-hint">{t('light.atmosphere.exposureKeyed')}</p>
-      )}
+      {exposureKeyed && <p className="type-hint">{t('light.atmosphere.exposureKeyed')}</p>}
       <PanelKeys target={{ kind: 'param', param: 'exposure' }} />
     </SettingRow>
   )
@@ -124,12 +153,20 @@ function GradingSlider({ name, label, tip }: { name: keyof GradingValues; label:
     <SettingRow label={label} value={text} paths={[`grading.${name}`]}>
       <div className="field">
         <div className="flex items-center gap-1">
-          <span className="type-label">
-            {label}
-          </span>
+          <span className="type-label">{label}</span>
           {tip && <InfoTip text={tip} />}
         </div>
-        <Slider aria-label={label} min={range.min} max={range.max} step={range.step} value={value} resetTo={DEFAULT_SETTINGS.grading[name]} onChange={setValue} format={() => text} wide={false} />
+        <Slider
+          aria-label={label}
+          min={range.min}
+          max={range.max}
+          step={range.step}
+          value={value}
+          resetTo={DEFAULT_SETTINGS.grading[name]}
+          onChange={setValue}
+          format={() => text}
+          wide={false}
+        />
       </div>
       <PanelKeys target={{ kind: 'param', param: name }} />
     </SettingRow>

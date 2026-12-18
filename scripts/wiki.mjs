@@ -30,6 +30,16 @@ const PAGES = [
   ['docs/how-it-works.html', 'How-it-works', 'How it works'],
   ['docs/handbook/index.html', 'Handbook', 'Developer handbook'],
   ['ARCHITECTURE.md', 'Architecture', 'Architecture'],
+  ['docs/architecture/overview.md', 'Architecture-overview', 'Architecture: overview'],
+  ['docs/architecture/terrain.md', 'Architecture-terrain', 'Architecture: terrain'],
+  ['docs/architecture/interface.md', 'Architecture-interface', 'Architecture: interface'],
+  ['docs/architecture/flyover-camera.md', 'Architecture-flyover-camera', 'Architecture: flyover camera'],
+  ['docs/architecture/atmosphere.md', 'Architecture-atmosphere', 'Architecture: atmosphere and scene layers'],
+  ['docs/architecture/track.md', 'Architecture-track', 'Architecture: track'],
+  ['docs/architecture/film.md', 'Architecture-film', 'Architecture: film'],
+  ['docs/architecture/export.md', 'Architecture-export', 'Architecture: export'],
+  ['docs/architecture/data.md', 'Architecture-data', 'Architecture: data'],
+  ['docs/architecture/desktop-mobile.md', 'Architecture-desktop-mobile', 'Architecture: desktop and mobile'],
   ['docs/benchmark.md', 'Benchmark', 'Benchmark'],
   ['CONTRIBUTING.md', 'Contributing', 'Contributing'],
   ['VISION.md', 'Vision', 'Vision'],
@@ -42,7 +52,10 @@ const PAGE_OF = new Map(PAGES.map(([file, page]) => [file, page]))
 function link(href, from, image = false) {
   if (!href || /^(https?:|mailto:|data:|#)/.test(href)) return href
   const [path, anchor] = href.split('#')
-  const file = normalize(join(dirname(from), decodeURI(path))).split('\\').join('/').replace(/\/$/, '')
+  const file = normalize(join(dirname(from), decodeURI(path)))
+    .split('\\')
+    .join('/')
+    .replace(/\/$/, '')
   const hash = anchor ? `#${anchor}` : ''
   if (!image && PAGE_OF.has(file)) return PAGE_OF.get(file) + hash
   if (!image && (file === '.' || file === '')) return `https://github.com/${REPO}`
@@ -52,7 +65,10 @@ function link(href, from, image = false) {
 
 /** Markdown: rewrites `[text](href)`, `![alt](src)` and the `href`/`src` of inline HTML, outside code. */
 function markdown(text, from) {
-  return text.split(/(```[\s\S]*?```|`[^`\n]*`)/).map((part, i) => (i % 2 ? part : links(part, from))).join('')
+  return text
+    .split(/(```[\s\S]*?```|`[^`\n]*`)/)
+    .map((part, i) => (i % 2 ? part : links(part, from)))
+    .join('')
 }
 
 function links(text, from) {
@@ -63,8 +79,35 @@ function links(text, from) {
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'NAV', 'BUTTON', 'NOSCRIPT', 'TEMPLATE', 'INPUT', 'SELECT'])
 const BLOCK = new Set([
-  'P', 'DIV', 'SECTION', 'ARTICLE', 'MAIN', 'HEADER', 'FOOTER', 'ASIDE', 'UL', 'OL', 'LI', 'TABLE', 'PRE', 'BLOCKQUOTE',
-  'FIGURE', 'FIGCAPTION', 'DETAILS', 'SUMMARY', 'DL', 'DT', 'DD', 'HR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'SVG',
+  'P',
+  'DIV',
+  'SECTION',
+  'ARTICLE',
+  'MAIN',
+  'HEADER',
+  'FOOTER',
+  'ASIDE',
+  'UL',
+  'OL',
+  'LI',
+  'TABLE',
+  'PRE',
+  'BLOCKQUOTE',
+  'FIGURE',
+  'FIGCAPTION',
+  'DETAILS',
+  'SUMMARY',
+  'DL',
+  'DT',
+  'DD',
+  'HR',
+  'H1',
+  'H2',
+  'H3',
+  'H4',
+  'H5',
+  'H6',
+  'SVG',
 ])
 
 /** Converts one HTML document to Markdown. */
@@ -78,18 +121,33 @@ function html(source, from) {
     if (node.nodeType !== Node.ELEMENT_NODE || SKIP.has(node.tagName) || node.classList.contains('num')) return ''
     const inner = () => [...node.childNodes].map(inline).join('')
     switch (node.tagName) {
-      case 'STRONG': case 'B': { const s = inner().trim(); return s ? `**${s}**` : '' }
-      case 'EM': case 'I': { const s = inner().trim(); return s ? `*${s}*` : '' }
-      case 'CODE': { const s = node.textContent.replace(/\s+/g, ' '); return s.includes('`') ? `\`\` ${s} \`\`` : `\`${s}\`` }
-      case 'KBD': return `<kbd>${node.textContent}</kbd>`
-      case 'BR': return '<br>'
-      case 'IMG': return `![${node.getAttribute('alt') ?? ''}](${link(node.getAttribute('src'), from, true)})`
+      case 'STRONG':
+      case 'B': {
+        const s = inner().trim()
+        return s ? `**${s}**` : ''
+      }
+      case 'EM':
+      case 'I': {
+        const s = inner().trim()
+        return s ? `*${s}*` : ''
+      }
+      case 'CODE': {
+        const s = node.textContent.replace(/\s+/g, ' ')
+        return s.includes('`') ? `\`\` ${s} \`\`` : `\`${s}\``
+      }
+      case 'KBD':
+        return `<kbd>${node.textContent}</kbd>`
+      case 'BR':
+        return '<br>'
+      case 'IMG':
+        return `![${node.getAttribute('alt') ?? ''}](${link(node.getAttribute('src'), from, true)})`
       case 'A': {
         const text = inner().trim()
         const href = node.getAttribute('href')
         return href ? `[${text || href}](${link(href, from)})` : text
       }
-      default: return inner()
+      default:
+        return inner()
     }
   }
 
@@ -97,10 +155,16 @@ function html(source, from) {
   const flow = (node) => {
     const out = []
     let run = ''
-    const flush = () => { if (run.trim()) out.push(run.trim()); run = '' }
+    const flush = () => {
+      if (run.trim()) out.push(run.trim())
+      run = ''
+    }
     for (const child of node.childNodes) {
-      if (isBlock(child)) { flush(); const b = block(child); if (b) out.push(b) }
-      else run += inline(child)
+      if (isBlock(child)) {
+        flush()
+        const b = block(child)
+        if (b) out.push(b)
+      } else run += inline(child)
     }
     flush()
     return out.join('\n\n')
@@ -108,38 +172,65 @@ function html(source, from) {
 
   const anchor = (node) => (node.id ? `<a id="${node.id}"></a>\n` : '')
 
-  const list = (node, ordered) => [...node.children].filter((li) => li.tagName === 'LI').map((li, i) => {
-    const marker = ordered ? `${i + 1}. ` : '- '
-    const body = flow(li).split('\n').map((line, j) => (j === 0 || !line ? line : ' '.repeat(marker.length) + line)).join('\n')
-    return marker + body
-  }).join('\n')
+  const list = (node, ordered) =>
+    [...node.children]
+      .filter((li) => li.tagName === 'LI')
+      .map((li, i) => {
+        const marker = ordered ? `${i + 1}. ` : '- '
+        const body = flow(li)
+          .split('\n')
+          .map((line, j) => (j === 0 || !line ? line : ' '.repeat(marker.length) + line))
+          .join('\n')
+        return marker + body
+      })
+      .join('\n')
 
   const block = (node) => {
     const tag = node.tagName
     if (SKIP.has(tag)) return ''
-    if (tag === 'svg' || tag === 'SVG') { diagrams++; return '' }
+    if (tag === 'svg' || tag === 'SVG') {
+      diagrams++
+      return ''
+    }
     if (/^H[1-6]$/.test(tag)) return `${anchor(node)}${'#'.repeat(Number(tag[1]))} ${[...node.childNodes].map(inline).join('').trim()}`
     switch (tag) {
-      case 'P': return [...node.childNodes].map(inline).join('').trim()
-      case 'UL': return list(node, false)
-      case 'OL': return list(node, true)
-      case 'PRE': return '```\n' + node.textContent.replace(/\n$/, '') + '\n```'
-      case 'HR': return '---'
-      case 'BLOCKQUOTE': return flow(node).split('\n').map((l) => `> ${l}`).join('\n')
-      case 'FIGCAPTION': return `*${flow(node)}*`
-      case 'SUMMARY': return ''
+      case 'P':
+        return [...node.childNodes].map(inline).join('').trim()
+      case 'UL':
+        return list(node, false)
+      case 'OL':
+        return list(node, true)
+      case 'PRE':
+        return '```\n' + node.textContent.replace(/\n$/, '') + '\n```'
+      case 'HR':
+        return '---'
+      case 'BLOCKQUOTE':
+        return flow(node)
+          .split('\n')
+          .map((l) => `> ${l}`)
+          .join('\n')
+      case 'FIGCAPTION':
+        return `*${flow(node)}*`
+      case 'SUMMARY':
+        return ''
       case 'DETAILS': {
         const summary = node.querySelector(':scope > summary')
         return `<details><summary>${summary ? summary.textContent.trim() : 'Details'}</summary>\n\n${flow(node)}\n\n</details>`
       }
-      case 'DL': return [...node.children].map((c) => (c.tagName === 'DT' ? `**${flow(c)}**` : flow(c))).filter(Boolean).join('\n\n')
+      case 'DL':
+        return [...node.children]
+          .map((c) => (c.tagName === 'DT' ? `**${flow(c)}**` : flow(c)))
+          .filter(Boolean)
+          .join('\n\n')
       case 'TABLE': {
         for (const el of node.querySelectorAll('[href]')) el.setAttribute('href', link(el.getAttribute('href'), from))
         for (const el of node.querySelectorAll('[src]')) el.setAttribute('src', link(el.getAttribute('src'), from, true))
-        for (const el of node.querySelectorAll('*')) for (const a of [...el.attributes]) if (!['href', 'src', 'alt', 'colspan', 'rowspan'].includes(a.name)) el.removeAttribute(a.name)
+        for (const el of node.querySelectorAll('*'))
+          for (const a of [...el.attributes]) if (!['href', 'src', 'alt', 'colspan', 'rowspan'].includes(a.name)) el.removeAttribute(a.name)
         return node.outerHTML.replace(/>\s+</g, '><')
       }
-      default: return anchor(node) + flow(node)
+      default:
+        return anchor(node) + flow(node)
     }
   }
 
@@ -147,7 +238,8 @@ function html(source, from) {
   const title = document.querySelector('h1')
   let out = flow(root)
   if (title && !root.contains(title)) out = `# ${title.textContent.trim()}\n\n${out}`
-  if (diagrams) out += `\n\n---\n\n*This page has ${diagrams} diagram${diagrams > 1 ? 's' : ''} left out of the wiki: see them in [the original page](${BLOB}${from}).*`
+  if (diagrams)
+    out += `\n\n---\n\n*This page has ${diagrams} diagram${diagrams > 1 ? 's' : ''} left out of the wiki: see them in [the original page](${BLOB}${from}).*`
   return out.replace(/\n{3,}/g, '\n\n')
 }
 
@@ -159,6 +251,12 @@ for (const [file, page] of PAGES) {
   const body = file.endsWith('.html') ? html(source, file) : markdown(source, file)
   writeFileSync(join(out, `${page}.md`), body.trim() + '\n')
 }
-writeFileSync(join(out, '_Sidebar.md'), `**OpenFlyover**\n\n${PAGES.map(([, page, title]) => `- [${title}](${page})`).join('\n')}\n\n[Try it in the browser](${SITE})\n`)
-writeFileSync(join(out, '_Footer.md'), `This wiki is generated from the documentation of [the repository](https://github.com/${REPO}) on every push: edit the files there, not the wiki.\n`)
+writeFileSync(
+  join(out, '_Sidebar.md'),
+  `**OpenFlyover**\n\n${PAGES.map(([, page, title]) => `- [${title}](${page})`).join('\n')}\n\n[Try it in the browser](${SITE})\n`,
+)
+writeFileSync(
+  join(out, '_Footer.md'),
+  `This wiki is generated from the documentation of [the repository](https://github.com/${REPO}) on every push: edit the files there, not the wiki.\n`,
+)
 console.log(`${PAGES.length} pages written to ${out}/`)

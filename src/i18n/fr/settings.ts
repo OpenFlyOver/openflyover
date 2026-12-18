@@ -5,7 +5,8 @@ export default {
   'diagnostic.show': 'Afficher le rapport',
   'diagnostic.noEncoding': 'Export de test sans encodage',
   'diagnostic.layerCost': 'Mesurer le coût des couches',
-  'diagnostic.layerCostHint': 'Rend quelques images avec chaque couche désactivée à tour de rôle (nuages, ombres, forêt…) et affiche le temps gagné par image. Quelques minutes, plus sur un téléphone ; le projet n’est pas modifié et rien n’est ajouté à l’historique.',
+  'diagnostic.layerCostHint':
+    'Rend quelques images avec chaque couche désactivée à tour de rôle (nuages, ombres, forêt…) et affiche le temps gagné par image. Quelques minutes, plus sur un téléphone ; le projet n’est pas modifié et rien n’est ajouté à l’historique.',
   'diagnostic.layerCostRunning': 'Mesure {index} / {total} : {label}',
   'diagnostic.layerCostStarting': 'Préparation de la mesure…',
   'diagnostic.layerCostCancel': 'Arrêter la mesure',
@@ -79,7 +80,7 @@ export default {
   'updates.install': 'Installer et redémarrer',
   'updates.installing': 'Téléchargement et installation… {percent} %',
   'updates.installingUnknown': 'Téléchargement et installation…',
-  'updates.exportBusy': "Un export est en cours : attendez sa fin pour installer la mise à jour.",
+  'updates.exportBusy': 'Un export est en cours : attendez sa fin pour installer la mise à jour.',
   'updates.confirmTitle': 'Installer la mise à jour ?',
   'updates.confirmText': 'OpenFlyover va se fermer pour installer la version {version}, puis redémarrer.',
   // --- « Forêts » chip of the status bar ---

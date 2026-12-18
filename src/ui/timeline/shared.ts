@@ -21,7 +21,18 @@ export type Gesture =
   /** centred timeline: a press that selects `item` (or seeks, on nothing) if released without sliding */
   | { kind: 'tap'; item: TimelineItem | null; x0: number }
   /** `flightS`: the flight duration of a roll edit (start of the closing dragged) */
-  | { kind: 'edit'; item: TimelineItem; grip: Grip; x0: number; scroll0: number; start: Film; ctx: DragContext; result: Film | null; flightS?: number; group?: readonly string[] }
+  | {
+      kind: 'edit'
+      item: TimelineItem
+      grip: Grip
+      x0: number
+      scroll0: number
+      start: Film
+      ctx: DragContext
+      result: Film | null
+      flightS?: number
+      group?: readonly string[]
+    }
   /** a rectangle drawn with Ctrl from the background of the lanes (`x0`, `y0` where it started, `x`, `y` where the pointer is: in the content's coordinates), the keys it touches in `ids` */
   | { kind: 'marquee'; x0: number; y0: number; x: number; y: number; ids: readonly string[] }
   /** the edge of an opening title or closing card: it edits the overlay settings, not the film */

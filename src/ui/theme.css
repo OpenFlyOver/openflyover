@@ -317,7 +317,7 @@
 
 /*
  * Dark theme (`data-theme="dark"` on <html>, set by `applyAppearance`): remaps the roles of the panels; the bar, the rail
- * and the status bar are dark in both themes. Contrast: see the table of colours in ARCHITECTURE.md (all computed on the values below).
+ * and the status bar are dark in both themes. Contrast: see the table of colours in docs/architecture/interface.md (all computed on the values below).
  */
 :root[data-theme='dark'] {
   color-scheme: dark;

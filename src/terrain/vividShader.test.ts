@@ -13,7 +13,13 @@ const hsv = (r: number, g: number, b: number) => {
 }
 
 describe('vividColour', () => {
-  const colours: [number, number, number][] = [[0.8, 0.78, 0.7], [0.45, 0.5, 0.2], [0, 0, 0], [1, 1, 1], [0.2, 0.3, 0.6]]
+  const colours: [number, number, number][] = [
+    [0.8, 0.78, 0.7],
+    [0.45, 0.5, 0.2],
+    [0, 0, 0],
+    [1, 1, 1],
+    [0.2, 0.3, 0.6],
+  ]
 
   it('is the identity at 0', () => {
     for (const c of colours) expect(vividColour(c, 0)).toEqual(c)

@@ -102,7 +102,8 @@ export function patchAerialStrength(source: string): string {
     .replace(INSCATTER, 'radiance = radiance + inscatter * aerialStrength;')
 }
 
-const LOG_DEPTH_TO_VIEW = /depth = reverseLogDepth\(depth, cameraNear, cameraFar\);(\s*\/\/[^\n]*)?\s*vec3 viewPosition = screenToView\(\s*uv,\s*depth,\s*getViewZ\(depth\),\s*projectionMatrix,\s*inverseProjectionMatrix\s*\);/
+const LOG_DEPTH_TO_VIEW =
+  /depth = reverseLogDepth\(depth, cameraNear, cameraFar\);(\s*\/\/[^\n]*)?\s*vec3 viewPosition = screenToView\(\s*uv,\s*depth,\s*getViewZ\(depth\),\s*projectionMatrix,\s*inverseProjectionMatrix\s*\);/
 
 /**
  * Position of each pixel read straight from the logarithmic depth (three.js writes log2(1 + w) / log2(far + 1)).

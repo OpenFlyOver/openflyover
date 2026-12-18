@@ -64,12 +64,7 @@ export interface TileMeshArrays {
  * a vertex whose four neighbours are all nodata becomes 0 m. `skirtDepthM` is applied along the
  * ellipsoid normal (the skirt vertex is the border vertex re-projected at h - skirtDepthM).
  */
-export function buildTileGeometry(
-  key: TileKey,
-  grid: HeightGrid,
-  frame: LocalFrame,
-  opts: BuildTileGeometryOptions,
-): TileGeometryResult {
+export function buildTileGeometry(key: TileKey, grid: HeightGrid, frame: LocalFrame, opts: BuildTileGeometryOptions): TileGeometryResult {
   return geometryFromArrays(buildTileMesh(key, grid, frame, opts))
 }
 
@@ -112,12 +107,7 @@ export function geometryFromArrays({ positions, normals, uvs, index, minHeight, 
 }
 
 /** The arrays of `buildTileGeometry`: pure typed-array code, so it runs in a worker too. */
-export function buildTileMesh(
-  key: TileKey,
-  grid: HeightGrid,
-  frame: LocalFrame,
-  opts: BuildTileGeometryOptions,
-): TileMeshArrays {
+export function buildTileMesh(key: TileKey, grid: HeightGrid, frame: LocalFrame, opts: BuildTileGeometryOptions): TileMeshArrays {
   const { segments, exaggeration, skirtDepthM } = opts
   if (!Number.isInteger(segments) || segments < 1) {
     throw new RangeError(`buildTileGeometry: segments must be a positive integer (got ${segments})`)

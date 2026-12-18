@@ -27,7 +27,11 @@ afterEach(async () => {
 
 /** jsdom has no `matchMedia`: without it the list renderer is used, as on a desktop. */
 const coarsePointer = (coarse: boolean) =>
-  vi.stubGlobal('matchMedia', (query: string) => ({ matches: coarse && query === '(pointer: coarse)', addEventListener: () => undefined, removeEventListener: () => undefined }))
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: coarse && query === '(pointer: coarse)',
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }))
 
 const render = (ui: React.ReactElement) => act(async () => root.render(ui))
 const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="listbox"]')!
@@ -43,7 +47,13 @@ const SPEEDS = [
 ]
 const GROUPED: SelectProps<string>['options'] = [
   { value: '', label: 'Auto' },
-  { label: 'Villes', options: [{ value: 'a', label: 'Annecy' }, { value: 'b', label: 'Bonneville' }] },
+  {
+    label: 'Villes',
+    options: [
+      { value: 'a', label: 'Annecy' },
+      { value: 'b', label: 'Bonneville' },
+    ],
+  },
   { label: 'Cols', options: [{ value: 'c', label: 'Col des Aravis' }] },
 ]
 

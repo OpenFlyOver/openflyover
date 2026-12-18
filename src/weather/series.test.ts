@@ -57,10 +57,7 @@ describe('weatherAt', () => {
   })
 
   it('weights stations by inverse squared distance, weather code from the nearest', () => {
-    const two = series(1, [
-      station(6.8, 45.9, 1, { temperature: [10], weatherCode: [0] }),
-      station(6.9, 45.9, 1, { temperature: [20], weatherCode: [71] }),
-    ])
+    const two = series(1, [station(6.8, 45.9, 1, { temperature: [10], weatherCode: [0] }), station(6.9, 45.9, 1, { temperature: [20], weatherCode: [71] })])
     expect(weatherAt(two, T0, 6.85, 45.9)!.temperature).toBeCloseTo(15, 3)
     const nearSecond = weatherAt(two, T0, 6.89, 45.9)!
     expect(nearSecond.temperature).toBeGreaterThan(19.5)

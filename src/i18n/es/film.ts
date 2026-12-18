@@ -66,7 +66,8 @@ const messages: Messages['film'] = {
   'error.unreadableSound': 'sonido ilegible',
   'error.musicFit': 'La película dura {film} y la música {music}: la duración del sobrevuelo va de {min} s a {max} min.',
   'error.audioFormat': 'formato no admitido (MP3, M4A, AAC, OGG, Opus, WAV o FLAC).',
-  'error.audioTooBig': 'archivo de audio demasiado pesado ({size} MB): {max} MB como máximo, porque se guarda en el proyecto. Es preferible un MP3 o un M4A a un WAV o un FLAC.',
+  'error.audioTooBig':
+    'archivo de audio demasiado pesado ({size} MB): {max} MB como máximo, porque se guarda en el proyecto. Es preferible un MP3 o un M4A a un WAV o un FLAC.',
   'error.audioCannotPlay': 'este navegador no puede reproducir este archivo de audio (prueba con un MP3).',
   'error.audioEmpty': 'archivo de audio vacío.',
   'beats.uncertain': 'El ritmo de la música es demasiado incierto: no se ha ajustado nada.',
@@ -91,7 +92,8 @@ const messages: Messages['film'] = {
 
   // ---- Película automática (src/film/autoFilm.ts, src/ui/AutoFilmDialog.tsx)
   'auto.title': 'Película automática',
-  'auto.sectionHint': 'En un clic: la duración, la cámara, los títulos y el formato de exportación de una película lista para publicar. Todo se puede modificar después.',
+  'auto.sectionHint':
+    'En un clic: la duración, la cámara, los títulos y el formato de exportación de una película lista para publicar. Todo se puede modificar después.',
   'auto.needTrack': 'Importa un track para crear una película automática.',
   'auto.open': 'Elegir una plantilla…',
   'express.length': 'Duración',

@@ -45,10 +45,12 @@ export function useStartup(): void {
   // desktop: a project or track the system opens with the app while it runs (macOS; elsewhere each file starts an instance)
   useEffect(
     () =>
-      renderWindow ? undefined : watchOpenedFiles((files) => {
-        if (isExporting()) showToast({ kind: 'info', text: translate('shell.exportBusy') })
-        else void openFiles(files)
-      }, reportOpenFailure),
+      renderWindow
+        ? undefined
+        : watchOpenedFiles((files) => {
+            if (isExporting()) showToast({ kind: 'info', text: translate('shell.exportBusy') })
+            else void openFiles(files)
+          }, reportOpenFailure),
     [],
   )
 }

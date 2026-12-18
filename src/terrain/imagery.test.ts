@@ -96,22 +96,16 @@ describe('planImagerySubtiles', () => {
     // maxZoom 9 < z 10: the NW quarter of tile 9/265/185 covers 10/530/370.
     const nw = planImagerySubtiles(KEY, source({ maxZoom: 9 }), 1)
     expect(nw.canvasSize).toBe(512)
-    expect(nw.tiles).toEqual([
-      { key: { z: 9, x: 265, y: 185 }, dx: 0, dy: 0, dw: 512, dh: 512, sx: 0, sy: 0, sw: 128, sh: 128 },
-    ])
+    expect(nw.tiles).toEqual([{ key: { z: 9, x: 265, y: 185 }, dx: 0, dy: 0, dw: 512, dh: 512, sx: 0, sy: 0, sw: 128, sh: 128 }])
 
     // SE quarter for 10/531/371.
     const se = planImagerySubtiles({ z: 10, x: 531, y: 371 }, source({ maxZoom: 9 }), 1)
-    expect(se.tiles).toEqual([
-      { key: { z: 9, x: 265, y: 185 }, dx: 0, dy: 0, dw: 512, dh: 512, sx: 128, sy: 128, sw: 128, sh: 128 },
-    ])
+    expect(se.tiles).toEqual([{ key: { z: 9, x: 265, y: 185 }, dx: 0, dy: 0, dw: 512, dh: 512, sx: 128, sy: 128, sw: 128, sh: 128 }])
 
     // Two levels up (maxZoom 8): 1/16th of tile 8/132/92.
     const far = planImagerySubtiles({ z: 10, x: 531, y: 371 }, source({ maxZoom: 8 }), 0)
     expect(far.canvasSize).toBe(256)
-    expect(far.tiles).toEqual([
-      { key: { z: 8, x: 132, y: 92 }, dx: 0, dy: 0, dw: 256, dh: 256, sx: 192, sy: 192, sw: 64, sh: 64 },
-    ])
+    expect(far.tiles).toEqual([{ key: { z: 8, x: 132, y: 92 }, dx: 0, dy: 0, dw: 256, dh: 256, sx: 192, sy: 192, sw: 64, sh: 64 }])
   })
 
   it('skips sub-tiles outside the source coverage', () => {
@@ -143,7 +137,12 @@ describe('planImagerySubtiles', () => {
     expect(plan.tiles[0]).toMatchObject({ sx: (key.x % 4) * 64, sy: (key.y % 4) * 64, dx: 0, dy: 0, dw: 256 })
     // at z12 and coarser, the tiles themselves
     const coarse = planImagerySubtiles({ z: 11, x: key.x >> 3, y: key.y >> 3 }, source({ coverage: france, worldwideMaxZoom: 12 }), 1)
-    expect(coarse.tiles.map((t) => [t.key.z, t.sw])).toEqual([[12, 256], [12, 256], [12, 256], [12, 256]])
+    expect(coarse.tiles.map((t) => [t.key.z, t.sw])).toEqual([
+      [12, 256],
+      [12, 256],
+      [12, 256],
+      [12, 256],
+    ])
   })
 
   it('returns no tiles when the effective zoom is below minZoom', () => {
@@ -287,9 +286,7 @@ describe('loadImageryTexture', () => {
 
   it('leaves failed sub-tiles grey without rejecting', async () => {
     const src = source()
-    const fetcher = fakeFetcher((url) =>
-      url.endsWith('/1061/741.jpg') ? Promise.reject(new Error('HTTP 404')) : Promise.resolve(bitmapFor(url)),
-    )
+    const fetcher = fakeFetcher((url) => (url.endsWith('/1061/741.jpg') ? Promise.reject(new Error('HTTP 404')) : Promise.resolve(bitmapFor(url))))
     const texture = await load(KEY, src, fetcher, { zoomOffset: 1 })
     const canvas = texture.image as FakeOffscreenCanvas
     expect(canvas.ctx.drawImage).toHaveBeenCalledTimes(3)
@@ -331,9 +328,7 @@ describe('loadImageryTexture', () => {
   })
 
   it('flags a texture with failed sub-tiles as incomplete, a whole one not', async () => {
-    const failing = fakeFetcher((url) =>
-      url.endsWith('/1061/741.jpg') ? Promise.reject(new Error('HTTP 400')) : Promise.resolve(bitmapFor(url)),
-    )
+    const failing = fakeFetcher((url) => (url.endsWith('/1061/741.jpg') ? Promise.reject(new Error('HTTP 400')) : Promise.resolve(bitmapFor(url))))
     expect((await load(KEY, source(), failing, { zoomOffset: 1 })).userData.incomplete).toBe(true)
     const whole = fakeFetcher((url) => Promise.resolve(bitmapFor(url)))
     expect((await load(KEY, source(), whole, { zoomOffset: 1 })).userData.incomplete).toBeUndefined()
@@ -353,9 +348,7 @@ describe('loadImageryTexture', () => {
 
     // Already aborted: no fetch at all.
     const fetcher2 = fakeFetcher((url) => Promise.resolve(bitmapFor(url)))
-    await expect(
-      loadImageryTexture(KEY, source(), fetcher2, { zoomOffset: 1, signal: controller.signal }),
-    ).rejects.toMatchObject({ name: 'AbortError' })
+    await expect(loadImageryTexture(KEY, source(), fetcher2, { zoomOffset: 1, signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' })
     expect(fetcher2.calls).toHaveLength(0)
   })
 
@@ -406,7 +399,9 @@ describe('loadImageryTexture', () => {
     it('climbs while the tiles stay white, up to a limit, then draws the last one', async () => {
       const fetcher = fakeFetcher((url) => Promise.resolve(bitmapFor(url, true)))
       const texture = await load(KEY, covered(), fetcher, { zoomOffset: 0 })
-      expect(fetcher.calls.map((c) => c.url)).toEqual(['10/530/370', '9/265/185', '8/132/92', '7/66/46', '6/33/23', '5/16/11', '4/8/5'].map((t) => `https://tiles.test/${t}.jpg`))
+      expect(fetcher.calls.map((c) => c.url)).toEqual(
+        ['10/530/370', '9/265/185', '8/132/92', '7/66/46', '6/33/23', '5/16/11', '4/8/5'].map((t) => `https://tiles.test/${t}.jpg`),
+      )
       expect((texture.image as FakeOffscreenCanvas).ctx.drawImage).toHaveBeenCalledTimes(1)
     })
 
@@ -423,7 +418,9 @@ describe('loadImageryTexture', () => {
     it('dated photos: a 404 is drawn from the fallback too', async () => {
       const latest = source({ urlTemplate: 'https://latest.test/{z}/{x}/{y}.jpg' })
       const dated = { ...covered(), fallback: latest }
-      const fetcher = fakeFetcher((url) => (url.startsWith('https://tiles.test/') ? Promise.reject(new TileFetchError(url, 404)) : Promise.resolve(bitmapFor(url))))
+      const fetcher = fakeFetcher((url) =>
+        url.startsWith('https://tiles.test/') ? Promise.reject(new TileFetchError(url, 404)) : Promise.resolve(bitmapFor(url)),
+      )
       const texture = await load(KEY, dated, fetcher, { zoomOffset: 0 })
       expect(fetcher.calls.map((c) => c.url)).toEqual(['https://tiles.test/10/530/370.jpg', 'https://latest.test/10/530/370.jpg'])
       expect(texture.userData.incomplete).toBeUndefined()
@@ -432,7 +429,9 @@ describe('loadImageryTexture', () => {
     it('dated photos: a network error (the Wayback 404 the browser cannot read) is drawn from the fallback, without retries', async () => {
       const latest = source({ urlTemplate: 'https://latest.test/{z}/{x}/{y}.jpg' })
       const dated = { ...source(), fallback: latest }
-      const fetcher = fakeFetcher((url) => (url.startsWith('https://tiles.test/') ? Promise.reject(new TypeError('Failed to fetch')) : Promise.resolve(bitmapFor(url))))
+      const fetcher = fakeFetcher((url) =>
+        url.startsWith('https://tiles.test/') ? Promise.reject(new TypeError('Failed to fetch')) : Promise.resolve(bitmapFor(url)),
+      )
       const texture = await load(KEY, dated, fetcher, { zoomOffset: 0 })
       expect(fetcher.calls.map((c) => [c.url, c.retryNetworkErrors])).toEqual([
         ['https://tiles.test/10/530/370.jpg', false],
@@ -444,7 +443,9 @@ describe('loadImageryTexture', () => {
     it('dated photos: when the latest photos fail too, the tile is incomplete (retried by the engine)', async () => {
       const latest = source({ urlTemplate: 'https://latest.test/{z}/{x}/{y}.jpg' })
       const dated = { ...source(), fallback: latest }
-      const fetcher = fakeFetcher((url) => (url.startsWith('https://tiles.test/') ? Promise.reject(new TypeError('Failed to fetch')) : Promise.reject(new TypeError('Failed to fetch'))))
+      const fetcher = fakeFetcher((url) =>
+        url.startsWith('https://tiles.test/') ? Promise.reject(new TypeError('Failed to fetch')) : Promise.reject(new TypeError('Failed to fetch')),
+      )
       await expect(loadImageryTexture(KEY, dated, fetcher, { zoomOffset: 0 })).rejects.toThrow(/No imagery/)
     })
 

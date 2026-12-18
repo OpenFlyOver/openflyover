@@ -26,7 +26,8 @@ const messages: Messages['shortcuts'] = {
   'label.redo': 'Rehacer',
   'label.nudge': 'Desplazar el bloque seleccionado un segundo (Mayús: una décima)',
   'label.magnet': 'Invertir el imán durante un arrastre (línea de tiempo y vista previa)',
-  'label.marquee': 'Seleccionar varios fotogramas clave: Ctrl + arrastrar sobre el fondo de las pistas (Ctrl + clic en un fotograma clave: añadirlo o quitarlo), y moverlos o eliminarlos juntos',
+  'label.marquee':
+    'Seleccionar varios fotogramas clave: Ctrl + arrastrar sobre el fondo de las pistas (Ctrl + clic en un fotograma clave: añadirlo o quitarlo), y moverlos o eliminarlos juntos',
   'label.add-stop': 'Añadir una parada en la posición del marcador',
   'label.add-text': 'Añadir un texto en el cabezal de reproducción',
   'label.remove': 'Eliminar el bloque seleccionado',

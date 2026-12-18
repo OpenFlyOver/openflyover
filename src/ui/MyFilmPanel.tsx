@@ -48,7 +48,12 @@ export function MyFilmPanel() {
     <PanelSection title={t('shell.tab.film')}>
       <fieldset className="field min-w-0">
         <legend className="type-label mb-1">{t('film.express.length')}</legend>
-        <RadioGroup<AutoFilmId | ''> wrap aria-label={t('film.express.length')} value={length ?? ''} onChange={(id) => id && applyAutoFilm(id, { express: true })}>
+        <RadioGroup<AutoFilmId | ''>
+          wrap
+          aria-label={t('film.express.length')}
+          value={length ?? ''}
+          onChange={(id) => id && applyAutoFilm(id, { express: true })}
+        >
           {AUTO_FILM_IDS.map((id) => (
             <Radio key={id} value={id}>
               {AUTO_FILM_LABELS[id]}
@@ -68,7 +73,12 @@ export function MyFilmPanel() {
       </fieldset>
       <fieldset className="field min-w-0">
         <legend className="type-label mb-1">{t('overlay.panel.style')}</legend>
-        <RadioGroup wrap aria-label={t('overlay.panel.style')} value={overlay.style} onChange={(style) => setSetting('overlay', withStyleLayout(overlay, style))}>
+        <RadioGroup
+          wrap
+          aria-label={t('overlay.panel.style')}
+          value={overlay.style}
+          onChange={(style) => setSetting('overlay', withStyleLayout(overlay, style))}
+        >
           {OVERLAY_STYLES.map((style) => (
             <Radio key={style} value={style}>
               {OVERLAY_STYLE_LABELS[style]}

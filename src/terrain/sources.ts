@@ -438,7 +438,6 @@ export function buildTileUrl(source: TileSourceBase, key: TileKey): string {
 export function sourceCovers(source: TileSourceBase, area: LonLatBounds | LonLat): boolean {
   const c = source.coverage
   if (!c) return true
-  const box: LonLatBounds =
-    'west' in area ? area : { west: area.lon, east: area.lon, south: area.lat, north: area.lat }
+  const box: LonLatBounds = 'west' in area ? area : { west: area.lon, east: area.lon, south: area.lat, north: area.lat }
   return box.west >= c.west && box.east <= c.east && box.south >= c.south && box.north <= c.north
 }

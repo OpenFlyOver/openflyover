@@ -22,7 +22,9 @@ export function formatEv(ev: number): string {
 
 /** bytes -> "420 Mo", "1,2 Go" (French) / "420 MB", "1.2 GB" (English) */
 export function formatBytes(bytes: number): string {
-  return bytes >= 1e9 ? t('format.gigabytes', { value: formatNumber(bytes / 1e9, 1) }) : t('format.megabytes', { value: formatNumber(Math.max(bytes, 0) / 1e6) })
+  return bytes >= 1e9
+    ? t('format.gigabytes', { value: formatNumber(bytes / 1e9, 1) })
+    : t('format.megabytes', { value: formatNumber(Math.max(bytes, 0) / 1e6) })
 }
 
 /** 4 -> "4", 4.5 -> "4,5", 1.25 -> "1,25" */

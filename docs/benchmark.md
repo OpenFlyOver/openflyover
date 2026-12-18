@@ -90,6 +90,41 @@ milliseconds per image:
 The measure leaves out the encoding and the start-up of the export (tiles, forests), a few percent of a real export:
 the real time is a little above the figure.
 
+## Export speed: what the measurements found
+
+A log of the problems found on 1080p exports of the sample, how each was measured and what was changed. The text does
+not date the measurements, except one figure taken « on master ».
+
+**Method.**
+
+- Real exports through the e2e harness (`e2e/run.mjs`), with temporary probes around the fetcher, the preload and the
+  tile selection.
+- Chrome performance traces (CPU sampler).
+- Pixel comparisons of rendered stills (PSNR, SSIM, Laplacian energy).
+- The software GPU makes GPU times meaningless: only the network and main-thread parts were compared, from a cold cache.
+
+| Problem | Measured | Solution and where |
+|---|---|---|
+| The split did not add up to the total | The history's wall time starts at the click, so it includes the tile preload, but the entry never stored `preloadMs`: 42 % of a 1080p export looked unaccounted. | The entry keeps `preloadMs`; `timingsSummary(timings, wallMs)` ends with « autre », the total minus every line (`export/history.ts`). In a dev build the rest is mostly the page working between frames (React re-rendering the export panel); it is small in production. |
+| Esri is the slowest source, and cannot be sped up from outside | Esri World Imagery answers in HTTP/1.1 only: a browser opens 6 connections to it, about 80 to 230 ms per tile. Mapterhorn (Cloudflare) and IGN (`data.geopf.fr`) speak HTTP/2, without that limit. | Never work around a service's limit (no host sharding over `server.` / `services.arcgisonline.com`): ask for fewer tiles and queue better on our side. |
+| « Fin » imagery cost 4 times the Esri tiles | A tile that can still split is drawn only while its 64 grid cells look under 3 px, so its own 256 px give at least 4/3 image pixels per screen pixel: a finer level is averaged away by the mipmaps. Only tiles stuck at the relief's deepest zoom (`zoomLimit`) show it. Three 1080p stills: Normal vs Fine PSNR 28 to 37 dB (Fine sharper), adaptive vs Fine 49 dB to identical. | `imageryOffsetOf` in `terrain/engine.ts` applies « Détail de l'imagerie » only at `zoomLimit`; `planOfflineTiles` asks for the same levels. 59 % fewer Esri tiles over a 1080p export, the same image. |
+| The relief waited behind Esri in the preload | 8 shared places: Esri requests waiting for a browser connection held them while Mapterhorn tiles queued behind. 8 places: preload 31 to 36 s; 24 places: 21 s. | `preloadTiles` runs 24 at a time in film order, each server within `maxRequests` of its source (`maxRequestsFor`; Esri 6, what the browser gives it anyway). Network part of the 1080p export: 63 s → 39 s on master. |
+| The preload did not fetch what the engine asks for, and made the film wait | The preload used the offline planner (a fixed 2 km corridor, the plain area, no higher shot, the sides of a landscape frame in a portrait film): 34 % of the render's tile requests found in the cache. A list that follows the camera covered 92 %, but fetched before the first frame it cost 157 s of waiting: 276 s in all against 142 s (sample, 1080×1920, 12 s, cold cache, GTX 1060, responses counted with puppeteer's `fromCache`). | `planFilmTiles` (`export/filmTilePlan.ts`) samples the camera of the film every 0.4 s and at every cut and walks a scratch tree with the engine's rules, each tile sized with the relief already loaded (`heightRange`). `preloadTiles` runs alongside the frames at low priority and half of each server's connections, passing over the tiles the render is past: 118 and 121 s in all. The page cannot count its cache hits (cross-origin timings are hidden): measure from outside. |
+| Matching IGN colours to Esri's looked wrong | A least-squares colour map IGN → Esri on the same view matched the averages but painted rocks and scree green and lost contrast (0.15 → 0.08): the two photos were taken in different seasons, which no colour map can undo. | « Couleurs vives »: hue-preserving, a 20° yellow → yellow-green nudge weighted by saturation, saturation ×1.6, brightness ×0.9, a contrast curve around luma 0.4, in sRGB, scaled by the slider. In the terrain shader after `map_fragment` (`terrain/vividShader.ts`), a uniform only, nothing runs at 0. Same speed as Esri once the imagery is adaptive: IGN is a look, not a speed fix. |
+| An IGN tile beyond the border stopped the export | IGN answers 404 for detailed tiles outside France (z13 and up); not retryable, the tile failed 8 times and the export stopped (« Tuiles introuvables »). | A 404 of a regional or dated source is a missing tile, climbed to the nearest coarser one like a white tile (`loadImageryTexture`). The IGN z12 mosaic covers the world: blurry there, never grey. |
+| Steep streams showed in broken bits | Stream ribbons were draped every 60 m; on a convex steep slope the straight 60 m piece goes under the relief. The track uses 10 m. | `STRIP_STEP_M` = 10 m in `scene/riverStrip.ts`; only the middle vertex of each sample reads the relief. |
+| Place names covered the times of the ruler | The passes, summits and records were drawn at the bottom of the 20 px ruler, over the tick labels. | A 16 px row of their own under the times, only when the track has places; the lane heads follow the same height (`rulerHeight` in `ui/Timeline.tsx`). |
+| A fast, low film exported at 7 s a frame | A raid flown at 7 km/s, Esri « Très fin », high-resolution relief (z17), 1080×1920. Every tile at the deepest zoom fetched its 16 finest photos as soon as it appeared, 20 km away: 880 photos a frame from a server that takes 6 requests at once (about 45 photos a second). The look-ahead had stopped for good at 80 % of the texture budget. While a frame waited, the page's main thread was 4 % idle: every tile that arrived draped the water, the tracks and the labels again. | The imagery level follows the screen like the relief (`imageryLevels`, `upgradeImagery` in `terrain/engine.ts`); the budget keeps what the film needs soonest (`neededAt`, `evictTextures`); one request queue per server (`terrain/fetch.ts`); drapes held until the end of a frame's wait (`holdDrapes`). The whole film: 26 min 52, half of it the photos at the server's pace. What is left is the number of photos the film asks for, not our side. |
+
+**Measured and dropped.**
+
+- One render for two resolutions: render and GPU wait were 25 % of the 1080p film.
+- The overlay in a worker: composing took 0.6 s out of 6 min 24 s.
+- Another encoder or a native renderer: the encoder wait is 4 to 5 % of an export.
+- IGN as a speed fix: no gain over adaptive Esri.
+
+**Still open**: the engine's own queue during the render (12 places on a computer).
+
 ## Results
 
 One row per measure and device, labelled by the date it was measured. Add a row after a measure that changes the figures.

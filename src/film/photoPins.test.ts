@@ -19,7 +19,11 @@ const thumbed = (...ids: string[]) => Object.fromEntries(ids.map((id) => [`s-${i
 describe('photoPins', () => {
   it('places each picture where the marker is when it appears, videos included', () => {
     const pins = photoPins([photo('a', 20), photo('b', 50, 'video'), photo('c', 150)], path, clock, thumbed('a', 'b', 'c'))
-    expect(pins.map((p) => [p.id, Math.round(p.atM / path.lengthM * 100)])).toEqual([['a', 20], ['b', 50], ['c', 100]])
+    expect(pins.map((p) => [p.id, Math.round((p.atM / path.lengthM) * 100)])).toEqual([
+      ['a', 20],
+      ['b', 50],
+      ['c', 100],
+    ])
     expect(pins[0].lon).toBeCloseTo(6.8 + 0.03 * 0.2, 4)
     expect(pins[0].lat).toBeCloseTo(45.9, 4)
   })

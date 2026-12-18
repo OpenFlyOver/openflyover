@@ -71,7 +71,11 @@ const GAP = 14
  * Where the bubble (`size`) goes for a `target` in a window of `view`: under it if it fits, else over it, else to its right or
  * left, always inside the window. Without target the bubble is centred.
  */
-export function placeBubble(target: Box | null, size: { width: number; height: number }, view: { width: number; height: number }): { left: number; top: number } {
+export function placeBubble(
+  target: Box | null,
+  size: { width: number; height: number },
+  view: { width: number; height: number },
+): { left: number; top: number } {
   const clamp = (value: number, max: number) => Math.max(EDGE, Math.min(value, max - EDGE))
   if (!target) return { left: (view.width - size.width) / 2, top: Math.max(EDGE, (view.height - size.height) / 2) }
   const centred = clamp(target.left + target.width / 2 - size.width / 2, view.width - size.width + EDGE)

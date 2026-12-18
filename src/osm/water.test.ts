@@ -45,7 +45,14 @@ function square(lon: number, lat: number, sideM: number): { lat: number; lon: nu
 const track = buildTrack({
   name: 't',
   source: 'gpx',
-  segments: [{ points: [{ lon: 6.78, lat: 45.9 }, { lon: 6.79, lat: 45.91 }] }],
+  segments: [
+    {
+      points: [
+        { lon: 6.78, lat: 45.9 },
+        { lon: 6.79, lat: 45.91 },
+      ],
+    },
+  ],
 })
 
 describe('waterQuery', () => {
@@ -65,7 +72,15 @@ describe('rings', () => {
     const b: LonLat = { lon: 1, lat: 0 }
     const c: LonLat = { lon: 1, lat: 1 }
     const d: LonLat = { lon: 0, lat: 1 }
-    const rings = stitchRings([[a, b], [c, b], [c, d, a], [{ lon: 5, lat: 5 }, { lon: 6, lat: 6 }]])
+    const rings = stitchRings([
+      [a, b],
+      [c, b],
+      [c, d, a],
+      [
+        { lon: 5, lat: 5 },
+        { lon: 6, lat: 6 },
+      ],
+    ])
     expect(rings).toHaveLength(1)
     expect(rings[0]).toHaveLength(5)
     expect(rings[0][0]).toEqual(rings[0][4])
@@ -122,7 +137,9 @@ describe('fetchTrackWater', () => {
   beforeEach(() => clearOverpassMemoryCache())
 
   it('queries once per track through the shared Overpass cache', async () => {
-    const fetch = vi.fn(async () => new Response(JSON.stringify({ elements: [{ type: 'way', id: 1, tags: { natural: 'water' }, geometry: square(6.8, 45.9, 300) }] })))
+    const fetch = vi.fn(
+      async () => new Response(JSON.stringify({ elements: [{ type: 'way', id: 1, tags: { natural: 'water' }, geometry: square(6.8, 45.9, 300) }] })),
+    )
     const deps: OverpassDeps = { fetch: fetch as unknown as OverpassDeps['fetch'], sleep: async () => {}, storage: null, now: () => 0 }
     const a = await fetchTrackWater(track, undefined, deps)
     const b = await fetchTrackWater(track, undefined, deps)
@@ -181,14 +198,17 @@ const corridor = [{ west: 6.7, south: 45.8, east: 6.9, north: 46 }]
 
 describe('parseWaterLines', () => {
   it('keeps rivers, canals and streams, without tunnels, culverts or ways too short', () => {
-    const lines = parseWaterLines([
-      { type: 'way', id: 1, tags: { waterway: 'river' }, geometry: eastLine(6.8, 45.9, 10) },
-      { type: 'way', id: 2, tags: { waterway: 'stream' }, geometry: eastLine(6.8, 45.91, 10) },
-      { type: 'way', id: 3, tags: { waterway: 'stream', tunnel: 'culvert' }, geometry: eastLine(6.8, 45.92, 10) },
-      { type: 'way', id: 4, tags: { waterway: 'drain' }, geometry: eastLine(6.8, 45.93, 10) },
-      { type: 'way', id: 5, tags: { waterway: 'stream' }, geometry: eastLine(6.8, 45.94, 2, 10) },
-      { type: 'node', id: 6, tags: { waterway: 'stream' } },
-    ], corridor)
+    const lines = parseWaterLines(
+      [
+        { type: 'way', id: 1, tags: { waterway: 'river' }, geometry: eastLine(6.8, 45.9, 10) },
+        { type: 'way', id: 2, tags: { waterway: 'stream' }, geometry: eastLine(6.8, 45.91, 10) },
+        { type: 'way', id: 3, tags: { waterway: 'stream', tunnel: 'culvert' }, geometry: eastLine(6.8, 45.92, 10) },
+        { type: 'way', id: 4, tags: { waterway: 'drain' }, geometry: eastLine(6.8, 45.93, 10) },
+        { type: 'way', id: 5, tags: { waterway: 'stream' }, geometry: eastLine(6.8, 45.94, 2, 10) },
+        { type: 'node', id: 6, tags: { waterway: 'stream' } },
+      ],
+      corridor,
+    )
     expect(lines.map((l) => l.id)).toEqual(['way/1', 'way/2'])
     expect(lines.map(lineWidthM)).toEqual([12, 2.5])
     // the width of the kind is not stored: it is read when drawn
@@ -242,7 +262,15 @@ describe('parseWaterShapes', () => {
     const response = {
       elements: [
         // going east: the sea is to the south
-        { type: 'way', id: 7, tags: { natural: 'coastline' }, geometry: [{ lon: west - 0.1, lat: mid }, { lon: east + 0.1, lat: mid }] },
+        {
+          type: 'way',
+          id: 7,
+          tags: { natural: 'coastline' },
+          geometry: [
+            { lon: west - 0.1, lat: mid },
+            { lon: east + 0.1, lat: mid },
+          ],
+        },
         { type: 'way', id: 8, tags: { waterway: 'stream' }, geometry: eastLine(6.78, 45.9, 10) },
       ],
     }
@@ -268,7 +296,9 @@ describe('fetchTrackWaterShapes', () => {
   beforeEach(() => clearOverpassMemoryCache())
 
   it('is a second request per track, cached', async () => {
-    const fetch = vi.fn(async () => new Response(JSON.stringify({ elements: [{ type: 'way', id: 8, tags: { waterway: 'river' }, geometry: eastLine(6.78, 45.9, 10) }] })))
+    const fetch = vi.fn(
+      async () => new Response(JSON.stringify({ elements: [{ type: 'way', id: 8, tags: { waterway: 'river' }, geometry: eastLine(6.78, 45.9, 10) }] })),
+    )
     const deps: OverpassDeps = { fetch: fetch as unknown as OverpassDeps['fetch'], sleep: async () => {}, storage: null, now: () => 0 }
     const a = await fetchTrackWaterShapes(track, undefined, deps)
     expect(a).toHaveLength(1)
@@ -281,30 +311,68 @@ describe('runsOutside', () => {
   const riverbank: WaterPolygon = {
     id: 'way/1',
     kind: 'river',
-    outer: [[6.8, 45.899], [6.802, 45.899], [6.802, 45.901], [6.8, 45.901]],
+    outer: [
+      [6.8, 45.899],
+      [6.802, 45.899],
+      [6.802, 45.901],
+      [6.8, 45.901],
+    ],
     holes: [],
   }
   const line = (points: [number, number][]): WaterLine => ({ id: 'way/9', kind: 'river', points })
 
   it('leaves a line that no polygon covers as it is', () => {
-    const l = line([[6.79, 45.9], [6.791, 45.9]])
+    const l = line([
+      [6.79, 45.9],
+      [6.791, 45.9],
+    ])
     expect(runsOutside(l, waterCover([riverbank]))).toEqual([l])
   })
 
   it('cuts out what a riverbank polygon already draws, keeping the first point inside so the ribbon reaches it', () => {
-    const l = line([[6.79, 45.9], [6.795, 45.9], [6.801, 45.9], [6.805, 45.9], [6.81, 45.9]])
+    const l = line([
+      [6.79, 45.9],
+      [6.795, 45.9],
+      [6.801, 45.9],
+      [6.805, 45.9],
+      [6.81, 45.9],
+    ])
     const runs = runsOutside(l, waterCover([riverbank]))
-    expect(runs.map((r) => r.points.map((p) => p[0]))).toEqual([[6.79, 6.795, 6.801], [6.801, 6.805, 6.81]])
+    expect(runs.map((r) => r.points.map((p) => p[0]))).toEqual([
+      [6.79, 6.795, 6.801],
+      [6.801, 6.805, 6.81],
+    ])
     expect(runs.map((r) => r.id)).toEqual(['way/9#0', 'way/9#1'])
   })
 
   it('drops a line entirely inside a polygon', () => {
-    expect(runsOutside(line([[6.8005, 45.9], [6.801, 45.9]]), waterCover([riverbank]))).toEqual([])
+    expect(
+      runsOutside(
+        line([
+          [6.8005, 45.9],
+          [6.801, 45.9],
+        ]),
+        waterCover([riverbank]),
+      ),
+    ).toEqual([])
   })
 
   it('does not count a polygon hole as covered', () => {
-    const lake: WaterPolygon = { ...riverbank, holes: [[[6.8005, 45.8995], [6.8015, 45.8995], [6.8015, 45.9005], [6.8005, 45.9005]]] }
-    const l = line([[6.8, 45.9], [6.801, 45.9]])
+    const lake: WaterPolygon = {
+      ...riverbank,
+      holes: [
+        [
+          [6.8005, 45.8995],
+          [6.8015, 45.8995],
+          [6.8015, 45.9005],
+          [6.8005, 45.9005],
+        ],
+      ],
+    }
+    const l = line([
+      [6.8, 45.9],
+      [6.801, 45.9],
+    ])
     expect(runsOutside(l, waterCover([lake]))).toHaveLength(1)
   })
 })

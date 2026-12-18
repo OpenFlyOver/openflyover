@@ -307,7 +307,10 @@ export function PhotoPins() {
       }
       shown.push({ entry, lit, opacity, k, box })
     }
-    const lifts = layoutPins(shown.map((s) => s.box), getShownLabelRects())
+    const lifts = layoutPins(
+      shown.map((s) => s.box),
+      getShownLabelRects(),
+    )
     for (const { entry, lit, opacity, k, box } of shown) {
       const lift = lifts.get(box.id)
       if (lift === null || lift === undefined) continue

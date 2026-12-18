@@ -163,9 +163,7 @@ describe('parseOverpass', () => {
   })
 
   it('throws on a server-side error or an unexpected body', () => {
-    expect(() => parseOverpass({ elements: [], remark: 'runtime error: Query timed out in "query" at line 10 after 80 seconds.' })).toThrow(
-      OverpassError,
-    )
+    expect(() => parseOverpass({ elements: [], remark: 'runtime error: Query timed out in "query" at line 10 after 80 seconds.' })).toThrow(OverpassError)
     expect(() => parseOverpass({ version: 0.6 })).toThrow(/inattendue/)
     expect(() => parseOverpass('<html>')).toThrow(OverpassError)
   })
@@ -222,11 +220,7 @@ describe('runOverpassQuery', () => {
   })
 
   it('retries a busy server once after Retry-After, then moves to the next endpoint', async () => {
-    const deps = makeDeps([
-      new Response('busy', { status: 429, headers: { 'Retry-After': '2' } }),
-      new Response('busy', { status: 502 }),
-      json(RESPONSE),
-    ])
+    const deps = makeDeps([new Response('busy', { status: 429, headers: { 'Retry-After': '2' } }), new Response('busy', { status: 502 }), json(RESPONSE)])
     await runOverpassQuery('Q', undefined, deps, ENDPOINTS)
     expect(deps.fetch).toHaveBeenCalledTimes(3)
     expect((deps.fetch.mock.calls[2] as [string])[0]).toBe(ENDPOINTS[1])

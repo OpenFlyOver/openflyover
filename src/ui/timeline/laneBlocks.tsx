@@ -28,7 +28,31 @@ import type { IconName } from '../icons'
 import type { KeyTarget } from '../KeyControls'
 import type { Translate } from '../../i18n'
 import type { LaneState } from '../laneState'
-import { LANE, KEYED_HEIGHT, FOLDED_HEIGHT, STACKED_HEIGHT, EMPTY_HEIGHT, BLOCK, BLOCK_KINDS, JUNCTION_KINDS_LOOK, GRIP, BLOCK_LABEL, FLAG, STEM, KEY_DIAMOND, BLOCK_CHAR_PX, BLOCK_MIN_PX, BLOCK_PAD_PX, BLOCK_ICON_PX, BLOCK_THUMB_PX, FLAG_PAD_PX, FLAG_CHAR_PX, FLAG_ROW_PX, FLAG_STEM_PX, JUNCTION_MIN_PX } from './constants'
+import {
+  LANE,
+  KEYED_HEIGHT,
+  FOLDED_HEIGHT,
+  STACKED_HEIGHT,
+  EMPTY_HEIGHT,
+  BLOCK,
+  BLOCK_KINDS,
+  JUNCTION_KINDS_LOOK,
+  GRIP,
+  BLOCK_LABEL,
+  FLAG,
+  STEM,
+  KEY_DIAMOND,
+  BLOCK_CHAR_PX,
+  BLOCK_MIN_PX,
+  BLOCK_PAD_PX,
+  BLOCK_ICON_PX,
+  BLOCK_THUMB_PX,
+  FLAG_PAD_PX,
+  FLAG_CHAR_PX,
+  FLAG_ROW_PX,
+  FLAG_STEM_PX,
+  JUNCTION_MIN_PX,
+} from './constants'
 
 export interface LaneBlocksInput {
   t: Translate
@@ -65,7 +89,37 @@ export interface LaneBlocksInput {
 }
 
 export function laneBlocks(input: LaneBlocksInput) {
-  const { t, centred, exporting, laneState, sequence, tracks, pictures, shownClock, shownFilm, shownOverlay, stageCardsOf, dayCardsOf, total, lengthM, pxPerS, xOf, contentWidth, selected, group, blockIds, isPicked, stageDrag, startTap, startEdit, startGrip, onContentPointerDown, onBlockKeyDown, focusKey, setSelected } = input
+  const {
+    t,
+    centred,
+    exporting,
+    laneState,
+    sequence,
+    tracks,
+    pictures,
+    shownClock,
+    shownFilm,
+    shownOverlay,
+    stageCardsOf,
+    dayCardsOf,
+    total,
+    lengthM,
+    pxPerS,
+    xOf,
+    contentWidth,
+    selected,
+    group,
+    blockIds,
+    isPicked,
+    stageDrag,
+    startTap,
+    startEdit,
+    startGrip,
+    onContentPointerDown,
+    onBlockKeyDown,
+    focusKey,
+    setSelected,
+  } = input
   const liftedItem = stageDrag ? stageItemId(stageDrag.id) : null
   /** a lane: its height is the row of the heads (the camera and speed lanes, with keys, are taller), 36 px on the centred timeline */
   // a lane folded to a strip or locked (per device, `laneState.ts`): its blocks are hidden or untouchable (`inert`: no focus, no pointer, so a press falls through to the scrub); not on the phone's centred timeline
@@ -74,7 +128,11 @@ export function laneBlocks(input: LaneBlocksInput) {
   /** a lane with nothing on it: not drawn on a phone upright (« Ajouter » and the row under the lanes fill it), a thin strip with its « + » elsewhere */
   const emptyLanes = new Set([
     ...(shownClock.speeds.length === 0 && keysOfParam(shownClock.paramKeys, 'speed').length === 0 ? ['param:speed'] : []),
-    ...(shownCards(shownOverlay).length + stageCardsOf(shownClock, shownFilm, shownOverlay).length + dayCardsOf(shownClock, shownFilm).length + shownFilm.texts.length === 0
+    ...(shownCards(shownOverlay).length +
+      stageCardsOf(shownClock, shownFilm, shownOverlay).length +
+      dayCardsOf(shownClock, shownFilm).length +
+      shownFilm.texts.length ===
+    0
       ? ['texts']
       : []),
     ...(shownFilm.media.length === 0 ? ['media'] : []),
@@ -83,7 +141,10 @@ export function laneBlocks(input: LaneBlocksInput) {
   /** the room a lane (and its header) leaves above itself for its rows of flags */
   const railStyle = (id: string): CSSProperties | undefined =>
     rail[id] || (laneRows[id] ?? 1) > 1
-      ? { ...(rail[id] ? { marginTop: rail[id] * FLAG_ROW_PX + FLAG_STEM_PX } : {}), ...((laneRows[id] ?? 1) > 1 ? { ['--lane-rows' as string]: laneRows[id] } : {}) }
+      ? {
+          ...(rail[id] ? { marginTop: rail[id] * FLAG_ROW_PX + FLAG_STEM_PX } : {}),
+          ...((laneRows[id] ?? 1) > 1 ? { ['--lane-rows' as string]: laneRows[id] } : {}),
+        }
       : undefined
   /** a lane's height (and its header's): one row, or as many as its stacked blocks need */
   const rowsHeight = (id: string) => ((laneRows[id] ?? 1) > 1 ? STACKED_HEIGHT : 'h-7 touch:h-10')
@@ -111,7 +172,13 @@ export function laneBlocks(input: LaneBlocksInput) {
     // `withLabels` draws a lane twice: the first time only to collect the spans, the second with the flags placed
     const lead = (thumb ? BLOCK_THUMB_PX : 0) + (icon ? BLOCK_ICON_PX : 0)
     const shown = Math.max(width, BLOCK_MIN_PX)
-    const span: LabelSpan = { id: item, startPx: left, endPx: left + shown, needPx: BLOCK_PAD_PX + lead + label.length * BLOCK_CHAR_PX, labelPx: FLAG_PAD_PX + label.length * FLAG_CHAR_PX }
+    const span: LabelSpan = {
+      id: item,
+      startPx: left,
+      endPx: left + shown,
+      needPx: BLOCK_PAD_PX + lead + label.length * BLOCK_CHAR_PX,
+      labelPx: FLAG_PAD_PX + label.length * FLAG_CHAR_PX,
+    }
     // a block without a visible name (the « aucune » shots, the cut: transparent text) has nothing to show
     const named = label !== '' && !className.includes('text-transparent')
     if (named) pass.collected?.push(span)
@@ -122,69 +189,74 @@ export function laneBlocks(input: LaneBlocksInput) {
     // the thumbnail or the icon stays in the block when it has the room
     const leadShown = fits || width >= BLOCK_PAD_PX + lead
     return (
-    <Fragment key={item}>
-    <div
-      role="button"
-      tabIndex={0}
-      aria-pressed={selected === item || group.includes(item)}
-      aria-label={t('timeline.blockRange', { description, from: formatFilmTime(startS), to: formatFilmTime(endS) })}
-      title={label}
-      data-item={item}
-      data-testid="timeline-block"
-      data-lifted={item === liftedItem ? '' : undefined}
-      className={`${BLOCK} ${className}${centred ? ' aria-pressed:touch-none' : ''}`}
-      style={{
-        left,
-        width,
-        // a stacked lane: its share of the lane's height (`inset-y-0.5` otherwise)
-        ...(pass.rowCount > 1 ? { top: `calc(${row} * 100% / ${pass.rowCount} + 2px)`, bottom: 'auto', height: `calc(100% / ${pass.rowCount} - 4px)` } : {}),
-        ...(item === liftedItem && stageDrag ? { transform: `translateX(${stageDrag.dx}px)` } : {}),
-      }}
-      onPointerDown={(e) => {
-        if (centred && selected !== item) return startTap(e, item)
-        if (grips.includes('move')) return startEdit(e, item, 'move')
-        // a shot: select it and scrub
-        e.stopPropagation()
-        setSelected(item)
-        onContentPointerDown(e)
-      }}
-      onFocus={() => (blockIds.includes(item) ? focusKey(item) : setSelected(item))}
-      onKeyDown={(e) => onBlockKeyDown(e, item)}
-    >
-      {grips.includes('start') && <span className={`${GRIP} left-0`} onPointerDown={(e) => startGrip(e, item, 'start', grips)} />}
-      {extra}
-      {thumb && leadShown && <img className="pointer-events-none h-[18px] max-w-8 flex-none rounded-[2px] object-cover" src={thumb} alt="" draggable={false} />}
-      {icon && leadShown && (
-        <span className="pointer-events-none relative inline-flex flex-none">
-          <Icon name={icon} size={12} />
-        </span>
-      )}
-      {fits && <span className={BLOCK_LABEL}>{label}</span>}
-      {grips.includes('end') && <span className={`${GRIP} right-0`} onPointerDown={(e) => startGrip(e, item, 'end', grips)} />}
-    </div>
-    {flag && (
-      <span
-        aria-hidden="true"
-        className={STEM}
-        style={{
-          left: Math.max(left, flag.leftPx),
-          top: -(flag.row * FLAG_ROW_PX + FLAG_STEM_PX),
-          // stacked: the stem goes on down to its block's row (`--row-h`)
-          height: pass.rowCount > 1 ? `calc(${flag.row * FLAG_ROW_PX + FLAG_STEM_PX}px + ${row} * var(--row-h) + 2px)` : flag.row * FLAG_ROW_PX + FLAG_STEM_PX,
-        }}
-      />
-    )}
-    {flag && (
-      <span
-        aria-hidden="true"
-        data-testid="timeline-block-label"
-        className={FLAG}
-        style={{ left: flag.leftPx, bottom: `calc(100% + ${flag.row * FLAG_ROW_PX + FLAG_STEM_PX}px)` }}
-      >
-        {label}
-      </span>
-    )}
-    </Fragment>
+      <Fragment key={item}>
+        <div
+          role="button"
+          tabIndex={0}
+          aria-pressed={selected === item || group.includes(item)}
+          aria-label={t('timeline.blockRange', { description, from: formatFilmTime(startS), to: formatFilmTime(endS) })}
+          title={label}
+          data-item={item}
+          data-testid="timeline-block"
+          data-lifted={item === liftedItem ? '' : undefined}
+          className={`${BLOCK} ${className}${centred ? ' aria-pressed:touch-none' : ''}`}
+          style={{
+            left,
+            width,
+            // a stacked lane: its share of the lane's height (`inset-y-0.5` otherwise)
+            ...(pass.rowCount > 1
+              ? { top: `calc(${row} * 100% / ${pass.rowCount} + 2px)`, bottom: 'auto', height: `calc(100% / ${pass.rowCount} - 4px)` }
+              : {}),
+            ...(item === liftedItem && stageDrag ? { transform: `translateX(${stageDrag.dx}px)` } : {}),
+          }}
+          onPointerDown={(e) => {
+            if (centred && selected !== item) return startTap(e, item)
+            if (grips.includes('move')) return startEdit(e, item, 'move')
+            // a shot: select it and scrub
+            e.stopPropagation()
+            setSelected(item)
+            onContentPointerDown(e)
+          }}
+          onFocus={() => (blockIds.includes(item) ? focusKey(item) : setSelected(item))}
+          onKeyDown={(e) => onBlockKeyDown(e, item)}
+        >
+          {grips.includes('start') && <span className={`${GRIP} left-0`} onPointerDown={(e) => startGrip(e, item, 'start', grips)} />}
+          {extra}
+          {thumb && leadShown && (
+            <img className="pointer-events-none h-[18px] max-w-8 flex-none rounded-[2px] object-cover" src={thumb} alt="" draggable={false} />
+          )}
+          {icon && leadShown && (
+            <span className="pointer-events-none relative inline-flex flex-none">
+              <Icon name={icon} size={12} />
+            </span>
+          )}
+          {fits && <span className={BLOCK_LABEL}>{label}</span>}
+          {grips.includes('end') && <span className={`${GRIP} right-0`} onPointerDown={(e) => startGrip(e, item, 'end', grips)} />}
+        </div>
+        {flag && (
+          <span
+            aria-hidden="true"
+            className={STEM}
+            style={{
+              left: Math.max(left, flag.leftPx),
+              top: -(flag.row * FLAG_ROW_PX + FLAG_STEM_PX),
+              // stacked: the stem goes on down to its block's row (`--row-h`)
+              height:
+                pass.rowCount > 1 ? `calc(${flag.row * FLAG_ROW_PX + FLAG_STEM_PX}px + ${row} * var(--row-h) + 2px)` : flag.row * FLAG_ROW_PX + FLAG_STEM_PX,
+            }}
+          />
+        )}
+        {flag && (
+          <span
+            aria-hidden="true"
+            data-testid="timeline-block-label"
+            className={FLAG}
+            style={{ left: flag.leftPx, bottom: `calc(100% + ${flag.row * FLAG_ROW_PX + FLAG_STEM_PX}px)` }}
+          >
+            {label}
+          </span>
+        )}
+      </Fragment>
     )
   }
   /**
@@ -192,7 +264,13 @@ export function laneBlocks(input: LaneBlocksInput) {
    * `placeFlags` (none on the phone's centred timeline, whose lanes keep one height, nor on a folded lane). Returns what `build`
    * made and the stretches of the lane its blocks take; the rows of flags of the lane go to `rail`.
    */
-  const pass: { collected?: LabelSpan[]; placed?: Map<string, FlagPlace>; boxes?: { id: string; startPx: number; endPx: number }[]; rows?: Map<string, number>; rowCount: number } = { rowCount: 1 }
+  const pass: {
+    collected?: LabelSpan[]
+    placed?: Map<string, FlagPlace>
+    boxes?: { id: string; startPx: number; endPx: number }[]
+    rows?: Map<string, number>
+    rowCount: number
+  } = { rowCount: 1 }
   /** rows of blocks of the stacked lanes (`withLabels` with `stack`) */
   const laneRows: Record<string, number> = {}
   /** rows of flags over each lane, counted by `withLabels` */
@@ -312,26 +390,26 @@ export function laneBlocks(input: LaneBlocksInput) {
   ]
   /** « Plans »: the opening and closing shots around the flight bar, the stops over it (their names are placed together) */
   const cameraLane = withLabels('shots', () => ({
-        open: block(
-                  'opening',
-                  0,
-                  flightStart,
-                  opening.style === 'aucune' ? '' : t('timeline.shot.opening'),
-                  opening.style === 'aucune' ? t('timeline.shot.openingNone') : t('timeline.shot.opening'),
-                  opening.style === 'aucune' ? BLOCK_KINDS.shotNone : BLOCK_KINDS.shot,
-                  opening.style === 'aucune' ? [] : ['end'],
-                ),
-        holds: holdBlocks(),
-        close: block(
-                  'closing',
-                  flightEnd,
-                  total,
-                  closing.style === 'aucune' ? '' : t('timeline.shot.closing'),
-                  closing.style === 'aucune' ? t('timeline.shot.closingNone') : t('timeline.shot.closing'),
-                  closing.style === 'aucune' ? BLOCK_KINDS.shotNone : BLOCK_KINDS.shot,
-                  closing.style === 'aucune' ? [] : ['start'],
-                ),
-      }))
+    open: block(
+      'opening',
+      0,
+      flightStart,
+      opening.style === 'aucune' ? '' : t('timeline.shot.opening'),
+      opening.style === 'aucune' ? t('timeline.shot.openingNone') : t('timeline.shot.opening'),
+      opening.style === 'aucune' ? BLOCK_KINDS.shotNone : BLOCK_KINDS.shot,
+      opening.style === 'aucune' ? [] : ['end'],
+    ),
+    holds: holdBlocks(),
+    close: block(
+      'closing',
+      flightEnd,
+      total,
+      closing.style === 'aucune' ? '' : t('timeline.shot.closing'),
+      closing.style === 'aucune' ? t('timeline.shot.closingNone') : t('timeline.shot.closing'),
+      closing.style === 'aucune' ? BLOCK_KINDS.shotNone : BLOCK_KINDS.shot,
+      closing.style === 'aucune' ? [] : ['start'],
+    ),
+  }))
   /** « Nuits »: under « Plans », so that they do not cover its flight bar */
   const nightsLane = shownClock.nights.length > 0 ? withLabels('nights', nightBlocks).out : null
   const flightText = t('timeline.flight.label', { distance: formatDistance(lengthM) })
@@ -363,100 +441,143 @@ export function laneBlocks(input: LaneBlocksInput) {
 
   // the blocks of each lane, drawn before the lanes themselves: a lane and its header need its rows of flags (`rail`)
   const stagesLane = sequence ? withLabels('stages', stageBlocks).out : null
-  const speedLane = withLabels('param:speed', () => shownClock.speeds.map((s) => {
-                  const label = formatSpeedFactor(s.factor)
-                  const speedKey = s.factor > 1 ? 'timeline.speed.fast' : s.factor < 1 ? 'timeline.speed.slow' : 'timeline.speed.normal'
-                  return block(
-                    s.id,
-                    s.startS,
-                    s.endS,
-                    label,
-                    t(speedKey, { label, from: formatDistance(s.fromM), to: formatDistance(s.toM) }),
-                    s.factor < 1 ? BLOCK_KINDS.slow : BLOCK_KINDS.speed,
-                    ['start', 'move', 'end'],
-                  )
-                })).out
-  const textsLane = withLabels('texts', () => (
-                  <>
-                {/* the opening title and the closing card (overlay settings): placed freely, edges and body */}
-                {shownCards(shownOverlay).map((card) => {
-                  const { startS, endS } = cardWindow(shownOverlay, card, shownClock)
-                  return block(
-                    card,
-                    startS,
-                    endS,
-                    CARD_LABELS[card],
-                    CARD_LABELS[card],
-                    BLOCK_KINDS.card,
-                    ['start', 'move', 'end'],
-                    undefined,
-                    'type',
-                  )
-                })}
-                {/* the card of each stage « À la suite »: only its end edge moves (its duration) */}
-                {stageCardsOf(shownClock, shownFilm, shownOverlay).map((c) =>
-                  block(c.id, c.startS, c.endS, c.label, t('timeline.card.description', { label: c.label }), BLOCK_KINDS.card, ['move', 'end'], undefined, 'type'),
-                )}
-                {/* the card of each day of a multi-day track: only its end edge moves (the duration all of them share) */}
-                {dayCardsOf(shownClock, shownFilm).map((c) =>
-                  block(c.id, c.startS, c.endS, c.label, t('timeline.card.description', { label: c.label }), BLOCK_KINDS.card, ['end'], undefined, 'type'),
-                )}
-                {shownFilm.texts.map((item) =>
-                  block(item.id, item.startS, item.startS + item.durationS, item.text || t('film.snap.text'), t('timeline.text.description', { text: item.text }), BLOCK_KINDS.text, [
-                    'start',
-                    'move',
-                    'end',
-                  ]),
-                )}
-                  </>
-                ), true).out
-  const mediaLane = withLabels('media', () => shownFilm.media.map((m) =>
-                  block(
-                    m.id,
-                    m.startS,
-                    m.startS + m.durationS,
-                    mediaLabel(m),
-                    t(m.kind === 'video' ? (m.layout === 'carte' ? 'timeline.media.videoCard' : 'timeline.media.videoFull') : m.layout === 'carte' ? 'timeline.media.photoCard' : 'timeline.media.photoFull', {
-                      label: mediaLabel(m),
-                    }),
-                    BLOCK_KINDS.media,
-                    ['start', 'move', 'end'],
-                    pictures[m.src]?.thumb,
-                    m.kind === 'video' ? 'video' : undefined,
-                    m.kind === 'video' && !exporting ? (
-                      <Filmstrip
-                        key="filmstrip"
-                        asset={pictures[m.src]}
-                        inS={m.inS ?? 0}
-                        outS={m.outS ?? pictures[m.src]?.durationS ?? 0}
-                        count={filmstripCount(m.durationS * pxPerS)}
-                      />
-                    ) : undefined,
-                  ),
-                ), true).out
-  const musicLane = withLabels('music', () => shownFilm.audio.map((a) => {
-                  const sound = pictures[a.src]
-                  const lengthS = musicLengthS(a, sound?.durationS)
-                  const label = sound?.name ?? t('film.snap.music')
-                  const wave = sound?.peaks && sound.durationS ? waveformPath(sound.peaks, sound.durationS, a.inS, lengthS) : ''
-                  return block(
-                    a.id,
-                    a.startS,
-                    a.startS + a.durationS,
-                    label,
-                    t('timeline.music.description', { label, volume: Math.round(a.volume * 100) }),
-                    BLOCK_KINDS.music,
-                    ['start', 'move', 'end'],
-                    undefined,
-                    'music',
-                    wave && (
-                      <svg className="pointer-events-none absolute inset-0 size-full" viewBox={`0 0 ${a.durationS} 1`} preserveAspectRatio="none" aria-hidden="true">
-                        <path className="fill-glacier opacity-55" d={wave} />
-                        {sound?.beats && <path className="fill-none stroke-glacier stroke-1 opacity-55 [vector-effect:non-scaling-stroke]" d={beatTicksPath(sound.beats, a.inS, lengthS)} />}
-                      </svg>
-                    ),
-                  )
-                })).out
+  const speedLane = withLabels('param:speed', () =>
+    shownClock.speeds.map((s) => {
+      const label = formatSpeedFactor(s.factor)
+      const speedKey = s.factor > 1 ? 'timeline.speed.fast' : s.factor < 1 ? 'timeline.speed.slow' : 'timeline.speed.normal'
+      return block(
+        s.id,
+        s.startS,
+        s.endS,
+        label,
+        t(speedKey, { label, from: formatDistance(s.fromM), to: formatDistance(s.toM) }),
+        s.factor < 1 ? BLOCK_KINDS.slow : BLOCK_KINDS.speed,
+        ['start', 'move', 'end'],
+      )
+    }),
+  ).out
+  const textsLane = withLabels(
+    'texts',
+    () => (
+      <>
+        {/* the opening title and the closing card (overlay settings): placed freely, edges and body */}
+        {shownCards(shownOverlay).map((card) => {
+          const { startS, endS } = cardWindow(shownOverlay, card, shownClock)
+          return block(card, startS, endS, CARD_LABELS[card], CARD_LABELS[card], BLOCK_KINDS.card, ['start', 'move', 'end'], undefined, 'type')
+        })}
+        {/* the card of each stage « À la suite »: only its end edge moves (its duration) */}
+        {stageCardsOf(shownClock, shownFilm, shownOverlay).map((c) =>
+          block(c.id, c.startS, c.endS, c.label, t('timeline.card.description', { label: c.label }), BLOCK_KINDS.card, ['move', 'end'], undefined, 'type'),
+        )}
+        {/* the card of each day of a multi-day track: only its end edge moves (the duration all of them share) */}
+        {dayCardsOf(shownClock, shownFilm).map((c) =>
+          block(c.id, c.startS, c.endS, c.label, t('timeline.card.description', { label: c.label }), BLOCK_KINDS.card, ['end'], undefined, 'type'),
+        )}
+        {shownFilm.texts.map((item) =>
+          block(
+            item.id,
+            item.startS,
+            item.startS + item.durationS,
+            item.text || t('film.snap.text'),
+            t('timeline.text.description', { text: item.text }),
+            BLOCK_KINDS.text,
+            ['start', 'move', 'end'],
+          ),
+        )}
+      </>
+    ),
+    true,
+  ).out
+  const mediaLane = withLabels(
+    'media',
+    () =>
+      shownFilm.media.map((m) =>
+        block(
+          m.id,
+          m.startS,
+          m.startS + m.durationS,
+          mediaLabel(m),
+          t(
+            m.kind === 'video'
+              ? m.layout === 'carte'
+                ? 'timeline.media.videoCard'
+                : 'timeline.media.videoFull'
+              : m.layout === 'carte'
+                ? 'timeline.media.photoCard'
+                : 'timeline.media.photoFull',
+            {
+              label: mediaLabel(m),
+            },
+          ),
+          BLOCK_KINDS.media,
+          ['start', 'move', 'end'],
+          pictures[m.src]?.thumb,
+          m.kind === 'video' ? 'video' : undefined,
+          m.kind === 'video' && !exporting ? (
+            <Filmstrip
+              key="filmstrip"
+              asset={pictures[m.src]}
+              inS={m.inS ?? 0}
+              outS={m.outS ?? pictures[m.src]?.durationS ?? 0}
+              count={filmstripCount(m.durationS * pxPerS)}
+            />
+          ) : undefined,
+        ),
+      ),
+    true,
+  ).out
+  const musicLane = withLabels('music', () =>
+    shownFilm.audio.map((a) => {
+      const sound = pictures[a.src]
+      const lengthS = musicLengthS(a, sound?.durationS)
+      const label = sound?.name ?? t('film.snap.music')
+      const wave = sound?.peaks && sound.durationS ? waveformPath(sound.peaks, sound.durationS, a.inS, lengthS) : ''
+      return block(
+        a.id,
+        a.startS,
+        a.startS + a.durationS,
+        label,
+        t('timeline.music.description', { label, volume: Math.round(a.volume * 100) }),
+        BLOCK_KINDS.music,
+        ['start', 'move', 'end'],
+        undefined,
+        'music',
+        wave && (
+          <svg className="pointer-events-none absolute inset-0 size-full" viewBox={`0 0 ${a.durationS} 1`} preserveAspectRatio="none" aria-hidden="true">
+            <path className="fill-glacier opacity-55" d={wave} />
+            {sound?.beats && (
+              <path
+                className="fill-none stroke-glacier stroke-1 opacity-55 [vector-effect:non-scaling-stroke]"
+                d={beatTicksPath(sound.beats, a.inS, lengthS)}
+              />
+            )}
+          </svg>
+        ),
+      )
+    }),
+  ).out
 
-  return { isFolded, isLocked, emptyLanes, railStyle, rowsHeight, laneProps, laneRows, flightStart, flightEnd, ticks, lanes, stagesLane, cameraLane, nightsLane, speedLane, textsLane, mediaLane, musicLane, flightText, flightLabel, paramKeyDot }
+  return {
+    isFolded,
+    isLocked,
+    emptyLanes,
+    railStyle,
+    rowsHeight,
+    laneProps,
+    laneRows,
+    flightStart,
+    flightEnd,
+    ticks,
+    lanes,
+    stagesLane,
+    cameraLane,
+    nightsLane,
+    speedLane,
+    textsLane,
+    mediaLane,
+    musicLane,
+    flightText,
+    flightLabel,
+    paramKeyDot,
+  }
 }

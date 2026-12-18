@@ -30,9 +30,7 @@ export const EMPTY_TERRAIN_STATS: TerrainStats = { visibleTiles: 0, loadedTiles:
 
 /** True when `inner` lies entirely inside `outer` (no antimeridian handling). */
 export function boundsContain(outer: LonLatBounds, inner: LonLatBounds): boolean {
-  return (
-    inner.west >= outer.west && inner.east <= outer.east && inner.south >= outer.south && inner.north <= outer.north
-  )
+  return inner.west >= outer.west && inner.east <= outer.east && inner.south >= outer.south && inner.north <= outer.north
 }
 
 /** Area of the engine; with a detail area, the rest of `area` stays coarse (`OUTER_MAX_ZOOM` of terrain/engine.ts). */
@@ -76,10 +74,7 @@ export function statsEqual(a: TerrainStats, b: TerrainStats): boolean {
 }
 
 /** The subset of engine options that is driven by the user settings. */
-export type EngineSettingsOptions = Pick<
-  TerrainEngineOptions,
-  'terrain' | 'imagery' | 'imageryZoomOffset' | 'exaggeration' | 'demClean'
->
+export type EngineSettingsOptions = Pick<TerrainEngineOptions, 'terrain' | 'imagery' | 'imageryZoomOffset' | 'exaggeration' | 'demClean'>
 
 export function engineOptionsFromSettings(settings: Settings): EngineSettingsOptions {
   return {
@@ -93,10 +88,7 @@ export function engineOptionsFromSettings(settings: Settings): EngineSettingsOpt
 }
 
 /** Keys of `next` whose value differs from `prev` (sources compared by id), or null when nothing changed. */
-export function diffEngineOptions(
-  prev: EngineSettingsOptions,
-  next: EngineSettingsOptions,
-): Partial<EngineSettingsOptions> | null {
+export function diffEngineOptions(prev: EngineSettingsOptions, next: EngineSettingsOptions): Partial<EngineSettingsOptions> | null {
   const partial: Partial<EngineSettingsOptions> = {}
   let changed = false
   if (prev.terrain.id !== next.terrain.id) {
@@ -121,4 +113,3 @@ export function diffEngineOptions(
   }
   return changed ? partial : null
 }
-

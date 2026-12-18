@@ -453,8 +453,7 @@ export function figureHeading(
   // the side the figure had `k` of the way from a turn ago (0) to now (1), the view blended between the two
   const was = samplePath(path, distanceAt(timeS - FIGURE_TURN_S))
   frame.toLocal(was.lon, was.lat, height, pastMarker)
-  const sideAtK = (k: number) =>
-    side(timeS - (1 - k) * FIGURE_TURN_S, placeSideCamera(camera, before, k), sideMarker.lerpVectors(pastMarker, at, k))
+  const sideAtK = (k: number) => side(timeS - (1 - k) * FIGURE_TURN_S, placeSideCamera(camera, before, k), sideMarker.lerpVectors(pastMarker, at, k))
   if (sideAtK(0) === now) return { facing: now, lean }
   // changed within the turn: where, as a fraction k of the time since the camera of `before`
   let low = 0

@@ -17,7 +17,17 @@ import type { Settings } from '../state/store'
 import { findImageryDates, imageryDateKind, imageryDateValue, type ImageryDate, type ImageryDates } from '../terrain/imageryDates'
 import { TERRAIN_SOURCES, getImagerySource, groupImagerySources, loadCountryOutlines } from '../terrain/sources'
 import { centroid } from '../geo/lonLat'
-import { CLOUD_ALTITUDE_RANGE, CLOUD_WIND_RANGE, DEFAULT_CLOUDS, SEA_TOP_RANGE, WIND_DIRECTIONS, seaTopFor, type CloudMode, type CloudQuality, type SeaRender } from '../weather/sceneClouds'
+import {
+  CLOUD_ALTITUDE_RANGE,
+  CLOUD_WIND_RANGE,
+  DEFAULT_CLOUDS,
+  SEA_TOP_RANGE,
+  WIND_DIRECTIONS,
+  seaTopFor,
+  type CloudMode,
+  type CloudQuality,
+  type SeaRender,
+} from '../weather/sceneClouds'
 import { SNOW_LINE_RANGE, snowLineAtProgress, type SnowMode, type SnowUnknown } from '../weather/snowLine'
 import { useWeatherStore, weatherSeriesOf } from '../weather/store'
 import { NightSettings } from './NightSettings'
@@ -28,9 +38,24 @@ import { formatEv, formatNumber, formatPercent } from './format'
 import { Button, Checkbox, ColorField, DateField, Radio, RadioGroup, Select, Slider, Switch } from './primitives'
 
 const ZOOM_OFFSETS: { value: Settings['imageryZoomOffset']; label: string }[] = [
-  { value: 0, get label() { return t('offline.level.0') } },
-  { value: 1, get label() { return t('offline.level.1') } },
-  { value: 2, get label() { return t('offline.level.2') } },
+  {
+    value: 0,
+    get label() {
+      return t('offline.level.0')
+    },
+  },
+  {
+    value: 1,
+    get label() {
+      return t('offline.level.1')
+    },
+  },
+  {
+    value: 2,
+    get label() {
+      return t('offline.level.2')
+    },
+  },
 ]
 
 const EXAGGERATION_MIN = 1
@@ -135,11 +160,7 @@ function SunTimeControl() {
     <>
       <fieldset className="field min-w-0">
         <legend className="type-label mb-1">{t('light.sun.legend')}</legend>
-        <RadioGroup
-          aria-label={t('light.sun.legend')}
-          value={follows ? 'follow' : 'fixed'}
-          onChange={(mode) => setSetting('sunFromTrack', mode === 'follow')}
-        >
+        <RadioGroup aria-label={t('light.sun.legend')} value={follows ? 'follow' : 'fixed'} onChange={(mode) => setSetting('sunFromTrack', mode === 'follow')}>
           <Radio value="follow" disabled={!trackHasTime} aria-describedby={`${id}-sun-mode-hint`}>
             {t('light.sun.follow')}
           </Radio>
@@ -158,17 +179,13 @@ function SunTimeControl() {
         </p>
       </fieldset>
 
-      {sunKeyed && (
-        <p className="type-hint">{t(follows ? 'light.sun.keyedFollow' : 'light.sun.keyedFixed')}</p>
-      )}
+      {sunKeyed && <p className="type-hint">{t(follows ? 'light.sun.keyedFollow' : 'light.sun.keyedFixed')}</p>}
       {follows && sunKeyed && <PanelKeys target={{ kind: 'param', param: 'sunHour' }} />}
 
       {!follows && (
         <div className="field">
           <div className="flex items-center gap-1">
-            <span className="type-label">
-              {t('light.sun.solarHour')}
-            </span>
+            <span className="type-label">{t('light.sun.solarHour')}</span>
             <InfoTip text={solarTip} />
           </div>
           <Slider
@@ -232,11 +249,7 @@ function SunTimeControl() {
                 value={sunDate}
                 onChange={(day) => setSetting('sunDate', day)}
               />
-              {sunDate && (
-                <Button onClick={() => setSetting('sunDate', '')}>
-                  {t('light.sun.dayOfOuting')}
-                </Button>
-              )}
+              {sunDate && <Button onClick={() => setSetting('sunDate', '')}>{t('light.sun.dayOfOuting')}</Button>}
             </div>
           </div>
         </SettingRow>
@@ -246,19 +259,64 @@ function SunTimeControl() {
 }
 
 const CLOUD_MODE_OPTIONS: { value: CloudMode; label: string }[] = [
-  { value: 'meteo', get label() { return t('light.clouds.mode.meteo') } },
-  { value: 'manuel', get label() { return t('light.clouds.mode.manuel') } },
-  { value: 'mer', get label() { return t('light.clouds.mode.mer') } },
-  { value: 'aucun', get label() { return t('light.clouds.mode.aucun') } },
+  {
+    value: 'meteo',
+    get label() {
+      return t('light.clouds.mode.meteo')
+    },
+  },
+  {
+    value: 'manuel',
+    get label() {
+      return t('light.clouds.mode.manuel')
+    },
+  },
+  {
+    value: 'mer',
+    get label() {
+      return t('light.clouds.mode.mer')
+    },
+  },
+  {
+    value: 'aucun',
+    get label() {
+      return t('light.clouds.mode.aucun')
+    },
+  },
 ]
 const SEA_RENDER_OPTIONS: { value: SeaRender; label: string }[] = [
-  { value: 'volume', get label() { return t('light.clouds.render.volume') } },
-  { value: 'surface', get label() { return t('light.clouds.render.surface') } },
+  {
+    value: 'volume',
+    get label() {
+      return t('light.clouds.render.volume')
+    },
+  },
+  {
+    value: 'surface',
+    get label() {
+      return t('light.clouds.render.surface')
+    },
+  },
 ]
 const CLOUD_QUALITY_OPTIONS: { value: CloudQuality; label: string }[] = [
-  { value: 'low', get label() { return CLOUD_QUALITY_NAMES.low } },
-  { value: 'medium', get label() { return CLOUD_QUALITY_NAMES.medium } },
-  { value: 'high', get label() { return CLOUD_QUALITY_NAMES.high } },
+  {
+    value: 'low',
+    get label() {
+      return CLOUD_QUALITY_NAMES.low
+    },
+  },
+  {
+    value: 'medium',
+    get label() {
+      return CLOUD_QUALITY_NAMES.medium
+    },
+  },
+  {
+    value: 'high',
+    get label() {
+      return CLOUD_QUALITY_NAMES.high
+    },
+  },
 ]
 
 /** Label of a date of photos: the day they were taken, else the year (IGN) or the release (Esri without metadata). */
@@ -290,7 +348,8 @@ function ImageryDateControl() {
   const value = imageryDateValue(date, kind) === null ? '' : date
   const chosen = dates.find((d) => d.value === value)
   // a date chosen before its list was found here (another tab, a project reopened): the year for IGN, never the number of an Esri release
-  const valueLabel = value === '' ? latestLabel : chosen ? imageryDateLabel(chosen) : kind === 'ign' ? value.slice(kind.length + 1) : t('light.map.imageryDateOther')
+  const valueLabel =
+    value === '' ? latestLabel : chosen ? imageryDateLabel(chosen) : kind === 'ign' ? value.slice(kind.length + 1) : t('light.map.imageryDateOther')
   const find = () => {
     if (!at) return
     setSearch({ key, status: 'loading' })
@@ -351,16 +410,25 @@ function useImageryGroups() {
   const trackBounds = useAppStore((s) => s.tracks[0]?.bounds)
   const [, setLoaded] = useState(false)
   useEffect(() => {
-    loadCountryOutlines().then(() => setLoaded(true), () => undefined)
+    loadCountryOutlines().then(
+      () => setLoaded(true),
+      () => undefined,
+    )
   }, [])
   return groupImagerySources(trackBounds ? centroid(trackBounds) : undefined)
 }
 
 /** Headings of the imagery picker (`groupImagerySources`). */
 const IMAGERY_GROUP_LABELS = {
-  get photos() { return t('light.map.imageryPhotos') },
-  get maps() { return t('light.map.imageryMaps') },
-  get elsewhere() { return t('light.map.imageryElsewhere') },
+  get photos() {
+    return t('light.map.imageryPhotos')
+  },
+  get maps() {
+    return t('light.map.imageryMaps')
+  },
+  get elsewhere() {
+    return t('light.map.imageryElsewhere')
+  },
 }
 
 /**
@@ -387,7 +455,9 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
           aria-label={t('light.clouds.legend')}
           value={clouds.mode}
           // the top of the sea fits the track the first time; a top chosen since is kept
-          onChange={(mode) => set(mode === 'mer' && clouds.seaTopM === DEFAULT_CLOUDS.seaTopM ? { mode, seaTopM: seaTopFor(stats?.minEle, stats?.maxEle) } : { mode })}
+          onChange={(mode) =>
+            set(mode === 'mer' && clouds.seaTopM === DEFAULT_CLOUDS.seaTopM ? { mode, seaTopM: seaTopFor(stats?.minEle, stats?.maxEle) } : { mode })
+          }
         >
           {CLOUD_MODE_OPTIONS.map((option) => (
             <Radio key={option.value} value={option.value}>
@@ -403,9 +473,14 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
               : clouds.mode === 'mer'
                 ? t('light.clouds.hintSea')
                 : weatherReady
-                ? t('light.clouds.hintWeather')
-                : t('light.clouds.hintWaiting')}
-          {clouds.mode === 'meteo' && !weatherReady && <> <SectionLink title="shell.section.weather" /></>}
+                  ? t('light.clouds.hintWeather')
+                  : t('light.clouds.hintWaiting')}
+          {clouds.mode === 'meteo' && !weatherReady && (
+            <>
+              {' '}
+              <SectionLink title="shell.section.weather" />
+            </>
+          )}
         </p>
       </fieldset>
 
@@ -416,7 +491,7 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
           max={1}
           step={0.05}
           value={clouds.coverage}
-            defaultValue={DEFAULT_SETTINGS.clouds.coverage}
+          defaultValue={DEFAULT_SETTINGS.clouds.coverage}
           format={formatPercent}
           onChange={(coverage) => set({ coverage })}
         />
@@ -428,7 +503,7 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
           tip={t('light.clouds.seaTopTip')}
           {...SEA_TOP_RANGE}
           value={clouds.seaTopM}
-            defaultValue={DEFAULT_SETTINGS.clouds.seaTopM}
+          defaultValue={DEFAULT_SETTINGS.clouds.seaTopM}
           format={(v) => `${formatNumber(v)} m`}
           onChange={(seaTopM) => set({ seaTopM })}
         />
@@ -480,11 +555,7 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
                 </Radio>
               ))}
             </RadioGroup>
-            <p className="type-hint">
-              {clouds.seaRender === 'surface'
-                ? t('light.clouds.hintSurface')
-                : t('light.clouds.hintVolume')}
-            </p>
+            <p className="type-hint">{clouds.seaRender === 'surface' ? t('light.clouds.hintSurface') : t('light.clouds.hintVolume')}</p>
           </fieldset>
         </SettingRow>
       )}
@@ -503,12 +574,7 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
       )}
 
       {clouds.mode !== 'aucun' && !(clouds.mode === 'mer' && clouds.seaRender === 'surface') && (
-        <SettingRow
-          label={t('light.clouds.quality')}
-          value={qualityLabel}
-          paths={['clouds.quality']}
-          preset="clouds"
-        >
+        <SettingRow label={t('light.clouds.quality')} value={qualityLabel} paths={['clouds.quality']} preset="clouds">
           <div className="field">
             <div className="flex items-center gap-1">
               <label className="type-label" htmlFor={`${id}-clouds-quality`}>
@@ -522,11 +588,7 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
               options={[{ value: 'auto', label: t('light.clouds.qualityAuto', { quality: qualityLabel ?? '' }) }, ...CLOUD_QUALITY_OPTIONS]}
               onChange={(quality) => set({ quality })}
             />
-            {clouds.quality !== 'auto' && (
-              <Button onClick={() => set({ quality: 'auto' })}>
-                {t('light.clouds.backToPreset')}
-              </Button>
-            )}
+            {clouds.quality !== 'auto' && <Button onClick={() => set({ quality: 'auto' })}>{t('light.clouds.backToPreset')}</Button>}
           </div>
         </SettingRow>
       )}
@@ -545,12 +607,7 @@ function WaterControl() {
   return (
     <>
       <div className="flex items-center gap-1">
-        <Checkbox
-          id={`${id}-water`}
-          checked={water.enabled && !bilan}
-          disabled={bilan}
-          onChange={(on) => setSetting('water', { ...water, enabled: on })}
-        >
+        <Checkbox id={`${id}-water`} checked={water.enabled && !bilan} disabled={bilan} onChange={(on) => setSetting('water', { ...water, enabled: on })}>
           {t('light.water.enable')}
         </Checkbox>
         <InfoTip text={t('light.water.tip')} />
@@ -618,22 +675,14 @@ function DemCleanControl() {
   return (
     <>
       <div className="flex items-center gap-1">
-        <Checkbox
-          id={`${id}-clean`}
-          checked={demClean.enabled}
-          onChange={(on) => setSetting('demClean', { ...demClean, enabled: on })}
-        >
+        <Checkbox id={`${id}-clean`} checked={demClean.enabled} onChange={(on) => setSetting('demClean', { ...demClean, enabled: on })}>
           {t('light.demClean.enable')}
         </Checkbox>
         <InfoTip text={t('light.demClean.tip')} />
       </div>
       {demClean.enabled && (
         <div className="flex items-center gap-1">
-          <Checkbox
-            id={`${id}-sea`}
-            checked={demClean.seaToZero}
-            onChange={(on) => setSetting('demClean', { ...demClean, seaToZero: on })}
-          >
+          <Checkbox id={`${id}-sea`} checked={demClean.seaToZero} onChange={(on) => setSetting('demClean', { ...demClean, seaToZero: on })}>
             {t('light.demClean.seaToZero')}
           </Checkbox>
           <InfoTip text={t('light.demClean.seaToZeroTip')} />
@@ -658,7 +707,11 @@ export function MapSettings() {
   return (
     <>
       {/* the imagery source is left out of the marker: the import picks it per region (IGN, swisstopo) */}
-      <PanelSection title={t('light.map.background')} summary={getImagerySource(settings.imagerySourceId).name} keys={['imageryZoomOffset', 'imageryVivid', 'water', 'forest']}>
+      <PanelSection
+        title={t('light.map.background')}
+        summary={getImagerySource(settings.imagerySourceId).name}
+        keys={['imageryZoomOffset', 'imageryVivid', 'water', 'forest']}
+      >
         <div className="field">
           <label className="type-label" htmlFor={imageryId}>
             {t('light.map.imagery')}
@@ -715,18 +768,24 @@ export function MapSettings() {
               value={settings.imageryZoomOffset}
               onChange={(offset) => setSetting('imageryZoomOffset', offset)}
             >
-              {ZOOM_OFFSETS.filter((option) => option.value <= deviceBudget().maxImageryZoomOffset || option.value === settings.imageryZoomOffset).map((option) => (
-                <Radio key={option.value} value={option.value}>
-                  {option.label}
-                </Radio>
-              ))}
+              {ZOOM_OFFSETS.filter((option) => option.value <= deviceBudget().maxImageryZoomOffset || option.value === settings.imageryZoomOffset).map(
+                (option) => (
+                  <Radio key={option.value} value={option.value}>
+                    {option.label}
+                  </Radio>
+                ),
+              )}
             </RadioGroup>
             <p className="type-hint">{t('light.map.imageryDetailHint')}</p>
           </fieldset>
         </SettingRow>
       </PanelSection>
 
-      <PanelSection title={t('light.map.terrain')} summary={`${t('light.map.exaggeration')} ×${formatNumber(settings.exaggeration, 1)}`} keys={['exaggeration', 'demClean', 'terrainSourceId']}>
+      <PanelSection
+        title={t('light.map.terrain')}
+        summary={`${t('light.map.exaggeration')} ×${formatNumber(settings.exaggeration, 1)}`}
+        keys={['exaggeration', 'demClean', 'terrainSourceId']}
+      >
         <SettingRow label={t('light.map.terrainSource')} value={terrainName} paths={['terrainSourceId']} min="expert">
           <div className="field">
             <label className="type-label" htmlFor={terrainId}>
@@ -748,7 +807,7 @@ export function MapSettings() {
           max={EXAGGERATION_MAX}
           step={EXAGGERATION_STEP}
           value={settings.exaggeration}
-            defaultValue={DEFAULT_SETTINGS.exaggeration}
+          defaultValue={DEFAULT_SETTINGS.exaggeration}
           format={(v) => `×${formatNumber(v, 1)}`}
           onChange={(exaggeration) => setSetting('exaggeration', exaggeration)}
           wide={false}
@@ -778,7 +837,9 @@ function ContoursSection() {
       keys={['contours']}
     >
       <div className="flex items-center gap-1">
-        <Switch checked={contours.enabled} onChange={(enabled) => update({ enabled })}>{t('light.map.contours')}</Switch>
+        <Switch checked={contours.enabled} onChange={(enabled) => update({ enabled })}>
+          {t('light.map.contours')}
+        </Switch>
         <InfoTip text={t('light.map.contoursTip')} />
       </div>
       {contours.enabled && (
@@ -800,7 +861,9 @@ function ContoursSection() {
             onChange={(opacity) => update({ opacity })}
           />
           <div className="field">
-            <label className="type-label" htmlFor={`${id}-contour-color`}>{t('light.map.contoursColor')}</label>
+            <label className="type-label" htmlFor={`${id}-contour-color`}>
+              {t('light.map.contoursColor')}
+            </label>
             <ColorField id={`${id}-contour-color`} label={t('light.map.contoursColor')} value={contours.color} onChange={(color) => update({ color })} />
           </div>
         </>
@@ -826,9 +889,24 @@ function AtmosphereOffHint({ what }: { what: 'clouds' | 'scene' }) {
 }
 
 const SNOW_MODE_OPTIONS: { value: SnowMode; label: string }[] = [
-  { value: 'meteo', get label() { return t('light.snow.mode.meteo') } },
-  { value: 'manuelle', get label() { return t('light.snow.mode.manuelle') } },
-  { value: 'aucune', get label() { return t('light.snow.mode.aucune') } },
+  {
+    value: 'meteo',
+    get label() {
+      return t('light.snow.mode.meteo')
+    },
+  },
+  {
+    value: 'manuelle',
+    get label() {
+      return t('light.snow.mode.manuelle')
+    },
+  },
+  {
+    value: 'aucune',
+    get label() {
+      return t('light.snow.mode.aucune')
+    },
+  },
 ]
 
 /** What the weather gives at the start of the first track: the snow line rounded to 50 m, or none and why. */
@@ -870,14 +948,14 @@ function SnowControl() {
               : bilan
                 ? t('light.snow.hintBilan')
                 : !weatherEnabled
-                ? t('light.snow.hintOff')
-                : !weatherReady
-                  ? t('light.snow.hintWaiting')
-                  : unknown
-                    ? t(unknown === 'altitude' ? 'light.snow.hintNoAltitude' : 'light.snow.hintNoData')
-                    : lineM === null
-                      ? t('light.snow.hintNoSnow')
-                      : t('light.snow.hintWeather', { altitude: formatNumber(lineM) })}
+                  ? t('light.snow.hintOff')
+                  : !weatherReady
+                    ? t('light.snow.hintWaiting')
+                    : unknown
+                      ? t(unknown === 'altitude' ? 'light.snow.hintNoAltitude' : 'light.snow.hintNoData')
+                      : lineM === null
+                        ? t('light.snow.hintNoSnow')
+                        : t('light.snow.hintWeather', { altitude: formatNumber(lineM) })}
         </p>
         {snow.mode === 'meteo' && (
           <p className="type-hint">
@@ -892,7 +970,7 @@ function SnowControl() {
           label={t('light.snow.line')}
           {...SNOW_LINE_RANGE}
           value={snow.lineM}
-            defaultValue={DEFAULT_SETTINGS.snow.lineM}
+          defaultValue={DEFAULT_SETTINGS.snow.lineM}
           format={(v) => `${formatNumber(v)} m`}
           onChange={(lineM) => setSetting('snow', { ...snow, lineM })}
         />
@@ -920,7 +998,9 @@ export function WeatherSettings() {
 
       <PanelSection
         title={t('light.weather.rainMist')}
-        summary={atmosphere && weatherReady ? (weatherScene.enabled ? `${t('common.on')} · ${formatPercent(weatherScene.strength)}` : t('common.off')) : undefined}
+        summary={
+          atmosphere && weatherReady ? (weatherScene.enabled ? `${t('common.on')} · ${formatPercent(weatherScene.strength)}` : t('common.off')) : undefined
+        }
         keys={['weatherScene']}
         min="expert"
       >
@@ -932,11 +1012,7 @@ export function WeatherSettings() {
           </p>
         ) : (
           <>
-            <Switch
-              id={`${id}-weather-scene`}
-              checked={weatherScene.enabled}
-              onChange={(on) => setSetting('weatherScene', { ...weatherScene, enabled: on })}
-            >
+            <Switch id={`${id}-weather-scene`} checked={weatherScene.enabled} onChange={(on) => setSetting('weatherScene', { ...weatherScene, enabled: on })}>
               {t('light.weather.scene')}
             </Switch>
             {weatherScene.enabled && (
@@ -970,7 +1046,9 @@ export function LightSettings() {
   const shadows = useAppStore((s) => s.settings.shadows)
   const cloudShadows = useAppStore((s) => s.settings.cloudShadows)
   // the shadows fall from clouds in volume: none with « Aucun » nor with a sea of clouds drawn as a flat layer
-  const noCloudVolume = useAppStore((s) => s.settings.clouds.mode === 'aucun' || (s.settings.clouds.mode === 'mer' && s.settings.clouds.seaRender === 'surface'))
+  const noCloudVolume = useAppStore(
+    (s) => s.settings.clouds.mode === 'aucun' || (s.settings.clouds.mode === 'mer' && s.settings.clouds.seaRender === 'surface'),
+  )
   // clouds of the weather of the day, which is not loaded: none are drawn yet
   const meteoClouds = useAppStore((s) => s.settings.clouds.mode === 'meteo')
   const weatherReady = useWeatherReady()
@@ -989,15 +1067,26 @@ export function LightSettings() {
         keys={['atmosphere', 'shadows', 'cloudShadows', 'nightLightEv']}
         min="expert"
       >
-        <Switch id={`${id}-atmosphere`} checked={atmosphere} onChange={(on) => setSetting('atmosphere', on)}>{t('light.atmosphere.enable')}</Switch>
+        <Switch id={`${id}-atmosphere`} checked={atmosphere} onChange={(on) => setSetting('atmosphere', on)}>
+          {t('light.atmosphere.enable')}
+        </Switch>
 
         {atmosphere && (
-          <Checkbox id={`${id}-shadows`} checked={shadows} onChange={(on) => setSetting('shadows', on)}>{t('light.atmosphere.shadows')}</Checkbox>
+          <Checkbox id={`${id}-shadows`} checked={shadows} onChange={(on) => setSetting('shadows', on)}>
+            {t('light.atmosphere.shadows')}
+          </Checkbox>
         )}
 
         {atmosphere && (
           <>
-            <Checkbox id={`${id}-cloud-shadows`} checked={cloudShadows} disabled={noCloudVolume || waitingWeather} onChange={(on) => setSetting('cloudShadows', on)}>{t('light.atmosphere.cloudShadows')}</Checkbox>
+            <Checkbox
+              id={`${id}-cloud-shadows`}
+              checked={cloudShadows}
+              disabled={noCloudVolume || waitingWeather}
+              onChange={(on) => setSetting('cloudShadows', on)}
+            >
+              {t('light.atmosphere.cloudShadows')}
+            </Checkbox>
             {noCloudVolume && (
               <p className="type-hint">
                 {t('light.atmosphere.cloudShadowsNone')} <SectionLink title="light.weather.clouds" />
@@ -1027,12 +1116,12 @@ export function LightSettings() {
         )}
       </PanelSection>
 
-      <PanelSection title={t('light.atmosphere.sun')} summary={sunFromTrack ? t('light.sun.follow') : `${t('light.sun.fixed')} · ${formatHour(sunHour)}`} keys={['sunFromTrack', 'sunHour', 'sunDate']}>
-        {atmosphere ? (
-          <SunTimeControl />
-        ) : (
-          <p className="type-hint">{t('light.atmosphere.sunOff')}</p>
-        )}
+      <PanelSection
+        title={t('light.atmosphere.sun')}
+        summary={sunFromTrack ? t('light.sun.follow') : `${t('light.sun.fixed')} · ${formatHour(sunHour)}`}
+        keys={['sunFromTrack', 'sunHour', 'sunDate']}
+      >
+        {atmosphere ? <SunTimeControl /> : <p className="type-hint">{t('light.atmosphere.sunOff')}</p>}
       </PanelSection>
 
       <NightSettings />

@@ -2,17 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { TrackPoint } from '../core/types'
 import { buildTrackPath } from '../flyover/path'
 import { buildTrack } from '../import/stats'
-import {
-  BAND_PATCHY_M,
-  BAND_SETTLED_M,
-  DEFAULT_SNOW,
-  MANUAL_BAND_M,
-  isValidSnow,
-  resolveSnow,
-  snowLineAt,
-  snowLineAtProgress,
-  snowOfDay,
-} from './snowLine'
+import { BAND_PATCHY_M, BAND_SETTLED_M, DEFAULT_SNOW, MANUAL_BAND_M, isValidSnow, resolveSnow, snowLineAt, snowLineAtProgress, snowOfDay } from './snowLine'
 import { WEATHER_VARIABLES, type WeatherSeries, type WeatherVariable } from './series'
 
 const day = (value: number, hours = 24) => new Array<number>(hours).fill(value)
@@ -124,7 +114,20 @@ describe('snowLineAtProgress', () => {
   })
 
   it('has nothing for an untimed track', () => {
-    const untimed = buildTrackPath(buildTrack({ name: 't', source: 'gpx', segments: [{ points: [{ lon: 6.8, lat: 45.9 }, { lon: 6.9, lat: 45.9 }] }] }))
+    const untimed = buildTrackPath(
+      buildTrack({
+        name: 't',
+        source: 'gpx',
+        segments: [
+          {
+            points: [
+              { lon: 6.8, lat: 45.9 },
+              { lon: 6.9, lat: 45.9 },
+            ],
+          },
+        ],
+      }),
+    )
     expect(snowLineAtProgress(series(), untimed, 0.5).line).toBeNull()
   })
 })

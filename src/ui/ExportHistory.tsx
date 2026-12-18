@@ -1,16 +1,7 @@
 import { useState } from 'react'
 import { useBatchStore } from '../export/batch'
 import { useT, t } from '../i18n'
-import {
-  OUTCOME_LABELS,
-  entryDetails,
-  formatSpeed,
-  formatWall,
-  formatWhen,
-  reuseSettings,
-  settingsDetails,
-  settingsSummary,
-} from '../export/history'
+import { OUTCOME_LABELS, entryDetails, formatSpeed, formatWall, formatWhen, reuseSettings, settingsDetails, settingsSummary } from '../export/history'
 import type { HistoryEntry } from '../export/history'
 import { useExportHistory } from '../export/historyStore'
 import { isExportBusy, useExportStore } from '../export/store'
@@ -61,7 +52,10 @@ function Rows({ rows }: { rows: { label: string; value: string }[] }) {
 function Entry({ entry, busy }: { entry: HistoryEntry; busy: boolean }) {
   const t = useT()
   const remove = useExportHistory((s) => s.remove)
-  const outcome = entry.outcome === 'error' && entry.error ? t('export.history.outcomeError', { outcome: OUTCOME_LABELS.error, error: entry.error }) : OUTCOME_LABELS[entry.outcome]
+  const outcome =
+    entry.outcome === 'error' && entry.error
+      ? t('export.history.outcomeError', { outcome: OUTCOME_LABELS.error, error: entry.error })
+      : OUTCOME_LABELS[entry.outcome]
   const speed = formatSpeed(entry)
   return (
     <li className="border-t border-edge" data-testid="history-item">
@@ -73,7 +67,9 @@ function Entry({ entry, busy }: { entry: HistoryEntry; busy: boolean }) {
         head={
           <>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="type-label truncate" data-testid="history-name">{entry.name}</span>
+              <span className="type-label truncate" data-testid="history-name">
+                {entry.name}
+              </span>
               <span className={ENTRY_META} data-testid="history-meta">
                 {formatWhen(entry.at)} · {outcome} · {formatWall(entry.wallMs)}
                 {speed && ` · ${speed}`}
@@ -95,9 +91,7 @@ function Entry({ entry, busy }: { entry: HistoryEntry; busy: boolean }) {
           <Button onClick={() => reuse(entry)} disabled={busy}>
             {t('export.history.reuse')}
           </Button>
-          <Button onClick={() => remove(entry.id)}>
-            {t('export.history.delete')}
-          </Button>
+          <Button onClick={() => remove(entry.id)}>{t('export.history.delete')}</Button>
         </div>
       </Disclosure>
     </li>
@@ -152,14 +146,10 @@ export function ExportHistory() {
                 >
                   {t('export.history.clearConfirm')}
                 </Button>
-                <Button onClick={() => setConfirming(false)}>
-                  {t('common.cancel')}
-                </Button>
+                <Button onClick={() => setConfirming(false)}>{t('common.cancel')}</Button>
               </div>
             ) : (
-              <Button onClick={() => setConfirming(true)}>
-                {t('export.history.clear')}
-              </Button>
+              <Button onClick={() => setConfirming(true)}>{t('export.history.clear')}</Button>
             )}
           </>
         )}

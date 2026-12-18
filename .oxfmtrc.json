@@ -1,0 +1,6 @@
+{
+  "printWidth": 160,
+  "semi": false,
+  "singleQuote": true,
+  "ignorePatterns": ["**/*.md", "**/*.html", "**/*.json", "**/*.css", "**/*.yml", "**/*.yaml", "**/*.toml", "dist", "src-tauri", "public", "docs"]
+}

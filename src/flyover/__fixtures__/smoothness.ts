@@ -39,12 +39,7 @@ const toXY = (lon: number, lat: number) => ({ x: (lon - ORIGIN.lon) * M_PER_DEG 
 /** Mountains (±500 m over ~8 km), hills (±200 m over ~1.5 km) and bumps (±15 m over ~150 m); metres. */
 export function hillyHeight(lon: number, lat: number): number {
   const { x, y } = toXY(lon, lat)
-  return (
-    700 +
-    500 * Math.sin(x / 7_000) * Math.cos(y / 9_000) +
-    200 * Math.sin(x / 1_300 + y / 1_700) +
-    15 * Math.sin(x / 150) * Math.cos(y / 170)
-  )
+  return 700 + 500 * Math.sin(x / 7_000) * Math.cos(y / 9_000) + 200 * Math.sin(x / 1_300 + y / 1_700) + 15 * Math.sin(x / 150) * Math.cos(y / 170)
 }
 
 export const hillySampler: HeightSampler = (lon, lat) => hillyHeight(lon, lat)
@@ -111,7 +106,7 @@ export function curvyOuting(lengthKm = 540, nights = 8, seed = 7): Track {
     const at = toLonLat(xs[i] + (rnd() - 0.5) * 2 * noiseM, ys[i] + (rnd() - 0.5) * 2 * noiseM)
     points.push({ lon: at.lon, lat: at.lat, time: t })
   }
-  for (let i = 0; i < total; ) {
+  for (let i = 0; i < total;) {
     record(i, 4)
     if (rest < restAt.length && i >= restAt[rest]) {
       const restS = 3_600 + rnd() * 4 * 3_600
@@ -222,7 +217,10 @@ export function motionOf(frames: readonly Placement[], dtS: number): MotionStats
   for (let i = 0; i + 1 < frames.length; i++) {
     vel.push(frames[i + 1].position.clone().sub(frames[i].position).divideScalar(dtS))
     const a = frames[i].target.clone().sub(frames[i].position).normalize()
-    const b = frames[i + 1].target.clone().sub(frames[i + 1].position).normalize()
+    const b = frames[i + 1].target
+      .clone()
+      .sub(frames[i + 1].position)
+      .normalize()
     const axis = a.clone().cross(b)
     const angle = Math.atan2(axis.length(), a.dot(b))
     omega.push(axis.normalize().multiplyScalar(angle / dtS))
@@ -234,10 +232,18 @@ export function motionOf(frames: readonly Placement[], dtS: number): MotionStats
     out.accel.push(vel[i + 1].clone().sub(vel[i]).length() / dtS)
     out.turnAccel.push(omega[i + 1].clone().sub(omega[i]).length() / dtS / DEG)
     if (i + 2 >= vel.length) continue
-    const jerk = vel[i + 2].clone().sub(vel[i + 1]).sub(vel[i + 1].clone().sub(vel[i])).divideScalar(dtS * dtS)
+    const jerk = vel[i + 2]
+      .clone()
+      .sub(vel[i + 1])
+      .sub(vel[i + 1].clone().sub(vel[i]))
+      .divideScalar(dtS * dtS)
     out.jerk.push(jerk.length())
     out.climbJerk.push(Math.abs(jerk.y))
-    const look = frames[i + 1].target.clone().sub(frames[i + 1].position).setY(0).normalize()
+    const look = frames[i + 1].target
+      .clone()
+      .sub(frames[i + 1].position)
+      .setY(0)
+      .normalize()
     out.lateralJerk.push(Math.abs(jerk.x * -look.z + jerk.z * look.x))
   }
   return out

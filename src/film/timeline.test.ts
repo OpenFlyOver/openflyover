@@ -4,7 +4,17 @@ import { DEFAULT_PACING } from '../flyover/pacing'
 import { buildTrack } from '../import/stats'
 import { buildFilmClock } from './clock'
 import type { FilmClockInput } from './clock'
-import { AUDIO_DEFAULTS, AUTO_STOP_S, DEFAULT_FILM, MEDIA_DEFAULTS, MIN_SPEED_SPAN_M, SITUATION_DURATION_S, VIDEO_SOUND_DEFAULTS, clipTimeS, isValidFilm } from './model'
+import {
+  AUDIO_DEFAULTS,
+  AUTO_STOP_S,
+  DEFAULT_FILM,
+  MEDIA_DEFAULTS,
+  MIN_SPEED_SPAN_M,
+  SITUATION_DURATION_S,
+  VIDEO_SOUND_DEFAULTS,
+  clipTimeS,
+  isValidFilm,
+} from './model'
 import type { Film, FilmAudio, FilmMedia, FilmSpeed, FilmStop, FilmText } from './model'
 import {
   copyBlocks,
@@ -161,7 +171,12 @@ describe('timeline scale', () => {
   })
 
   it('ends the content at the end of the film: a film that fits the view never scrolls', () => {
-    for (const [viewW, totalS] of [[1000, 30], [973, 7], [1280, 600], [640, 31.3]]) {
+    for (const [viewW, totalS] of [
+      [1000, 30],
+      [973, 7],
+      [1280, 600],
+      [640, 31.3],
+    ]) {
       const pad = 10
       const fit = fitPxPerS(viewW - 2 * pad, totalS)
       expect(timelineContentWidth(viewW, totalS, fit, pad)).toBe(viewW)
@@ -729,7 +744,10 @@ describe('music', () => {
   const ctx = (patch: Partial<DragContext> = {}) => contextOf(withMusic, { audioFileS: (src) => (src === 'audio-1' ? 60 : undefined), ...patch })
 
   it('adds whole files one after the other, after the music already there, valid', () => {
-    const first = addMusic(film, [{ src: 'audio-1', fileS: 95.5 }, { src: 'audio-2', fileS: 30 }])
+    const first = addMusic(film, [
+      { src: 'audio-1', fileS: 95.5 },
+      { src: 'audio-2', fileS: 30 },
+    ])
     expect(first.ids).toEqual(['music-1', 'music-2'])
     expect(first.film.audio).toEqual([
       { id: 'music-1', src: 'audio-1', startS: 0, durationS: 95.5, inS: 0, ...AUDIO_DEFAULTS },
@@ -846,7 +864,17 @@ describe('camera keys', () => {
     const keyed = c.film
     const ids = [a.id, b.id, c.id]
     const clockOf = (f: Film) =>
-      buildFilmClock({ opening: f.opening, closing: f.closing, stops: f.stops, cameraKeys: f.cameraKeys, paramKeys: f.paramKeys, markerKeys: f.markerKeys, lengthM: L, durationS: D, pacing: { ...DEFAULT_PACING, keepDuration: false } })
+      buildFilmClock({
+        opening: f.opening,
+        closing: f.closing,
+        stops: f.stops,
+        cameraKeys: f.cameraKeys,
+        paramKeys: f.paramKeys,
+        markerKeys: f.markerKeys,
+        lengthM: L,
+        durationS: D,
+        pacing: { ...DEFAULT_PACING, keepDuration: false },
+      })
     const timesOf = (f: Film) => {
       const clock = clockOf(f)
       return [...clock.cameraKeys, ...clock.paramKeys, ...clock.markerKeys].map((k) => k.timeS)
@@ -1003,7 +1031,12 @@ describe('free texts and media follow their place on the route', () => {
       pacing: { ...DEFAULT_PACING, keepDuration: false },
     })
   const progressOf = (f: Film, id: string) => clockOfFilm(f).progressAtTime((f.texts.find((t) => t.id === id) ?? f.media.find((m) => m.id === id)!).startS)
-  const placed: Film = { ...film, texts: [text('in-opening', 2), text('on-route', 30, 2)], media: [photo('photo-on-route', 40)], audio: [{ id: 'audio-1', src: 'song-1', startS: 20, durationS: 10, inS: 0, volume: 1, fadeInS: 0.5, fadeOutS: 2 }] }
+  const placed: Film = {
+    ...film,
+    texts: [text('in-opening', 2), text('on-route', 30, 2)],
+    media: [photo('photo-on-route', 40)],
+    audio: [{ id: 'audio-1', src: 'song-1', startS: 20, durationS: 10, inS: 0, volume: 1, fadeInS: 0.5, fadeOutS: 2 }],
+  }
 
   it('a slowed portion before them delays them, their duration and the music unchanged', () => {
     const slowed = followStops(placed, { ...placed, speeds: [{ id: 'speed-1', fromM: 500, toM: 1500, factor: 0.5 }] }, clockOfFilm)
@@ -1058,7 +1091,15 @@ describe('followScroll', () => {
 describe('duplicate and split', () => {
   const text = { id: 'text-1', startS: 2, durationS: 4, text: 'Col', anchor: 'bottom-center' as const, size: 1, stopId: 'stop-1' }
   const photo = { id: 'media-1', startS: 10, durationS: 5, kind: 'image' as const, src: 'a', ...MEDIA_DEFAULTS }
-  const film: Film = { ...DEFAULT_FILM, texts: [text], media: [photo, { ...photo, id: 'media-2', kind: 'video', startS: 20 }, { ...photo, id: 'media-3', startS: 30, sync: { atMs: 0, offsetS: 0, follow: true } as never }] }
+  const film: Film = {
+    ...DEFAULT_FILM,
+    texts: [text],
+    media: [
+      photo,
+      { ...photo, id: 'media-2', kind: 'video', startS: 20 },
+      { ...photo, id: 'media-3', startS: 30, sync: { atMs: 0, offsetS: 0, follow: true } as never },
+    ],
+  }
 
   it('duplicate a text or a medium just after it, with its own id and no stop', () => {
     const copy = duplicateFilmItem(film, 'text-1')
@@ -1074,10 +1115,21 @@ describe('duplicate and split', () => {
 
   it('split a text or a photo in two at the playhead, each piece at least 0.5 s', () => {
     const cut = splitFilmItem(film, 'text-1', 3.5)
-    expect(cut?.film.texts.map((t) => [t.id, t.startS, t.durationS])).toEqual([['text-1', 2, 1.5], [cut?.id, 3.5, 2.5]])
+    expect(cut?.film.texts.map((t) => [t.id, t.startS, t.durationS])).toEqual([
+      ['text-1', 2, 1.5],
+      [cut?.id, 3.5, 2.5],
+    ])
     expect(cut?.film.texts[1].stopId).toBeUndefined()
     expect(cut?.film.texts[0].stopId).toBe('stop-1')
-    expect(splitFilmItem(film, 'media-1', 12)?.film.media.slice(0, 1).concat(splitFilmItem(film, 'media-1', 12)?.film.media.slice(-1) ?? []).map((m) => [m.startS, m.durationS])).toEqual([[10, 2], [12, 3]])
+    expect(
+      splitFilmItem(film, 'media-1', 12)
+        ?.film.media.slice(0, 1)
+        .concat(splitFilmItem(film, 'media-1', 12)?.film.media.slice(-1) ?? [])
+        .map((m) => [m.startS, m.durationS]),
+    ).toEqual([
+      [10, 2],
+      [12, 3],
+    ])
     // outside, too near an edge, a video, a synced photo: none
     expect(splitFilmItem(film, 'text-1', 1)).toBeNull()
     expect(splitFilmItem(film, 'text-1', 2.3)).toBeNull()
@@ -1108,7 +1160,7 @@ describe('zoomToSpan', () => {
   it('a stretch fills the view with its margin, centred', () => {
     const { zoom, scrollLeft } = zoomToSpan(40, 50, 600, 100, 10)
     // 10 s plus 15 % at each side = 13 s over 600 px
-    expect((fit * zoom) * 13).toBeCloseTo(600, 6)
+    expect(fit * zoom * 13).toBeCloseTo(600, 6)
     // the middle of the stretch (45 s) is the middle of the view
     expect(10 + 45 * fit * zoom - scrollLeft).toBeCloseTo(300, 6)
   })
@@ -1144,7 +1196,15 @@ describe('snap groups', () => {
 })
 
 describe('blocks as a group', () => {
-  const text = (id: string, startS: number, durationS: number, extra: Partial<FilmText> = {}): FilmText => ({ id, startS, durationS, text: id, anchor: 'bottom-center', size: 1, ...extra })
+  const text = (id: string, startS: number, durationS: number, extra: Partial<FilmText> = {}): FilmText => ({
+    id,
+    startS,
+    durationS,
+    text: id,
+    anchor: 'bottom-center',
+    size: 1,
+    ...extra,
+  })
   const photo = (id: string, startS: number, durationS: number): FilmMedia => ({ id, startS, durationS, kind: 'image', src: `src-${id}`, ...MEDIA_DEFAULTS })
   const music = (id: string, startS: number, durationS: number): FilmAudio => ({ id, startS, durationS, src: `snd-${id}`, ...AUDIO_DEFAULTS, inS: 0 })
   const film: Film = {
@@ -1179,11 +1239,17 @@ describe('blocks as a group', () => {
 
   it('ripple delete: what follows in the same lane moves earlier by its length; other lanes and stop-attached items stay', () => {
     const next = rippleRemove(film, ['text-1'])
-    expect(next.texts.map((t) => [t.id, t.startS])).toEqual([['text-2', 5], ['text-3', 12]])
+    expect(next.texts.map((t) => [t.id, t.startS])).toEqual([
+      ['text-2', 5],
+      ['text-3', 12],
+    ])
     expect(startsOf(next)).toMatchObject({ 'media-1': 5, 'music-1': 0 })
     // two removed in a lane: each gap is closed
     const two = rippleRemove({ ...film, texts: [...film.texts, text('text-4', 20, 1)] }, ['text-1', 'text-2'])
-    expect(two.texts.map((t) => [t.id, t.startS])).toEqual([['text-3', 12], ['text-4', 15]])
+    expect(two.texts.map((t) => [t.id, t.startS])).toEqual([
+      ['text-3', 12],
+      ['text-4', 15],
+    ])
     expect(rippleRemove(film, ['nope'])).toBe(film)
     expect(rippleRemove(film, ['media-1']).media).toEqual([])
   })
@@ -1208,7 +1274,9 @@ describe('blocks as a group', () => {
     expect(pasted.ids).toHaveLength(3)
     expect(new Set([...timedBlockIds(pasted.film)]).size).toBe(timedBlockIds(pasted.film).length)
     // earliest (media-1 at 5) goes to 20: text-2 (8) to 23, text-3 (12) to 27
-    expect(pasted.ids.map((id) => pasted.film.texts.find((t) => t.id === id)?.startS ?? pasted.film.media.find((m) => m.id === id)?.startS)).toEqual([23, 27, 20])
+    expect(pasted.ids.map((id) => pasted.film.texts.find((t) => t.id === id)?.startS ?? pasted.film.media.find((m) => m.id === id)?.startS)).toEqual([
+      23, 27, 20,
+    ])
     expect(pasted.film.texts.every((t) => t.id === 'text-3' || !t.stopId)).toBe(true)
     expect(pasted.film.texts.find((t) => t.id === pasted.ids[1])?.stopId).toBeUndefined()
     // pasting twice does not reuse an id
@@ -1217,7 +1285,11 @@ describe('blocks as a group', () => {
   })
 
   it('leaves out a medium whose file is gone and a clip synced with the track; nothing left, nothing pasted', () => {
-    const clip = copyBlocks({ ...film, media: [photo('media-1', 5, 4), { ...photo('media-2', 6, 2), sync: { atMs: 0, offsetS: 0, follow: true } as never }] }, ['media-1', 'media-2', 'text-1'])!
+    const clip = copyBlocks({ ...film, media: [photo('media-1', 5, 4), { ...photo('media-2', 6, 2), sync: { atMs: 0, offsetS: 0, follow: true } as never }] }, [
+      'media-1',
+      'media-2',
+      'text-1',
+    ])!
     expect(pasteBlocks(film, clip, 0)!.ids).toHaveLength(2)
     expect(pasteBlocks(film, clip, 0, (src) => src !== 'src-media-1')!.ids).toHaveLength(1)
     expect(pasteBlocks(film, copyBlocks(film, ['media-1'])!, 0, () => false)).toBeNull()
@@ -1227,17 +1299,32 @@ describe('blocks as a group', () => {
     const span = (id: string, startPx: number, endPx: number) => ({ id, startPx, endPx })
     it('keeps blocks one after the other on one row, puts those at the same moment on rows of their own', () => {
       expect(stackRows([])).toEqual({ rows: new Map(), count: 1 })
-      expect(stackRows([span('a', 0, 10), span('b', 10, 20)])).toEqual({ rows: new Map([['a', 0], ['b', 0]]), count: 1 })
+      expect(stackRows([span('a', 0, 10), span('b', 10, 20)])).toEqual({
+        rows: new Map([
+          ['a', 0],
+          ['b', 0],
+        ]),
+        count: 1,
+      })
       const { rows, count } = stackRows([span('c', 30, 40), span('b', 5, 25), span('a', 0, 20)])
       expect(count).toBe(2)
-      expect(rows).toEqual(new Map([['a', 0], ['b', 1], ['c', 0]]))
+      expect(rows).toEqual(
+        new Map([
+          ['a', 0],
+          ['b', 1],
+          ['c', 0],
+        ]),
+      )
     })
   })
 
   describe('placeStackedFlags', () => {
     it('hangs the flag of each row of blocks on its own row, the higher ones further left', () => {
       const label = (id: string, startPx: number) => ({ id, startPx, endPx: startPx + 20, needPx: 100, labelPx: 60 })
-      const rows = new Map([['a', 0], ['b', 1]])
+      const rows = new Map([
+        ['a', 0],
+        ['b', 1],
+      ])
       const flags = placeStackedFlags([label('a', 50), label('b', 50)], rows, 2, 0, 1000)
       expect(flags.get('a')).toEqual({ leftPx: 50 + STACKED_FLAG_SHIFT_PX, row: 0 })
       expect(flags.get('b')).toEqual({ leftPx: 50, row: 1 })

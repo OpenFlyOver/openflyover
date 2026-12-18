@@ -62,7 +62,8 @@ const messages: Messages['light'] = {
   'sun.needsTime': '„Uhrzeit des Tracks“ erfordert einen Track mit Zeitstempeln.',
   'sun.followHint': 'Die Sonne folgt der am Marker aufgezeichneten Uhrzeit.',
   'sun.fixedHint': 'Die Sonne bleibt während des gesamten Überflugs zur selben Uhrzeit. Eine Eröffnungs- oder Abschlusseinstellung kann eine eigene haben.',
-  'sun.followHintStages': 'Jede Etappe wird zu ihrer aufgezeichneten Uhrzeit beleuchtet; zwischen zwei Etappen geht das Licht während des Übergangs von der einen in die andere über.',
+  'sun.followHintStages':
+    'Jede Etappe wird zu ihrer aufgezeichneten Uhrzeit beleuchtet; zwischen zwei Etappen geht das Licht während des Übergangs von der einen in die andere über.',
   'sun.fixedHintStages': 'Alle Etappen werden zur selben Uhrzeit beleuchtet.',
   'sun.keyedFollow': 'Die Keyframes der Spur „Sonne“ ersetzen die aufgezeichnete Uhrzeit, an dem unten gewählten Tag.',
   'sun.keyedFixed': 'Die Keyframes der Spur „Sonne“ steuern die Uhrzeit der Sonne: Der Regler ändert den Keyframe am Marker.',
@@ -126,9 +127,10 @@ const messages: Messages['light'] = {
   'demClean.seaToZeroTip': 'Hebt alles unter dem Meeresspiegel auf 0 m an. Ebnet auch echte Senken ein (Totes Meer, Polder).',
   'map.background': 'Hintergrundkarte',
   'map.imagery': 'Luftbilder',
-  'map.imageryAuto': "Beim Import: die offenen Luftbilder des Landes des Tracks, sonst Esri World Imagery.",
-  'map.imageryEsriCaution': "Die Bedingungen von Esri behalten diese Luftbilder seinen Kunden vor. Wählen Sie lieber eine offene Quelle, wenn eine Ihren Track abdeckt.",
-  'map.imageryEoxCaution': "Satellitenbilder mit 10 m pro Pixel: aus der Ferne schön, aus der Nähe unscharf. Die Kamera wechselt in die Ansicht „Satellit“.",
+  'map.imageryAuto': 'Beim Import: die offenen Luftbilder des Landes des Tracks, sonst Esri World Imagery.',
+  'map.imageryEsriCaution':
+    'Die Bedingungen von Esri behalten diese Luftbilder seinen Kunden vor. Wählen Sie lieber eine offene Quelle, wenn eine Ihren Track abdeckt.',
+  'map.imageryEoxCaution': 'Satellitenbilder mit 10 m pro Pixel: aus der Ferne schön, aus der Nähe unscharf. Die Kamera wechselt in die Ansicht „Satellit“.',
   'map.vivid': 'Lebhafte Farben',
   'map.vividTip': 'IGN-Fotos lebendiger und kontrastreicher, gelbes Gras etwas grüner. 0 %: die Fotos unverändert.',
   'map.imageryDate': 'Aufnahmedatum',

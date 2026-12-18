@@ -66,7 +66,8 @@ const messages: Messages['film'] = {
   'error.unreadableSound': 'audio illeggibile',
   'error.musicFit': 'Il film dura {film} e la musica {music}: la durata del sorvolo va da {min} s a {max} min.',
   'error.audioFormat': 'formato non supportato (MP3, M4A, AAC, OGG, Opus, WAV o FLAC).',
-  'error.audioTooBig': 'file audio troppo pesante ({size} MB): massimo {max} MB, perché viene salvato nel progetto. Meglio un MP3 o un M4A di un WAV o un FLAC.',
+  'error.audioTooBig':
+    'file audio troppo pesante ({size} MB): massimo {max} MB, perché viene salvato nel progetto. Meglio un MP3 o un M4A di un WAV o un FLAC.',
   'error.audioCannotPlay': 'questo browser non riesce a riprodurre il file audio (prova con un MP3).',
   'error.audioEmpty': 'file audio vuoto.',
   'beats.uncertain': 'Ritmo della musica troppo incerto: nulla è stato allineato.',
@@ -100,7 +101,8 @@ const messages: Messages['film'] = {
   'express.vertical': 'Verticale 9:16',
   'express.activity': 'Attività',
   'express.customize': 'Personalizza',
-  'express.customizeHint': 'Apre l’editor completo su questo film, senza perdere nulla. Per tornare qui: Impostazioni › Modalità dell’interfaccia › Principiante.',
+  'express.customizeHint':
+    'Apre l’editor completo su questo film, senza perdere nulla. Per tornare qui: Impostazioni › Modalità dell’interfaccia › Principiante.',
   'auto.intro': 'Tutto resta modificabile in seguito, e «Annulla» riporta indietro.',
   'auto.apply': 'Applica',
   'auto.applyNamed': 'Applica il modello «{name}»',

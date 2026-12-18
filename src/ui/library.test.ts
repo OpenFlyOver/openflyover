@@ -213,12 +213,24 @@ describe('« Mes projets »: kept by itself, reopened at start', () => {
   }
 
   it('writes the document as a Blob (autosave) without making a string of it: size and content as for the text', async () => {
-    const projectLibrary = createProjectLibrary(memoryFiles(), () => 1, () => 'p1')
+    const projectLibrary = createProjectLibrary(
+      memoryFiles(),
+      () => 1,
+      () => 'p1',
+    )
     const entry = await projectLibrary.save(null, { name: 'Tour', summary: '', text: new Blob(['{"é":', new Blob(['1}'])]) })
     expect(entry.sizeBytes).toBe(8)
     expect(await (await projectLibrary.load('p1')).text()).toBe('{"é":1}')
     // same size as the string of the same document
-    expect((await createProjectLibrary(memoryFiles(), () => 1, () => 'p2').save(null, { name: 'Tour', summary: '', text: '{"é":1}' })).sizeBytes).toBe(8)
+    expect(
+      (
+        await createProjectLibrary(
+          memoryFiles(),
+          () => 1,
+          () => 'p2',
+        ).save(null, { name: 'Tour', summary: '', text: '{"é":1}' })
+      ).sizeBytes,
+    ).toBe(8)
   })
 
   it('a Blob reaches the web cache and the desktop file as the same bytes', async () => {
@@ -243,7 +255,11 @@ describe('« Mes projets »: kept by itself, reopened at start', () => {
 
   it('reopens the remembered entry with its document', async () => {
     const storage = keyValueStore(null)
-    const projectLibrary = createProjectLibrary(memoryFiles(), () => 1, () => 'p1')
+    const projectLibrary = createProjectLibrary(
+      memoryFiles(),
+      () => 1,
+      () => 'p1',
+    )
     await projectLibrary.save(null, { name: 'Tour', summary: '', text: '{"version":2}' })
     expect(await lastOpenProject({ storage, projectLibrary })).toBeNull()
     rememberOpenEntry(storage, 'p1')
@@ -256,7 +272,11 @@ describe('« Mes projets »: kept by itself, reopened at start', () => {
 
   it('load returns a Blob and a project with a big clip is restored at start-up from it', async () => {
     const storage = keyValueStore(null)
-    const projectLibrary = createProjectLibrary(memoryFiles(), () => 1, () => 'p1')
+    const projectLibrary = createProjectLibrary(
+      memoryFiles(),
+      () => 1,
+      () => 'p1',
+    )
     const clip = 'data:video/mp4;base64,' + 'A'.repeat(200_000)
     const text = JSON.stringify({ version: 2, media: { m1: clip } })
     await projectLibrary.save(null, { name: 'Tour', summary: '', text: new Blob([text]) })

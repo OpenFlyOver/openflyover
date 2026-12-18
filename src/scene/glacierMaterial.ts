@@ -78,8 +78,10 @@ export function createGlacierMaterial(): MeshStandardMaterial {
     depthWrite: false,
   })
   material.onBeforeCompile = (shader) => {
-    shader.vertexShader = vertexHead + after(after(shader.vertexShader, '#include <beginnormal_vertex>', vertexNormal), '#include <begin_vertex>', vertexPosition)
-    shader.fragmentShader = fragmentHead + after(after(shader.fragmentShader, '#include <map_fragment>', fragmentGlacier), '#include <lights_fragment_end>', fragmentShade)
+    shader.vertexShader =
+      vertexHead + after(after(shader.vertexShader, '#include <beginnormal_vertex>', vertexNormal), '#include <begin_vertex>', vertexPosition)
+    shader.fragmentShader =
+      fragmentHead + after(after(shader.fragmentShader, '#include <map_fragment>', fragmentGlacier), '#include <lights_fragment_end>', fragmentShade)
   }
   material.customProgramCacheKey = () => 'openflyover-glacier'
   return material

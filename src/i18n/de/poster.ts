@@ -63,7 +63,10 @@ const messages: Messages['poster'] = {
   'panel.failed': 'Fehlgeschlagen: {error}',
   'panel.done': '{file} ({size})',
   'panel.saveAgain': 'Erneut speichern…',
-  'panel.missingTiles': { one: '— {n} Kartenbild nie empfangen (grau): später erneut versuchen oder die Hintergrundkarte wechseln.', other: '— {n} Kartenbilder nie empfangen (grau): später erneut versuchen oder die Hintergrundkarte wechseln.' },
+  'panel.missingTiles': {
+    one: '— {n} Kartenbild nie empfangen (grau): später erneut versuchen oder die Hintergrundkarte wechseln.',
+    other: '— {n} Kartenbilder nie empfangen (grau): später erneut versuchen oder die Hintergrundkarte wechseln.',
+  },
 }
 
 export default messages

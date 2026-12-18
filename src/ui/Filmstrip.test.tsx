@@ -8,7 +8,9 @@ import { FILMSTRIP_TILE_PX, Filmstrip, filmstripCount } from './Filmstrip'
 
 vi.mock('../film/video', async (original) => ({
   ...(await original<typeof import('../film/video')>()),
-  readFilmstrip: vi.fn(async (_asset: MediaAsset, _from: number, _to: number, count: number) => Array.from({ length: count }, (_, i) => `data:image/jpeg;base64,${i}`)),
+  readFilmstrip: vi.fn(async (_asset: MediaAsset, _from: number, _to: number, count: number) =>
+    Array.from({ length: count }, (_, i) => `data:image/jpeg;base64,${i}`),
+  ),
 }))
 
 describe('filmstrip', () => {

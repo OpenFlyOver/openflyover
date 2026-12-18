@@ -1,6 +1,6 @@
 /**
  * CloudsLayer — volumetric clouds (`@takram/three-clouds`), inside the EffectComposer of AtmosphereLayer and before
- * its aerial perspective, which composites them over the scene (ARCHITECTURE.md "Volumetric clouds").
+ * its aerial perspective, which composites them over the scene (docs/architecture/atmosphere.md "Volumetric clouds").
  *
  * Every frame, at the sun date under the marker: coverage, altitudes and thinning from the weather of the outing or the
  * manual setting (weather/sceneClouds.ts); the clouds drift with the wind x film time (offsets set directly, no
@@ -129,7 +129,12 @@ function addRegionalCoverage(effect: CloudsEffect) {
   texture.wrapS = ClampToEdgeWrapping
   texture.wrapT = ClampToEdgeWrapping
   texture.colorSpace = NoColorSpace
-  const uniforms = { regionalCoverage: new Uniform(texture), regionalFrame: new Uniform(new Vector3()), regionalAmount: new Uniform(0), coverageFade: new Uniform(1) }
+  const uniforms = {
+    regionalCoverage: new Uniform(texture),
+    regionalFrame: new Uniform(new Vector3()),
+    regionalAmount: new Uniform(0),
+    coverageFade: new Uniform(1),
+  }
   for (const material of [effect.cloudsPass.currentMaterial, effect.shadowPass.currentMaterial]) {
     Object.assign(material.uniforms, uniforms)
     material.fragmentShader = patchRegionalCoverage(material.fragmentShader)

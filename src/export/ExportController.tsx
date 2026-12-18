@@ -1,6 +1,6 @@
 /**
  * ExportController — renders the film offline, frame by frame, when the export store receives a request.
- * Mounted inside the R3F canvas, inside TerrainLayer (it needs the terrain engine). See ARCHITECTURE.md "Video export".
+ * Mounted inside the R3F canvas, inside TerrainLayer (it needs the terrain engine). See docs/architecture/export.md "Video export".
  *
  * During an export: playback paused, frameloop 'never' (frames are drawn by `advance` only), renderer and camera at
  * the video size with a pixel ratio of 1, pointer events off. Each frame is rendered until the view has its tiles
@@ -182,7 +182,13 @@ export const STEP_LIMIT_MS = {
  * End of a failed or canceled export: nothing written is kept (the destination file is removed). `resumeFrom`: the
  * frames kept on the device for « Reprendre » (export/resume), offered at once with the error.
  */
-async function abandon(error: unknown, request: ExportRequest, session: VideoEncodeSession | null, canceled: boolean, resumeFrom: number | null = null): Promise<void> {
+async function abandon(
+  error: unknown,
+  request: ExportRequest,
+  session: VideoEncodeSession | null,
+  canceled: boolean,
+  resumeFrom: number | null = null,
+): Promise<void> {
   await session?.cancel().catch(() => undefined)
   // also when failing before the encoder existed
   await request.destination?.discard().catch(() => undefined)
@@ -254,7 +260,12 @@ async function runOverlayOnly(request: ExportRequest, deps: RunDeps, schedule: n
     const ctx = compositor.getContext('2d', compositorAttributes())
     if (!ctx) throw new Error(t('export.controller.noCompositor'))
     if (drawOverlay) await within(loadOverlayFonts(), STEP_LIMIT_MS.assets, () => t('export.controller.stalledFonts'), isCanceled)
-    session = await within(createExportEncoder(compositor, { ...request, transparent: true }), STEP_LIMIT_MS.encoder, () => t('export.controller.stalledEncoder'), isCanceled)
+    session = await within(
+      createExportEncoder(compositor, { ...request, transparent: true }),
+      STEP_LIMIT_MS.encoder,
+      () => t('export.controller.stalledEncoder'),
+      isCanceled,
+    )
     for (let i = 0; i < schedule.length; i++) {
       if (isCanceled()) throw new ExportCanceledError()
       // the page answers between two frames (the frames themselves are a few ms of 2D drawing)
@@ -316,8 +327,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
   try {
     // the rig only places the camera when the progress changes: a still starts a hair away from the current one
     const still = request.still?.progress
-    schedule =
-      still === undefined ? buildFrameSchedule(request) : [still < 1 ? still + REPLACE_EPSILON : still - REPLACE_EPSILON]
+    schedule = still === undefined ? buildFrameSchedule(request) : [still < 1 ? still + REPLACE_EPSILON : still - REPLACE_EPSILON]
   } catch (error) {
     await request.destination?.discard().catch(() => undefined)
     if (exportStore().begin(request.id, 0, performance.now())) exportStore().fail(errorMessage(error))
@@ -352,7 +362,10 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     objectFit: canvas.style.objectFit,
   }
   const isCanceled = () => deps.signal.aborted || exportStore().cancelRequested
-  const { tracks, settings: { race } } = useAppStore.getState()
+  const {
+    tracks,
+    settings: { race },
+  } = useAppStore.getState()
   const track = filmTrackOf(tracks, race)
   // the path FlyoverRig places the camera on
   const path = track ? smoothedTrackPath(track, useAppStore.getState().settings.trackStyle.smoothingM) : null
@@ -490,7 +503,11 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
 
   // Ask the engine for the tiles of upcoming frames (`offsets` after frame `i`), after the current view's (bounded by the engine).
   const prefetchCamera = new PerspectiveCamera()
-  let aheadViews: { frame: number; at: number; views: Map<number, { position: Vector3; target: Vector3; rollRad?: number }> } = { frame: -1, at: 0, views: new Map() }
+  let aheadViews: { frame: number; at: number; views: Map<number, { position: Vector3; target: Vector3; rollRad?: number }> } = {
+    frame: -1,
+    at: 0,
+    views: new Map(),
+  }
   const prefetchAhead = (i: number, offsets: readonly number[] = exportPrefetchAhead) => {
     const engine = deps.engine()
     const frame = deps.frame()
@@ -606,7 +623,8 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
       const { progress, compose } = request.still
       const time = overlayTime(filmClock, progress, saved.timeS)
       // pictures and video frames decoded before the render: composing must follow it in the same task
-      if (!compose) await within(loadFrameMedia(time.timeS, progress), STEP_LIMIT_MS.assets, () => t('export.controller.stalledMedia', { frame: 1 }), isCanceled)
+      if (!compose)
+        await within(loadFrameMedia(time.timeS, progress), STEP_LIMIT_MS.assets, () => t('export.controller.stalledMedia', { frame: 1 }), isCanceled)
       const outcome = await renderSettledFrame(schedule[0], frameDeps)
       if (outcome !== 'complete') throw tilesFailed(outcome, 1)
       // a composed still (poster) draws its own text instead of the film overlay
@@ -763,10 +781,17 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
         if (!path || path.count === 0) return []
         // the camera of the film without terrain, as the shutter samples it (`adaptiveShutterSamples` below)
         const filmTimes = request.still ? [filmClock.timeAtProgress(schedule[0])] : times
-        return sampleFilmPoses(filmTimes, schedule, (progress, timeS) => filmViewAt(path, filmClock, progress, timeS, frame, null, aspect), (x, y) => sameShot(filmClock, x, y))
+        return sampleFilmPoses(
+          filmTimes,
+          schedule,
+          (progress, timeS) => filmViewAt(path, filmClock, progress, timeS, frame, null, aspect),
+          (x, y) => sameShot(filmClock, x, y),
+        )
       }
       const poses = app.bounds && localFrame && exportCamera.isPerspectiveCamera ? filmPosesToPreload(localFrame, exportCamera) : []
-      const elevations = app.tracks.flatMap((tr) => tr.segments.flatMap((sg) => sg.points.map((pt) => pt.ele))).filter((e): e is number => e !== undefined && Number.isFinite(e))
+      const elevations = app.tracks
+        .flatMap((tr) => tr.segments.flatMap((sg) => sg.points.map((pt) => pt.ele)))
+        .filter((e): e is number => e !== undefined && Number.isFinite(e))
       const preload =
         app.bounds && localFrame && poses.length > 0
           ? planFilmTiles({
@@ -821,7 +846,9 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
             return (placeOf.get(url) ?? 0) - reached > PRELOAD_AHEAD_TILES
           },
         }).then(({ done, failed, failedUrls, retried, recovered }) => {
-          writeBreadcrumb(`export : préchargement ${done} / ${preload.urls.length} en ${((performance.now() - p0) / 1000).toFixed(1)} s (${failed} échecs), ${Math.round(store.peakBytes / 1e6)} Mo gardés au plus`)
+          writeBreadcrumb(
+            `export : préchargement ${done} / ${preload.urls.length} en ${((performance.now() - p0) / 1000).toFixed(1)} s (${failed} échecs), ${Math.round(store.peakBytes / 1e6)} Mo gardés au plus`,
+          )
           if (retried > 0) writeBreadcrumb(`export : ${retried} tuiles reprises, ${recovered} reçues`)
           const byHost = new Map<string, number>()
           for (const url of failedUrls) byHost.set(hostOf(url), (byHost.get(hostOf(url)) ?? 0) + 1)
@@ -846,7 +873,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
       const progress = schedule[i]
       // the renders of an open shutter stay in the shot of the frame: no blend across a cut
       const keep = (t: number) => sameShot(filmClock, t, times[i])
-      // fewer renders when the view barely moves over the shutter (ARCHITECTURE.md, « Objectif »); the placements are
+      // fewer renders when the view barely moves over the shutter (docs/architecture/flyover-camera.md, « Objectif »); the placements are
       // computed without the terrain (null) so that the count is the same on every run
       const renders =
         path && path.count > 0 && localFrame
@@ -865,7 +892,10 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
       // held frames (holds, stops) repeat the composed image as is, unless the view, the scene (animated figurine,
       // drifting clouds, rippling water), the sun (a night pause, the light blending across a fade between stages) or the overlay moves with time
       const timed =
-        sceneMovesWithTime || viewMovesWithTime(filmClock, times[i], settings.camera) || nightAt(filmClock, times[i]) !== null || junctionBlendAt(filmClock, times[i]) !== null
+        sceneMovesWithTime ||
+        viewMovesWithTime(filmClock, times[i], settings.camera) ||
+        nightAt(filmClock, times[i]) !== null ||
+        junctionBlendAt(filmClock, times[i]) !== null
       const overlayNow = overlayKey(progress, times[i])
       /** time spent composing this frame (ms), null when it repeats the previous one */
       let composed: number | null = null
@@ -1001,10 +1031,10 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
       note: request.sequence
         ? t('export.controller.noteSequence', { count: schedule.length, folder: request.sequence.folder.name })
         : audio
-        ? session.audioCodec
-          ? t('export.controller.noteSound', { codec: session.audioCodec === 'aac' ? 'AAC' : 'Opus' })
-          : t('export.controller.noteNoSound')
-        : undefined,
+          ? session.audioCodec
+            ? t('export.controller.noteSound', { codec: session.audioCodec === 'aac' ? 'AAC' : 'Opus' })
+            : t('export.controller.noteNoSound')
+          : undefined,
     })
   } catch (error) {
     // the frame in flight is dropped with the session; the history reads the timings of the store

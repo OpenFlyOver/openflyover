@@ -116,9 +116,17 @@ export function globeTiles(centre: { lon: number; lat: number }, fine: boolean):
   const tiles: GlobeTile[] = []
   for (let y = 0; y < count; y++) {
     for (let x = 0; x < count; x++) {
-      const near = fine && [0, 0.5, 1].some((dy) => [0, 0.5, 1].some((dx) => angleDeg(tileCentre(GLOBE_ZOOM, x + dx - 0.5, y + dy - 0.5), centre) < GLOBE_FINE_REACH_DEG))
+      const near =
+        fine && [0, 0.5, 1].some((dy) => [0, 0.5, 1].some((dx) => angleDeg(tileCentre(GLOBE_ZOOM, x + dx - 0.5, y + dy - 0.5), centre) < GLOBE_FINE_REACH_DEG))
       if (!near) tiles.push({ z: GLOBE_ZOOM, x, y })
-      else for (const [cx, cy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) tiles.push({ z: GLOBE_ZOOM + 1, x: 2 * x + cx, y: 2 * y + cy })
+      else
+        for (const [cx, cy] of [
+          [0, 0],
+          [1, 0],
+          [0, 1],
+          [1, 1],
+        ])
+          tiles.push({ z: GLOBE_ZOOM + 1, x: 2 * x + cx, y: 2 * y + cy })
     }
   }
   return tiles
@@ -265,11 +273,14 @@ export function GlobeSurface({ frame, wanted }: { frame: LocalFrame; wanted: boo
     }
   }, [mesh, coverMesh, frame])
 
-  useEffect(() => () => {
-    geometry.dispose()
-    material.dispose()
-    cover.dispose()
-  }, [geometry, material, cover])
+  useEffect(
+    () => () => {
+      geometry.dispose()
+      material.dispose()
+      cover.dispose()
+    },
+    [geometry, material, cover],
+  )
 
   useFrame(({ camera, gl }) => {
     // display-referred: the photo's colours reach the screen as they are, whatever the exposure

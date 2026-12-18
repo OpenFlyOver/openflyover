@@ -48,7 +48,12 @@ export function useInspectSelection(dispatch: Dispatch<ShellEvent>, inspecting: 
     const show = () => {
       window.removeEventListener('pointerup', show)
       window.removeEventListener('pointercancel', show)
-      dispatch({ type: 'inspect', open: selected, narrow: isNarrow(), exporting: isExportBusy(useExportStore.getState().phase) || useBatchStore.getState().phase === 'running' })
+      dispatch({
+        type: 'inspect',
+        open: selected,
+        narrow: isNarrow(),
+        exporting: isExportBusy(useExportStore.getState().phase) || useBatchStore.getState().phase === 'running',
+      })
     }
     if (!selected || !pressed.current) {
       show()

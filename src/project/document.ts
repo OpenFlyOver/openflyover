@@ -30,7 +30,16 @@ import type { GradingSettings } from '../scene/grading'
 import { isValidLens, withLensDefaults } from '../scene/lens'
 import { isValidLabelSettings, upgradeLabelSettings } from '../scene/labelModel'
 import { TRACK_COLOR_MODES } from '../flyover/trackColor'
-import { DEFAULT_TRACK_STYLE, LEGACY_TRACK_GLOW, isValidMarker, isValidTrackRibbon, isValidTrackStyle, isValidTrackTail, withMarkerDefaults, withTrackStyleDefaults } from '../scene/markerSettings'
+import {
+  DEFAULT_TRACK_STYLE,
+  LEGACY_TRACK_GLOW,
+  isValidMarker,
+  isValidTrackRibbon,
+  isValidTrackStyle,
+  isValidTrackTail,
+  withMarkerDefaults,
+  withTrackStyleDefaults,
+} from '../scene/markerSettings'
 import { DEFAULT_PLAYBACK, DEFAULT_SETTINGS, PLAYBACK_SPEEDS } from '../state/store'
 import type { AppState, Settings } from '../state/store'
 import { IMAGERY_SOURCES, TERRAIN_SOURCES } from '../terrain/sources'
@@ -217,7 +226,6 @@ export const SETTING_UPGRADES: { [K in keyof Settings]?: (raw: unknown) => unkno
   lens: withLensDefaults,
 }
 
-
 /** True when `value` has the JSON shape of `reference` (finite numbers, same keys for objects). */
 function sameShape(value: unknown, reference: unknown): boolean {
   if (typeof reference === 'number') return typeof value === 'number' && Number.isFinite(value)
@@ -258,15 +266,49 @@ export function sanitizeSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS
 
 /** The tab or section the person sees a setting in (never the name of the key, which means nothing to them). */
 const SETTING_SECTIONS: Partial<Record<keyof Settings, MessageKey>> = {
-  trackColorBy: 'shell.tab.trace', trackLegendAnchor: 'shell.tab.trace', trackLegendShown: 'shell.tab.trace', trackLegendFree: 'shell.tab.trace',
-  trackStyle: 'shell.tab.trace', marker: 'shell.tab.trace', markerValue: 'shell.tab.trace', trackTail: 'shell.tab.trace', trackRibbon: 'shell.tab.trace', race: 'shell.tab.trace',
-  terrainSourceId: 'shell.tab.carte', demClean: 'shell.tab.carte', imagerySourceId: 'shell.tab.carte', imageryDate: 'shell.tab.carte', imageryZoomOffset: 'shell.tab.carte',
-  imageryVivid: 'shell.tab.carte', exaggeration: 'shell.tab.carte', contours: 'shell.tab.carte', water: 'shell.tab.carte', forest: 'shell.tab.carte', landmarks: 'shell.tab.carte',
-  weather: 'shell.tab.meteo', weatherScene: 'shell.tab.meteo', clouds: 'shell.tab.meteo', snow: 'shell.tab.meteo',
-  atmosphere: 'shell.tab.lumiere', shadows: 'shell.tab.lumiere', cloudShadows: 'shell.tab.lumiere', sunHour: 'shell.tab.lumiere', sunDate: 'shell.tab.lumiere',
-  sunFromTrack: 'shell.tab.lumiere', exposureEv: 'shell.tab.lumiere', nightLightEv: 'shell.tab.lumiere', grading: 'shell.tab.lumiere',
-  lens: 'shell.tab.objectif', camera: 'shell.tab.survol', flyoverDurationS: 'shell.tab.survol', pacing: 'shell.tab.survol',
-  overlay: 'shell.tab.habillage', labels: 'shell.tab.habillage', film: 'settings.preferences.timeline.title', video: 'export.panel.title', poster: 'export.panel.title',
+  trackColorBy: 'shell.tab.trace',
+  trackLegendAnchor: 'shell.tab.trace',
+  trackLegendShown: 'shell.tab.trace',
+  trackLegendFree: 'shell.tab.trace',
+  trackStyle: 'shell.tab.trace',
+  marker: 'shell.tab.trace',
+  markerValue: 'shell.tab.trace',
+  trackTail: 'shell.tab.trace',
+  trackRibbon: 'shell.tab.trace',
+  race: 'shell.tab.trace',
+  terrainSourceId: 'shell.tab.carte',
+  demClean: 'shell.tab.carte',
+  imagerySourceId: 'shell.tab.carte',
+  imageryDate: 'shell.tab.carte',
+  imageryZoomOffset: 'shell.tab.carte',
+  imageryVivid: 'shell.tab.carte',
+  exaggeration: 'shell.tab.carte',
+  contours: 'shell.tab.carte',
+  water: 'shell.tab.carte',
+  forest: 'shell.tab.carte',
+  landmarks: 'shell.tab.carte',
+  weather: 'shell.tab.meteo',
+  weatherScene: 'shell.tab.meteo',
+  clouds: 'shell.tab.meteo',
+  snow: 'shell.tab.meteo',
+  atmosphere: 'shell.tab.lumiere',
+  shadows: 'shell.tab.lumiere',
+  cloudShadows: 'shell.tab.lumiere',
+  sunHour: 'shell.tab.lumiere',
+  sunDate: 'shell.tab.lumiere',
+  sunFromTrack: 'shell.tab.lumiere',
+  exposureEv: 'shell.tab.lumiere',
+  nightLightEv: 'shell.tab.lumiere',
+  grading: 'shell.tab.lumiere',
+  lens: 'shell.tab.objectif',
+  camera: 'shell.tab.survol',
+  flyoverDurationS: 'shell.tab.survol',
+  pacing: 'shell.tab.survol',
+  overlay: 'shell.tab.habillage',
+  labels: 'shell.tab.habillage',
+  film: 'settings.preferences.timeline.title',
+  video: 'export.panel.title',
+  poster: 'export.panel.title',
 }
 
 function settingSectionName(key: string): string {
@@ -452,7 +494,8 @@ function withNightAndRecapOnTheirOwn(doc: Record<string, unknown>): Record<strin
   if (!isRecord(doc.settings) || !isRecord(doc.settings.film)) return doc
   const film: Record<string, unknown> = { ...doc.settings.film }
   const race = isRecord(doc.settings.race) ? doc.settings.race : {}
-  const split = (j: Record<string, unknown>) => (j.kind === 'nuit' ? { ...j, kind: 'fondu-noir', night: true } : j.kind !== undefined ? { ...j, night: false } : j)
+  const split = (j: Record<string, unknown>) =>
+    j.kind === 'nuit' ? { ...j, kind: 'fondu-noir', night: true } : j.kind !== undefined ? { ...j, night: false } : j
   if (isRecord(film.junctionDefault)) film.junctionDefault = split(film.junctionDefault)
   if (Array.isArray(film.junctions)) film.junctions = film.junctions.map((j: unknown) => (isRecord(j) ? split(j) : j))
   if (race.sequence === true && isRecord(film.dayCards) && film.dayCards.view === true) {
@@ -624,8 +667,13 @@ function decodeWaypoint(raw: unknown, where: string): Waypoint {
 function isFlight(raw: unknown): raw is Flight {
   if (!isRecord(raw)) return false
   const { startM, endM, offsetM, maxHeightM, maxHeightAtM } = raw
-  const top = maxHeightM === undefined && maxHeightAtM === undefined ? true : typeof maxHeightM === 'number' && typeof maxHeightAtM === 'number' && Number.isFinite(maxHeightM + maxHeightAtM)
-  return typeof startM === 'number' && typeof endM === 'number' && typeof offsetM === 'number' && Number.isFinite(startM + endM + offsetM) && startM <= endM && top
+  const top =
+    maxHeightM === undefined && maxHeightAtM === undefined
+      ? true
+      : typeof maxHeightM === 'number' && typeof maxHeightAtM === 'number' && Number.isFinite(maxHeightM + maxHeightAtM)
+  return (
+    typeof startM === 'number' && typeof endM === 'number' && typeof offsetM === 'number' && Number.isFinite(startM + endM + offsetM) && startM <= endM && top
+  )
 }
 
 function decodeTrack(raw: unknown, index: number): Track {
@@ -653,17 +701,22 @@ function decodeTrack(raw: unknown, index: number): Track {
     // the filled ranges, each inside its segment; a wrong list is dropped (« Effacer » is then not offered)
     const inside = (r: unknown) =>
       Array.isArray(r) && r.length === 3 && r.every(Number.isInteger) && (track.segments[r[0]]?.points.length ?? 0) > r[2] && r[1] >= 0 && r[1] <= r[2]
-    if (raw.elevationEstimated === 'gaps' && Array.isArray(raw.elevationFilled) && raw.elevationFilled.every(inside)) track.elevationFilled = raw.elevationFilled
+    if (raw.elevationEstimated === 'gaps' && Array.isArray(raw.elevationFilled) && raw.elevationFilled.every(inside))
+      track.elevationFilled = raw.elevationFilled
   }
   // flights only mean something on a track with elevations; an invalid list is dropped (the track stays on the ground)
   if (Array.isArray(raw.flights) && raw.flights.length > 0 && raw.flights.every(isFlight) && track.stats.maxEle !== undefined) {
-    track.flights = raw.flights.map(({ startM, endM, offsetM, maxHeightM, maxHeightAtM }) => ({ startM, endM, offsetM, ...(maxHeightM === undefined ? {} : { maxHeightM, maxHeightAtM }) }))
+    track.flights = raw.flights.map(({ startM, endM, offsetM, maxHeightM, maxHeightAtM }) => ({
+      startM,
+      endM,
+      offsetM,
+      ...(maxHeightM === undefined ? {} : { maxHeightM, maxHeightAtM }),
+    }))
   }
   const statsOverride = statsOverrideOf(raw.statsOverride)
   if (statsOverride) track.statsOverride = statsOverride
   track.id = raw.id
-  track.color =
-    typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color : TRACK_COLORS[index % TRACK_COLORS.length]
+  track.color = typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color : TRACK_COLORS[index % TRACK_COLORS.length]
   return track
 }
 

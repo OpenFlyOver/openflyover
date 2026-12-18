@@ -147,7 +147,13 @@ describe('snapping the film onto the beats', () => {
     const { film: snapped, moved } = snapFilmToBeats(film, beats, placement)
     expect(snapped.texts.map((t) => t.startS)).toEqual([10, 31, 150])
     const holds = placement.clockOf(snapped.stops).stops.map((s) => s.holdStartS)
-    for (const h of holds) expect(nearest(beats.map((b) => b.timeS), h)).toBeLessThanOrEqual(ON_BEAT_S)
+    for (const h of holds)
+      expect(
+        nearest(
+          beats.map((b) => b.timeS),
+          h,
+        ),
+      ).toBeLessThanOrEqual(ON_BEAT_S)
     expect(moved).toBe(2 + snapped.stops.filter((s, i) => s.atM !== film.stops[i].atM).length)
     expect(snapped.stops.some((s, i) => s.atM !== film.stops[i].atM)).toBe(true)
 
@@ -178,14 +184,27 @@ describe('snapping the film onto the beats', () => {
     const slow: Film = { ...film, stops: [], texts: [], speeds: [{ id: 'speed-1', fromM: 3420, toM: 3820, factor: 0.5 }] }
     const base = placementOf(slow)
     const clockOfSpeeds = (stops: readonly FilmStop[], speeds: readonly FilmSpeed[]) =>
-      buildFilmClock({ opening: slow.opening, closing: slow.closing, stops, speeds, lengthM: L, durationS: 60, pacing: { ...DEFAULT_PACING, keepDuration: false } })
+      buildFilmClock({
+        opening: slow.opening,
+        closing: slow.closing,
+        stops,
+        speeds,
+        lengthM: L,
+        durationS: 60,
+        pacing: { ...DEFAULT_PACING, keepDuration: false },
+      })
     const placement = { ...base, clockOfSpeeds }
     const { film: snapped, moved } = snapFilmToBeats(slow, beats, placement)
     expect(moved).toBe(1)
     const [portion] = snapped.speeds
     expect(portion.toM - portion.fromM).toBe(400)
     const startS = clockOfSpeeds([], snapped.speeds).timeAtProgress(portion.fromM / L)
-    expect(nearest(beats.map((b) => b.timeS), startS)).toBeLessThanOrEqual(BEAT_SNAP_S / 4)
+    expect(
+      nearest(
+        beats.map((b) => b.timeS),
+        startS,
+      ),
+    ).toBeLessThanOrEqual(BEAT_SNAP_S / 4)
     expect(snapFilmToBeats(snapped, beats, placement).moved).toBe(0)
     // without the clock of the portions, they stay where they are
     expect(snapFilmToBeats(slow, beats, base).moved).toBe(0)
@@ -193,12 +212,25 @@ describe('snapping the film onto the beats', () => {
 
   it('places a stop inside a moved portion on the clock with the portion moved: snapping again moves nothing', () => {
     const clockOfSpeeds = (stops: readonly FilmStop[], speeds: readonly FilmSpeed[]) =>
-      buildFilmClock({ opening: film.opening, closing: film.closing, stops, speeds, lengthM: L, durationS: 60, pacing: { ...DEFAULT_PACING, keepDuration: false } })
+      buildFilmClock({
+        opening: film.opening,
+        closing: film.closing,
+        stops,
+        speeds,
+        lengthM: L,
+        durationS: 60,
+        pacing: { ...DEFAULT_PACING, keepDuration: false },
+      })
     const inside: Film = { ...film, texts: [], stops: [stop('stop-1', 3700)], speeds: [{ id: 'speed-1', fromM: 3420, toM: 3920, factor: 0.25 }] }
     const placementWith = (f: Film) => ({ clockOf: (s: readonly FilmStop[]) => clockOfSpeeds(s, f.speeds), clockOfSpeeds, lengthM: L })
     const { film: snapped } = snapFilmToBeats(inside, beats, placementWith(inside))
     const hold = clockOfSpeeds(snapped.stops, snapped.speeds).stops[0].holdStartS
-    expect(nearest(beats.map((b) => b.timeS), hold)).toBeLessThanOrEqual(ON_BEAT_S)
+    expect(
+      nearest(
+        beats.map((b) => b.timeS),
+        hold,
+      ),
+    ).toBeLessThanOrEqual(ON_BEAT_S)
     expect(snapFilmToBeats(snapped, beats, placementWith(snapped)).moved).toBe(0)
   })
 })

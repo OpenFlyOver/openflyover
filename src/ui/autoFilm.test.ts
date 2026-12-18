@@ -12,7 +12,15 @@ const rando = () =>
   buildTrack({
     name: 'Rando',
     source: 'gpx',
-    segments: [{ points: [{ lon: 6.86, lat: 45.92, ele: 1000 }, { lon: 6.87, lat: 45.93, ele: 1100 }, { lon: 6.88, lat: 45.93, ele: 1150 }] }],
+    segments: [
+      {
+        points: [
+          { lon: 6.86, lat: 45.92, ele: 1000 },
+          { lon: 6.87, lat: 45.93, ele: 1100 },
+          { lon: 6.88, lat: 45.93, ele: 1150 },
+        ],
+      },
+    ],
   })
 
 beforeEach(() => {

@@ -111,7 +111,12 @@ export function EmptyState() {
           <Icon name="sparkles" size={18} />
           <span className="min-w-0">
             <span className="block font-semibold text-text-1">{t('home.empty.news', { version: news.version })}</span>
-            <span className="type-hint block">{news.items.slice(0, NEWS_TITLES).map((item) => item.title).join(' · ')}</span>
+            <span className="type-hint block">
+              {news.items
+                .slice(0, NEWS_TITLES)
+                .map((item) => item.title)
+                .join(' · ')}
+            </span>
           </span>
         </button>
         {newsLoaded && (

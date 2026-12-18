@@ -70,7 +70,8 @@ try {
       }),
     )
     // the landmarks (the stops at the passes and summits) come from OpenStreetMap: wait for them, up to two minutes
-    for (let i = 0; i < 60 && !(await page.evaluate(() => (window.__shots.getFilmSource().landmarks?.length ?? 0) > 0)); i++) await new Promise((r) => setTimeout(r, 2000))
+    for (let i = 0; i < 60 && !(await page.evaluate(() => (window.__shots.getFilmSource().landmarks?.length ?? 0) > 0)); i++)
+      await new Promise((r) => setTimeout(r, 2000))
     // a vertical film needs a tall page for the stage to be as large as a horizontal one
     await page.setViewport({ width: WIDTH, height: id === 'reel' ? 1900 : 800 })
     await page.evaluate((gabarit) => window.__shots.applyAutoFilm(gabarit), id)

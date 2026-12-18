@@ -20,9 +20,10 @@ export interface WritableFolder {
 }
 
 /** The part of File System Access used here (not in the DOM typings yet). */
-type DirectoryPicker = (options: { id?: string; mode: 'readwrite' }) => Promise<
-  FileSystemDirectoryHandle & { getFileHandle(name: string, options: { create: boolean }): Promise<FileSystemFileHandle> }
->
+type DirectoryPicker = (options: {
+  id?: string
+  mode: 'readwrite'
+}) => Promise<FileSystemDirectoryHandle & { getFileHandle(name: string, options: { create: boolean }): Promise<FileSystemFileHandle> }>
 
 /** A folder can be picked here: the desktop app, or a browser with `showDirectoryPicker`. */
 export function canPickFolder(capabilities: Pick<Capabilities, 'isDesktop'>, scope: object = globalThis): boolean {
@@ -66,11 +67,7 @@ export async function reuseFolder(dir: string | null, exists: (dir: string) => P
  * Ask for a folder; null when the dialog is closed. On the web, call it from the user's click (before any await).
  * `startIn` (desktop): the folder the dialog opens in.
  */
-export async function pickFolder(
-  capabilities: Pick<Capabilities, 'isDesktop'>,
-  scope: object = globalThis,
-  startIn?: string,
-): Promise<WritableFolder | null> {
+export async function pickFolder(capabilities: Pick<Capabilities, 'isDesktop'>, scope: object = globalThis, startIn?: string): Promise<WritableFolder | null> {
   if (capabilities.isDesktop) {
     const { open } = await import('@tauri-apps/plugin-dialog')
     const dir = (await open({ directory: true, multiple: false, recursive: false, defaultPath: startIn })) as string | null
@@ -117,10 +114,7 @@ type ReadDirectoryPicker = (options: { id?: string; mode: 'read' }) => Promise<{
  * Ask for a folder to read; null when the dialog is closed. On the web, call it from the user's click (before any
  * await). On the desktop, the dialog adds the folder and the files directly inside it to the fs scope.
  */
-export async function pickReadableFolder(
-  capabilities: Pick<Capabilities, 'isDesktop'>,
-  scope: object = globalThis,
-): Promise<ReadableFolder | null> {
+export async function pickReadableFolder(capabilities: Pick<Capabilities, 'isDesktop'>, scope: object = globalThis): Promise<ReadableFolder | null> {
   if (capabilities.isDesktop) {
     const [{ open }, fs] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')])
     const dir = (await open({ directory: true, multiple: false, recursive: false })) as string | null

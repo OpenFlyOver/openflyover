@@ -1,6 +1,6 @@
 /**
  * Video clips of the film's media lane: reading a file into the media table, the frames drawn by the preview and
- * the frames decoded by the video export. See ARCHITECTURE.md "Film and timeline", Media.
+ * the frames decoded by the video export. See docs/architecture/film.md "Film and timeline", Media.
  *
  * `readMedia(blob)` is the single way in for photos and clips, so the desktop app can give a Blob read from disk behind
  * the same call. A clip is kept as is (no cheap way to downscale it in the page): at most `MAX_VIDEO_BYTES`, and its
@@ -58,7 +58,11 @@ export function blobToDataUrl(blob: Blob, type: string): Promise<string> {
 async function recordingStart(input: Input, file: Blob, mp4: boolean, durationS: number): Promise<Pick<MediaAsset, 'recordedMs' | 'recordedApprox'>> {
   const tags = await input.getMetadataTags().catch(() => undefined)
   const apple = tags?.raw?.['com.apple.quicktime.creationdate']
-  const read = (offset: number, length: number) => file.slice(offset, offset + length).arrayBuffer().then((b) => new Uint8Array(b))
+  const read = (offset: number, length: number) =>
+    file
+      .slice(offset, offset + length)
+      .arrayBuffer()
+      .then((b) => new Uint8Array(b))
   const recordedMs = (typeof apple === 'string' ? quickTimeDateMs(apple) : undefined) ?? (mp4 ? await mp4CreationTimeMs(read, file.size) : undefined)
   if (recordedMs !== undefined) return { recordedMs }
   const modified = (file as Partial<File>).lastModified
@@ -245,7 +249,11 @@ function openClip(asset: MediaAsset): OpenedClip {
         yield { image: c.canvas, width: c.canvas.width, height: c.canvas.height, timestamp: c.timestamp }
       }
     },
-    dispose: () => void opened.then(({ input }) => input.dispose(), () => undefined),
+    dispose: () =>
+      void opened.then(
+        ({ input }) => input.dispose(),
+        () => undefined,
+      ),
   }
 }
 

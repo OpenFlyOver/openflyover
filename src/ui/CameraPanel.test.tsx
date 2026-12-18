@@ -35,8 +35,7 @@ const typeIn = (input: HTMLInputElement, text: string) =>
   })
 
 /** « Régler par » › « Vitesse du marqueur » */
-const chooseSpeed = (host: HTMLElement) =>
-  [...host.querySelectorAll<HTMLElement>('button')].find((b) => b.textContent === 'Vitesse du marqueur')!.click()
+const chooseSpeed = (host: HTMLElement) => [...host.querySelectorAll<HTMLElement>('button')].find((b) => b.textContent === 'Vitesse du marqueur')!.click()
 
 async function mount(track: typeof timed, durationS: number) {
   useAppStore.setState({ tracks: [track], settings: { ...DEFAULT_SETTINGS, flyoverDurationS: durationS } })
@@ -106,7 +105,15 @@ describe('CameraPanel: the long outing of the maintainer', () => {
   it('« 25 s de survol » with a stop and slow-motion: the figures say what the flyover and the film are made of', async () => {
     const track = maintainerOuting()
     const pacing = { ...DEFAULT_SETTINGS.pacing, enabled: true, keepDuration: true }
-    useAppStore.setState({ tracks: [track], settings: { ...DEFAULT_SETTINGS, flyoverDurationS: 25, pacing, film: { ...DEFAULT_SETTINGS.film, autoStops: false, stops: [{ id: 's', atM: 8000, durationS: 4.5, camera: 'fixe' }] } } })
+    useAppStore.setState({
+      tracks: [track],
+      settings: {
+        ...DEFAULT_SETTINGS,
+        flyoverDurationS: 25,
+        pacing,
+        film: { ...DEFAULT_SETTINGS.film, autoStops: false, stops: [{ id: 's', atM: 8000, durationS: 4.5, camera: 'fixe' }] },
+      },
+    })
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
     await act(async () => root.render(<CameraPanel />))
@@ -155,7 +162,14 @@ describe('CameraPanel: « À la suite » on two days', () => {
       name: 'Étape',
       source: 'gpx',
       segments: [
-        { points: Array.from({ length: 51 }, (_, i) => ({ lon: 6.8, lat: 45.8 + (i * 100) / M_PER_DEG_LAT, ele: 1000, time: dayOffset * 86_400_000 + i * 72_000 })) },
+        {
+          points: Array.from({ length: 51 }, (_, i) => ({
+            lon: 6.8,
+            lat: 45.8 + (i * 100) / M_PER_DEG_LAT,
+            ele: 1000,
+            time: dayOffset * 86_400_000 + i * 72_000,
+          })),
+        },
       ],
     })
 
@@ -179,13 +193,22 @@ describe('CameraPanel: « Mouvement » and « Hauteur »', () => {
   })
 
   const camera = () => useAppStore.getState().settings.camera
-  const motion = (host: HTMLElement, name: string) => [...host.querySelectorAll<HTMLButtonElement>('[aria-label="Mouvement"] button')].find((b) => b.textContent === name)!
-  const heightThumb = (host: HTMLElement) => host.querySelector('[data-testid="camera-height-name"]')!.closest('.field')!.querySelector<HTMLInputElement>('input')!
+  const motion = (host: HTMLElement, name: string) =>
+    [...host.querySelectorAll<HTMLButtonElement>('[aria-label="Mouvement"] button')].find((b) => b.textContent === name)!
+  const heightThumb = (host: HTMLElement) =>
+    host.querySelector('[data-testid="camera-height-name"]')!.closest('.field')!.querySelector<HTMLInputElement>('input')!
 
   it('each movement sets the style and nothing else', async () => {
     const { host, root } = await mount(timed, 60)
     const before = camera()
-    for (const [name, style] of [['Balancer', 'sway'], ['Tourner autour', 'orbit'], ['Cinéma', 'cinematic'], ['Du dessus', 'top'], ['Libre', 'free'], ['Suivre', 'chase']] as const) {
+    for (const [name, style] of [
+      ['Balancer', 'sway'],
+      ['Tourner autour', 'orbit'],
+      ['Cinéma', 'cinematic'],
+      ['Du dessus', 'top'],
+      ['Libre', 'free'],
+      ['Suivre', 'chase'],
+    ] as const) {
       await act(async () => motion(host, name).click())
       expect(camera(), name).toEqual({ ...before, style })
     }
@@ -200,7 +223,14 @@ describe('CameraPanel: « Mouvement » and « Hauteur »', () => {
     const before = camera()
     const thumb = heightThumb(host)
     // Home, then each arrow: the six stops from « Au ras » to « Satellite »
-    const stops = [['Au ras', 0.5, 20], ['Proche', 1, 30], ['Hélicoptère', 1.3, 25], ['Drone haut', 1.8, 55], ['Avion', 3, 35], ['Satellite', 4, 85]] as const
+    const stops = [
+      ['Au ras', 0.5, 20],
+      ['Proche', 1, 30],
+      ['Hélicoptère', 1.3, 25],
+      ['Drone haut', 1.8, 55],
+      ['Avion', 3, 35],
+      ['Satellite', 4, 85],
+    ] as const
     for (const [i, [name, distance, pitchDeg]] of stops.entries()) {
       await act(async () => {
         thumb.focus()

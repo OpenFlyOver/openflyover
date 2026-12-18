@@ -44,7 +44,10 @@ function findChrome() {
   if (process.env.OPENFLYOVER_CHROME) return process.env.OPENFLYOVER_CHROME
   for (const base of ['/opt/pw-browsers', join(homedir(), '.cache/ms-playwright')]) {
     if (!existsSync(base)) continue
-    for (const dir of readdirSync(base).filter((d) => d.startsWith('chromium_headless_shell')).sort().reverse()) {
+    for (const dir of readdirSync(base)
+      .filter((d) => d.startsWith('chromium_headless_shell'))
+      .sort()
+      .reverse()) {
       for (const sub of ['chrome-linux/headless_shell', 'chrome-headless-shell-linux64/chrome-headless-shell']) {
         if (existsSync(join(base, dir, sub))) return join(base, dir, sub)
       }
@@ -85,8 +88,7 @@ function encodeBmp(width, height, rgba) {
 const fontFace = (family, file, weights) =>
   `@font-face{font-family:'${family}';font-weight:${weights};src:url(data:font/woff2;base64,${readFileSync(join(ROOT, 'public/fonts', file)).toString('base64')}) format('woff2')}`
 
-const logo = readFileSync(join(ROOT, 'public/favicon.svg'), 'utf8')
-  .replace('<svg ', '<svg width="100%" height="100%" ')
+const logo = readFileSync(join(ROOT, 'public/favicon.svg'), 'utf8').replace('<svg ', '<svg width="100%" height="100%" ')
 
 const BASE_CSS = `
 ${fontFace('IBM Plex Sans Condensed', 'ibm-plex-sans-condensed-700-latin.woff2', '700')}

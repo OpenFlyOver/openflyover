@@ -83,11 +83,25 @@ export function SheetHandle({ title, onClose }: { title?: string; onClose(): voi
   }
 
   return (
-    <div ref={head} className={HEAD} data-sheet-handle="" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}>
+    <div
+      ref={head}
+      className={HEAD}
+      data-sheet-handle=""
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
+    >
       <span className="absolute top-1.5 left-1/2 h-[5px] w-10 -translate-x-1/2 rounded-full bg-edge-strong" aria-hidden="true" />
       {title && <span className="panel-title">{title}</span>}
       <Tip text={expanded ? t('common.sheetCollapse') : t('common.sheetExpand')} align="end">
-        <Button variant="icon" className="ml-auto size-11 text-text-1" onClick={() => expand(!expanded)} aria-label={expanded ? t('common.sheetCollapse') : t('common.sheetExpand')} aria-pressed={expanded}>
+        <Button
+          variant="icon"
+          className="ml-auto size-11 text-text-1"
+          onClick={() => expand(!expanded)}
+          aria-label={expanded ? t('common.sheetCollapse') : t('common.sheetExpand')}
+          aria-pressed={expanded}
+        >
           <Icon name={expanded ? 'chevron-down' : 'chevron-up'} size={22} />
         </Button>
       </Tip>

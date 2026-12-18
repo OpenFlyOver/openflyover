@@ -39,7 +39,10 @@ describe('measureLayerCost', () => {
     const { deps, seen, now } = fakeDevice()
     const progress: string[] = []
     const results = await measureLayerCost({ ...deps, progress: (label, index, total) => progress.push(`${index}/${total} ${label}`) })
-    expect(seen.slice(0, 2)).toEqual([{ clouds: 'meteo', shadows: true, scale: 1 }, { clouds: 'meteo', shadows: true, scale: 1 }])
+    expect(seen.slice(0, 2)).toEqual([
+      { clouds: 'meteo', shadows: true, scale: 1 },
+      { clouds: 'meteo', shadows: true, scale: 1 },
+    ])
     expect(results[0]).toEqual({ label: REFERENCE_LABEL, msPerFrame: 100 })
     expect(results.find((r) => r.label === 'sans nuages')?.msPerFrame).toBe(60)
     expect(results.find((r) => r.label === 'sans ombres')?.msPerFrame).toBe(90)

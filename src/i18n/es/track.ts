@@ -145,8 +145,14 @@ const messages: Messages['track'] = {
   'tools.ascent': 'Desnivel +',
   'tools.duration': 'Duración',
   'tools.points': 'Puntos',
-  'tools.willClear': { one: '{count} cifra corregida a mano ya no corresponderá al track y se borrará.', other: '{count} cifras corregidas a mano ya no corresponderán al track y se borrarán.' },
-  'tools.dropped': { one: 'Se eliminó {count} elemento del film situado en la parte quitada.', other: 'Se eliminaron {count} elementos del film situados en la parte quitada.' },
+  'tools.willClear': {
+    one: '{count} cifra corregida a mano ya no corresponderá al track y se borrará.',
+    other: '{count} cifras corregidas a mano ya no corresponderán al track y se borrarán.',
+  },
+  'tools.dropped': {
+    one: 'Se eliminó {count} elemento del film situado en la parte quitada.',
+    other: 'Se eliminaron {count} elementos del film situados en la parte quitada.',
+  },
   'tools.tooShort': 'No quedaría ninguna línea (dos puntos como mínimo): elija una zona más pequeña.',
   'tools.trim.name': 'Recortar el principio y el final',
   'tools.trim.hint': 'Quita lo que precede a la salida real o sigue a la llegada: el reloj puesto en marcha demasiado pronto, la vuelta hasta el coche.',
@@ -195,8 +201,14 @@ const messages: Messages['track'] = {
   'tools.list': 'Las herramientas',
   'mode.bilan': 'Balance',
   'modeHint.bilan': 'Una película de una temporada o de un año: las salidas se dibujan una tras otra, por fecha, bajo una vista alta de su región.',
-  'bilan.regions': { one: 'Las salidas forman {count} región: las salidas a más de 50 km unas de otras forman capítulos separados.', other: 'Las salidas forman {count} regiones: las salidas a más de 50 km unas de otras forman capítulos separados.' },
-  'bilan.undated': { one: '{count} salida no tiene fecha: pasa después de las demás de su región.', other: '{count} salidas no tienen fecha: pasan después de las demás de su región.' },
+  'bilan.regions': {
+    one: 'Las salidas forman {count} región: las salidas a más de 50 km unas de otras forman capítulos separados.',
+    other: 'Las salidas forman {count} regiones: las salidas a más de 50 km unas de otras forman capítulos separados.',
+  },
+  'bilan.undated': {
+    one: '{count} salida no tiene fecha: pasa después de las demás de su región.',
+    other: '{count} salidas no tienen fecha: pasan después de las demás de su región.',
+  },
   'bilan.card': 'Una tarjeta al comienzo de cada región',
   'bilan.hint': 'Cámara alta y fija sobre cada región, tracks dibujados uno a uno, sin referencias, agua, bosques ni meteo.',
   'bilan.fixed': 'Fija en un Balance: la cámara se queda alta sobre cada región, los planos de apertura y de cierre no la mueven.',

@@ -80,7 +80,14 @@ describe('computeStats / computeBounds', () => {
       endTime: undefined,
       pointCount: 0,
     })
-    const bare = computeStats([{ points: [{ lon: 6, lat: 45 }, { lon: 6.001, lat: 45 }] }])
+    const bare = computeStats([
+      {
+        points: [
+          { lon: 6, lat: 45 },
+          { lon: 6.001, lat: 45 },
+        ],
+      },
+    ])
     expect(bare.distanceM).toBeGreaterThan(70)
     expect(bare.durationS).toBeUndefined()
     expect(bare.minEle).toBeUndefined()
@@ -142,7 +149,18 @@ describe('buildTrack / stripExtension', () => {
 })
 
 describe('figures corrected by hand', () => {
-  const track = buildTrack({ name: 't', source: 'gpx', segments: [{ points: [{ lon: 6, lat: 45, ele: 1980, time: 0 }, { lon: 6.01, lat: 45, ele: 1992, time: 3_600_000 }] }] })
+  const track = buildTrack({
+    name: 't',
+    source: 'gpx',
+    segments: [
+      {
+        points: [
+          { lon: 6, lat: 45, ele: 1980, time: 0 },
+          { lon: 6.01, lat: 45, ele: 1992, time: 3_600_000 },
+        ],
+      },
+    ],
+  })
 
   it('keeps the plausible figures only, undefined when none is left', () => {
     expect(statsOverrideOf({ maxEle: 2001, ascentM: -5, distanceM: Number.NaN, durationS: '1', other: 3 })).toEqual({ maxEle: 2001 })

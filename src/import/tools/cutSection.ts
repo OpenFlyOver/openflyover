@@ -38,5 +38,8 @@ export function cutSection(segments: Segments, first: number, last: number, mode
       gap = false
     }
   })
-  return settled(out.map((points): TrackSegment => ({ points })), segments)
+  return settled(
+    out.map((points): TrackSegment => ({ points })),
+    segments,
+  )
 }

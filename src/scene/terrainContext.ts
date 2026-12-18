@@ -17,4 +17,3 @@ export const TerrainEngineContext = createContext<TerrainContextValue>({ engine:
 export function useTerrainContext(): TerrainContextValue {
   return useContext(TerrainEngineContext)
 }
-

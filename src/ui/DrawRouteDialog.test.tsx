@@ -48,7 +48,16 @@ describe('DrawRouteDialog', () => {
   it('creates a track from the routed line between two clicks', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ geometry: { type: 'LineString', coordinates: [[2.3, 48.8], [2.31, 48.81], [2.32, 48.82]] } }),
+      json: async () => ({
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [2.3, 48.8],
+            [2.31, 48.81],
+            [2.32, 48.82],
+          ],
+        },
+      }),
     })
     vi.stubGlobal('fetch', fetchMock)
     await openDialog()

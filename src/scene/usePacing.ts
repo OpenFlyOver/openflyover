@@ -62,7 +62,16 @@ export function getFilmSource(): FilmClockFor {
   const sequence = filmSequenceOf(tracks, settings.race)
   const track = sequence?.track ?? tracks[0]
   const landmarks = filmLandmarks(track, sequence, useLandmarkStore.getState().landmarks)
-  return { track, film: settings.film, durationS: settings.flyoverDurationS, pacing: settings.pacing, landmarks, cutsM: sequence?.cutsM, stageIds: sequence?.stageIds, bilan: sequence?.bilan?.plan }
+  return {
+    track,
+    film: settings.film,
+    durationS: settings.flyoverDurationS,
+    pacing: settings.pacing,
+    landmarks,
+    cutsM: sequence?.cutsM,
+    stageIds: sequence?.stageIds,
+    bilan: sequence?.bilan?.plan,
+  }
 }
 
 /**
@@ -153,7 +162,9 @@ export function addMarkerKeyHere(): void {
   const { playback, settings } = useAppStore.getState()
   const atM = Math.round(playback.progress * (track?.stats.distanceM ?? 0))
   editFilm((f) => {
-    const before = sortedMarkerKeys(f.markerKeys).filter((k) => k.atM <= atM).pop()
+    const before = sortedMarkerKeys(f.markerKeys)
+      .filter((k) => k.atM <= atM)
+      .pop()
     return addMarkerKey(f, atM, markerKeyLook(before, settings.marker))
   })
   parkOnSelectedKey()
@@ -279,11 +290,25 @@ export function setStageOrder(ids: readonly string[]): boolean {
   const { tracks, settings, playback } = useAppStore.getState()
   const sequence = filmSequenceOf(tracks, settings.race)
   const same = (list: readonly string[]) => list.length === ids.length && list.every((id, k) => id === ids[k])
-  if (!sequence || sequence.bilan || ids.length !== sequence.stageIds.length || new Set(ids).size !== ids.length || same(sequence.stageIds) || !ids.every((id) => sequence.stageIds.includes(id))) return false
+  if (
+    !sequence ||
+    sequence.bilan ||
+    ids.length !== sequence.stageIds.length ||
+    new Set(ids).size !== ids.length ||
+    same(sequence.stageIds) ||
+    !ids.every((id) => sequence.stageIds.includes(id))
+  )
+    return false
   const byId = new Map(tracks.map((t) => [t.id, t]))
   const next = buildSequence(ids.map((id) => byId.get(id)!))
   const source = getFilmSource()
-  const nextSource = { ...source, track: next.track, cutsM: next.cutsM, stageIds: next.stageIds, landmarks: sequenceLandmarks(next, useLandmarkStore.getState().landmarks) }
+  const nextSource = {
+    ...source,
+    track: next.track,
+    cutsM: next.cutsM,
+    stageIds: next.stageIds,
+    landmarks: sequenceLandmarks(next, useLandmarkStore.getState().landmarks),
+  }
   const remapped = reorderStages(settings.film, spansOf(sequence), spansOf(next))
   const film = followStops(
     settings.film,

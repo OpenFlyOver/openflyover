@@ -2,7 +2,7 @@
  * « À la suite » (`settings.race.sequence`): the film flies the tracks one after the other, in list order (or `race.order`), without
  * merging them. The film runs along a sequence track (never stored), so the clock, the stops, the camera keys and the
  * landmarks work in metres along it; each track stays a stage with its own colour, name and figures, and the camera
- * flies each stage on its own path (`flyover/follow.ts`). See ARCHITECTURE.md "Several tracks".
+ * flies each stage on its own path (`flyover/follow.ts`). See docs/architecture/track.md "Several tracks".
  *
  * Pure functions (no DOM, React, Three or store); results cached on their inputs so they keep their identity from one
  * frame to the next.
@@ -185,18 +185,14 @@ export function stageAt(sequence: Sequence, progress: number): { stage: Stage; p
  * Track under the marker at film `progress` and the progress along it: « À la suite » the stage there (as the store
  * holds it), else the first track at `progress`. What the sun, the clouds and the weather follow.
  */
-export function trackUnderMarker(
-  tracks: readonly Track[],
-  race: SequenceRace,
-  progress: number,
-): { track: Track; progress: number } | undefined {
+export function trackUnderMarker(tracks: readonly Track[], race: SequenceRace, progress: number): { track: Track; progress: number } | undefined {
   const sequence = filmSequenceOf(tracks, race)
   if (!sequence) return tracks[0] && { track: tracks[0], progress }
   const at = stageAt(sequence, progress)
   return { track: orderedTracks(tracks, race)[at.stage.index], progress: at.progress }
 }
 
-type LandmarkEntry ={ inputs: (readonly Landmark[] | undefined)[]; out: Landmark[] | undefined }
+type LandmarkEntry = { inputs: (readonly Landmark[] | undefined)[]; out: Landmark[] | undefined }
 /** last results per sequence: the shown and the hidden landmarks each keep theirs */
 const landmarkCache = new WeakMap<Sequence, LandmarkEntry[]>()
 const LANDMARK_CACHE_SIZE = 2

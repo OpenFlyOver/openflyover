@@ -1,7 +1,7 @@
 /**
  * Film timeline under the 3D view, in film time (opening and closing included): bar, ruler, and the lanes « Plans »,
  * « Vitesse », a lane per keyed parameter, « Marqueur » (marker keys), « Textes », « Médias », « Musique »
- * (the stops are blocks of « Plans », or of « Arrêts » in Débutant, which has no « Plans »; ARCHITECTURE.md "Film and
+ * (the stops are blocks of « Plans », or of « Arrêts » in Débutant, which has no « Plans »; docs/architecture/film.md "Film and
  * timeline"). The inspector of the selected block (`filmSelection` in the store) is in the right dock (`FilmInspector`).
  *
  * « Textes » also carries the opening title and the closing card while they are on (`film/cards.ts`: blocks of the
@@ -26,7 +26,17 @@ import { dayCardId, dayCardIndexOf, dayCardWindow, isDayCardItem } from '../film
 import { isNightItem, nightItemId } from '../flyover/nights'
 import { buildFilmClock, filmClockInputFor } from '../film/clock'
 import type { FilmClock, FilmClockFor } from '../film/clock'
-import { isJunctionItem, isStageCardItem, isStageItem, junctionCardOf, stageCardAfterOf, stageCardId, stageCardWindow, stageTrackOf, junctionTrackOf } from '../film/junctions'
+import {
+  isJunctionItem,
+  isStageCardItem,
+  isStageItem,
+  junctionCardOf,
+  stageCardAfterOf,
+  stageCardId,
+  stageCardWindow,
+  stageTrackOf,
+  junctionTrackOf,
+} from '../film/junctions'
 import { withKey } from '../film/markerKeys'
 import { useMediaStore } from '../film/media'
 import { DEFAULT_DAY_CARDS } from '../film/model'
@@ -34,7 +44,20 @@ import { PARAM_LANE_LABELS, keysOfParam, paramLanes } from '../film/paramKeys'
 import type { FilmParam } from '../film/paramKeys'
 import { MARKER_FIGURE_LABELS, MARKER_KIND_LABELS } from '../scene/markerSettings'
 import type { Film, FilmSpeed, FilmStop } from '../film/model'
-import { addSpeed, addStop, addText, snapTargetsOn, timedBlockIds, followStops, formatFilmTime, hasFilmItem, removeFilmItem, rulerTicks, snapTargets, timelineContentWidth } from '../film/timeline'
+import {
+  addSpeed,
+  addStop,
+  addText,
+  snapTargetsOn,
+  timedBlockIds,
+  followStops,
+  formatFilmTime,
+  hasFilmItem,
+  removeFilmItem,
+  rulerTicks,
+  snapTargets,
+  timelineContentWidth,
+} from '../film/timeline'
 import type { DragContext, SnapBlock, SnapTarget, TimelineItem } from '../film/timeline'
 import { clampWorkArea } from '../film/workArea'
 import { useLaneState } from './laneState'
@@ -54,7 +77,23 @@ import { spacePlays, withShortcut } from './shortcuts'
 import { showToast } from './toast'
 import { Button, Menu } from './primitives'
 import type { MenuItem } from './primitives'
-import { ROOT, PHONE_SHEET, SIZED_BODY, WIDE_MAX, WIDE_BODY, BLOCK_LABEL, KEY_DIAMOND, KEY_DOT, CENTRE_PLAYHEAD, MEDIA_FILTERS, MUSIC_FILTERS, PROFILE_SAMPLES, PROFILE_HEIGHT, SNAP_PX, RELEASE_PX } from './timeline/constants'
+import {
+  ROOT,
+  PHONE_SHEET,
+  SIZED_BODY,
+  WIDE_MAX,
+  WIDE_BODY,
+  BLOCK_LABEL,
+  KEY_DIAMOND,
+  KEY_DOT,
+  CENTRE_PLAYHEAD,
+  MEDIA_FILTERS,
+  MUSIC_FILTERS,
+  PROFILE_SAMPLES,
+  PROFILE_HEIGHT,
+  SNAP_PX,
+  RELEASE_PX,
+} from './timeline/constants'
 import type { Gesture, EdgeScroll, RulerPlace } from './timeline/shared'
 import { clockOfFilm, playheadOf, createHover, profileAreaPath } from './timeline/shared'
 import { Playhead, HoverGuide, FlownClip, RulerSlider } from './timeline/PlayheadParts'
@@ -188,11 +227,13 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   // the selected block went away (undo, other track, generated stops moved): nothing selected
   const cardGone = isCardItem(selected) && !cardShown(overlay, selected)
   useEffect(() => {
-    if (selected !== null && (!track || (isCardItem(selected) ? cardGone : !hasFilmItem(film, clock.stops, selected, stageIds, clock.nights)))) setSelected(null)
+    if (selected !== null && (!track || (isCardItem(selected) ? cardGone : !hasFilmItem(film, clock.stops, selected, stageIds, clock.nights))))
+      setSelected(null)
   }, [selected, track, film, clock, cardGone, stageIds, setSelected])
   // a key of the group went away (undo, deleted elsewhere): the others stay selected
   useEffect(() => {
-    if (group.length > 0 && (!track || group.some((id) => !hasFilmItem(film, clock.stops, id)))) setKeys(track ? group.filter((id) => hasFilmItem(film, clock.stops, id)) : [])
+    if (group.length > 0 && (!track || group.some((id) => !hasFilmItem(film, clock.stops, id))))
+      setKeys(track ? group.filter((id) => hasFilmItem(film, clock.stops, id)) : [])
   }, [group, track, film, clock, setKeys])
 
   const workSpan = clampWorkArea(workArea, clock.totalTime())
@@ -305,7 +346,17 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     clockOf: (stops: readonly FilmStop[]) => buildFilmClock({ ...input, stops }),
     clockOfSpeeds: (speeds: readonly FilmSpeed[]) => buildFilmClock({ ...input, speeds }),
     lengthM,
-    targets: snapTargetsOn(snapTargets(clock, film, candidates.map((c) => c.atM / lengthM), playheadNow(), item, { ticks: rulerTicks(total, pxPerS), blocks: snapBlocks }), snapOn),
+    targets: snapTargetsOn(
+      snapTargets(
+        clock,
+        film,
+        candidates.map((c) => c.atM / lengthM),
+        playheadNow(),
+        item,
+        { ticks: rulerTicks(total, pxPerS), blocks: snapBlocks },
+      ),
+      snapOn,
+    ),
     targetsM: candidates.map((c) => c.atM),
     snapS: SNAP_PX / pxPerS,
     releaseS: RELEASE_PX / pxPerS,
@@ -332,7 +383,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   const focusKey = (id: string) => {
     if (!keepGroupRef.current && !useAppStore.getState().filmKeys.includes(id)) setSelected(id)
   }
-  const remove = (item: TimelineItem) => (isCardItem(item) ? disableCard(item) : editFilm((f) => ({ film: removeFilmItem(f, item), id: null }), { stops: isStop(item) }))
+  const remove = (item: TimelineItem) =>
+    isCardItem(item) ? disableCard(item) : editFilm((f) => ({ film: removeFilmItem(f, item), id: null }), { stops: isStop(item) })
   /** a key on the lane `lane` (`data-lane`) at film time `timeS`: the playhead goes there first, the key takes what the film shows there */
   const addKeyAt = (lane: string, timeS: number) => {
     seek(timeS)
@@ -350,8 +402,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     else showToast({ kind: 'error', text: t('timeline.noRoom') })
   }
   const { addMediaFiles, addMusicFiles } = fileAdders({ t, path, clock, playheadNow, setReading, commit, setSelected })
-  const pickMusic = () =>
-    void pickFiles({ filters: MUSIC_FILTERS, multiple: true }).then((files) => (files.length > 0 ? addMusicFiles(files) : undefined))
+  const pickMusic = () => void pickFiles({ filters: MUSIC_FILTERS, multiple: true }).then((files) => (files.length > 0 ? addMusicFiles(files) : undefined))
 
   // --- pointer -----------------------------------------------------------------------------------------------
   const timeAt = (clientX: number) => (clientX - (contentRef.current?.getBoundingClientRect().left ?? 0) - pad) / pxPerS
@@ -386,29 +437,151 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   }
   // oxlint-disable-next-line react/refs -- the handlers it returns read the refs on pointer events, not during this render
   const { startTap, onContentPointerDown, startEdit, startGrip, onPointerMove, endGesture } = pointerGestures({
-    gestureRef, edgeRef, keepGroupRef, rippleRef, contentRef, scrollerRef, hover, centred, magnet, pxPerS, durationS, clock, film, overlay, selected,
-    group, keyIds, blockIds, seek, timeAt, jumpToKey, stageSpans, isStop, withOwnStops, clockOf, dragContext, commit, toggleKey, toggleBlock, setSelected,
-    setKeys, setSetting, setWorkArea, setDraft, setDraftFlightS, setCardDraft, setGuides, setStageDrag, setMarquee,
+    gestureRef,
+    edgeRef,
+    keepGroupRef,
+    rippleRef,
+    contentRef,
+    scrollerRef,
+    hover,
+    centred,
+    magnet,
+    pxPerS,
+    durationS,
+    clock,
+    film,
+    overlay,
+    selected,
+    group,
+    keyIds,
+    blockIds,
+    seek,
+    timeAt,
+    jumpToKey,
+    stageSpans,
+    isStop,
+    withOwnStops,
+    clockOf,
+    dragContext,
+    commit,
+    toggleKey,
+    toggleBlock,
+    setSelected,
+    setKeys,
+    setSetting,
+    setWorkArea,
+    setDraft,
+    setDraftFlightS,
+    setCardDraft,
+    setGuides,
+    setStageDrag,
+    setMarquee,
   })
 
   // oxlint-disable-next-line react/refs -- the handler it returns reads `contentRef` on a right click, not during this render
   const onContentContextMenu = contextMenuOpener({
-    t, hover, contentRef, centred, clock, film, lengthM, group, keyIds, blockIds, reading, workArea, timeAt, seek, zoomToSelection, remove, removeKeys,
-    addKeyAt, addStopAt, addMediaFiles, setSelected, setKeys, setWorkArea, setContextMenu,
+    t,
+    hover,
+    contentRef,
+    centred,
+    clock,
+    film,
+    lengthM,
+    group,
+    keyIds,
+    blockIds,
+    reading,
+    workArea,
+    timeAt,
+    seek,
+    zoomToSelection,
+    remove,
+    removeKeys,
+    addKeyAt,
+    addStopAt,
+    addMediaFiles,
+    setSelected,
+    setKeys,
+    setWorkArea,
+    setContextMenu,
   })
 
   // --- keyboard ----------------------------------------------------------------------------------------------
   // oxlint-disable-next-line react/refs -- the handlers it returns write `focusStageRef` on a key press, not during this render
   const { onBlockKeyDown, onRulerKeyDown } = keyHandlers({
-    t, sequence, clock, overlay, group, keyIds, blockIds, focusStageRef, seek, playheadNow, isStop, dragContext, change, remove, removeKeys, toggleKey,
-    setSetting, setAnnouncement,
+    t,
+    sequence,
+    clock,
+    overlay,
+    group,
+    keyIds,
+    blockIds,
+    focusStageRef,
+    seek,
+    playheadNow,
+    isStop,
+    dragContext,
+    change,
+    remove,
+    removeKeys,
+    toggleKey,
+    setSetting,
+    setAnnouncement,
   })
 
   // --- blocks ------------------------------------------------------------------------------------------------
-  // oxlint-disable-next-line react/refs -- the handlers it gives the blocks read the refs on events, not during this render
-  const { isFolded, isLocked, emptyLanes, railStyle, rowsHeight, laneProps, laneRows, flightStart, flightEnd, ticks, lanes, stagesLane, cameraLane, nightsLane, speedLane, textsLane, mediaLane, musicLane, flightText, flightLabel, paramKeyDot } = laneBlocks({
-    t, centred, exporting, laneState, sequence, tracks, pictures, shownClock, shownFilm, shownOverlay, stageCardsOf, dayCardsOf, total, lengthM, pxPerS,
-    xOf, contentWidth, selected, group, blockIds, isPicked, stageDrag, startTap, startEdit, startGrip, onContentPointerDown, onBlockKeyDown, focusKey,
+  const {
+    isFolded,
+    isLocked,
+    emptyLanes,
+    railStyle,
+    rowsHeight,
+    laneProps,
+    laneRows,
+    flightStart,
+    flightEnd,
+    ticks,
+    lanes,
+    stagesLane,
+    cameraLane,
+    nightsLane,
+    speedLane,
+    textsLane,
+    mediaLane,
+    musicLane,
+    flightText,
+    flightLabel,
+    paramKeyDot,
+    // oxlint-disable-next-line react/refs -- the handlers it gives the blocks read the refs on events, not during this render
+  } = laneBlocks({
+    t,
+    centred,
+    exporting,
+    laneState,
+    sequence,
+    tracks,
+    pictures,
+    shownClock,
+    shownFilm,
+    shownOverlay,
+    stageCardsOf,
+    dayCardsOf,
+    total,
+    lengthM,
+    pxPerS,
+    xOf,
+    contentWidth,
+    selected,
+    group,
+    blockIds,
+    isPicked,
+    stageDrag,
+    startTap,
+    startEdit,
+    startGrip,
+    onContentPointerDown,
+    onBlockKeyDown,
+    focusKey,
     setSelected,
   })
   /** what the « + » of a lane header adds at the playhead, and what « Ajouter » of a phone upright lists */
@@ -417,7 +590,13 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   const addTextHere = () => editFilm((f) => addText(f, playheadNow()))
   /** a stop at the marker, then every highlight: the ticked ones already have a stop, which is selected (and the playhead goes to it) */
   const holdItems: MenuItem[] = [
-    { id: 'hold', label: t('timeline.bar.addHold'), icon: <Icon name="map-pin" size={16} />, selected: false, onSelect: () => addStopAt(Math.round(shownPlayback().progress * lengthM)) },
+    {
+      id: 'hold',
+      label: t('timeline.bar.addHold'),
+      icon: <Icon name="map-pin" size={16} />,
+      selected: false,
+      onSelect: () => addStopAt(Math.round(shownPlayback().progress * lengthM)),
+    },
     ...candidates.map((c, i) => {
       const stop = stopAt(shownClock.stops, c.atM)
       return {
@@ -437,7 +616,13 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     ...holdItems,
     { id: 'speed', label: t('timeline.bar.addSpeed'), icon: <Icon name="gauge" size={16} />, onSelect: addSpeedHere },
     { id: 'text', label: t('timeline.bar.addText'), icon: <Icon name="type" size={16} />, onSelect: addTextHere },
-    { id: 'media', label: reading ? t('timeline.bar.readingFiles') : t('timeline.bar.addMedia'), icon: <Icon name="image" size={16} />, disabled: reading, onSelect: pickMedia },
+    {
+      id: 'media',
+      label: reading ? t('timeline.bar.readingFiles') : t('timeline.bar.addMedia'),
+      icon: <Icon name="image" size={16} />,
+      disabled: reading,
+      onSelect: pickMedia,
+    },
     { id: 'music', label: t('timeline.options.addMusic'), icon: <Icon name="music" size={16} />, disabled: reading, onSelect: pickMusic },
   ].map((item) => ({ selected: false, ...item }))
   /** the « + » of the lane headers; the one of « Plans » opens the stops menu */
@@ -446,7 +631,12 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     shots: holdAdd,
     'param:speed': { name: t('timeline.bar.addSpeed'), tip: t('timeline.bar.addSpeedTip'), onAdd: addSpeedHere },
     texts: { name: t('timeline.bar.addText'), tip: withShortcut(t('timeline.bar.addText'), 'add-text'), onAdd: addTextHere },
-    media: { name: reading ? t('timeline.bar.readingFiles') : t('timeline.bar.addMedia'), tip: t('timeline.bar.addMediaTip'), onAdd: pickMedia, disabled: reading },
+    media: {
+      name: reading ? t('timeline.bar.readingFiles') : t('timeline.bar.addMedia'),
+      tip: t('timeline.bar.addMediaTip'),
+      onAdd: pickMedia,
+      disabled: reading,
+    },
     music: { name: t('timeline.options.addMusic'), onAdd: pickMusic, disabled: reading },
   }
 
@@ -515,11 +705,15 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
           {centred && (
             <div className="pointer-events-none absolute top-0 left-0 z-5" data-testid="timeline-lane-names" aria-hidden="true">
               <div className={rulerHeight} />
-              {lanes.filter((lane) => !emptyLanes.has(lane.id)).map((lane) => (
-                <div key={lane.id} className="flex h-9 items-center">
-                  <span className="ml-1 max-w-24 truncate rounded-full bg-chrome/80 px-2 py-0.5 text-[11px] leading-none font-semibold text-glacier">{lane.name}</span>
-                </div>
-              ))}
+              {lanes
+                .filter((lane) => !emptyLanes.has(lane.id))
+                .map((lane) => (
+                  <div key={lane.id} className="flex h-9 items-center">
+                    <span className="ml-1 max-w-24 truncate rounded-full bg-chrome/80 px-2 py-0.5 text-[11px] leading-none font-semibold text-glacier">
+                      {lane.name}
+                    </span>
+                  </div>
+                ))}
             </div>
           )}
           <LaneHeads
@@ -599,24 +793,22 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                       <path className="fill-accent-light opacity-80" d={area} clipPath={`url(#${clipId})`} />
                     </svg>
                   )}
-                  {sequence ? (
-                    // « À la suite »: one segment per stage, from cut to cut
-                    sequence.stages.map((stage, k) => {
-                      const startS = k === 0 ? flightStart : (shownClock.cuts[k - 1]?.timeS ?? flightStart)
-                      const endS = shownClock.cuts[k]?.timeS ?? flightEnd
-                      const color = tracks.find((t) => t.id === stage.track.id)?.color ?? stage.track.color
-                      return (
-                        <span
-                          key={stage.track.id}
-                          className="pointer-events-none absolute inset-y-0 box-border flex items-center overflow-hidden border-b-[3px] border-b-(color:--stage-color) px-1.5 whitespace-nowrap [&+&]:border-l-2 [&+&]:border-l-white"
-                          style={{ left: (startS - flightStart) * pxPerS, width: (endS - startS) * pxPerS, ['--stage-color' as string]: color }}
-                        />
-                      )
-                    })
-                  ) : (
-                    // decoration: hidden once a stop or a name beside one covers it
-                    flightLabel && <span className={BLOCK_LABEL}>{flightText}</span>
-                  )}
+                  {sequence
+                    ? // « À la suite »: one segment per stage, from cut to cut
+                      sequence.stages.map((stage, k) => {
+                        const startS = k === 0 ? flightStart : (shownClock.cuts[k - 1]?.timeS ?? flightStart)
+                        const endS = shownClock.cuts[k]?.timeS ?? flightEnd
+                        const color = tracks.find((t) => t.id === stage.track.id)?.color ?? stage.track.color
+                        return (
+                          <span
+                            key={stage.track.id}
+                            className="pointer-events-none absolute inset-y-0 box-border flex items-center overflow-hidden border-b-[3px] border-b-(color:--stage-color) px-1.5 whitespace-nowrap [&+&]:border-l-2 [&+&]:border-l-white"
+                            style={{ left: (startS - flightStart) * pxPerS, width: (endS - startS) * pxPerS, ['--stage-color' as string]: color }}
+                          />
+                        )
+                      })
+                    : // decoration: hidden once a stop or a name beside one covers it
+                      flightLabel && <span className={BLOCK_LABEL}>{flightText}</span>}
                 </div>
                 {/* the stops, over the flight bar: where the flyover holds */}
                 {cameraLane.out.holds}
@@ -652,7 +844,14 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
               </div>
 
               {paramLanes(shownClock).map((param) => (
-                <div key={param} data-testid="timeline-lane" data-lane={`param:${param}`} {...laneProps(`param:${param}`)} role="group" aria-label={PARAM_LANE_LABELS[param]}>
+                <div
+                  key={param}
+                  data-testid="timeline-lane"
+                  data-lane={`param:${param}`}
+                  {...laneProps(`param:${param}`)}
+                  role="group"
+                  aria-label={PARAM_LANE_LABELS[param]}
+                >
                   {keysOfParam(shownClock.paramKeys, param).map(paramKeyDot)}
                 </div>
               ))}
@@ -700,7 +899,10 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
 
               <div data-testid="timeline-lane" {...laneProps('music')} role="group" aria-label={t('timeline.lane.music')}>
                 {shownFilm.audio.length === 0 && (
-                  <span className="pointer-events-none absolute inset-y-0 flex items-center pl-1.5 text-caption whitespace-nowrap text-glacier" style={{ left: xOf(0) }}>
+                  <span
+                    className="pointer-events-none absolute inset-y-0 flex items-center pl-1.5 text-caption whitespace-nowrap text-glacier"
+                    style={{ left: xOf(0) }}
+                  >
                     {t('timeline.music.empty')}
                   </span>
                 )}
@@ -726,17 +928,21 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
               )}
 
               {/* a lifted stage: a line across the lanes where it would land */}
-              {stageDrag && sequence && (() => {
-                const others = stageSpans(clock).filter((span) => span.id !== stageDrag.id)
-                const atS = others[stageDrag.to]?.startS ?? others[others.length - 1]?.endS ?? 0
-                return (
-                  <div className="pointer-events-none absolute inset-y-0 z-3 w-px bg-accent-light" style={{ left: xOf(atS) }} aria-hidden="true">
-                    <span className="absolute top-0.5 left-1 flex flex-col gap-0.5">
-                      <span className="rounded-[2px] bg-accent-light px-1 text-caption whitespace-nowrap text-ink" data-testid="timeline-guide-tag">{t('timeline.stage.short', { n: stageDrag.to + 1 })}</span>
-                    </span>
-                  </div>
-                )
-              })()}
+              {stageDrag &&
+                sequence &&
+                (() => {
+                  const others = stageSpans(clock).filter((span) => span.id !== stageDrag.id)
+                  const atS = others[stageDrag.to]?.startS ?? others[others.length - 1]?.endS ?? 0
+                  return (
+                    <div className="pointer-events-none absolute inset-y-0 z-3 w-px bg-accent-light" style={{ left: xOf(atS) }} aria-hidden="true">
+                      <span className="absolute top-0.5 left-1 flex flex-col gap-0.5">
+                        <span className="rounded-[2px] bg-accent-light px-1 text-caption whitespace-nowrap text-ink" data-testid="timeline-guide-tag">
+                          {t('timeline.stage.short', { n: stageDrag.to + 1 })}
+                        </span>
+                      </span>
+                    </div>
+                  )
+                })()}
               <span className="sr-only" role="status" aria-live="polite">
                 {announcement}
               </span>
@@ -745,7 +951,11 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                 <div className="pointer-events-none absolute inset-y-0 z-3 w-px bg-accent-light" style={{ left: xOf(guides[0].timeS) }} aria-hidden="true">
                   <span className="absolute top-0.5 left-1 flex flex-col gap-0.5">
                     {guides.slice(0, 4).map((g, i) => (
-                      <span key={`${g.label}-${i}`} className="rounded-[2px] bg-accent-light px-1 text-caption whitespace-nowrap text-ink" data-testid="timeline-guide-tag">
+                      <span
+                        key={`${g.label}-${i}`}
+                        className="rounded-[2px] bg-accent-light px-1 text-caption whitespace-nowrap text-ink"
+                        data-testid="timeline-guide-tag"
+                      >
                         {g.label}
                       </span>
                     ))}
@@ -753,9 +963,25 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                 </div>
               )}
               <Playhead frozen={frozenPlayback} clock={clock} pad={pad} pxPerS={pxPerS} centred={centred} />
-              <HoverGuide hover={hover} clock={shownClock} path={path} lengthM={lengthM} places={places} xOf={xOf} pxPerS={pxPerS} contentWidth={contentWidth} />
+              <HoverGuide
+                hover={hover}
+                clock={shownClock}
+                path={path}
+                lengthM={lengthM}
+                places={places}
+                xOf={xOf}
+                pxPerS={pxPerS}
+                contentWidth={contentWidth}
+              />
               {contextMenu && (
-                <Menu label={t('timeline.menu.label')} items={contextMenu.items} point={{ x: contextMenu.x, y: contextMenu.y }} onClose={() => setContextMenu(null)} placement="bottom start" sheet />
+                <Menu
+                  label={t('timeline.menu.label')}
+                  items={contextMenu.items}
+                  point={{ x: contextMenu.x, y: contextMenu.y }}
+                  onClose={() => setContextMenu(null)}
+                  placement="bottom start"
+                  sheet
+                />
               )}
               {marquee && (
                 <div

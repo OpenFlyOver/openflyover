@@ -198,12 +198,14 @@ describe('childrenOf / parentOf', () => {
   it('children are at z+1 and all have the key as parent', () => {
     const children = childrenOf(CHAMONIX_Z12)
     expect(children).toHaveLength(4)
-    expect(sortKeys(children)).toEqual(sortKeys([
-      { z: 13, x: 4252, y: 2916 },
-      { z: 13, x: 4253, y: 2916 },
-      { z: 13, x: 4252, y: 2917 },
-      { z: 13, x: 4253, y: 2917 },
-    ]))
+    expect(sortKeys(children)).toEqual(
+      sortKeys([
+        { z: 13, x: 4252, y: 2916 },
+        { z: 13, x: 4253, y: 2916 },
+        { z: 13, x: 4252, y: 2917 },
+        { z: 13, x: 4253, y: 2917 },
+      ]),
+    )
     for (const c of children) expect(parentOf(c)).toEqual(CHAMONIX_Z12)
   })
 
@@ -267,21 +269,25 @@ describe('tilesForBounds', () => {
     const nw = tileBounds({ z: 12, x: 2126, y: 1458 })
     const se = tileBounds({ z: 12, x: 2127, y: 1459 })
     const box: LonLatBounds = { west: nw.west, north: nw.north, east: se.east, south: se.south }
-    expect(sortKeys(tilesForBounds(box, 12))).toEqual(sortKeys([
-      { z: 12, x: 2126, y: 1458 },
-      { z: 12, x: 2127, y: 1458 },
-      { z: 12, x: 2126, y: 1459 },
-      { z: 12, x: 2127, y: 1459 },
-    ]))
+    expect(sortKeys(tilesForBounds(box, 12))).toEqual(
+      sortKeys([
+        { z: 12, x: 2126, y: 1458 },
+        { z: 12, x: 2127, y: 1458 },
+        { z: 12, x: 2126, y: 1459 },
+        { z: 12, x: 2127, y: 1459 },
+      ]),
+    )
   })
 
   it('straddling only the east edge yields 2 tiles side by side', () => {
     const b = tileBounds(CHAMONIX_Z12)
     const box: LonLatBounds = { west: b.west + 0.01, east: b.east + 0.01, south: b.south + 0.01, north: b.north - 0.01 }
-    expect(sortKeys(tilesForBounds(box, 12))).toEqual(sortKeys([
-      { z: 12, x: 2126, y: 1458 },
-      { z: 12, x: 2127, y: 1458 },
-    ]))
+    expect(sortKeys(tilesForBounds(box, 12))).toEqual(
+      sortKeys([
+        { z: 12, x: 2126, y: 1458 },
+        { z: 12, x: 2127, y: 1458 },
+      ]),
+    )
   })
 
   it('is ordered row-major (north to south, west to east)', () => {
@@ -372,11 +378,7 @@ describe('tileGroundSizeM', () => {
 
 describe('tileKeyString', () => {
   it('round-trips', () => {
-    const keys: TileKey[] = [
-      { z: 0, x: 0, y: 0 },
-      CHAMONIX_Z12,
-      { z: 20, x: 1048575, y: 0 },
-    ]
+    const keys: TileKey[] = [{ z: 0, x: 0, y: 0 }, CHAMONIX_Z12, { z: 20, x: 1048575, y: 0 }]
     for (const k of keys) {
       const s = tileKeyString(k)
       expect(s).toBe(`${k.z}/${k.x}/${k.y}`)

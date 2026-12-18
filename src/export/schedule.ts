@@ -16,11 +16,46 @@ import { t } from '../i18n'
  * side, so a vertical 4K film is 2160 × 3840 and a square 1440p film 1440 × 1440.
  */
 export const VIDEO_ASPECTS = [
-  { id: '16:9', get label() { return t('video.aspect.16:9') }, x: 16, y: 9 },
-  { id: '9:16', get label() { return t('video.aspect.9:16') }, x: 9, y: 16 },
-  { id: '1:1', get label() { return t('video.aspect.1:1') }, x: 1, y: 1 },
-  { id: '4:5', get label() { return t('video.aspect.4:5') }, x: 4, y: 5 },
-  { id: '21:9', get label() { return t('video.aspect.21:9') }, x: 21, y: 9 },
+  {
+    id: '16:9',
+    get label() {
+      return t('video.aspect.16:9')
+    },
+    x: 16,
+    y: 9,
+  },
+  {
+    id: '9:16',
+    get label() {
+      return t('video.aspect.9:16')
+    },
+    x: 9,
+    y: 16,
+  },
+  {
+    id: '1:1',
+    get label() {
+      return t('video.aspect.1:1')
+    },
+    x: 1,
+    y: 1,
+  },
+  {
+    id: '4:5',
+    get label() {
+      return t('video.aspect.4:5')
+    },
+    x: 4,
+    y: 5,
+  },
+  {
+    id: '21:9',
+    get label() {
+      return t('video.aspect.21:9')
+    },
+    x: 21,
+    y: 9,
+  },
 ] as const satisfies readonly { id: string; label: string; x: number; y: number }[]
 
 export type VideoAspect = (typeof VIDEO_ASPECTS)[number]['id']
@@ -60,11 +95,41 @@ export type VideoCodecChoice = (typeof VIDEO_CODEC_CHOICES)[number]
  * They set these fields and nothing else.
  */
 export const PLATFORM_PRESETS = [
-  { id: 'youtube-4k', get label() { return t('video.platform.youtube-4k') }, video: { aspect: '16:9', resolution: '4k', fps: 30, codec: 'avc', manualBitrate: false, margins: true } },
-  { id: 'youtube', get label() { return t('video.platform.youtube') }, video: { aspect: '16:9', resolution: '1080p', fps: 30, codec: 'avc', manualBitrate: false, margins: true } },
-  { id: 'vertical', get label() { return t('video.platform.vertical') }, video: { aspect: '9:16', resolution: '1080p', fps: 30, codec: 'avc', manualBitrate: false, margins: true } },
-  { id: 'feed', get label() { return t('video.platform.feed') }, video: { aspect: '4:5', resolution: '1080p', fps: 30, codec: 'avc', manualBitrate: false, margins: true } },
-  { id: 'square', get label() { return t('video.platform.square') }, video: { aspect: '1:1', resolution: '1080p', fps: 30, codec: 'avc', manualBitrate: false, margins: true } },
+  {
+    id: 'youtube-4k',
+    get label() {
+      return t('video.platform.youtube-4k')
+    },
+    video: { aspect: '16:9', resolution: '4k', fps: 30, codec: 'avc', manualBitrate: false, margins: true },
+  },
+  {
+    id: 'youtube',
+    get label() {
+      return t('video.platform.youtube')
+    },
+    video: { aspect: '16:9', resolution: '1080p', fps: 30, codec: 'avc', manualBitrate: false, margins: true },
+  },
+  {
+    id: 'vertical',
+    get label() {
+      return t('video.platform.vertical')
+    },
+    video: { aspect: '9:16', resolution: '1080p', fps: 30, codec: 'avc', manualBitrate: false, margins: true },
+  },
+  {
+    id: 'feed',
+    get label() {
+      return t('video.platform.feed')
+    },
+    video: { aspect: '4:5', resolution: '1080p', fps: 30, codec: 'avc', manualBitrate: false, margins: true },
+  },
+  {
+    id: 'square',
+    get label() {
+      return t('video.platform.square')
+    },
+    video: { aspect: '1:1', resolution: '1080p', fps: 30, codec: 'avc', manualBitrate: false, margins: true },
+  },
 ] as const satisfies readonly {
   id: string
   label: string
@@ -313,7 +378,5 @@ export function buildFrameTimes({ durationS, fps, holdStartS = 0, holdEndS = 0, 
  */
 export function buildFrameSchedule(options: ScheduleOptions): number[] {
   const { durationS, progressAt } = options
-  return buildFrameTimes(options).map((t) =>
-    t <= 0 ? 0 : t >= durationS ? 1 : Math.min(1, Math.max(0, progressAt ? progressAt(t) : t / durationS)),
-  )
+  return buildFrameTimes(options).map((t) => (t <= 0 ? 0 : t >= durationS ? 1 : Math.min(1, Math.max(0, progressAt ? progressAt(t) : t / durationS))))
 }

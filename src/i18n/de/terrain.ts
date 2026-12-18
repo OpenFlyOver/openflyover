@@ -11,7 +11,8 @@ const messages: Messages['terrain'] = {
   'dates.updated': 'Daten aktualisiert am {date}',
   'sources.mapterhorn.name': 'Mapterhorn (weltweit, hohe Auflösung)',
   'sources.mapterhorn.attribution': '© Mapterhorn (offene Daten, Liste der Quellen: mapterhorn.com/attribution)',
-  'sources.aws-terrarium.attribution': 'Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM und weitere offene Quellen',
+  'sources.aws-terrarium.attribution':
+    'Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM und weitere offene Quellen',
   'sources.ign-ortho.attribution': '© IGN — Géoplateforme (BD ORTHO, offene Lizenz Etalab 2.0)',
   'sources.swisstopo.name': 'swisstopo SWISSIMAGE (Schweiz)',
   'sources.eox-s2cloudless.name': 'Sentinel-2 2016 (EOX, weltweit, Satellitenansicht)',

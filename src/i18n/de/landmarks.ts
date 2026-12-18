@@ -100,7 +100,8 @@ const messages: Messages['landmarks'] = {
   'map.zoneAuto': 'Anzeigen',
   'map.zoneHide': 'Ausblenden',
   'map.zoneCount': { one: '{count} Landmarke im Bereich', other: '{count} Landmarken im Bereich' },
-  'map.toolHint.zone': 'Ziehen Sie ein Rechteck auf der Karte oder über einen Abschnitt des Profils und wählen Sie dann, was mit den Landmarken darin geschieht.',
+  'map.toolHint.zone':
+    'Ziehen Sie ein Rechteck auf der Karte oder über einen Abschnitt des Profils und wählen Sie dann, was mit den Landmarken darin geschieht.',
   'map.toolHint.hide': 'Jeder Klick blendet die Landmarke aus („Nie“); eine ausgeblendete kehrt zu „Auto“ zurück. Strg+Z macht es rückgängig.',
   'map.toolHint.choose': 'Klicken Sie auf eine Landmarke, um sie unten einzustellen. Die Taste M blendet sie aus und geht zur nächsten.',
   'map.tool.zone': 'Bereich wählen',
@@ -147,7 +148,8 @@ const messages: Messages['landmarks'] = {
   'records.enable': 'Rekorde der Tour',
   'records.tip': 'Die Höchstleistungen der Tour, aus dem Track berechnet: je eine 3D-Beschriftung. Ausgeschaltet sind sie ausgeblendet.',
   'records.recompute': 'Rekorde neu berechnen',
-  'records.recomputeTip': 'Liest den Track erneut und gleicht dann die automatischen Stopps des Films mit den Rekorden ab: Ihre eigenen Stopps bleiben, wo sie sind.',
+  'records.recomputeTip':
+    'Liest den Track erneut und gleicht dann die automatischen Stopps des Films mit den Rekorden ab: Ihre eigenen Stopps bleiben, wo sie sind.',
   'records.removed': { one: '{count} Rekord entfernt', other: '{count} Rekorde entfernt' },
   'records.added': { one: '{count} Rekord hinzugefügt', other: '{count} Rekorde hinzugefügt' },
   'records.unchanged': 'Nichts hat sich geändert',

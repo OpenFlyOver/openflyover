@@ -1,7 +1,7 @@
 /**
  * Pictures and video clips of the film's media lane, and the sound files of its music lane: the media table of the
  * project document, file access and decoding of the pictures (the clips: `video.ts`; the music: `audio.ts`).
- * See ARCHITECTURE.md "Film and timeline", Media.
+ * See docs/architecture/film.md "Film and timeline", Media.
  *
  * The table maps an id (`film.media[].src`) to the picture (downscaled JPEG data URL) or to the original clip / sound
  * bytes, so a project stays one self-contained file while the settings and the undo history only hold ids. An entry
@@ -75,8 +75,7 @@ const isVideoDataUrl = (v: unknown) => typeof v === 'string' && /^data:video\/(m
 const isAudioDataUrl = (v: unknown) => typeof v === 'string' && new RegExp(`^data:audio/(${AUDIO_TYPES.join('|')});base64,`).test(v)
 const isSide = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= 16384
 const isLength = (v: unknown) => typeof v === 'number' && v > 0 && Number.isFinite(v)
-const isPeaks = (v: unknown) =>
-  Array.isArray(v) && v.length > 0 && v.length <= MAX_PEAKS && v.every((p) => typeof p === 'number' && p >= 0 && p <= 1)
+const isPeaks = (v: unknown) => Array.isArray(v) && v.length > 0 && v.length <= MAX_PEAKS && v.every((p) => typeof p === 'number' && p >= 0 && p <= 1)
 
 export function isValidMediaAsset(v: unknown): v is MediaAsset {
   if (v === null || typeof v !== 'object' || Array.isArray(v)) return false
@@ -140,7 +139,11 @@ export function sanitizeMediaTable(raw: unknown): MediaTable {
 /** The entries of `table` used by the film: media, music and the pictures of the marker keys (what a saved project keeps). */
 export function usedMedia(film: Pick<Film, 'media'> & Partial<Pick<Film, 'audio' | 'markerKeys'>>, table: MediaTable): MediaTable {
   const out: MediaTable = {}
-  const ids = [...film.media.map((m) => m.src), ...(film.audio ?? []).map((a) => a.src), ...(film.markerKeys ?? []).flatMap((k) => (k.imageId ? [k.imageId] : []))]
+  const ids = [
+    ...film.media.map((m) => m.src),
+    ...(film.audio ?? []).map((a) => a.src),
+    ...(film.markerKeys ?? []).flatMap((k) => (k.imageId ? [k.imageId] : [])),
+  ]
   for (const id of ids) if (table[id]) out[id] = table[id]
   return out
 }

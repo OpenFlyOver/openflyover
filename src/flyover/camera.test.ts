@@ -42,7 +42,12 @@ const northbound = pathOf([
   { lon: 6.85, lat: 45.92, ele: 1000 },
 ])
 /** ~3 km straight east at 1000 m */
-const eastbound = pathOf(fromMetres([[-1500, 0], [1500, 0]]))
+const eastbound = pathOf(
+  fromMetres([
+    [-1500, 0],
+    [1500, 0],
+  ]),
+)
 
 /** Circle arc of radius 800 m around the origin, three quarters, clockwise (right turns) or not; 10 m steps. */
 function arc(clockwise: boolean): TrackPath {
@@ -58,8 +63,18 @@ function arc(clockwise: boolean): TrackPath {
 /** Square corners, a hairpin and a switchback series, every 10 m with ±2 m of deterministic GPS jitter. */
 function twisty(): TrackPath {
   const corners: [number, number][] = [
-    [0, 0], [1500, 0], [1500, 1000], [900, 1000], [900, 1200], [1500, 1200],
-    [1500, 1300], [1300, 1400], [1500, 1500], [1300, 1600], [1500, 1700], [2500, 2500],
+    [0, 0],
+    [1500, 0],
+    [1500, 1000],
+    [900, 1000],
+    [900, 1200],
+    [1500, 1200],
+    [1500, 1300],
+    [1300, 1400],
+    [1500, 1500],
+    [1300, 1600],
+    [1500, 1700],
+    [2500, 2500],
   ]
   const xy: [number, number][] = []
   let seed = 1
@@ -99,8 +114,20 @@ function pitchDeg(position: Vector3, target: Vector3): number {
 
 describe('smoothedTurn', () => {
   // 1 km north then 1 km east: one right-angle right turn at 1000 m
-  const corner = pathOf(fromMetres([[0, -1000], [0, 0], [1000, 0]]))
-  const leftCorner = pathOf(fromMetres([[0, -1000], [0, 0], [-1000, 0]]))
+  const corner = pathOf(
+    fromMetres([
+      [0, -1000],
+      [0, 0],
+      [1000, 0],
+    ]),
+  )
+  const leftCorner = pathOf(
+    fromMetres([
+      [0, -1000],
+      [0, 0],
+      [-1000, 0],
+    ]),
+  )
 
   it('weights the turning angles with a tent: full at the vertex, half at half the window, none outside', () => {
     const at = corner.dist[1]
@@ -114,7 +141,17 @@ describe('smoothedTurn', () => {
   })
 
   it('cancels out a switchback series', () => {
-    const zigzag = pathOf(fromMetres([[0, 0], [0, 100], [100, 200], [0, 300], [100, 400], [0, 500], [0, 600]]))
+    const zigzag = pathOf(
+      fromMetres([
+        [0, 0],
+        [0, 100],
+        [100, 200],
+        [0, 300],
+        [100, 400],
+        [0, 500],
+        [0, 600],
+      ]),
+    )
     const total = smoothedTurn(zigzag, 300, 1000)
     expect(Math.abs(total)).toBeLessThan(0.3)
   })
@@ -326,8 +363,7 @@ describe('computeCameraView — styles', () => {
   })
 
   it('time smoothing: the aim and the camera on their own progress, the marker on its own', () => {
-    const at = (aimProgress?: number, cameraProgress?: number) =>
-      computeCameraView(northbound, 0.5, frame, null, { ...options(), aimProgress, cameraProgress })
+    const at = (aimProgress?: number, cameraProgress?: number) => computeCameraView(northbound, 0.5, frame, null, { ...options(), aimProgress, cameraProgress })
     const plain = at()
     expect(at(0.5, 0.5).position.distanceTo(plain.position)).toBeLessThan(1e-6)
     const behind = at(0.48, 0.45)
@@ -369,8 +405,7 @@ describe('computeCameraView — continuity and clearance (every style)', () => {
 describe('computeCameraView — rough terrain (every style)', () => {
   // ±15 m bumps about 30 m wide, on flat ground or on the hills
   const BUMP = 15
-  const bumps = (lon: number, lat: number) =>
-    BUMP * Math.sin(((lon - 6.85) * M_PER_DEG_LON) / 4.3 + 0.7) * Math.sin(((lat - 45.9) * M_PER_DEG_LAT) / 5.7 + 0.3)
+  const bumps = (lon: number, lat: number) => BUMP * Math.sin(((lon - 6.85) * M_PER_DEG_LON) / 4.3 + 0.7) * Math.sin(((lat - 45.9) * M_PER_DEG_LAT) / 5.7 + 0.3)
   const flatBumpy = (lon: number, lat: number) => 1000 + bumps(lon, lat)
   const hillsBumpy = (lon: number, lat: number) => hills(lon, lat) + bumps(lon, lat)
   // 60 s at 30 fps over 80% of the 4.4 km track: the marker moves ~2 m per frame
@@ -469,7 +504,14 @@ describe('computeCameraView — « Espace devant »', () => {
   })
 
   it('looks the same at every distance, pitch and viewing angle', () => {
-    for (const camera of [{ distance: 0.5 }, { distance: 3 }, { pitchDeg: 25 }, { pitchDeg: 60 }, { headingOffsetDeg: 90 }, { headingOffsetDeg: 180, pitchDeg: 40 }]) {
+    for (const camera of [
+      { distance: 0.5 },
+      { distance: 3 },
+      { pitchDeg: 25 },
+      { pitchDeg: 60 },
+      { headingOffsetDeg: 90 },
+      { headingOffsetDeg: 180, pitchDeg: 40 },
+    ]) {
       const ndc = markerNdc(computeCameraView(eastbound, 0.5, frame, null, options({ ...LEAD, ...camera })))
       // (a camera nearly level looking along the travel would need a shift of several camera distances: eased, `LEAD_SCREEN_FLOOR`)
       expect(Math.hypot(ndc.x, ndc.y), JSON.stringify(camera)).toBeCloseTo(0.15, 2)
@@ -568,7 +610,7 @@ describe('computeCameraView — « Inclinaison dans les virages »', () => {
     expect(roll(arc(true), { bankDeg: 0 })).toBe(0)
   })
 
-  it('eases to nothing with the camera\'s speed: a camera at a stop does not bank', () => {
+  it("eases to nothing with the camera's speed: a camera at a stop does not bank", () => {
     const at = (camera: number) => roll(arc(true), {}, { marker: 1, camera })
     expect(at(0)).toBe(0)
     expect(at(0.3)).toBeGreaterThan(0)
@@ -599,7 +641,10 @@ describe('computeCameraView — « Inclinaison dans les virages »', () => {
     lookAtView(camera, view)
     camera.updateMatrixWorld()
     const forward = view.target.clone().sub(view.position).normalize()
-    const right = forward.clone().cross(new Vector3(0, 1, 0)).normalize()
+    const right = forward
+      .clone()
+      .cross(new Vector3(0, 1, 0))
+      .normalize()
     expect(camera.up.dot(right)).toBeGreaterThan(0.03)
     const level = new Vector3(0, 1, 0).addScaledVector(forward, -forward.y).normalize()
     const tilted = camera.up.clone().addScaledVector(forward, -camera.up.dot(forward)).normalize()

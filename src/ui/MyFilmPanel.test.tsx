@@ -21,7 +21,15 @@ const rando = () =>
     name: 'Rando',
     source: 'gpx',
     activityType: 'cycling',
-    segments: [{ points: [{ lon: 6.86, lat: 45.92, ele: 1000 }, { lon: 6.87, lat: 45.93, ele: 1100 }, { lon: 6.88, lat: 45.93, ele: 1150 }] }],
+    segments: [
+      {
+        points: [
+          { lon: 6.86, lat: 45.92, ele: 1000 },
+          { lon: 6.87, lat: 45.93, ele: 1100 },
+          { lon: 6.88, lat: 45.93, ele: 1150 },
+        ],
+      },
+    ],
   })
 
 /** the film as the import leaves it: « Standard », then no message on the screen */
@@ -46,7 +54,8 @@ async function mount(ui: React.ReactNode) {
   await act(async () => root.render(ui))
   return host
 }
-const radio = (host: HTMLElement, name: string) => [...host.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((input) => input.closest('label')?.textContent === name)!
+const radio = (host: HTMLElement, name: string) =>
+  [...host.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((input) => input.closest('label')?.textContent === name)!
 const settings = () => useAppStore.getState().settings
 
 describe('MyFilmPanel', () => {

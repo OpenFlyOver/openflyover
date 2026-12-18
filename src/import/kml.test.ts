@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { parseKml } from './kml'
 
-const wrap = (body: string) => `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><name>Sortie du jour</name>${body}</Document></kml>`
+const wrap = (body: string) =>
+  `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><name>Sortie du jour</name>${body}</Document></kml>`
 
 const GX_TRACK = wrap(`
   <Placemark><name>Vol de test</name>
@@ -35,7 +36,10 @@ describe('parseKml', () => {
   })
 
   it('reads a LineString: lon,lat,alt triples, no time', () => {
-    const [track] = parseKml(wrap('<Placemark><LineString><coordinates>6.1,45.1,1000 6.2,45.2,1100\n6.3,45.3,1200</coordinates></LineString></Placemark>'), 'ligne.kml')
+    const [track] = parseKml(
+      wrap('<Placemark><LineString><coordinates>6.1,45.1,1000 6.2,45.2,1100\n6.3,45.3,1200</coordinates></LineString></Placemark>'),
+      'ligne.kml',
+    )
     expect(track.name).toBe('Sortie du jour')
     expect(track.segments[0].points.map((p) => p.lon)).toEqual([6.1, 6.2, 6.3])
     expect(track.segments[0].points[0].time).toBeUndefined()
@@ -44,7 +48,10 @@ describe('parseKml', () => {
 
   it('drops altitudes that are not metres above the sea (clamped, relative, or all zero): the app computes them from the relief', () => {
     for (const mode of ['clampToGround', 'relativeToGround']) {
-      const [track] = parseKml(wrap(`<Placemark><LineString><altitudeMode>${mode}</altitudeMode><coordinates>6.1,45.1,50 6.2,45.2,60</coordinates></LineString></Placemark>`), 'a.kml')
+      const [track] = parseKml(
+        wrap(`<Placemark><LineString><altitudeMode>${mode}</altitudeMode><coordinates>6.1,45.1,50 6.2,45.2,60</coordinates></LineString></Placemark>`),
+        'a.kml',
+      )
       expect(track.segments[0].points.every((p) => p.ele === undefined)).toBe(true)
     }
     const flat = parseKml(wrap('<Placemark><LineString><coordinates>6.1,45.1,0 6.2,45.2,0</coordinates></LineString></Placemark>'), 'a.kml')[0]
@@ -64,7 +71,10 @@ describe('parseKml', () => {
   })
 
   it('skips positions that are not valid, keeps the rest', () => {
-    const [track] = parseKml(wrap('<Placemark><LineString><coordinates>6.1,45.1,1 abc,def,0 200,45,1 6.2,45.2,2</coordinates></LineString></Placemark>'), 'a.kml')
+    const [track] = parseKml(
+      wrap('<Placemark><LineString><coordinates>6.1,45.1,1 abc,def,0 200,45,1 6.2,45.2,2</coordinates></LineString></Placemark>'),
+      'a.kml',
+    )
     expect(track.segments[0].points.map((p) => p.lon)).toEqual([6.1, 6.2])
   })
 

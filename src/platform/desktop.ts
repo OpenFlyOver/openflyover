@@ -10,7 +10,18 @@
  * une mise à jour » goes through the updater and process plugins, when the build has them (src-tauri/updater.conf.json).
  */
 import { droppedFiles, fileNameOf, keyValueStore, mimeTypeOf, rememberFileTarget, saveFilters } from './platform'
-import type { Capabilities, DocumentOutcome, FileFilter, FileTarget, Platform, SaveDocumentOptions, SaveFileOptions, SaveOutcome, WindowControls, WritableFile } from './platform'
+import type {
+  Capabilities,
+  DocumentOutcome,
+  FileFilter,
+  FileTarget,
+  Platform,
+  SaveDocumentOptions,
+  SaveFileOptions,
+  SaveOutcome,
+  WindowControls,
+  WritableFile,
+} from './platform'
 import { joinPath } from './folder'
 import { createDesktopLibraryFiles, createProjectLibrary } from './projectLibrary'
 import { createDesktopTileCache } from './tileCache'
@@ -108,7 +119,7 @@ export async function openWritablePath(path: string): Promise<WritableFile> {
     path,
     async write(data, position) {
       if (position !== cursor) await file.seek(position, fs.SeekMode.Start)
-      for (let offset = 0; offset < data.length; ) {
+      for (let offset = 0; offset < data.length;) {
         const written = await file.write(data.subarray(offset))
         if (written <= 0) throw new Error(t('platform.error.writeStopped'))
         offset += written

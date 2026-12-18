@@ -6,15 +6,7 @@
 import { Frustum, Matrix4, Sphere, Vector3 } from 'three'
 import type { BufferGeometry, Mesh, MeshStandardMaterial, PerspectiveCamera, Texture } from 'three'
 import type { HeightGrid, LocalFrame, LonLatBounds, TileKey } from '../core/types'
-import {
-  boundsIntersect,
-  childrenOf,
-  tileBounds,
-  tileGroundSizeM,
-  tileKeyString,
-  tilesForBounds,
-  zoomForTileBudget,
-} from '../geo/mercator'
+import { boundsIntersect, childrenOf, tileBounds, tileGroundSizeM, tileKeyString, tilesForBounds, zoomForTileBudget } from '../geo/mercator'
 
 export type TileState = 'empty' | 'loading' | 'ready' | 'failed'
 
@@ -166,13 +158,7 @@ export class TileNode {
   /** Back to the conservative sphere (after the geometry is disposed, or when the exaggeration changes). */
   resetBounds(): void {
     const scale = this.ctx.exaggeration ?? 1
-    computeConservativeSphere(
-      this.bounds,
-      this.ctx.frame,
-      this.boundingSphere,
-      this.heightRangeM[0] * scale,
-      this.heightRangeM[1] * scale,
-    )
+    computeConservativeSphere(this.bounds, this.ctx.frame, this.boundingSphere, this.heightRangeM[0] * scale, this.heightRangeM[1] * scale)
   }
 
   isAncestorOf(node: TileNode): boolean {
@@ -561,13 +547,7 @@ function renderReadyDescendants(children: readonly TileNode[], ctx: SelectionCon
  * Root nodes covering `area`: the coarsest zoom that needs at most `tileBudget` tiles, clamped to
  * [minZoom, maxZoom]. Tiles entirely outside the area are never created.
  */
-export function createRootNodes(
-  area: LonLatBounds,
-  minZoom: number,
-  maxZoom: number,
-  ctx: QuadtreeContext,
-  tileBudget = 16,
-): TileNode[] {
+export function createRootNodes(area: LonLatBounds, minZoom: number, maxZoom: number, ctx: QuadtreeContext, tileBudget = 16): TileNode[] {
   const z = zoomForTileBudget(area, tileBudget, minZoom, Math.max(minZoom, maxZoom))
   return tilesForBounds(area, z).map((key) => new TileNode(key, undefined, ctx))
 }

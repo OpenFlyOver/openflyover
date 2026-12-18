@@ -9,7 +9,8 @@ export default {
   'dates.updated': 'données mises à jour le {date}',
   'sources.mapterhorn.name': 'Mapterhorn (mondial, haute résolution)',
   'sources.mapterhorn.attribution': '© Mapterhorn (données ouvertes, liste des sources : mapterhorn.com/attribution)',
-  'sources.aws-terrarium.attribution': 'Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM et autres sources ouvertes',
+  'sources.aws-terrarium.attribution':
+    'Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM et autres sources ouvertes',
   'sources.ign-ortho.attribution': '© IGN — Géoplateforme (BD ORTHO, licence ouverte Etalab 2.0)',
   'sources.swisstopo.name': 'swisstopo SWISSIMAGE (Suisse)',
   'sources.eox-s2cloudless.name': 'Sentinel-2 2016 (EOX, monde, vue satellite)',

@@ -1,14 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import {
-  createMediaBitmaps,
-  dataUrlToBlob,
-  isValidMediaAsset,
-  mediaToLoad,
-  nextMediaId,
-  sanitizeMediaTable,
-  useMediaStore,
-  usedMedia,
-} from './media'
+import { createMediaBitmaps, dataUrlToBlob, isValidMediaAsset, mediaToLoad, nextMediaId, sanitizeMediaTable, useMediaStore, usedMedia } from './media'
 import type { DecodedPicture, MediaAsset } from './media'
 import { MEDIA_DEFAULTS, VIDEO_SOUND_DEFAULTS } from './model'
 import type { FilmMedia } from './model'
@@ -349,8 +340,14 @@ describe('video clips', () => {
       [clip, { playing: true, speed: 2 }],
       [clip, { playing: false, speed: 1 }],
       [clip, { playing: true, speed: 1, muted: true }],
-      [{ ...clip, muted: true }, { playing: true, speed: 1 }],
-      [{ ...clip, sync: { startMs: 0, offsetS: 0, follow: true } }, { playing: true, speed: 1 }],
+      [
+        { ...clip, muted: true },
+        { playing: true, speed: 1 },
+      ],
+      [
+        { ...clip, sync: { startMs: 0, offsetS: 0, follow: true } },
+        { playing: true, speed: 1 },
+      ],
     ] as const) {
       el.muted = false
       videos.frame(item, 2, playback)

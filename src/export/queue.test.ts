@@ -79,7 +79,13 @@ describe('stored form', () => {
   it('keeps only the snapshots that fit, and says so for the items that lose theirs', () => {
     const big = 'x'.repeat(MAX_SNAPSHOT_CHARS + 1)
     const third = 'y'.repeat(MAX_SNAPSHOT_CHARS)
-    const items = [item('a', { snapshot: big }), item('b', { snapshot: third }), item('c', { snapshot: third }), item('d', { snapshot: third }), item('e', { snapshot: third })]
+    const items = [
+      item('a', { snapshot: big }),
+      item('b', { snapshot: third }),
+      item('c', { snapshot: third }),
+      item('d', { snapshot: third }),
+      item('e', { snapshot: third }),
+    ]
     const text = serialiseQueue(items)
     // 3 MB of room: three snapshots of 1 MB
     expect(text.length).toBeLessThan(MAX_STORED_CHARS + 2000)
@@ -112,7 +118,7 @@ describe('two windows (desktop « File d’exports »)', () => {
     expect(parseQueue(serialiseQueue([running]))[0]).toMatchObject({ status: 'pending', interrupted: true })
   })
 
-  it('mergeQueue: the main window takes the other one\'s queue, keeping its snapshots in memory', () => {
+  it("mergeQueue: the main window takes the other one's queue, keeping its snapshots in memory", () => {
     const local = [item('a'), item('b')]
     const remote = [item('a', { status: 'running', snapshot: null, step: 1 }), item('b', { snapshot: null })]
     expect(mergeQueue(local, remote, false)).toEqual([{ ...remote[0], snapshot: '{"id":"a"}' }, item('b')])
@@ -127,7 +133,7 @@ describe('two windows (desktop « File d’exports »)', () => {
     expect(mergeQueue(local, [item('d')], true).map((i) => i.id)).toEqual(['d', 'a'])
   })
 
-  it('installQueueSync: the other window\'s queue comes in without being written back; the preview goes light while it renders', () => {
+  it("installQueueSync: the other window's queue comes in without being written back; the preview goes light while it renders", () => {
     useQueueStore.setState({ items: [item('a')], running: false })
     const target = new EventTarget()
     const stop = installQueueSync(false, target as unknown as Window)
@@ -294,7 +300,10 @@ describe('runQueue', () => {
   })
 
   it('skips the items that are not waiting, and runs again only what is left', async () => {
-    const { state, runner } = fakeRunner([item('a', { status: 'done', snapshot: null }), item('b', { status: 'error', snapshot: null }), item('c', { interrupted: true })], {})
+    const { state, runner } = fakeRunner(
+      [item('a', { status: 'done', snapshot: null }), item('b', { status: 'error', snapshot: null }), item('c', { interrupted: true })],
+      {},
+    )
     await runQueue(runner)
     expect(state.ran).toEqual(['c'])
     expect(state.items[2].interrupted).toBeUndefined()
@@ -416,7 +425,18 @@ describe('runRenderQueue', () => {
     expect(addOpenProject(selection(['16:9@720p']))).toBe('Autre')
     useQueueStore.getState().add(item('bad', { snapshot: 'not json' }))
     // the project open before has a track, a picture, a work area and its own imagery source
-    const track = buildTrack({ name: 'Trace', source: 'gpx', segments: [{ points: [{ lon: 6.87, lat: 45.92, ele: 1000 }, { lon: 6.88, lat: 45.93, ele: 1100 }] }] })
+    const track = buildTrack({
+      name: 'Trace',
+      source: 'gpx',
+      segments: [
+        {
+          points: [
+            { lon: 6.87, lat: 45.92, ele: 1000 },
+            { lon: 6.88, lat: 45.93, ele: 1100 },
+          ],
+        },
+      ],
+    })
     useAppStore.getState().addTracks([track])
     useAppStore.getState().setProjectName('Ouvert avant')
     useAppStore.getState().setWorkArea({ inS: 1, outS: 3 })
@@ -449,7 +469,7 @@ describe('runRenderQueue', () => {
     expect(useQueueStore.getState().running).toBe(false)
   })
 
-  it('renders each film at the format ticked for the queue, not the one of the project, and puts the project\'s own back', async () => {
+  it("renders each film at the format ticked for the queue, not the one of the project, and puts the project's own back", async () => {
     const setVideo = (aspect: '16:9' | '9:16') => useAppStore.getState().setSetting('video', { ...useAppStore.getState().settings.video, aspect })
     useAppStore.getState().setProjectName('Reel')
     setVideo('9:16')
@@ -465,7 +485,11 @@ describe('runRenderQueue', () => {
     vi.mocked(exportJob).mockImplementationOnce(record).mockImplementationOnce(record).mockImplementationOnce(record)
     await runRenderQueue({ folder: null, save: () => undefined })
     // the Reel project is shown in 16:9 for its film (its poster keeps 9:16), the 16:9 one in 9:16
-    expect(seen).toEqual([['video', '16:9', 1920, 1080], ['poster', '9:16', 0, 0], ['video', '9:16', 1080, 1920]])
+    expect(seen).toEqual([
+      ['video', '16:9', 1920, 1080],
+      ['poster', '9:16', 0, 0],
+      ['video', '9:16', 1080, 1920],
+    ])
     expect(useAppStore.getState().settings.video.aspect).toBe('16:9')
   })
 

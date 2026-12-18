@@ -32,43 +32,46 @@ function textBoxes(l: PosterLayout): Box[] {
 const cases = POSTER_FORMATS.flatMap((f) => POSTER_STYLES.flatMap((style) => ROWS.map((rows) => ({ f, style, rows }))))
 
 describe('posterLayout', () => {
-  it.each(cases)('$f.id $style: rows inside the page and its margins, never on each other nor on the view, which keeps most of the poster', ({ f, style, rows }) => {
-    const l = posterLayout(f.width, f.height, style, rows)
-    const page = { x: 0, y: 0, w: f.width, h: f.height }
-    const margin = 3 * l.u
-    const safe = { x: margin, y: margin, w: f.width - 2 * margin, h: f.height - 2 * margin }
-    expect(inside(l.view, page)).toBe(true)
-    expect((l.view.w * l.view.h) / (f.width * f.height)).toBeGreaterThan(0.38)
-    for (const v of [l.view.x, l.view.y, l.view.w, l.view.h]) expect(Number.isInteger(v)).toBe(true)
-    const boxes = textBoxes(l)
-    expect(l.figures).toHaveLength(rows.figures)
-    expect(l.tracks).toHaveLength(rows.tracks)
-    expect(l.subtitle !== null).toBe(rows.subtitle)
-    expect(l.profile !== null).toBe(rows.profile)
-    expect(l.weather !== null).toBe(rows.weather)
-    for (const box of boxes) {
-      expect(box.w).toBeGreaterThan(0)
-      expect(box.h).toBeGreaterThan(0)
-      expect(inside(box, safe)).toBe(true)
-      if (l.panel) expect(inside(box, l.panel)).toBe(true)
-      // the Application card floats over a full-page view; elsewhere the text is off the view
-      if (POSTER_LAYOUTS[style] !== 'app') expect(overlap(box, l.view)).toBe(false)
-    }
-    // the profile of « Tableau sportif » is the area behind the figures
-    const behind = POSTER_LAYOUTS[style] === 'tableau' && rows.figures > 0 ? l.profile : null
-    for (let i = 0; i < boxes.length; i++) {
-      for (let j = i + 1; j < boxes.length; j++) {
-        if (behind && (boxes[i] === behind || boxes[j] === behind)) continue
-        expect(overlap(boxes[i], boxes[j])).toBe(false)
+  it.each(cases)(
+    '$f.id $style: rows inside the page and its margins, never on each other nor on the view, which keeps most of the poster',
+    ({ f, style, rows }) => {
+      const l = posterLayout(f.width, f.height, style, rows)
+      const page = { x: 0, y: 0, w: f.width, h: f.height }
+      const margin = 3 * l.u
+      const safe = { x: margin, y: margin, w: f.width - 2 * margin, h: f.height - 2 * margin }
+      expect(inside(l.view, page)).toBe(true)
+      expect((l.view.w * l.view.h) / (f.width * f.height)).toBeGreaterThan(0.38)
+      for (const v of [l.view.x, l.view.y, l.view.w, l.view.h]) expect(Number.isInteger(v)).toBe(true)
+      const boxes = textBoxes(l)
+      expect(l.figures).toHaveLength(rows.figures)
+      expect(l.tracks).toHaveLength(rows.tracks)
+      expect(l.subtitle !== null).toBe(rows.subtitle)
+      expect(l.profile !== null).toBe(rows.profile)
+      expect(l.weather !== null).toBe(rows.weather)
+      for (const box of boxes) {
+        expect(box.w).toBeGreaterThan(0)
+        expect(box.h).toBeGreaterThan(0)
+        expect(inside(box, safe)).toBe(true)
+        if (l.panel) expect(inside(box, l.panel)).toBe(true)
+        // the Application card floats over a full-page view; elsewhere the text is off the view
+        if (POSTER_LAYOUTS[style] !== 'app') expect(overlap(box, l.view)).toBe(false)
       }
-    }
-    for (const band of l.bands) {
-      expect(inside(band, page)).toBe(true)
-      expect(overlap(band, l.view)).toBe(false)
-    }
-    if (l.panel) expect(inside(l.panel, page)).toBe(true)
-    if (l.accentBar && l.panel) expect(inside(l.accentBar, l.panel)).toBe(true)
-  })
+      // the profile of « Tableau sportif » is the area behind the figures
+      const behind = POSTER_LAYOUTS[style] === 'tableau' && rows.figures > 0 ? l.profile : null
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          if (behind && (boxes[i] === behind || boxes[j] === behind)) continue
+          expect(overlap(boxes[i], boxes[j])).toBe(false)
+        }
+      }
+      for (const band of l.bands) {
+        expect(inside(band, page)).toBe(true)
+        expect(overlap(band, l.view)).toBe(false)
+      }
+      if (l.panel) expect(inside(l.panel, page)).toBe(true)
+      if (l.accentBar && l.panel) expect(inside(l.accentBar, l.panel)).toBe(true)
+    },
+  )
 
   it('stacks the text under the view in portrait and square, beside it in landscape', () => {
     const portrait = posterLayout(2480, 3508, 'editorial', FULL)

@@ -12,7 +12,18 @@ import { MODEL_HEIGHT, UP, ball, begin, joint, rod, tyre } from './markerModelKi
 import type { MarkerModel } from './markerModelKit'
 import { FIGURE_MODELS } from './markerFigureModels'
 import { horseRider, kayaker, mountaineer, paraglider, skier, skiTourer, swimmer } from './markerGlbRiders'
-import { bikepackingBike, createCarQuaternius, electricBike, mountainBike, roadBike, createHikerAdventurer, createMotorbikeCartoon, createPlaneLight, createRunnerAdventurer, createTrailRunnerAdventurerF } from './markerGlbFigures'
+import {
+  bikepackingBike,
+  createCarQuaternius,
+  electricBike,
+  mountainBike,
+  roadBike,
+  createHikerAdventurer,
+  createMotorbikeCartoon,
+  createPlaneLight,
+  createRunnerAdventurer,
+  createTrailRunnerAdventurerF,
+} from './markerGlbFigures'
 
 export { MODEL_HEIGHT, joint }
 export type { MarkerModel }
