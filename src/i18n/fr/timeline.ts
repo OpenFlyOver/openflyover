@@ -32,7 +32,6 @@ export default {
   'lane.stages': 'Étapes',
   'lane.shots': 'Plans',
   'lane.marker': 'Marqueur',
-  'lane.holds': 'Arrêts',
   'lane.nights': 'Nuits',
   'lane.texts': 'Textes',
   'lane.media': 'Médias',

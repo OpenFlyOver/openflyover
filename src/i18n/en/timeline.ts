@@ -34,7 +34,6 @@ const messages: Messages['timeline'] = {
   'lane.stages': 'Stages',
   'lane.shots': 'Shots',
   'lane.marker': 'Marker',
-  'lane.holds': 'Holds',
   'lane.nights': 'Nights',
   'lane.texts': 'Texts',
   'lane.media': 'Media',

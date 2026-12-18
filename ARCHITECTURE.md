@@ -88,7 +88,7 @@ the same code runs in the browser and in the Tauri desktop app with offline pack
 | `src/weather/sceneWeather.ts` + `src/scene/weatherEffect.ts` | weather in the scene | `sceneConditionsAt`, `sceneWeatherAt`, `sceneWeatherFrom`, `CLEAR_SCENE_WEATHER`, `hazeExtinction`; `WeatherEffect` |
 | `src/ui/tourSteps.ts` + `src/ui/Tour.tsx` | guided tour of the first launch | `TOUR_STEPS` (import, tabs, panel, timeline, export), `useTour`, `startTour`, `stopTour`, `placeBubble` (pure, tested); the key `openflyover.tour.v1` remembers that it ran; starts 1.5 s after the first project is open and its film at rest, never under automation (`navigator.webdriver`); « Revoir la visite guidée » in the help |
 | `src/ui/searchSections.ts` + `src/ui/SettingsSearch.tsx` | search for a setting (`Ctrl+K`) | pure, tested: the sections searched by title (the ones a mode hides too: `SectionMatch.needs` is the mode that has it), the matching section opened |
-| `src/ui/uiMode.ts` + `src/ui/ModeChoice.tsx` | interface modes (« Débutant », « Confirmé », « Expert ») | `UI_MODES`, `UiMode`, `Preferences.uiMode` (`shell.ts`); `modeAtLeast`, `useModeShows`, `useModeTabs`, `pathsBut`; `ModeGate`, `ModeHint` (`PanelSection.tsx`); `ModeSwitcher` (top bar), `ModeQuestion` (first launch) |
+| `src/ui/uiMode.ts` + `src/ui/ModeChoice.tsx` | interface modes (« Débutant », « Confirmé », « Expert ») | `UI_MODES`, `UiMode`, `Preferences.uiMode` (`shell.ts`); `modeAtLeast`, `useModeShows`, `useModeTabs`; `ModeGate`, `ModeHint` (`PanelSection.tsx`); `ModeSwitcher` (top bar), `ModeQuestion` (first launch) |
 | `src/ui/MyFilmPanel.tsx` + `src/ui/PlaybackBar.tsx` | the express mode (« Débutant ») | `MyFilmPanel` (the `film` tab: length, format, style, activity, « Personnaliser »), `PlaybackBar` (play, time, slider, in place of the timeline); `EXPRESS_TABS` (`uiMode.ts`), `autoFilmOf` (`film/autoFilm.ts`), `applyAutoFilm(id, { express })` |
 | `src/osm/water.ts` + `src/osm/coast.ts` + `src/scene/waterMesh.ts` + `src/scene/riverStrip.ts` + `src/scene/WaterLayer.tsx` | reflective water (sea, lakes, rivers) | `WaterSettings`, `DEFAULT_WATER`, `WATER_MARGIN_M`, `waterQuery`, `stitchRings`, `ringAreaM2`, `pointInRing`, `parseWater`, `fetchTrackWater`; `clipRing`, `buildWaterMesh`, `DEFAULT_WATER_MESH`; `WaterLayer`, `WATER_LIFT_M`; `useWaterStore` (`osm/store.ts`); `waterLinesQuery`, `parseWaterShapes`, `fetchTrackWaterShapes`, `runsOutside`, `lineWidthM`, `LINE_WIDTH_M`; `seaPolygons`, `chainCoastWays`, `reduceCoast`, `seaSide`, `seaCells`; `buildSeaMesh`, `SEA_EDGE_FADE_M`; `buildRiverStrip`, `stripHeights` |
 | `src/weather/sceneClouds.ts` + `src/scene/CloudsLayer.tsx` | volumetric clouds | `CloudSettings`, `DEFAULT_CLOUDS`, `isValidClouds`, `withCloudDefaults`, `seaTopFor`, `cloudCoversAt`, `sceneCloudsFrom`, `cloudCoverField`, `zonedCloudsFrom`, `seaOfClouds`, `filmWind`, `cloudDrift`, `cubeSphereUv`, `weatherOffsetFor`; `CloudsLayer`, `createCloudNoiseTexture` (`cloudNoise.ts`); `patchRegionalCoverage`, `patchCloudShadow` (`scene/cloudShaders.ts`) |
@@ -821,10 +821,10 @@ pointer (`appearance.css`).
   preference (`openflyover.preferences.v1`, like `previewQuality`), never part of the project. A mode hides, it changes nothing: the film is the
   same and a hidden setting keeps its value. Expert is the whole app; preferences stored before the modes have no `uiMode` and parse to
   Expert (`parsePreferences`). Rules: a part of a panel has the lowest mode that shows it (`min`: `PanelSection`, `SettingRow`,
-  `ModeGate`, the lanes of `Timeline`, the groups of `ExportPanel`, the cases of `SECTIONS`); `useModeShows(min, paths)` is true when the mode reaches
+  `ModeGate`, the groups of `ExportPanel`, the cases of `SECTIONS`); `useModeShows(min, paths)` is true when the mode reaches
   it **or** one of its `paths` (`SettingPath`, `modifiedPaths`) is not at its default value, so a modified setting shows in every mode (a
-  `PanelSection` takes the `paths` of its `keys`; `pathsBut(key, defaults, ...except)` lists the other fields of an object setting when one field
-  shows in a lower mode, e.g. the width of the line). What is not a setting (a PNG sequence chosen, the corrections of a track) keeps its control
+  `PanelSection` takes the `paths` of its `keys`). In the editor's panels and timeline, which only show from « Confirmé » on, `min` is `'expert'` or
+  nothing; the export drawer, which « Débutant » opens too, also has `'confirme'`. What is not a setting (a PNG sequence chosen, the corrections of a track) keeps its control
   with `ModeGate also`. **« Débutant » is the express mode**, not the editor with fewer settings: `useModeTabs` gives it `EXPRESS_TABS` (`film`, `projet`,
   `reglages`) whatever is modified, and `App` draws `PlaybackBar` in place of `Timeline` (no `TimelineResizer`). The `film` tab is
   `MyFilmPanel` (« Mon film »): the length (`applyAutoFilm(id, { express: true })`: the gabarit without its format nor its message; the lit one is
@@ -838,7 +838,7 @@ pointer (`appearance.css`).
   is), and `App` turns that mode on (with a toast) when it is picked. `ModeHint` ends a panel with what its mode leaves out (`shell.mode.hint.*`).
   Choice: a section of « Réglages » (`PreferencesPanel`; the top bar has no switch, a choice made once does not take its room), and
   `ModeQuestion` at the first launch (no preferences stored, tour not seen, no `navigator.webdriver`: Débutant preselected, Continuer stores it;
-  the app runs in Expert behind the question). Left from the former « Débutant », which no mode reaches now: `BasemapChoice`, `AmbianceSection` (`SettingsPanel.tsx`) and the `debutant` notes of `ModeHint`. Tests: `MyFilmPanel.test.tsx`, `App.test.tsx` (rail, first launch), `SettingsPanel.test.tsx`, `CameraPanel.test.tsx`,
+  the app runs in Expert behind the question). Tests: `MyFilmPanel.test.tsx`, `App.test.tsx` (rail, first launch), `SettingsPanel.test.tsx`, `CameraPanel.test.tsx`,
   `OverlayPanel.test.tsx`, `Timeline.test.tsx`, `TopBar.test.tsx`, `PreferencesPanel.test.tsx`, `searchSections.test.ts`, `shell.test.ts`.
 - **Render weight** (`src/ui/renderCost.ts`, pure, tested; `RenderWeight` and `TabWeightDot` in `PanelSection.tsx`): which settings lengthen
   the export, as a pictogram (three bars like a signal icon: filled ink, the rest the line colour; the heaviest tier in light amber,
@@ -1902,7 +1902,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   (phone and computer alike): the lanes share one ground with a hairline between them, blocks are clips (`BLOCK`: they fill the lane, 4 px corners, a flat fill `--clip-bg` and a 3 px edge on the left set by their kind, a fade at the end of a name that does not fit, a 2 px accent ring and a handle at each end when selected), a tick of
   the ruler is its time and a short mark at the bottom, the playhead a white line with a round cap in the accent (the colours are
   the app's tokens, the accent the one chosen in « Réglages »). Lanes: « Plans », « Vitesse », one lane per keyed parameter, « Marqueur » (only with marker keys),
-  « Textes », « Médias », « Musique » (« Arrêts » only in « Débutant », which has no « Plans »: the stops and nights are blocks of « Plans » otherwise); « Textes » also carries the opening title and the closing card (see below); there is no « Réglages » lane and the bar has no « Ajouter un réglage » or
+  « Textes », « Médias », « Musique » (the stops are blocks of « Plans », over its flight bar; the nights have « Nuits » under it); « Textes » also carries the opening title and the closing card (see below); there is no « Réglages » lane and the bar has no « Ajouter un réglage » or
   « Ajouter un changement de marqueur » button. `seekKeyframe` puts the film time exactly on the key
   (`adjacentKey`, one under the playhead skipped) and moves the inspector to it when it showed a keyframe. Lanes "Plans" (shots; opening, flyover with profile, closing;
   "aucune" (none) = selectable dotted stub; the stops (window of each stop, entry and exit included; dotted while they are

@@ -1181,7 +1181,7 @@ describe('Film options of the timeline', () => {
 })
 
 describe('Timeline: the modes of the interface', () => {
-  it('keeps Arrêts, Textes, Médias and Musique in Débutant, Plans and Vitesse from Confirmé, and a lane that holds keys stays', async () => {
+  it('shows Plans, Vitesse, Textes, Médias and Musique from Confirmé on, the stops on the flight bar of Plans', async () => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
     globalThis.ResizeObserver ??= class {
       observe() {}
@@ -1195,21 +1195,11 @@ describe('Timeline: the modes of the interface', () => {
     const root = createRoot(host)
     await act(async () => root.render(<Timeline />))
     const lanes = () => Array.from(host.querySelectorAll('[data-testid="timeline-lane"]')).map((l) => l.getAttribute('aria-label'))
-    const heads = () => Array.from(host.querySelectorAll('[data-testid="timeline-heads"] [role="group"]')).map((g) => g.getAttribute('aria-label'))
-    await act(async () => setPreferences({ uiMode: 'debutant' }))
-    expect(lanes()).toEqual(['Arrêts', 'Textes', 'Médias', 'Musique'])
-    expect(heads()).toEqual([])
     await act(async () => setPreferences({ uiMode: 'confirme' }))
     expect(lanes()).toEqual(['Plans', 'Vitesse', 'Textes', 'Médias', 'Musique'])
-    // a speed change already in the film: its lane stays in Débutant
-    await act(async () => setPreferences({ uiMode: 'debutant' }))
-    const { settings, setSetting } = useAppStore.getState()
-    await act(async () => setSetting('film', { ...settings.film, speeds: [{ id: 'speed-1', fromM: 0, toM: 100, factor: 2 }] }))
-    expect(lanes()).toContain('Vitesse')
-    expect(useAppStore.getState().settings.film.speeds).toHaveLength(1)
     await act(async () => setPreferences({ uiMode: 'expert' }))
+    expect(lanes()).toEqual(['Plans', 'Vitesse', 'Textes', 'Médias', 'Musique'])
     act(() => root.unmount())
-    setSetting('film', settings.film)
   })
 
   it('draws the name of a stop too short for it beside the block, whole, and puts it back inside once zoomed in', async () => {

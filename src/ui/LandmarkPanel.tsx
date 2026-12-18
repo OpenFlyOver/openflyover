@@ -427,7 +427,7 @@ export function LandmarkPanel() {
     })
 
   return (
-    <PanelSection title={t('landmarks.title')} summary={on ? t('common.on') : t('common.off')} keys={['landmarks']} min="confirme">
+    <PanelSection title={t('landmarks.title')} summary={on ? t('common.on') : t('common.off')} keys={['landmarks']}>
       <Switch
         id={`${id}-enabled`}
         checked={on}
