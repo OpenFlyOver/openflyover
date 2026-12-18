@@ -80,6 +80,8 @@ export interface WritableFile {
   close(): Promise<void>
   /** stop writing and remove the partial file; safe at any time and more than once, a no-op after `close` */
   discard(): Promise<void>
+  /** web: the file once written, read back from the disk (the share sheet) */
+  file?(): Promise<File>
 }
 
 /** Synchronous like localStorage (preferences and caches are read at start-up). */
@@ -209,6 +211,13 @@ export interface Platform {
   createWritableFile(options: SaveFileOptions): Promise<WritableFile | null>
   /** show the file `path` in the system's file manager (desktop only; the website cannot) */
   revealFile?(path: string): Promise<void>
+  /**
+   * The share sheet of the system takes a file of this name and type: a browser that shares files (Chrome and Edge on
+   * Android, Windows and ChromeOS, Safari), where saving does not open that sheet already (`sharesFiles`).
+   */
+  canShareFile?(fileName: string, mimeType: string): boolean
+  /** open the share sheet with `file`, from the user's click; resolves once shared or closed */
+  shareFile?(file: File): Promise<void>
   /** files of an HTML drop (the desktop window keeps HTML drops: `dragDropEnabled: false`) */
   droppedFiles(dataTransfer: DataTransfer | null | undefined): File[]
   /** offline tiles; null when the browser has no Cache Storage (page not served over HTTPS) */
