@@ -19,9 +19,9 @@ import { LATEST_NEWS } from './whatsNew'
 const AboutDialog = lazy(() => import('./AboutDialog').then((m) => ({ default: m.AboutDialog })))
 const WhatsNewDialog = lazy(() => import('./WhatsNewDialog').then((m) => ({ default: m.WhatsNewDialog })))
 
-/** The user guide in `language`, published with the website (pages.yml): English at user-guide.html, the others at user-guide.<code>.html. */
+/** The user guide, published with the website (pages.yml): in French for the French interface, in English for every other language. */
 export function guideUrl(language: LanguageCode): string {
-  return `https://openflyover.github.io/openflyover/docs/user-guide${language === 'en' ? '' : `.${language}`}.html`
+  return `https://openflyover.github.io/openflyover/docs/user-guide${language === 'fr' ? '.fr' : ''}.html`
 }
 
 /** Opens `url` in a new tab (the system browser on the desktop, see `platform/externalLinks.ts`, which listens to such links): a menu row is not a link. */
