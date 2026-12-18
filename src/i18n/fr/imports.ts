@@ -45,4 +45,5 @@ export default {
   'chainError.needTwo': 'Il faut au moins deux traces à enchaîner.',
   'chainError.overlap': '« {a} » et « {b} » ont été enregistrées en même temps : impossible de les enchaîner.',
   unsupported: 'Format non supporté : {shown} (formats acceptés : .gpx, .fit, .igc, .kml, .kmz)',
+  tooBig: '« {name} » trop lourd ({size} Mo) : {max} Mo au plus.',
 }

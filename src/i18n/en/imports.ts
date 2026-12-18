@@ -47,6 +47,7 @@ const messages: Messages['imports'] = {
   'chainError.needTwo': 'At least two tracks are needed to chain them.',
   'chainError.overlap': '“{a}” and “{b}” were recorded at the same time: they cannot be chained.',
   unsupported: 'Unsupported format: {shown} (accepted formats: .gpx, .fit, .igc, .kml, .kmz)',
+  tooBig: '“{name}” too large ({size} MB): {max} MB at most.',
 }
 
 export default messages

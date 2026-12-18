@@ -47,6 +47,7 @@ const messages: Messages['imports'] = {
   'chainError.needTwo': 'Se necesitan al menos dos tracks para encadenarlos.',
   'chainError.overlap': '«{a}» y «{b}» se grabaron al mismo tiempo: no se pueden encadenar.',
   unsupported: 'Formato no admitido: {shown} (formatos aceptados: .gpx, .fit, .igc, .kml, .kmz)',
+  tooBig: '«{name}» demasiado pesado ({size} MB): {max} MB como máximo.',
 }
 
 export default messages
