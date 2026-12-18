@@ -11,9 +11,11 @@
  */
 import { clamp } from '../core/math'
 import type { Flight } from '../core/types'
-import type { HeightSampler } from '../scene/trackLineSet'
 import { movingAverage, resampleElevation } from './climbs'
 import type { TrackPath } from './path'
+
+/** Terrain height sampler (metres, true scale) or undefined when unknown. */
+export type HeightSampler = (lon: number, lat: number) => number | undefined
 
 /** Spacing of the distance grid the clearance is analysed on (metres). */
 export const FLIGHT_STEP_M = 20

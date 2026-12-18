@@ -6,11 +6,10 @@
  * stick and animation stay those of the settings. Pure module (no three.js): `markerAt` is a function of the position alone, so a frame depends on the
  * film progress only (the export stays deterministic).
  */
-import { inRange, oneOf } from '../core/guards'
+import { inRange, isHexColor, oneOf } from '../core/guards'
 import { smootherstep } from '../core/math'
 import type { Track } from '../core/types'
 import { trackPathOf } from '../flyover/path'
-import { isHexColor } from '../overlay/settings'
 import { MARKER_BALL_STYLES, MARKER_FIGURE_CHOICES, MARKER_KINDS, MARKER_SHAPES, MARKER_SIZE_RANGE, markerMovesWithTime } from '../scene/markerSettings'
 import type { MarkerBallStyle, MarkerFigureChoice, MarkerKind, MarkerSettings, MarkerShape } from '../scene/markerSettings'
 import type { Film } from './model'

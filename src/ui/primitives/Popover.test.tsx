@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { key, nextFrame } from './__fixtures__/events'
 import { Button } from './Button'
 import { Popover } from './Popover'
 
@@ -26,9 +27,6 @@ afterEach(async () => {
 const render = (ui: React.ReactElement) => act(async () => root.render(ui))
 const trigger = () => host.querySelector<HTMLButtonElement>('button')!
 const panel = () => document.querySelector<HTMLElement>('[role="dialog"]')
-/** The focus goes back to the trigger a frame after the overlay is gone. */
-const nextFrame = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 50))))
-const key = (el: Element, k: string) => act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })))
 
 const withTrigger = (children: React.ComponentProps<typeof Popover>['children']) => (
   <Popover

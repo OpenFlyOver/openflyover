@@ -12,6 +12,11 @@ export function inRange(value: unknown, range: { min: number; max: number }): bo
   return typeof value === 'number' && value >= range.min && value <= range.max
 }
 
+/** '#rrggbb' (either case). */
+export function isHexColor(v: unknown): v is string {
+  return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)
+}
+
 /** One of the strings of `list`. */
 export function oneOf(list: readonly string[], value: unknown): boolean {
   return typeof value === 'string' && list.includes(value)

@@ -5,6 +5,7 @@
  * No React, no renderer: everything here is unit-tested.
  */
 import { inRange, withDefaults } from '../core/guards'
+import { smoothstep } from '../core/math'
 import type { Track } from '../core/types'
 import type { MediaTable } from '../film/media'
 import type { FilmMedia, FilmPoi, PoiIcon } from '../film/model'
@@ -190,11 +191,6 @@ export const LABEL_RANGE_KM = { min: 10, max: 150, step: 5 } as const
  */
 export function portraitLabelBoost(width: number, height: number): number {
   return height > width && width > 0 ? (height / width) ** 0.7 : 1
-}
-
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)))
-  return t * t * (3 - 2 * t)
 }
 
 /** Opacity factor of a label at `distanceM` from the camera: opaque up to half of `endM`, gone beyond it. */

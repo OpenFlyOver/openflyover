@@ -7,7 +7,7 @@ import { Vector3 } from 'three'
 import { clamp } from '../core/math'
 import type { LocalFrame } from '../core/types'
 import { PIN_AIM_RAISE, pinAims, type PhotoPin } from '../film/photoPins'
-import type { HeightSampler } from '../scene/trackLineSet'
+import type { HeightSampler } from './flights'
 import type { CameraView } from './camera'
 
 export type AimPin = Pick<PhotoPin, 'startS' | 'endS' | 'lon' | 'lat' | 'ele'>
