@@ -81,7 +81,7 @@ describe('addTracks', () => {
   })
 
   it('keeps the colours of the imagery the user already moved when the country picks another source', async () => {
-    const moved = { ...IGN_IMAGERY_GRADING, warmth: -0.3 }
+    const moved = { ...IGN_IMAGERY_GRADING, warmth: -0.1 }
     useAppStore.getState().setSetting('imageryGrading', moved)
     useAppStore.getState().addTracks([CA])
     await vi.waitFor(() => expect(useAppStore.getState().settings.imagerySourceId).toBe('arcgis-world-imagery'))
@@ -191,7 +191,7 @@ describe('settings and misc', () => {
       imagerySourceId: 'ign-ortho',
       imageryDate: '',
       imageryZoomOffset: 1,
-      imageryGrading: { brightness: -0.13, contrast: 0.31, saturation: 0.22, warmth: 0, tint: 0, greenery: 0.35 },
+      imageryGrading: { brightness: -0.8, contrast: 0.6, saturation: -0.05, warmth: -0.3, tint: 0.05, greenery: 0.5 },
       exaggeration: 1.5,
       atmosphere: false,
       shadows: true,

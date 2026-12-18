@@ -106,7 +106,7 @@ describe('imageryGradingForSource', () => {
 
   it('never rewrites sliders the user moved', () => {
     expect(imageryGradingForSource(moved, 'arcgis-world-imagery', 'ign-ortho')).toBe(moved)
-    const tweaked = { ...IGN_IMAGERY_GRADING, greenery: 0.5 }
+    const tweaked = { ...IGN_IMAGERY_GRADING, greenery: 0.7 }
     expect(imageryGradingForSource(tweaked, 'ign-ortho', 'swisstopo')).toBe(tweaked)
   })
 

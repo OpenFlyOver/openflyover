@@ -41,7 +41,7 @@ export const DEFAULT_IMAGERY_GRADING: ImageryGrading = { brightness: 0, contrast
  */
 const IGN_SOURCE_ID = 'ign-ortho'
 
-export const IGN_IMAGERY_GRADING: ImageryGrading = { brightness: -0.13, contrast: 0.31, saturation: 0.22, warmth: 0, tint: 0, greenery: 0.35 }
+export const IGN_IMAGERY_GRADING: ImageryGrading = { brightness: -0.8, contrast: 0.6, saturation: -0.05, warmth: -0.3, tint: 0.05, greenery: 0.5 }
 
 const sameGrading = (a: ImageryGrading, b: ImageryGrading) => (Object.keys(a) as (keyof ImageryGrading)[]).every((k) => a[k] === b[k])
 
