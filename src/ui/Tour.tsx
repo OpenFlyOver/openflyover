@@ -21,7 +21,7 @@ function boxOf(step: TourStep | undefined): Box | null {
 
 /**
  * The guided tour: a bubble that points at one part of the screen after the other. It starts by itself the first time a project is open
- * (never in an automated browser, nor on the home screen), « Arrêter la visite » or Escape stops it at any step, and the help can start it again.
+ * (never in an automated browser, on the home screen, nor over a film that plays),« Arrêter la visite » or Escape stops it at any step, and the help can start it again.
  */
 export function Tour() {
   const t = useT()
@@ -32,9 +32,12 @@ export function Tour() {
   // the tour points at the tabs, the timeline and the export: nothing of it on the home screen, before a track is open
   const hasTracks = useAppStore((s) => s.tracks.length > 0)
 
-  // first launch, once a project is open
+  // the first film plays as soon as its track is open: the tour waits for it to stop
+  const playing = useAppStore((s) => s.playback.playing)
+
+  // first launch, once a project is open and at rest
   useEffect(() => {
-    if (!hasTracks || tourSeen() || navigator.webdriver) return undefined
+    if (!hasTracks || playing || tourSeen() || navigator.webdriver) return undefined
     let timer: ReturnType<typeof setTimeout>
     const attempt = () => {
       if (tourSeen()) return
@@ -43,7 +46,7 @@ export function Tour() {
     }
     timer = setTimeout(attempt, START_DELAY_MS)
     return () => clearTimeout(timer)
-  }, [hasTracks])
+  }, [hasTracks, playing])
 
   const current = steps[step]
   useLayoutEffect(() => {
