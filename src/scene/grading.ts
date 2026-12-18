@@ -35,14 +35,14 @@ export const GRADING_PRESETS = [
     get label() {
       return t('scene.grading.lumineux')
     },
-    values: { contrast: 0.15, saturation: 0.25, warmth: 0.08, vignette: 0 },
+    values: { contrast: 0.15, saturation: 0.25, warmth: 0.03, vignette: 0 },
   },
   {
     id: 'doux',
     get label() {
       return t('scene.grading.doux')
     },
-    values: { contrast: -0.3, saturation: -0.15, warmth: 0.05, vignette: 0.1 },
+    values: { contrast: -0.3, saturation: -0.15, warmth: 0.02, vignette: 0.1 },
   },
   {
     id: 'contraste',
@@ -56,14 +56,14 @@ export const GRADING_PRESETS = [
     get label() {
       return t('scene.grading.chaud-du-soir')
     },
-    values: { contrast: 0.1, saturation: 0.1, warmth: 0.55, vignette: 0.3 },
+    values: { contrast: 0.1, saturation: 0.1, warmth: 0.21, vignette: 0.3 },
   },
   {
     id: 'froid-altitude',
     get label() {
       return t('scene.grading.froid-altitude')
     },
-    values: { contrast: 0.1, saturation: -0.1, warmth: -0.5, vignette: 0.15 },
+    values: { contrast: 0.1, saturation: -0.1, warmth: -0.19, vignette: 0.15 },
   },
   {
     id: 'noir-et-blanc',
@@ -128,8 +128,8 @@ export function withGradingValue(grading: GradingSettings, key: keyof GradingVal
 
 /** Exponent of the S curve at contrast ±1 (2^±1: slope ×2 or ×0.5 at mid grey, black and white stay in place). */
 const CONTRAST_OCTAVES = 1
-/** Red / blue gain change at warmth ±1, before the luminance is restored (a mild white balance shift). */
-const WARMTH_GAIN = 0.15
+/** Red / blue gain change at warmth ±1, before the luminance is restored: strong enough to neutralise a yellow aerial photo at -1 (it was 0.15, too weak for that; the presets were scaled down to keep their look). */
+const WARMTH_GAIN = 0.4
 /** Darkening of the corners at vignette 1. */
 const VIGNETTE_MAX_DARKENING = 0.6
 /** Rec. 709 luminance weights of linear RGB, same as in the shader. */
