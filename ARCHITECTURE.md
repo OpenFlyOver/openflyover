@@ -2360,12 +2360,14 @@ The format of the file (document fields, units, what each version introduced, th
   opened or closed while an export or a batch runs (checked again after each answer), and a project file that cannot be read
   stops the batch (its message is shown, the tracks are not added to the project it did not replace). Not asked: the « Ajouter » button of the Trace tab (`chooseTracksToImport`), « Choisir un fichier » of the home screen,
   the Strava import and the sample (they already say « add » or start from nothing), nor the files the app is started with.
-- **Desktop opening** (`src-tauri/src/opened.rs`, `src/platform/openedFiles.ts`): a `.opnflvr` or `.json` argv path (Windows and
+- **Desktop opening** (`src-tauri/src/opened.rs`, `src/platform/openedFiles.ts`): a `.opnflvr`, `.json` or track (`.gpx`, `.fit`,
+  `.igc`, `.kml`, `.kmz`: `OPENED_EXTENSIONS`, opened by `openFiles` as a dropped file) argv path (Windows and
   Linux), or a macOS `RunEvent::Opened`, is added to the fs scope and queued; the command `opened_files` hands the queue over once,
   the event `openflyover://opened-files` (macOS, app running) makes the frontend take it again; `reopenLastProject` takes the
   OS files first. The `--rendu` arguments of `cli.rs` are ignored by the parser. Windows and Linux have no single-instance plugin: a
   double-click while the app runs opens a second instance. `bundle.fileAssociations` declares the type (UTI
-  `io.github.openflyover.openflyover.project`). The document icon: NSIS uses the exe's (`exe,0`); MSI, macOS (no
+  `io.github.openflyover.openflyover.project`) and the track formats (role Viewer, rank Alternate; on Linux only those with a
+  `mimeType`: GPX, KML, KMZ). The document icon: NSIS uses the exe's (`exe,0`); MSI, macOS (no
   `CFBundleTypeIconFile`) and Linux cannot be set by configuration; the deb installs `mime/openflyover-opnflvr.xml`.
 - (Before the `.opnflvr` format) a project was a single JSON file `<name>.openflyover.json` (`format: "openflyover-project"`, `version`, `name`, `settings`,
   `playback.speed`, `tracks`, and `media` when the film has photos: table of images by id, one line per image after
@@ -2466,6 +2468,9 @@ The format of the file (document fields, units, what each version introduced, th
   unknown family is dropped on reading. `save` returns false when the storage refuses (full or blocked): the preset remains usable for the
   session and the panel shows "Préréglage non enregistré : stockage du navigateur plein"; the weather cache, on the other hand, stays
   silent (it only loses its persistence).
+  « Exporter les préréglages… » writes them all in one JSON (`serializePresets`: `kind: "openflyover-presets"`, `version`), saved
+  with `saveDocument`; « Importer des préréglages… » refuses any other JSON (`parsePresetsFile`), keeps the entries `isPreset`
+  accepts, and `mergePresets` replaces a preset of the same name as « Enregistrer » does, with « Annuler ».
 
 ## Historical weather
 
@@ -3156,6 +3161,12 @@ exports) gets it from the terrain source of the settings.
   of little use). Same destination as the film (disk or memory, desktop included), same cancel (`abandon`: file
   deleted). Name: `<trace> habillage.webm`. No size estimate (nearly empty frames, well below the target
   bitrate); times not counted in `secondsPerMegapixel`.
+- **Quick draft** ("Brouillon rapide" button next to "Exporter la vidéo", video output only, disabled like it): the same
+  film, made cheap to check the framing, the pacing and the texts. `draftRequest` (`store.ts`) holds the list of overrides
+  in one place: 360 px on the short side in the same aspect, at most 15 frames per second, quality "Standard", bitrate
+  from the quality, nothing kept to resume, name `<trace> brouillon`. The `draft` flag also makes the clouds take the
+  tier's quality even when chosen by hand (`CloudsLayer`) and one render per frame (`ExportController`); a draft is not
+  in the render history nor in `secondsPerMegapixel`, and the user's settings are never changed.
 - **Batch rendering** (`src/export/batch.ts`, "Plusieurs formats" mode of the drawer): `buildBatchJobs(selection, still
   image format)` gives the checked films (format × resolution, in the order of `VIDEO_ASPECTS` then `VIDEO_RESOLUTIONS`,
   keys `16:9@1080p`), then the still image (playback position, PNG, in the "Vidéo" mode format) and the poster (its
