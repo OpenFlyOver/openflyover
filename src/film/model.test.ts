@@ -61,10 +61,10 @@ describe('distance slider', () => {
 })
 
 describe('film model', () => {
-  it('defaults: overview opening and closing, generated stops, empty lanes, valid project setting', () => {
+  it('defaults: overview opening and closing, no generated stops, empty lanes, valid project setting', () => {
     expect(DEFAULT_SETTINGS.film).toBe(DEFAULT_FILM)
     expect(DEFAULT_FILM.opening.style).toBe('descente')
-    expect(DEFAULT_FILM.autoStops).toBe(true)
+    expect(DEFAULT_FILM.autoStops).toBe(false)
     expect(isValidFilm(DEFAULT_FILM)).toBe(true)
     expect(isValidSetting('film', DEFAULT_FILM)).toBe(true)
   })

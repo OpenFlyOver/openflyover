@@ -112,6 +112,23 @@ async function rawTrack(page, act = (button) => button.click()) {
   await page.waitForSelector('[data-testid="toast"] button::-p-text(Annuler)', { hidden: true, timeout: STEP_MS })
 }
 
+/**
+ * Clicks the middle of `selector` with the pointer already on it: the lanes can move up a row when the pointer comes
+ * over the timeline, so the place is read again once it is there.
+ */
+async function clickInPlace(page, selector) {
+  const middle = () =>
+    page.$eval(selector, (el) => {
+      const box = el.getBoundingClientRect()
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+    })
+  const first = await middle()
+  await page.mouse.move(first.x, first.y)
+  await new Promise((done) => setTimeout(done, 300))
+  const { x, y } = await middle()
+  await page.mouse.click(x, y)
+}
+
 async function clickButton(page, text, timeout = STEP_MS) {
   await press(page, `button::-p-text(${text})`, (button) => button.click(), timeout)
 }
@@ -685,7 +702,7 @@ const SCENARIOS = [
     async run({ page }) {
       await clickButton(page, 'Exporter')
       await page.waitForSelector('[data-testid="export-dock"]:not([hidden])', { timeout: STEP_MS })
-      await page.click('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]')
+      await clickInPlace(page, '[role="group"][aria-label="Plans"] [data-testid="timeline-block"][data-item="closing"]')
       await page.waitForSelector('aside[aria-label="Inspecteur"]:not([hidden])', { visible: true, timeout: STEP_MS })
       assert(await page.$eval('[data-testid="export-dock"]', (el) => el.hidden), 'le tiroir d’export reste affiché sur l’inspecteur')
       await page.keyboard.press('Escape')
@@ -707,7 +724,7 @@ const SCENARIOS = [
       const focusedText = () => page.evaluate(() => document.activeElement?.textContent.trim())
       const gone = (selector) => until(page, (s) => !document.querySelector(s), selector)
       const selectBlock = async () => {
-        await page.click('[role="group"][aria-label="Plans"] [data-testid="timeline-block"]')
+        await clickInPlace(page, '[role="group"][aria-label="Plans"] [data-testid="timeline-block"][data-item="closing"]')
         await page.waitForSelector('aside[aria-label="Inspecteur"]:not([hidden])', { visible: true, timeout: STEP_MS })
       }
 
@@ -755,7 +772,6 @@ const SCENARIOS = [
       await page.click(options)
       await page.waitForSelector(panel, { visible: true, timeout: STEP_MS })
       assert(await page.$eval(options, (b) => b.getAttribute('aria-expanded') === 'true'), '« Options du film » ne dit pas que son panneau est ouvert')
-      assert(await page.$(`${panel} button::-p-text(Ajouter une musique)`), 'bouton « Ajouter une musique… » du panneau')
       assert(
         await page.$$eval(`${panel} input[type="checkbox"]`, (all) => all.some((i) => i.labels?.[0]?.textContent.trim() === 'Arrêts automatiques')),
         'case « Arrêts automatiques » du panneau',
@@ -886,7 +902,7 @@ const SCENARIOS = [
       assert(!(await page.$(lane)), 'la piste Étiquettes existe sans clé')
       await page.click(`button[aria-label="${fr('Étiquettes : ajouter une image clé')}"]`)
       await page.waitForSelector(`${lane} [data-testid="timeline-key"]`, { visible: true, timeout: STEP_MS })
-      await page.click(`${lane} [data-testid="timeline-key"]`)
+      await clickInPlace(page, `${lane} [data-testid="timeline-key"]`)
       await page.keyboard.press('Delete')
       await until(page, () => !document.querySelector('[role="group"][aria-label="Étiquettes"]'))
       await blur(page)

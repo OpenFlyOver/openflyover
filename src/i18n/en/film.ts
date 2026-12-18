@@ -108,7 +108,6 @@ const messages: Messages['film'] = {
   'auto.reel.name': 'Short 30 s',
   'auto.resume.name': 'Standard 1 min',
   'auto.souvenir.name': 'Long 1 min 30',
-  'auto.souvenir.hint': 'Landscape 16:9, 1 min 30, YouTube HD export: a calm camera, holds at the passes, summits and places passed, day or stage cards, counters, opening title and closing card.',
   // ---- Film automatique: the gabarit cards (src/ui/AutoFilmDialog.tsx)
   'auto.card.formatVertical': '9:16 Reels',
   'auto.card.formatWide': '16:9 YouTube',
@@ -117,9 +116,6 @@ const messages: Messages['film'] = {
   'auto.card.total': 'film length',
   'auto.fact.camera': 'Camera: {camera}',
   'auto.fact.titleEnd': 'Title and date at the start, closing card with {figures} figures',
-  'auto.fact.stops': 'Holds at passes and summits',
-  'auto.fact.stopsPlaces': 'Holds at passes, summits and places passed',
-  'auto.fact.noStops': 'No holds: the film keeps moving',
   'auto.fact.cards': 'Day or stage cards',
   'auto.fact.counters': 'Live counters',
   'auto.fact.countersCards': 'Counters and day cards',

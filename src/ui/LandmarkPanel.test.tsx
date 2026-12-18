@@ -92,7 +92,7 @@ describe('LandmarkPanel: the points of interest, and the landmarks in the window
   })
 
   it('lists the points of interest; the landmarks are chosen in the window, where « Arrêt » makes and removes a stop', async () => {
-    const { host, root, openMap, select, stopBox, profileMarker } = await mount({ ...DEFAULT_FILM, pois: [POI] })
+    const { host, root, openMap, select, stopBox, profileMarker } = await mount({ ...DEFAULT_FILM, autoStops: true, pois: [POI] })
     // the panel lists the points of interest only
     const names = [...host.querySelectorAll('[data-testid="place"]')].map((li) => li.querySelector('input')?.value)
     expect(names).toEqual(['Pique-nique'])

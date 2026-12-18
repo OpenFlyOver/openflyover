@@ -285,7 +285,7 @@ describe('getSettingsHistory (app store)', () => {
       // a text after the stop the pass generates, saved with the pass loaded, then reopened: its landmarks come again after it
       useLandmarkStore.setState(landmarksOf([pass]))
       useAppStore.getState().addTracks([track])
-      useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, texts: [{ id: 'text-1', startS: 40, durationS: 4, text: 'Fin', anchor: 'bottom-center', size: 1 }] })
+      useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, autoStops: true, texts: [{ id: 'text-1', startS: 40, durationS: 4, text: 'Fin', anchor: 'bottom-center', size: 1 }] })
       useLandmarkStore.setState(landmarksOf(undefined))
       getSettingsHistory().clear()
       const startS = textStartS()
