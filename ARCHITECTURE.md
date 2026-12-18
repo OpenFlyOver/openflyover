@@ -2282,7 +2282,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   chosen carries « Appliquer », the others only their facts): the format as a small outline of its proportions (« 9:16 Reels » /
   « 16:9 YouTube »), the name, the total length as a big figure, then three or four facts with an icon (the camera preset, the
   title and closing card, the stops and slow motion, the counters and cards; `autoFilmFacts`, strings `film.auto.fact.*`), each
-  card with an accent of the palette (`ACCENTS`). All three start from the same look: the « Drone haut » camera preset and the
+  card with an accent of the palette (`ACCENTS`). All three start from the same look: the « Drone haut » camera preset tilted at `AUTO_FILM_PITCH_DEG` (18° in place of its 55°: the relief is seen from the side) and the
   « Cinéma » overlay style (its figures sit on black bars, so they stay readable on the forest and the snow, unlike the styles
   drawn straight on the image). Above them one sentence: everything stays editable and « Annuler » reverts.
   The cards stack under 760 px. « Court 30 s » (9:16, 30 s, no stops, closing card of three figures),
