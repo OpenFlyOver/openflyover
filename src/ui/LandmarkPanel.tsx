@@ -35,7 +35,7 @@ import { usePlayheadStep } from './playhead'
 import { Icon } from './icons'
 import { LandmarkMap } from './LandmarkMap'
 import type { MapTool } from './LandmarkMap'
-import { InfoTip, PanelSection, SettingRow } from './PanelSection'
+import { InfoTip, PanelSection, SectionLink, SettingRow } from './PanelSection'
 import { formatDistance, formatNumber } from './format'
 import { showToast } from './toast'
 import { Button, Checkbox, Chip, NumberField, Radio, RadioGroup, Select, Slider, Switch, TextField, Tip } from './primitives'
@@ -438,7 +438,9 @@ export function LandmarkPanel() {
       </Switch>
       {/* a « Bilan » loads no landmark (`syncLandmarks([])`): the switch waits, its value kept */}
       {bilan && <p className="type-hint">{t('track.bilan.fixed')}</p>}
-      <p className="type-hint">{t('landmarks.labelsWhere')}</p>
+      <p className="type-hint">
+        {t('landmarks.labelsWhere')} <SectionLink title="overlay.panel.labels3d" />
+      </p>
 
       {on && (
         <SettingRow label={t('landmarks.types')} value={kindsLabel(settings)} paths={['landmarks.kinds', 'landmarks.places']}>
