@@ -488,7 +488,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
   <div class="facts">
     <span>v<b>1.0.0</b></span>
     <span>about <b>820</b> TypeScript files in <b>20</b> modules</span>
-    <span>about <b>3,500</b> unit tests in about <b>250</b> files</span>
+    <span>about <b>4,000</b> unit tests in about <b>250</b> files</span>
     <span><b>22</b> Rust tests</span>
     <span><b>20</b> end-to-end scenarios</span>
   </div>
@@ -899,7 +899,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <div class="where"><b>Where to look</b>
     <ul>
       <li>Build and test configuration: <code>vite.config.ts</code>, <code>tsconfig.app.json</code>, <code>tsconfig.node.json</code>, <code>.oxlintrc.json</code>, <code>package.json</code>.</li>
-      <li>React tree: <code>src/main.tsx</code>, <code>src/App.tsx</code> and the shell files of <code>src/ui/</code>, <code>src/ui/Stage.tsx</code>.</li>
+      <li>React tree: <code>src/main.tsx</code>, <code>src/App.tsx</code> and its hooks in <code>src/ui/</code> (<code>useShell</code>, <code>useShellShortcuts</code>, <code>useStartup</code>, <code>useSessionGuards</code>, <code>useInspectSelection</code>, <code>useFileDrop</code>), <code>src/ui/Stage.tsx</code>.</li>
       <li>Store: <code>src/state/store.ts</code> (<code>Settings</code>, <code>DEFAULT_SETTINGS</code>, <code>AppState</code>).</li>
       <li>3D: <code>src/scene/FlyoverCanvas.tsx</code>, <code>FlyoverRig.tsx</code>, <code>renderOnDemand.ts</code>.</li>
       <li>Styles: <code>src/ui/theme.css</code>, <code>utilities.css</code>, <code>appearance.css</code>, <code>fonts.css</code>, <code>src/ui/primitives/</code>.</li>
@@ -1248,7 +1248,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
       <tr><td data-label="Folder"><code>plan/</code>, <code>strava/</code></td><td data-label="Read first"><code>plan/timing.ts</code>; <code>strava/api.ts</code></td><td data-label="Then"><code>strava/track.ts</code></td></tr>
       <tr><td data-label="Folder"><code>state/</code></td><td data-label="Read first"><code>store.ts</code></td><td data-label="Then"><code>retry.ts</code> (new tries of failed fetches)</td></tr>
       <tr><td data-label="Folder"><code>i18n/</code></td><td data-label="Read first"><code>index.ts</code> (<code>t</code>, <code>useT</code>), <code>languages.ts</code>, <code>messages.ts</code></td><td data-label="Then"><code>format.ts</code> (numbers, dates), <code>rich.tsx</code>, <code>&lt;language&gt;/&lt;domain&gt;.ts</code> (<code>fr</code>, <code>en</code>, <code>es</code>, <code>it</code>, <code>de</code>)</td></tr>
-      <tr><td data-label="Folder"><code>ui/</code></td><td data-label="Read first"><code>shell.ts</code> (pure shell logic), <code>TopBar.tsx</code>, <code>AppMenu.tsx</code> (the OpenFlyover menu of the logo), <code>Stage.tsx</code>, <code>PanelSection.tsx</code> (<code>PanelSection</code>, <code>SettingRow</code>, <code>RangeField</code>)</td><td data-label="Then">one <code>*Panel.tsx</code> per rail tab, <code>MyFilmPanel.tsx</code> and <code>PlaybackBar.tsx</code> (express path), <code>uiMode.ts</code>, <code>Timeline.tsx</code> and the timeline files beside it, <code>FilmInspector.tsx</code>, <code>ErrorBoundary.tsx</code>, <code>errorToasts.ts</code>, <code>searchSections.ts</code>, <code>ExportPanel.tsx</code>, <code>projectActions.ts</code>, <code>importFlow.ts</code>, <code>preferences.ts</code>, <code>appearance.ts</code>, <code>shortcuts.ts</code>, <code>toast.ts</code>, <code>icons.tsx</code>, <code>Flag.tsx</code> and <code>LanguageMenu.tsx</code>, <code>whatsNew.ts</code> and <code>WhatsNewDialog.tsx</code>, <code>UpdatesSection.tsx</code>, <code>LandmarkMap.tsx</code>, <code>KeyControls.tsx</code>, <code>primitives/</code>, the CSS files</td></tr>
+      <tr><td data-label="Folder"><code>ui/</code></td><td data-label="Read first"><code>shell.ts</code> (pure shell logic), <code>TopBar.tsx</code>, <code>AppMenu.tsx</code> (the OpenFlyover menu of the logo), <code>Stage.tsx</code>, <code>PanelSection.tsx</code> (<code>PanelSection</code>, <code>SettingRow</code>, <code>RangeField</code>)</td><td data-label="Then">one <code>*Panel.tsx</code> per rail tab, <code>MyFilmPanel.tsx</code> and <code>PlaybackBar.tsx</code> (express path), <code>uiMode.ts</code>, <code>Timeline.tsx</code> and <code>src/ui/timeline/</code>, <code>FilmInspector.tsx</code>, <code>ErrorBoundary.tsx</code>, <code>errorToasts.ts</code>, <code>searchSections.ts</code>, <code>ExportPanel.tsx</code>, <code>projectActions.ts</code>, <code>importFlow.ts</code>, <code>preferences.ts</code>, <code>appearance.ts</code>, <code>shortcuts.ts</code>, <code>toast.ts</code>, <code>icons.tsx</code>, <code>Flag.tsx</code> and <code>LanguageMenu.tsx</code>, <code>whatsNew.ts</code> and <code>WhatsNewDialog.tsx</code>, <code>UpdatesSection.tsx</code>, <code>LandmarkMap.tsx</code>, <code>KeyControls.tsx</code>, <code>primitives/</code>, the CSS files</td></tr>
     </tbody>
   </table></div>
   <ul>
@@ -1612,8 +1612,8 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <li><strong>Lanes</strong> (<code>ui/laneState.ts</code>): a row can be folded and locked. Both are kept on the device (<code>openflyover.lanes.v1</code>), not in the project.</li>
     <li><strong>Zoom</strong>: Z zooms to the selected block, else the work area, else the whole film (<code>zoomToSpan</code>).</li>
     <li><strong>Filmstrip</strong> (<code>ui/Filmstrip.tsx</code>): small frames along a wide video block, read once per clip with mediabunny, never saved.</li>
-    <li><strong>Keyboard</strong>: the list of the help dialog is <code>SHORTCUTS</code> in <code>ui/shortcuts.ts</code>. The keys that act on the film are handled by the <code>SeekShortcuts</code> component (search the name in <code>src/</code>).</li>
-    <li>The timeline screen is <code>src/ui/Timeline.tsx</code> and the files beside it in <code>src/ui/</code>.</li>
+    <li><strong>Keyboard</strong>: the list of the help dialog is <code>SHORTCUTS</code> in <code>ui/shortcuts.ts</code>. The keys that act on the film are handled by <code>src/ui/SeekShortcuts.tsx</code>; those of the shell (Escape, search, save, export) by <code>src/ui/useShellShortcuts.ts</code>.</li>
+    <li>The timeline screen is <code>src/ui/Timeline.tsx</code> and the folder <code>src/ui/timeline/</code> (gestures, zoom, lanes, bar, menus).</li>
   </ul>
   <h4 class="mini">Cards</h4>
   <ul>
@@ -1646,7 +1646,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   </ul>
   <div class="where"><b>Where to look</b>
     <ul>
-      <li>Code: <code>src/film/</code>, <code>src/ui/Timeline.tsx</code> and its neighbours, <code>src/ui/FilmInspector.tsx</code>, <code>src/ui/MyFilmPanel.tsx</code>, <code>src/scene/usePacing.ts</code>.</li>
+      <li>Code: <code>src/film/</code>, <code>src/ui/Timeline.tsx</code> and <code>src/ui/timeline/</code>, <code>src/ui/FilmInspector.tsx</code>, <code>src/ui/MyFilmPanel.tsx</code>, <code>src/scene/usePacing.ts</code>.</li>
       <li>Tests: <code>src/film/*.test.ts</code>, <code>src/ui/Timeline.test.tsx</code>, <code>MyFilmPanel.test.tsx</code>, <code>autoFilm.test.ts</code>, e2e scenarios « timeline » and « image-cle ».</li>
       <li>Design: <a href="../architecture/film.md#film-and-timeline">Film and timeline</a>, <a href="../architecture/film.md#the-film-at-import">The film at import</a>, « Automatic film ».</li>
     </ul>
@@ -2006,7 +2006,7 @@ npm run dev     # http://127.0.0.1:5173, click « Essayer avec l'exemple »</cod
   </ul>
 
   <h3 class="sub" id="unit-tests">Unit tests (Vitest)</h3>
-  <p>A <strong>unit test</strong> calls one module with known inputs and checks the output. <strong>Vitest</strong> is the runner (like JUnit or pytest), configured in the <code>test</code> block of <code>vite.config.ts</code>. <code>npx vitest list</code> counts about 3,500 tests in about 250 files.</p>
+  <p>A <strong>unit test</strong> calls one module with known inputs and checks the output. <strong>Vitest</strong> is the runner (like JUnit or pytest), configured in the <code>test</code> block of <code>vite.config.ts</code>. <code>npx vitest run</code> counts about 4,000 tests in about 250 files.</p>
   <ul>
     <li><strong>Where</strong>: <code>src/**/*.test.ts</code> and <code>*.test.tsx</code>, next to the module. Not always under its name: the tests of <code>scene/trackLineSet.ts</code> are in <code>TrackLines.test.tsx</code>. Search with <code>grep -rln functionName src --include='*.test.*'</code>.</li>
     <li><strong>Environment</strong>: <code>node</code> by default. A file that needs the DOM starts with <code>// @vitest-environment jsdom</code>. CSS is stubbed out, except <code>fonts.css</code>.</li>
@@ -2660,7 +2660,7 @@ const [exposureEv, setExposureEv] = useKeyedValue('exposure', exposureSetting, (
       <tr><td data-label="Tab id"><code>reglages</code></td><td data-label="Label">Réglages</td><td data-label="Content"><code>PreferencesPanel</code>: device preferences (interface mode, appearance, status bar, timeline) and the diagnostic</td></tr>
     </tbody>
   </table></div>
-  <p>The shell that mounts the tabs is <code>src/App.tsx</code> and the shell files of <code>src/ui/</code>. Search a name (<code>TAB_LABELS</code>, <code>GROUP_LABELS</code>) to find its file.</p>
+  <p>The shell that mounts the tabs is <code>src/App.tsx</code> (it holds <code>TAB_LABELS</code> and <code>GROUP_LABELS</code>) and its hooks in <code>src/ui/</code> (<code>useShell</code>, <code>useShellShortcuts</code>, <code>useStartup</code>, <code>useSessionGuards</code>, <code>useInspectSelection</code>, <code>useFileDrop</code>).</p>
 
   <h4 class="mini">A new section in an existing tab</h4>
   <ol>
@@ -3092,7 +3092,7 @@ const [exposureEv, setExposureEv] = useKeyedValue('exposure', exposureSetting, (
       <tr><td data-label="I want …">when the 3D view redraws</td><td data-label="Look in"><code>src/scene/renderOnDemand.ts</code></td></tr>
       <tr><td data-label="I want …">camera styles and presets; the camera maths</td><td data-label="Look in"><code>src/flyover/cameraSettings.ts</code>; <code>camera.ts</code>, <code>filmCamera.ts</code></td></tr>
       <tr><td data-label="I want …">the film model and clock</td><td data-label="Look in"><code>src/film/model.ts</code>, <code>src/film/clock.ts</code></td></tr>
-      <tr><td data-label="I want …">the timeline screen; its pure edits</td><td data-label="Look in"><code>src/ui/Timeline.tsx</code> and the timeline files beside it; <code>src/film/timeline.ts</code></td></tr>
+      <tr><td data-label="I want …">the timeline screen; its pure edits</td><td data-label="Look in"><code>src/ui/Timeline.tsx</code> and <code>src/ui/timeline/</code>; <code>src/film/timeline.ts</code></td></tr>
       <tr><td data-label="I want …">overlay drawing, settings, styles</td><td data-label="Look in"><code>src/overlay/draw.ts</code>, <code>settings.ts</code>, <code>themes.ts</code></td></tr>
       <tr><td data-label="I want …">the export loop; frame schedule; encoder</td><td data-label="Look in"><code>src/export/ExportController.tsx</code> (<code>runExport</code>); <code>schedule.ts</code>; <code>encoder.ts</code></td></tr>
       <tr><td data-label="I want …">the export panel and its state</td><td data-label="Look in"><code>src/ui/ExportPanel.tsx</code>; <code>src/export/store.ts</code></td></tr>
@@ -3100,7 +3100,7 @@ const [exposureEv, setExposureEv] = useKeyedValue('exposure', exposureSetting, (
       <tr><td data-label="I want …">the cards of the days of a long track, the night pauses, the high view</td><td data-label="Look in"><code>src/film/days.ts</code>, <code>clock.days</code> in <code>film/clock.ts</code>, <code>dayCardAt</code> in <code>overlay/data.ts</code>, <code>dayWidget</code> in <code>overlay/draw.ts</code>, <code>dayViewAt</code> in <code>flyover/filmCamera.ts</code>, the panel <code>src/ui/NightSettings.tsx</code></td></tr>
       <tr><td data-label="I want …">where the opening title and the closing card sit in time</td><td data-label="Look in"><code>cardWindow</code>, <code>dragCard</code> in <code>src/film/cards.ts</code>; <code>title.window</code>, <code>end.window</code> (<code>CardWindow</code>) in <code>src/overlay/settings.ts</code></td></tr>
       <tr><td data-label="I want …">the hours of sun of the « Accéléré » shot</td><td data-label="Look in"><code>shotSunHoursOf</code>, <code>shotSunDate</code> in <code>src/flyover/sun.ts</code>; <code>FilmShot.sunHours</code> in <code>src/film/model.ts</code></td></tr>
-      <tr><td data-label="I want …">several blocks at once, copy and paste, ripple, the keyboard shortcuts of the timeline</td><td data-label="Look in"><code>src/film/timeline.ts</code> (<code>dragBlocks</code>, <code>copyBlocks</code>, <code>pasteBlocks</code>, <code>rippleRemove</code>), <code>src/ui/blockClipboard.ts</code>, the <code>SeekShortcuts</code> component (search the name in <code>src/</code>), <code>src/ui/shortcuts.ts</code></td></tr>
+      <tr><td data-label="I want …">several blocks at once, copy and paste, ripple, the keyboard shortcuts of the timeline</td><td data-label="Look in"><code>src/film/timeline.ts</code> (<code>dragBlocks</code>, <code>copyBlocks</code>, <code>pasteBlocks</code>, <code>rippleRemove</code>), <code>src/ui/blockClipboard.ts</code>, the <code>src/ui/SeekShortcuts.tsx</code>, <code>src/ui/shortcuts.ts</code></td></tr>
       <tr><td data-label="I want …">the work area (in and out); foldable and lockable lanes; the filmstrip</td><td data-label="Look in"><code>src/film/workArea.ts</code>; <code>src/ui/laneState.ts</code> (<code>localStorage</code> key <code>openflyover.lanes.v1</code>); <code>src/ui/Filmstrip.tsx</code></td></tr>
       <tr><td data-label="I want …">export formats for platforms, the file name template, the render-time estimate</td><td data-label="Look in"><code>PLATFORM_PRESETS</code>, <code>expandNameTemplate</code> in <code>src/export/schedule.ts</code>; <code>rateFromHistory</code>, <code>estimateRenderSeconds</code> in <code>src/export/history.ts</code>; <code>src/ui/ExportPanel.tsx</code></td></tr>
       <tr><td data-label="I want …">the render queue; rendering with the window hidden</td><td data-label="Look in"><code>src/export/queue.ts</code> (<code>runQueue</code>, <code>runRenderQueue</code>, <code>parseQueue</code>, key <code>openflyover.renderQueue.v1</code>), <code>src/ui/RenderQueue.tsx</code>; <code>wait</code> in <code>src/export/capture.ts</code></td></tr>
