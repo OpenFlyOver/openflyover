@@ -216,4 +216,24 @@ describe('buildTileOffThread', () => {
     second.made[0].onerror?.()
     expect(await waiting).toBeUndefined()
   })
+
+  it('leaves the tile to the page and replaces a worker that does not answer within WORKER_ANSWER_TIMEOUT_MS', async () => {
+    const { made, bitmap } = stubWorkers(() => ({ id: -1 }))
+    const { buildTileOffThread, WORKER_ANSWER_TIMEOUT_MS } = await import('./tileWorker')
+    vi.useFakeTimers()
+    try {
+      let settled = false
+      const waiting = buildTileOffThread(job(bitmap)).finally(() => (settled = true))
+      await vi.advanceTimersByTimeAsync(WORKER_ANSWER_TIMEOUT_MS - 1)
+      expect(settled).toBe(false)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(await waiting).toBeUndefined()
+      expect(made).toHaveLength(5) // the four, then one in place of the silent one
+      expect(made.filter((w) => w.terminated)).toHaveLength(1)
+      const { tileWorkerStatus } = await import('./tileWorkerStatus')
+      expect(tileWorkerStatus()).toMatchObject({ state: 'active', workers: 4 })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
