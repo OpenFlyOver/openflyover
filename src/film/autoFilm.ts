@@ -93,10 +93,14 @@ export interface AutoFilmContext {
  * the logo, the stops placed by hand, the places the user gave the cards on the timeline, the style of the opening and
  * closing shots (only their length follows), the own duration of stages « À la suite », the film's other items.
  */
+/** The tilt of an automatic film, under the one of its camera preset: the relief is seen from the side, not from above. */
+export const AUTO_FILM_PITCH_DEG = 18
+
 export function autoFilmSettings(settings: Settings, id: AutoFilmId, context: AutoFilmContext): Settings {
   const tpl = AUTO_FILM_TEMPLATES[id]
   const durationS = tpl.totalS - tpl.openingS - tpl.closingS
-  const camera = CAMERA_PRESETS.find((p) => p.id === tpl.camera)?.camera ?? settings.camera
+  const preset = CAMERA_PRESETS.find((p) => p.id === tpl.camera)?.camera ?? settings.camera
+  const camera = { ...preset, pitchDeg: AUTO_FILM_PITCH_DEG }
   const pacing = { ...settings.pacing, keepDuration: true }
 
   let film: Film = {

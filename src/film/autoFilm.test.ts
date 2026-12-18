@@ -6,14 +6,14 @@ import { CARD_FADE_OUT, DEFAULT_OVERLAY } from '../overlay/settings'
 import { sanitizeSettings } from '../project/document'
 import { DEFAULT_SETTINGS } from '../state/store'
 import type { Settings } from '../state/store'
-import { AUTO_FILM_IDS, AUTO_FILM_LABELS, AUTO_FILM_TEMPLATES, autoFilmFacts, autoFilmSettings } from './autoFilm'
+import { AUTO_FILM_IDS, AUTO_FILM_LABELS, AUTO_FILM_PITCH_DEG, AUTO_FILM_TEMPLATES, autoFilmFacts, autoFilmSettings } from './autoFilm'
 import { junctionCardOf } from './junctions'
 import { DEFAULT_FILM } from './model'
 
 const single = { days: 1, stages: false }
 const total = (s: Settings) => s.film.opening.durationS + s.flyoverDurationS + s.film.closing.durationS
 
-const highDrone = CAMERA_PRESETS.find((p) => p.id === 'high-drone')!.camera
+const highDrone = { ...CAMERA_PRESETS.find((p) => p.id === 'high-drone')!.camera, pitchDeg: AUTO_FILM_PITCH_DEG }
 
 describe('autoFilmSettings', () => {
   it('gives each gabarit the length, format, camera and cards it promises', () => {
