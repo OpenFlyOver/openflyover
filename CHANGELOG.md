@@ -3,6 +3,26 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## 1.1.0 (December 2026)
+
+- **A first film with no decision**: a track gets a Standard film (1 min) that plays by itself; Short, Standard and Long
+  (30 s, 1 min, 1 min 30) are the automatic films. The express path replaces Beginner mode, with a "Customize" button
+  that opens the editor on the same film. "Share" at the end of an export, in browsers that can share files.
+- **New films start level**, from a high drone, with few landmarks, and look at the relief from the side. A photo taken
+  along the track is placed there when added. Automatic stops are off by default.
+- **A clearer interface**: one word per notion, help texts on one line in the five languages, a search for a setting
+  on the rail, the guided tour on demand, the track style in three groups. A failed export offers "Retry".
+- **Failures recover on their own**: weather and OpenStreetMap requests are retried, a crash stays in its part of
+  the screen, a chunk that no longer loads offers "Reload", a track file over 64 MB is refused with a clear message.
+- **Quick draft** under "Export video": the whole film in 360p, kept out of the history.
+- **Track files opened from the file explorer** open in the desktop app.
+- **Presets in a file**: export and import them from one device to another.
+- **Imagery colours**: brightness, contrast, saturation, temperature, tint and greenery for the aerial and satellite
+  images only; finer sliders centred on 0; tint, vibrance, shadows and highlights in the film grading. IGN imagery
+  starts with colours closer to Esri.
+- **Flat water**, and the **contour lines are removed** (old projects open without them).
+- **A new README**, with a banner and an animated preview.
+
 ## 1.0.0 (December 2026)
 
 The first stable version of OpenFlyover: the track of an outing turned into a 3D flyover film, over the real terrain,
