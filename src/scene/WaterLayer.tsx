@@ -8,8 +8,8 @@
  * at a high percentile of the heights inside it (`lakeLevel`: the relief must not poke through), a river area or a
  * ribbon follows its valley, the sea is flat at 0 m (the datum of the relief) and needs no tile.
  *
- * Shading: MeshStandardMaterial extended in `onBeforeCompile` (animated waves faded out below a few pixels, Fresnel
- * reflection of the sky). Everything is a function of the film time: the export is deterministic.
+ * Shading: MeshStandardMaterial extended in `onBeforeCompile` (flat surface, Fresnel reflection of the sky). A function
+ * of the settings only: the export is deterministic.
  */
 import { useCallback, useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -26,7 +26,7 @@ import { useDebouncedCallback } from './useDebouncedCallback'
 import { REDRAPE_DEBOUNCE_MS, REDRAPE_MAX_WAIT_MS } from './trackLineSet'
 import { useTerrainContext } from './terrainContext'
 import { wakeScene } from './renderOnDemand'
-import { useFilmClock, useFilmTracks } from './usePacing'
+import { useFilmTracks } from './usePacing'
 import { useTrackResults, useTracksByPoints } from './useTrackResults'
 import { setWaterStatus } from './waterStatus'
 import { buildRiverStrip, ribbonEdgeOffsets, stripHeights } from './riverStrip'
@@ -36,9 +36,6 @@ import { buildSeaMesh, buildWaterMesh, lakeLevel, type WaterMesh } from './water
 export const WATER_LIFT_M = 2
 /** Height of the sea surface above 0 m (metres): a beach a little above the datum is not flooded. */
 export const SEA_LIFT_M = 0.5
-/** Waves of the sea: longer and a little taller than those of a lake (the shader). */
-const SEA_WAVE_LENGTH = 3
-const SEA_WAVE_AMPLITUDE = 1.5
 /** Deep alpine lake. */
 const WATER_COLOR = '#1F4252'
 /** Opacity seen from above; grazing angles reflect almost everything (Fresnel). */
@@ -81,7 +78,6 @@ vWaterLake = waterLake;
 vWaterPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
 `
 const fragmentHead = /* glsl */ `
-uniform float waterTime;
 uniform float waterStrength;
 uniform float waterOpacity;
 uniform vec3 waterSkyColor;
@@ -94,15 +90,6 @@ varying float vWaterLake;
 varying vec3 vWaterPos;
 // 0 for water, 1 for the ice of a lake above the snow line
 float waterIce;
-
-// slope of h = a·sin(k·(d·p − c·t)), faded out when the wavelength covers less than ~8 pixels
-vec2 waterWave(vec2 p, vec2 dir, float wavelength, float amplitude, float speed) {
-  wavelength *= mix(1.0, ${SEA_WAVE_LENGTH.toFixed(1)}, vWaterSea);
-  amplitude *= mix(1.0, ${SEA_WAVE_AMPLITUDE.toFixed(1)}, vWaterSea);
-  float k = 6.2831853 / wavelength;
-  float aa = clamp(wavelength / (8.0 * length(fwidth(p))) - 0.5, 0.0, 1.0);
-  return dir * ((1.0 - waterIce) * amplitude * k * cos(k * (dot(dir, p) - speed * waterTime)) * aa);
-}
 `
 const fragmentNormal = /* glsl */ `
 {
@@ -112,11 +99,6 @@ const fragmentNormal = /* glsl */ `
     float iceAlt = (vWaterPos.y + dot(vWaterPos.xz, vWaterPos.xz) * ${GROUND_DROP_PER_M2}) / snowExaggeration;
     waterIce = smoothstep(-0.5 * snowBand, 0.5 * snowBand, iceAlt - snowLine + ${snowRagGlsl('vWaterPos.xz')} * snowBand * 0.9);
   }
-  vec2 slope = waterWave(vWaterPos.xz, vec2(0.80, 0.60), 23.0, 0.10, 1.5)
-    + waterWave(vWaterPos.xz, vec2(-0.50, 0.866), 9.0, 0.035, 1.0)
-    + waterWave(vWaterPos.xz, vec2(0.96, -0.28), 4.1, 0.014, 0.7)
-    + waterWave(vWaterPos.xz, vec2(-0.20, -0.98), 1.7, 0.005, 0.45);
-  normal = normalize((viewMatrix * vec4(normalize(vec3(-slope.x, 1.0, -slope.y)), 0.0)).xyz);
   // ice: matt, the colour of the snow
   diffuseColor.rgb = mix(diffuseColor.rgb, ${ICE_ALBEDO}, waterIce);
   roughnessFactor = mix(roughnessFactor, 1.0, waterIce);
@@ -225,7 +207,7 @@ function drapeWater(pieces: readonly WaterPiece[], engine: TerrainEngine | null,
   }
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3))
-  // up everywhere: the waves of the shader perturb the world vertical
+  // up everywhere: the surface is flat
   const normals = new Float32Array(positions.length)
   for (let i = 1; i < normals.length; i += 3) normals[i] = 1
   geometry.setAttribute('normal', new BufferAttribute(normals, 3))
@@ -243,7 +225,6 @@ export function WaterLayer() {
   const tracks = useTracksByPoints(useFilmTracks())
   const enabled = useAppStore((s) => s.settings.water.enabled)
   const exaggeration = useAppStore((s) => s.settings.exaggeration)
-  const clock = useFilmClock()
   // two Overpass queries per track of the film (cached, one at a time): the water areas, then the sea and the waterway lines
   // (the heavier one); nothing is sent while the setting is off. Each answer is shown as it arrives, even if another fails;
   // the water of all the tracks is drawn together.
@@ -264,7 +245,6 @@ export function WaterLayer() {
   )
   const uniforms = useMemo(
     () => ({
-      waterTime: new Uniform(0),
       waterStrength: new Uniform(1),
       waterOpacity: new Uniform(WATER_OPACITY),
       waterSkyColor: new Uniform(PLAIN_SKY.clone()),
@@ -348,8 +328,7 @@ export function WaterLayer() {
   )
 
   useFrame(() => {
-    const { playback, settings } = useAppStore.getState()
-    uniforms.waterTime.value = playback.timeS ?? clock.timeAtProgress(playback.progress)
+    const { settings } = useAppStore.getState()
     uniforms.waterStrength.value = Math.min(1, Math.max(0, settings.water.strength))
   })
 
