@@ -6,7 +6,7 @@
 import { t } from '../i18n'
 import type { MessageKey } from '../i18n'
 import type { ShellTab, UiMode } from './shell'
-import { modeAtLeast } from './uiMode'
+import { EXPRESS_TABS, modeAtLeast } from './uiMode'
 
 interface SectionEntry {
   tab: ShellTab
@@ -23,25 +23,25 @@ const SECTIONS: readonly SectionEntry[] = [
   { tab: 'trace', title: 'marker.section.title' },
   { tab: 'carte', title: 'light.map.background', also: ['light.map.vivid'] },
   { tab: 'carte', title: 'light.map.terrain' },
-  { tab: 'carte', title: 'landmarks.title', min: 'confirme' },
-  { tab: 'meteo', title: 'shell.section.weather', min: 'confirme' },
-  { tab: 'meteo', title: 'light.weather.clouds', min: 'confirme' },
+  { tab: 'carte', title: 'landmarks.title' },
+  { tab: 'meteo', title: 'shell.section.weather' },
+  { tab: 'meteo', title: 'light.weather.clouds' },
   { tab: 'meteo', title: 'light.weather.rainMist', min: 'expert' },
-  { tab: 'meteo', title: 'light.weather.snow', min: 'confirme' },
+  { tab: 'meteo', title: 'light.weather.snow' },
   { tab: 'lumiere', title: 'light.atmosphere.title', min: 'expert' },
-  { tab: 'lumiere', title: 'light.atmosphere.sun', min: 'confirme' },
-  { tab: 'lumiere', title: 'light.nights.title', min: 'confirme' },
-  { tab: 'lumiere', title: 'light.grading.title', min: 'confirme' },
+  { tab: 'lumiere', title: 'light.atmosphere.sun' },
+  { tab: 'lumiere', title: 'light.nights.title' },
+  { tab: 'lumiere', title: 'light.grading.title' },
   // « Mouvement » and « Hauteur » are the two questions of « Caméra »; the older words (preset, style, distance, tilt) still lead there
   { tab: 'survol', title: 'camera.panel.camera', also: ['camera.panel.motion', 'camera.panel.height', 'camera.panel.preset', 'camera.panel.style', 'camera.slider.distance', 'camera.slider.pitch'] },
   { tab: 'survol', title: 'camera.panel.durationSection' },
   { tab: 'objectif', title: 'lens.title', min: 'expert' },
   { tab: 'habillage', title: 'overlay.panel.title' },
   { tab: 'habillage', title: 'overlay.panel.titles' },
-  { tab: 'habillage', title: 'overlay.panel.labels3d', min: 'confirme' },
-  { tab: 'habillage', title: 'overlay.panel.counters', min: 'confirme' },
-  { tab: 'habillage', title: 'overlay.panel.profileMinimap', min: 'confirme' },
-  { tab: 'habillage', title: 'overlay.panel.weatherLogoText', min: 'confirme' },
+  { tab: 'habillage', title: 'overlay.panel.labels3d' },
+  { tab: 'habillage', title: 'overlay.panel.counters' },
+  { tab: 'habillage', title: 'overlay.panel.profileMinimap' },
+  { tab: 'habillage', title: 'overlay.panel.weatherLogoText' },
   { tab: 'habillage', title: 'overlay.panel.credits', min: 'expert' },
   { tab: 'projet', title: 'shell.section.offline' },
   { tab: 'reglages', title: 'settings.preferences.appearance.title' },
@@ -96,7 +96,9 @@ export function searchSections(query: string, tabs: readonly ShellTab[], mode: U
       if (best === null) return
       score += best
     }
-    found.push({ match: { tab: entry.tab, title, tabLabel, needs: entry.min && !modeAtLeast(mode, entry.min) ? entry.min : undefined }, score, order })
+    // a section of the editor's tabs, which the express mode leaves out, needs the first mode of the editor at least
+    const min = entry.min ?? (EXPRESS_TABS.includes(entry.tab) ? undefined : 'confirme')
+    found.push({ match: { tab: entry.tab, title, tabLabel, needs: min && !modeAtLeast(mode, min) ? min : undefined }, score, order })
   })
   return found.sort((a, b) => a.score - b.score || a.order - b.order).map((f) => f.match)
 }

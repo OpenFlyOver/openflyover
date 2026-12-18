@@ -86,9 +86,10 @@ the same code runs in the browser and in the Tauri desktop app with offline pack
 | `src/flyover/race.ts` | ghost race | `RACE_SYNC_MODES`, `RACE_CAMERAS`, `STAGE_TRANSITIONS`, `DEFAULT_RACE`, `isValidRace`, `prepareRaceTrack`, `raceTrackOf`, `positionAtTime`, `positionAtDistance`, `arrivalTime`, `buildRace`, `raceAt(race, progress)`, `rankRacers`; `useRace`, `RaceMarkers` |
 | `src/flyover/sequence.ts` + `follow.ts` | several tracks (see "Several tracks") | `Stage`, `Sequence`, `playsInSequence`, `orderedTracks`, `buildSequence`, `sequenceOf`, `filmSequenceOf`, `filmTrackOf`, `stageAt`, `trackUnderMarker`, `sequenceLandmarks`; `filmFollowOf(tracks, race, smoothingM)`; hooks `useFilmTrack`, `useFilmSequence` (`scene/usePacing.ts`) |
 | `src/weather/sceneWeather.ts` + `src/scene/weatherEffect.ts` | weather in the scene | `sceneConditionsAt`, `sceneWeatherAt`, `sceneWeatherFrom`, `CLEAR_SCENE_WEATHER`, `hazeExtinction`; `WeatherEffect` |
-| `src/ui/tourSteps.ts` + `src/ui/Tour.tsx` | guided tour of the first launch | `TOUR_STEPS` (import, tabs, panel, timeline, export), `useTour`, `startTour`, `stopTour`, `placeBubble` (pure, tested); the key `openflyover.tour.v1` remembers that it ran; starts 1.5 s after the first screen, never under automation (`navigator.webdriver`); « Revoir la visite guidée » in the help |
+| `src/ui/tourSteps.ts` + `src/ui/Tour.tsx` | guided tour of the first launch | `TOUR_STEPS` (import, tabs, panel, timeline, export), `useTour`, `startTour`, `stopTour`, `placeBubble` (pure, tested); the key `openflyover.tour.v1` remembers that it ran; starts 1.5 s after the first project is open and its film at rest, never under automation (`navigator.webdriver`); « Revoir la visite guidée » in the help |
 | `src/ui/searchSections.ts` + `src/ui/SettingsSearch.tsx` | search for a setting (`Ctrl+K`) | pure, tested: the sections searched by title (the ones a mode hides too: `SectionMatch.needs` is the mode that has it), the matching section opened |
-| `src/ui/uiMode.ts` + `src/ui/ModeChoice.tsx` | interface modes (« Débutant », « Confirmé », « Expert ») | `UI_MODES`, `UiMode`, `Preferences.uiMode` (`shell.ts`); `modeAtLeast`, `useModeShows`, `useModeTabs`, `pathsBut`; `ModeGate`, `ModeHint` (`PanelSection.tsx`); `ModeSwitcher` (top bar), `ModeQuestion` (first launch) |
+| `src/ui/uiMode.ts` + `src/ui/ModeChoice.tsx` | interface modes (« Débutant », « Confirmé », « Expert ») | `UI_MODES`, `UiMode`, `Preferences.uiMode` (`shell.ts`); `modeAtLeast`, `useModeShows`, `useModeTabs`; `ModeGate`, `ModeHint` (`PanelSection.tsx`); `ModeSwitcher` (top bar), `ModeQuestion` (first launch) |
+| `src/ui/MyFilmPanel.tsx` + `src/ui/PlaybackBar.tsx` | the express mode (« Débutant ») | `MyFilmPanel` (the `film` tab: length, format, style, activity, « Personnaliser »), `PlaybackBar` (play, time, slider, in place of the timeline); `EXPRESS_TABS` (`uiMode.ts`), `autoFilmOf` (`film/autoFilm.ts`), `applyAutoFilm(id, { express })` |
 | `src/osm/water.ts` + `src/osm/coast.ts` + `src/scene/waterMesh.ts` + `src/scene/riverStrip.ts` + `src/scene/WaterLayer.tsx` | reflective water (sea, lakes, rivers) | `WaterSettings`, `DEFAULT_WATER`, `WATER_MARGIN_M`, `waterQuery`, `stitchRings`, `ringAreaM2`, `pointInRing`, `parseWater`, `fetchTrackWater`; `clipRing`, `buildWaterMesh`, `DEFAULT_WATER_MESH`; `WaterLayer`, `WATER_LIFT_M`; `useWaterStore` (`osm/store.ts`); `waterLinesQuery`, `parseWaterShapes`, `fetchTrackWaterShapes`, `runsOutside`, `lineWidthM`, `LINE_WIDTH_M`; `seaPolygons`, `chainCoastWays`, `reduceCoast`, `seaSide`, `seaCells`; `buildSeaMesh`, `SEA_EDGE_FADE_M`; `buildRiverStrip`, `stripHeights` |
 | `src/weather/sceneClouds.ts` + `src/scene/CloudsLayer.tsx` | volumetric clouds | `CloudSettings`, `DEFAULT_CLOUDS`, `isValidClouds`, `withCloudDefaults`, `seaTopFor`, `cloudCoversAt`, `sceneCloudsFrom`, `cloudCoverField`, `zonedCloudsFrom`, `seaOfClouds`, `filmWind`, `cloudDrift`, `cubeSphereUv`, `weatherOffsetFor`; `CloudsLayer`, `createCloudNoiseTexture` (`cloudNoise.ts`); `patchRegionalCoverage`, `patchCloudShadow` (`scene/cloudShaders.ts`) |
 | `src/osm/forest.ts` + `src/scene/forestPoints.ts` + `src/scene/treeGeometry.ts` + `src/scene/ForestLayer.tsx` | forests (see "Forests") | `ForestSettings`, `DEFAULT_FOREST`, `FOREST_DENSITY_RANGE`, `isValidForest`, `FOREST_MARGIN_M`, `forestQuery`, `parseForest`, `fetchTrackForest`; `placeTrees`, `treeKind`, `densityFactor`, `hash01`, `CHUNK_M`, `ForestChunk`; `createTreeGeometries`, `TREE_WIDTH_RATIO`; `ForestLayer`, `FOREST_FAR_M`, `FOREST_FADE_M`; `useForestStore` (`osm/store.ts`) |
@@ -97,7 +98,7 @@ the same code runs in the browser and in the Tauri desktop app with offline pack
 | `src/scene/grading.ts` + `gradingEffect.ts` + `GradingComposer.tsx` | color grading | `GradingSettings`, `DEFAULT_GRADING`, `GRADING_PRESETS`, `GRADING_RANGES`, `isValidGrading`, `isIdentityGrading`, `matchingPreset`, `gradingOfPreset`, `withGradingValue`, `gradingUniforms`; `GradingEffect`; `useGradingEffect`, `GradingComposer` |
 | `src/scene/lens.ts` + `useLensEffects.ts` + `flareEffect.ts` + `shutterEffect.ts` | « Objectif » lens effects (see "Lens") | pure, tested: `LensSettings`, `DEFAULT_LENS`, `LENS_RANGES`, `isValidLens`, `withLensDefaults`, `lensActive`, `bloomParams`, `depthOfFieldParams`, `SHUTTER_SUBFRAMES`, `SHUTTER_STEP_PX`, `shutterSamples`, `adaptiveShutterSamples`, `viewMotionPx`, `subFrameCount`, `previewShutterWeight`, `radialBlurLength`, `setShutterSubFrame`, `shutterSubFrame`, `subFrameSlices`; `useLensEffects`, `FlareEffect`, `ShutterEffect`; `filmViewAt` (`filmView.ts`: the camera placement of `FlyoverRig` at a progress and film time, shared with the export); `LensPanel` (`src/ui`) |
 | `src/project/*` | project document, history, presets | `serializeProject(state, name)`, `parseProject(text): LoadedProject`, `sanitizeSettings(raw, base)`, `SETTING_CHECKS`, `migrateProject`, `MIGRATIONS`, `applyProject`, `applySettings`, `createHistory`, `getSettingsHistory`, `installHistoryShortcuts`, `installSliderGestures`, `createPresetStore`, `getPresetStore`, `presetSettings` |
-| `src/platform/*` | website / desktop (see "Desktop application") | `getPlatform()` → `Platform` (`capabilities`, `storage`, `openFiles`, `saveFile`, `saveUrl`, `saveDocument`, `createWritableFile`, `droppedFiles`, `tileCache`, `projectLibrary`), `selectPlatform(scope)`, `videoEncoderMissingHint`; pure, tested: `isTauriRuntime`, `detectCapabilities`, `acceptAttribute`, `fileNameOf`, `extensionOf`, `mimeTypeOf`, `saveFilters`, `pickerTypes`, `keyValueStore`, `tileFileName`, `imageTypeOf`; `tileCache.ts`: `TileCache` (`get`, `has`, `put`, `deletePack`, `packs`, `size`), `createWebTileCache`, `createDesktopTileCache`; `projectLibrary.ts`: `ProjectLibrary` (`list`, `save`, `load`, `rename`, `remove`), `createProjectLibrary`, `createWebLibraryFiles`, `createDesktopLibraryFiles`, `projectFileNames`, `cleanProjectName`, `sortProjectEntries`, `parseProjectEntry`, `isProjectThumbnail`; `folder.ts`: `WritableFolder`, `canPickFolder`, `pickFolder`, `joinPath`; `oauthRedirect.ts`: `authorizeInBrowser` (see "Strava import"); `webApp.ts`: `installWebApp`, pure, tested: `shouldRegisterServiceWorker`, `wantsIosInstallHint`, `sharedFileName`, `watchForUpdates`; `serviceWorker.js` (see "Installable web app and mobile"); `isAppleMobile`, `pickerAccept`, `touchScreen`, `shareSaveLabel()`; `externalLinks.ts`: `externalLinkOf`, `installExternalLinks` (desktop: links that open a new tab go to the system browser); `updater.ts`: `UpdateCheck`, `UpdateState`, `checkOutcome`, `failedCheck`, `downloadProgress`, `percentOf`, `shortNotes` (see "Desktop application", « Updates ») |
+| `src/platform/*` | website / desktop (see "Desktop application") | `getPlatform()` → `Platform` (`capabilities`, `storage`, `openFiles`, `saveFile`, `saveUrl`, `saveDocument`, `createWritableFile`, `canShareFile?`, `shareFile?`, `droppedFiles`, `tileCache`, `projectLibrary`), `selectPlatform(scope)`, `videoEncoderMissingHint`; pure, tested: `isTauriRuntime`, `detectCapabilities`, `acceptAttribute`, `fileNameOf`, `extensionOf`, `mimeTypeOf`, `saveFilters`, `pickerTypes`, `keyValueStore`, `tileFileName`, `imageTypeOf`; `tileCache.ts`: `TileCache` (`get`, `has`, `put`, `deletePack`, `packs`, `size`), `createWebTileCache`, `createDesktopTileCache`; `projectLibrary.ts`: `ProjectLibrary` (`list`, `save`, `load`, `rename`, `remove`), `createProjectLibrary`, `createWebLibraryFiles`, `createDesktopLibraryFiles`, `projectFileNames`, `cleanProjectName`, `sortProjectEntries`, `parseProjectEntry`, `isProjectThumbnail`; `folder.ts`: `WritableFolder`, `canPickFolder`, `pickFolder`, `joinPath`; `oauthRedirect.ts`: `authorizeInBrowser` (see "Strava import"); `webApp.ts`: `installWebApp`, pure, tested: `shouldRegisterServiceWorker`, `wantsIosInstallHint`, `sharedFileName`, `watchForUpdates`; `serviceWorker.js` (see "Installable web app and mobile"); `isAppleMobile`, `pickerAccept`, `touchScreen`, `shareSaveLabel()`; `externalLinks.ts`: `externalLinkOf`, `installExternalLinks` (desktop: links that open a new tab go to the system browser); `updater.ts`: `UpdateCheck`, `UpdateState`, `checkOutcome`, `failedCheck`, `downloadProgress`, `percentOf`, `shortNotes` (see "Desktop application", « Updates ») |
 | `src/core/deviceBudget.ts` | GPU and memory budget of the device (see "Device budget") | `deviceBudget()`, pure, tested: `budgetFor`, `readDeviceTraits`, `DESKTOP_BUDGET`, `PHONE_MAX_SHORT_SIDE`, `LOW_MEMORY_GB` |
 | `src/scene/sceneLighting.ts` | sky and light constants of the viewer without the atmosphere (kept out of `FlyoverCanvas.tsx` for fast refresh, shared with the thumbnail) | `SKY_TOP_COLOR`, `SKY_HORIZON_COLOR`, `HEMISPHERE_*`, `SUN_POSITION`, `SUN_INTENSITY` |
 | `src/film/photoPins.ts` + `src/flyover/pinAim.ts` + `src/scene/PhotoPins.tsx` + `pinLayout.ts` + `labelRects.ts` | photos on the terrain (see "Photos on the terrain") | pure, tested: `photoPins`, `pinAimWeight`, `pinAims`, `pinLit`, `PIN_*` (`photoPins.ts`); `aimTowardsPins`, `pinLocalPosition` (`pinAim.ts`); `layoutPins`, `MAX_PIN_LEVELS` (`pinLayout.ts`); not pure: `PhotoPins`, `setShownLabelRects` / `getShownLabelRects` |
@@ -681,7 +682,7 @@ pointer (`appearance.css`).
   prête", failure, "Export annulé"), "Réglages remis par
   défaut · Annuler" (`resetSettings` returns a guarded undo: it only acts if the settings are still those it
   returned, so never on a later or earlier step; the message disappears on the next settings change).
-  Also photos added to the timeline ("Placer sur le parcours" (place on the route) as the action).
+  Also photos added to the timeline and placed where they were taken ("Annuler" puts them back at the playhead).
 - **Drop anywhere**: `dragover` / `drop` on `window` (in `App`): `.gpx` / `.fit` files imported, `.opnflvr` (or an older `.json`) opened
   as a project (`openFiles`, routing `routeOpenedFiles`), full-screen veil "Déposez vos traces GPX ou FIT" (drop your GPX or FIT tracks)
   (`pointer-events: none`) during the drag (`isFileDrag`). A drop already handled (`defaultPrevented`: the timeline
@@ -820,21 +821,24 @@ pointer (`appearance.css`).
   preference (`openflyover.preferences.v1`, like `previewQuality`), never part of the project. A mode hides, it changes nothing: the film is the
   same and a hidden setting keeps its value. Expert is the whole app; preferences stored before the modes have no `uiMode` and parse to
   Expert (`parsePreferences`). Rules: a part of a panel has the lowest mode that shows it (`min`: `PanelSection`, `SettingRow`,
-  `ModeGate`, the lanes of `Timeline`, the groups of `ExportPanel`, the cases of `SECTIONS`); `useModeShows(min, paths)` is true when the mode reaches
+  `ModeGate`, the groups of `ExportPanel`, the cases of `SECTIONS`); `useModeShows(min, paths)` is true when the mode reaches
   it **or** one of its `paths` (`SettingPath`, `modifiedPaths`) is not at its default value, so a modified setting shows in every mode (a
-  `PanelSection` takes the `paths` of its `keys`; `pathsBut(key, defaults, ...except)` lists the other fields of an object setting when one field
-  shows in a lower mode, e.g. the width of the line). What is not a setting (a PNG sequence chosen, the corrections of a track) keeps its control
-  with `ModeGate also`. `useModeTabs` takes « Météo », « Lumière » (from Confirmé) and « Objectif » (Expert) out of the rail unless one of their
-  settings is modified (`HIDDEN_TABS`; `SHELL_TABS` and the search keep them, and `App` moves off an open tab that goes away). `PanelKeys`
+  `PanelSection` takes the `paths` of its `keys`). In the editor's panels and timeline, which only show from « Confirmé » on, `min` is `'expert'` or
+  nothing; the export drawer, which « Débutant » opens too, also has `'confirme'`. What is not a setting (a PNG sequence chosen, the corrections of a track) keeps its control
+  with `ModeGate also`. **« Débutant » is the express mode**, not the editor with fewer settings: `useModeTabs` gives it `EXPRESS_TABS` (`film`, `projet`,
+  `reglages`) whatever is modified, and `App` draws `PlaybackBar` in place of `Timeline` (no `TimelineResizer`). The `film` tab is
+  `MyFilmPanel` (« Mon film »): the length (`applyAutoFilm(id, { express: true })`: the gabarit without its format nor its message; the lit one is
+  `autoFilmOf`), the format (`withPlatformPreset`, `youtube` or `vertical`), the style (`withStyleLayout`), the activity (the marker as a
+  figurine) and « Personnaliser » (`uiMode: 'confirme'`). It owns no setting: the editor shows the same values. On a phone the panel opens by
+  itself once there is a film (the timeline leaves its room). The other modes never show the `film` tab; `useModeTabs` takes « Objectif »
+  (Expert) out of their rail unless one of its settings is modified (`HIDDEN_TABS`; `SHELL_TABS` and the search keep every tab, and `App`
+  moves off an open tab that goes away). A section of an editor tab found with Ctrl+K in « Débutant » needs « Confirmé » (`searchSections`). `PanelKeys`
   (keyframes) show from Expert, or once the film has keys. Ctrl+K lists hidden sections too: `searchSections(query, tabs, mode)` gives
   `needs`, `SettingsSearch` writes « Disponible en mode … » unless the section is on the screen anyway (`isSectionShown`: a modified section
   is), and `App` turns that mode on (with a toast) when it is picked. `ModeHint` ends a panel with what its mode leaves out (`shell.mode.hint.*`).
   Choice: a section of « Réglages » (`PreferencesPanel`; the top bar has no switch, a choice made once does not take its room), and
   `ModeQuestion` at the first launch (no preferences stored, tour not seen, no `navigator.webdriver`: Débutant preselected, Continuer stores it;
-  the app runs in Expert behind the question). « Débutant » only: `BasemapChoice` (« Satellite » / « Carte » tiles: `imagerySourceId` takes
-  the first source of the kind that covers the first track, `groupImagerySources`) and `AmbianceSection` (`SettingsPanel.tsx`: « Météo du jour » =
-  `clouds.mode` `'meteo'` + `sunFromTrack`; « Grand beau » = `'aucun'` + `sunHour` at noon; « Coucher de soleil » = `'meteo'` + `sunHour` at sunset,
-  from `sunChipHour`; one `transaction`). The values of a chip are not a reason to show « Météo » and « Lumière »: `ambianceOf` (`uiMode.ts`) names the chip whose values the settings are, for the lit chip and for `HIDDEN_TABS` (`chips`: `clouds.mode`, `sunFromTrack`, `sunHour`); values that are no chip's show the tabs. Tests: `App.test.tsx` (rail, first launch), `SettingsPanel.test.tsx`, `CameraPanel.test.tsx`,
+  the app runs in Expert behind the question). Tests: `MyFilmPanel.test.tsx`, `App.test.tsx` (rail, first launch), `SettingsPanel.test.tsx`, `CameraPanel.test.tsx`,
   `OverlayPanel.test.tsx`, `Timeline.test.tsx`, `TopBar.test.tsx`, `PreferencesPanel.test.tsx`, `searchSections.test.ts`, `shell.test.ts`.
 - **Render weight** (`src/ui/renderCost.ts`, pure, tested; `RenderWeight` and `TabWeightDot` in `PanelSection.tsx`): which settings lengthen
   the export, as a pictogram (three bars like a signal icon: filled ink, the rest the line colour; the heaviest tier in light amber,
@@ -1616,7 +1620,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   `'accelere'`) for any shot but `aucune`, with `sunHours` (« Heures de soleil », 1–12 h, `SHOT_SUN_HOURS_RANGE`, absent = `SHOT_SUN_HOURS` = 4 h) for « Accéléré »; absent: « Plein jour » for `situation` (« Accéléré » with an old `moveSun`),
   « Heure du survol » for the other styles,
   see below);
-  `autoStops` (generated stops) and `autoStopsPlaces?` (absent: no; the generated stops also come at places the track goes through, see "Automatic assembly");
+  `autoStops` (generated stops; off in `DEFAULT_FILM`: « Arrêts automatiques » is a choice of the user) and `autoStopsPlaces?` (absent: no; the generated stops also come at places the track goes through, see "Automatic assembly");
   `stops[]` `{ id, atM, durationS (0.5–60 s), camera: 'film' | 'orbite' | 'large' | 'fixe', label?, source?: { kind, ref? } }`
   (`STOP_CAMERA_LABELS`: "Comme le film" (like the film), "Tour lent" (slow orbit), "Vue large" (wide view), "Fixe" (fixed));
   `markerKeys[]` `{ id, atM, kind, figure, imageId?, color?, figureColor?, size? }` (places along the film track where the marker changes its look:
@@ -1703,7 +1707,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   gives, so a record the cap dropped is not brought back; the record stops already written stay.
   `materializeStops` writes the generated stops into the film (`autoStops: false`) on the first edit of a stop.
   **`autoStopsPlaces`** (« Aussi aux lieux traversés », timeline « Options du film », under « Arrêts automatiques », disabled while
-  those are off; `setAutoStopsPlaces`; « Souvenir » sets it, the other gabarits clear it) also offers, among the landmarks shown
+  those are off; `setAutoStopsPlaces`) also offers, among the landmarks shown
   (so the kinds, place sizes, density and hidden ones of « Repères » apply), the places within 150 m and the huts, lakes,
   waterfalls and viewpoints within 300 m (`PLACE_STOP_MAX_M`), after the first tier and under the same cap and spacing, so a
   place never takes the slot of a pass, a summit or a record.
@@ -1898,7 +1902,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   (phone and computer alike): the lanes share one ground with a hairline between them, blocks are clips (`BLOCK`: they fill the lane, 4 px corners, a flat fill `--clip-bg` and a 3 px edge on the left set by their kind, a fade at the end of a name that does not fit, a 2 px accent ring and a handle at each end when selected), a tick of
   the ruler is its time and a short mark at the bottom, the playhead a white line with a round cap in the accent (the colours are
   the app's tokens, the accent the one chosen in « Réglages »). Lanes: « Plans », « Vitesse », one lane per keyed parameter, « Marqueur » (only with marker keys),
-  « Textes », « Médias », « Musique » (« Arrêts » only in « Débutant », which has no « Plans »: the stops and nights are blocks of « Plans » otherwise); « Textes » also carries the opening title and the closing card (see below); there is no « Réglages » lane and the bar has no « Ajouter un réglage » or
+  « Textes », « Médias », « Musique » (the stops are blocks of « Plans », over its flight bar; the nights have « Nuits » under it); « Textes » also carries the opening title and the closing card (see below); there is no « Réglages » lane and the bar has no « Ajouter un réglage » or
   « Ajouter un changement de marqueur » button. `seekKeyframe` puts the film time exactly on the key
   (`adjacentKey`, one under the playhead skipped) and moves the inspector to it when it showed a keyframe. Lanes "Plans" (shots; opening, flyover with profile, closing;
   "aucune" (none) = selectable dotted stub; the stops (window of each stop, entry and exit included; dotted while they are
@@ -2099,7 +2103,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   (`photoFilmTime`, pure): track point closest to the position (within 2 km; on an out-and-back, the
   recorded pass closest to the time, `nearestOnPath`), otherwise the point recorded at the photo's time (timestamped
   track, 15 min tolerance at the ends, `distanceAtTime`); film time = `clock.timeAtProgress(distance /
-  length)`. The message (toast) offers "Placer sur le parcours" (one more undo step).
+  length)`. The photos that have such a time are placed there at once, in an undo step of their own after the one that added them; the message (toast) says so and offers "Annuler" (guarded: only while nothing else changed). The others stay at the playhead.
 - **Videos** (`src/film/video.ts`): MP4, WebM or QuickTime (`isMediaFile`: type `video/*`, or extension `.mp4`,
   `.m4v`, `.mov`, `.webm` without a type), of at most `MAX_VIDEO_BYTES` (50 MB), with a clear message beyond that: the file is kept
   as is (no cheap way to shrink it in the page) so the project stays a single file, on the web as on the
@@ -2126,7 +2130,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   (`distanceAtTime` → `clock.timeAtProgress`); a video started before the outing begins at the start of the flight, `inS` skips the
   earlier part; duration: when following the flyover, until passing the point recorded at its end (or the end of the outing), otherwise
   its length in the file from there, at most its current duration; nothing outside the outing or without times. Offered by the
-  toast on addition ("Caler sur le parcours" (sync to the route), or "Placer sur le parcours" when there are photos as well: a single undo
+  toast on addition ("Caler sur le parcours" (sync to the route): a single undo
   step, clock at that moment) and by the inspector ("Calage sur le parcours" block: filming time, approximate
   flag, "Caler" (sync) / "Recaler" (resync) button, "Décalage de l'horloge (s)" (clock offset) and "Suivre la vitesse du survol" (follow the flyover speed) checkbox, which
   resync immediately, `syncClip`; outside the outing, only `sync` is kept and a message says so). The placement is not
@@ -2266,29 +2270,28 @@ The interface and the texts drawn into the films and posters exist in **French**
   `pinAim.test.ts` (the turn in `computeFilmView`; a frame is the same alone or after others), `pinLayout.test.ts`,
   `labelModel.test.ts` (the setting and its migration).
 
-## Activity at import
+## The film at import
 
-- **What**: after the first import into an empty project (`runImport`, `src/ui/projectActions.ts`: `first`), `proposeActivity(figureOfActivity(first track))` fills `useActivityProposal` (`src/ui/activityProposal.ts`). `App.tsx` then loads `ActivityDialog` (`React.lazy`, the first screen is at its bundle budget): a grid of the 17 `MARKER_FIGURES` with their `FigureIcon`, the guess chosen; « Appliquer » or « Passer » (or closing) empties the proposal. Opening a saved project, or importing into a project that has tracks, never proposes.
-- **The films** (`src/film/activityFilms.ts`, pure): `ACTIVITY_FILMS` maps each figure to a `CAMERA_PRESETS` id, an overlay style and a flight duration; `activityFilmSettings(settings, figure)` returns the settings with that camera, the marker as a figurine of the figure, the style (`withStyleLayout`, the texts untouched) and the duration. The video format is not touched. Applying (`applyActivityFilm`) is the path of « Film automatique »: `applySettings` in one history transaction, `followFlightTiming`, a message with « Annuler ».
-- **Tests**: `film/activityFilms.test.ts` (every figure has a film made of existing values), `ui/ActivityDialog.test.tsx` (choose, skip, once only).
+- **What**: after the first import into an empty project (`runImport`, `src/ui/projectActions.ts`: `first`), `applyAutoFilm(FIRST_AUTO_FILM, figureOfActivity(first track))` applies the « Standard » gabarit with the marker of the activity read from the file, in one undo step, then `setPlaying(true)` starts the preview. In « Débutant » the same step sets `clouds.quality` to `'low'` (`fastClouds`): the weather of the day stays, exported at its fastest quality. Nothing is asked. Opening a saved project, or importing into a project that has tracks, changes no setting.
+- **Tests**: `ui/autoFilm.test.ts` (« the first track of a project »).
 
 ## Automatic film (« Film automatique »)
 
 - **What**: the first section of the « Survol » tab (`AutoFilmSection`, `src/ui/AutoFilmDialog.tsx`; the button is off without a
-  track) opens a dialog with three gabarits shown as cards to choose from (radio cards, « Résumé 1 min » chosen at first; the card
+  track) opens a dialog with three gabarits shown as cards to choose from (radio cards, « Standard 1 min » chosen at first; the card
   chosen carries « Appliquer », the others only their facts): the format as a small outline of its proportions (« 9:16 Reels » /
   « 16:9 YouTube »), the name, the total length as a big figure, then three or four facts with an icon (the camera preset, the
   title and closing card, the stops and slow motion, the counters and cards; `autoFilmFacts`, strings `film.auto.fact.*`), each
-  card with an accent of the palette (`ACCENTS`). All three start from the same look: the « Cinéma » camera preset and the
+  card with an accent of the palette (`ACCENTS`). All three start from the same look: the « Drone haut » camera preset tilted at `AUTO_FILM_PITCH_DEG` (18° in place of its 55°: the relief is seen from the side) and the
   « Cinéma » overlay style (its figures sit on black bars, so they stay readable on the forest and the snow, unlike the styles
   drawn straight on the image). Above them one sentence: everything stays editable and « Annuler » reverts.
-  The cards stack under 760 px. « Reel 30 s » (9:16, 30 s, no stops, closing card of three figures),
-  « Résumé 1 min » (16:9, 60 s, stops, counters, day or stage cards) and « Souvenir 3 min » (16:9, 3 min,
+  The cards stack under 760 px. « Court 30 s » (9:16, 30 s, no stops, closing card of three figures),
+  « Standard 1 min » (16:9, 60 s, stops, counters, day or stage cards) and « Long 1 min 30 » (16:9, 90 s,
   slow motion on the climbs, counters). **No music.** A gabarit is a row of `AUTO_FILM_TEMPLATES`
   (`src/film/autoFilm.ts`): total length and the length of the opening and closing shots (`settings.flyoverDurationS` = total −
   the two shots, so the length announced is the film's, before the nights and the passages between stages), the platform preset of
   « Vidéo » › « Format » (`withPlatformPreset`: `vertical` or `youtube`), a camera preset (`CAMERA_PRESETS` id), the overlay style,
-  counters, the closing card's figures (four at most: more crowds the card), stops, cards. To judge a gabarit by eye,
+  counters, the closing card's figures (four at most: more crowds the card), cards; a gabarit leaves the stops and « Arrêts automatiques » as they are. To judge a gabarit by eye,
   `node e2e/gabarit-shots.mjs <dir> [reel,resume,souvenir]` loads the sample, applies each gabarit and saves frames spread over the
   film (headless Chromium, software GPU; `OPENFLYOVER_CHROME`).
 - **Pure**: `autoFilmSettings(settings, id, { days, stages })` returns the settings with the gabarit applied, no store, no new
@@ -2307,11 +2310,9 @@ The interface and the texts drawn into the films and posters exist in **French**
   `getSettingsHistory().transaction`, `followFlightTiming` (texts and media attached to a stop follow the new duration), `setFreeFraming(false)`
   when the aspect changes (like a platform chip), then a message with « Annuler » that undoes only while nothing else has
   changed since. Applying it again replaces its own choices; the result is the same whichever gabarit came before.
-  **Second entry point**: the dialog has one open state, `useAutoFilmOpen` (`src/ui/autoFilmOpen.ts`, `setAutoFilmOpen`), read by
-  `AutoFilmSection` (always mounted: the tab panels are force-mounted) so that there is one dialog and one logic. `runImport`
-  (`projectActions.ts`) gives the success message of an import an action « Film automatique… » (`film.auto.afterImport`) that calls
-  `setAutoFilmOpen(true)`, only when the app had no track before the import (not when a track is added to a film). The home screen
-  (`EmptyState`) says in one sentence under the sample button (`home.empty.autoFilm`) that it exists; no button there, there is no track yet.
+  `figure` (optional) also sets the marker in the same step: `runImport` (`projectActions.ts`) passes it with `FIRST_AUTO_FILM` for the
+  first track of a project (« The film at import »). The dialog has one open state, `useAutoFilmOpen` (`src/ui/autoFilmOpen.ts`). The home screen
+  (`EmptyState`) says in one sentence under the sample button (`home.empty.autoFilm`) that the film is made at import.
   Strings: `film.auto.*` (five languages), « Nouveautés ». Tests: `film/autoFilm.test.ts`, `ui/autoFilm.test.ts`,
   `ui/CameraPanel.test.tsx`.
 
@@ -2598,7 +2599,7 @@ it, know at what time you will pass each point, where the sun will be and what t
   adds them to the list of every track, before the ranking and the hidden ones, even before OpenStreetMap answers or when
   it fails. They are therefore Auto / Toujours / Jamais, ranked, dismissed by « Garder les « Toujours » » and listed in
   the window of the map like the others, with the badge « Record » and no distance to the track. Their 3D label is a
-  `'poi'` label with the `trophee` pictogram (`POI_ICONS`); `stopCandidates` offers four of them as stops
+  `'poi'` label with the `trophee` pictogram (`POI_ICONS`); unless the record is « Toujours », its label priority is lowered by `RECORD_LABEL_DROP` (50), so a summit, a pass or a hut whose name it would cover on screen is the one shown (the rank among the landmarks, which picks the stops, is unchanged); `stopCandidates` offers four of them as stops
   (`AUTO_STOP_RECORDS`: steepest climb, highest point, fastest descent, best thermal, so a film of N stages has at most 4 N more stops; the
   others stay labels, and « Arrêt » on a row adds a stop to any), the stop's label being the record's text. A landmark is copied with `withLandmarkFields`
   (ranking, stages), never by a spread, which would freeze the `name` / `text` getters in the language of the moment. A segment
@@ -3163,7 +3164,7 @@ exports) gets it from the terrain source of the settings.
   before "Sortie 10"). "Tout exporter" asks for the output folder, then `useBatchStore.runTracks` → `runTrackFilms`:
   for each file, `show` imports it alone (`importFile`) and displays it in place of the tracks (`clearTracks` +
   `addTracks`, like opening a project) with the automatic film (`trackFilm`: shots, options and music from the user's
-  film; generated stops; speeds, framings, texts, media and points of interest removed), starts the track's landmarks and
+  film; its stops when they are generated; speeds, framings, texts, media and points of interest removed), starts the track's landmarks and
   weather and waits for them (`TRACK_DATA_WAIT_MS`, 30 s at most); then the checked
   jobs go through `runBatch` / `exportJob`, request derived from this track's clock (`shownFilm`), names
   "<fichier sans extension> – 16x9-1080p.mp4" (`trackFilmName`). Unreadable file or failed film: track flagged,
@@ -4631,7 +4632,10 @@ bug 300782, October 2025): the device budget below is conservative, to be measur
   saved; a file the sheet does not take (Chrome Android refuses `.json`) or a refusal (no user gesture left) =
   the download as before. The share sheet needs the click: called from a button (« Enregistrer », « Enregistrer à
   nouveau… », the toast action), never at the end of an export. Label: `shareSaveLabel()` (« Partager /
-  Enregistrer »). Computers keep the download. Sound: without `AudioEncoder` (iOS before 26) the film is exported
+  Enregistrer »). Computers keep the download. **« Partager » after an export** (`ExportPanel`, `shareResult`): where saving is not sharing
+  already and `Platform.canShareFile(fileName, mimeType)` says the browser shares such a file (Chrome and Edge on Android, Windows and
+  ChromeOS, Safari; not the desktop app), a button hands the film to `Platform.shareFile`: the file read back from the disk
+  (`WritableFile.file`, kept as `ExportResult.file`) or from the object URL. A sheet closed is no error; a refusal is a toast. Sound: without `AudioEncoder` (iOS before 26) the film is exported
   without sound and the result says « sans le son : ce navigateur ne sait pas l'encoder » (existing path). No
   WebCodecs (Firefox Android): `videoEncoderMissingHint` points to Chrome (Android) or Safari 16.4+ on a touch screen.
 - **Persistence**: `navigator.storage.persist()` is requested once, on the first offline tile or the first « Mes

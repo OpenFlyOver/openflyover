@@ -12,7 +12,6 @@ import { MARKER_VALUE_IDS } from '../scene/markerValue'
 import { FigureIcon } from './FigureIcon'
 import {
   DEFAULT_MARKER,
-  DEFAULT_TRACK_STYLE,
   figureOfActivity,
   MARKER_BALL_STYLE_LABELS,
   MARKER_MODEL_COLOR_LABELS,
@@ -51,7 +50,6 @@ import { FreePosition } from './OverlayPanel'
 import { Icon } from './icons'
 import { PanelKeys } from './KeyControls'
 import { InfoTip, ModeGate, PanelSection, RangeField, SettingRow } from './PanelSection'
-import { pathsBut } from './uiMode'
 import { showToast } from './toast'
 import { Button, Checkbox, ColorField, Radio, RadioGroup, Select, Switch, TextField } from './primitives'
 
@@ -182,10 +180,6 @@ function MarkerImageField({ marker, update }: { marker: MarkerSettings; update(p
  * « Trace » section of the Trace tab: the draw-on and the glow first; colouring, smoothing, line width and dashes as
  * rows (name and value, control on demand).
  */
-/** What the track section shows from « Confirmé » on: every setting of the track but its width, which every mode shows. */
-const TRACK_BEYOND_WIDTH: SettingPath[] = ['trackTail', 'trackColorBy', 'trackLegendAnchor', 'trackLegendShown', 'trackLegendFree', 'trackRibbon', ...pathsBut('trackStyle', DEFAULT_TRACK_STYLE, 'width')]
-/** What the marker section shows from « Confirmé » on: every setting of the marker but its shape. */
-const MARKER_BEYOND_SHAPE = pathsBut('marker', DEFAULT_MARKER, 'kind')
 
 /** Heading of a part of a section (« Ligne », « Halo », « Vol »). */
 const GROUP = 'panel-subtitle border-t border-edge pt-2 first:border-t-0 first:pt-0'
@@ -231,7 +225,6 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
       title={t('marker.track.title')}
       summary={[trackColorBy === 'none' ? t('marker.track.solid') : TRACK_METRICS[trackColorBy].label, `${formatShort(style.width)} px`, TRACK_DASH_LABELS[style.dash]].join(' · ')}
       keys={['trackColorBy', 'trackLegendAnchor', 'trackLegendShown', 'trackLegendFree', 'trackStyle', 'trackTail', 'trackRibbon']} hidden={hidden}>
-      <ModeGate min="confirme" paths={TRACK_BEYOND_WIDTH}>
       <h3 className={GROUP}>{t('marker.track.lineGroup')}</h3>
       <div className="flex items-center gap-1">
         <Switch checked={style.drawOn || bilan} disabled={bilan} onChange={(on) => updateStyle({ drawOn: on })}>{t('marker.track.drawOn')}</Switch>
@@ -360,7 +353,6 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
           onChange={(smoothingM) => updateStyle({ smoothingM })}
         />
       </SettingRow>
-      </ModeGate>
       <SettingRow label={t('marker.track.width')} value={`${formatShort(style.width)} px`} paths={['trackStyle.width']}>
         <RangeField
           label={t('marker.track.width')}
@@ -370,7 +362,6 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
           onChange={(width) => updateStyle({ width })}
         />
       </SettingRow>
-      <ModeGate min="confirme" paths={TRACK_BEYOND_WIDTH}>
       <SettingRow label={t('marker.track.dash')} value={TRACK_DASH_LABELS[style.dash]} paths={['trackStyle.dash']}>
         <SegmentedChoice
           label={t('marker.track.dash')}
@@ -453,7 +444,6 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
           </div>
         </>
       )}
-      </ModeGate>
     </PanelSection>
   )
 }
@@ -550,7 +540,6 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
         icon={(kind) => <MarkerKindPicture kind={kind} figure={activityFigure} />}
         onChange={(kind) => updateMarker({ kind })}
       />
-      <ModeGate min="confirme" paths={MARKER_BEYOND_SHAPE}>
       {marker.kind === 'boule' && (
         <SegmentedChoice
           label={t('marker.section.style')}
@@ -636,7 +625,6 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
         <InfoTip text={t('marker.section.stickTip')} />
       </div>
       )}
-      </ModeGate>
       <ModeGate min="expert" paths={['film.markerKeys']}>
       <div className="field">
         <div className="flex items-center gap-1">

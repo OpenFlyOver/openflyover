@@ -47,7 +47,7 @@ export function NightSettings() {
     shown === 0 ? (all.length > 0 ? '' : tr('light.nights.none')) : tr('light.nights.hint', { count: shown, pause: formatSecondsShort(nightPauseS(nights)) })
 
   return (
-    <PanelSection title={tr('light.nights.title')} summary={nights.enabled ? tr('common.on') : tr('common.off')} min="confirme" paths={['film.nights', 'film.dayCards']}>
+    <PanelSection title={tr('light.nights.title')} summary={nights.enabled ? tr('common.on') : tr('common.off')} paths={['film.nights', 'film.dayCards']}>
       <Switch
         id={`${id}-nights`}
         checked={nights.enabled}

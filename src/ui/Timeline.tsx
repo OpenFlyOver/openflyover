@@ -89,7 +89,6 @@ import { clampWorkArea, dragWorkArea, markIn, markOut } from '../film/workArea'
 import { getBlockClip, setBlockClip } from './blockClipboard'
 import { Filmstrip, filmstripCount } from './Filmstrip'
 import { useLaneState } from './laneState'
-import { modeAtLeast, useModeShows } from './uiMode'
 import { buildTrackPath, trackPathOf, elevationProfile, recordedTimeAt, samplePath, type ElevationProfile } from '../flyover/path'
 import { modifiedSettings } from '../project/apply'
 import { getSettingsHistory } from '../project/history'
@@ -582,23 +581,19 @@ function LaneAdd({ name, tip = name, onAdd, items, disabled }: { name: string; t
 }
 
 /**
- * « Options » of the film, in a small panel over the bar: music, the music lowered under the videos (the whole film),
+ * « Options » of the film, in a small panel over the bar: the music lowered under the videos (the whole film),
  * automatic stops, « modifié » marker of the film. `sheet`: a bottom sheet (the centred timeline of a phone).
  */
 function FilmOptions({
   autoStops,
   autoStopsPlaces,
   onAutoStops,
-  onAddMusic,
-  reading,
   sheet,
   extra,
 }: {
   autoStops: boolean
   autoStopsPlaces: boolean
   onAutoStops(on: boolean): void
-  onAddMusic(): void
-  reading: boolean
   sheet: boolean
   /** a phone upright: the playback speed, the sound and the snapping, which have no button of their own there */
   extra?: ReactNode
@@ -628,22 +623,10 @@ function FilmOptions({
         </Tip>
       }
     >
-      {(close) => (
+      {() => (
         <div className="flex flex-col items-start gap-2 p-3 text-body">
           <p className="font-heading text-body font-semibold">{t('timeline.options.title')}</p>
           {extra}
-          <Button
-            size="sm"
-            disabled={reading}
-            onClick={() => {
-              close()
-              onAddMusic()
-            }}
-          >
-            <Icon name="music" size={16} />
-            {t('timeline.options.addMusic')}
-          </Button>
-          <p className="text-hint text-glacier">{t('timeline.options.musicHint')}</p>
           {duckActs && (
             <Checkbox className={CHECKBOX_ON_DARK} checked={duckMusic} onChange={(on) => editFilm((f) => ({ film: { ...f, duckMusic: on } }))}>
               {t('inspector.music.duck')}
@@ -684,9 +667,6 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   const settingsMarker = useAppStore((s) => s.settings.marker)
   const clock = useFilmClock()
   const workArea = useAppStore((s) => s.workArea)
-  const mode = usePreferences((s) => s.uiMode)
-  // « Plans » and « Vitesse » from « Confirmé » on; before, only while the film has keys or speed changes
-  const plans = useModeShows('confirme', ['film.cameraKeys', 'film.speeds'])
   const [laneState, toggleLaneState] = useLaneState()
   const setWorkArea = useAppStore((s) => s.setWorkArea)
   // the export moves the playhead at every frame: the timeline keeps the playback it had (it would render with each one)
@@ -1128,11 +1108,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
         })
       }
       const area = clampWorkArea(workArea, end)
-      // the playback area: from « Confirmé » on, or once there is one
-      if (modeAtLeast(mode, 'confirme') || area) {
-        items.push({ id: 'mark-in', label: t('timeline.menu.markIn'), onSelect: () => setWorkArea(markIn(area, timeS, end)) })
-        items.push({ id: 'mark-out', label: t('timeline.menu.markOut'), onSelect: () => setWorkArea(markOut(area, timeS, end)) })
-      }
+      items.push({ id: 'mark-in', label: t('timeline.menu.markIn'), onSelect: () => setWorkArea(markIn(area, timeS, end)) })
+      items.push({ id: 'mark-out', label: t('timeline.menu.markOut'), onSelect: () => setWorkArea(markOut(area, timeS, end)) })
     }
     const box = contentRef.current?.getBoundingClientRect()
     setContextMenu(items.length > 0 && box ? { x: e.clientX - box.left, y: e.clientY - box.top, items } : null)
@@ -1144,7 +1121,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     if (added) editFilm(() => added)
     else showToast({ kind: 'error', text: t('timeline.noRoom') })
   }
-  /** photos and clips added at the playhead, one after the other (one undo step); offers to place photos on the track */
+  /** photos and clips added at the playhead, one after the other (one undo step); the photos taken along the track are then placed there */
   const addMediaFiles = async (files: readonly File[]) => {
     const images = files.filter(isMediaFile)
     const others = files.length - images.length
@@ -1204,18 +1181,24 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
         : syncs.length === 1
           ? ` ${t(videos === 1 ? 'timeline.filmed.single' : 'timeline.filmed.oneOf')}`
           : ` ${t('timeline.filmed.many', { count: syncs.length })}`
-    /** photos placed, clips synced with the film clock of the moment (one undo step) */
-    const place = () =>
+    // the photos taken along the track go where the marker passes there, in an undo step of their own
+    if (n > 0) editFilm((f) => ({ film: placements.reduce((g, p) => updateMedia(g, p.id, { startS: p.startS }), f) }))
+    const placed = useAppStore.getState().settings
+    /** back at the playhead, only while nothing else has changed since */
+    const unplace = () => {
+      if (useAppStore.getState().settings === placed) getSettingsHistory().undo()
+    }
+    /** clips synced with the film clock of the moment (one undo step) */
+    const sync = () =>
       editFilm((f) => {
         const clockNow = filmClockFor(getFilmSource())
-        const placed = placements.reduce((g, p) => updateMedia(g, p.id, { startS: p.startS }), f)
-        return { film: syncs.reduce((g, c) => syncClip(g, c.id, c.sync, path, clockNow, c.fileS) ?? g, placed) }
+        return { film: syncs.reduce((g, c) => syncClip(g, c.id, c.sync, path, clockNow, c.fileS) ?? g, f) }
       })
     const what = formatList([photos > 0 ? t('timeline.photoCount', { count: photos }) : '', videos > 0 ? t('timeline.videoCount', { count: videos }) : ''].filter(Boolean))
     showToast({
       kind: errors || unsupported ? 'info' : 'success',
       text: `${t('timeline.mediaAdded', { count: read.length, what })}${located}${filmed}${errors}${unsupported}`,
-      action: n + syncs.length > 0 ? { label: n > 0 ? t('timeline.placeOnRoute') : t('timeline.syncWithRoute'), run: place } : undefined,
+      action: syncs.length > 0 ? { label: t('timeline.syncWithRoute'), run: sync } : n > 0 ? { label: t('common.undo'), run: unplace } : undefined,
     })
   }
   /** sound files added after the music already there (one undo step); offers to fit the film to the music */
@@ -1618,7 +1601,6 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   /** a lane with nothing on it: not drawn on a phone upright (« Ajouter » and the row under the lanes fill it), a thin strip with its « + » elsewhere */
   const emptyLanes = new Set([
     ...(shownClock.speeds.length === 0 && keysOfParam(shownClock.paramKeys, 'speed').length === 0 ? ['param:speed'] : []),
-    ...(shownClock.stops.length === 0 && shownClock.nights.length === 0 ? ['holds'] : []),
     ...(shownCards(shownOverlay).length + stageCardsOf(shownClock, shownFilm, shownOverlay).length + dayCardsOf(shownClock, shownFilm).length + shownFilm.texts.length === 0
       ? ['texts']
       : []),
@@ -1778,17 +1760,11 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   /** the lanes: always « Plans » and « Vitesse », a lane per keyed parameter, « Marqueur » with marker keys, the rest */
   const lanes: { id: string; name: string; keys?: KeyTarget }[] = [
     ...(sequence ? [{ id: 'stages', name: t('timeline.lane.stages') }] : []),
-    ...(plans
-      ? [
-          { id: 'shots', name: t('timeline.lane.shots'), keys: { kind: 'camera' } as KeyTarget },
-          ...(shownClock.nights.length > 0 ? [{ id: 'nights', name: t('timeline.lane.nights') }] : []),
-          { id: 'param:speed', name: PARAM_LANE_LABELS.speed, keys: { kind: 'param', param: 'speed' } as KeyTarget },
-        ]
-      : []),
+    { id: 'shots', name: t('timeline.lane.shots'), keys: { kind: 'camera' } as KeyTarget },
+    ...(shownClock.nights.length > 0 ? [{ id: 'nights', name: t('timeline.lane.nights') }] : []),
+    { id: 'param:speed', name: PARAM_LANE_LABELS.speed, keys: { kind: 'param', param: 'speed' } as KeyTarget },
     ...paramLanes(shownClock).map((param) => ({ id: `param:${param}`, name: PARAM_LANE_LABELS[param] })),
     ...(shownClock.markerKeys.length > 0 ? [{ id: 'marker', name: t('timeline.lane.marker') }] : []),
-    // with « Plans »: the stops are on its flight bar; without it (Débutant), they have their own lane
-    ...(plans ? [] : [{ id: 'holds', name: t('timeline.lane.holds') }]),
     { id: 'texts', name: t('timeline.lane.texts') },
     { id: 'media', name: t('timeline.lane.media') },
     { id: 'music', name: t('timeline.lane.music') },
@@ -1846,9 +1822,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
       const label = t('timeline.night.label', { n: k + 1 })
       return block(nightItemId(n), n.startS, n.endS, label, t('timeline.night.description', { label }), BLOCK_KINDS.night, [], undefined, 'moon')
     })
-  /** the stops of the film; without « Plans » (Débutant) the nights share their lane, with « Plans » they have « Nuits » */
+  /** the stops of the film, on the flight bar of « Plans » */
   const holdBlocks = () => [
-    ...(plans ? [] : nightBlocks()),
     ...shownClock.stops.map((s) => {
       const label = s.label || t('film.snap.hold')
       return block(
@@ -1863,8 +1838,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     }),
   ]
   /** « Plans »: the opening and closing shots around the flight bar, the stops over it (their names are placed together) */
-  const cameraLane = plans
-    ? withLabels('shots', () => ({
+  const cameraLane = withLabels('shots', () => ({
         open: block(
                   'opening',
                   0,
@@ -1885,12 +1859,11 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                   closing.style === 'aucune' ? [] : ['start'],
                 ),
       }))
-    : null
   /** « Nuits »: under « Plans », so that they do not cover its flight bar */
-  const nightsLane = plans && shownClock.nights.length > 0 ? withLabels('nights', nightBlocks).out : null
+  const nightsLane = shownClock.nights.length > 0 ? withLabels('nights', nightBlocks).out : null
   const flightText = t('timeline.flight.label', { distance: formatDistance(lengthM) })
   const flightFrom = xOf(flightStart) + BLOCK_PAD_PX / 2
-  const flightLabel = !cameraLane?.taken.some(([from, to]) => from < flightFrom + flightText.length * BLOCK_CHAR_PX && to > flightFrom - BLOCK_PAD_PX / 2)
+  const flightLabel = !cameraLane.taken.some(([from, to]) => from < flightFrom + flightText.length * BLOCK_CHAR_PX && to > flightFrom - BLOCK_PAD_PX / 2)
   /** a parameter key ◆ on its lane: click goes to it, drag moves it, Delete removes it */
   const paramKeyDot = (k: FilmParamKey & { timeS: number }) => {
     const spec = PARAM_SPECS[k.param]
@@ -1943,11 +1916,10 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     { id: 'media', label: reading ? t('timeline.bar.readingFiles') : t('timeline.bar.addMedia'), icon: <Icon name="image" size={16} />, disabled: reading, onSelect: pickMedia },
     { id: 'music', label: t('timeline.options.addMusic'), icon: <Icon name="music" size={16} />, disabled: reading, onSelect: pickMusic },
   ].map((item) => ({ selected: false, ...item }))
-  /** the « + » of the lane headers; the stops lane opens the stops menu (« Arrêts » is its lane in Débutant, which has no « Plans ») */
+  /** the « + » of the lane headers; the one of « Plans » opens the stops menu */
   const holdAdd = { name: t('timeline.bar.addHold'), tip: withShortcut(t('timeline.bar.addHold'), 'add-stop'), items: holdItems }
   const laneAdds: Record<string, Parameters<typeof LaneAdd>[0]> = {
     shots: holdAdd,
-    holds: holdAdd,
     'param:speed': { name: t('timeline.bar.addSpeed'), tip: t('timeline.bar.addSpeedTip'), onAdd: addSpeedHere },
     texts: { name: t('timeline.bar.addText'), tip: withShortcut(t('timeline.bar.addText'), 'add-text'), onAdd: addTextHere },
     media: { name: reading ? t('timeline.bar.readingFiles') : t('timeline.bar.addMedia'), tip: t('timeline.bar.addMediaTip'), onAdd: pickMedia, disabled: reading },
@@ -1956,7 +1928,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
 
   // the blocks of each lane, drawn before the lanes themselves: a lane and its header need its rows of flags (`rail`)
   const stagesLane = sequence ? withLabels('stages', stageBlocks).out : null
-  const speedLane = plans ? withLabels('param:speed', () => shownClock.speeds.map((s) => {
+  const speedLane = withLabels('param:speed', () => shownClock.speeds.map((s) => {
                   const label = formatSpeedFactor(s.factor)
                   const speedKey = s.factor > 1 ? 'timeline.speed.fast' : s.factor < 1 ? 'timeline.speed.slow' : 'timeline.speed.normal'
                   return block(
@@ -1968,8 +1940,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                     s.factor < 1 ? BLOCK_KINDS.slow : BLOCK_KINDS.speed,
                     ['start', 'move', 'end'],
                   )
-                })).out : null
-  const holdsLane = !plans ? withLabels('holds', holdBlocks).out : null
+                })).out
   const textsLane = withLabels('texts', () => (
                   <>
                 {/* the opening title and the closing card (overlay settings): placed freely, edges and body */}
@@ -2119,32 +2090,30 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
         {/* a phone upright: three named buttons, all in sight (a row that scrolled hid what it held) */}
         {centred && (
           <div className="flex min-w-0 flex-auto items-center justify-end gap-1.5" data-testid="timeline-tools">
-            {plans && (
-              <Popover
-                label={t('timeline.bar.keys')}
-                placement="top end"
-                sheet
-                trigger={
-                  <Button size="sm" className={PILL}>
-                    <Icon name="diamond" size={15} />
-                    {t('timeline.bar.keys')}
-                  </Button>
-                }
-              >
-                <div className="flex flex-col gap-2 p-3 text-body text-white">
-                  <p className="font-heading text-body font-semibold">{t('timeline.bar.keys')}</p>
-                  {[
-                    { label: t('timeline.lane.shots'), target: { kind: 'camera' } as const },
-                    { label: PARAM_LANE_LABELS.speed, target: { kind: 'param', param: 'speed' } as const },
-                  ].map(({ label, target }) => (
-                    <div key={label} className="flex items-center justify-between gap-3">
-                      <span className="font-semibold text-glacier">{label}</span>
-                      <KeyGroup target={target} clock={clock} timeS={frozenS} disabled={!hasTrack} look="bar" />
-                    </div>
-                  ))}
-                </div>
-              </Popover>
-            )}
+            <Popover
+              label={t('timeline.bar.keys')}
+              placement="top end"
+              sheet
+              trigger={
+                <Button size="sm" className={PILL}>
+                  <Icon name="diamond" size={15} />
+                  {t('timeline.bar.keys')}
+                </Button>
+              }
+            >
+              <div className="flex flex-col gap-2 p-3 text-body text-white">
+                <p className="font-heading text-body font-semibold">{t('timeline.bar.keys')}</p>
+                {[
+                  { label: t('timeline.lane.shots'), target: { kind: 'camera' } as const },
+                  { label: PARAM_LANE_LABELS.speed, target: { kind: 'param', param: 'speed' } as const },
+                ].map(({ label, target }) => (
+                  <div key={label} className="flex items-center justify-between gap-3">
+                    <span className="font-semibold text-glacier">{label}</span>
+                    <KeyGroup target={target} clock={clock} timeS={frozenS} disabled={!hasTrack} look="bar" />
+                  </div>
+                ))}
+              </div>
+            </Popover>
             <Menu
               label={t('timeline.bar.add')}
               placement="top end"
@@ -2161,8 +2130,6 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
               autoStops={film.autoStops}
               autoStopsPlaces={film.autoStopsPlaces === true}
               onAutoStops={switchAutoStops}
-              onAddMusic={pickMusic}
-              reading={reading}
               sheet
               extra={
                 <>
@@ -2249,7 +2216,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
             on={magnet}
             onClick={() => setPreferences({ timelineMagnet: !magnet })}
           />
-          <FilmOptions autoStops={film.autoStops} autoStopsPlaces={film.autoStopsPlaces === true} onAutoStops={switchAutoStops} onAddMusic={pickMusic} reading={reading} sheet={false} />
+          <FilmOptions autoStops={film.autoStops} autoStopsPlaces={film.autoStopsPlaces === true} onAutoStops={switchAutoStops} sheet={false} />
         </div>
         )}
         <Tip text={collapsed ? t('timeline.fold.unfold') : t('timeline.fold.fold')} side="top" align="end">
@@ -2413,9 +2380,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                 </div>
               )}
 
-              {plans && (
               <div data-testid="timeline-lane" data-lane="camera" {...laneProps('shots', true)} role="group" aria-label={t('timeline.lane.shots')}>
-                {cameraLane?.out.open}
+                {cameraLane.out.open}
                 <div
                   className="absolute inset-y-0.5 box-border flex cursor-pointer items-center overflow-hidden rounded-[4px] bg-white/10 px-1.5 text-caption font-semibold"
                   style={{ left: xOf(flightStart), width: (flightEnd - flightStart) * pxPerS }}
@@ -2448,7 +2414,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                   )}
                 </div>
                 {/* the stops, over the flight bar: where the flyover holds */}
-                {cameraLane?.out.holds}
+                {cameraLane.out.holds}
                 {shownClock.cameraKeys.map((k) => (
                   <div
                     key={k.id}
@@ -2466,9 +2432,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                     onKeyDown={(e) => onBlockKeyDown(e, k.id)}
                   />
                 ))}
-                {cameraLane?.out.close}
+                {cameraLane.out.close}
               </div>
-              )}
 
               {nightsLane && (
                 <div data-testid="timeline-lane" {...laneProps('nights')} role="group" aria-label={t('timeline.lane.nights')}>
@@ -2476,12 +2441,10 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                 </div>
               )}
 
-              {plans && (
               <div data-testid="timeline-lane" data-lane="param:speed" {...laneProps('param:speed', true)} role="group" aria-label={PARAM_LANE_LABELS.speed}>
                 {speedLane}
                 {keysOfParam(shownClock.paramKeys, 'speed').map(paramKeyDot)}
               </div>
-              )}
 
               {paramLanes(shownClock).map((param) => (
                 <div key={param} data-testid="timeline-lane" data-lane={`param:${param}`} {...laneProps(`param:${param}`)} role="group" aria-label={PARAM_LANE_LABELS[param]}>
@@ -2519,12 +2482,6 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                       />
                     )
                   })}
-                </div>
-              )}
-
-              {!plans && (
-                <div data-testid="timeline-lane" {...laneProps('holds')} role="group" aria-label={t('timeline.lane.holds')}>
-                  {holdsLane}
                 </div>
               )}
 

@@ -42,6 +42,9 @@ const landmarks = [
   landmark('peak', 'Aiguille', 2000, 900),
 ]
 
+/** The default film with « Arrêts automatiques » on (it is off by default). */
+const GENERATED: Film = { ...DEFAULT_FILM, autoStops: true }
+
 describe('records of the outing', () => {
   const record: Landmark = { ...landmark('record' as Landmark['kind'], 'Montée la plus raide · 18 % sur 400 m', 2000, 0), id: 'record:t:steepestClimb', recordKind: 'steepestClimb' }
 
@@ -109,7 +112,7 @@ describe('records of the outing', () => {
     it('is the same film when nothing changes, and leaves a film that generates its stops to itself', () => {
       const aligned = film([written(record)])
       expect(alignRecordStops(aligned, input([record])).film).toBe(aligned)
-      expect(alignRecordStops(DEFAULT_FILM, input([record])).film).toBe(DEFAULT_FILM)
+      expect(alignRecordStops(GENERATED, input([record])).film).toBe(GENERATED)
     })
   })
 })
@@ -206,7 +209,7 @@ describe('autoStops with « Aussi aux lieux traversés »', () => {
   })
 
   it('« materializeStops » writes the same stops out, and the film validates', () => {
-    const film = { ...DEFAULT_FILM, autoStopsPlaces: true }
+    const film = { ...GENERATED, autoStopsPlaces: true }
     const input = { track, landmarks: [at('pass', 'Col', 500, 20), at('place', 'Village', 3000, 20)], durationS: 180 }
     const written = materializeStops(film, input)
     expect(written.autoStops).toBe(false)
@@ -232,7 +235,7 @@ describe('stops of the rows of « Repères »', () => {
 
   it('withoutPlaceItems: the own stops of the hidden rows go, the rest stays', () => {
     const own: Film = {
-      ...DEFAULT_FILM,
+      ...GENERATED,
       autoStops: false,
       stops: [stop('stop-1', 1500, { kind: 'landmark', ref: 'node/1500' }), stop('stop-2', 3000, { kind: 'climb', ref: '0' }), stop('stop-3', 800)],
       // slow-downs and titles written for a landmark are ordinary items now: hiding leaves them
@@ -249,7 +252,7 @@ describe('stops of the rows of « Repères »', () => {
 
 describe('materializeStops on the default film', () => {
   it('default shots, generated stops written out, valid', () => {
-    const film = materializeStops(DEFAULT_FILM, { track, landmarks })
+    const film = materializeStops(GENERATED, { track, landmarks })
     expect(film.opening).toEqual(DEFAULT_FILM.opening)
     expect(film.closing).toEqual(DEFAULT_FILM.closing)
     expect(film.autoStops).toBe(false)
@@ -258,7 +261,7 @@ describe('materializeStops on the default film', () => {
   })
 
   it('filmStops: generated while autoStops is set, else the film own', () => {
-    expect(filmStops(DEFAULT_FILM, { track, landmarks })).toHaveLength(2)
+    expect(filmStops(GENERATED, { track, landmarks })).toHaveLength(2)
     const own = { ...DEFAULT_FILM, autoStops: false, stops: [{ id: 'stop-1', atM: 10, durationS: 1, camera: 'orbite' as const }] }
     expect(filmStops(own, { track, landmarks })).toBe(own.stops)
   })

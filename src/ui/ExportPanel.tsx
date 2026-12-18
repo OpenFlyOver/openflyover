@@ -134,6 +134,16 @@ function sharesFiles(): boolean {
   return !isDesktop && !!sharesFiles
 }
 
+/** The film or image just exported, handed to the share sheet: read back from the disk where it was written there, else from memory. */
+async function shareResult(result: ExportResult): Promise<void> {
+  try {
+    const file = result.file ? await result.file() : new File([await (await fetch(result.url!)).blob()], result.fileName, { type: result.mimeType })
+    await getPlatform().shareFile?.(file)
+  } catch {
+    showToast({ kind: 'error', text: translate('export.panel.shareFailed') })
+  }
+}
+
 /** Start a download of an object URL (the share sheet on phones, from a tap). */
 function download(url: string, fileName: string): void {
   if (getPlatform().capabilities.isDesktop) return void saveExportedFile(url, fileName)
@@ -897,6 +907,13 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
               </Button>
             </>
           )}{' '}
+          {(result.file || result.url) && getPlatform().canShareFile?.(result.fileName, result.mimeType) && (
+            <>
+              <Button size="sm" onClick={() => void shareResult(result)}>
+                {t('export.panel.share')}
+              </Button>{' '}
+            </>
+          )}
           <CopyCreditsButton />
         </p>
       )}

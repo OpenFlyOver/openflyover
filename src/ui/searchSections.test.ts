@@ -51,8 +51,9 @@ describe('searchSections', () => {
     expect(searchSections('nuages', SHELL_TABS, 'confirme')[0].needs).toBeUndefined()
     expect(searchSections('pluie', SHELL_TABS, 'confirme')[0].needs).toBe('expert')
     expect(searchSections('pluie', SHELL_TABS)[0].needs).toBeUndefined()
-    // a section every mode shows needs nothing
-    expect(searchSections('Fond de carte', SHELL_TABS, 'debutant')[0].needs).toBeUndefined()
+    // a section every mode of the editor shows: the express mode has none of the editor's tabs
+    expect(searchSections('Fond de carte', SHELL_TABS, 'debutant')[0].needs).toBe('confirme')
+    expect(searchSections('Fond de carte', SHELL_TABS, 'confirme')[0].needs).toBeUndefined()
   })
 })
 

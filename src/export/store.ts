@@ -81,6 +81,8 @@ export interface ExportResult {
   fileName: string
   /** desktop: the full path of the file written (« Ouvrir le dossier ») */
   path?: string
+  /** web: the file written to disk, read back for « Partager » */
+  file?: () => Promise<File>
   mimeType: string
   sizeBytes: number
   /** e.g. 'mp4/avc', 'png' */

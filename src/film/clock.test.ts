@@ -24,6 +24,9 @@ const clockOf = (patch: Partial<FilmClockInput>): FilmClock =>
   buildFilmClock({ opening: OPEN, closing: CLOSE, stops: [], lengthM: L, durationS: D, pacing: OFF, ...patch })
 const stop = (id: string, atM: number, durationS: number, camera: FilmStop['camera'] = 'fixe'): FilmStop => ({ id, atM, durationS, camera })
 
+/** The default film with « Arrêts automatiques » on (it is off by default). */
+const GENERATED: Film = { ...DEFAULT_FILM, autoStops: true }
+
 describe('film clock — phases', () => {
   const clock = clockOf({ stops: [stop('b', 7000, 4, 'orbite'), stop('a', 2000, 2)] })
 
@@ -144,9 +147,9 @@ describe('film clock — equivalence with the pacing', () => {
   const landmarks: Landmark[] = [
     { id: 'node/1', kind: 'pass', name: 'Col', lon: 6.8, lat: 45.8, distanceM: 20, alongM: 1500, priority: 10, text: 'Col' },
   ]
-  const noShots: Film = { ...DEFAULT_FILM, opening: NONE, closing: NONE }
+  const noShots: Film = { ...GENERATED, opening: NONE, closing: NONE }
   /** the flight pacing with the stops the film generates at the landmarks */
-  const pacingOf = (pacing: PacingSettings) => flightPacing(track.stats.distanceM, D, pacing, filmStops(DEFAULT_FILM, { track, landmarks }))
+  const pacingOf = (pacing: PacingSettings) => flightPacing(track.stats.distanceM, D, pacing, filmStops(GENERATED, { track, landmarks }))
 
   it('without shots, the generated stops replay the flight pacing exactly', () => {
     for (const pacing of [DEFAULT_PACING, { ...DEFAULT_PACING, keepDuration: false }]) {
@@ -162,7 +165,7 @@ describe('film clock — equivalence with the pacing', () => {
 
   it('with the default shots: the same flight, shifted by the opening', () => {
     const before = pacingOf(DEFAULT_PACING)
-    const clock = filmClockFor({ track, film: DEFAULT_FILM, durationS: D, pacing: DEFAULT_PACING, landmarks })
+    const clock = filmClockFor({ track, film: GENERATED, durationS: D, pacing: DEFAULT_PACING, landmarks })
     const O = DEFAULT_FILM.opening.durationS
     expect(clock.totalTime()).toBeCloseTo(O + before.totalTime() + DEFAULT_FILM.closing.durationS, 9)
     for (let t = 0; t <= before.totalTime(); t += 0.5) expect(clock.progressAtTime(O + t)).toBeCloseTo(before.progressAtTime(t), 12)

@@ -71,9 +71,9 @@ describe('App shell', () => {
     for (const [group, button, tab] of [['decor', 0, 'carte'], ['camera', 0, 'survol'], ['projet', 0, 'projet'], ['reglages', 0, 'reglages']] as const) {
       await openGroup(group)
       if (groupSwitch().length > 0) await act(async () => groupSwitch()[button].click())
-      // the shown panel is the only tab panel; the other eight stay mounted, inert
+      // the shown panel is the only tab panel; the other nine stay mounted, inert
       expect([...document.querySelectorAll('[role="tabpanel"]')].map((el) => el.getAttribute('data-testid'))).toEqual([`tab-panel-${tab}`])
-      expect(document.querySelectorAll('[data-testid^="tab-panel-"][data-inert="true"]')).toHaveLength(8)
+      expect(document.querySelectorAll('[data-testid^="tab-panel-"][data-inert="true"]')).toHaveLength(9)
       expect(railTab(group).getAttribute('aria-selected')).toBe('true')
     }
     expect(renders).toEqual(before)
@@ -99,29 +99,22 @@ describe('App shell', () => {
 
     await act(async () => setPreferences({ uiMode: 'confirme' }))
     expect(await reachableTabs()).toEqual(['trace', 'carte', 'meteo', 'lumiere', 'survol', 'habillage', 'projet', 'reglages'])
-    await act(async () => setPreferences({ uiMode: 'debutant' }))
-    expect(await reachableTabs()).toEqual(['trace', 'carte', 'survol', 'habillage', 'projet', 'reglages'])
-    // the group of Carte, Météo and Lumière keeps its place in the rail, with Carte only: no switch
-    await openGroup('decor')
-    expect(groupSwitch()).toHaveLength(0)
-    // the tab that was open is gone: the first one takes its place
-    await act(async () => setPreferences({ uiMode: 'expert' }))
-    await openGroup('decor')
-    await act(async () => groupSwitch()[2].click())
-    await act(async () => setPreferences({ uiMode: 'debutant' }))
-    expect(selected()).toBe('tab-trace')
-
     // a modified setting of a hidden tab brings it back, and only while it is modified
     const { settings, setSetting } = useAppStore.getState()
     await act(async () => setSetting('lens', { ...settings.lens, flare: 0.5 }))
     expect(await reachableTabs()).toContain('objectif')
     await act(async () => setSetting('lens', settings.lens))
     expect(await reachableTabs()).not.toContain('objectif')
-    await act(async () => setSetting('sunFromTrack', false))
-    expect(await reachableTabs()).toContain('lumiere')
-    await act(async () => setSetting('sunFromTrack', settings.sunFromTrack))
-    expect(await reachableTabs()).not.toContain('lumiere')
+
+    // the express mode: its own tab for the film in place of the editor's, whatever is modified
+    await act(async () => setSetting('lens', { ...settings.lens, flare: 0.5 }))
+    await act(async () => setPreferences({ uiMode: 'debutant' }))
+    expect(await reachableTabs()).toEqual(['film', 'projet', 'reglages'])
+    await act(async () => setSetting('lens', settings.lens))
+    // the tab that was open is gone: the first one takes its place, here and back in the editor
+    await openGroup('film')
     await act(async () => setPreferences({ uiMode: 'expert' }))
+    expect(selected()).toBe('tab-trace')
     act(() => root.unmount())
     document.body.innerHTML = ''
   })
@@ -229,57 +222,6 @@ describe('App shell: the bar of a selected block on a phone', () => {
       setSetting('film', settings.film)
     })
     window.matchMedia = matchMedia
-    act(() => root.unmount())
-    document.body.innerHTML = ''
-  })
-})
-
-describe('Tabs and the « Ambiance » chips', () => {
-  it('« Grand beau » in Débutant keeps Météo and Lumière hidden; values that match no chip bring the tabs back', async () => {
-    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
-    Element.prototype.scrollIntoView = () => {}
-    const segments = [{ points: [6.8, 6.81, 6.82].map((lon) => ({ lon, lat: 45.9 })) }]
-    useAppStore.setState({ tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments })] })
-    const host = document.body.appendChild(document.createElement('div'))
-    const root = createRoot(host)
-    await act(async () => root.render(<App />))
-    await act(async () => setPreferences({ uiMode: 'debutant' }))
-    const { settings, setSetting } = useAppStore.getState()
-    // what the chip sets (no place yet: the plain day, noon at 12 h)
-    await act(async () => {
-      setSetting('clouds', { ...settings.clouds, mode: 'aucun' })
-      setSetting('sunFromTrack', false)
-      setSetting('sunHour', 12)
-      // « Grand beau » also leaves the weather of the day out of the scene
-      setSetting('weatherScene', { ...settings.weatherScene, enabled: false })
-    })
-    expect(await reachableTabs()).not.toContain('meteo')
-    expect(await reachableTabs()).not.toContain('lumiere')
-    // the weather acting on the scene again is no chip's « Grand beau »: the tab shows it
-    await act(async () => setSetting('weatherScene', { ...settings.weatherScene, enabled: true }))
-    expect(await reachableTabs()).toContain('meteo')
-    await act(async () => setSetting('weatherScene', { ...settings.weatherScene, enabled: false }))
-    expect(await reachableTabs()).not.toContain('meteo')
-    // the sun at an hour no chip sets: the values are no chip's any more, both tabs show them
-    await act(async () => setSetting('sunHour', 11))
-    expect(await reachableTabs()).toContain('lumiere')
-    expect(await reachableTabs()).toContain('meteo')
-    await act(async () => setSetting('sunHour', 12))
-    // clouds set by hand to something no chip sets
-    await act(async () => setSetting('clouds', { ...settings.clouds, mode: 'manuel' }))
-    expect(await reachableTabs()).toContain('meteo')
-    await act(async () => setSetting('clouds', { ...settings.clouds, mode: 'aucun' }))
-    expect(await reachableTabs()).not.toContain('meteo')
-    // any other setting of the tab brings it back, a chip or not
-    await act(async () => setSetting('snow', { ...settings.snow, mode: 'aucune' }))
-    expect(await reachableTabs()).toContain('meteo')
-    await act(async () => {
-      setSetting('snow', settings.snow)
-      setSetting('clouds', settings.clouds)
-      setSetting('sunFromTrack', settings.sunFromTrack)
-      setSetting('sunHour', settings.sunHour)
-      setPreferences({ uiMode: 'expert' })
-    })
     act(() => root.unmount())
     document.body.innerHTML = ''
   })
