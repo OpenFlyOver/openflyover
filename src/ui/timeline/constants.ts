@@ -25,9 +25,12 @@ export const TIME = 'min-w-[15ch] text-body tabular-nums whitespace-nowrap'
 export const READOUT = 'tabular-nums whitespace-nowrap text-glacier'
 /** The play button: white on a veil of its own (the other buttons of the bar are `btn-chrome`, glacier). */
 /** The named buttons of a phone's bar: a white veil, and white for « Ajouter », the one to find first. */
-export const PILL = 'rounded-full [--button-bg-hover:rgb(255_255_255/0.2)] [--button-bg:rgb(255_255_255/0.1)] border-transparent! shadow-none! [--button-fg:var(--color-white)]'
-export const PILL_LIGHT = 'rounded-full [--button-bg-hover:var(--color-glacier)] [--button-bg:var(--color-white)] border-transparent! shadow-none! [--button-fg:var(--color-ink)]'
-export const BAR_PLAY = '[--button-bg-hover:rgb(255_255_255/0.22)] [--button-bg-pressed:rgb(255_255_255/0.3)] [--button-bg:rgb(255_255_255/0.12)] [--button-fg:var(--color-white)]'
+export const PILL =
+  'rounded-full [--button-bg-hover:rgb(255_255_255/0.2)] [--button-bg:rgb(255_255_255/0.1)] border-transparent! shadow-none! [--button-fg:var(--color-white)]'
+export const PILL_LIGHT =
+  'rounded-full [--button-bg-hover:var(--color-glacier)] [--button-bg:var(--color-white)] border-transparent! shadow-none! [--button-fg:var(--color-ink)]'
+export const BAR_PLAY =
+  '[--button-bg-hover:rgb(255_255_255/0.22)] [--button-bg-pressed:rgb(255_255_255/0.3)] [--button-bg:rgb(255_255_255/0.12)] [--button-fg:var(--color-white)]'
 /** The checkbox of the dark options panel: the roles it reads, turned to their on-chrome values. */
 export const CHECKBOX_ON_DARK =
   '[--accent:var(--accent-on-dark)] [--focus-ring:var(--focus-ring-on-dark)] [--line-strong:var(--color-glacier)] [--surface-control:transparent] [--text-1:var(--color-white)]'
@@ -43,11 +46,13 @@ export const STACKED_HEIGHT = 'h-[calc(var(--lane-rows)*var(--row-h))] [--row-h:
 /** A lane with nothing on it: a thin strip too, its name and its « + » (taller on a touch screen, for the target). */
 export const EMPTY_HEIGHT = 'h-4 touch:h-8'
 /** The fold and lock buttons of a lane's head. */
-export const LANE_TOOL = 'inline-flex size-5 items-center justify-center rounded-sm text-glacier hover:bg-white/15 aria-pressed:bg-white/20 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-white touch:size-8'
+export const LANE_TOOL =
+  'inline-flex size-5 items-center justify-center rounded-sm text-glacier hover:bg-white/15 aria-pressed:bg-white/20 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-white touch:size-8'
 /** The « + » of a lane's head: a small button on the chrome (`btn-chrome`), the size of the fold and lock buttons. */
 export const LANE_ADD = 'btn-chrome size-5! min-h-0! min-w-0! flex-none p-0! touch:size-8!'
 /** A tick of the ruler: its time, quiet, and a short mark at the bottom (no line across the ruler). */
-export const TICK = "pointer-events-none absolute top-0 h-full text-[11px] tabular-nums whitespace-nowrap text-glacier/80 after:absolute after:bottom-0 after:h-1.5 after:w-px after:bg-white/30 after:content-['']"
+export const TICK =
+  "pointer-events-none absolute top-0 h-full text-[11px] tabular-nums whitespace-nowrap text-glacier/80 after:absolute after:bottom-0 after:h-1.5 after:w-px after:bg-white/30 after:content-['']"
 
 /**
  * A block of a lane is a clip, as in a video editor: it fills the lane (2 px above and below), frosted glass (`--clip-bg`, set by
@@ -98,7 +103,7 @@ export const BLOCK_LABEL = 'pointer-events-none relative min-w-0 overflow-hidden
  * block itself keeps the length of what it times and shows no cut text.
  */
 export const FLAG =
-  "pointer-events-none absolute z-1 rounded-[4px] bg-chrome-raised px-1.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-white shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent-light)_55%,transparent)]"
+  'pointer-events-none absolute z-1 rounded-[4px] bg-chrome-raised px-1.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-white shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent-light)_55%,transparent)]'
 /** The stem of a flag, its own element under every flag (`FLAG` is z-1): a higher flag's stem never crosses a lower flag's name. */
 export const STEM = 'pointer-events-none absolute w-0.5 bg-accent-light'
 /** Keys: a diamond on its lane (a dot for the marker keys, in the colour of the marker from there on); a larger target on touch. */

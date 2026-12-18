@@ -73,7 +73,15 @@ export function loops(): Track {
 
 /** Right angles, an out-and-back and a U-turn over ridges. */
 export function sharpTurns(): Track {
-  const corners: [number, number][] = [[-2000, -1000], [-400, -1000], [-400, 0], [-900, 0], [-900, 700], [300, 700], [300, 100]]
+  const corners: [number, number][] = [
+    [-2000, -1000],
+    [-400, -1000],
+    [-400, 0],
+    [-900, 0],
+    [-900, 700],
+    [300, 700],
+    [300, 100],
+  ]
   return trackOf([...corners, [1500, 100], [1500, 900], [200, 900], [200, 1500], [2200, 1500], [200, 1500], [200, 400], [-1800, 400]])
 }
 

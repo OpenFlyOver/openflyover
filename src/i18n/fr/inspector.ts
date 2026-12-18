@@ -24,7 +24,8 @@ export default {
   'shot.sunHint.day.closing': 'Le soleil quitte l’heure de l’arrivée pour le plein jour pendant le plan.',
   'shot.sunHint.flyover.opening': 'Le soleil de l’heure du départ, comme le survol.',
   'shot.sunHint.flyover.closing': 'Le soleil de l’heure de l’arrivée, comme le survol.',
-  'shot.sunHint.accelerated.opening': 'Accéléré : le soleil part de {hours} h avant le départ et ralentit jusqu’à l’heure du survol ; les ombres balaient le relief.',
+  'shot.sunHint.accelerated.opening':
+    'Accéléré : le soleil part de {hours} h avant le départ et ralentit jusqu’à l’heure du survol ; les ombres balaient le relief.',
   'shot.sunHint.accelerated.closing': 'Accéléré : le soleil repart de l’heure de l’arrivée et avance de {hours} h ; les ombres balaient le relief.',
   'shot.sun.day': 'Plein jour',
   'shot.sun.flyover': 'Heure du survol',
@@ -158,7 +159,8 @@ export default {
   'markerKey.edgeColor': 'Couleur du bord du badge',
   'markerKey.size': 'Taille',
   'markerKey.resetLook': 'Reprendre l’aspect de l’onglet Trace',
-  'markerKey.hint': 'À {distance}, {time} dans le film : le marqueur prend cet aspect, en fondu sur une courte portion autour de ce point (moins d’une seconde de film). Avant la première image clé, il a l’aspect du panneau Trace. Restent ceux du panneau : étiquette ({label}), tige ({stick}).',
+  'markerKey.hint':
+    'À {distance}, {time} dans le film : le marqueur prend cet aspect, en fondu sur une courte portion autour de ce point (moins d’une seconde de film). Avant la première image clé, il a l’aspect du panneau Trace. Restent ceux du panneau : étiquette ({label}), tige ({stick}).',
   'markerKey.hint3d': 'À {distance}, {time} : le marqueur prend cet aspect, en fondu.',
   'text.text': 'Texte',
   'text.subtitle': 'Sous-titre',

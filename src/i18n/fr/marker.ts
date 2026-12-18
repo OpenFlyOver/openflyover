@@ -86,7 +86,10 @@ export default {
   'track.width': 'Épaisseur de la trace',
   'track.dash': 'Trait',
   'section.title': 'Marqueur',
-  'section.keyed': { one: '{count} image clé de marqueur change l’aspect en route : ce panneau règle l’aspect avant elle.', other: '{count} images clés de marqueur changent l’aspect en route : ce panneau règle celui d’avant la première.' },
+  'section.keyed': {
+    one: '{count} image clé de marqueur change l’aspect en route : ce panneau règle l’aspect avant elle.',
+    other: '{count} images clés de marqueur changent l’aspect en route : ce panneau règle celui d’avant la première.',
+  },
   'section.shape': 'Forme',
   'section.style': 'Style',
   'section.figurine': 'Figurine',

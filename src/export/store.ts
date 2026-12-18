@@ -319,7 +319,7 @@ export async function chooseVideoDestination(
     const destination = await platform.createWritableFile({ fileName })
     return destination ? { start: true, destination } : { start: false }
   } catch (error) {
-    console.warn("[export] écriture directe impossible, film gardé en mémoire :", error)
+    console.warn('[export] écriture directe impossible, film gardé en mémoire :', error)
     showToast({ kind: 'info', text: t('export.store.directFailed') })
     return { start: true }
   }

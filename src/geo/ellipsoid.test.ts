@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Matrix4, Vector3 } from 'three'
 import type { LonLatBounds } from '../core/types'
-import {
-  WGS84,
-  centroid,
-  createLocalFrame,
-  ecefToLonLat,
-  expandBounds,
-  haversineM,
-  lonLatToEcef,
-} from './ellipsoid'
+import { WGS84, centroid, createLocalFrame, ecefToLonLat, expandBounds, haversineM, lonLatToEcef } from './ellipsoid'
 
 const CHAMONIX = { lon: 6.87, lat: 45.92 }
 /** Metres per degree of latitude, spherical approximation (good enough to place a test point). */

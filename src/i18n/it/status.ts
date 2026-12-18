@@ -16,7 +16,8 @@ const messages: Messages['status'] = {
   sourcesTitle: 'Fonti e licenze',
   version: 'Versione: {version}',
   sourcesProject: 'OpenFlyover è open source: codice, documentazione e download su',
-  sourcesNote: 'Queste indicazioni sono incorporate nei film esportati (Overlay, «Crediti delle fonti»). Caratteri: IBM Plex, Manrope, Barlow e Fraunces (SIL Open Font License 1.1). Icone: Lucide (licenza ISC). OpenFlyover è pubblicato con licenza MIT.',
+  sourcesNote:
+    'Queste indicazioni sono incorporate nei film esportati (Overlay, «Crediti delle fonti»). Caratteri: IBM Plex, Manrope, Barlow e Fraunces (SIL Open Font License 1.1). Icone: Lucide (licenza ISC). OpenFlyover è pubblicato con licenza MIT.',
   'source.weather': 'Meteo dell’uscita (Open-Meteo)',
   'source.landmarks': 'Riferimenti (OpenStreetMap)',
   'source.region': 'Regione dell’inquadratura d’insieme (OpenStreetMap)',
@@ -35,7 +36,8 @@ const messages: Messages['status'] = {
   // --- « Forêts » chip, waiting for the other OpenStreetMap requests ---
   'source.forest': 'Foreste (OpenStreetMap)',
   'chip.queued': '{source}: in attesa, gli altri caricamenti OpenStreetMap vengono prima',
-  forestError: 'Foreste (OpenStreetMap): caricamento non riuscito, non ci saranno alberi. Nuovo tentativo alla prossima traccia o alla prossima modifica delle impostazioni.',
+  forestError:
+    'Foreste (OpenStreetMap): caricamento non riuscito, non ci saranno alberi. Nuovo tentativo alla prossima traccia o alla prossima modifica delle impostazioni.',
   // Glaciers
   'source.glacier': 'Ghiacciai (OpenStreetMap)',
 }

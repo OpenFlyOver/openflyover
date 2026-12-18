@@ -101,7 +101,11 @@ describe('syncLandmarks', () => {
     const hilly = buildTrack({
       name: 'hilly',
       source: 'gpx',
-      segments: [{ points: Array.from({ length: 12 }, (_, i) => ({ lon: 6.78, lat: 45.9 - i * 0.009, ele: 1000 + (i > 3 && i < 8 ? (i - 3) * 100 : i >= 8 ? 400 : 0) })) }],
+      segments: [
+        {
+          points: Array.from({ length: 12 }, (_, i) => ({ lon: 6.78, lat: 45.9 - i * 0.009, ele: 1000 + (i > 3 && i < 8 ? (i - 3) * 100 : i >= 8 ? 400 : 0) })),
+        },
+      ],
     })
     const track = { ...hilly, id: 'h' }
     syncLandmarks([track], DEFAULT_LANDMARK_SETTINGS, { deps })
@@ -127,7 +131,11 @@ describe('syncLandmarks', () => {
     const hilly = buildTrack({
       name: 'hilly',
       source: 'gpx',
-      segments: [{ points: Array.from({ length: 12 }, (_, i) => ({ lon: 6.78, lat: 45.9 - i * 0.009, ele: 1000 + (i > 3 && i < 8 ? (i - 3) * 100 : i >= 8 ? 400 : 0) })) }],
+      segments: [
+        {
+          points: Array.from({ length: 12 }, (_, i) => ({ lon: 6.78, lat: 45.9 - i * 0.009, ele: 1000 + (i > 3 && i < 8 ? (i - 3) * 100 : i >= 8 ? 400 : 0) })),
+        },
+      ],
     })
     const track = { ...hilly, id: 'h' }
     syncLandmarks([track], DEFAULT_LANDMARK_SETTINGS, { deps })
@@ -236,7 +244,11 @@ describe('syncLandmarks', () => {
     state = useLandmarkStore.getState()
     expect(state.landmarks.a.map((l) => l.id)).toEqual(['node/1', 'node/2'])
     expect(state.hidden.a).toEqual([])
-    expect(osmLabels().map((l) => l.id).sort()).toEqual(['osm:node/1', 'osm:node/2'])
+    expect(
+      osmLabels()
+        .map((l) => l.id)
+        .sort(),
+    ).toEqual(['osm:node/1', 'osm:node/2'])
   })
 })
 
@@ -351,7 +363,13 @@ describe('region candidates', () => {
   it('asks for every kind of area in one is_in query', () => {
     const query = regionCandidatesQuery({ lon: 8.95, lat: 42.15 })
     expect(query).toContain('is_in(42.15000,8.95000)')
-    for (const tag of ['"admin_level"~"^[456]$"', 'national_park|protected_area', '"leisure"="nature_reserve"', '"place"="island"', '"natural"="mountain_range"']) {
+    for (const tag of [
+      '"admin_level"~"^[456]$"',
+      'national_park|protected_area',
+      '"leisure"="nature_reserve"',
+      '"place"="island"',
+      '"natural"="mountain_range"',
+    ]) {
       expect(query).toContain(tag)
     }
     expect(regionGeometryQuery(5, 'way')).toContain('way(5);')
@@ -377,7 +395,12 @@ describe('region candidates', () => {
     expect(containingRegions(candidates, track).map((c) => c.id)).toEqual([7, 2, 3, 4, 1])
     // the smallest administrative boundary 5 × larger than the track, as before the other kinds were asked
     expect(chooseRegion(candidates, track)?.id).toBe(2)
-    expect(chooseRegion(candidates.filter((c) => c.kind !== 'admin'), track)).toBeNull()
+    expect(
+      chooseRegion(
+        candidates.filter((c) => c.kind !== 'admin'),
+        track,
+      ),
+    ).toBeNull()
   })
 
   it('reads the geometry of a closed way as one ring', () => {
@@ -441,7 +464,14 @@ describe('fetchRegion and the Overpass queue', () => {
     expect(answer.autoId).toBe('relation/100')
     expect(answer.candidates.map(candidateId)).toEqual(['relation/100'])
     expect(answer.region).toMatchObject({ id: 'relation/100', name: 'Savoie', bounds: AREA })
-    expect(answer.region?.rings).toEqual([[[5.5, 45], [7.5, 45], [7.5, 46.5], [5.5, 46.5]]])
+    expect(answer.region?.rings).toEqual([
+      [
+        [5.5, 45],
+        [7.5, 45],
+        [7.5, 46.5],
+        [5.5, 46.5],
+      ],
+    ])
   })
 
   it('does not wait for the requests of every track: its two queries go right after the one on the wire', async () => {

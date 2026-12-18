@@ -7,7 +7,20 @@
  */
 import { formatDuration, formatNumber } from '../ui/format'
 import type { OverlayFrame } from './data'
-import { COUNTER_LABELS, PROFILE_MIN_SPAN_M, cardFigures, cardStats, counterText, endLine, fillText, measure, minimapWidget, openingText, truncate, wrapLines } from './draw'
+import {
+  COUNTER_LABELS,
+  PROFILE_MIN_SPAN_M,
+  cardFigures,
+  cardStats,
+  counterText,
+  endLine,
+  fillText,
+  measure,
+  minimapWidget,
+  openingText,
+  truncate,
+  wrapLines,
+} from './draw'
 import type { Painter, TextStyle, Widget } from './draw'
 import { COUNTER_IDS } from './settings'
 import type { CounterId, LaidOutWidget, OverlaySettings, StyledWidget } from './settings'
@@ -82,7 +95,16 @@ function widestFrame(frame: OverlayFrame): OverlayFrame {
   const s = frame.track.stats
   // a « Bilan »: the totals of the outings
   const cumul = frame.cumul && { outings: s.outings ?? frame.cumul.outings, distanceM: Math.max(s.distanceM, 999), ascentM: s.ascentM, durationS: s.durationS }
-  return { ...frame, ...(cumul && { cumul }), distanceM: Math.max(s.distanceM, 999), ele: s.maxEleM, ascentM: s.ascentM, elapsedS: s.durationS, speedKmh: Math.max(10, s.maxSpeedKmh ?? 0), heartRate: 100 }
+  return {
+    ...frame,
+    ...(cumul && { cumul }),
+    distanceM: Math.max(s.distanceM, 999),
+    ele: s.maxEleM,
+    ascentM: s.ascentM,
+    elapsedS: s.durationS,
+    speedKmh: Math.max(10, s.maxSpeedKmh ?? 0),
+    heartRate: 100,
+  }
 }
 
 /** `settings` with the minimap at `size` (and without its north arrow when `arrow` is false). */
@@ -185,7 +207,12 @@ function drawProfileChart(p: Painter, frame: OverlayFrame, box: Rect, look: Prof
 function weatherWords(frame: OverlayFrame): string {
   const w = frame.weather
   if (!w) return ''
-  return t('overlay.draw.weatherWords', { condition: w.condition.label, temperature: formatNumber(w.temperatureC), speed: formatNumber(w.windSpeedKmh), dir: w.windFrom }).trim()
+  return t('overlay.draw.weatherWords', {
+    condition: w.condition.label,
+    temperature: formatNumber(w.temperatureC),
+    speed: formatNumber(w.windSpeedKmh),
+    dir: w.windFrom,
+  }).trim()
 }
 
 /** Cap height centred on a line: the baseline for a text of `px` whose caps are centred on `middle`. */
@@ -263,7 +290,14 @@ function cinema(i: StructureInput): Structure {
   const weather = () => {
     const pw = of('weather')
     const s = settings.weather.size
-    const style: TextStyle = { family: pw.theme.bodyFamily, weight: pw.theme.labelWeight, sizePx: 1.5 * u * s, color: pw.theme.textSoft, uppercase: true, tracking: 0.2 }
+    const style: TextStyle = {
+      family: pw.theme.bodyFamily,
+      weight: pw.theme.labelWeight,
+      sizePx: 1.5 * u * s,
+      color: pw.theme.textSoft,
+      uppercase: true,
+      tracking: 0.2,
+    }
     const words = truncate(pw, weatherWords(frame), size.width / 2 - margin, style)
     fillText(pw, words, margin, baselineAt(topMiddle, style.sizePx), style)
   }
@@ -398,10 +432,10 @@ function journal(i: StructureInput): Structure {
     const w = frame.weather
     return w
       ? [
-        { label: t('overlay.draw.weatherRow.weather'), value: w.condition.label },
-        { label: t('overlay.draw.weatherRow.temperature'), value: `${formatNumber(w.temperatureC)} °C` },
-        { label: t('overlay.draw.weatherRow.wind'), value: `${formatNumber(w.windSpeedKmh)} km/h ${w.windFrom}`.trim() },
-      ]
+          { label: t('overlay.draw.weatherRow.weather'), value: w.condition.label },
+          { label: t('overlay.draw.weatherRow.temperature'), value: `${formatNumber(w.temperatureC)} °C` },
+          { label: t('overlay.draw.weatherRow.wind'), value: `${formatNumber(w.windSpeedKmh)} km/h ${w.windFrom}`.trim() },
+        ]
       : []
   }
 
@@ -435,7 +469,8 @@ function journal(i: StructureInput): Structure {
   const closingBody = () => {
     const pe = of('end')
     let y = bodyTop
-    for (const { label, text } of cardStats(frame.track.stats, cardFigures('end', settings.end, frame.track.stats.outings !== undefined))) y += drawRow(pe, { label, value: `${text.value} ${text.unit}`.trim() }, x0, y, innerW, settings.end.size)
+    for (const { label, text } of cardStats(frame.track.stats, cardFigures('end', settings.end, frame.track.stats.outings !== undefined)))
+      y += drawRow(pe, { label, value: `${text.value} ${text.unit}`.trim() }, x0, y, innerW, settings.end.size)
     const weather = endLine(settings.end, frame.track.stats.weather)
     if (!weather) return
     const style: TextStyle = { family: theme.bodyFamily, weight: theme.labelWeight, sizePx: 1.7 * u * settings.end.size, color: theme.textSoft }
@@ -551,7 +586,14 @@ function tableau(i: StructureInput): Structure {
     const base = 8 * u * s
     const widestRun = Math.max(...cells.map((c) => Math.max(runWidth(base, c.template), runWidth(base, c.text))))
     const px = Math.min(base, (base * 0.9 * cellW) / widestRun)
-    const label: TextStyle = { family: t.bodyFamily, weight: t.labelWeight, sizePx: Math.min(1.6 * u * s, px * 0.22), color: t.textSoft, uppercase: t.labelUppercase, tracking: t.labelTracking }
+    const label: TextStyle = {
+      family: t.bodyFamily,
+      weight: t.labelWeight,
+      sizePx: Math.min(1.6 * u * s, px * 0.22),
+      color: t.textSoft,
+      uppercase: t.labelUppercase,
+      tracking: t.labelTracking,
+    }
     const top = bandY + edge + 1 * u
     const room = bandH - edge - 1 * u - 3.4 * u
     const block = px * 0.74 + 1.3 * u * s + label.sizePx * 0.74
@@ -571,7 +613,14 @@ function tableau(i: StructureInput): Structure {
     const pt = of('title')
     const s = settings.title.size
     const text = openingText(frame, settings)
-    const style: TextStyle = { family: pt.theme.titleFamily, weight: pt.theme.titleWeight, sizePx: 4.6 * u * s, color: pt.theme.text, uppercase: pt.theme.titleUppercase, tracking: 0.04 }
+    const style: TextStyle = {
+      family: pt.theme.titleFamily,
+      weight: pt.theme.titleWeight,
+      sizePx: 4.6 * u * s,
+      color: pt.theme.text,
+      uppercase: pt.theme.titleUppercase,
+      tracking: 0.04,
+    }
     const padX = 3 * u * s
     // two lines at most, the second cut with an ellipsis
     const maxW = W * 0.6 - 2 * padX
@@ -585,7 +634,14 @@ function tableau(i: StructureInput): Structure {
     ctx.fillRect(0, y, blockW, blockH)
     lines.forEach((line, k) => fillText(pt, line, padX, baselineAt(y + lineH * (k + 0.5), style.sizePx), style))
     if (!text.subtitle) return
-    const sub: TextStyle = { family: pt.theme.bodyFamily, weight: pt.theme.labelWeight, sizePx: 1.8 * u * s, color: pt.theme.text, uppercase: true, tracking: 0.14 }
+    const sub: TextStyle = {
+      family: pt.theme.bodyFamily,
+      weight: pt.theme.labelWeight,
+      sizePx: 1.8 * u * s,
+      color: pt.theme.text,
+      uppercase: true,
+      tracking: 0.14,
+    }
     const line = truncate(pt, text.subtitle, W * 0.6 - 2 * padX, sub)
     const subH = sub.sizePx * 1.9
     ctx.fillStyle = bandFill
@@ -598,7 +654,14 @@ function tableau(i: StructureInput): Structure {
     const pm = of('minimap')
     const s = settings.minimap.size
     // no accent bar, no panel of its own: the filled circle is the background (a panel inside showed as a rectangle)
-    const flat: Painter = { ...pm, theme: { ...pm.theme, accentBar: 0, panel: pm.theme.panel && { ...pm.theme.panel, radius: 0, fill: 'transparent', stroke: undefined, shadow: undefined } } }
+    const flat: Painter = {
+      ...pm,
+      theme: {
+        ...pm.theme,
+        accentBar: 0,
+        panel: pm.theme.panel && { ...pm.theme.panel, radius: 0, fill: 'transparent', stroke: undefined, shadow: undefined },
+      },
+    }
     const first = minimapWidget(flat, frame, withMinimap(settings, s, false), live, markerColor)
     if (!first) return
     const radius = 10 * u * s

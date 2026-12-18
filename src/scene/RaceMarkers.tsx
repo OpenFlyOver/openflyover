@@ -15,7 +15,21 @@ import type { Group, Sprite } from 'three'
 import { pathHeightM, type HeightSampler } from '../flyover/flights'
 import { raceAt } from '../flyover/race'
 import { useAppStore } from '../state/store'
-import { MODEL_BALLS, MODEL_REST_PHASE, figureHeading, litColor, markerLook, markerRadius, MARKER_DEPTH_PULL_M, pastViewAt, placeMarker, pullMarkerForward, racerMarkerColors, releaseMarkerTexture, trackDirection } from './markerSprite'
+import {
+  MODEL_BALLS,
+  MODEL_REST_PHASE,
+  figureHeading,
+  litColor,
+  markerLook,
+  markerRadius,
+  MARKER_DEPTH_PULL_M,
+  pastViewAt,
+  placeMarker,
+  pullMarkerForward,
+  racerMarkerColors,
+  releaseMarkerTexture,
+  trackDirection,
+} from './markerSprite'
 import { FIGURE_TURN_S, figureStride } from './markerSettings'
 import { createMarkerModel, disposeMarkerModel, hasMarkerModel, standModel } from './markerModels'
 import type { MarkerModel } from './markerModels'
@@ -129,13 +143,7 @@ export function RaceMarkers() {
       <group ref={modelGroupRef} name="race-marker-models" />
       {tracks.slice(1).map((track, i) => (
         // over the terrain, under the lead marker (renderOrder 2)
-        <sprite
-          key={track.id}
-          name={`race-marker-${track.id}`}
-          visible={false}
-          renderOrder={1.5}
-          ref={markerRefs[i]}
-        >
+        <sprite key={track.id} name={`race-marker-${track.id}`} visible={false} renderOrder={1.5} ref={markerRefs[i]}>
           <spriteMaterial depthWrite={false} />
         </sprite>
       ))}

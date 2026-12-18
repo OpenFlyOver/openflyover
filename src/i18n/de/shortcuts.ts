@@ -26,14 +26,16 @@ const messages: Messages['shortcuts'] = {
   'label.redo': 'Wiederholen',
   'label.nudge': 'Ausgewählten Block um eine Sekunde verschieben (Umschalt: um eine Zehntelsekunde)',
   'label.magnet': 'Einrasten während des Ziehens umkehren (Zeitleiste und Vorschau)',
-  'label.marquee': 'Mehrere Keyframes auswählen: Strg + Ziehen auf dem Hintergrund der Spuren (Strg + Klick auf einen Key: hinzufügen oder entfernen), dann gemeinsam verschieben oder löschen',
+  'label.marquee':
+    'Mehrere Keyframes auswählen: Strg + Ziehen auf dem Hintergrund der Spuren (Strg + Klick auf einen Key: hinzufügen oder entfernen), dann gemeinsam verschieben oder löschen',
   'label.add-stop': 'Stopp an der Position des Markers hinzufügen',
   'label.add-text': 'Text am Abspielkopf hinzufügen',
   'label.remove': 'Ausgewählten Block löschen',
   'label.duplicate': 'Den gewählten Text oder das gewählte Foto direkt danach duplizieren',
   'label.split': 'Den gewählten Text oder das gewählte Foto am Abspielkopf teilen',
   'label.scroll': 'Die vergrößerte Zeitleiste verschieben (der Abspielkopf bleibt bei der Wiedergabe im Bild)',
-  'label.pick-blocks': 'Strg + Klick auf einen Text, ein Foto oder ein Musikstück: zur Auswahl hinzufügen oder herausnehmen; Ziehen verschiebt die ganze Gruppe',
+  'label.pick-blocks':
+    'Strg + Klick auf einen Text, ein Foto oder ein Musikstück: zur Auswahl hinzufügen oder herausnehmen; Ziehen verschiebt die ganze Gruppe',
   'label.copy-paste': 'Die gewählten Blöcke (Texte, Fotos, Musik) kopieren · am Abspielkopf einfügen, mit ihren Abständen',
   'label.ripple': 'Umschalt + Entf: löschen und die Lücke schließen · Umschalt + Rand eines Blocks ziehen: die folgenden folgen',
   'label.zoom-selection': 'Die Zeitleiste auf den gewählten Block zoomen (oder den Wiedergabebereich, oder den ganzen Film)',

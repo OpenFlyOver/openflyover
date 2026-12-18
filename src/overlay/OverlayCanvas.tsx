@@ -99,7 +99,7 @@ function OverlayPreview() {
     const selectedBox = () => {
       const { filmSelection } = useAppStore.getState()
       if (selectedId) return boxes.find((b) => b.id === selectedId)
-      return filmSelection === null ? undefined : boxes.find((b) => (b.id === `media:${filmSelection}` || b.id === `text:${filmSelection}`))
+      return filmSelection === null ? undefined : boxes.find((b) => b.id === `media:${filmSelection}` || b.id === `text:${filmSelection}`)
     }
     /** the offset of a box moved or resized, measured from the area the layout placed it in */
     const offsetOf = (anchor: OverlayAnchor, box: DrawnWidget, moved: Rect) => {
@@ -109,12 +109,27 @@ function OverlayPreview() {
     }
     // the app's own selection look (the timeline's selected block): a thin ring round the box, a round handle at its corner
     const ring = document.createElement('div')
-    Object.assign(ring.style, { position: 'absolute', display: 'none', boxSizing: 'border-box', border: '1.5px solid var(--color-accent-light)', borderRadius: '4px', pointerEvents: 'none' })
+    Object.assign(ring.style, {
+      position: 'absolute',
+      display: 'none',
+      boxSizing: 'border-box',
+      border: '1.5px solid var(--color-accent-light)',
+      borderRadius: '4px',
+      pointerEvents: 'none',
+    })
     // a 24 px hit area for touch round a 10 px dot
     const handle = document.createElement('div')
     Object.assign(handle.style, { position: 'absolute', display: 'none', width: '24px', height: '24px', cursor: 'nwse-resize', touchAction: 'none' })
     const dot = document.createElement('div')
-    Object.assign(dot.style, { position: 'absolute', inset: '7px', boxSizing: 'border-box', borderRadius: '50%', background: '#fff', border: '1.5px solid var(--color-accent-light)', boxShadow: 'var(--shadow-pop)' })
+    Object.assign(dot.style, {
+      position: 'absolute',
+      inset: '7px',
+      boxSizing: 'border-box',
+      borderRadius: '50%',
+      background: '#fff',
+      border: '1.5px solid var(--color-accent-light)',
+      boxShadow: 'var(--shadow-pop)',
+    })
     handle.appendChild(dot)
     ring.setAttribute('aria-hidden', 'true')
     handle.setAttribute('aria-hidden', 'true')
@@ -149,7 +164,17 @@ function OverlayPreview() {
       frosted.forEach((r, i) => {
         const el = (host.children[i] as HTMLElement | undefined) ?? host.appendChild(document.createElement('div'))
         const blur = `blur(${r.blur / 2 / scale}px)`
-        Object.assign(el.style, { position: 'absolute', left: `${r.x / scale}px`, top: `${r.y / scale}px`, width: `${r.width / scale}px`, height: `${r.height / scale}px`, borderRadius: `${r.radius / scale}px`, opacity: String(r.opacity), backdropFilter: blur, webkitBackdropFilter: blur })
+        Object.assign(el.style, {
+          position: 'absolute',
+          left: `${r.x / scale}px`,
+          top: `${r.y / scale}px`,
+          width: `${r.width / scale}px`,
+          height: `${r.height / scale}px`,
+          borderRadius: `${r.radius / scale}px`,
+          opacity: String(r.opacity),
+          backdropFilter: blur,
+          webkitBackdropFilter: blur,
+        })
       })
       frosted.length = 0
     }
@@ -184,7 +209,14 @@ function OverlayPreview() {
       const video = (item: FilmMedia, clipS: number) => videos.frame(item, clipS, sound, clipRateAt(item, data.whole.path, clockRef.current, time.timeS))
       // a box being dragged or resized is drawn at its provisional place, over the settings
       const shown = withPlacementPatch(override, overlay, overlayExtras(time, playback.progress))
-      boxes = drawOverlay(ctx, frame, shown.overlay, { width, height }, { logos: logos.logos(), ...photoAssets(), video, cardImage }, { ...shown.extras, frost: (rect) => frosted.push(rect) })
+      boxes = drawOverlay(
+        ctx,
+        frame,
+        shown.overlay,
+        { width, height },
+        { logos: logos.logos(), ...photoAssets(), video, cardImage },
+        { ...shown.extras, frost: (rect) => frosted.push(rect) },
+      )
       syncFrost(pixelW / width)
       // clips not drawn by this frame are paused
       videos.settle()
@@ -216,7 +248,15 @@ function OverlayPreview() {
       const at = pointAt(e)
       return boxAt(boxes, at.x, at.y)
     }
-    let gesture: { kind: 'move' | 'resize'; pointerId: number; target: HTMLElement; from: Point; box: DrawnWidget; placement: Placement; guides: Guides } | null = null
+    let gesture: {
+      kind: 'move' | 'resize'
+      pointerId: number
+      target: HTMLElement
+      from: Point
+      box: DrawnWidget
+      placement: Placement
+      guides: Guides
+    } | null = null
     const begin = (e: PointerEvent, kind: 'move' | 'resize', box: DrawnWidget, target: HTMLElement) => {
       const placement = placementOf(box.id, useAppStore.getState().settings)
       if (!placement) return
@@ -224,7 +264,7 @@ function OverlayPreview() {
       e.preventDefault()
       target.setPointerCapture(e.pointerId)
       // what the box can snap to: taken once, from the frame under the press
-      const margin = (useAppStore.getState().settings.video.margins === false ? EDGE_MARGIN : SAFE_MARGIN)
+      const margin = useAppStore.getState().settings.video.margins === false ? EDGE_MARGIN : SAFE_MARGIN
       const [width, height] = [canvas.clientWidth, canvas.clientHeight]
       const safe = { x: width * margin, y: height * margin, w: width * (1 - 2 * margin), h: height * (1 - 2 * margin) }
       const others = boxes.filter((b) => b.id !== box.id && DRAGGABLE_ID.test(b.id))
@@ -284,7 +324,10 @@ function OverlayPreview() {
       if (commit && done) {
         const edit = placementOf(done.id, useAppStore.getState().settings)?.edit(done.patch)
         if (edit && 'film' in edit) editFilm((f) => ({ film: edit.film(f) }))
-        else if (edit) getSettingsHistory().transaction(() => Object.entries(edit.settings).forEach(([key, value]) => useAppStore.getState().setSetting(key as keyof Settings, value as never)))
+        else if (edit)
+          getSettingsHistory().transaction(() =>
+            Object.entries(edit.settings).forEach(([key, value]) => useAppStore.getState().setSetting(key as keyof Settings, value as never)),
+          )
       }
       schedule()
     }

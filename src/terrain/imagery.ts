@@ -226,7 +226,8 @@ function cutWhite(bitmap: ImageBitmap): CompositeCanvas {
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x
-      cut[i] = white[i] || (x > 0 && white[i - 1]) || (x < width - 1 && white[i + 1]) || (y > 0 && white[i - width]) || (y < height - 1 && white[i + width]) ? 1 : 0
+      cut[i] =
+        white[i] || (x > 0 && white[i - 1]) || (x < width - 1 && white[i + 1]) || (y > 0 && white[i - width]) || (y < height - 1 && white[i + width]) ? 1 : 0
     }
   }
   // share of cut pixels around each one (a box of 2 × CUT_FEATHER_PX): 1/2 at the edge of the cut, 0 farther than CUT_FEATHER_PX
@@ -299,7 +300,14 @@ const SEA_LOWEST_KEPT = 64
 const seaLowest = new Map<string, Promise<Float32Array | null>>()
 
 /** Lowest height of each of the 8 × 8 z12 tiles of coarse tile (z, x, y); null when the tile cannot be had. */
-function lowestHeights(z: number, x: number, y: number, fetcher: TileFetcher, priority: number | undefined, signal: AbortSignal | undefined): Promise<Float32Array | null> {
+function lowestHeights(
+  z: number,
+  x: number,
+  y: number,
+  fetcher: TileFetcher,
+  priority: number | undefined,
+  signal: AbortSignal | undefined,
+): Promise<Float32Array | null> {
   const id = `${z}/${x}/${y}`
   let lowest = seaLowest.get(id)
   if (lowest) {

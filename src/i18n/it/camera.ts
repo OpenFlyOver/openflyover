@@ -55,7 +55,10 @@ const messages: Messages['camera'] = {
   'panel.preset': 'Preset',
   'panel.camera': 'Camera',
   'panel.durationSection': 'Durata e ritmo',
-  'panel.keyed': { one: '{count} keyframe della camera (corsia «Inquadrature») guida la vista: queste impostazioni valgono per il resto del film.', other: '{count} keyframe della camera (corsia «Inquadrature») guidano la vista: queste impostazioni valgono prima e dopo.' },
+  'panel.keyed': {
+    one: '{count} keyframe della camera (corsia «Inquadrature») guida la vista: queste impostazioni valgono per il resto del film.',
+    other: '{count} keyframe della camera (corsia «Inquadrature») guidano la vista: queste impostazioni valgono prima e dopo.',
+  },
   'slider.distance': 'Distanza',
   'slider.distanceTip': 'Multiplo della distanza automatica, scelta in base alla lunghezza della traccia.',
   'slider.pitch': 'Inclinazione',
@@ -83,7 +86,11 @@ const messages: Messages['camera'] = {
   'duration.noStops': 'nessuna sosta',
   'duration.stops': { one: '{count} sosta', other: '{count} soste' },
   'duration.film': 'Film: {duration} · {stops}',
-  'duration.timedStages': { one: '{count} tappa con durata fissata (inspector della tappa): le altre mantengono la loro parte della durata del sorvolo, il film cambia della differenza', other: '{count} tappe con durata fissata (inspector della tappa): le altre mantengono la loro parte della durata del sorvolo, il film cambia della differenza' },
+  'duration.timedStages': {
+    one: '{count} tappa con durata fissata (inspector della tappa): le altre mantengono la loro parte della durata del sorvolo, il film cambia della differenza',
+    other:
+      '{count} tappe con durata fissata (inspector della tappa): le altre mantengono la loro parte della durata del sorvolo, il film cambia della differenza',
+  },
   'pacing.keep': 'Mantieni la durata del sorvolo',
   'pacing.keepHint': 'Selezionato, il sorvolo dura esattamente la durata impostata: accelera per assorbire soste e rallentamenti.',
   'shot.hint': 'Stile, durata e taglio di ogni inquadratura si impostano nel suo pannello, o dal suo blocco sulla corsia «Inquadrature».',

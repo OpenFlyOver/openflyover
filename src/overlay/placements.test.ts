@@ -15,7 +15,8 @@ const apply = (edit: PlacementEdit) => ('film' in edit ? edit.film(settings.film
 
 describe('DRAGGABLE_ID', () => {
   it('names the cards, texts, logos, day cards, legend and placed widgets only', () => {
-    for (const id of ['media:a', 'text:b', 'logo0', 'logo12', 'day', 'legend', 'counters', 'weather', 'minimap', 'title']) expect(DRAGGABLE_ID.test(id), id).toBe(true)
+    for (const id of ['media:a', 'text:b', 'logo0', 'logo12', 'day', 'legend', 'counters', 'weather', 'minimap', 'title'])
+      expect(DRAGGABLE_ID.test(id), id).toBe(true)
     for (const id of ['logo', 'dayx', 'texts', 'stage']) expect(DRAGGABLE_ID.test(id), id).toBe(false)
   })
 })
@@ -36,7 +37,13 @@ describe('placementOf', () => {
   })
 
   it('a logo by its number, and none beyond the logos there are', () => {
-    const withLogo = { ...settings, overlay: { ...settings.overlay, logos: [{ ...DEFAULT_SETTINGS.overlay.logos[0] ?? { enabled: true, anchor: 'top-right', size: 1, opacity: 1, image: '' } }] } } as typeof settings
+    const withLogo = {
+      ...settings,
+      overlay: {
+        ...settings.overlay,
+        logos: [{ ...(DEFAULT_SETTINGS.overlay.logos[0] ?? { enabled: true, anchor: 'top-right', size: 1, opacity: 1, image: '' }) }],
+      },
+    } as typeof settings
     const { overlay } = apply(placementOf('logo0', withLogo)!.edit({ size: 0.5 })) as Pick<typeof settings, 'overlay'>
     expect(overlay.logos[0].size).toBe(0.5)
     expect(placementOf('logo5', withLogo)).toBeNull()

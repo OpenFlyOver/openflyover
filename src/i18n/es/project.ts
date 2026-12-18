@@ -3,7 +3,8 @@ import type { Messages } from '../messages'
 const messages: Messages['project'] = {
   'doc.defaultName': 'Sin título',
   'doc.versionInvalid': 'Proyecto no válido: falta el número de versión («version») o es incorrecto.',
-  'doc.versionNewer': 'Este proyecto usa el formato v{version}, más reciente que el de esta versión de OpenFlyover (v{target}). Actualiza la aplicación para abrirlo.',
+  'doc.versionNewer':
+    'Este proyecto usa el formato v{version}, más reciente que el de esta versión de OpenFlyover (v{target}). Actualiza la aplicación para abrirlo.',
   'doc.migrateFailed': 'No se puede convertir este proyecto del formato v{from} al v{to}.',
   'doc.segmentInvalid': '{where}: segmento no válido.',
   'doc.columnsMissing': '{where}: faltan las columnas «lon» y «lat» o tienen longitudes distintas.',
@@ -126,7 +127,10 @@ const messages: Messages['project'] = {
   'panel.importPresets': 'Importar preajustes…',
   'panel.presetsFilter': 'Preajustes de OpenFlyover',
   'panel.presetsImported': { one: '{count} preajuste importado', other: '{count} preajustes importados' },
-  'panel.presetsImportedReplacing': { one: '{count} preajuste importado, sustituye al del mismo nombre', other: '{count} preajustes importados, sustituyen a los del mismo nombre' },
+  'panel.presetsImportedReplacing': {
+    one: '{count} preajuste importado, sustituye al del mismo nombre',
+    other: '{count} preajustes importados, sustituyen a los del mismo nombre',
+  },
   'presets.scope.tout': 'Todos los ajustes',
   'presets.scope.carte': 'Mapa y ambiente (mapa, relieve, nubes, colores, objetivo)',
   'presets.scope.trace': 'Track y marcador',

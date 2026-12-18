@@ -239,7 +239,9 @@ export function buildFilmClock(input: FilmClockInput): FilmClock {
   const pauses: (FlightStop & { stop?: FilmStop; night?: FlightNight; junction?: JunctionInput; recapOf?: JunctionInput })[] = [
     ...input.stops.map((stop) => ({ atM: stop.atM, durationS: stop.durationS, stop })),
     ...(input.nights ?? []).map((night) => ({ atM: night.atM, durationS: nightPauseS(night), extra: true, night })),
-    ...(input.junctions ?? []).filter((j) => j.holdS > 0).map((junction) => ({ atM: junction.atM, durationS: junction.holdS, extra: true, junction, night: junction.night })),
+    ...(input.junctions ?? [])
+      .filter((j) => j.holdS > 0)
+      .map((junction) => ({ atM: junction.atM, durationS: junction.holdS, extra: true, junction, night: junction.night })),
     ...(input.junctions ?? [])
       .filter((j) => j.recap && !j.night)
       .map((recapOf) => ({ atM: Math.max(0, recapOf.atM - RECAP_LEAD_M), durationS: RECAP_S, extra: true, recapOf })),
@@ -280,8 +282,7 @@ export function buildFilmClock(input: FilmClockInput): FilmClock {
 
   // without track (no length) the portions have no place in the flight
   const flightTimeOf = (atM: number) => openingS + flight.timeAtProgress(Math.min(1, atM / input.lengthM))
-  const clockSpeeds: ClockSpeed[] =
-    input.lengthM > 0 ? speeds.map((s) => ({ ...s, startS: flightTimeOf(s.fromM), endS: flightTimeOf(s.toM) })) : []
+  const clockSpeeds: ClockSpeed[] = input.lengthM > 0 ? speeds.map((s) => ({ ...s, startS: flightTimeOf(s.fromM), endS: flightTimeOf(s.toM) })) : []
   const cameraKeys: ClockCameraKey[] =
     input.lengthM > 0 ? [...(input.cameraKeys ?? [])].sort((a, b) => a.atM - b.atM).map((k) => ({ ...k, timeS: flightTimeOf(k.atM) })) : []
   const paramKeys: ClockParamKey[] =
@@ -310,7 +311,7 @@ export function buildFilmClock(input: FilmClockInput): FilmClock {
   const days: ClockDay[] =
     input.lengthM > 0
       ? (input.days ?? []).map((day, k) => {
-          const night = k === 0 ? null : nights.find((n) => localDate(n.sunriseMs, input.utcOffsetMin) === day.date) ?? null
+          const night = k === 0 ? null : (nights.find((n) => localDate(n.sunriseMs, input.utcOffsetMin) === day.date) ?? null)
           const reachedS = timeAtProgress(k === 0 ? 0 : day.startM / input.lengthM)
           const view = night !== null && input.dayView === true
           const cardS = night ? (view ? night.holdStartS : Math.max(reachedS, night.holdEndS)) : reachedS

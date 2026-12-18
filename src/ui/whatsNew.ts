@@ -23,11 +23,51 @@ export const WHATS_NEW: readonly NewsVersion[] = [
   {
     version: '1.0',
     items: [
-      { icon: 'mountain', get title() { return t('news.v10.film.title') }, get text() { return t('news.v10.film.text') } },
-      { icon: 'clapperboard', get title() { return t('news.v10.timeline.title') }, get text() { return t('news.v10.timeline.text') } },
-      { icon: 'cloud-sun', get title() { return t('news.v10.light.title') }, get text() { return t('news.v10.light.text') } },
-      { icon: 'layers', get title() { return t('news.v10.overlay.title') }, get text() { return t('news.v10.overlay.text') } },
-      { icon: 'download', get title() { return t('news.v10.export.title') }, get text() { return t('news.v10.export.text') } },
+      {
+        icon: 'mountain',
+        get title() {
+          return t('news.v10.film.title')
+        },
+        get text() {
+          return t('news.v10.film.text')
+        },
+      },
+      {
+        icon: 'clapperboard',
+        get title() {
+          return t('news.v10.timeline.title')
+        },
+        get text() {
+          return t('news.v10.timeline.text')
+        },
+      },
+      {
+        icon: 'cloud-sun',
+        get title() {
+          return t('news.v10.light.title')
+        },
+        get text() {
+          return t('news.v10.light.text')
+        },
+      },
+      {
+        icon: 'layers',
+        get title() {
+          return t('news.v10.overlay.title')
+        },
+        get text() {
+          return t('news.v10.overlay.text')
+        },
+      },
+      {
+        icon: 'download',
+        get title() {
+          return t('news.v10.export.title')
+        },
+        get text() {
+          return t('news.v10.export.text')
+        },
+      },
     ],
   },
 ]

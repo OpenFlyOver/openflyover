@@ -37,7 +37,7 @@ describe('film clock — phases', () => {
     expect(clock.totalTime()).toBeCloseTo(6 + D + 6 + 4, 9)
     // stops sorted by position, placed in film time (opening included)
     expect(clock.stops.map((s) => s.id)).toEqual(['a', 'b'])
-    expect(clock.stops[0].holdStartS).toBeCloseTo(6 + 2000 / L * D + PAUSE_EASE_S / 2, 9)
+    expect(clock.stops[0].holdStartS).toBeCloseTo(6 + (2000 / L) * D + PAUSE_EASE_S / 2, 9)
   })
 
   it('states: progress 0 in the opening, 1 in the closing, the stop window as its own phase', () => {
@@ -104,7 +104,10 @@ describe('film clock — cuts between stages « À la suite »', () => {
 })
 
 describe('film clock — speed portions', () => {
-  const speeds = [{ id: 'speed-1', fromM: 6000, toM: 8000, factor: 0.5 }, { id: 'speed-2', fromM: 1000, toM: 3000, factor: 2 }]
+  const speeds = [
+    { id: 'speed-1', fromM: 6000, toM: 8000, factor: 0.5 },
+    { id: 'speed-2', fromM: 1000, toM: 3000, factor: 2 },
+  ]
   const clock = clockOf({ speeds, stops: [stop('a', 2000, 2)] })
 
   it('placed in film time by position; the flight follows the factor; same as the bare flight pacing', () => {
@@ -115,7 +118,13 @@ describe('film clock — speed portions', () => {
     expect(fast.endS).toBeGreaterThan(clock.stops[0].endS)
     expect(slow.startS).toBe(clock.timeAtProgress(0.6))
     expect(slow.endS).toBe(clock.timeAtProgress(0.8))
-    const flight = flightPacing(L, D, OFF, [{ atM: 2000, durationS: 2 }], [...speeds].sort((a, b) => a.fromM - b.fromM))
+    const flight = flightPacing(
+      L,
+      D,
+      OFF,
+      [{ atM: 2000, durationS: 2 }],
+      [...speeds].sort((a, b) => a.fromM - b.fromM),
+    )
     expect(clock.flightS).toBe(flight.totalTime())
     for (let t = 0; t <= clock.totalTime(); t += 0.3) expect(clock.progressAtTime(t)).toBe(flight.progressAtTime(t - 6))
   })
@@ -144,9 +153,7 @@ describe('film clock — equivalence with the pacing', () => {
     points.push({ lon: 6.8, lat: 45.8 + d / M_PER_DEG_LAT, ele })
   }
   const track: Track = buildTrack({ name: 'test', source: 'gpx', segments: [{ points }] })
-  const landmarks: Landmark[] = [
-    { id: 'node/1', kind: 'pass', name: 'Col', lon: 6.8, lat: 45.8, distanceM: 20, alongM: 1500, priority: 10, text: 'Col' },
-  ]
+  const landmarks: Landmark[] = [{ id: 'node/1', kind: 'pass', name: 'Col', lon: 6.8, lat: 45.8, distanceM: 20, alongM: 1500, priority: 10, text: 'Col' }]
   const noShots: Film = { ...GENERATED, opening: NONE, closing: NONE }
   /** the flight pacing with the stops the film generates at the landmarks */
   const pacingOf = (pacing: PacingSettings) => flightPacing(track.stats.distanceM, D, pacing, filmStops(GENERATED, { track, landmarks }))
@@ -286,7 +293,10 @@ describe('film clock — three days À la suite with nights', () => {
 
   it('the night between two days is at the cut: the junction passes it, once (the film is as long as before the junctions)', () => {
     const clock = clockOfFilm(nightsOn)
-    expect(clock.junctions.map((j) => [j.kind, j.holdS])).toEqual([['nuit', parts], ['nuit', parts]])
+    expect(clock.junctions.map((j) => [j.kind, j.holdS])).toEqual([
+      ['nuit', parts],
+      ['nuit', parts],
+    ])
     expect(clock.nights.map((n) => n.holdStartS)).toEqual(clock.junctions.map((j) => j.holdStartS))
     // a cut that does not pass the night is a cut, the nights on or not: the film is shorter by the two nights
     const cut = { kind: 'coupe' as const, holdS: 0, card: true, night: false }
@@ -296,15 +306,26 @@ describe('film clock — three days À la suite with nights', () => {
 
   it('a junction that chose another transition replaces the night; the default « Nuit » keeps it with the nights off, a default fade does not', () => {
     const chosen = clockOfFilm(withJunction(nightsOn, sequence.stageIds[0], { kind: 'fondu-blanc', holdS: 2, night: false }))
-    expect(chosen.junctions.map((j) => [j.kind, j.holdS])).toEqual([['fondu-blanc', 2], ['nuit', parts]])
+    expect(chosen.junctions.map((j) => [j.kind, j.holdS])).toEqual([
+      ['fondu-blanc', 2],
+      ['nuit', parts],
+    ])
     expect(chosen.nights).toHaveLength(1)
     const off = clockOfFilm(nightsOff)
-    expect(off.junctions.map((j) => [j.kind, j.holdS])).toEqual([['nuit', parts], ['nuit', parts]])
+    expect(off.junctions.map((j) => [j.kind, j.holdS])).toEqual([
+      ['nuit', parts],
+      ['nuit', parts],
+    ])
     const fades = clockOfFilm({ ...nightsOn, junctionDefault: { kind: 'fondu-noir', holdS: 1.5, card: true, night: false } })
-    expect(fades.junctions.map((j) => [j.kind, j.holdS])).toEqual([['fondu-noir', 1.5], ['fondu-noir', 1.5]])
+    expect(fades.junctions.map((j) => [j.kind, j.holdS])).toEqual([
+      ['fondu-noir', 1.5],
+      ['fondu-noir', 1.5],
+    ])
     expect(fades.nights).toEqual([])
     // « Nuit » asked for over a default fade: that junction passes the night
-    const one = withJunction({ ...nightsOff, junctionDefault: { kind: 'fondu-noir', holdS: 1.5, card: true, night: false } }, sequence.stageIds[1], { night: true })
+    const one = withJunction({ ...nightsOff, junctionDefault: { kind: 'fondu-noir', holdS: 1.5, card: true, night: false } }, sequence.stageIds[1], {
+      night: true,
+    })
     expect(clockOfFilm(one).junctions.map((j) => j.kind)).toEqual(['fondu-noir', 'nuit'])
   })
 })
@@ -345,7 +366,10 @@ describe('film clock — a duration per stage', () => {
     const clock = clockOfFilm(film)
     expect(stagesS(clock).map((s) => Math.round(s * 1e6) / 1e6)).toEqual([10, 30, 20])
     expect(clock.flightS).toBeCloseTo(60, 9)
-    expect(filmClockFor({ track: sequence.track, film, durationS: 300, pacing: OFF, cutsM: sequence.cutsM, stageIds: sequence.stageIds }).flightS).toBeCloseTo(60, 9)
+    expect(filmClockFor({ track: sequence.track, film, durationS: 300, pacing: OFF, cutsM: sequence.cutsM, stageIds: sequence.stageIds }).flightS).toBeCloseTo(
+      60,
+      9,
+    )
   })
 
   it('the stops of a stage are inside its duration, with or without « Garder la durée »; the holds of the junctions are not', () => {
@@ -362,7 +386,10 @@ describe('film clock — a duration per stage', () => {
 
   it('a stage with a stop inside a stage that is not set is left to the shared duration', () => {
     const stops = [stop('s1', sequence.stages[1].startM + 500, 4)]
-    const clock = clockOfFilm(withStageDuration({ ...DEFAULT_FILM, autoStops: false, stops, junctionDefault: cut.junctionDefault }, a, 20), { ...OFF, keepDuration: true })
+    const clock = clockOfFilm(withStageDuration({ ...DEFAULT_FILM, autoStops: false, stops, junctionDefault: cut.junctionDefault }, a, 20), {
+      ...OFF,
+      keepDuration: true,
+    })
     expect(stageFlightS(clock, 0)).toBeCloseTo(20, 6)
     // the two others share what is left of the duration, their stop squeezed in
     expect(stageFlightS(clock, 1) + stageFlightS(clock, 2)).toBeCloseTo(share[1] + share[2], 6)

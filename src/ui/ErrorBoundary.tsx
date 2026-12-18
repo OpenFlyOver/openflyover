@@ -20,9 +20,7 @@ interface State {
 
 function save(): void {
   // the project state may be the very thing that broke: say so instead of failing silently
-  saveProject().catch((err: unknown) =>
-    showToast({ kind: 'error', text: t('errors.boundary.saveFailed', { error: errorMessage(err) }) }),
-  )
+  saveProject().catch((err: unknown) => showToast({ kind: 'error', text: t('errors.boundary.saveFailed', { error: errorMessage(err) }) }))
 }
 
 /**
@@ -67,9 +65,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <pre className="whitespace-pre-wrap wrap-anywhere">{errorMessage(this.state.error)}</pre>
             </details>
             <div className="home-actions">
-              <Button onClick={save}>
-                {t('errors.boundary.save')}
-              </Button>
+              <Button onClick={save}>{t('errors.boundary.save')}</Button>
               <Button variant="primary" onClick={() => window.location.reload()}>
                 {t('errors.boundary.reload')}
               </Button>

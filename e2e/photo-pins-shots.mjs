@@ -92,7 +92,11 @@ try {
     const total = clock0.totalTime()
     const span = total - clock0.openingS - clock0.closingS
     const times = [0.15, 0.5, 0.85].map((k) => Math.round((clock0.openingS + span * k) * 10) / 10)
-    const added = addMedia(store.settings.film, 0, srcs.map((src) => ({ src })))
+    const added = addMedia(
+      store.settings.film,
+      0,
+      srcs.map((src) => ({ src })),
+    )
     const film = { ...added.film, media: added.film.media.map((m, i) => ({ ...m, startS: times[i], durationS: 6, layout: 'carte' })) }
     store.setSetting('film', film)
     return { total, times, openingS: clock0.openingS }
@@ -119,10 +123,16 @@ try {
   await shot('1-large.png')
   await goto(t2 - 5)
   await shot('2-approche.png')
-  await page.evaluate(() => { const st = window.__shots.store.getState(); st.setSetting('labels', { ...st.settings.labels, photoPins: false }) })
+  await page.evaluate(() => {
+    const st = window.__shots.store.getState()
+    st.setSetting('labels', { ...st.settings.labels, photoPins: false })
+  })
   await wait(3000)
   await shot('2b-approche-reglage-coupe.png')
-  await page.evaluate(() => { const st = window.__shots.store.getState(); st.setSetting('labels', { ...st.settings.labels, photoPins: true }) })
+  await page.evaluate(() => {
+    const st = window.__shots.store.getState()
+    st.setSetting('labels', { ...st.settings.labels, photoPins: true })
+  })
   await goto(t2 + 2)
   await shot('3-photo-sur-ecran.png')
   await goto(t2 + 6 + 8)
@@ -131,7 +141,11 @@ try {
   await shot('5-photo-1.png')
   // 9:16
   await page.setViewport({ width: WIDTH, height: 1900, deviceScaleFactor: 0.82 })
-  await page.evaluate(() => { const st = window.__shots.store.getState(); st.setSetting('video', { ...st.settings.video, aspect: '9:16' }); st.setFreeFraming(false) })
+  await page.evaluate(() => {
+    const st = window.__shots.store.getState()
+    st.setSetting('video', { ...st.settings.video, aspect: '9:16' })
+    st.setFreeFraming(false)
+  })
   await wait(2000)
   await goto(t2 + 2)
   await shot('6-vertical-9-16.png')

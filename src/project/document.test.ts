@@ -188,10 +188,7 @@ describe('serializeProject / parseProject', () => {
     })
     expect(loaded.settings).not.toHaveProperty('extra')
     expect(loaded.speed).toBe(1)
-    expect(loaded.warnings).toEqual([
-      'Réglages invalides remplacés par leur valeur par défaut : Carte.',
-      'Vitesse de lecture invalide : vitesse ×1 utilisée.',
-    ])
+    expect(loaded.warnings).toEqual(['Réglages invalides remplacés par leur valeur par défaut : Carte.', 'Vitesse de lecture invalide : vitesse ×1 utilisée.'])
   })
 
   it('reads « Couleurs vives » between 0 and 1, and opens a project without it at 100 %', () => {
@@ -249,7 +246,15 @@ describe('serializeProject / parseProject', () => {
     const old = { id: 'camera-1', atM: 2500, distance: 2.35, pitchDeg: 61.3, headingOffsetDeg: -170 }
     settings.film = { ...(settings.film as object), cameraKeys: [old] }
     expect(parseProject(JSON.stringify(d)).settings.film.cameraKeys).toEqual([old])
-    const taken = { id: 'camera-1', atM: 2500.123456, distance: 0.071234567, pitchDeg: 87.654321, headingOffsetDeg: 12.3456789, aimRightM: -31.25, aimAheadM: 4.5 }
+    const taken = {
+      id: 'camera-1',
+      atM: 2500.123456,
+      distance: 0.071234567,
+      pitchDeg: 87.654321,
+      headingOffsetDeg: 12.3456789,
+      aimRightM: -31.25,
+      aimAheadM: 4.5,
+    }
     const film = { ...SETTINGS.film, cameraKeys: [taken] }
     expect(parseProject(serializeProject({ ...STATE, settings: { ...SETTINGS, film } }, 'x')).settings.film.cameraKeys).toEqual([taken])
   })
@@ -278,7 +283,8 @@ describe('serializeProject / parseProject', () => {
   })
 
   it('migrates the transition of « À la suite » into the film’s default junction, once', () => {
-    const migrated = (race: object, film?: object) => sanitizeSettings({ race: { enabled: false, sync: 'elapsed', sequence: true, ...race }, ...(film && { film }) }).settings
+    const migrated = (race: object, film?: object) =>
+      sanitizeSettings({ race: { enabled: false, sync: 'elapsed', sequence: true, ...race }, ...(film && { film }) }).settings
     // a cut holds nothing, a fade the default hold; absent = the default (no junction default to store)
     expect(migrated({ stageTransition: 'coupe' }).film.junctionDefault).toEqual({ kind: 'coupe', holdS: 0, card: true })
     expect(migrated({ stageTransition: 'fondu-noir' }).film.junctionDefault).toEqual({ kind: 'fondu-noir', holdS: 1.5, card: true })
@@ -468,7 +474,10 @@ describe('serializeProject / parseProject', () => {
 
   it('round-trips the flights; an old project or a wrong list leaves the track on the ground', () => {
     // the second flight is one saved before the greatest height above the ground was kept
-    const flights = [{ startM: 100, endM: 900, offsetM: 12.5, maxHeightM: 340, maxHeightAtM: 500 }, { startM: 950, endM: 990, offsetM: 1 }]
+    const flights = [
+      { startM: 100, endM: 900, offsetM: 12.5, maxHeightM: 340, maxHeightAtM: 500 },
+      { startM: 950, endM: 990, offsetM: 1 },
+    ]
     const text = serializeProject({ ...STATE, tracks: [{ ...makeTrack('a', '#FF5A36'), flights }, makeTrack('b', '#5BC0EB')] }, 'x')
     const loaded = parseProject(text)
     expect(loaded.tracks[0].flights).toEqual(flights)
@@ -568,20 +577,31 @@ describe('migrateProject', () => {
     expect(film({ nights: { enabled: false } })).toEqual(fade)
     expect(film({})).toEqual(fade)
     // another default is kept as chosen; the transition a project kept in `race` is read as before
-    expect(film({ nights: { enabled: true }, junctionDefault: { kind: 'fondu-blanc', holdS: 2, card: false } })).toEqual({ kind: 'fondu-blanc', holdS: 2, card: false })
+    expect(film({ nights: { enabled: true }, junctionDefault: { kind: 'fondu-blanc', holdS: 2, card: false } })).toEqual({
+      kind: 'fondu-blanc',
+      holdS: 2,
+      card: false,
+    })
     expect(film({ nights: { enabled: true } }, { stageTransition: 'fondu-noir', stageCards: false })).toEqual({ ...fade, kind: 'nuit', card: false })
     expect(film({ nights: { enabled: true } }, { stageTransition: 'coupe' })).toEqual({ kind: 'coupe', holdS: 0, card: true })
   })
 
   it('v5: the titles of an overlay that was off are switched off; the automatic stops keep what the pacing made', () => {
-    const v4 = (settings: Record<string, unknown>) => (migrateProject({ version: 4, settings }, MIGRATIONS, 5) as { settings: Record<string, Record<string, unknown>> }).settings
+    const v4 = (settings: Record<string, unknown>) =>
+      (migrateProject({ version: 4, settings }, MIGRATIONS, 5) as { settings: Record<string, Record<string, unknown>> }).settings
     const titles = { title: { enabled: true, title: 'T' }, end: { enabled: true, title: 'F' } }
     expect(v4({ overlay: { enabled: false, ...titles } }).overlay).toMatchObject({ title: { enabled: false, title: 'T' }, end: { enabled: false } })
     expect(v4({ overlay: { enabled: true, ...titles } }).overlay).toMatchObject({ title: { enabled: true }, end: { enabled: true } })
     // « Repères » unticked under the pacing: there were no automatic stops
-    expect(v4({ film: { autoStops: true, autoMode: 'temps-forts', stops: [] }, pacing: { landmarks: false } }).film).toMatchObject({ autoStops: false, stops: [] })
+    expect(v4({ film: { autoStops: true, autoMode: 'temps-forts', stops: [] }, pacing: { landmarks: false } }).film).toMatchObject({
+      autoStops: false,
+      stops: [],
+    })
     // a « Longueur du ralenti » of its own: its grouping is kept
-    expect(v4({ film: { autoStops: true, autoMode: 'temps-forts' }, pacing: { landmarks: true, windowM: 3000 } }).film).toMatchObject({ autoStops: true, autoStopGroupM: 3000 })
+    expect(v4({ film: { autoStops: true, autoMode: 'temps-forts' }, pacing: { landmarks: true, windowM: 3000 } }).film).toMatchObject({
+      autoStops: true,
+      autoStopGroupM: 3000,
+    })
     expect(v4({ film: { autoStops: true, autoMode: 'temps-forts' }, pacing: { landmarks: true, windowM: 1000 } }).film).not.toHaveProperty('autoStopGroupM')
     // the films of before the timeline keep reading their pacing
     expect(v4({ film: { autoStops: true, autoMode: 'rythme' }, pacing: { landmarks: false } }).film).toMatchObject({ autoStops: true })
@@ -593,19 +613,34 @@ describe('migrateProject', () => {
     // 'nuit' was the default and a kind: a fade to black that passes the night; another kind did not pass it
     expect(v5({ junctionDefault: { kind: 'nuit', holdS: 2, card: true } }).junctionDefault).toEqual({ kind: 'fondu-noir', holdS: 2, card: true, night: true })
     expect(v5({ junctionDefault: { kind: 'coupe', holdS: 0, card: true } }).junctionDefault).toEqual({ kind: 'coupe', holdS: 0, card: true, night: false })
-    expect(v5({ junctions: [{ id: 'junction-a', afterTrackId: 'a', kind: 'nuit' }, { id: 'junction-b', afterTrackId: 'b', kind: 'fondu-blanc', holdS: 2 }, { id: 'junction-c', afterTrackId: 'c', card: { size: 2 } }] }).junctions).toEqual([
+    expect(
+      v5({
+        junctions: [
+          { id: 'junction-a', afterTrackId: 'a', kind: 'nuit' },
+          { id: 'junction-b', afterTrackId: 'b', kind: 'fondu-blanc', holdS: 2 },
+          { id: 'junction-c', afterTrackId: 'c', card: { size: 2 } },
+        ],
+      }).junctions,
+    ).toEqual([
       { id: 'junction-a', afterTrackId: 'a', kind: 'fondu-noir', night: true },
       { id: 'junction-b', afterTrackId: 'b', kind: 'fondu-blanc', holdS: 2, night: false },
       { id: 'junction-c', afterTrackId: 'c', card: { size: 2 } },
     ])
     expect(v5({})).not.toHaveProperty('junctionDefault')
     // the high view of the nights « À la suite » becomes « Revoir l'étape finie »
-    expect(v5({ dayCards: { view: true } }, { sequence: true }).junctionDefault).toEqual({ kind: 'fondu-noir', holdS: 1.5, card: true, night: true, recap: true })
+    expect(v5({ dayCards: { view: true } }, { sequence: true }).junctionDefault).toEqual({
+      kind: 'fondu-noir',
+      holdS: 1.5,
+      card: true,
+      night: true,
+      recap: true,
+    })
     expect(v5({ dayCards: { view: true } })).not.toHaveProperty('junctionDefault')
   })
 
   it('v7: the films saved before the timeline lose the stops that were the pauses of « Ralentir aux temps forts »', () => {
-    const v6 = (film: Record<string, unknown>) => (migrateProject({ version: 6, settings: { film } }) as { settings: { film: Record<string, unknown> } }).settings.film
+    const v6 = (film: Record<string, unknown>) =>
+      (migrateProject({ version: 6, settings: { film } }) as { settings: { film: Record<string, unknown> } }).settings.film
     expect(v6({ autoMode: 'rythme', autoStops: true, stops: [{ id: 'x' }] })).toMatchObject({ autoStops: false, stops: [] })
     expect(v6({ autoStops: true })).toMatchObject({ autoStops: false, stops: [] })
     // the stops of the film's own stay, and a film of the timeline generates its stops as before
@@ -614,15 +649,26 @@ describe('migrateProject', () => {
     expect(v6({ autoMode: 'temps-forts', autoStops: true, stops: [] })).toMatchObject({ autoStops: true })
   })
 
-  it('v8: a free position in pixels becomes a share of the safe area of the project\'s film, in every widget and logo', () => {
+  it("v8: a free position in pixels becomes a share of the safe area of the project's film, in every widget and logo", () => {
     const at = { x: 172.8, y: -97.2 }
     const placed = (anchor: string) => ({ enabled: true, anchor, size: 1, offset: at })
     const overlay = {
-      title: placed('center'), end: placed('center'), counters: placed('top-left'), profile: placed('top-right'), text: placed('bottom-left'),
-      weather: placed('top-left'), minimap: placed('bottom-right'), leaderboard: placed('middle-right'),
+      title: placed('center'),
+      end: placed('center'),
+      counters: placed('top-left'),
+      profile: placed('top-right'),
+      text: placed('bottom-left'),
+      weather: placed('top-left'),
+      minimap: placed('bottom-right'),
+      leaderboard: placed('middle-right'),
       logos: [placed('bottom-right'), { enabled: true, anchor: 'top-left', size: 1 }],
     }
-    const v7 = (video: object, o: object = overlay) => (migrateProject({ version: 7, settings: { video, overlay: o } }) as { settings: { overlay: Record<string, { free?: unknown; offset?: unknown }> & { logos: { free?: unknown; offset?: unknown }[] } } }).settings.overlay
+    const v7 = (video: object, o: object = overlay) =>
+      (
+        migrateProject({ version: 7, settings: { video, overlay: o } }) as {
+          settings: { overlay: Record<string, { free?: unknown; offset?: unknown }> & { logos: { free?: unknown; offset?: unknown }[] } }
+        }
+      ).settings.overlay
     // 1920 x 1080: the safe area is 1728 x 972
     const wide = v7({ aspect: '16:9', resolution: '1080p' })
     for (const key of ['title', 'end', 'counters', 'profile', 'text', 'weather', 'minimap', 'leaderboard'] as const) {
@@ -646,23 +692,31 @@ describe('migrateProject', () => {
 
   it('v4: a stage card keeps only what it changed, so it follows the common card', () => {
     const full = { enabled: true, durationS: 5, anchor: 'center', size: 1 }
-    const out = migrateProject({
-      version: 3,
-      settings: {
-        film: {
-          firstCard: { ...full, enabled: false },
-          junctions: [
-            { id: 'junction-a', afterTrackId: 'a', card: full },
-            { id: 'junction-b', afterTrackId: 'b', kind: 'coupe', holdS: 0, card: { ...full, size: 1.5, text: '{name}' } },
-          ],
+    const out = migrateProject(
+      {
+        version: 3,
+        settings: {
+          film: {
+            firstCard: { ...full, enabled: false },
+            junctions: [
+              { id: 'junction-a', afterTrackId: 'a', card: full },
+              { id: 'junction-b', afterTrackId: 'b', kind: 'coupe', holdS: 0, card: { ...full, size: 1.5, text: '{name}' } },
+            ],
+          },
         },
       },
-    }, MIGRATIONS, 4) as { settings: { film: Record<string, unknown> } }
+      MIGRATIONS,
+      4,
+    ) as { settings: { film: Record<string, unknown> } }
     expect(out.settings.film.firstCard).toEqual({ enabled: false })
     // a card that changed nothing is gone, and its junction with it; the other keeps its own fields
     expect(out.settings.film.junctions).toEqual([{ id: 'junction-b', afterTrackId: 'b', kind: 'coupe', holdS: 0, card: { size: 1.5, text: '{name}' } }])
     // cards hidden by default: a hidden card changed nothing
-    const hidden = migrateProject({ version: 3, settings: { film: { junctionDefault: { kind: 'nuit', holdS: 1.5, card: false }, firstCard: { ...full, enabled: false } } } }, MIGRATIONS, 4) as { settings: { film: Record<string, unknown> } }
+    const hidden = migrateProject(
+      { version: 3, settings: { film: { junctionDefault: { kind: 'nuit', holdS: 1.5, card: false }, firstCard: { ...full, enabled: false } } } },
+      MIGRATIONS,
+      4,
+    ) as { settings: { film: Record<string, unknown> } }
     expect(hidden.settings.film).not.toHaveProperty('firstCard')
   })
 })

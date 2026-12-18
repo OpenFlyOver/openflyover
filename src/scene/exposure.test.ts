@@ -120,7 +120,8 @@ describe('markerLight', () => {
 
   it('keeps the floor under the worst weather, and loses its warmth under clouds', () => {
     const storm = { sunScale: 0.1, skyScale: 0.3 }
-    for (const degrees of [-40, -14, -6, 0, 10, 60]) for (const k of ['r', 'g', 'b'] as const) expect(at(degrees, storm)[k]).toBeGreaterThanOrEqual(MARKER_LIGHT_FLOOR)
+    for (const degrees of [-40, -14, -6, 0, 10, 60])
+      for (const k of ['r', 'g', 'b'] as const) expect(at(degrees, storm)[k]).toBeGreaterThanOrEqual(MARKER_LIGHT_FLOOR)
     expect(at(0, storm).b / at(0, storm).r).toBeGreaterThan(at(0).b / at(0).r)
     expect(luminance(at(60, storm))).toBeLessThan(1)
     expect(luminance(at(60, storm))).toBeGreaterThan(0.8)

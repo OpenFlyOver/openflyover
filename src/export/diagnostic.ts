@@ -211,13 +211,7 @@ function exportRows({ request, settings, budget, canStreamToDisk, noEncoding, gp
   const size = request ?? videoSize(settings.video.aspect, settings.video.resolution, budget.maxExportShortSide)
   const fps = request?.fps ?? settings.video.fps
   const quality = request?.quality ?? settings.video.quality
-  const kind = request?.overlayOnly
-    ? 'habillage seul'
-    : request?.still
-      ? request.still.compose || request.still.drawView
-        ? 'affiche'
-        : 'image fixe'
-      : 'film'
+  const kind = request?.overlayOnly ? 'habillage seul' : request?.still ? (request.still.compose || request.still.drawView ? 'affiche' : 'image fixe') : 'film'
   const rows: ReportRow[] = [
     ['Demande', request ? kind : 'aucune (réglages actuels)'],
     ['Taille', `${size.width} × ${size.height}`],
@@ -231,7 +225,10 @@ function exportRows({ request, settings, budget, canStreamToDisk, noEncoding, gp
     const scale = budget.exportCloudResolutionScale
     const every = budget.exportCloudShadowEvery
     const shadow = every > 1 ? `, ombre une tranche sur ${every}` : ''
-    rows.push(['Nuages de l’export', `${Math.round(scale * 100)} % de la résolution${shadow} (aperçu ${previewRung === 0 ? 'complet' : `allégé, palier ${previewRung}`})`])
+    rows.push([
+      'Nuages de l’export',
+      `${Math.round(scale * 100)} % de la résolution${shadow} (aperçu ${previewRung === 0 ? 'complet' : `allégé, palier ${previewRung}`})`,
+    ])
   }
   // the encoder's bitrate for H.264 (the codec chosen is in the steps), or the one set by hand
   const cap = deviceBitrateCap(budget, canStreamToDisk)
@@ -273,7 +270,11 @@ function settingsRows({ settings, tracks, media, request }: DiagnosticInput): Re
   const quality = request?.quality ?? settings.video.quality
   const rows: ReportRow[] = settingsDetails(summariseSettings(settings, quality)).map(({ label, value }): ReportRow => [label, value])
   const { clouds, labels, marker, trackStyle, overlay, film } = settings
-  if (clouds.mode !== 'aucun') rows.push(['Couverture des nuages', `${Math.round(clouds.coverage * 100)} %${clouds.mode === 'mer' ? `, mer ${clouds.seaRender === 'surface' ? 'en nappe' : 'en volume'}` : ''}`])
+  if (clouds.mode !== 'aucun')
+    rows.push([
+      'Couverture des nuages',
+      `${Math.round(clouds.coverage * 100)} %${clouds.mode === 'mer' ? `, mer ${clouds.seaRender === 'surface' ? 'en nappe' : 'en volume'}` : ''}`,
+    ])
   rows.push(['Exagération du relief', `× ${comma(settings.exaggeration, 2)}`])
   const shown = [
     labels.waypoints && 'points du fichier',
@@ -384,9 +385,7 @@ export function parseReport(raw: string | null | undefined): DiagnosticReport | 
   try {
     const data = JSON.parse(raw ?? 'null') as { at?: unknown; sections?: unknown } | null
     if (!data || typeof data.at !== 'string' || !Array.isArray(data.sections)) return null
-    const sections = data.sections.filter(
-      (s): s is ReportSection => typeof s?.title === 'string' && Array.isArray(s.rows) && s.rows.every(isRow),
-    )
+    const sections = data.sections.filter((s): s is ReportSection => typeof s?.title === 'string' && Array.isArray(s.rows) && s.rows.every(isRow))
     return { at: data.at, sections }
   } catch {
     return null

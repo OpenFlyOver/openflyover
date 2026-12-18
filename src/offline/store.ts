@@ -32,7 +32,10 @@ function getRegistry(): PackRegistry {
 }
 
 async function refresh(): Promise<void> {
-  const usage = (await getPlatform().tileCache?.size().catch(() => null)) ?? null
+  const usage =
+    (await getPlatform()
+      .tileCache?.size()
+      .catch(() => null)) ?? null
   useOfflineStore.setState({ packs: getRegistry().list(), usage })
 }
 

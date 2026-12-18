@@ -2,16 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { TrackPoint } from '../core/types'
 import { haversineM } from '../geo/ellipsoid'
 import { buildTrack } from '../import/stats'
-import {
-  buildTrackPath,
-  distanceAtTime,
-  elevationProfile,
-  nearestOnPath,
-  pickProjectedPath,
-  recordedTimeAt,
-  samplePath,
-  trackPathOf,
-} from './path'
+import { buildTrackPath, distanceAtTime, elevationProfile, nearestOnPath, pickProjectedPath, recordedTimeAt, samplePath, trackPathOf } from './path'
 
 const A: TrackPoint = { lon: 6.8, lat: 45.9, ele: 1000 }
 const B: TrackPoint = { lon: 6.81, lat: 45.9, ele: 1100 }
@@ -100,10 +91,7 @@ describe('recorded time', () => {
   const timed = buildTrack({
     name: 'h',
     source: 'gpx',
-    segments: [
-      { points: [{ ...A, time: T0 }, B, { ...C, time: T0 + 20 * MIN }, { ...C, time: T0 + 30 * MIN }] },
-      { points: [{ ...D, time: T0 + 40 * MIN }] },
-    ],
+    segments: [{ points: [{ ...A, time: T0 }, B, { ...C, time: T0 + 20 * MIN }, { ...C, time: T0 + 30 * MIN }] }, { points: [{ ...D, time: T0 + 40 * MIN }] }],
   })
   const path = buildTrackPath(timed)
 

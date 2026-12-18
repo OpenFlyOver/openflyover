@@ -35,15 +35,7 @@ import { RegionHighlight } from './RegionHighlight'
 import { setPerfProbe } from './perfProbe'
 import { createRungGovernor, usePreviewBudget, usePreviewMeasure } from './previewQuality'
 import { addFrameEffect, playbackFrameIntervalMs, useRenderOnDemand } from './renderOnDemand'
-import {
-  HEMISPHERE_GROUND,
-  HEMISPHERE_INTENSITY,
-  HEMISPHERE_SKY,
-  SKY_HORIZON_COLOR,
-  SKY_TOP_COLOR,
-  SUN_INTENSITY,
-  SUN_POSITION,
-} from './sceneLighting'
+import { HEMISPHERE_GROUND, HEMISPHERE_INTENSITY, HEMISPHERE_SKY, SKY_HORIZON_COLOR, SKY_TOP_COLOR, SUN_INTENSITY, SUN_POSITION } from './sceneLighting'
 import { watchTouchGesture } from './touchGesture'
 import { TerrainLayer } from './TerrainLayer'
 import { TrackLines } from './TrackLines'
@@ -168,9 +160,7 @@ export function FlyoverCanvas({ className, style }: FlyoverCanvasProps) {
   const pixelRatio = lowersWhileMoving && (playing || touching) ? preview.movingPixelRatio : preview.maxPixelRatio
   // fixed with the context: a phone that starts with the atmosphere keeps its default framebuffer without MSAA
   const [gl] = useState(() => ({ ...GL, antialias: canvasAntialias(BUDGET, useAppStore.getState().settings.atmosphere) }))
-  const postProcessed = useAppStore(
-    (s) => !isIdentityGrading(s.settings.grading) || hasGradingKeys(s.settings.film) || lensActive(s.settings.lens, false),
-  )
+  const postProcessed = useAppStore((s) => !isIdentityGrading(s.settings.grading) || hasGradingKeys(s.settings.film) || lensActive(s.settings.lens, false))
   // the video export draws the film overlay through the same code as the preview
   const overlayDrawer = useMemo(() => createOverlayDrawer(), [])
   useEffect(() => () => overlayDrawer.dispose(), [overlayDrawer])
@@ -178,9 +168,7 @@ export function FlyoverCanvas({ className, style }: FlyoverCanvasProps) {
   if (!webgl2Supported()) {
     return (
       <div className={className} style={style ? { ...wrapperStyle, ...style } : wrapperStyle} role="alert">
-        <p style={{ margin: 0, padding: 24, textAlign: 'center', color: 'var(--text-1)' }}>
-          {t('scene.canvas.noWebgl')}
-        </p>
+        <p style={{ margin: 0, padding: 24, textAlign: 'center', color: 'var(--text-1)' }}>{t('scene.canvas.noWebgl')}</p>
       </div>
     )
   }

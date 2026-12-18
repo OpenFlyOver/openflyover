@@ -54,7 +54,16 @@ describe('sceneWeatherFrom', () => {
     expect(sceneWeatherFrom(undefined)).toEqual(CLEAR_SCENE_WEATHER)
     expect(sceneWeatherFrom(OVERCAST, 0)).toEqual(CLEAR_SCENE_WEATHER)
     expect(sceneWeatherFrom(OVERCAST, Number.NaN)).toEqual(CLEAR_SCENE_WEATHER)
-    const unknown = sceneWeatherFrom({ ...CLEAR, cloudCover: Number.NaN, cloudCoverLow: Number.NaN, cloudCoverMid: Number.NaN, cloudCoverHigh: Number.NaN, precipitationMm: Number.NaN, snowfallCm: Number.NaN, fog: Number.NaN })
+    const unknown = sceneWeatherFrom({
+      ...CLEAR,
+      cloudCover: Number.NaN,
+      cloudCoverLow: Number.NaN,
+      cloudCoverMid: Number.NaN,
+      cloudCoverHigh: Number.NaN,
+      precipitationMm: Number.NaN,
+      snowfallCm: Number.NaN,
+      fog: Number.NaN,
+    })
     expect(unknown).toEqual(CLEAR_SCENE_WEATHER)
   })
 

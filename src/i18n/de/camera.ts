@@ -12,7 +12,8 @@ const messages: Messages['camera'] = {
   'styleHint.orbit': 'Kreist um den Marker: standardmäßig eine volle Runde über den Überflug.',
   'styleHint.top': 'Hoch und fast senkrecht (Neigung von mindestens 70°).',
   'styleHint.cinematic': 'Weiter weg und tiefer, mit langsamer Seitwärtsbewegung.',
-  'styleHint.free': 'Die Kamera folgt nichts: fest auf einer Ansicht des ganzen Tracks, oder von einem Keyframe zum nächsten, wenn Sie welche in der Zeitleiste setzen.',
+  'styleHint.free':
+    'Die Kamera folgt nichts: fest auf einer Ansicht des ganzen Tracks, oder von einem Keyframe zum nächsten, wenn Sie welche in der Zeitleiste setzen.',
   'style.chase': 'Folgen',
   'style.sway': 'Schwanken',
   'style.orbit': 'Umkreisen',
@@ -55,7 +56,10 @@ const messages: Messages['camera'] = {
   'panel.preset': 'Voreinstellung',
   'panel.camera': 'Kamera',
   'panel.durationSection': 'Dauer und Tempo',
-  'panel.keyed': { one: '{count} Kamera-Keyframe (Spur „Einstellungen“) steuert die Ansicht: Diese Einstellungen gelten für den Rest des Films.', other: '{count} Kamera-Keyframes (Spur „Einstellungen“) steuern die Ansicht: Diese Einstellungen gelten davor und danach.' },
+  'panel.keyed': {
+    one: '{count} Kamera-Keyframe (Spur „Einstellungen“) steuert die Ansicht: Diese Einstellungen gelten für den Rest des Films.',
+    other: '{count} Kamera-Keyframes (Spur „Einstellungen“) steuern die Ansicht: Diese Einstellungen gelten davor und danach.',
+  },
   'slider.distance': 'Abstand',
   'slider.distanceTip': 'Vielfaches des automatischen Abstands, der sich nach der Länge des Tracks richtet.',
   'slider.pitch': 'Neigung',
@@ -83,7 +87,11 @@ const messages: Messages['camera'] = {
   'duration.noStops': 'keine Stopps',
   'duration.stops': { one: '{count} Stopp', other: '{count} Stopps' },
   'duration.film': 'Film: {duration} · {stops}',
-  'duration.timedStages': { one: '{count} Etappe mit fester Dauer (Etappen-Inspektor): Die anderen behalten ihren Anteil an der Überflugdauer, der Film ändert sich um die Differenz', other: '{count} Etappen mit fester Dauer (Etappen-Inspektor): Die anderen behalten ihren Anteil an der Überflugdauer, der Film ändert sich um die Differenz' },
+  'duration.timedStages': {
+    one: '{count} Etappe mit fester Dauer (Etappen-Inspektor): Die anderen behalten ihren Anteil an der Überflugdauer, der Film ändert sich um die Differenz',
+    other:
+      '{count} Etappen mit fester Dauer (Etappen-Inspektor): Die anderen behalten ihren Anteil an der Überflugdauer, der Film ändert sich um die Differenz',
+  },
   'pacing.keep': 'Überflugdauer beibehalten',
   'pacing.keepHint': 'Angehakt dauert der Überflug genau so lange wie eingestellt: Er wird schneller, um Stopps und Verlangsamungen aufzufangen.',
   'shot.hint': 'Stil, Dauer und Bildausschnitt einer Einstellung stellen Sie in ihrem Bereich ein, oder über ihren Block in der Spur „Einstellungen“.',
@@ -103,7 +111,8 @@ const messages: Messages['camera'] = {
   'speed.seconds': 's',
   'speed.unitKmh': 'km/h',
   'speed.kmh': '{value} km/h',
-  'speed.asSpeedUp': 'Tempo des Markers im Film: {kmh}, also {speedUp} Ihr echtes Tempo (Sie waren mit {avg} unterwegs: {moving} in Bewegung, Pausen und Nächte abgezogen).',
+  'speed.asSpeedUp':
+    'Tempo des Markers im Film: {kmh}, also {speedUp} Ihr echtes Tempo (Sie waren mit {avg} unterwegs: {moving} in Bewegung, Pausen und Nächte abgezogen).',
   'speed.asKmh': 'Tempo des Markers im Film: {kmh}.',
   'speed.asDuration': 'also {duration}',
   'speed.hintDuration': 'Sie stellen die Dauer des Überflugs ein; das Tempo des Markers ergibt sich daraus (es ist ein Durchschnittstempo).',

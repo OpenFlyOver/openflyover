@@ -1,7 +1,8 @@
 export default {
   'doc.defaultName': 'Sans titre',
   'doc.versionInvalid': 'Projet invalide : numéro de version (« version ») absent ou incorrect.',
-  'doc.versionNewer': "Ce projet utilise le format v{version}, plus récent que celui de cette version d'OpenFlyover (v{target}). Mettez l'application à jour pour l'ouvrir.",
+  'doc.versionNewer':
+    "Ce projet utilise le format v{version}, plus récent que celui de cette version d'OpenFlyover (v{target}). Mettez l'application à jour pour l'ouvrir.",
   'doc.migrateFailed': 'Impossible de convertir ce projet du format v{from} vers v{to}.',
   'doc.segmentInvalid': '{where} : segment invalide.',
   'doc.columnsMissing': '{where} : colonnes « lon » et « lat » absentes ou de longueurs différentes.',
@@ -18,8 +19,14 @@ export default {
   'doc.segmentsMissing': '{label} : segments manquants.',
   'doc.noPoint': '{label} : aucun point.',
   'doc.waypointsInvalid': '{label} : liste des points (« waypoints ») invalide.',
-  'doc.mediaDropped': { one: '{count} média sans fichier lisible dans le projet, retiré du film.', other: '{count} médias sans fichier lisible dans le projet, retirés du film.' },
-  'doc.musicDropped': { one: '{count} musique sans fichier lisible dans le projet, retirée du film.', other: '{count} musiques sans fichier lisible dans le projet, retirées du film.' },
+  'doc.mediaDropped': {
+    one: '{count} média sans fichier lisible dans le projet, retiré du film.',
+    other: '{count} médias sans fichier lisible dans le projet, retirés du film.',
+  },
+  'doc.musicDropped': {
+    one: '{count} musique sans fichier lisible dans le projet, retirée du film.',
+    other: '{count} musiques sans fichier lisible dans le projet, retirées du film.',
+  },
   'doc.notJson': 'Fichier de projet illisible : ce n’est pas un fichier de projet valide.',
   'doc.notProject': "Ce fichier n'est pas un projet OpenFlyover (champ « format » absent ou inconnu).",
   'doc.tracksMissing': 'Projet invalide : liste des traces (« tracks ») manquante.',
@@ -118,7 +125,10 @@ export default {
   'panel.importPresets': 'Importer des préréglages…',
   'panel.presetsFilter': 'Préréglages OpenFlyover',
   'panel.presetsImported': { one: '{count} préréglage importé', other: '{count} préréglages importés' },
-  'panel.presetsImportedReplacing': { one: '{count} préréglage importé, il remplace celui du même nom', other: '{count} préréglages importés, ils remplacent ceux du même nom' },
+  'panel.presetsImportedReplacing': {
+    one: '{count} préréglage importé, il remplace celui du même nom',
+    other: '{count} préréglages importés, ils remplacent ceux du même nom',
+  },
   'presets.scope.tout': 'Tous les réglages',
   'presets.scope.carte': 'Carte et ambiance (fond, relief, nuages, couleurs, objectif)',
   'presets.scope.trace': 'Trace et marqueur',

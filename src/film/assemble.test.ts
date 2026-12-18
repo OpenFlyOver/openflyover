@@ -4,16 +4,7 @@ import { buildSequence, sequenceLandmarks } from '../flyover/sequence'
 import { buildTrack } from '../import/stats'
 import { recordLandmarks } from '../osm/landmarks'
 import type { Landmark } from '../osm/landmarks'
-import {
-  alignRecordStops,
-  autoStopId,
-  autoStops,
-  filmStops,
-  materializeStops,
-  placeStop,
-  stopCandidates,
-  withoutPlaceItems,
-} from './assemble'
+import { alignRecordStops, autoStopId, autoStops, filmStops, materializeStops, placeStop, stopCandidates, withoutPlaceItems } from './assemble'
 import type { StopPlace } from './assemble'
 import { AUTO_STOP_S, DEFAULT_FILM, isValidFilm } from './model'
 import type { Film, FilmStop } from './model'
@@ -46,7 +37,11 @@ const landmarks = [
 const GENERATED: Film = { ...DEFAULT_FILM, autoStops: true }
 
 describe('records of the outing', () => {
-  const record: Landmark = { ...landmark('record' as Landmark['kind'], 'Montée la plus raide · 18 % sur 400 m', 2000, 0), id: 'record:t:steepestClimb', recordKind: 'steepestClimb' }
+  const record: Landmark = {
+    ...landmark('record' as Landmark['kind'], 'Montée la plus raide · 18 % sur 400 m', 2000, 0),
+    id: 'record:t:steepestClimb',
+    recordKind: 'steepestClimb',
+  }
 
   it('are stops like the passes and summits, with the record as label and source', () => {
     expect(stopCandidates({ track, landmarks: [landmarks[0], record] })).toEqual([
@@ -63,7 +58,12 @@ describe('records of the outing', () => {
       const points = []
       for (let d = 0; d <= 6000; d += 10) {
         const ele = 1000 + (d < 1000 ? 0 : d < 2000 ? (d - 1000) * 0.15 : d < 3000 ? 150 - (d - 2000) * 0.1 : 50 + (d - 3000) * 0.05)
-        points.push({ lon: 6.8, lat: 45.8 + d / M_PER_DEG_LAT, ele, time: Date.UTC(2026, 5, 1, 8) + (d / (d > 2000 && d < 3000 ? 12 : d % 1500 < 700 ? 3 : 4)) * 1000 })
+        points.push({
+          lon: 6.8,
+          lat: 45.8 + d / M_PER_DEG_LAT,
+          ele,
+          time: Date.UTC(2026, 5, 1, 8) + (d / (d > 2000 && d < 3000 ? 12 : d % 1500 < 700 ? 3 : 4)) * 1000,
+        })
       }
       return { ...buildTrack({ name: id, source: 'gpx', segments: [{ points }] }), id }
     }
@@ -82,7 +82,15 @@ describe('records of the outing', () => {
   })
 
   describe('alignRecordStops', () => {
-    const own = (patch: Partial<Film['stops'][number]>): Film['stops'][number] => ({ id: 'stop-1', atM: 2000, durationS: 4, camera: 'orbite', label: 'À moi', source: { kind: 'manual' }, ...patch })
+    const own = (patch: Partial<Film['stops'][number]>): Film['stops'][number] => ({
+      id: 'stop-1',
+      atM: 2000,
+      durationS: 4,
+      camera: 'orbite',
+      label: 'À moi',
+      source: { kind: 'manual' },
+      ...patch,
+    })
     const written = (landmark: Landmark) => autoStops({ track, landmarks: [landmark] })[0]
     const film = (stops: Film['stops']): Film => ({ ...DEFAULT_FILM, autoStops: false, stops })
     const input = (list: Landmark[]) => ({ track, landmarks: list })
@@ -103,7 +111,10 @@ describe('records of the outing', () => {
     })
 
     it('adds no stop beside one set by hand, and the other records stay labels', () => {
-      const result = alignRecordStops(film([own({ atM: 2100 })]), input([record, { ...record, id: 'record:t:slowestKm', recordKind: 'slowestKm', alongM: 4000 }]))
+      const result = alignRecordStops(
+        film([own({ atM: 2100 })]),
+        input([record, { ...record, id: 'record:t:slowestKm', recordKind: 'slowestKm', alongM: 4000 }]),
+      )
       expect(result.added).toEqual([])
       expect(result.removed).toEqual([])
       expect(result.film.stops).toHaveLength(1)
@@ -137,9 +148,17 @@ describe('autoStops', () => {
 })
 
 describe('autoStops: few and spread out', () => {
-  const at = (kind: Landmark['kind'], name: string, alongM: number, distanceM: number, priority = 10): Landmark => ({ ...landmark(kind, name, alongM, distanceM), id: `node/${name}`, priority })
+  const at = (kind: Landmark['kind'], name: string, alongM: number, distanceM: number, priority = 10): Landmark => ({
+    ...landmark(kind, name, alongM, distanceM),
+    id: `node/${name}`,
+    priority,
+  })
   /** 30 km north */
-  const long = buildTrack({ name: 'long', source: 'gpx', segments: [{ points: Array.from({ length: 301 }, (_, i) => ({ lon: 6.8, lat: 45.8 + (i * 100) / M_PER_DEG_LAT, ele: 1000 })) }] })
+  const long = buildTrack({
+    name: 'long',
+    source: 'gpx',
+    segments: [{ points: Array.from({ length: 301 }, (_, i) => ({ lon: 6.8, lat: 45.8 + (i * 100) / M_PER_DEG_LAT, ele: 1000 })) }],
+  })
   const gapM = (durationS: number) => Math.max(1000, (15 * long.stats.distanceM) / durationS)
   const spread = (stops: { atM: number }[], minM: number) => stops.every((x, i) => i === 0 || x.atM - stops[i - 1].atM >= minM - 1e-6)
 
@@ -157,11 +176,21 @@ describe('autoStops: few and spread out', () => {
     const list = [at('pass', 'Col', 1000, 20, 45), at('peak', 'Voisin', 1900, 20, 40), at('peak', 'Loin', 9000, 20, 30)]
     expect(autoStops({ track: long, landmarks: list, durationS: 180 }).map((x) => x.label)).toEqual(['Col', 'Loin'])
     // 30 km in 60 s: 7.5 km apart
-    expect(autoStops({ track: long, landmarks: [at('pass', 'A', 1000, 20, 45), at('peak', 'B', 7000, 20, 40), at('peak', 'C', 12000, 20, 30)], durationS: 60 }).map((x) => x.label)).toEqual(['A', 'C'])
+    expect(
+      autoStops({ track: long, landmarks: [at('pass', 'A', 1000, 20, 45), at('peak', 'B', 7000, 20, 40), at('peak', 'C', 12000, 20, 30)], durationS: 60 }).map(
+        (x) => x.label,
+      ),
+    ).toEqual(['A', 'C'])
   })
 
   it("the stops of the film's own are not generated, counted, capped nor touched", () => {
-    const own = Array.from({ length: 10 }, (_, i): FilmStop => ({ id: `stop-${i}`, atM: 1000 * (i + 1), durationS: 4, camera: 'orbite', source: { kind: 'manual' } }))
+    const own = Array.from({ length: 10 }, (_, i): FilmStop => ({
+      id: `stop-${i}`,
+      atM: 1000 * (i + 1),
+      durationS: 4,
+      camera: 'orbite',
+      source: { kind: 'manual' },
+    }))
     const film: Film = { ...DEFAULT_FILM, autoStops: false, stops: own }
     const input = { track: long, landmarks: [at('pass', 'Col', 1000, 20, 45)], durationS: 60 }
     expect(filmStops(film, input)).toBe(own)
@@ -178,24 +207,48 @@ describe('autoStops: few and spread out', () => {
 })
 
 describe('autoStops with « Aussi aux lieux traversés »', () => {
-  const at = (kind: Landmark['kind'], name: string, alongM: number, distanceM: number, priority = 10): Landmark => ({ ...landmark(kind, name, alongM, distanceM), id: `node/${name}`, priority })
+  const at = (kind: Landmark['kind'], name: string, alongM: number, distanceM: number, priority = 10): Landmark => ({
+    ...landmark(kind, name, alongM, distanceM),
+    id: `node/${name}`,
+    priority,
+  })
   const names = (list: Landmark[], durationS = 180, groupM = 1000) => autoStops({ track, landmarks: list, durationS }, groupM, true).map((x) => x.label)
 
   it('adds the villages, huts, lakes, waterfalls and viewpoints beside the track; not without the option', () => {
-    const list = [at('pass', 'Col', 500, 20), at('place', 'Village', 1500, 100), at('hut', 'Refuge', 2500, 250), at('lake', 'Lac', 3200, 250), at('waterfall', 'Cascade', 3900, 250), at('viewpoint', 'Belvédère', 4600, 250)]
+    const list = [
+      at('pass', 'Col', 500, 20),
+      at('place', 'Village', 1500, 100),
+      at('hut', 'Refuge', 2500, 250),
+      at('lake', 'Lac', 3200, 250),
+      at('waterfall', 'Cascade', 3900, 250),
+      at('viewpoint', 'Belvédère', 4600, 250),
+    ]
     expect(names(list, 180, 500)).toEqual(['Col', 'Village', 'Refuge', 'Lac', 'Cascade', 'Belvédère'])
     expect(autoStops({ track, landmarks: list, durationS: 180 }).map((x) => x.label)).toEqual(['Col'])
     const stop = autoStops({ track, landmarks: list, durationS: 180 }, 500, true)[1]
-    expect(stop).toEqual({ id: autoStopId(1500), atM: 1500, durationS: AUTO_STOP_S, camera: 'orbite', label: 'Village', source: { kind: 'landmark', ref: 'node/Village' } })
+    expect(stop).toEqual({
+      id: autoStopId(1500),
+      atM: 1500,
+      durationS: AUTO_STOP_S,
+      camera: 'orbite',
+      label: 'Village',
+      source: { kind: 'landmark', ref: 'node/Village' },
+    })
   })
 
   it('distance limits: 150 m for a place, 300 m for the others; glaciers and water points are not stops', () => {
-    expect(names([at('place', 'Près', 1000, 150), at('place', 'Loin', 2500, 151), at('hut', 'Refuge près', 3500, 300), at('hut', 'Refuge loin', 4500, 301)])).toEqual(['Près', 'Refuge près'])
+    expect(
+      names([at('place', 'Près', 1000, 150), at('place', 'Loin', 2500, 151), at('hut', 'Refuge près', 3500, 300), at('hut', 'Refuge loin', 4500, 301)]),
+    ).toEqual(['Près', 'Refuge près'])
     expect(names([at('glacier', 'Glacier', 1000, 0), at('waterPoint', 'Source', 2000, 0)])).toEqual([])
   })
 
   it('places never take the slot of a pass, a summit or a record, whatever their ranking', () => {
-    const long = buildTrack({ name: 'long', source: 'gpx', segments: [{ points: Array.from({ length: 301 }, (_, i) => ({ lon: 6.8, lat: 45.8 + (i * 100) / M_PER_DEG_LAT, ele: 1000 })) }] })
+    const long = buildTrack({
+      name: 'long',
+      source: 'gpx',
+      segments: [{ points: Array.from({ length: 301 }, (_, i) => ({ lon: 6.8, lat: 45.8 + (i * 100) / M_PER_DEG_LAT, ele: 1000 })) }],
+    })
     const villages = Array.from({ length: 28 }, (_, i) => at('place', `V${i}`, 500 + i * 1000, 20, 49))
     const notable = [at('pass', 'Col', 7300, 20, 45), at('peak', 'Sommet', 19700, 100, 30)]
     const run = (durationS: number, list: Landmark[]) => autoStops({ track: long, landmarks: list, durationS }, 1000, true)

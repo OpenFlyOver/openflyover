@@ -82,7 +82,8 @@ export async function runLayerCost(canceled: () => boolean, progress: (label: st
             if (first === null && state.frame >= WARM_FRAMES) first = performance.now()
             if (isExportBusy(state.phase)) return
             done()
-            if (state.phase === 'done' && first !== null && state.frameCount > WARM_FRAMES) resolve((performance.now() - first) / (state.frameCount - WARM_FRAMES))
+            if (state.phase === 'done' && first !== null && state.frameCount > WARM_FRAMES)
+              resolve((performance.now() - first) / (state.frameCount - WARM_FRAMES))
             else reject(new Error(state.error ?? 'mesure interrompue'))
           })
         })

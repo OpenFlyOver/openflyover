@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  FILE_VERSION_GZIP,
-  FILE_VERSION_PLAIN,
-  PROJECT_EXTENSION,
-  PROJECT_MIME_TYPE,
-  PROJECT_SIGNATURE,
-  decodeProjectFile,
-  encodeProjectFile,
-} from './file'
+import { FILE_VERSION_GZIP, FILE_VERSION_PLAIN, PROJECT_EXTENSION, PROJECT_MIME_TYPE, PROJECT_SIGNATURE, decodeProjectFile, encodeProjectFile } from './file'
 
 const bytesOf = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer())
 const ascii = (bytes: Uint8Array) => String.fromCharCode(...bytes)
@@ -38,7 +30,10 @@ describe('encodeProjectFile / decodeProjectFile', () => {
   })
 
   it('round-trips a big text and compresses it', async () => {
-    const big = JSON.stringify({ format: 'openflyover-project', tracks: Array.from({ length: 60000 }, (_, i) => ({ id: `t${i}`, name: 'Étape 😀 '.repeat(8) })) })
+    const big = JSON.stringify({
+      format: 'openflyover-project',
+      tracks: Array.from({ length: 60000 }, (_, i) => ({ id: `t${i}`, name: 'Étape 😀 '.repeat(8) })),
+    })
     expect(big.length).toBeGreaterThan(3 * (1 << 20))
     const file = await encodeProjectFile(big)
     expect(file.size).toBeLessThan(big.length / 4)

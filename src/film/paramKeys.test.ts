@@ -5,7 +5,19 @@ import { buildFilmClock } from './clock'
 import type { FilmClockInput } from './clock'
 import { DEFAULT_FILM, SPEED_FACTOR_RANGE, isValidFilm, isValidParamKey, nextFilmId, withFilmDefaults } from './model'
 import type { Film } from './model'
-import { FILM_PARAMS, PARAM_LANE_LABELS, PARAM_SPECS, clampParamValue, gradingAt, keysOfParam, paramAt, paramBase, paramLanes, sortedParamKeys, valueAtKeys } from './paramKeys'
+import {
+  FILM_PARAMS,
+  PARAM_LANE_LABELS,
+  PARAM_SPECS,
+  clampParamValue,
+  gradingAt,
+  keysOfParam,
+  paramAt,
+  paramBase,
+  paramLanes,
+  sortedParamKeys,
+  valueAtKeys,
+} from './paramKeys'
 import type { FilmParam, FilmParamKey } from './paramKeys'
 import { addParamKey, removeFilmItem, updateParamKey } from './timeline'
 
@@ -165,7 +177,12 @@ describe('lanes and navigation of the parameter keys', () => {
   it('the keys of one parameter, in the order given (clock keys included)', () => {
     expect(keysOfParam(keys, 'warmth').map((k) => k.id)).toEqual(['a', 'd'])
     expect(keysOfParam(keys, 'vignette')).toEqual([])
-    expect(keysOfParam(keys.map((k) => ({ ...k, timeS: k.atM / 10 })), 'speed')).toEqual([{ ...keys[1], timeS: 10 }])
+    expect(
+      keysOfParam(
+        keys.map((k) => ({ ...k, timeS: k.atM / 10 })),
+        'speed',
+      ),
+    ).toEqual([{ ...keys[1], timeS: 10 }])
   })
 })
 
@@ -173,7 +190,9 @@ describe('label opacity keys', () => {
   const keys = [key('a', 1000, 'labels', 1), key('b', 2000, 'labels', 0), key('c', 3000, 'labels', 0), key('d', 4000, 'labels', 1)]
 
   it('shows the labels without a key, then eases them out and back along the keys', () => {
-    expect(paramAt(film([]), paramBase({ exposureEv: 0, sunHour: 12, grading: { contrast: 0, saturation: 0, warmth: 0, vignette: 0 } }, 'labels'), 'labels', 500)).toBe(1)
+    expect(
+      paramAt(film([]), paramBase({ exposureEv: 0, sunHour: 12, grading: { contrast: 0, saturation: 0, warmth: 0, vignette: 0 } }, 'labels'), 'labels', 500),
+    ).toBe(1)
     expect(paramAt(film(keys), 1, 'labels', 1000)).toBe(1)
     expect(paramAt(film(keys), 1, 'labels', 1500)).toBeCloseTo(0.5, 9)
     expect(paramAt(film(keys), 1, 'labels', 2500)).toBe(0)

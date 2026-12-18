@@ -6,7 +6,21 @@
  * of the film renders the same in isolation. `markerModelOf` says which figures have a model; the others keep their
  * pictogram.
  */
-import { BackSide, BoxGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, Quaternion, Shape, ShapeGeometry, SphereGeometry, TorusGeometry, Vector3 } from 'three'
+import {
+  BackSide,
+  BoxGeometry,
+  CylinderGeometry,
+  ExtrudeGeometry,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  Quaternion,
+  Shape,
+  ShapeGeometry,
+  SphereGeometry,
+  TorusGeometry,
+  Vector3,
+} from 'three'
 import type { BufferGeometry } from 'three'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -130,7 +144,6 @@ export function joint(root: Vector3, end: Vector3, upper: number, lower: number,
   return target.copy(root).addScaledVector(along, a).addScaledVector(pole, h)
 }
 
-
 /** A box of `size` (x, y, z) centred on `at`, with its outline. */
 export function block(build: Build, size: Vector3, at: Vector3 = new Vector3()): Mesh {
   const grown = size.clone().addScalar(OUTLINE * 2)
@@ -153,11 +166,7 @@ export function drum(build: Build, radius: number, length: number, at: Vector3):
 
 /** An ellipsoid with half-axes `rx`, `ry`, `rz` centred on `at`; the outline keeps its thickness on every axis (a scaled mesh would not). */
 export function ellipsoid(build: Build, rx: number, ry: number, rz: number, at: Vector3 = new Vector3()): Mesh {
-  const mesh = solid(
-    build,
-    new SphereGeometry(1, 22, 14).scale(rx, ry, rz),
-    new SphereGeometry(1, 22, 14).scale(rx + OUTLINE, ry + OUTLINE, rz + OUTLINE),
-  )
+  const mesh = solid(build, new SphereGeometry(1, 22, 14).scale(rx, ry, rz), new SphereGeometry(1, 22, 14).scale(rx + OUTLINE, ry + OUTLINE, rz + OUTLINE))
   mesh.position.copy(at)
   return mesh
 }
@@ -196,7 +205,14 @@ export function pane(build: Build, points: [number, number][], x: number, side: 
 export function extrusion(build: Build, profile: [number, number][], width: number, round = 0.03): Mesh {
   const shape = new Shape()
   profile.forEach(([z, y], i) => (i === 0 ? shape.moveTo(z, y) : shape.lineTo(z, y)))
-  const geometry = new ExtrudeGeometry(shape, { depth: width - round * 2, bevelEnabled: true, bevelSize: round, bevelThickness: round, bevelSegments: 3, curveSegments: 4 })
+  const geometry = new ExtrudeGeometry(shape, {
+    depth: width - round * 2,
+    bevelEnabled: true,
+    bevelSize: round,
+    bevelThickness: round,
+    bevelSegments: 3,
+    curveSegments: 4,
+  })
   // the profile's x is the model's z, the extrusion goes along -X; centre it on the axis
   geometry.rotateY(-Math.PI / 2)
   geometry.translate(width / 2 - round, 0, 0)
@@ -208,7 +224,8 @@ export function extrusion(build: Build, profile: [number, number][], width: numb
   welded.computeVertexNormals()
   const position = welded.getAttribute('position')
   const normal = welded.getAttribute('normal')
-  for (let i = 0; i < position.count; i++) position.setXYZ(i, position.getX(i) + normal.getX(i) * OUTLINE, position.getY(i) + normal.getY(i) * OUTLINE, position.getZ(i) + normal.getZ(i) * OUTLINE)
+  for (let i = 0; i < position.count; i++)
+    position.setXYZ(i, position.getX(i) + normal.getX(i) * OUTLINE, position.getY(i) + normal.getY(i) * OUTLINE, position.getZ(i) + normal.getZ(i) * OUTLINE)
   return solid(build, geometry, welded)
 }
 

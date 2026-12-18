@@ -100,12 +100,7 @@ export function weatherAt(series: WeatherSeries, timeMs: number, lon: number, la
 }
 
 /** `weatherAt` for several instants at one place (the station weights are computed once). */
-export function weatherAtTimes(
-  series: WeatherSeries,
-  timesMs: readonly number[],
-  lon: number,
-  lat: number,
-): WeatherSample[] | undefined {
+export function weatherAtTimes(series: WeatherSeries, timesMs: readonly number[], lon: number, lat: number): WeatherSample[] | undefined {
   const { stations } = series
   if (stations.length === 0 || series.time.length === 0) return undefined
   const weights = stations.map((s) => {
@@ -169,37 +164,182 @@ export interface WeatherCondition {
 }
 
 const WMO_CONDITIONS: Record<number, WeatherCondition> = {
-  0: { get label() { return t('weather.wmo.0') }, icon: 'clear' },
-  1: { get label() { return t('weather.wmo.1') }, icon: 'mostly-clear' },
-  2: { get label() { return t('weather.wmo.2') }, icon: 'partly-cloudy' },
-  3: { get label() { return t('weather.wmo.3') }, icon: 'overcast' },
-  45: { get label() { return t('weather.wmo.45') }, icon: 'fog' },
-  48: { get label() { return t('weather.wmo.48') }, icon: 'fog' },
-  51: { get label() { return t('weather.wmo.51') }, icon: 'drizzle' },
-  53: { get label() { return t('weather.wmo.53') }, icon: 'drizzle' },
-  55: { get label() { return t('weather.wmo.55') }, icon: 'drizzle' },
-  56: { get label() { return t('weather.wmo.56') }, icon: 'freezing-rain' },
-  57: { get label() { return t('weather.wmo.57') }, icon: 'freezing-rain' },
-  61: { get label() { return t('weather.wmo.61') }, icon: 'rain' },
-  63: { get label() { return t('weather.wmo.63') }, icon: 'rain' },
-  65: { get label() { return t('weather.wmo.65') }, icon: 'rain' },
-  66: { get label() { return t('weather.wmo.66') }, icon: 'freezing-rain' },
-  67: { get label() { return t('weather.wmo.67') }, icon: 'freezing-rain' },
-  71: { get label() { return t('weather.wmo.71') }, icon: 'snow' },
-  73: { get label() { return t('weather.wmo.73') }, icon: 'snow' },
-  75: { get label() { return t('weather.wmo.75') }, icon: 'snow' },
-  77: { get label() { return t('weather.wmo.77') }, icon: 'snow' },
-  80: { get label() { return t('weather.wmo.80') }, icon: 'showers' },
-  81: { get label() { return t('weather.wmo.81') }, icon: 'showers' },
-  82: { get label() { return t('weather.wmo.82') }, icon: 'showers' },
-  85: { get label() { return t('weather.wmo.85') }, icon: 'snow' },
-  86: { get label() { return t('weather.wmo.86') }, icon: 'snow' },
-  95: { get label() { return t('weather.wmo.95') }, icon: 'thunderstorm' },
-  96: { get label() { return t('weather.wmo.96') }, icon: 'thunderstorm' },
-  99: { get label() { return t('weather.wmo.99') }, icon: 'thunderstorm' },
+  0: {
+    get label() {
+      return t('weather.wmo.0')
+    },
+    icon: 'clear',
+  },
+  1: {
+    get label() {
+      return t('weather.wmo.1')
+    },
+    icon: 'mostly-clear',
+  },
+  2: {
+    get label() {
+      return t('weather.wmo.2')
+    },
+    icon: 'partly-cloudy',
+  },
+  3: {
+    get label() {
+      return t('weather.wmo.3')
+    },
+    icon: 'overcast',
+  },
+  45: {
+    get label() {
+      return t('weather.wmo.45')
+    },
+    icon: 'fog',
+  },
+  48: {
+    get label() {
+      return t('weather.wmo.48')
+    },
+    icon: 'fog',
+  },
+  51: {
+    get label() {
+      return t('weather.wmo.51')
+    },
+    icon: 'drizzle',
+  },
+  53: {
+    get label() {
+      return t('weather.wmo.53')
+    },
+    icon: 'drizzle',
+  },
+  55: {
+    get label() {
+      return t('weather.wmo.55')
+    },
+    icon: 'drizzle',
+  },
+  56: {
+    get label() {
+      return t('weather.wmo.56')
+    },
+    icon: 'freezing-rain',
+  },
+  57: {
+    get label() {
+      return t('weather.wmo.57')
+    },
+    icon: 'freezing-rain',
+  },
+  61: {
+    get label() {
+      return t('weather.wmo.61')
+    },
+    icon: 'rain',
+  },
+  63: {
+    get label() {
+      return t('weather.wmo.63')
+    },
+    icon: 'rain',
+  },
+  65: {
+    get label() {
+      return t('weather.wmo.65')
+    },
+    icon: 'rain',
+  },
+  66: {
+    get label() {
+      return t('weather.wmo.66')
+    },
+    icon: 'freezing-rain',
+  },
+  67: {
+    get label() {
+      return t('weather.wmo.67')
+    },
+    icon: 'freezing-rain',
+  },
+  71: {
+    get label() {
+      return t('weather.wmo.71')
+    },
+    icon: 'snow',
+  },
+  73: {
+    get label() {
+      return t('weather.wmo.73')
+    },
+    icon: 'snow',
+  },
+  75: {
+    get label() {
+      return t('weather.wmo.75')
+    },
+    icon: 'snow',
+  },
+  77: {
+    get label() {
+      return t('weather.wmo.77')
+    },
+    icon: 'snow',
+  },
+  80: {
+    get label() {
+      return t('weather.wmo.80')
+    },
+    icon: 'showers',
+  },
+  81: {
+    get label() {
+      return t('weather.wmo.81')
+    },
+    icon: 'showers',
+  },
+  82: {
+    get label() {
+      return t('weather.wmo.82')
+    },
+    icon: 'showers',
+  },
+  85: {
+    get label() {
+      return t('weather.wmo.85')
+    },
+    icon: 'snow',
+  },
+  86: {
+    get label() {
+      return t('weather.wmo.86')
+    },
+    icon: 'snow',
+  },
+  95: {
+    get label() {
+      return t('weather.wmo.95')
+    },
+    icon: 'thunderstorm',
+  },
+  96: {
+    get label() {
+      return t('weather.wmo.96')
+    },
+    icon: 'thunderstorm',
+  },
+  99: {
+    get label() {
+      return t('weather.wmo.99')
+    },
+    icon: 'thunderstorm',
+  },
 }
 
-const UNKNOWN_CONDITION: WeatherCondition = { get label() { return t('weather.wmo.unknown') }, icon: 'unknown' }
+const UNKNOWN_CONDITION: WeatherCondition = {
+  get label() {
+    return t('weather.wmo.unknown')
+  },
+  icon: 'unknown',
+}
 
 /** French label and icon id of a WMO weather code (Open-Meteo `weather_code`). */
 export function describeWeatherCode(code: number): WeatherCondition {

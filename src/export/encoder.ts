@@ -79,14 +79,7 @@ export function deviceBitrateCap(
 }
 
 /** Target bitrate (bits / s) for a codec at a size, frame rate and quality, at most `maxBitrate` (this device's cap). */
-export function videoBitrate(
-  width: number,
-  height: number,
-  fps: number,
-  quality: VideoQuality,
-  codec: VideoCodec,
-  maxBitrate = deviceBitrateCap(),
-): number {
+export function videoBitrate(width: number, height: number, fps: number, quality: VideoQuality, codec: VideoCodec, maxBitrate = deviceBitrateCap()): number {
   const rate = REFERENCE_FPS * (fps / REFERENCE_FPS) ** FPS_BITRATE_EXPONENT
   const raw = width * height * rate * QUALITY_BITS_PER_PIXEL[quality] * (CODEC_BITRATE_FACTOR[codec] ?? 1)
   return Math.round(Math.min(maxBitrate, MAX_BITRATE, Math.max(MIN_BITRATE, raw)))
@@ -186,7 +179,15 @@ export function candidatesFor(fileName: string | undefined, choice: VideoCodecCh
 }
 
 /** Names of the codecs of « Encodage » (export panel, messages). */
-export const CODEC_NAMES: Record<VideoCodecChoice, string> = { get auto() { return t('export.panel.codec.auto') }, avc: 'H.264', hevc: 'HEVC', vp9: 'VP9', av1: 'AV1' }
+export const CODEC_NAMES: Record<VideoCodecChoice, string> = {
+  get auto() {
+    return t('export.panel.codec.auto')
+  },
+  avc: 'H.264',
+  hevc: 'HEVC',
+  vp9: 'VP9',
+  av1: 'AV1',
+}
 
 /** Thrown by a session used after `cancel()`. */
 export class ExportCanceledError extends Error {
@@ -281,7 +282,13 @@ function memoryStream() {
     size: () => size,
     /** The film as a Blob, null when nothing was written; the parts are dropped (the Blob holds the bytes). */
     take(type: string): Blob | null {
-      const blob = size > 0 ? new Blob(parts.sort((a, b) => a.start - b.start).map((part) => part.blob), { type }) : null
+      const blob =
+        size > 0
+          ? new Blob(
+              parts.sort((a, b) => a.start - b.start).map((part) => part.blob),
+              { type },
+            )
+          : null
       parts = []
       return blob
     },
@@ -313,7 +320,13 @@ export async function createVideoEncoder(
   let canceled = false
   let sizeBytes = 0
   const memory = destination ? null : memoryStream()
-  const stream = destination ? diskStream(destination, () => canceled, (end) => (sizeBytes = Math.max(sizeBytes, end))) : memory!.stream
+  const stream = destination
+    ? diskStream(
+        destination,
+        () => canceled,
+        (end) => (sizeBytes = Math.max(sizeBytes, end)),
+      )
+    : memory!.stream
   const target = new StreamTarget(stream, { chunked: true, chunkSize: STREAM_CHUNK_BYTES })
   const output = new Output({
     // in memory the index goes at the start (mediabunny's default for a buffer target), on disk after the frames

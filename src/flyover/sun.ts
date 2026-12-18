@@ -93,7 +93,11 @@ export function shotSunDate(clock: Pick<FilmClock, 'stateAt' | 'opening' | 'clos
 }
 
 /** Share (1 at the wide view, 0 where the shot meets the flight) of an opening or closing shot lit in `mode`, else null. */
-function shotSunAway(clock: Pick<FilmClock, 'stateAt' | 'opening' | 'closing'>, timeS: number, mode: 'jour' | 'accelere'): { weight: number; opening: boolean } | null {
+function shotSunAway(
+  clock: Pick<FilmClock, 'stateAt' | 'opening' | 'closing'>,
+  timeS: number,
+  mode: 'jour' | 'accelere',
+): { weight: number; opening: boolean } | null {
   const state = clock.stateAt(timeS)
   if (state.phase !== 'opening' && state.phase !== 'closing') return null
   const opening = state.phase === 'opening'
@@ -119,12 +123,7 @@ export function nightAt(clock: Pick<FilmClock, 'nights'>, timeS: number): ClockN
  * linear in film time and the ends join the flight: no jump. Darkness is held within the recorded times around the
  * pause (an arrival after dark has no dusk to show). A pure function of the film time.
  */
-export function nightSunDate(
-  clock: Pick<FilmClock, 'nights' | 'progressAtTime'>,
-  timeS: number,
-  progress: number,
-  sunAt: (progress: number) => Date,
-): Date {
+export function nightSunDate(clock: Pick<FilmClock, 'nights' | 'progressAtTime'>, timeS: number, progress: number, sunAt: (progress: number) => Date): Date {
   const night = nightAt(clock, timeS)
   if (!night) return sunAt(progress)
   // where the pause has no ease (at the very start of the track), the recorded times around it
@@ -214,9 +213,7 @@ export function sunTimes(lat: number, lon: number, date: Date): SunTimes {
   const m = 357.52911 + jc * (35999.05029 - 0.0001537 * jc)
   const e = 0.016708634 - jc * (0.000042037 + 0.0000001267 * jc)
   const c =
-    Math.sin(m * DEG) * (1.914602 - jc * (0.004817 + 0.000014 * jc)) +
-    Math.sin(2 * m * DEG) * (0.019993 - 0.000101 * jc) +
-    Math.sin(3 * m * DEG) * 0.000289
+    Math.sin(m * DEG) * (1.914602 - jc * (0.004817 + 0.000014 * jc)) + Math.sin(2 * m * DEG) * (0.019993 - 0.000101 * jc) + Math.sin(3 * m * DEG) * 0.000289
   const omega = 125.04 - 1934.136 * jc
   const apparentLong = l0 + c - 0.00569 - 0.00478 * Math.sin(omega * DEG)
   const meanObliquity = 23 + (26 + (21.448 - jc * (46.815 + jc * (0.00059 - jc * 0.001813))) / 60) / 60
@@ -234,8 +231,7 @@ export function sunTimes(lat: number, lon: number, date: Date): SunTimes {
   const noonMs = dayStart + (720 - 4 * lon - eqTime) * 60_000
   const solarNoon = new Date(noonMs)
   const latRad = lat * DEG
-  const cosHourAngle =
-    Math.cos(SUNRISE_ZENITH * DEG) / (Math.cos(latRad) * Math.cos(declination)) - Math.tan(latRad) * Math.tan(declination)
+  const cosHourAngle = Math.cos(SUNRISE_ZENITH * DEG) / (Math.cos(latRad) * Math.cos(declination)) - Math.tan(latRad) * Math.tan(declination)
   if (!(cosHourAngle <= 1)) return { sunrise: null, sunset: null, solarNoon, polar: 'night' }
   if (cosHourAngle < -1) return { sunrise: null, sunset: null, solarNoon, polar: 'day' }
   // hour angle in degrees: 4 minutes of time per degree
@@ -271,19 +267,30 @@ export const SUN_CHIPS = ['lever', 'matin', 'midi', 'heure-doree', 'coucher', 'n
 export type SunChip = (typeof SUN_CHIPS)[number]
 
 export const SUN_CHIP_LABELS: Readonly<Record<SunChip, string>> = {
-  get lever() { return t('light.chip.lever') },
-  get matin() { return t('light.chip.matin') },
-  get midi() { return t('light.chip.midi') },
-  get 'heure-doree'() { return t('light.chip.heure-doree') },
-  get coucher() { return t('light.chip.coucher') },
-  get nuit() { return t('light.chip.nuit') },
+  get lever() {
+    return t('light.chip.lever')
+  },
+  get matin() {
+    return t('light.chip.matin')
+  },
+  get midi() {
+    return t('light.chip.midi')
+  },
+  get 'heure-doree'() {
+    return t('light.chip.heure-doree')
+  },
+  get coucher() {
+    return t('light.chip.coucher')
+  },
+  get nuit() {
+    return t('light.chip.nuit')
+  },
 }
 
 /** Range and step of the solar hour slider (also the hours given by the chips). */
 export const SUN_HOUR_RANGE = { min: 0, max: 23.75, step: 0.25 } as const
 
-const quarter = (h: number, round: (x: number) => number = Math.round) =>
-  Math.min(SUN_HOUR_RANGE.max, Math.max(SUN_HOUR_RANGE.min, round(h * 4) / 4))
+const quarter = (h: number, round: (x: number) => number = Math.round) => Math.min(SUN_HOUR_RANGE.max, Math.max(SUN_HOUR_RANGE.min, round(h * 4) / 4))
 
 /**
  * Solar hour of a chip on `day`, on the slider's quarter-hour steps; null when the moment does not exist that day

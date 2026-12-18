@@ -6,7 +6,8 @@ const messages: Messages['offline'] = {
   'policy.ign': 'Licencia abierta Etalab 2.0',
   'policy.swisstopo': 'Uso personal: swisstopo prefiere su propio servicio de descarga para el uso sin conexión; mantén un corredor corto.',
   'policy.basemapAt': 'CC BY 4.0: copia permitida con mención; basemap.at ofrece descargas sin conexión, sea razonable.',
-  'policy.gsi': 'Licencia de datos públicos de Japón (PDL 1.0): copia permitida con mención; no hay regla publicada sobre descargas masivas, uso personal, corredor corto.',
+  'policy.gsi':
+    'Licencia de datos públicos de Japón (PDL 1.0): copia permitida con mención; no hay regla publicada sobre descargas masivas, uso personal, corredor corto.',
   'policy.usgs': 'Dominio público (NAIP) en Estados Unidos, pero las imágenes SPOT de Alaska son solo de consulta: uso personal, evite descargarlas.',
   'policy.mapterhorn': 'Datos abiertos; el propio Mapterhorn ofrece la descarga de zonas',
   'policy.aws': 'Archivo público AWS Open Data, hecho para descargarse',

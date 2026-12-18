@@ -99,7 +99,10 @@ export function buildRegionMesh(region: AdminRegion, outing: LonLat, marginM: nu
   const index: number[] = []
   // earcut numbers the contour's points, then each hole's in turn
   const order = [0, 1, 2, 3, ...holes.flatMap(vertices)]
-  for (const face of ShapeUtils.triangulateShape(corners.map(plane), holes.map((r) => rings[r].map(plane)))) {
+  for (const face of ShapeUtils.triangulateShape(
+    corners.map(plane),
+    holes.map((r) => rings[r].map(plane)),
+  )) {
     index.push(...face.map((i) => order[i]))
   }
   rings.forEach((ring, r) => {

@@ -47,7 +47,7 @@ describe('work area', () => {
     // already past it (started after the out point): plays on
     expect(loopTime(25, 26, area)).toBeNull()
     // a step longer than the area wraps as often as needed
-    expect(loopTime(19, 43, area)).toBeCloseTo(10 + (43 - 20) % 10, 9)
+    expect(loopTime(19, 43, area)).toBeCloseTo(10 + ((43 - 20) % 10), 9)
     // always back inside the area
     for (const to of [20, 20.5, 29.9, 30, 31]) {
       const t = loopTime(19.5, to, area)

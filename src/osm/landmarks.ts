@@ -25,9 +25,15 @@ export type PlaceSize = 'city' | 'village' | 'hamlet'
 export const PLACE_SIZES: readonly PlaceSize[] = ['city', 'village', 'hamlet']
 
 export const PLACE_SIZE_LABELS: Readonly<Record<PlaceSize, string>> = {
-  get city() { return t('landmarks.placeSize.city') },
-  get village() { return t('landmarks.placeSize.village') },
-  get hamlet() { return t('landmarks.placeSize.hamlet') },
+  get city() {
+    return t('landmarks.placeSize.city')
+  },
+  get village() {
+    return t('landmarks.placeSize.village')
+  },
+  get hamlet() {
+    return t('landmarks.placeSize.hamlet')
+  },
 }
 
 /** Size of a place from its OSM `place` value (`OsmFeature.detail`). */
@@ -47,9 +53,15 @@ export const LANDMARK_DENSITIES: readonly LandmarkDensity[] = ['few', 'normal', 
 export const LANDMARK_DENSITY_COUNTS: Readonly<Record<LandmarkDensity, number>> = { few: 15, normal: MAX_LANDMARKS, many: 80 }
 
 export const DENSITY_LABELS: Readonly<Record<LandmarkDensity, string>> = {
-  get few() { return t('landmarks.density.few') },
-  get normal() { return t('landmarks.density.normal') },
-  get many() { return t('landmarks.density.many') },
+  get few() {
+    return t('landmarks.density.few')
+  },
+  get normal() {
+    return t('landmarks.density.normal')
+  },
+  get many() {
+    return t('landmarks.density.many')
+  },
 }
 
 /** The density an older project's `maxCount` is closest to (the midpoints between the counts split them). */
@@ -115,7 +127,15 @@ export const DEFAULT_LANDMARK_SETTINGS: LandmarkSettings = {
  */
 export function withLandmarkDefaults(raw: unknown): unknown {
   if (raw === null || typeof raw !== 'object') return raw
-  const { maxCount, ...settings } = raw as { kinds?: unknown; places?: unknown; seenIds?: unknown; density?: unknown; maxCount?: unknown; hiddenIds?: unknown; pinnedIds?: unknown }
+  const { maxCount, ...settings } = raw as {
+    kinds?: unknown
+    places?: unknown
+    seenIds?: unknown
+    density?: unknown
+    maxCount?: unknown
+    hiddenIds?: unknown
+    pinnedIds?: unknown
+  }
   if (settings.kinds === null || typeof settings.kinds !== 'object') return raw
   const places =
     settings.places === undefined
@@ -128,7 +148,18 @@ export function withLandmarkDefaults(raw: unknown): unknown {
   const hidden = new Set(Array.isArray(settings.hiddenIds) ? settings.hiddenIds : [])
   // anything else than a list is left for the validation of the project to reject
   const pinnedIds = Array.isArray(settings.pinnedIds) ? settings.pinnedIds.filter((id) => !hidden.has(id)) : (settings.pinnedIds ?? [])
-  return { records: true, hiddenIds: [], rank: [], dismissedIds: [], ...settings, density, pinnedIds, kinds: { ...DEFAULT_LANDMARK_SETTINGS.kinds, ...settings.kinds }, places, seenIds }
+  return {
+    records: true,
+    hiddenIds: [],
+    rank: [],
+    dismissedIds: [],
+    ...settings,
+    density,
+    pinnedIds,
+    kinds: { ...DEFAULT_LANDMARK_SETTINGS.kinds, ...settings.kinds },
+    places,
+    seenIds,
+  }
 }
 
 /** The state of a landmark in the list: left to the app (« Auto »), kept and put first (« Toujours »), or never shown (« Jamais »). */
@@ -137,9 +168,15 @@ export type LandmarkMode = 'auto' | 'always' | 'never'
 export const LANDMARK_MODES: readonly LandmarkMode[] = ['auto', 'always', 'never']
 
 export const MODE_LABELS: Readonly<Record<LandmarkMode, string>> = {
-  get auto() { return t('landmarks.mode.auto') },
-  get always() { return t('landmarks.mode.always') },
-  get never() { return t('landmarks.mode.never') },
+  get auto() {
+    return t('landmarks.mode.auto')
+  },
+  get always() {
+    return t('landmarks.mode.always')
+  },
+  get never() {
+    return t('landmarks.mode.never')
+  },
 }
 
 /** The mode of `id` (hidden wins over pinned, which a saved project never has both). */
@@ -237,29 +274,67 @@ export function withPlaceSize<T extends Pick<LandmarkSettings, 'kinds' | 'places
 export const LANDMARK_DISTANCE_RANGE = { min: 100, max: MAX_LANDMARK_DISTANCE_M, step: 100 } as const
 
 export const KIND_LABELS: Readonly<Record<OsmKind, string>> = {
-  get peak() { return t('landmarks.kind.peak') },
-  get pass() { return t('landmarks.kind.pass') },
-  get hut() { return t('landmarks.kind.hut') },
-  get lake() { return t('landmarks.kind.lake') },
-  get waterfall() { return t('landmarks.kind.waterfall') },
-  get place() { return t('landmarks.kind.place') },
-  get viewpoint() { return t('landmarks.kind.viewpoint') },
-  get glacier() { return t('landmarks.kind.glacier') },
-  get waterPoint() { return t('landmarks.kind.waterPoint') },
+  get peak() {
+    return t('landmarks.kind.peak')
+  },
+  get pass() {
+    return t('landmarks.kind.pass')
+  },
+  get hut() {
+    return t('landmarks.kind.hut')
+  },
+  get lake() {
+    return t('landmarks.kind.lake')
+  },
+  get waterfall() {
+    return t('landmarks.kind.waterfall')
+  },
+  get place() {
+    return t('landmarks.kind.place')
+  },
+  get viewpoint() {
+    return t('landmarks.kind.viewpoint')
+  },
+  get glacier() {
+    return t('landmarks.kind.glacier')
+  },
+  get waterPoint() {
+    return t('landmarks.kind.waterPoint')
+  },
 }
 
 /** Name of one landmark of each kind (badge of the lists). */
 export const KIND_BADGES: Readonly<Record<Landmark['kind'], string>> = {
-  get record() { return t('landmarks.badge.record') },
-  get peak() { return t('landmarks.badge.peak') },
-  get pass() { return t('landmarks.badge.pass') },
-  get hut() { return t('landmarks.badge.hut') },
-  get lake() { return t('landmarks.badge.lake') },
-  get waterfall() { return t('landmarks.badge.waterfall') },
-  get place() { return t('landmarks.badge.place') },
-  get viewpoint() { return t('landmarks.badge.viewpoint') },
-  get glacier() { return t('landmarks.badge.glacier') },
-  get waterPoint() { return t('landmarks.badge.waterPoint') },
+  get record() {
+    return t('landmarks.badge.record')
+  },
+  get peak() {
+    return t('landmarks.badge.peak')
+  },
+  get pass() {
+    return t('landmarks.badge.pass')
+  },
+  get hut() {
+    return t('landmarks.badge.hut')
+  },
+  get lake() {
+    return t('landmarks.badge.lake')
+  },
+  get waterfall() {
+    return t('landmarks.badge.waterfall')
+  },
+  get place() {
+    return t('landmarks.badge.place')
+  },
+  get viewpoint() {
+    return t('landmarks.badge.viewpoint')
+  },
+  get glacier() {
+    return t('landmarks.badge.glacier')
+  },
+  get waterPoint() {
+    return t('landmarks.badge.waterPoint')
+  },
 }
 
 /** Share of `MAX_LANDMARKS` kept for places when there are enough of them (they rank below every other kind). */
@@ -386,13 +461,7 @@ function placeRank(detail: string | undefined, population: number | undefined): 
  * Importance in [0, 50): a base per kind, plus elevation for summits and passes (population for places), minus up
  * to 8 points with the distance to the track (at 3 km).
  */
-export function landmarkPriority(
-  kind: OsmKind,
-  ele: number | undefined,
-  distanceM: number,
-  detail?: string,
-  population?: number,
-): number {
+export function landmarkPriority(kind: OsmKind, ele: number | undefined, distanceM: number, detail?: string, population?: number): number {
   const far = Math.min(8, distanceM / 375)
   const high = ele === undefined ? 0 : Math.min(8, Math.max(0, ele / 1000) * 1.6)
   let p: number
@@ -566,11 +635,7 @@ export function buildLandmarks(
 
   // most important first, so a duplicate is always the less important one; ties: with elevation, closer
   candidates.sort(
-    (a, b) =>
-      b.priority - a.priority ||
-      Number(b.ele !== undefined) - Number(a.ele !== undefined) ||
-      a.distanceM - b.distanceM ||
-      (a.id < b.id ? -1 : 1),
+    (a, b) => b.priority - a.priority || Number(b.ele !== undefined) - Number(a.ele !== undefined) || a.distanceM - b.distanceM || (a.id < b.id ? -1 : 1),
   )
   // the pinned ones first: never dropped as duplicates, they win over an unpinned duplicate
   const keptPinned = candidates.filter((c) => pinned.has(c.id))
@@ -632,10 +697,7 @@ export function recordLandmarks(track: Track, landmarks: readonly Landmark[]): L
 }
 
 /** The landmarks the user left visible and those hidden by id, both in the incoming order. */
-export function splitHidden(
-  landmarks: readonly Landmark[],
-  hiddenIds: readonly string[],
-): { shown: Landmark[]; hidden: Landmark[] } {
+export function splitHidden(landmarks: readonly Landmark[], hiddenIds: readonly string[]): { shown: Landmark[]; hidden: Landmark[] } {
   const ids = new Set(hiddenIds)
   const shown: Landmark[] = []
   const hidden: Landmark[] = []
@@ -669,11 +731,7 @@ export const RECORD_LABEL_DROP = 50
  * kept for places, as in `buildLandmarks`) besides the pinned ones, which are always kept and, when labels overlap on
  * screen, win over every other landmark (`PINNED_LABEL_BOOST`); a record that is not pinned loses to the others (`RECORD_LABEL_DROP`).
  */
-export function landmarkLabels(
-  perTrack: readonly (readonly Landmark[])[],
-  maxCount = MAX_LANDMARKS,
-  pinnedIds: readonly string[] = [],
-): LandmarkLabel[] {
+export function landmarkLabels(perTrack: readonly (readonly Landmark[])[], maxCount = MAX_LANDMARKS, pinnedIds: readonly string[] = []): LandmarkLabel[] {
   const byId = new Map<string, Landmark>()
   for (const list of perTrack) {
     for (const l of list) {
@@ -688,7 +746,9 @@ export function landmarkLabels(
     sorted.filter((l) => !pinned.has(l.id)),
     Math.max(0, maxCount - keptPinned.length),
   )
-  return [...keptPinned, ...others].sort((a, b) => b.priority - a.priority).map((l) => {
+  return [...keptPinned, ...others]
+    .sort((a, b) => b.priority - a.priority)
+    .map((l) => {
       const label: LandmarkLabel = {
         id: `osm:${l.id}`,
         lon: l.lon,

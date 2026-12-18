@@ -24,7 +24,8 @@ import { Tip } from './primitives'
  */
 export type KeyLook = 'lane' | 'bar' | 'panel'
 
-const KEY_BUTTON = 'inline-flex flex-none cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 transition-ui disabled:cursor-not-allowed disabled:opacity-40'
+const KEY_BUTTON =
+  'inline-flex flex-none cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 transition-ui disabled:cursor-not-allowed disabled:opacity-40'
 const KEY_LOOKS: Record<KeyLook, { resting: string; on: string }> = {
   lane: {
     resting: `${KEY_BUTTON} h-5.5 w-6 text-glacier hover:enabled:bg-white/10 hover:enabled:text-white touch:h-7.5 touch:w-8 [&_svg]:size-4`,
@@ -53,7 +54,19 @@ function keysOf(clock: FilmClock, target: KeyTarget): readonly { id: string; tim
 /** The marker keys are round dots (the lane draws them so), the others diamonds: same shapes on the buttons. */
 function Dot({ children }: { children?: ReactNode }) {
   return (
-    <svg className="flex-none" width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg
+      className="flex-none"
+      width={18}
+      height={18}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
       {children}
     </svg>
   )
@@ -61,9 +74,25 @@ function Dot({ children }: { children?: ReactNode }) {
 
 function KeyIcon({ target, role }: { target: KeyTarget; role: 'prev' | 'add' | 'next' }) {
   if (target.kind !== 'marker') return <Icon name={role === 'prev' ? 'keyframe-prev' : role === 'next' ? 'keyframe-next' : 'diamond'} size={18} />
-  if (role === 'prev') return <Dot><path d="m9 6-6 6 6 6" /><circle cx="17" cy="12" r="4" /></Dot>
-  if (role === 'next') return <Dot><path d="m15 6 6 6-6 6" /><circle cx="7" cy="12" r="4" /></Dot>
-  return <Dot><circle cx="12" cy="12" r="6" /></Dot>
+  if (role === 'prev')
+    return (
+      <Dot>
+        <path d="m9 6-6 6 6 6" />
+        <circle cx="17" cy="12" r="4" />
+      </Dot>
+    )
+  if (role === 'next')
+    return (
+      <Dot>
+        <path d="m15 6 6 6-6 6" />
+        <circle cx="7" cy="12" r="4" />
+      </Dot>
+    )
+  return (
+    <Dot>
+      <circle cx="12" cy="12" r="6" />
+    </Dot>
+  )
 }
 
 interface Texts {
@@ -171,13 +200,7 @@ function KeyButtons({
   }
   const button = (role: 'prev' | 'add' | 'next', text: { name: string; tip: string }, onClick: () => void, off: boolean, on = false) => (
     <Tip text={text.tip} side={tipSide === 'top' ? 'top' : undefined}>
-      <button
-        type="button"
-        className={on ? KEY_LOOKS[look].on : KEY_LOOKS[look].resting}
-        onClick={onClick}
-        disabled={off}
-        aria-label={text.name}
-      >
+      <button type="button" className={on ? KEY_LOOKS[look].on : KEY_LOOKS[look].resting} onClick={onClick} disabled={off} aria-label={text.name}>
         <KeyIcon target={target} role={role} />
       </button>
     </Tip>

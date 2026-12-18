@@ -22,14 +22,33 @@ export function PlaybackBar() {
   // the end has no film time: the playback clock then starts again from the beginning
   const seek = (s: number) => setProgress(clock.progressAtTime(s), s < totalS ? s : null)
   return (
-    <div className="chrome-focus flex h-[var(--phone-transport-h,52px)] flex-none items-center gap-3 bg-chrome px-3 text-hint text-white" role="group" aria-label={t('timeline.bar.playTip')} data-testid="playback-bar">
-      <Button variant="icon" className="rounded-full" onClick={() => setPlaying(!playback.playing)} aria-label={playback.playing ? t('timeline.bar.pause') : t('timeline.bar.play')}>
+    <div
+      className="chrome-focus flex h-[var(--phone-transport-h,52px)] flex-none items-center gap-3 bg-chrome px-3 text-hint text-white"
+      role="group"
+      aria-label={t('timeline.bar.playTip')}
+      data-testid="playback-bar"
+    >
+      <Button
+        variant="icon"
+        className="rounded-full"
+        onClick={() => setPlaying(!playback.playing)}
+        aria-label={playback.playing ? t('timeline.bar.pause') : t('timeline.bar.play')}
+      >
         <Icon name={playback.playing ? 'pause' : 'play'} size={16} />
       </Button>
       <span className="flex-none tabular-nums">
         <strong className="text-accent-light">{formatTimecode(timeS)}</strong> / {formatTimecode(totalS)}
       </span>
-      <Slider className="min-w-0 flex-auto" aria-label={t('timeline.ruler.label')} value={timeS} onChange={seek} min={0} max={totalS} step={0.1} spoken={(s) => t('timeline.ruler.valueText', { time: formatTimecode(s), total: formatTimecode(totalS) })} />
+      <Slider
+        className="min-w-0 flex-auto"
+        aria-label={t('timeline.ruler.label')}
+        value={timeS}
+        onChange={seek}
+        min={0}
+        max={totalS}
+        step={0.1}
+        spoken={(s) => t('timeline.ruler.valueText', { time: formatTimecode(s), total: formatTimecode(totalS) })}
+      />
     </div>
   )
 }

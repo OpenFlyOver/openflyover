@@ -132,7 +132,10 @@ export function TrackPicker() {
       const rect = canvas.getBoundingClientRect()
       pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, 1 - ((e.clientY - rect.top) / rect.height) * 2)
       raycaster.setFromCamera(pointer, camera)
-      const hit = raycaster.intersectObjects(engine.group.children.filter((tile) => tile.visible), false)[0]
+      const hit = raycaster.intersectObjects(
+        engine.group.children.filter((tile) => tile.visible),
+        false,
+      )[0]
       if (!hit) return undefined
       const { lon, lat } = frame.toLonLat(hit.point)
       return { lon, lat }
@@ -312,6 +315,13 @@ export function TrackMenu() {
     </Popover>
   ) : (
     // (picking a point of interest turns the menu into the name form: it is not closed then)
-    <Menu label={t('scene.menu.addHere')} items={items} point={point} onClose={() => !useTrackMenu.getState().menu?.naming && closeMenu()} placement="bottom start" sheet />
+    <Menu
+      label={t('scene.menu.addHere')}
+      items={items}
+      point={point}
+      onClose={() => !useTrackMenu.getState().menu?.naming && closeMenu()}
+      placement="bottom start"
+      sheet
+    />
   )
 }

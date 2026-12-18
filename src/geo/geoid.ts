@@ -30,7 +30,7 @@ function egm96(): Float32Array {
 /** EGM96 geoid undulation at lon/lat degrees (metres above the WGS84 ellipsoid). Longitude wraps, latitude is clamped. */
 export function geoidUndulation(lon: number, lat: number): number {
   const g = egm96()
-  const x = ((((lon + 180) % 360) + 360) % 360)
+  const x = (((lon + 180) % 360) + 360) % 360
   const y = Math.min(EGM96_ROWS - 1, Math.max(0, 90 - lat))
   const c0 = Math.floor(x)
   const r0 = Math.min(EGM96_ROWS - 2, Math.floor(y))

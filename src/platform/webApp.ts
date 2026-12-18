@@ -23,13 +23,7 @@ export const REGISTER_IDLE_MS = 3000
 /** The service worker runs on the built website over HTTPS (or localhost), never inside Tauri nor in development. */
 export function shouldRegisterServiceWorker(scope: object, production: boolean): boolean {
   const nav = (scope as { navigator?: object }).navigator
-  return (
-    production &&
-    !isTauriRuntime(scope) &&
-    (scope as { isSecureContext?: boolean }).isSecureContext === true &&
-    !!nav &&
-    'serviceWorker' in nav
-  )
+  return production && !isTauriRuntime(scope) && (scope as { isSecureContext?: boolean }).isSecureContext === true && !!nav && 'serviceWorker' in nav
 }
 
 /** iPhone or iPad in a browser tab, not the installed app. */
@@ -115,8 +109,7 @@ export function afterLoadAndIdle(
   },
   run: () => void,
 ): void {
-  const idle = () =>
-    win.requestIdleCallback ? win.requestIdleCallback(run, { timeout: REGISTER_IDLE_MS }) : win.setTimeout(run, REGISTER_IDLE_MS)
+  const idle = () => (win.requestIdleCallback ? win.requestIdleCallback(run, { timeout: REGISTER_IDLE_MS }) : win.setTimeout(run, REGISTER_IDLE_MS))
   if (win.document.readyState === 'complete') idle()
   else win.addEventListener('load', idle, { once: true })
 }

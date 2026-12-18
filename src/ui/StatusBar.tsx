@@ -11,15 +11,7 @@ import { useAppStore } from '../state/store'
 import { useWeatherStore, weatherShown } from '../weather/store'
 import { formatPercent } from './format'
 import { Icon } from './icons'
-import {
-  IDLE_MAP_STATUS,
-  MAP_LOADING_DELAY_MS,
-  compactCredits,
-  fetchChip,
-  layerNotices,
-  nextMapStatus,
-  type MapStatus,
-} from './mapStatus'
+import { IDLE_MAP_STATUS, MAP_LOADING_DELAY_MS, compactCredits, fetchChip, layerNotices, nextMapStatus, type MapStatus } from './mapStatus'
 
 import { Tip } from './primitives'
 import { DEFAULT_PREFERENCES } from './shell'
@@ -102,7 +94,14 @@ function FetchChips() {
   const water = fetchChip('water', waterStatus)
   const forest = fetchChip('forest', forestStatus, forestStatus === 'error' ? t('status.forestError') : null)
   const glacier = fetchChip('glacier', glacierStatus)
-  const chips = [shown.weather && weather, shown.landmarks && landmarks, shown.region && region, shown.water && water, shown.forest && forest, shown.glacier && glacier].filter((c) => !!c)
+  const chips = [
+    shown.weather && weather,
+    shown.landmarks && landmarks,
+    shown.region && region,
+    shown.water && water,
+    shown.forest && forest,
+    shown.glacier && glacier,
+  ].filter((c) => !!c)
   const { loading, failed } = layerNotices(chips)
   const failedTips = failed.map((chip) => chip.tip).join(' ')
 
@@ -230,9 +229,16 @@ export function StatusBar() {
                 <span className="@max-[560px]/status:hidden"> — {item.more}</span>
                 {/* narrow status bar: the providers behind a button, above the bar when open */}
                 <details className="relative hidden @max-[560px]/status:inline-block">
-                  <summary className="cursor-pointer list-none px-1 [&::-webkit-details-marker]:hidden" aria-label={t('status.creditSources', { name: item.text })}>…</summary>
+                  <summary
+                    className="cursor-pointer list-none px-1 [&::-webkit-details-marker]:hidden"
+                    aria-label={t('status.creditSources', { name: item.text })}
+                  >
+                    …
+                  </summary>
                   {/* fixed: the credits above clip what overflows them */}
-                  <span className="fixed right-2 bottom-[calc(var(--statusbar-h)+env(safe-area-inset-bottom)+6px)] z-9 rounded-sm bg-chrome px-2 py-1 whitespace-normal text-white shadow-pop">{item.more}</span>
+                  <span className="fixed right-2 bottom-[calc(var(--statusbar-h)+env(safe-area-inset-bottom)+6px)] z-9 rounded-sm bg-chrome px-2 py-1 whitespace-normal text-white shadow-pop">
+                    {item.more}
+                  </span>
                 </details>
               </>
             )}

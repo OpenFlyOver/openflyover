@@ -261,7 +261,10 @@ export function parseWaterLines(elements: readonly WaterElement[], boxes: readon
     if (e.type !== 'way' || !Object.hasOwn(LINE_WIDTH_M, tags.waterway ?? '') || (tags.tunnel && tags.tunnel !== 'no')) continue
     const pieces = clipChainsToBoxes([toRing(e.geometry).map((p): [number, number] => [p.lon, p.lat])], boxes)
     pieces.forEach((piece, k) => {
-      const points = simplifyLine(piece.map(([lon, lat]) => ({ lon, lat })), WATER_SIMPLIFY_M).map((p): [number, number] => [round6(p.lon), round6(p.lat)])
+      const points = simplifyLine(
+        piece.map(([lon, lat]) => ({ lon, lat })),
+        WATER_SIMPLIFY_M,
+      ).map((p): [number, number] => [round6(p.lon), round6(p.lat)])
       const length = lengthM(points)
       if (points.length < 2 || length < MIN_LINE_LENGTH_M) return
       const line: WaterLine = { id: pieces.length > 1 ? `way/${e.id}#${k}` : `way/${e.id}`, kind: tags.waterway as WaterLine['kind'], points }

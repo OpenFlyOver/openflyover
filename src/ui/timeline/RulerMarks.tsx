@@ -43,7 +43,10 @@ export function RulerMarks({
       {workSpan && (
         <>
           {/* the work area: a band over the ruler, an end of it dragged to move that point */}
-          <span className="pointer-events-none absolute inset-y-0 bg-brand/25" style={{ left: xOf(workSpan.inS), width: (workSpan.outS - workSpan.inS) * pxPerS }} />
+          <span
+            className="pointer-events-none absolute inset-y-0 bg-brand/25"
+            style={{ left: xOf(workSpan.inS), width: (workSpan.outS - workSpan.inS) * pxPerS }}
+          />
           {(['in', 'out'] as const).map((end) => (
             <span
               key={end}

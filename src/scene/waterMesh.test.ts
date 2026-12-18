@@ -30,7 +30,18 @@ function meshArea(mesh: ReturnType<typeof buildWaterMesh>): number {
 
 describe('clipRing', () => {
   it('clips a ring to a rectangle', () => {
-    const out = clipRing([[-1, -1], [3, -1], [3, 3], [-1, 3]], 0, 0, 2, 2)
+    const out = clipRing(
+      [
+        [-1, -1],
+        [3, -1],
+        [3, 3],
+        [-1, 3],
+      ],
+      0,
+      0,
+      2,
+      2,
+    )
     expect(out).toHaveLength(4)
     for (const [x, y] of out) {
       expect(x).toBeGreaterThanOrEqual(0)
@@ -38,7 +49,19 @@ describe('clipRing', () => {
       expect(y).toBeGreaterThanOrEqual(0)
       expect(y).toBeLessThanOrEqual(2)
     }
-    expect(clipRing([[5, 5], [6, 5], [6, 6]], 0, 0, 2, 2)).toEqual([])
+    expect(
+      clipRing(
+        [
+          [5, 5],
+          [6, 5],
+          [6, 6],
+        ],
+        0,
+        0,
+        2,
+        2,
+      ),
+    ).toEqual([])
   })
 })
 
@@ -98,7 +121,17 @@ describe('buildSeaMesh', () => {
     // the sea fills the west half of a 20 km corridor box; the coast is its east side, in the middle of the box
     const h = 10_000
     const box = { west: 6.8 - h / K, south: LAT - h / M, east: 6.8 + h / K, north: LAT + h / M }
-    const half: WaterPolygon = { id: 'sea/0', kind: 'sea', outer: [[box.west, box.south], [6.8, box.south], [6.8, box.north], [box.west, box.north]], holes: [] }
+    const half: WaterPolygon = {
+      id: 'sea/0',
+      kind: 'sea',
+      outer: [
+        [box.west, box.south],
+        [6.8, box.south],
+        [6.8, box.north],
+        [box.west, box.north],
+      ],
+      holes: [],
+    }
     const mesh = buildSeaMesh(half, [box])
     expect(meshArea(mesh)).toBeCloseTo(2 * h * h, -4)
     const fadeAt = (x: number, y: number) => {

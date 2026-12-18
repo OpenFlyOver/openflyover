@@ -80,7 +80,12 @@ describe('overlay settings', () => {
     const { minimap: _minimap, credits: _credits, leaderboard: _leaderboard, ...old } = custom
     const { settings, invalid } = sanitizeSettings({ overlay: old })
     expect(invalid).toEqual([])
-    expect(settings.overlay).toEqual({ ...custom, minimap: DEFAULT_OVERLAY.minimap, credits: DEFAULT_OVERLAY.credits, leaderboard: DEFAULT_OVERLAY.leaderboard })
+    expect(settings.overlay).toEqual({
+      ...custom,
+      minimap: DEFAULT_OVERLAY.minimap,
+      credits: DEFAULT_OVERLAY.credits,
+      leaderboard: DEFAULT_OVERLAY.leaderboard,
+    })
     expect(settings.overlay.minimap.enabled).toBe(false)
     expect(settings.overlay.credits).toEqual({ mode: 'short', position: 'bottom-right' })
     expect(settings.overlay.leaderboard).toEqual({ enabled: false, anchor: 'middle-right', size: 1 })
@@ -109,7 +114,10 @@ describe('overlay settings', () => {
 
   it('opens the credits switch of before: on is « Discrets », off is « À la fin seulement »', () => {
     const before = (enabled: boolean) => ({ ...DEFAULT_OVERLAY, credits: { enabled, position: 'top-left' } })
-    for (const [enabled, mode] of [[true, 'short'], [false, 'end']] as const) {
+    for (const [enabled, mode] of [
+      [true, 'short'],
+      [false, 'end'],
+    ] as const) {
       const { settings, invalid } = sanitizeSettings({ overlay: before(enabled) })
       expect(invalid).toEqual([])
       expect(settings.overlay.credits).toEqual({ mode, position: 'top-left' })
@@ -121,7 +129,9 @@ describe('overlay settings', () => {
 
   it('validates what the closing card shows besides its title (all absent in older projects)', () => {
     const end = (patch: object) => ({ ...DEFAULT_OVERLAY, end: { ...DEFAULT_OVERLAY.end, ...patch } }) as OverlaySettings
-    expect(isValidOverlay(end({ figures: ['date', 'descent'], line: 'Sommet', image: 'data:image/png;base64,AA', showProfile: true, showMinimap: false }))).toBe(true)
+    expect(
+      isValidOverlay(end({ figures: ['date', 'descent'], line: 'Sommet', image: 'data:image/png;base64,AA', showProfile: true, showMinimap: false })),
+    ).toBe(true)
     expect(isValidOverlay(end({ figures: [] }))).toBe(true)
     expect(isValidOverlay(end({ figures: ['distance', 'distance'] }))).toBe(false)
     expect(isValidOverlay(end({ figures: ['heartRate'] }))).toBe(false)
@@ -143,7 +153,6 @@ describe('overlay settings', () => {
     const broken = { ...DEFAULT_OVERLAY, minimap: { enabled: true, anchor: 'top-left', size: 1 } }
     expect(sanitizeSettings({ overlay: broken }).invalid).toEqual(['overlay'])
   })
-
 
   it('validates the leaderboard', () => {
     expect(isValidOverlay(withPatch((o) => (o.leaderboard.size = 9)))).toBe(false)
@@ -228,7 +237,17 @@ describe('overlay overrides', () => {
   })
 
   it('reject malformed colours, opacities, fonts and unknown fields', () => {
-    for (const bad of [null, [], 'red', { accent: 'red' }, { text: '#fff' }, { panelOpacity: 1.5 }, { titleFont: 'Comic Sans' }, { shadow: '#000000' }, { toString: '#000000' }]) {
+    for (const bad of [
+      null,
+      [],
+      'red',
+      { accent: 'red' },
+      { text: '#fff' },
+      { panelOpacity: 1.5 },
+      { titleFont: 'Comic Sans' },
+      { shadow: '#000000' },
+      { toString: '#000000' },
+    ]) {
       const { settings, invalid } = sanitizeSettings({ overlay: withOverridesRaw(bad) })
       expect(invalid).toEqual(['overlay'])
       expect(settings.overlay).toEqual(DEFAULT_OVERLAY)
@@ -247,7 +266,7 @@ describe('overlay overrides', () => {
 })
 
 describe('widget overrides', () => {
-  it('are patched on one widget, merged over the overlay\'s, dropped once empty', () => {
+  it("are patched on one widget, merged over the overlay's, dropped once empty", () => {
     const base = withOverrides(DEFAULT_OVERLAY, { accent: '#00ff00', titleFont: 'plex' })
     const counters = withWidgetOverrides(base, 'counters', { accent: '#0000ff' })
     expect(counters.counters.overrides).toEqual({ accent: '#0000ff' })
@@ -323,11 +342,14 @@ describe('resolveOverlayTheme', () => {
 
   it('keeps the text of a glass panel legible over snow and over dark forest, at the clearest point of the glass', () => {
     const lum = (c: { r: number; g: number; b: number }) => {
-      const [r, g, b] = [c.r, c.g, c.b].map((v) => ((v / 255) ** 2.2))
+      const [r, g, b] = [c.r, c.g, c.b].map((v) => (v / 255) ** 2.2)
       return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
-    const over = (panel: { r: number; g: number; b: number }, a: number, behind: { r: number; g: number; b: number }) =>
-      ({ r: panel.r * a + behind.r * (1 - a), g: panel.g * a + behind.g * (1 - a), b: panel.b * a + behind.b * (1 - a) })
+    const over = (panel: { r: number; g: number; b: number }, a: number, behind: { r: number; g: number; b: number }) => ({
+      r: panel.r * a + behind.r * (1 - a),
+      g: panel.g * a + behind.g * (1 - a),
+      b: panel.b * a + behind.b * (1 - a),
+    })
     const snow = { r: 218, g: 226, b: 232 }
     const forest = { r: 22, g: 38, b: 26 }
     for (const [id, theme] of Object.entries(OVERLAY_THEMES)) {
@@ -376,7 +398,13 @@ describe('overlay styles, text backing and label colours', () => {
     expect(isValidOverlay({ ...DEFAULT_OVERLAY, labelColors: { climb: '#112233' } })).toBe(true)
     expect(isValidOverlay({ ...DEFAULT_OVERLAY, labelColors: { climb: 'red' } })).toBe(false)
     // position dot of the profile and the mini-map: absent, '' (the marker's) or '#rrggbb'
-    expect(isValidOverlay({ ...DEFAULT_OVERLAY, profile: { ...DEFAULT_OVERLAY.profile, markerColor: '#112233' }, minimap: { ...DEFAULT_OVERLAY.minimap, markerColor: '' } })).toBe(true)
+    expect(
+      isValidOverlay({
+        ...DEFAULT_OVERLAY,
+        profile: { ...DEFAULT_OVERLAY.profile, markerColor: '#112233' },
+        minimap: { ...DEFAULT_OVERLAY.minimap, markerColor: '' },
+      }),
+    ).toBe(true)
     expect(isValidOverlay({ ...DEFAULT_OVERLAY, minimap: { ...DEFAULT_OVERLAY.minimap, markerColor: 'blue' } })).toBe(false)
     expect(isValidOverlay({ ...DEFAULT_OVERLAY, profile: { ...DEFAULT_OVERLAY.profile, markerColor: 7 as never } })).toBe(false)
     expect(isValidOverlay({ ...DEFAULT_OVERLAY, labelColors: { dragon: '#112233' } as never })).toBe(false)
@@ -435,7 +463,12 @@ describe('styles with a structure', () => {
       enabled: true,
       overrides: { accent: '#112233' },
       labelColors: { peak: '#445566' },
-      counters: { ...DEFAULT_OVERLAY.counters, overrides: { text: '#ffffff' }, free: { x: 0.1, y: 0.2 }, fields: { ...DEFAULT_OVERLAY.counters.fields, speed: true } },
+      counters: {
+        ...DEFAULT_OVERLAY.counters,
+        overrides: { text: '#ffffff' },
+        free: { x: 0.1, y: 0.2 },
+        fields: { ...DEFAULT_OVERLAY.counters.fields, speed: true },
+      },
     }
     const tableau = withStyleLayout(custom, 'tableau')
     expect(tableau.enabled).toBe(true)
@@ -480,7 +513,11 @@ describe('styles that were dropped', () => {
   const successors = { sport: 'broadcast', mono: 'editorial', topo: 'editorial', magazine: 'editorial' } as const
 
   it.each(Object.entries(successors))('opens a project saved with the style %s in %s, overlay and poster', (removed, successor) => {
-    const custom = withWidgetOverrides(withLabelColor(withOverrides({ ...DEFAULT_OVERLAY, enabled: true }, { accent: '#112233' }), 'peak', '#445566'), 'counters', { text: '#ffffff' })
+    const custom = withWidgetOverrides(
+      withLabelColor(withOverrides({ ...DEFAULT_OVERLAY, enabled: true }, { accent: '#112233' }), 'peak', '#445566'),
+      'counters',
+      { text: '#ffffff' },
+    )
     const { settings, invalid } = sanitizeSettings({ overlay: { ...custom, style: removed }, poster: { ...DEFAULT_POSTER, style: removed, title: 'Tour' } })
     expect(invalid).toEqual([])
     expect(settings.overlay).toEqual({ ...custom, style: successor })
@@ -494,7 +531,10 @@ describe('styles that were dropped', () => {
 
   it('leaves the styles that are still there as they are', () => {
     for (const style of OVERLAY_STYLES) {
-      expect(sanitizeSettings({ overlay: { ...DEFAULT_OVERLAY, style }, poster: { ...DEFAULT_POSTER, style } }).settings).toMatchObject({ overlay: { style }, poster: { style } })
+      expect(sanitizeSettings({ overlay: { ...DEFAULT_OVERLAY, style }, poster: { ...DEFAULT_POSTER, style } }).settings).toMatchObject({
+        overlay: { style },
+        poster: { style },
+      })
     }
   })
 })

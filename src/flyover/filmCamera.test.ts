@@ -75,7 +75,14 @@ const path = buildTrackPath(
   buildTrack({
     name: 't',
     source: 'gpx',
-    segments: [{ points: [{ lon: 6.85, lat: 45.88, ele: 1000 }, { lon: 6.85, lat: 45.92, ele: 1000 }] }],
+    segments: [
+      {
+        points: [
+          { lon: 6.85, lat: 45.88, ele: 1000 },
+          { lon: 6.85, lat: 45.92, ele: 1000 },
+        ],
+      },
+    ],
   }),
 )
 const flat = () => 1000
@@ -97,8 +104,7 @@ const clockOf = (opening: FilmShot, closing: FilmShot, stops: FilmStop[] = [], c
     pacing: { ...DEFAULT_PACING, keepDuration: false },
   } satisfies FilmClockInput)
 
-const flightAt = (progress: number, timeS: number) =>
-  computeCameraView(path, progress, frame, flat, { ...options, timeS })
+const flightAt = (progress: number, timeS: number) => computeCameraView(path, progress, frame, flat, { ...options, timeS })
 
 function expectSameView(a: { position: Vector3; target: Vector3 }, b: { position: Vector3; target: Vector3 }, tolerance = 1e-6) {
   expect(a.position.distanceTo(b.position)).toBeLessThan(tolerance)
@@ -128,7 +134,10 @@ describe('easing', () => {
       for (const localS of [0, 3, 6 - 1e-9]) expect(shotWeight(shot, 'opening', localS, 6)).toBe(0)
       for (const localS of [0, 2.5, 5]) expect(shotWeight(shot, 'closing', localS, 5)).toBe(1)
     }
-    for (const shot of [{ style: 'saut', durationS: 6 }, { style: 'saut', durationS: 6, transition: 'enchaine' }] as FilmShot[]) {
+    for (const shot of [
+      { style: 'saut', durationS: 6 },
+      { style: 'saut', durationS: 6, transition: 'enchaine' },
+    ] as FilmShot[]) {
       for (const localS of [0, 5.6, 5.8, 6]) expect(shotWeight(shot, 'opening', localS, 6)).toBe(shotBlend('saut', 'opening', localS, 6))
     }
   })
@@ -233,13 +242,22 @@ describe('region view (« Depuis la région »)', () => {
   }
 
   it('ground reach: the farthest frame corner on flat ground, as a camera of the scene sees it', () => {
-    for (const [pitch, aspect] of [[REGION_PITCH_DEG, 16 / 9], [OVERVIEW_PITCH_DEG, 16 / 9], [REGION_PITCH_DEG, 9 / 16]]) {
+    for (const [pitch, aspect] of [
+      [REGION_PITCH_DEG, 16 / 9],
+      [OVERVIEW_PITCH_DEG, 16 / 9],
+      [REGION_PITCH_DEG, 9 / 16],
+    ]) {
       const camera = new PerspectiveCamera(50, aspect)
       camera.position.set(0, Math.sin((pitch * Math.PI) / 180), Math.cos((pitch * Math.PI) / 180))
       camera.lookAt(0, 0, 0)
       camera.updateMatrixWorld()
       let farthest = 0
-      for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      for (const [x, y] of [
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ]) {
         const ray = new Vector3(x, y, 0.5).unproject(camera).sub(camera.position)
         const hit = camera.position.clone().addScaledVector(ray, -camera.position.y / ray.y)
         farthest = Math.max(farthest, hit.length())
@@ -260,7 +278,11 @@ describe('region view (« Depuis la région »)', () => {
     // the frame reaches no farther than REGION_REACH_M beyond the track's box
     const far = regionDistanceM(10_000, 3_000, 16 / 9, 'pays', { widthM: 2_000_000, heightM: 1_000_000 })
     expect(far * groundReach(REGION_PITCH_DEG, 16 / 9)).toBeCloseTo(3_000 + REGION_REACH_M, 6)
-    for (const [diagonal, halfSide, aspect] of [[100, 0, 16 / 9], [4_400, 0, 9 / 16], [300_000, 100_000, 1]]) {
+    for (const [diagonal, halfSide, aspect] of [
+      [100, 0, 16 / 9],
+      [4_400, 0, 9 / 16],
+      [300_000, 100_000, 1],
+    ]) {
       expect(regionDistanceM(diagonal, halfSide, aspect)).toBeGreaterThanOrEqual(overviewDistanceM(diagonal, aspect))
     }
   })
@@ -322,7 +344,10 @@ describe('region highlight opacity', () => {
       previous = opacity
     }
     expect(regionHighlightOpacity(clock, closingS + 3)).toBeCloseTo(regionHighlightOpacity(clock, 8 - (8 * 3) / 6), 9)
-    for (const shot of [{ style: 'situation', durationS: 8 }, { style: 'descente', durationS: 8, highlight: true }] as const) {
+    for (const shot of [
+      { style: 'situation', durationS: 8 },
+      { style: 'descente', durationS: 8, highlight: true },
+    ] as const) {
       expect(regionHighlightOpacity(clockOf(shot, shot), 0)).toBe(0)
     }
   })
@@ -482,9 +507,7 @@ describe('computeFilmView', () => {
   })
 
   it('continuous over the whole film (no jump between frames at 30 i/s)', () => {
-    const clock = clockOf({ style: 'saut', durationS: 3 }, { style: 'descente', durationS: 4 }, [
-      { id: 's', atM: 2000, durationS: 6, camera: 'orbite' },
-    ])
+    const clock = clockOf({ style: 'saut', durationS: 3 }, { style: 'descente', durationS: 4 }, [{ id: 's', atM: 2000, durationS: 6, camera: 'orbite' }])
     let previous = computeFilmView(path, clock, 0, 0, frame, flat, options)
     for (let t = 1 / 30; t <= clock.totalTime(); t += 1 / 30) {
       const view = computeFilmView(path, clock, t, clock.progressAtTime(t), frame, flat, options)
@@ -503,7 +526,10 @@ describe('computeFilmView', () => {
       const at = frame.toLonLat(p)
       return frame.toLocal(at.lon, at.lat, ridge(at.lon, at.lat) ?? 0).y
     }
-    const shots: [number, number][] = [[0, 6], [clock.openingS + clock.flightS, clock.totalTime()]]
+    const shots: [number, number][] = [
+      [0, 6],
+      [clock.openingS + clock.flightS, clock.totalTime()],
+    ]
     for (const [from, to] of shots) {
       for (let t = from + 0.6; t < to - 0.6; t += 0.1) {
         const view = computeFilmView(path, clock, t, clock.progressAtTime(t), frame, ridge, options)
@@ -534,7 +560,10 @@ describe('computeFilmView', () => {
         const shot: FilmShot = { style, durationS: 9, highlight: true }
         const clock = clockOf(shot, shot)
         const closingS = clock.openingS + clock.flightS
-        for (const [from, to] of [[0, clock.openingS], [closingS, clock.totalTime()]]) {
+        for (const [from, to] of [
+          [0, clock.openingS],
+          [closingS, clock.totalTime()],
+        ]) {
           const views = Array.from({ length: Math.round((to - from) * 30) + 1 }, (_, i) =>
             computeFilmView(path, clock, from + i / 30, clock.progressAtTime(from + i / 30), frame, sample, opts),
           )
@@ -543,7 +572,10 @@ describe('computeFilmView', () => {
           for (let i = 1; i + 1 < views.length; i++) {
             const d = views[i].position.distanceTo(views[i].target)
             for (const k of ['position', 'target'] as const) {
-              const change = views[i + 1][k].clone().sub(views[i][k]).sub(views[i][k].clone().sub(views[i - 1][k]))
+              const change = views[i + 1][k]
+                .clone()
+                .sub(views[i][k])
+                .sub(views[i][k].clone().sub(views[i - 1][k]))
               jolt = Math.max(jolt, change.length() / d)
             }
           }
@@ -557,7 +589,18 @@ describe('computeFilmView', () => {
   it('shots never dive far from the other view: no lower than a glide slope above it', () => {
     // a 220 km track: the overview is hundreds of km up, the flight view a few km from the start
     const long = buildTrackPath(
-      buildTrack({ name: 'l', source: 'gpx', segments: [{ points: [{ lon: 5, lat: 45, ele: 1000 }, { lon: 7.8, lat: 45, ele: 1000 }] }] }),
+      buildTrack({
+        name: 'l',
+        source: 'gpx',
+        segments: [
+          {
+            points: [
+              { lon: 5, lat: 45, ele: 1000 },
+              { lon: 7.8, lat: 45, ele: 1000 },
+            ],
+          },
+        ],
+      }),
     )
     const clock = buildFilmClock({
       opening: { style: 'descente', durationS: 6 },
@@ -605,7 +648,10 @@ describe('computeFilmView', () => {
             pacing: { ...DEFAULT_PACING, keepDuration: false },
           })
           const closingS = clock.openingS + clock.flightS
-          for (const [from, to] of [[0, clock.openingS], [closingS, clock.totalTime()]]) {
+          for (const [from, to] of [
+            [0, clock.openingS],
+            [closingS, clock.totalTime()],
+          ]) {
             // 10 views a second
             const views = Array.from({ length: 61 }, (_, i) => {
               const t = from + ((to - from) * i) / 60
@@ -681,12 +727,22 @@ describe('computeFilmView — several tracks (follow)', () => {
     buildTrack({
       name: 'o',
       source: 'gpx',
-      segments: [{ points: [{ lon: 6.876, lat: 45.88, ele: 1000 }, { lon: 6.876, lat: 45.9, ele: 1000 }] }],
+      segments: [
+        {
+          points: [
+            { lon: 6.876, lat: 45.88, ele: 1000 },
+            { lon: 6.876, lat: 45.9, ele: 1000 },
+          ],
+        },
+      ],
     }),
   )
 
   it('keeps the marker and the aim of a flight in the air, like the line', () => {
-    const points = [{ lon: 6.85, lat: 45.88, ele: 1600 }, { lon: 6.85, lat: 45.92, ele: 1600 }]
+    const points = [
+      { lon: 6.85, lat: 45.88, ele: 1600 },
+      { lon: 6.85, lat: 45.92, ele: 1600 },
+    ]
     const flying = { ...buildTrackPath(buildTrack({ name: 'f', source: 'gpx', segments: [{ points }] })), flights: [{ startM: 0, endM: 5_000, offsetM: 0 }] }
     const air = frame.toLocal(6.85, 45.9, 1600 * 2 + 3).y
     expect(markerAt(flying, 0.5, frame, flat, 2, 3).y).toBeCloseTo(air, 3)
@@ -720,7 +776,17 @@ describe('computeFilmView — several tracks (follow)', () => {
     ]
     const close = framedGroup(view, near, frame, flat, 1, 16 / 9)
     expect(close.position.distanceTo(close.target)).toBeCloseTo(view.position.distanceTo(view.target), 6)
-    const far = framedGroup(view, [{ lon: 6.8, lat: 45.9 }, { lon: 6.9, lat: 45.9 }], frame, flat, 1, 16 / 9)
+    const far = framedGroup(
+      view,
+      [
+        { lon: 6.8, lat: 45.9 },
+        { lon: 6.9, lat: 45.9 },
+      ],
+      frame,
+      flat,
+      1,
+      16 / 9,
+    )
     const spread = frame.toLocal(6.9, 45.9, 1000).distanceTo(frame.toLocal(6.8, 45.9, 1000)) / 2
     expect(far.target.distanceTo(frame.toLocal(6.85, 45.9, 1000))).toBeLessThan(50)
     expect(far.position.distanceTo(far.target)).toBeGreaterThan(spread * GROUP_FRAMING_MARGIN)
@@ -859,10 +925,15 @@ describe('keyframes (« Images clés »): the view taken, exactly', () => {
       const target = computeFilmView(path, plain, s, p, frame, hills, styled).target
       return { atM: p * path.lengthM, ...keyFramingAt(path, plain, s, p, frame, hills, styled, target.clone().add(offset), target) }
     }
-    const clock = clockOf(none, none, [], [
-      { id: 'camera-1', ...take(15, new Vector3(-400, 60, 0)) },
-      { id: 'camera-2', ...take(35, new Vector3(400, 60, 0)) },
-    ])
+    const clock = clockOf(
+      none,
+      none,
+      [],
+      [
+        { id: 'camera-1', ...take(15, new Vector3(-400, 60, 0)) },
+        { id: 'camera-2', ...take(35, new Vector3(400, 60, 0)) },
+      ],
+    )
     for (const key of clock.cameraKeys) {
       const p = clock.progressAtTime(key.timeS)
       const view = computeFilmView(path, clock, key.timeS, p, frame, hills, styled)
@@ -910,10 +981,15 @@ describe("style 'free' (« Libre »): the keyframes alone", () => {
       const target = markerAt(path, p, frame, flat, 1, 3)
       return { atM: p * path.lengthM, ...keyFramingAt(path, plain, s, p, frame, flat, free, target.clone().add(offset), target) }
     }
-    const clock = clockOf(none, none, [], [
-      { id: 'camera-1', ...take(15, new Vector3(-600, 300, 0)) },
-      { id: 'camera-2', ...take(40, new Vector3(600, 300, 0)) },
-    ])
+    const clock = clockOf(
+      none,
+      none,
+      [],
+      [
+        { id: 'camera-1', ...take(15, new Vector3(-600, 300, 0)) },
+        { id: 'camera-2', ...take(40, new Vector3(600, 300, 0)) },
+      ],
+    )
     const [a, b] = clock.cameraKeys
     expectSameView(viewAt(clock, 3), viewAt(clock, a.timeS), 1e-3)
     expectSameView(viewAt(clock, 58), viewAt(clock, b.timeS), 1e-3)
@@ -1026,7 +1102,13 @@ describe('high view of the day during the night', () => {
   const clockOf = (view: boolean) =>
     filmClockFor({
       track,
-      film: { ...DEFAULT_FILM, autoStops: false, opening: { style: 'descente', durationS: 6 }, closing: { style: 'descente', durationS: 6 }, dayCards: { ...DEFAULT_DAY_CARDS, enabled: true, view } },
+      film: {
+        ...DEFAULT_FILM,
+        autoStops: false,
+        opening: { style: 'descente', durationS: 6 },
+        closing: { style: 'descente', durationS: 6 },
+        dayCards: { ...DEFAULT_DAY_CARDS, enabled: true, view },
+      },
       durationS: 60,
       pacing: { ...DEFAULT_PACING, keepDuration: false },
     })
@@ -1076,7 +1158,13 @@ describe('high view of the day during the night', () => {
     const sequenceClockOf = (recap: boolean, night = true) =>
       filmClockFor({
         track: sequence.track,
-        film: { ...DEFAULT_FILM, autoStops: false, opening: { style: 'descente', durationS: 6 }, closing: { style: 'descente', durationS: 6 }, junctionDefault: { kind: 'fondu-noir', holdS: 1.5, card: true, night, recap } },
+        film: {
+          ...DEFAULT_FILM,
+          autoStops: false,
+          opening: { style: 'descente', durationS: 6 },
+          closing: { style: 'descente', durationS: 6 },
+          junctionDefault: { kind: 'fondu-noir', holdS: 1.5, card: true, night, recap },
+        },
         durationS: 60,
         pacing: { ...DEFAULT_PACING, keepDuration: false },
         cutsM: sequence.cutsM,
@@ -1139,15 +1227,36 @@ describe('high view of the day during the night', () => {
 describe('« Bilan »: the camera holds the high view of the region', () => {
   // two outings of one region (a few km apart), the marker on the second
   const other = buildTrackPath(
-    buildTrack({ name: 'u', source: 'gpx', segments: [{ points: [{ lon: 6.9, lat: 45.9, ele: 1100 }, { lon: 6.9, lat: 45.95, ele: 1100 }] }] }),
+    buildTrack({
+      name: 'u',
+      source: 'gpx',
+      segments: [
+        {
+          points: [
+            { lon: 6.9, lat: 45.9, ele: 1100 },
+            { lon: 6.9, lat: 45.95, ele: 1100 },
+          ],
+        },
+      ],
+    }),
   )
   const region = buildTrackPath(
     buildTrack({
       name: 'region',
       source: 'gpx',
       segments: [
-        { points: [{ lon: 6.85, lat: 45.88, ele: 1000 }, { lon: 6.85, lat: 45.92, ele: 1000 }] },
-        { points: [{ lon: 6.9, lat: 45.9, ele: 1100 }, { lon: 6.9, lat: 45.95, ele: 1100 }] },
+        {
+          points: [
+            { lon: 6.85, lat: 45.88, ele: 1000 },
+            { lon: 6.85, lat: 45.92, ele: 1000 },
+          ],
+        },
+        {
+          points: [
+            { lon: 6.9, lat: 45.9, ele: 1100 },
+            { lon: 6.9, lat: 45.95, ele: 1100 },
+          ],
+        },
       ],
     }),
   )
@@ -1157,7 +1266,13 @@ describe('« Bilan »: the camera holds the high view of the region', () => {
 
   it('is the overview of the region, north up, wherever the marker, the shot or the camera style', () => {
     const wanted = overviewView(region, frame, flat, 1, 16 / 9, north)
-    for (const [timeS, progress] of [[0, 0], [2, 0], [8, 0.3], [20, 0.9], [clock.totalTime(), 1]]) {
+    for (const [timeS, progress] of [
+      [0, 0],
+      [2, 0],
+      [8, 0.3],
+      [20, 0.9],
+      [clock.totalTime(), 1],
+    ]) {
       const view = computeFilmView(path, clock, timeS, progress, frame, flat, { ...options, follow: () => held(0.5) })
       expectSameView(view, wanted)
     }
@@ -1203,7 +1318,13 @@ describe('« Espace devant » and « Inclinaison dans les virages » over a film
   const camera = { ...DEFAULT_CAMERA, style: 'sway' as const, bankDeg: BANK_MAX, leadRoomPct: 30 }
   const shots = { style: 'descente', durationS: 5 } as const
   const filmWith = (stops: FilmStop[], cameraKeys: FilmCameraKey[] = []) =>
-    filmClockFor({ track, film: { ...DEFAULT_FILM, autoStops: false, opening: shots, closing: shots, stops, cameraKeys }, durationS: 60, pacing: DEFAULT_PACING, landmarks: [] })
+    filmClockFor({
+      track,
+      film: { ...DEFAULT_FILM, autoStops: false, opening: shots, closing: shots, stops, cameraKeys },
+      durationS: 60,
+      pacing: DEFAULT_PACING,
+      landmarks: [],
+    })
   const stop: FilmStop = { id: 's', atM: 0.4 * bendy.lengthM, durationS: 12, camera: 'film' }
   const key: FilmCameraKey = { id: 'k', atM: 0.7 * bendy.lengthM, distance: 1, pitchDeg: 30, headingOffsetDeg: 0 }
   const viewsOf = (clock: ReturnType<typeof filmWith>, settings = camera) =>
@@ -1248,7 +1369,13 @@ describe('« Espace devant » and « Inclinaison dans les virages » over a film
     const clock = filmWith([], [key])
     const at = clock.cameraKeys[0].timeS
     const viewWith = (leadRoomPct: number) =>
-      computeFilmView(bendy, clock, at, key.atM / bendy.lengthM, where, steepSampler, { exaggeration: 1, liftM: 3, camera: { ...camera, leadRoomPct }, durationS: 60, aspect: 16 / 9 })
+      computeFilmView(bendy, clock, at, key.atM / bendy.lengthM, where, steepSampler, {
+        exaggeration: 1,
+        liftM: 3,
+        camera: { ...camera, leadRoomPct },
+        durationS: 60,
+        aspect: 16 / 9,
+      })
     expectSameView(viewWith(0), viewWith(40))
   })
 

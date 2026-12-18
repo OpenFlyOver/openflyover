@@ -71,7 +71,15 @@ describe('budgetFor', () => {
   })
 
   it('a tablet exports up to 1440p', () => {
-    expect(budgetFor({ coarsePointer: true, shortSidePx: 820 })).toMatchObject({ kind: 'tablet', exportCloudResolutionScale: 0.75, exportCloudShadowEvery: 1, maxExportShortSide: 1440, tileBitmaps: 200, maxResidentTiles: 160, maxTileLoads: 12 })
+    expect(budgetFor({ coarsePointer: true, shortSidePx: 820 })).toMatchObject({
+      kind: 'tablet',
+      exportCloudResolutionScale: 0.75,
+      exportCloudShadowEvery: 1,
+      maxExportShortSide: 1440,
+      tileBitmaps: 200,
+      maxResidentTiles: 160,
+      maxTileLoads: 12,
+    })
   })
 
   it('lower still with 2 GB or less (Chrome tells, Safari does not)', () => {

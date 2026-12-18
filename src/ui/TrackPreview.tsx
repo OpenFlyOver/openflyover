@@ -156,7 +156,10 @@ export function TrackPreview({ track, next, marks = [], handles }: TrackPreviewP
               style={{ left: `${along(m.from)}%`, width: `${Math.max(0, along(m.to) - along(m.from))}%` }}
             />
           ))}
-          {handles && [handles.range.from, handles.range.to].map((i, k) => <div key={k} className="pointer-events-none absolute inset-y-0 w-0.5 bg-brand" style={{ left: `${along(i)}%` }} />)}
+          {handles &&
+            [handles.range.from, handles.range.to].map((i, k) => (
+              <div key={k} className="pointer-events-none absolute inset-y-0 w-0.5 bg-brand" style={{ left: `${along(i)}%` }} />
+            ))}
         </div>
         <p className="type-hint flex justify-between tabular-nums">
           <span>{formatDistance(0)}</span>
@@ -165,19 +168,38 @@ export function TrackPreview({ track, next, marks = [], handles }: TrackPreviewP
       </div>
       <div className="field">
         <span className="type-label">{t('track.tools.plan')}</span>
-        <svg className="h-32 w-full rounded-sm bg-surface-control sm:h-44" viewBox={`0 0 ${PLAN_W} ${PLAN_H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('track.tools.plan')}>
-          <path d={plan.before} className="stroke-edge-strong" fill="none" strokeWidth={result ? 2 : 3} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          {result && <path d={result} fill="none" stroke={track.color} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+        <svg
+          className="h-32 w-full rounded-sm bg-surface-control sm:h-44"
+          viewBox={`0 0 ${PLAN_W} ${PLAN_H}`}
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label={t('track.tools.plan')}
+        >
+          <path
+            d={plan.before}
+            className="stroke-edge-strong"
+            fill="none"
+            strokeWidth={result ? 2 : 3}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          {result && (
+            <path d={result} fill="none" stroke={track.color} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          )}
           <path d={shaded} className="stroke-brand" fill="none" strokeWidth={5} strokeOpacity={0.6} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          {marks.filter((m) => m.from === m.to && m.from < path.count).map((m, i) => {
-            const [x, y] = plan.project(path.lon[m.from], path.lat[m.from])
-            return <circle key={i} cx={x} cy={y} r={4} className="fill-brand" />
-          })}
-          {handles && [handles.range.from, handles.range.to].map((i, k) => {
-            if (i < 0 || i >= path.count) return null
-            const [x, y] = plan.project(path.lon[i], path.lat[i])
-            return <circle key={k} cx={x} cy={y} r={5} className="fill-brand stroke-white" strokeWidth={1.5} />
-          })}
+          {marks
+            .filter((m) => m.from === m.to && m.from < path.count)
+            .map((m, i) => {
+              const [x, y] = plan.project(path.lon[m.from], path.lat[m.from])
+              return <circle key={i} cx={x} cy={y} r={4} className="fill-brand" />
+            })}
+          {handles &&
+            [handles.range.from, handles.range.to].map((i, k) => {
+              if (i < 0 || i >= path.count) return null
+              const [x, y] = plan.project(path.lon[i], path.lat[i])
+              return <circle key={k} cx={x} cy={y} r={5} className="fill-brand stroke-white" strokeWidth={1.5} />
+            })}
         </svg>
       </div>
     </div>

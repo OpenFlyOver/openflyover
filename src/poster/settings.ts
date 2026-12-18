@@ -12,11 +12,46 @@ import type { OverlayStyleId } from '../overlay/settings'
  * picture for social networks.
  */
 export const POSTER_FORMATS = [
-  { id: 'a4-portrait', get label() { return t('poster.format.a4-portrait') }, width: 2480, height: 3508 },
-  { id: 'a4-landscape', get label() { return t('poster.format.a4-landscape') }, width: 3508, height: 2480 },
-  { id: 'a3-portrait', get label() { return t('poster.format.a3-portrait') }, width: 3508, height: 4960 },
-  { id: 'a3-landscape', get label() { return t('poster.format.a3-landscape') }, width: 4960, height: 3508 },
-  { id: 'square', get label() { return t('poster.format.square') }, width: 2160, height: 2160 },
+  {
+    id: 'a4-portrait',
+    get label() {
+      return t('poster.format.a4-portrait')
+    },
+    width: 2480,
+    height: 3508,
+  },
+  {
+    id: 'a4-landscape',
+    get label() {
+      return t('poster.format.a4-landscape')
+    },
+    width: 3508,
+    height: 2480,
+  },
+  {
+    id: 'a3-portrait',
+    get label() {
+      return t('poster.format.a3-portrait')
+    },
+    width: 3508,
+    height: 4960,
+  },
+  {
+    id: 'a3-landscape',
+    get label() {
+      return t('poster.format.a3-landscape')
+    },
+    width: 4960,
+    height: 3508,
+  },
+  {
+    id: 'square',
+    get label() {
+      return t('poster.format.square')
+    },
+    width: 2160,
+    height: 2160,
+  },
 ] as const
 export type PosterFormatId = (typeof POSTER_FORMATS)[number]['id']
 
@@ -44,8 +79,12 @@ export const POSTER_LAYOUTS: Record<PosterStyleId, PosterLayoutId> = {
 export const POSTER_VIEWS = ['overview', 'camera'] as const
 export type PosterView = (typeof POSTER_VIEWS)[number]
 export const POSTER_VIEW_LABELS: Record<PosterView, string> = {
-  get overview() { return t('poster.view.overview') },
-  get camera() { return t('poster.view.camera') },
+  get overview() {
+    return t('poster.view.overview')
+  },
+  get camera() {
+    return t('poster.view.camera')
+  },
 }
 
 /** File type of the poster and of the still image (« Image fixe »). */
@@ -56,11 +95,21 @@ export const POSTER_FIGURES = ['distance', 'ascent', 'time', 'maxAltitude', 'cli
 export type PosterFigureId = (typeof POSTER_FIGURES)[number]
 
 export const POSTER_FIGURE_LABELS: Record<PosterFigureId, string> = {
-  get distance() { return t('poster.figure.distance') },
-  get ascent() { return t('poster.figure.ascent') },
-  get time() { return t('poster.figure.time') },
-  get maxAltitude() { return t('poster.figure.maxAltitude') },
-  get climbs() { return t('poster.figure.climbs') },
+  get distance() {
+    return t('poster.figure.distance')
+  },
+  get ascent() {
+    return t('poster.figure.ascent')
+  },
+  get time() {
+    return t('poster.figure.time')
+  },
+  get maxAltitude() {
+    return t('poster.figure.maxAltitude')
+  },
+  get climbs() {
+    return t('poster.figure.climbs')
+  },
 }
 
 export interface PosterSettings {

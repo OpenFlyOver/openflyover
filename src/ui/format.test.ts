@@ -71,9 +71,7 @@ describe('formatDuration', () => {
 
 describe('formatTrackSummary', () => {
   it('joins distance, ascent and duration with middle dots', () => {
-    expect(
-      formatTrackSummary({ distanceM: 12400, ascentM: 980, descentM: 900, durationS: 15120, pointCount: 10 }),
-    ).toBe('12,4 km · D+ 980 m · 4 h 12')
+    expect(formatTrackSummary({ distanceM: 12400, ascentM: 980, descentM: 900, durationS: 15120, pointCount: 10 })).toBe('12,4 km · D+ 980 m · 4 h 12')
   })
 
   it('omits the duration when unknown', () => {

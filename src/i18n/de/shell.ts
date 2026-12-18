@@ -68,7 +68,8 @@ const messages: Messages['shell'] = {
   'tour.import.title': 'Beginnen Sie mit einem Track',
   'tour.import.body': 'Importieren Sie eine GPX-, FIT-, IGC- oder KML-Datei oder laden Sie das Beispiel zum Ausprobieren.',
   'tour.tabs.title': 'Die Einstellungen sind in fünf Gruppen geordnet',
-  'tour.tabs.body': 'Jede Gruppe steuert einen Aspekt des Films: Track, Szene, Kamera, Overlay, Projekt. Ein Umschalter oben im Bereich wechselt zwischen ihren Reitern. Mit Strg+K finden Sie eine Einstellung über ihren Namen.',
+  'tour.tabs.body':
+    'Jede Gruppe steuert einen Aspekt des Films: Track, Szene, Kamera, Overlay, Projekt. Ein Umschalter oben im Bereich wechselt zwischen ihren Reitern. Mit Strg+K finden Sie eine Einstellung über ihren Namen.',
   'tour.panel.title': 'Das Einstellungsfeld',
   'tour.panel.body': 'Die Abschnitte lassen sich öffnen und schließen. Die Vorschau ändert sich, sobald Sie einen Wert ändern.',
   'tour.timeline.title': 'Die Zeitleiste',

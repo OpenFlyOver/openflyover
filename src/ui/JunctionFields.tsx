@@ -1,6 +1,14 @@
 import { useId } from 'react'
 import { STAGE_CARD_VARIABLES } from '../film/junctions'
-import { DAY_CARD_FIELDS, DAY_CARD_FIELD_LABELS, JUNCTION_CARD_RANGE, JUNCTION_HOLD_RANGE, JUNCTION_KIND_LABELS, PASSAGE_KINDS, STAGE_CARD_FIELDS } from '../film/model'
+import {
+  DAY_CARD_FIELDS,
+  DAY_CARD_FIELD_LABELS,
+  JUNCTION_CARD_RANGE,
+  JUNCTION_HOLD_RANGE,
+  JUNCTION_KIND_LABELS,
+  PASSAGE_KINDS,
+  STAGE_CARD_FIELDS,
+} from '../film/model'
 import type { JunctionCard, JunctionKind } from '../film/model'
 import { t, useT } from '../i18n'
 import { WIDGET_SIZE_MAX, WIDGET_SIZE_MIN } from '../overlay/settings'
@@ -12,9 +20,15 @@ import { Checkbox, Chip, Radio, RadioGroup, Select, TextField } from './primitiv
 
 /** What each passage does, under its choice. */
 const PASSAGE_HINTS: Record<PassageKind, string> = {
-  get coupe() { return t('inspector.junction.hint.coupe') },
-  get 'fondu-noir'() { return t('inspector.junction.hint.fondu-noir') },
-  get 'fondu-blanc'() { return t('inspector.junction.hint.fondu-blanc') },
+  get coupe() {
+    return t('inspector.junction.hint.coupe')
+  },
+  get 'fondu-noir'() {
+    return t('inspector.junction.hint.fondu-noir')
+  },
+  get 'fondu-blanc'() {
+    return t('inspector.junction.hint.fondu-blanc')
+  },
 }
 
 const seconds = (s: number) => `${formatNumber(s, Number.isInteger(s) ? 0 : 1)} s`
@@ -67,11 +81,23 @@ export function JunctionTransitionFields({
         </p>
       </div>
       {passage !== 'coupe' && (
-        <RangeField label={t('inspector.junction.duration')} {...JUNCTION_HOLD_RANGE} value={holdS} format={seconds} onChange={(v) => onChange({ holdS: v })} wide={false} disabled={passedByNight} />
+        <RangeField
+          label={t('inspector.junction.duration')}
+          {...JUNCTION_HOLD_RANGE}
+          value={holdS}
+          format={seconds}
+          onChange={(v) => onChange({ holdS: v })}
+          wide={false}
+          disabled={passedByNight}
+        />
       )}
-      <Checkbox checked={night} onChange={(on) => onChange({ night: on })}>{t('inspector.junction.night')}</Checkbox>
+      <Checkbox checked={night} onChange={(on) => onChange({ night: on })}>
+        {t('inspector.junction.night')}
+      </Checkbox>
       <p className="type-hint">{night && hasNight === false ? t('inspector.junction.noNight') : t('inspector.junction.nightHint')}</p>
-      <Checkbox checked={recap} onChange={(on) => onChange({ recap: on })}>{t('inspector.junction.recap')}</Checkbox>
+      <Checkbox checked={recap} onChange={(on) => onChange({ recap: on })}>
+        {t('inspector.junction.recap')}
+      </Checkbox>
       <p className="type-hint">{t('inspector.junction.recapHint')}</p>
     </>
   )
@@ -96,7 +122,9 @@ export function StageCardFields({ card, onChange }: { card: JunctionCard; onChan
         <RadioGroup
           aria-label={t('inspector.junction.content')}
           value={custom ? 'custom' : 'auto'}
-          onChange={(content) => onChange(content === 'custom' ? { text: '{name}', subtitle: t('inspector.junction.defaultSubtitle') } : { text: undefined, subtitle: undefined })}
+          onChange={(content) =>
+            onChange(content === 'custom' ? { text: '{name}', subtitle: t('inspector.junction.defaultSubtitle') } : { text: undefined, subtitle: undefined })
+          }
         >
           <Radio value="auto">{t('inspector.junction.auto')}</Radio>
           <Radio value="custom">{t('inspector.junction.custom')}</Radio>
@@ -105,7 +133,11 @@ export function StageCardFields({ card, onChange }: { card: JunctionCard; onChan
       {custom ? (
         <>
           <TextField label={t('inspector.junction.text')} value={card.text ?? ''} onChange={(text) => onChange({ text })} />
-          <TextField label={t('inspector.junction.subtitle')} value={card.subtitle ?? ''} onChange={(subtitle) => onChange({ subtitle: subtitle || undefined })} />
+          <TextField
+            label={t('inspector.junction.subtitle')}
+            value={card.subtitle ?? ''}
+            onChange={(subtitle) => onChange({ subtitle: subtitle || undefined })}
+          />
           <p className="type-hint">{t('inspector.junction.variables', { list: STAGE_CARD_VARIABLES.map((v) => `{${v}}`).join(' ') })}</p>
         </>
       ) : (
@@ -124,9 +156,23 @@ export function StageCardFields({ card, onChange }: { card: JunctionCard; onChan
         </>
       )}
       <AnchorPicker label={t('inspector.junction.position')} value={card.anchor} onChange={(anchor) => onChange({ anchor })} />
-      <RangeField label={t('inspector.junction.size')} {...SIZE_RANGE} value={card.size} format={(v) => `×${formatNumber(v, 1)}`} onChange={(size) => onChange({ size })} wide={false} />
+      <RangeField
+        label={t('inspector.junction.size')}
+        {...SIZE_RANGE}
+        value={card.size}
+        format={(v) => `×${formatNumber(v, 1)}`}
+        onChange={(size) => onChange({ size })}
+        wide={false}
+      />
       <FilmTextStyleFields color={card.color} font={card.font} onChange={({ color, font }) => onChange({ color, font })} />
-      <RangeField label={t('inspector.junction.displayDuration')} {...JUNCTION_CARD_RANGE} value={card.durationS} format={seconds} onChange={(durationS) => onChange({ durationS })} wide={false} />
+      <RangeField
+        label={t('inspector.junction.displayDuration')}
+        {...JUNCTION_CARD_RANGE}
+        value={card.durationS}
+        format={seconds}
+        onChange={(durationS) => onChange({ durationS })}
+        wide={false}
+      />
     </>
   )
 }

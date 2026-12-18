@@ -19,7 +19,11 @@ describe('mergeByTrack', () => {
 })
 
 describe('mergeByTrack with shapes numbered per corridor', () => {
-  const ring = (lon: number): [number, number][] => [[lon, 45], [lon + 0.1, 45], [lon + 0.1, 45.1]]
+  const ring = (lon: number): [number, number][] => [
+    [lon, 45],
+    [lon + 0.1, 45],
+    [lon + 0.1, 45.1],
+  ]
 
   it('keeps the sea cells and the river pieces of each corridor, and merges what is the same shape', () => {
     // two corridors both number their first sea cell `sea/0`, and a river crosses both

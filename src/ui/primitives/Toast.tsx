@@ -93,7 +93,16 @@ export function Toast({ toasts, onClose, max, label, closeLabel, closeTip }: Toa
     <div className={TOASTER} aria-live="polite" ref={setHost}>
       {host && (
         <UNSAFE_PortalProvider getContainer={() => host}>
-          <HeroToast.Provider<Payload> queue={queue} className={REGION} aria-label={label} placement="bottom" gap={8} isExpanded hotkey={[]} maxVisibleToasts={max}>
+          <HeroToast.Provider<Payload>
+            queue={queue}
+            className={REGION}
+            aria-label={label}
+            placement="bottom"
+            gap={8}
+            isExpanded
+            hotkey={[]}
+            maxVisibleToasts={max}
+          >
             {({ toast }) => {
               const { message } = toast.content
               return (

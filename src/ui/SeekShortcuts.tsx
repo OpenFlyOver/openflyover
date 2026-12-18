@@ -40,7 +40,8 @@ export function SeekShortcuts() {
       if (action === 'add-stop' || action === 'add-text') {
         e.preventDefault()
         if (e.repeat) return
-        if (action === 'add-stop') editFilm((f) => addStop(f, Math.round(store.playback.progress * (getFilmSource().track ?? store.tracks[0]).stats.distanceM)), { stops: true })
+        if (action === 'add-stop')
+          editFilm((f) => addStop(f, Math.round(store.playback.progress * (getFilmSource().track ?? store.tracks[0]).stats.distanceM)), { stops: true })
         else {
           const selectedStop = c.stops.find((s) => s.id === store.filmSelection) ?? null
           editFilm((f) => addText(f, playhead, selectedStop), { stops: selectedStop !== null })

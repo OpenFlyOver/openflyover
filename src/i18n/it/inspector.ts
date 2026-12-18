@@ -26,7 +26,8 @@ const messages: Messages['inspector'] = {
   'shot.sunHint.day.closing': 'Il sole lascia l’ora di arrivo per il pieno giorno durante l’inquadratura.',
   'shot.sunHint.flyover.opening': 'Il sole dell’ora di partenza, come nel sorvolo.',
   'shot.sunHint.flyover.closing': 'Il sole dell’ora di arrivo, come nel sorvolo.',
-  'shot.sunHint.accelerated.opening': 'Accelerato: il sole parte da {hours} h prima della partenza e rallenta fino all’ora del sorvolo; le ombre scorrono sul rilievo.',
+  'shot.sunHint.accelerated.opening':
+    'Accelerato: il sole parte da {hours} h prima della partenza e rallenta fino all’ora del sorvolo; le ombre scorrono sul rilievo.',
   'shot.sunHint.accelerated.closing': 'Accelerato: il sole riparte dall’ora di arrivo e avanza di {hours} h; le ombre scorrono sul rilievo.',
   'shot.sun.day': 'Pieno giorno',
   'shot.sun.flyover': 'Ora del sorvolo',
@@ -160,7 +161,8 @@ const messages: Messages['inspector'] = {
   'markerKey.edgeColor': 'Colore del bordo del badge',
   'markerKey.size': 'Dimensione',
   'markerKey.resetLook': 'Riprendi l’aspetto della scheda Traccia',
-  'markerKey.hint': 'A {distance}, {time} nel film: il marcatore assume questo aspetto, con una dissolvenza su un breve tratto attorno a questo punto (meno di un secondo di film). Prima del primo keyframe, ha l’aspetto del pannello Traccia. Restano quelli del pannello: etichetta ({label}), asta ({stick}).',
+  'markerKey.hint':
+    'A {distance}, {time} nel film: il marcatore assume questo aspetto, con una dissolvenza su un breve tratto attorno a questo punto (meno di un secondo di film). Prima del primo keyframe, ha l’aspetto del pannello Traccia. Restano quelli del pannello: etichetta ({label}), asta ({stick}).',
   'markerKey.hint3d': 'A {distance}, {time}: il marcatore assume questo aspetto, in dissolvenza.',
   'text.text': 'Testo',
   'text.subtitle': 'Sottotitolo',

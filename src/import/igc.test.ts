@@ -66,13 +66,25 @@ describe('parseIgc', () => {
   })
 
   it('goes on to the next day when the time of the day goes back (a flight across midnight UTC)', () => {
-    const text = ['AXYZ', 'HFDTE311221', 'B2359584530000N00600000EA00100000100', 'B0000014530000N00600000EA00100000100', 'B0000024530000N00600000EA00100000100'].join('\n')
+    const text = [
+      'AXYZ',
+      'HFDTE311221',
+      'B2359584530000N00600000EA00100000100',
+      'B0000014530000N00600000EA00100000100',
+      'B0000024530000N00600000EA00100000100',
+    ].join('\n')
     const times = parseIgc(text, 'a.igc')[0].segments[0].points.map((p) => p.time)
     expect(times).toEqual([Date.UTC(2021, 11, 31, 23, 59, 58), Date.UTC(2022, 0, 1, 0, 0, 1), Date.UTC(2022, 0, 1, 0, 0, 2)])
   })
 
   it('has no time without a date, drops fixes without a position or with an impossible time, keeps the rest', () => {
-    const text = ['AXYZ', 'B1200004530000N00600000EA00100000100', 'B1200010000000N00000000EA00100000100', 'B2500004530000N00600000EA00100000100', 'B12000'].join('\n')
+    const text = [
+      'AXYZ',
+      'B1200004530000N00600000EA00100000100',
+      'B1200010000000N00000000EA00100000100',
+      'B2500004530000N00600000EA00100000100',
+      'B12000',
+    ].join('\n')
     const points = parseIgc(text, 'a.igc')[0].segments[0].points
     expect(points).toHaveLength(1)
     expect(points[0].time).toBeUndefined()

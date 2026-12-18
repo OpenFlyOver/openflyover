@@ -143,8 +143,14 @@ export default {
   'tools.ascent': 'D+',
   'tools.duration': 'Durée',
   'tools.points': 'Points',
-  'tools.willClear': { one: '{count} chiffre corrigé à la main ne correspondra plus à la trace et sera effacé.', other: '{count} chiffres corrigés à la main ne correspondront plus à la trace et seront effacés.' },
-  'tools.dropped': { one: '{count} élément du film posé sur la partie retirée a été supprimé.', other: '{count} éléments du film posés sur la partie retirée ont été supprimés.' },
+  'tools.willClear': {
+    one: '{count} chiffre corrigé à la main ne correspondra plus à la trace et sera effacé.',
+    other: '{count} chiffres corrigés à la main ne correspondront plus à la trace et seront effacés.',
+  },
+  'tools.dropped': {
+    one: '{count} élément du film posé sur la partie retirée a été supprimé.',
+    other: '{count} éléments du film posés sur la partie retirée ont été supprimés.',
+  },
   'tools.tooShort': 'Il ne resterait aucune ligne (deux points au moins) : choisissez une zone plus petite.',
   'tools.trim.name': 'Rogner le début et la fin',
   'tools.trim.hint': 'Enlève ce qui précède le vrai départ ou suit l’arrivée : la montre lancée trop tôt, le retour jusqu’à la voiture.',
@@ -193,8 +199,14 @@ export default {
   'tools.list': 'Les outils',
   'mode.bilan': 'Bilan',
   'modeHint.bilan': 'Un film d’une saison ou d’une année : les sorties se dessinent l’une après l’autre, par date, sous une vue haute de leur région.',
-  'bilan.regions': { one: 'Les sorties forment {count} région : les sorties à plus de 50 km les unes des autres font des chapitres séparés.', other: 'Les sorties forment {count} régions : les sorties à plus de 50 km les unes des autres font des chapitres séparés.' },
-  'bilan.undated': { one: '{count} sortie n’a pas de date : elle passe après les autres de sa région.', other: '{count} sorties n’ont pas de date : elles passent après les autres de leur région.' },
+  'bilan.regions': {
+    one: 'Les sorties forment {count} région : les sorties à plus de 50 km les unes des autres font des chapitres séparés.',
+    other: 'Les sorties forment {count} régions : les sorties à plus de 50 km les unes des autres font des chapitres séparés.',
+  },
+  'bilan.undated': {
+    one: '{count} sortie n’a pas de date : elle passe après les autres de sa région.',
+    other: '{count} sorties n’ont pas de date : elles passent après les autres de leur région.',
+  },
   'bilan.card': 'Une carte au début de chaque région',
   'bilan.hint': 'Caméra haute et fixe sur chaque région, traces dessinées une à une, sans repères, eau, forêts ni météo.',
   'bilan.fixed': 'Fixe en mode Bilan : la caméra reste haute sur chaque région, les plans d’ouverture et de clôture ne la bougent pas.',

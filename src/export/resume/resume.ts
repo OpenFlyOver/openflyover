@@ -200,7 +200,9 @@ export function storeConfig(config: {
     ...(config.codedWidth !== undefined && { codedWidth: config.codedWidth }),
     ...(config.codedHeight !== undefined && { codedHeight: config.codedHeight }),
     ...(description !== undefined && { description }),
-    ...(colorSpace && { colorSpace: { primaries: colorSpace.primaries, transfer: colorSpace.transfer, matrix: colorSpace.matrix, fullRange: colorSpace.fullRange } }),
+    ...(colorSpace && {
+      colorSpace: { primaries: colorSpace.primaries, transfer: colorSpace.transfer, matrix: colorSpace.matrix, fullRange: colorSpace.fullRange },
+    }),
   }
 }
 
@@ -231,9 +233,7 @@ export interface ResumeHooks {
 /** JSON with the keys sorted and `undefined` dropped: the same value gives the same text, whatever the order it was built in. */
 export function stableJson(value: unknown): string {
   return JSON.stringify(value, (_key, v: unknown) =>
-    v && typeof v === 'object' && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
-      : v,
+    v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : v,
   )
 }
 

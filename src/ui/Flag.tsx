@@ -4,7 +4,9 @@ import type { LanguageCode } from '../i18n'
 
 /** Three equal bands, vertical or horizontal, on a 3 × 2 flag. */
 const bands = (colors: readonly [string, string, string], vertical: boolean): ReactNode =>
-  colors.map((fill, i) => (vertical ? <rect key={fill} x={i * 10} width="10" height="20" fill={fill} /> : <rect key={fill} y={i * 6.667} width="30" height="6.667" fill={fill} />))
+  colors.map((fill, i) =>
+    vertical ? <rect key={fill} x={i * 10} width="10" height="20" fill={fill} /> : <rect key={fill} y={i * 6.667} width="30" height="6.667" fill={fill} />,
+  )
 
 /**
  * Flag of the country of a language, drawn in SVG (the flag emoji are not drawn by Windows, which shows their two

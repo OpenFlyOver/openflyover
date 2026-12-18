@@ -59,7 +59,7 @@ export const keyFraming = (k: FilmCameraKey): KeyFraming => ({
 })
 
 /** `a` → `b` at `k` (0..1), the angle (radians) the shorter way round. */
-const blendTurn = (a: number, b: number, k: number) => a + (Math.atan2(Math.sin(b - a), Math.cos(b - a))) * k
+const blendTurn = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k
 
 /**
  * Keyframe pose at `atM` metres along the track (`keys` sorted by position), null without keys: between two keys,

@@ -25,8 +25,7 @@ function northward(distanceM: number, fromEle?: number, toEle?: number, count = 
   })
 }
 
-const totalS = (points: TrackPoint[], activity: 'hiking' | 'trail' | 'cycling', pace = 1) =>
-  estimateElapsedS([{ points }], activity, pace)[0].at(-1)!
+const totalS = (points: TrackPoint[], activity: 'hiking' | 'trail' | 'cycling', pace = 1) => estimateElapsedS([{ points }], activity, pace)[0].at(-1)!
 
 describe('stretchHours', () => {
   it('follows DIN 33466 for hiking', () => {

@@ -23,7 +23,12 @@ describe('autoFilmSettings', () => {
     expect(reel.camera).toEqual(highDrone)
     // every gabarit starts from the same look: the « Drone haut » camera and the « Cinéma » overlay style
     for (const id of ['reel', 'resume', 'souvenir'] as const) expect(autoFilmSettings(DEFAULT_SETTINGS, id, single).overlay.style).toBe('cinema')
-    expect(reel.overlay).toMatchObject({ enabled: true, style: 'cinema', title: { enabled: true, showDate: true }, end: { enabled: true, figures: ['distance', 'ascent', 'maxAltitude'] } })
+    expect(reel.overlay).toMatchObject({
+      enabled: true,
+      style: 'cinema',
+      title: { enabled: true, showDate: true },
+      end: { enabled: true, figures: ['distance', 'ascent', 'maxAltitude'] },
+    })
 
     const resume = autoFilmSettings(DEFAULT_SETTINGS, 'resume', single)
     expect(total(resume)).toBe(60)
@@ -38,7 +43,10 @@ describe('autoFilmSettings', () => {
     expect(souvenir.film).toMatchObject({ autoStops: false, stops: [] })
     const generated = { ...DEFAULT_SETTINGS, film: { ...DEFAULT_SETTINGS.film, autoStops: true, autoStopsPlaces: true } }
     expect(autoFilmSettings(generated, 'reel', single).film).toMatchObject({ autoStops: true, autoStopsPlaces: true })
-    const byHand = { ...DEFAULT_SETTINGS, film: { ...DEFAULT_SETTINGS.film, autoStops: false, stops: [{ id: 'stop-1', atM: 10, durationS: 4, camera: 'orbite' as const }] } }
+    const byHand = {
+      ...DEFAULT_SETTINGS,
+      film: { ...DEFAULT_SETTINGS.film, autoStops: false, stops: [{ id: 'stop-1', atM: 10, durationS: 4, camera: 'orbite' as const }] },
+    }
     expect(autoFilmSettings(byHand, 'souvenir', single).film).toMatchObject({ autoStops: false, stops: byHand.film.stops })
     expect(souvenir.overlay.counters.enabled).toBe(true)
   })
@@ -101,8 +109,11 @@ describe('autoFilmSettings', () => {
     }
   })
 
-  it('gives a film without opening or closing shot a « Descente » of the gabarit\'s length', () => {
-    const none = { ...DEFAULT_SETTINGS, film: { ...DEFAULT_FILM, opening: { style: 'aucune' as const, durationS: 6 }, closing: { style: 'aucune' as const, durationS: 5 } } }
+  it("gives a film without opening or closing shot a « Descente » of the gabarit's length", () => {
+    const none = {
+      ...DEFAULT_SETTINGS,
+      film: { ...DEFAULT_FILM, opening: { style: 'aucune' as const, durationS: 6 }, closing: { style: 'aucune' as const, durationS: 5 } },
+    }
     const s = autoFilmSettings(none, 'reel', single)
     expect(s.film.opening).toEqual({ style: 'descente', durationS: 3 })
     expect(s.film.closing).toEqual({ style: 'descente', durationS: 3 })

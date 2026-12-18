@@ -76,10 +76,7 @@ export function TerrainLayer({ children }: TerrainLayerProps) {
   // Area of interest: sticky while the previous area still covers the tracks. The previous area is
   // kept in state and adjusted during render (React's "store information from previous renders"
   // pattern): the extra render only happens when the area actually changes.
-  const desiredArea = useMemo<EngineArea | null>(
-    () => (bounds ? engineAreaFor(bounds, regionView) : null),
-    [bounds, regionView],
-  )
+  const desiredArea = useMemo<EngineArea | null>(() => (bounds ? engineAreaFor(bounds, regionView) : null), [bounds, regionView])
   const [previousArea, setPreviousArea] = useState<EngineArea | null>(null)
   const area = desiredArea ? resolveEngineArea(previousArea, desiredArea) : null
   if (area !== previousArea) setPreviousArea(area)

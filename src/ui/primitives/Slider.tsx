@@ -86,9 +86,7 @@ export function Slider({ value, onChange, min, max, step, format, spoken = forma
         <HeroSlider.Fill />
         <HeroSlider.Thumb inputRef={input} />
       </HeroSlider.Track>
-      {format && (
-        <HeroSlider.Output className={wide ? 'range-value-wide' : 'range-value'}>{() => format(value)}</HeroSlider.Output>
-      )}
+      {format && <HeroSlider.Output className={wide ? 'range-value-wide' : 'range-value'}>{() => format(value)}</HeroSlider.Output>}
       {below && <div className="slider__below">{below}</div>}
     </HeroSlider>
   )

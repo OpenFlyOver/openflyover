@@ -12,31 +12,55 @@ import type { PreviewQuality } from './shell'
 import { usePreviewMeasure } from '../scene/previewQuality'
 import { Button, Chip, ColorField, Radio, RadioGroup, Switch } from './primitives'
 
-
-
 const SNAP_LABELS: Record<SnapGroup, string> = {
-  get playhead() { return t('settings.preferences.timeline.snapPlayhead') },
-  get blocks() { return t('settings.preferences.timeline.snapBlocks') },
-  get ruler() { return t('settings.preferences.timeline.snapRuler') },
-  get marks() { return t('settings.preferences.timeline.snapMarks') },
+  get playhead() {
+    return t('settings.preferences.timeline.snapPlayhead')
+  },
+  get blocks() {
+    return t('settings.preferences.timeline.snapBlocks')
+  },
+  get ruler() {
+    return t('settings.preferences.timeline.snapRuler')
+  },
+  get marks() {
+    return t('settings.preferences.timeline.snapMarks')
+  },
 }
 
 const PREVIEW_LABELS: Record<PreviewQuality, string> = {
-  get auto() { return t('settings.preferences.preview.auto') },
-  get light() { return t('settings.preferences.preview.light') },
-  get full() { return t('settings.preferences.preview.full') },
+  get auto() {
+    return t('settings.preferences.preview.auto')
+  },
+  get light() {
+    return t('settings.preferences.preview.light')
+  },
+  get full() {
+    return t('settings.preferences.preview.full')
+  },
 }
 
 const THEME_LABELS: Record<Theme, string> = {
-  get light() { return t('settings.preferences.theme.light') },
-  get dark() { return t('settings.preferences.theme.dark') },
-  get system() { return t('settings.preferences.theme.system') },
+  get light() {
+    return t('settings.preferences.theme.light')
+  },
+  get dark() {
+    return t('settings.preferences.theme.dark')
+  },
+  get system() {
+    return t('settings.preferences.theme.system')
+  },
 }
 /** A label (or a legend) over its control. */
 const GROUP = 'm-0 flex min-w-0 flex-col gap-1 border-0 p-0'
 
 /** Exclusive choice among `keys`, as a segmented control. */
-function Choice<K extends string>({ legend, labels, keys, value, onChange }: {
+function Choice<K extends string>({
+  legend,
+  labels,
+  keys,
+  value,
+  onChange,
+}: {
   legend: string
   labels: Record<K, string>
   keys: readonly K[]
@@ -58,7 +82,14 @@ function Choice<K extends string>({ legend, labels, keys, value, onChange }: {
 }
 
 /** Swatches of `presets` and a free colour picker; `clamp` is what the colour becomes once applied, told when it differs. */
-function AppearanceColor({ label, presets, value, clamp, hint, onChange }: {
+function AppearanceColor({
+  label,
+  presets,
+  value,
+  clamp,
+  hint,
+  onChange,
+}: {
   label: string
   presets: readonly { color: string; label: string }[]
   value: string
@@ -90,7 +121,13 @@ function AppearanceColor({ label, presets, value, clamp, hint, onChange }: {
 }
 
 /** Checkable chips of a group of on / off preferences. */
-function Chips<K extends string>({ legend, labels, keys, value, onChange }: {
+function Chips<K extends string>({
+  legend,
+  labels,
+  keys,
+  value,
+  onChange,
+}: {
   legend: string
   labels: Record<K, string>
   keys: readonly K[]
@@ -102,7 +139,9 @@ function Chips<K extends string>({ legend, labels, keys, value, onChange }: {
       <legend className="type-label">{legend}</legend>
       <div className="chips">
         {keys.map((key) => (
-          <Chip key={key} checked={value[key]} onChange={(on) => onChange({ ...value, [key]: on })}>{labels[key]}</Chip>
+          <Chip key={key} checked={value[key]} onChange={(on) => onChange({ ...value, [key]: on })}>
+            {labels[key]}
+          </Chip>
         ))}
       </div>
     </fieldset>
@@ -148,7 +187,13 @@ export function PreferencesPanel() {
         <p className="type-hint">{t('shell.mode.settingsHint')}</p>
       </PanelSection>
       <PanelSection title={t('settings.preferences.appearance.title')} summary={THEME_LABELS[appearance.theme]}>
-        <Choice legend={t('settings.preferences.appearance.theme')} labels={THEME_LABELS} keys={THEMES} value={appearance.theme} onChange={(theme) => setAppearance({ theme })} />
+        <Choice
+          legend={t('settings.preferences.appearance.theme')}
+          labels={THEME_LABELS}
+          keys={THEMES}
+          value={appearance.theme}
+          onChange={(theme) => setAppearance({ theme })}
+        />
         <AppearanceColor
           label={t('settings.preferences.appearance.accent')}
           presets={ACCENT_PRESETS}
@@ -170,10 +215,7 @@ export function PreferencesPanel() {
         </Button>
       </PanelSection>
       <PanelSection title={t('settings.preferences.timeline.title')}>
-        <Switch
-          checked={prefs.timelineClock}
-          onChange={(on) => setPreferences({ timelineClock: on })}
-        >
+        <Switch checked={prefs.timelineClock} onChange={(on) => setPreferences({ timelineClock: on })}>
           {t('settings.preferences.timeline.clock')}
         </Switch>
         <p className="type-hint">{t('settings.preferences.timeline.clockHint')}</p>
@@ -181,7 +223,13 @@ export function PreferencesPanel() {
           {t('settings.preferences.timeline.frames')}
         </Switch>
         <p className="type-hint">{t('settings.preferences.timeline.framesHint')}</p>
-        <Chips legend={t('settings.preferences.timeline.snap')} labels={SNAP_LABELS} keys={SNAP_GROUPS} value={prefs.timelineSnap} onChange={(timelineSnap) => setPreferences({ timelineSnap })} />
+        <Chips
+          legend={t('settings.preferences.timeline.snap')}
+          labels={SNAP_LABELS}
+          keys={SNAP_GROUPS}
+          value={prefs.timelineSnap}
+          onChange={(timelineSnap) => setPreferences({ timelineSnap })}
+        />
         <p className="type-hint">{t('settings.preferences.timeline.snapHint')}</p>
       </PanelSection>
       <PanelSection title={t('settings.preferences.preview.title')} summary={PREVIEW_LABELS[prefs.previewQuality]}>

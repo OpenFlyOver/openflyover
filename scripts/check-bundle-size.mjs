@@ -16,10 +16,9 @@ const FIRST_SCREEN_GZIP_KB = 605
 
 const dist = resolve(process.argv[2] ?? 'dist')
 const html = readFileSync(resolve(dist, 'index.html'), 'utf8')
-const urls = [
-  ...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g),
-  ...html.matchAll(/<link[^>]*rel="(?:modulepreload|stylesheet)"[^>]*href="([^"]+)"/g),
-].map((m) => m[1])
+const urls = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g), ...html.matchAll(/<link[^>]*rel="(?:modulepreload|stylesheet)"[^>]*href="([^"]+)"/g)].map(
+  (m) => m[1],
+)
 const files = [...new Set(urls)]
   .filter((url) => !/^https?:/.test(url))
   .map((url) => {

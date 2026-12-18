@@ -96,14 +96,18 @@ export function contextMenuOpener({
       const together = group.length > 1 && group.includes(item) ? group : null
       if (!together) setSelected(item)
       const picked = together ?? [item]
-      if (!together && splitFilmItem(film, item, timeS)) items.push({ id: 'split', label: t('timeline.menu.split'), onSelect: () => editItem((f) => splitFilmItem(f, item, timeS)) })
-      if (!together && duplicateFilmItem(film, item)) items.push({ id: 'duplicate', label: t('timeline.menu.duplicate'), onSelect: () => editItem((f) => duplicateFilmItem(f, item)) })
+      if (!together && splitFilmItem(film, item, timeS))
+        items.push({ id: 'split', label: t('timeline.menu.split'), onSelect: () => editItem((f) => splitFilmItem(f, item, timeS)) })
+      if (!together && duplicateFilmItem(film, item))
+        items.push({ id: 'duplicate', label: t('timeline.menu.duplicate'), onSelect: () => editItem((f) => duplicateFilmItem(f, item)) })
       const copied = picked.every((id) => blockIds.includes(id)) ? copyBlocks(film, picked) : null
       if (copied) items.push({ id: 'copy', label: t('timeline.menu.copy'), onSelect: () => setBlockClip(copied) })
       if (!together && !centred) items.push({ id: 'zoom', label: t('timeline.menu.zoom'), onSelect: () => zoomToSelection(item) })
       items.push({
         id: 'remove',
-        label: together ? t('timeline.menu.removeKeys', { count: together.length }) : t(keyIds.includes(item) ? 'timeline.menu.removeKey' : 'timeline.menu.remove'),
+        label: together
+          ? t('timeline.menu.removeKeys', { count: together.length })
+          : t(keyIds.includes(item) ? 'timeline.menu.removeKey' : 'timeline.menu.remove'),
         onSelect: () => (together ? removeKeys(together) : remove(item)),
       })
       if (picked.every((id) => blockIds.includes(id))) {

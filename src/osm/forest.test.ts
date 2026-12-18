@@ -22,7 +22,14 @@ function square(lon: number, lat: number, sideM: number): { lat: number; lon: nu
 const track = buildTrack({
   name: 't',
   source: 'gpx',
-  segments: [{ points: [{ lon: 6.78, lat: 45.9 }, { lon: 6.79, lat: 45.91 }] }],
+  segments: [
+    {
+      points: [
+        { lon: 6.78, lat: 45.9 },
+        { lon: 6.79, lat: 45.91 },
+      ],
+    },
+  ],
 })
 
 describe('forestQuery', () => {
@@ -115,7 +122,9 @@ describe('fetchTrackForest', () => {
   beforeEach(() => clearOverpassMemoryCache())
 
   it('queries once per track through the shared Overpass cache', async () => {
-    const fetch = vi.fn(async () => new Response(JSON.stringify({ elements: [{ type: 'way', id: 1, tags: { landuse: 'forest' }, geometry: square(6.8, 45.9, 300) }] })))
+    const fetch = vi.fn(
+      async () => new Response(JSON.stringify({ elements: [{ type: 'way', id: 1, tags: { landuse: 'forest' }, geometry: square(6.8, 45.9, 300) }] })),
+    )
     const deps: OverpassDeps = { fetch: fetch as unknown as OverpassDeps['fetch'], sleep: async () => {}, storage: null, now: () => 0 }
     const a = await fetchTrackForest(track, undefined, deps)
     const b = await fetchTrackForest(track, undefined, deps)

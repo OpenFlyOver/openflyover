@@ -31,7 +31,7 @@ export default {
   'progress.rendering': 'Rendu de la vue 3D…',
   'progress.aria': "Progression de l'image",
   'panel.modified': 'Affiche',
-  'panel.closeAria': "Fermer le tiroir d’export",
+  'panel.closeAria': 'Fermer le tiroir d’export',
   'panel.addTrack': "Ajoutez une trace pour composer l'affiche.",
   'panel.format': 'Format',
   'panel.size': '{width} × {height} px',
@@ -61,5 +61,8 @@ export default {
   'panel.failed': 'Échec : {error}',
   'panel.done': '{file} ({size})',
   'panel.saveAgain': 'Enregistrer à nouveau…',
-  'panel.missingTiles': { one: '— {n} image de carte jamais reçue (en gris) : réessayez plus tard ou changez d’imagerie.', other: '— {n} images de carte jamais reçues (en gris) : réessayez plus tard ou changez d’imagerie.' },
+  'panel.missingTiles': {
+    one: '— {n} image de carte jamais reçue (en gris) : réessayez plus tard ou changez d’imagerie.',
+    other: '— {n} images de carte jamais reçues (en gris) : réessayez plus tard ou changez d’imagerie.',
+  },
 }

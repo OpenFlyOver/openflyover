@@ -74,7 +74,20 @@ describe('helpers', () => {
   it('« Brouillon rapide »: the same film, aspect and overlay, at a lower size, frame rate and quality', () => {
     const encoding = { bitrateMbps: 40, codec: 'avc' as const, keyframeIntervalS: 2, audioKbps: 192 }
     const progressAt = (t: number) => t / 30
-    const film = { ...REQUEST, width: 1920, height: 1080, fps: 30, quality: 'max' as const, durationS: 30, progressAt, holdStartS: 1, holdEndS: 2, encoding, overlayOnly: false, resumeStored: true }
+    const film = {
+      ...REQUEST,
+      width: 1920,
+      height: 1080,
+      fps: 30,
+      quality: 'max' as const,
+      durationS: 30,
+      progressAt,
+      holdStartS: 1,
+      holdEndS: 2,
+      encoding,
+      overlayOnly: false,
+      resumeStored: true,
+    }
     const before = structuredClone({ ...film, progressAt: undefined })
     const draft = draftRequest(film)
     expect(draft).toMatchObject({ width: 640, height: 360, fps: 15, quality: 'standard', draft: true, resumeStored: false })
@@ -212,7 +225,12 @@ describe('straight to disk', () => {
     const streaming = platform(true, async () => destination)
     expect(await chooseVideoDestination(streaming, 'Tour.mp4')).toEqual({ start: true, destination })
     expect(streaming.createWritableFile).toHaveBeenCalledWith({ fileName: 'Tour.mp4' })
-    expect(await chooseVideoDestination(platform(true, async () => null), 'Tour.mp4')).toEqual({ start: false })
+    expect(
+      await chooseVideoDestination(
+        platform(true, async () => null),
+        'Tour.mp4',
+      ),
+    ).toEqual({ start: false })
     const memory = platform(false, async () => destination)
     expect(await chooseVideoDestination(memory, 'Tour.mp4')).toEqual({ start: true })
     expect(memory.createWritableFile).not.toHaveBeenCalled()
@@ -248,7 +266,7 @@ describe('straight to disk', () => {
 })
 
 describe('render scale and timings', () => {
-  it('scales pixel-sized elements by the short side of the image: the video\'s, and the preview\'s the same way', () => {
+  it("scales pixel-sized elements by the short side of the image: the video's, and the preview's the same way", () => {
     expect(exportRenderScale(1920, 1080)).toBe(1)
     expect(exportRenderScale(2160, 3840)).toBe(2)
     expect(exportRenderScale(1280, 720)).toBeCloseTo(2 / 3)

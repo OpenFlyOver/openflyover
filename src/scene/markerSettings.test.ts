@@ -119,8 +119,7 @@ function clockOf(total: number, speedAt: (t: number) => number): FigureClock {
 
 describe('figureMotion', () => {
   // opening 5 s, flight 5-55 s with a stop 20-24 s and a portion `fast` times faster 38-48 s, closing 5 s
-  const film = (fast: number) =>
-    clockOf(60, (t) => (t < 5 || t > 55 || (t >= 20 && t < 24) ? 0 : t >= 38 && t < 48 ? fast : 1))
+  const film = (fast: number) => clockOf(60, (t) => (t < 5 || t > 55 || (t >= 20 && t < 24) ? 0 : t >= 38 && t < 48 ? fast : 1))
   const clock = film(4)
   /** steps taken (zero crossings of the sway) between two film times, sampled at 240 Hz */
   const steps = (c: FigureClock, from: number, to: number) => {

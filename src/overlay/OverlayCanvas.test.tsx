@@ -20,7 +20,11 @@ beforeAll(() => {
   }
   Object.defineProperty(HTMLCanvasElement.prototype, 'clientWidth', { get: () => 390 })
   Object.defineProperty(HTMLCanvasElement.prototype, 'clientHeight', { get: () => 844 })
-  HTMLCanvasElement.prototype.getContext = (() => new Proxy({}, { get: (_, key) => () => (key === 'measureText' ? { width: 10 } : key === 'getTransform' ? { a: 1, b: 0 } : undefined), set: () => true })) as unknown as typeof HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = (() =>
+    new Proxy(
+      {},
+      { get: (_, key) => () => (key === 'measureText' ? { width: 10 } : key === 'getTransform' ? { a: 1, b: 0 } : undefined), set: () => true },
+    )) as unknown as typeof HTMLCanvasElement.prototype.getContext
   vi.stubGlobal('devicePixelRatio', 3)
   vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => setTimeout(() => f(0), 0))
   vi.stubGlobal('cancelAnimationFrame', () => undefined)
@@ -50,7 +54,14 @@ describe('live overlay canvas', () => {
     useAppStore.getState().addTracks([buildTrack({ name: 'Sortie', source: 'gpx', segments: [{ points }] })])
     const calls: string[] = []
     const getContext = HTMLCanvasElement.prototype.getContext
-    HTMLCanvasElement.prototype.getContext = (() => new Proxy({}, { get: (_, key) => () => (calls.push(String(key)), key === 'measureText' ? { width: 10 } : key === 'getTransform' ? { a: 1, b: 0 } : undefined), set: () => true })) as unknown as typeof getContext
+    HTMLCanvasElement.prototype.getContext = (() =>
+      new Proxy(
+        {},
+        {
+          get: (_, key) => () => (calls.push(String(key)), key === 'measureText' ? { width: 10 } : key === 'getTransform' ? { a: 1, b: 0 } : undefined),
+          set: () => true,
+        },
+      )) as unknown as typeof getContext
     const host = document.body.appendChild(document.createElement('div'))
     root = createRoot(host)
     await act(async () => root!.render(<OverlayCanvas />))

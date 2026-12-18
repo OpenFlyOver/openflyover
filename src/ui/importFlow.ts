@@ -85,9 +85,7 @@ export async function importFiles(jobs: readonly ImportJob[], sink: ImportSink):
   try {
     const outcome = await runImportJobs(jobs, () => sink.trackCount())
     if (outcome.tracks.length > 0) {
-      outcome.tracks = await (sink.completeElevation
-        ? sink.completeElevation(outcome.tracks)
-        : completeElevationFromSettings(outcome.tracks))
+      outcome.tracks = await (sink.completeElevation ? sink.completeElevation(outcome.tracks) : completeElevationFromSettings(outcome.tracks))
       sink.addTracks(outcome.tracks)
       sink.notify('success', importedMessage(outcome.tracks))
     }

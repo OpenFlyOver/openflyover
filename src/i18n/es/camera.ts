@@ -55,7 +55,10 @@ const messages: Messages['camera'] = {
   'panel.preset': 'Preajuste',
   'panel.camera': 'Cámara',
   'panel.durationSection': 'Duración y ritmo',
-  'panel.keyed': { one: '{count} fotograma clave de cámara (pista «Planos») dirige la vista: estos ajustes valen para el resto de la película.', other: '{count} fotogramas clave de cámara (pista «Planos») dirigen la vista: estos ajustes valen antes y después.' },
+  'panel.keyed': {
+    one: '{count} fotograma clave de cámara (pista «Planos») dirige la vista: estos ajustes valen para el resto de la película.',
+    other: '{count} fotogramas clave de cámara (pista «Planos») dirigen la vista: estos ajustes valen antes y después.',
+  },
   'slider.distance': 'Distancia',
   'slider.distanceTip': 'Múltiplo de la distancia automática, elegida según la longitud del track.',
   'slider.pitch': 'Inclinación',
@@ -83,7 +86,11 @@ const messages: Messages['camera'] = {
   'duration.noStops': 'ninguna parada',
   'duration.stops': { one: '{count} parada', other: '{count} paradas' },
   'duration.film': 'Película: {duration} · {stops}',
-  'duration.timedStages': { one: '{count} etapa con duración fijada (inspector de la etapa): las demás conservan su parte de la duración del sobrevuelo y la película cambia en la diferencia', other: '{count} etapas con duración fijada (inspector de la etapa): las demás conservan su parte de la duración del sobrevuelo y la película cambia en la diferencia' },
+  'duration.timedStages': {
+    one: '{count} etapa con duración fijada (inspector de la etapa): las demás conservan su parte de la duración del sobrevuelo y la película cambia en la diferencia',
+    other:
+      '{count} etapas con duración fijada (inspector de la etapa): las demás conservan su parte de la duración del sobrevuelo y la película cambia en la diferencia',
+  },
   'pacing.keep': 'Mantener la duración del sobrevuelo',
   'pacing.keepHint': 'Marcado, el sobrevuelo dura exactamente la duración ajustada: se acelera para absorber paradas y ralentizaciones.',
   'shot.hint': 'El estilo, la duración y el encuadre de un plano se ajustan en su panel, o desde su bloque en la pista «Planos».',
@@ -103,7 +110,8 @@ const messages: Messages['camera'] = {
   'speed.seconds': 's',
   'speed.unitKmh': 'km/h',
   'speed.kmh': '{value} km/h',
-  'speed.asSpeedUp': 'Velocidad del marcador en la película: {kmh}, es decir {speedUp} su ritmo real (avanzaba a {avg}: {moving} en movimiento, sin pausas ni noches).',
+  'speed.asSpeedUp':
+    'Velocidad del marcador en la película: {kmh}, es decir {speedUp} su ritmo real (avanzaba a {avg}: {moving} en movimiento, sin pausas ni noches).',
   'speed.asKmh': 'Velocidad del marcador en la película: {kmh}.',
   'speed.asDuration': 'es decir {duration}',
   'speed.hintDuration': 'Usted ajusta la duración del sobrevuelo; la velocidad del marcador se deduce de ella (es una velocidad media).',

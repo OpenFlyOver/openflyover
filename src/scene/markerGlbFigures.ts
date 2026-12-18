@@ -46,7 +46,7 @@ function createCharacter({ file, clip: clipName, hide, stand: standIn, ...colors
 
   const pose = () => {
     if (!action || !mixer) return
-    const turn = ((phase / (2 * Math.PI)) % 1 + 1) % 1
+    const turn = (((phase / (2 * Math.PI)) % 1) + 1) % 1
     action.time = turn * action.getClip().duration
     mixer.update(0)
     if (feetOf) shrinkFeet(feetOf)
@@ -246,9 +246,19 @@ export const createTrailRunnerAdventurerF = (): MarkerModel => createCharacter({
 
 /** The wheels of the Quaternius car turn about their axle (X), 3 turns for one turn of the phase. */
 const WHEELS: Spinner = { match: /Wheel/, axis: 'x', turns: 3 }
-export const createCarQuaternius = (): MarkerModel => createVehicle({ file: 'models/car.glb', main: 'Blue', length: 2.3, yaw: 0, spin: [WHEELS], stand: FIGURE_MODELS.voiture! })
-export const createMotorbikeCartoon = (): MarkerModel => createVehicle({ file: 'models/motorcycle.glb', main: 'LightPurple', length: 1.9, yaw: Math.PI, stand: FIGURE_MODELS.moto! })
-export const createPlaneLight = (): MarkerModel => createVehicle({ file: 'models/plane.glb', main: 'Material.004', length: 2.5, yaw: 0, spin: [{ match: /Cylinder\.001/, axis: 'y', turns: 6 }], stand: FIGURE_MODELS.avion! })
+export const createCarQuaternius = (): MarkerModel =>
+  createVehicle({ file: 'models/car.glb', main: 'Blue', length: 2.3, yaw: 0, spin: [WHEELS], stand: FIGURE_MODELS.voiture! })
+export const createMotorbikeCartoon = (): MarkerModel =>
+  createVehicle({ file: 'models/motorcycle.glb', main: 'LightPurple', length: 1.9, yaw: Math.PI, stand: FIGURE_MODELS.moto! })
+export const createPlaneLight = (): MarkerModel =>
+  createVehicle({
+    file: 'models/plane.glb',
+    main: 'Material.004',
+    length: 2.5,
+    yaw: 0,
+    spin: [{ match: /Cylinder\.001/, axis: 'y', turns: 6 }],
+    stand: FIGURE_MODELS.avion!,
+  })
 
 /** A part added in code to a bike, in the units of its file, coloured by its material name like the parts of the file. */
 function addPart(parent: Object3D, name: string, color: string, geometry: BufferGeometry, at: Vector3, along?: Vector3): void {
@@ -280,7 +290,10 @@ function addBikeParts(model: Group): void {
   addPart(model, 'Chainring', STEEL, across(0.32, 0.04), ring)
   addPart(model, 'Sprocket', STEEL, across(0.14, 0.04), REAR_AXLE.clone().setX(0.3))
   // the chain: top and bottom runs from the chainring to the sprocket
-  for (const [a, b] of [[0.32, 0.14], [-0.32, -0.14]]) {
+  for (const [a, b] of [
+    [0.32, 0.14],
+    [-0.32, -0.14],
+  ]) {
     const from = ring.clone().setY(ring.y + a)
     const to = REAR_AXLE.clone().set(0.3, REAR_AXLE.y + b, REAR_AXLE.z)
     addPart(model, 'Chain', DARK, new BoxGeometry(0.03, 0.03, from.distanceTo(to)), from.clone().lerp(to, 0.5), to.clone().sub(from))
@@ -290,8 +303,25 @@ function addBikeParts(model: Group): void {
   const crank = new Vector3(0, -0.5, -0.87).multiplyScalar(0.42)
   for (const side of [1, -1]) {
     const arm = crank.clone().multiplyScalar(side)
-    addPart(model, 'Crank', DARK, new BoxGeometry(0.06, 0.08, 0.46), BOTTOM_BRACKET.clone().addScaledVector(arm, 0.5).setX(0.36 * side), arm)
-    addPart(model, 'Pedal', DARK, new BoxGeometry(0.22, 0.05, 0.14), BOTTOM_BRACKET.clone().add(arm).setX(0.5 * side))
+    addPart(
+      model,
+      'Crank',
+      DARK,
+      new BoxGeometry(0.06, 0.08, 0.46),
+      BOTTOM_BRACKET.clone()
+        .addScaledVector(arm, 0.5)
+        .setX(0.36 * side),
+      arm,
+    )
+    addPart(
+      model,
+      'Pedal',
+      DARK,
+      new BoxGeometry(0.22, 0.05, 0.14),
+      BOTTOM_BRACKET.clone()
+        .add(arm)
+        .setX(0.5 * side),
+    )
   }
 }
 
@@ -310,7 +340,14 @@ export const roadBike = (stand: () => MarkerModel): MarkerModel => createVehicle
 
 /** « Bicycle » (same pack), a rounder frame on fat tyres. */
 export const mountainBike = (stand: () => MarkerModel): MarkerModel =>
-  createVehicle({ ...ROAD_BIKE, file: 'models/bicycle-round.glb', main: 'Bike', spin: [{ match: /Wheel/, axis: 'y', turns: 2.5, thick: 2.4 }], colors: { Bike: '#2f7d4a', Wheel: DARK, 'Material.003': '#1f2022' }, stand })
+  createVehicle({
+    ...ROAD_BIKE,
+    file: 'models/bicycle-round.glb',
+    main: 'Bike',
+    spin: [{ match: /Wheel/, axis: 'y', turns: 2.5, thick: 2.4 }],
+    colors: { Bike: '#2f7d4a', Wheel: DARK, 'Material.003': '#1f2022' },
+    stand,
+  })
 
 /** The road bike with a battery along the down tube. */
 export const electricBike = (stand: () => MarkerModel): MarkerModel =>

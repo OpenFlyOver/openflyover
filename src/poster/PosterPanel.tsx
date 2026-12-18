@@ -130,7 +130,8 @@ function PosterPreview({ poster }: { poster: PosterSettings }) {
       />
       {!exact && (
         <p className="type-hint">
-          {shownApprox ? t('poster.preview.approxFlat') : t('poster.preview.approx')} {poster.flat ? t('poster.preview.flatLoaded') : t('poster.preview.rendered')}
+          {shownApprox ? t('poster.preview.approxFlat') : t('poster.preview.approx')}{' '}
+          {poster.flat ? t('poster.preview.flatLoaded') : t('poster.preview.rendered')}
         </p>
       )}
     </>
@@ -153,9 +154,7 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
   const outings = tracks.length > 1 && !race
   const hasWeather = useWeatherStore((s) => s.status === 'ready' && s.trackId === track?.id) && !outings
   // only what the panel draws: the frames and timings of a film do not redraw it
-  const { phase, result, tiles, still } = useExportStore(
-    useShallow((s) => ({ phase: s.phase, result: s.result, tiles: s.tiles, still: s.request?.still })),
-  )
+  const { phase, result, tiles, still } = useExportStore(useShallow((s) => ({ phase: s.phase, result: s.result, tiles: s.tiles, still: s.request?.still })))
   const busy = isExportBusy(phase)
   /** the last poster or still image made here (shown while it is still the last export) */
   const [done, setDone] = useState<ExportResult | null>(null)
@@ -262,7 +261,13 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
       </fieldset>
 
       <TextField label={t('poster.panel.title')} value={poster.title} placeholder={defaultTitle} disabled={busy} onChange={(title) => set({ title })} />
-      <TextField label={t('poster.panel.subtitle')} value={poster.subtitle} placeholder={t('poster.panel.subtitlePlaceholder')} disabled={busy} onChange={(subtitle) => set({ subtitle })} />
+      <TextField
+        label={t('poster.panel.subtitle')}
+        value={poster.subtitle}
+        placeholder={t('poster.panel.subtitlePlaceholder')}
+        disabled={busy}
+        onChange={(subtitle) => set({ subtitle })}
+      />
 
       <fieldset className="field min-w-0" disabled={busy}>
         <legend className="type-label mb-1">{t('poster.panel.figures')}</legend>
@@ -292,7 +297,9 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
       >
         {t('poster.panel.weather')}
       </Checkbox>
-      <Checkbox checked={poster.flat} disabled={busy} onChange={(on) => set({ flat: on })}>{t('poster.panel.flat')}</Checkbox>
+      <Checkbox checked={poster.flat} disabled={busy} onChange={(on) => set({ flat: on })}>
+        {t('poster.panel.flat')}
+      </Checkbox>
       {/* a flat map ignores the 3D view (src/poster/export.ts) */}
       {!poster.flat && (
         <fieldset className="field min-w-0" disabled={busy}>
@@ -333,11 +340,7 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
             <Icon name="map" size={18} />
             {t('poster.panel.create')}
           </Button>
-          <Button
-            onClick={createStill}
-            disabled={!track}
-            title={t('poster.panel.stillTip')}
-          >
+          <Button onClick={createStill} disabled={!track} title={t('poster.panel.stillTip')}>
             <Icon name="image" size={18} />
             {t('poster.panel.still')}
           </Button>
@@ -353,11 +356,7 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
           <p className="type-hint tabular-nums" role="status">
             {progressLabel}
           </p>
-          <Button
-            block
-            onClick={() => useExportStore.getState().cancel()}
-            disabled={phase === 'finalizing'}
-          >
+          <Button block onClick={() => useExportStore.getState().cancel()} disabled={phase === 'finalizing'}>
             {t('common.cancel')}
           </Button>
         </div>

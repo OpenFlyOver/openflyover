@@ -24,20 +24,29 @@ const noLabels = (labels: Settings['labels']) => !labels.waypoints && labels.kmS
 export const LAYER_VARIANTS: readonly LayerVariant[] = [
   { id: 'clouds', label: 'sans nuages', apply: (s) => (s.clouds.mode === 'aucun' ? null : { ...s, clouds: { ...s.clouds, mode: 'aucun' } }) },
   { id: 'shadows', label: 'sans ombres', apply: (s) => (s.shadows ? { ...s, shadows: false } : null) },
-  { id: 'atmosphere', label: "sans atmosphère", apply: (s) => (s.atmosphere ? { ...s, atmosphere: false } : null) },
+  { id: 'atmosphere', label: 'sans atmosphère', apply: (s) => (s.atmosphere ? { ...s, atmosphere: false } : null) },
   { id: 'forest', label: 'sans forêt', apply: (s) => (s.forest.enabled ? { ...s, forest: { ...s.forest, enabled: false } } : null) },
-  { id: 'water', label: "sans eau", apply: (s) => (s.water.enabled ? { ...s, water: { ...s.water, enabled: false } } : null) },
+  { id: 'water', label: 'sans eau', apply: (s) => (s.water.enabled ? { ...s, water: { ...s.water, enabled: false } } : null) },
   { id: 'contours', label: 'sans courbes de niveau', apply: (s) => (s.contours.enabled ? { ...s, contours: { ...s.contours, enabled: false } } : null) },
   {
     id: 'labels',
     label: 'sans étiquettes 3D',
-    apply: (s) => (noLabels(s.labels) ? null : { ...s, labels: { ...s.labels, waypoints: false, kmStep: 0, endpoints: false, photos: false, photoPins: false } }),
+    apply: (s) =>
+      noLabels(s.labels) ? null : { ...s, labels: { ...s.labels, waypoints: false, kmStep: 0, endpoints: false, photos: false, photoPins: false } },
   },
   // each image is rendered up to `maxSubFrames` times with the shutter open: this is the share of the cost that multiplies
-  { id: 'shutter', label: 'sans flou de bougé (un seul rendu par image)', apply: (s) => (s.lens.shutter > 0 ? { ...s, lens: { ...s.lens, shutter: 0 } } : null) },
+  {
+    id: 'shutter',
+    label: 'sans flou de bougé (un seul rendu par image)',
+    apply: (s) => (s.lens.shutter > 0 ? { ...s, lens: { ...s.lens, shutter: 0 } } : null),
+  },
   // the figurine's glTF character (skinned, outlined: about thirty draw calls) against its flat stand-in
-  { id: 'marker3d', label: 'sans modèle 3D du marqueur', apply: (s) => (s.marker.kind === 'figurine' && s.marker.model3d ? { ...s, marker: { ...s.marker, model3d: false } } : null) },
-  { id: 'overlay', label: "sans habillage", apply: (s) => (s.overlay.enabled ? { ...s, overlay: { ...s.overlay, enabled: false } } : null) },
+  {
+    id: 'marker3d',
+    label: 'sans modèle 3D du marqueur',
+    apply: (s) => (s.marker.kind === 'figurine' && s.marker.model3d ? { ...s, marker: { ...s.marker, model3d: false } } : null),
+  },
+  { id: 'overlay', label: 'sans habillage', apply: (s) => (s.overlay.enabled ? { ...s, overlay: { ...s.overlay, enabled: false } } : null) },
   { id: 'half', label: 'moitié de la résolution (chaque côté divisé par 2)', apply: (s) => s, half: true },
 ]
 
@@ -122,7 +131,10 @@ export function layerCostRows(results: readonly LayerCostResult[], detail: strin
       rows.push([label, `${comma(msPerFrame)} ms par image (${detail})`])
     } else if (reference !== null && reference > 0) {
       const saved = reference - msPerFrame
-      rows.push([label, `${comma(msPerFrame)} ms par image, ${saved >= 0 ? '−' : '+'}${comma(Math.abs(saved))} ms (${saved >= 0 ? '−' : '+'}${comma((Math.abs(saved) / reference) * 100)} %)`])
+      rows.push([
+        label,
+        `${comma(msPerFrame)} ms par image, ${saved >= 0 ? '−' : '+'}${comma(Math.abs(saved))} ms (${saved >= 0 ? '−' : '+'}${comma((Math.abs(saved) / reference) * 100)} %)`,
+      ])
     } else {
       rows.push([label, `${comma(msPerFrame)} ms par image`])
     }

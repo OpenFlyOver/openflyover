@@ -36,10 +36,7 @@ export const needsAttribution = (credit: Pick<ModelCredit, 'license'>): boolean 
  * The models in use: those of the figures the film shows (`figure` « auto »: the one of each track's activity), when the
  * marker is a figurine with its 3D model; the figures with no model keep their pictogram, nothing to credit.
  */
-export function modelCreditsInUse(
-  marker: Pick<MarkerSettings, 'kind' | 'model3d' | 'figure'>,
-  tracks: readonly Pick<Track, 'activityType'>[],
-): ModelCredit[] {
+export function modelCreditsInUse(marker: Pick<MarkerSettings, 'kind' | 'model3d' | 'figure'>, tracks: readonly Pick<Track, 'activityType'>[]): ModelCredit[] {
   if (marker.kind !== 'figurine' || !marker.model3d) return []
   const figures = marker.figure === 'auto' ? tracks.map((t) => figureOfActivity(t.activityType)) : [marker.figure]
   const used = MODEL_CREDITS.filter((credit) => credit.figures.some((f) => figures.includes(f)))

@@ -25,11 +25,21 @@ export const REGION_MAX_POINTS = 2000
  */
 export type RegionKind = 'admin' | 'parc' | 'protege' | 'ile' | 'massif'
 export const REGION_KIND_LABELS: Record<RegionKind, string> = {
-  get admin() { return t('landmarks.regionKind.admin') },
-  get parc() { return t('landmarks.regionKind.parc') },
-  get protege() { return t('landmarks.regionKind.protege') },
-  get ile() { return t('landmarks.regionKind.ile') },
-  get massif() { return t('landmarks.regionKind.massif') },
+  get admin() {
+    return t('landmarks.regionKind.admin')
+  },
+  get parc() {
+    return t('landmarks.regionKind.parc')
+  },
+  get protege() {
+    return t('landmarks.regionKind.protege')
+  },
+  get ile() {
+    return t('landmarks.regionKind.ile')
+  },
+  get massif() {
+    return t('landmarks.regionKind.massif')
+  },
 }
 
 /** An area containing the centre of the track: OSM element, kind, admin_level (NaN when not administrative), name and box. */
@@ -188,8 +198,7 @@ export function simplifyRings(rings: readonly LonLat[][], maxPoints = REGION_MAX
   }
 }
 
-const toRing = (geometry: Geometry | undefined): LonLat[] =>
-  (geometry ?? []).filter((p) => p !== null).map((p) => ({ lon: p.lon, lat: p.lat }))
+const toRing = (geometry: Geometry | undefined): LonLat[] => (geometry ?? []).filter((p) => p !== null).map((p) => ({ lon: p.lon, lat: p.lat }))
 
 /** The region of a geometry response (a list of at most one, for the cache); throws on a server-side error. */
 export function parseRegionGeometry(json: unknown): AdminRegion[] {
@@ -361,8 +370,7 @@ export function syncRegion(
   }
   // « Lieu » lists the areas while the geometry of the region is still loading
   fetch(track, regionId, ctrl.signal, answer).then(
-    ({ region, candidates, autoId }) =>
-      answer({ status: region ? 'ready' : 'none', region, frame: region ? regionFrame(region) : null, candidates, autoId }),
+    ({ region, candidates, autoId }) => answer({ status: region ? 'ready' : 'none', region, frame: region ? regionFrame(region) : null, candidates, autoId }),
     () => answer({ status: 'error' }),
   )
 }

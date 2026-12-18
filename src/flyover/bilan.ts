@@ -135,7 +135,9 @@ export function bilanPlanOf(tracks: readonly Track[]): BilanPlan {
   const same =
     last !== null &&
     last.tracks.length === tracks.length &&
-    last.tracks.every((t, i) => t.id === tracks[i].id && t.segments === tracks[i].segments && t.name === tracks[i].name && t.statsOverride === tracks[i].statsOverride)
+    last.tracks.every(
+      (t, i) => t.id === tracks[i].id && t.segments === tracks[i].segments && t.name === tracks[i].name && t.statsOverride === tracks[i].statsOverride,
+    )
   if (!same || !last) last = { tracks, plan: planBilan(tracks) }
   return last.plan
 }

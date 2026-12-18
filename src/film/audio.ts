@@ -139,7 +139,6 @@ export function waveformPath(peaks: readonly number[], fileS: number, inS: numbe
   return path
 }
 
-
 // ---------------------------------------------------------------------------
 // Volume of a clip (pure)
 // ---------------------------------------------------------------------------
@@ -214,12 +213,7 @@ export interface MixEntry {
  * Clips of the exported film: film time + `offsetS` (frames held before the film) = output time; clips starting
  * at or after `totalS`, without their file or past its end are left out.
  */
-export function musicMixPlan(
-  clips: readonly FilmAudio[],
-  fileS: (src: string) => number | undefined,
-  offsetS: number,
-  totalS: number,
-): MixEntry[] {
+export function musicMixPlan(clips: readonly FilmAudio[], fileS: (src: string) => number | undefined, offsetS: number, totalS: number): MixEntry[] {
   const plan: MixEntry[] = []
   for (const clip of clips) {
     const length = fileS(clip.src)
@@ -376,7 +370,12 @@ export function fitFilmToMusic(): { kind: 'success' | 'info'; text: string } {
   if (Math.abs(total - endS) < 0.5) return { kind: 'success', text: t('film.audio.fitted', { film: formatFilmTime(total) }) }
   return {
     kind: 'info',
-    text: t('film.error.musicFit', { film: formatFilmTime(total), music: formatFilmTime(endS), min: FLYOVER_DURATION_RANGE.min, max: FLYOVER_DURATION_RANGE.max / 60 }),
+    text: t('film.error.musicFit', {
+      film: formatFilmTime(total),
+      music: formatFilmTime(endS),
+      min: FLYOVER_DURATION_RANGE.min,
+      max: FLYOVER_DURATION_RANGE.max / 60,
+    }),
   }
 }
 
@@ -453,7 +452,11 @@ export async function snapFilmToMusic(): Promise<{ kind: 'success' | 'info'; tex
   // the film as it is once the music is analysed
   const source = getFilmSource()
   const table = useMediaStore.getState().table
-  const beats = filmBeats(source.film.audio, (src) => found.get(src), (clip) => musicLengthS(clip, table[clip.src]?.durationS))
+  const beats = filmBeats(
+    source.film.audio,
+    (src) => found.get(src),
+    (clip) => musicLengthS(clip, table[clip.src]?.durationS),
+  )
   if (beats.length === 0) return { kind: 'info', text: t('film.beats.uncertain') }
   const tempos = [...found.values()].flatMap((b) => (b && b.times.length > 0 ? [Math.round(b.bpm)] : []))
   const tempo = `≈ ${[...new Set(tempos)].join(' / ')} BPM`

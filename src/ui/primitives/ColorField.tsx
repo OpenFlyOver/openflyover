@@ -69,17 +69,17 @@ function ColorPanel({ value, onChange }: { value: string; onChange(color: string
         }}
       >
         <div className="color-field__panel">
-        <ColorArea className="color-field__area" colorSpace="hsb" xChannel="saturation" yChannel="brightness">
-          <ColorArea.Thumb className="color-field__thumb" />
-        </ColorArea>
-        <ColorSlider className="color-field__hue" colorSpace="hsb" channel="hue">
-          <ColorSlider.Track className="color-field__track">
-            <ColorSlider.Thumb className="color-field__thumb" />
-          </ColorSlider.Track>
-        </ColorSlider>
-        <HeroColorField aria-label={t('common.colorHex')}>
-          <Input className="input color-field__hex" onFocus={(e) => e.currentTarget.select()} />
-        </HeroColorField>
+          <ColorArea className="color-field__area" colorSpace="hsb" xChannel="saturation" yChannel="brightness">
+            <ColorArea.Thumb className="color-field__thumb" />
+          </ColorArea>
+          <ColorSlider className="color-field__hue" colorSpace="hsb" channel="hue">
+            <ColorSlider.Track className="color-field__track">
+              <ColorSlider.Thumb className="color-field__thumb" />
+            </ColorSlider.Track>
+          </ColorSlider>
+          <HeroColorField aria-label={t('common.colorHex')}>
+            <Input className="input color-field__hex" onFocus={(e) => e.currentTarget.select()} />
+          </HeroColorField>
         </div>
       </ColorPicker>
     </I18nProvider>

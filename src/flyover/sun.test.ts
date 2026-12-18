@@ -63,7 +63,14 @@ describe('sunDateAt', () => {
     buildTrack({
       name: 'sans heure',
       source: 'gpx',
-      segments: [{ points: [{ lon: 6.8, lat: 45.9 }, { lon: 6.81, lat: 45.9 }] }],
+      segments: [
+        {
+          points: [
+            { lon: 6.8, lat: 45.9 },
+            { lon: 6.81, lat: 45.9 },
+          ],
+        },
+      ],
     }),
   )
   const opts = { sunFromTrack: true, solarHour: 10, lon: 0, dayMs: T0 }
@@ -223,10 +230,11 @@ describe('shotSunShiftMs', () => {
     expect(shotSunShiftMs(clock, clock.totalTime())).toBe(SHOT_SUN_HOURS * HOUR)
   })
 
-  it('« Plein jour » (default): daylight at the region view, easing to the flight\'s sun where the shot meets it', () => {
+  it("« Plein jour » (default): daylight at the region view, easing to the flight's sun where the shot meets it", () => {
     const plain = { style: 'situation', durationS: 8 } as const
     const clock = clockOf(plain, { ...plain, durationS: 6 })
-    const flight = new Date(Date.UTC(2026, 5, 1, 4)), daylight = new Date(Date.UTC(2026, 5, 1, SHOT_DAYLIGHT_HOUR))
+    const flight = new Date(Date.UTC(2026, 5, 1, 4)),
+      daylight = new Date(Date.UTC(2026, 5, 1, SHOT_DAYLIGHT_HOUR))
     expect(shotSunDate(clock, 0, flight, daylight)).toEqual(daylight)
     expect(shotSunDate(clock, 4, flight, daylight).getTime()).toBeCloseTo(flight.getTime() + 0.25 * (daylight.getTime() - flight.getTime()), -1)
     expect(shotSunDate(clock, 8, flight, daylight)).toEqual(flight)
@@ -238,8 +246,9 @@ describe('shotSunShiftMs', () => {
     expect(shotSunDate(clockOf(moving, moving), 0, flight, daylight).getTime()).toBe(flight.getTime() - SHOT_SUN_HOURS * HOUR)
   })
 
-  it('« Soleil » applies to every shot style but « Aucune »; the default of the others holds the flight\'s sun', () => {
-    const night = new Date(Date.UTC(2026, 5, 1, 22)), daylight = new Date(Date.UTC(2026, 5, 1, SHOT_DAYLIGHT_HOUR))
+  it("« Soleil » applies to every shot style but « Aucune »; the default of the others holds the flight's sun", () => {
+    const night = new Date(Date.UTC(2026, 5, 1, 22)),
+      daylight = new Date(Date.UTC(2026, 5, 1, SHOT_DAYLIGHT_HOUR))
     // a track ending at night, closing « Descente » in « Plein jour »: from the arrival's sun to daylight
     const descent = { style: 'descente', durationS: 5 } as const
     const clock = clockOf({ style: 'aucune', durationS: 6 }, { ...descent, sun: 'jour' })
@@ -268,7 +277,8 @@ describe('shotSunShiftMs', () => {
     const clock = clockOf(plain, plain)
     const closingS = clock.openingS + clock.flightS
     // daylight of the first day (the start of the track), arrival seven days later at 17 h
-    const daylight = new Date(Date.UTC(2026, 5, 1, SHOT_DAYLIGHT_HOUR)), arrival = new Date(Date.UTC(2026, 5, 8, 17))
+    const daylight = new Date(Date.UTC(2026, 5, 1, SHOT_DAYLIGHT_HOUR)),
+      arrival = new Date(Date.UTC(2026, 5, 8, 17))
     expect(shotSunDate(clock, clock.totalTime(), arrival, daylight)).toEqual(new Date(Date.UTC(2026, 5, 8, SHOT_DAYLIGHT_HOUR)))
     // the sun only moves between 13 h and 17 h of the last day during the shot
     for (let t = closingS; t <= clock.totalTime(); t += 0.5) {
@@ -279,7 +289,10 @@ describe('shotSunShiftMs', () => {
   })
 
   it('no time lapse without « Accéléré », outside a « Depuis la région » shot', () => {
-    for (const shot of [{ style: 'situation', durationS: 8 }, { style: 'descente', durationS: 8, moveSun: true }] as const) {
+    for (const shot of [
+      { style: 'situation', durationS: 8 },
+      { style: 'descente', durationS: 8, moveSun: true },
+    ] as const) {
       const clock = clockOf(shot, shot)
       for (const t of [0, 4, clock.totalTime()]) expect(shotSunShiftMs(clock, t)).toBe(0)
     }
@@ -364,7 +377,11 @@ describe('three days À la suite: the light across the fades', () => {
   const start = Date.UTC(2026, 6, 1, 8)
   const sequence = buildSequence([day('a', 45, start), day('b', 45.1, start + 24 * 3_600_000), day('c', 45.2, start + 48 * 3_600_000)])
   // fades between the stages (the default « Nuit » would pass the nights)
-  const film = { ...DEFAULT_FILM, nights: { ...DEFAULT_FILM.nights, enabled: false }, junctionDefault: { kind: 'fondu-noir' as const, holdS: 1.5, card: true, night: false } }
+  const film = {
+    ...DEFAULT_FILM,
+    nights: { ...DEFAULT_FILM.nights, enabled: false },
+    junctionDefault: { kind: 'fondu-noir' as const, holdS: 1.5, card: true, night: false },
+  }
   const clock = filmClockFor({ track: sequence.track, film, durationS: 60, pacing: DEFAULT_PACING, cutsM: sequence.cutsM, stageIds: sequence.stageIds })
   const sunAt = (progress: number) => {
     const at = stageAt(sequence, progress)

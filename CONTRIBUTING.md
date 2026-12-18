@@ -33,6 +33,7 @@ On the development machines, Node 24 may not be on the default path:
 ```
 npm run typecheck
 npm run lint
+npm run format   # lays the code out (oxfmt, .oxfmtrc.json); CI runs format:check
 npx vitest run --maxWorkers=1
 npm run build
 ```

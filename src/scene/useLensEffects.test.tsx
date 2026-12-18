@@ -27,7 +27,13 @@ function mount(list: readonly Effect[]): { current: EffectPass | null } {
   }
   root = createRoot(document.createElement('div'))
   // StrictMode mounts, unmounts and mounts the effects again, as in development
-  act(() => root!.render(<StrictMode><Probe /></StrictMode>))
+  act(() =>
+    root!.render(
+      <StrictMode>
+        <Probe />
+      </StrictMode>,
+    ),
+  )
   return seen
 }
 

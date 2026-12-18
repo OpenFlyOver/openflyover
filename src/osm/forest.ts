@@ -7,15 +7,7 @@
  * MAX_FOREST_POLYGONS kept; only that compact result is cached (localStorage, 30 days).
  */
 import type { LonLat, Track } from '../core/types'
-import {
-  QUERY_TIMEOUT_S,
-  corridorBoxes,
-  overpassBbox,
-  overpassElements,
-  sharedOverpassQuery,
-  simplifyLine,
-  type OverpassDeps,
-} from './overpass'
+import { QUERY_TIMEOUT_S, corridorBoxes, overpassBbox, overpassElements, sharedOverpassQuery, simplifyLine, type OverpassDeps } from './overpass'
 import { pointInRing, ringAreaM2, stitchRings } from './water'
 
 /** Corridor around the track (metres): the forests seen from the flyover. Narrower than the water: the payload is larger. */
@@ -39,8 +31,7 @@ export interface ForestSettings {
 
 export const DEFAULT_FOREST: ForestSettings = { enabled: false, density: 60 }
 
-export const isValidForest = (v: ForestSettings): boolean =>
-  v.density >= FOREST_DENSITY_RANGE.min && v.density <= FOREST_DENSITY_RANGE.max
+export const isValidForest = (v: ForestSettings): boolean => v.density >= FOREST_DENSITY_RANGE.min && v.density <= FOREST_DENSITY_RANGE.max
 
 /** `leaf_type` of OpenStreetMap, when it says. */
 export type LeafType = 'needleleaved' | 'broadleaved' | 'mixed'

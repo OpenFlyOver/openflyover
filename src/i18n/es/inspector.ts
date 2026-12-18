@@ -26,7 +26,8 @@ const messages: Messages['inspector'] = {
   'shot.sunHint.day.closing': 'El sol pasa de la hora de llegada a plena luz del día durante el plano.',
   'shot.sunHint.flyover.opening': 'El sol de la hora de salida, como el sobrevuelo.',
   'shot.sunHint.flyover.closing': 'El sol de la hora de llegada, como el sobrevuelo.',
-  'shot.sunHint.accelerated.opening': 'Acelerado: el sol parte {hours} h antes de la salida y se ralentiza hasta la hora del sobrevuelo; las sombras barren el relieve.',
+  'shot.sunHint.accelerated.opening':
+    'Acelerado: el sol parte {hours} h antes de la salida y se ralentiza hasta la hora del sobrevuelo; las sombras barren el relieve.',
   'shot.sunHint.accelerated.closing': 'Acelerado: el sol parte de la hora de llegada y avanza {hours} h; las sombras barren el relieve.',
   'shot.sun.day': 'Pleno día',
   'shot.sun.flyover': 'Hora del sobrevuelo',
@@ -160,7 +161,8 @@ const messages: Messages['inspector'] = {
   'markerKey.edgeColor': 'Color del borde de la insignia',
   'markerKey.size': 'Tamaño',
   'markerKey.resetLook': 'Volver al aspecto de la pestaña Track',
-  'markerKey.hint': 'En {distance}, {time} en la película: el marcador adopta este aspecto, con un fundido en un tramo corto alrededor de este punto (menos de un segundo de película). Antes de el primer fotograma clave tiene el aspecto del panel Track. Se mantienen los del panel: etiqueta ({label}), varilla ({stick}).',
+  'markerKey.hint':
+    'En {distance}, {time} en la película: el marcador adopta este aspecto, con un fundido en un tramo corto alrededor de este punto (menos de un segundo de película). Antes de el primer fotograma clave tiene el aspecto del panel Track. Se mantienen los del panel: etiqueta ({label}), varilla ({stick}).',
   'markerKey.hint3d': 'En {distance}, {time}: el marcador adopta este aspecto, con un fundido.',
   'text.text': 'Texto',
   'text.subtitle': 'Subtítulo',
@@ -212,7 +214,8 @@ const messages: Messages['inspector'] = {
   'stage.autoDuration': 'Duración automática',
   'stage.flightDuration': 'Duración del sobrevuelo',
   'stage.autoHint': 'Automática: la parte de la duración del sobrevuelo proporcional a la distancia de la etapa.',
-  'stage.fixedHint': 'Duración fija: incluye las paradas de la etapa, no las transiciones. Las demás etapas conservan su parte y la película cambia en la misma medida.',
+  'stage.fixedHint':
+    'Duración fija: incluye las paradas de la etapa, no las transiciones. Las demás etapas conservan su parte y la película cambia en la misma medida.',
   'stage.dragHint': 'Arrastrar el borde derecho del bloque en la línea de tiempo también ajusta esta duración.',
   'stageCard.title': 'Tarjeta de la etapa {n}',
   'dayCard.title': 'Tarjeta del día {n}',

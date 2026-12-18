@@ -48,12 +48,7 @@ export function NightSettings() {
 
   return (
     <PanelSection title={tr('light.nights.title')} summary={nights.enabled ? tr('common.on') : tr('common.off')} paths={['film.nights', 'film.dayCards']}>
-      <Switch
-        id={`${id}-nights`}
-        checked={nights.enabled}
-        aria-describedby={`${id}-nights-hint`}
-        onChange={(on) => setNights({ enabled: on })}
-      >
+      <Switch id={`${id}-nights`} checked={nights.enabled} aria-describedby={`${id}-nights-hint`} onChange={(on) => setNights({ enabled: on })}>
         {tr('light.nights.show')}
       </Switch>
       <p id={`${id}-nights-hint`} className="type-hint">
@@ -67,7 +62,12 @@ export function NightSettings() {
             const key = nightKey(n)
             const automatic = !riddenNight(n, path, durationS, nightPauseS(nights))
             const paused = nightPaused(n, path, nights, durationS)
-            const date = formatDate(new Date(`${localDate(n.sunsetMs, track?.utcOffsetMin)}T12:00:00Z`), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+            const date = formatDate(new Date(`${localDate(n.sunsetMs, track?.utcOffsetMin)}T12:00:00Z`), {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              timeZone: 'UTC',
+            })
             const hint = `${tr(automatic ? 'light.nights.autoPause' : 'light.nights.autoRide', { distance: formatDistance(n.nightM) })}${paused !== automatic ? ` ${tr('light.nights.byHand')}` : ''}`
             return (
               <div key={key} className="flex flex-col gap-0.5">
@@ -88,14 +88,26 @@ export function NightSettings() {
       {((nights.enabled && shown > 0) || sequence) &&
         NIGHT_PARTS.map(({ key, label, tip }) => (
           <SettingRow key={key} label={label} value={formatSecondsShort(nights[key])} paths={['film.nights']}>
-            <RangeField label={label} tip={tip} {...NIGHT_PART_RANGE} value={nights[key]} format={formatSecondsShort} onChange={(v) => setNights({ [key]: v }, false)} />
+            <RangeField
+              label={label}
+              tip={tip}
+              {...NIGHT_PART_RANGE}
+              value={nights[key]}
+              format={formatSecondsShort}
+              onChange={(v) => setNights({ [key]: v }, false)}
+            />
           </SettingRow>
         ))}
 
       {!sequence && (
         <fieldset className="field min-w-0" disabled={days.length < 2}>
           <legend className="type-label mb-1">{tr('light.days.legend')}</legend>
-          <Switch id={`${id}-cards`} checked={cards.enabled && days.length >= 2} aria-describedby={`${id}-cards-hint`} onChange={(enabled) => setCards({ enabled })}>
+          <Switch
+            id={`${id}-cards`}
+            checked={cards.enabled && days.length >= 2}
+            aria-describedby={`${id}-cards-hint`}
+            onChange={(enabled) => setCards({ enabled })}
+          >
             {tr('light.days.enable')}
           </Switch>
           <p id={`${id}-cards-hint`} className="type-hint">
@@ -143,7 +155,11 @@ export function DayCardFields() {
       <AnchorPicker label={tr('overlay.position')} value={cards.anchor} onChange={(anchor) => setCards({ anchor })} />
       <FreePosition anchor={cards.anchor} free={cards.free} onChange={(free) => setCards({ free: free ?? undefined }, false)} />
       <SizeField value={cards.size} onChange={(size) => setCards({ size }, false)} />
-      <StyleOverrides overlay={overlay} own={cards.overrides ?? {}} onChange={(patch) => setCards({ overrides: mergeOverrides(cards.overrides, patch) }, false)} />
+      <StyleOverrides
+        overlay={overlay}
+        own={cards.overrides ?? {}}
+        onChange={(patch) => setCards({ overrides: mergeOverrides(cards.overrides, patch) }, false)}
+      />
       <SettingRow label={tr('light.days.duration')} value={formatSecondsShort(cards.durationS)} paths={['film.dayCards']}>
         <RangeField
           label={tr('light.days.duration')}
@@ -154,7 +170,13 @@ export function DayCardFields() {
         />
       </SettingRow>
       {/* a single track: the high view is that of the night pauses, none while they are off */}
-      <Switch id={`${id}-view`} checked={cards.view} disabled={!film.nights.enabled} aria-describedby={`${id}-view-hint`} onChange={(view) => setCards({ view })}>
+      <Switch
+        id={`${id}-view`}
+        checked={cards.view}
+        disabled={!film.nights.enabled}
+        aria-describedby={`${id}-view-hint`}
+        onChange={(view) => setCards({ view })}
+      >
         {tr('light.days.view')}
       </Switch>
       <p id={`${id}-view-hint`} className="type-hint">

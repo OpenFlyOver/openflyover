@@ -84,7 +84,10 @@ describe('day figures', () => {
   const figures = dayFigures(path, days, cumulativeAscent(track), null)
 
   it('distance, first recorded time and time of each day', () => {
-    expect(figures.map((f) => [f.n, f.count, f.date])).toEqual([[1, 2, '2026-06-01'], [2, 2, '2026-06-02']])
+    expect(figures.map((f) => [f.n, f.count, f.date])).toEqual([
+      [1, 2, '2026-06-01'],
+      [2, 2, '2026-06-02'],
+    ])
     expect(figures[0].distanceM).toBeCloseTo(days[0].endM, 6)
     expect(figures[1].distanceM).toBeCloseTo(path.lengthM - days[1].startM, 6)
     expect(figures[0].startTime).toBe(DAY1 + 8 * HOUR)
@@ -96,7 +99,12 @@ describe('day figures', () => {
   })
 
   it('climb of a day: the cumulative ascent between its first and last point; none without elevations', () => {
-    const climbing = dayFigures(path, days, Float64Array.from({ length: path.count }, (_, i) => i * 10), null)
+    const climbing = dayFigures(
+      path,
+      days,
+      Float64Array.from({ length: path.count }, (_, i) => i * 10),
+      null,
+    )
     expect(climbing[0].ascentM).toBeCloseTo((day1.length - 1) * 10, 6)
     expect(climbing[1].ascentM).toBeCloseTo((day2.length - 1) * 10, 6)
     expect(figures[0].ascentM).toBe(0)

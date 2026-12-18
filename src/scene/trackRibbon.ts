@@ -52,7 +52,11 @@ function createRibbonMesh(set: TrackLineSet, segment: SegmentLines): Mesh {
   const index: number[] = []
   // per point: the foot (3k), the bottom of the edge strip (3k + 1), the top (3k + 2); the wall between the first two, the edge between the last two
   for (let k = 0; k < count - 1; k++) {
-    for (const [a, b] of [[0, 1], [1, 2]]) index.push(3 * k + a, 3 * k + b, 3 * k + 3 + a, 3 * k + b, 3 * k + 3 + b, 3 * k + 3 + a)
+    for (const [a, b] of [
+      [0, 1],
+      [1, 2],
+    ])
+      index.push(3 * k + a, 3 * k + b, 3 * k + 3 + a, 3 * k + b, 3 * k + 3 + b, 3 * k + 3 + a)
   }
   const trackM = new Float32Array(count * 3)
   for (let k = 0; k < count; k++) trackM.fill(segment.dist[k], 3 * k, 3 * k + 3)

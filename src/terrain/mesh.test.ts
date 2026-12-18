@@ -163,13 +163,8 @@ describe('buildTileGeometry', () => {
       expect(faceNormal(tri).y).toBeGreaterThan(0.99)
     }
     // Skirt runs: north faces -Z, south +Z, west -X, east +X (horizontal component).
-    const perSide = (layout.skirtIndexCount / 3) / 4
-    const expected = [
-      (v: Vector3) => v.z < -0.9,
-      (v: Vector3) => v.z > 0.9,
-      (v: Vector3) => v.x < -0.9,
-      (v: Vector3) => v.x > 0.9,
-    ]
+    const perSide = layout.skirtIndexCount / 3 / 4
+    const expected = [(v: Vector3) => v.z < -0.9, (v: Vector3) => v.z > 0.9, (v: Vector3) => v.x < -0.9, (v: Vector3) => v.x > 0.9]
     for (let side = 0; side < 4; side++) {
       for (let t = 0; t < perSide; t++) {
         const tri = gridTriangles + side * perSide + t
@@ -191,9 +186,7 @@ describe('buildTileGeometry', () => {
   })
 
   it('rejects a non-positive segment count', () => {
-    expect(() => buildTileGeometry(KEY, flatGrid(2, 0), FRAME, { segments: 0, exaggeration: 1, skirtDepthM: 1 })).toThrow(
-      RangeError,
-    )
+    expect(() => buildTileGeometry(KEY, flatGrid(2, 0), FRAME, { segments: 0, exaggeration: 1, skirtDepthM: 1 })).toThrow(RangeError)
   })
 })
 
@@ -239,7 +232,12 @@ describe('meshVertexGrid', () => {
     const b = buildTileMesh(KEY, vertices, FRAME, options)
     expect(Array.from(b.positions)).toEqual(Array.from(a.positions))
     expect(Array.from(b.normals)).toEqual(Array.from(a.normals))
-    for (const [u, v] of [[0.1, 0.2], [0.5, 0.5], [0.93, 0.07], [0.3333, 0.7777]]) {
+    for (const [u, v] of [
+      [0.1, 0.2],
+      [0.5, 0.5],
+      [0.93, 0.07],
+      [0.3333, 0.7777],
+    ]) {
       expect(sampleTileMeshAt(KEY, vertices, 64, KEY.x + u, KEY.y + v)).toBe(sampleTileMeshAt(KEY, full, 64, KEY.x + u, KEY.y + v))
     }
   })

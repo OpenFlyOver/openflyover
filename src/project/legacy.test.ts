@@ -25,9 +25,29 @@ function expectDefaultsBut(settings: Settings, saved: readonly (keyof Settings)[
 
 /** settings checked one by one below (the film of v1 comes from the migration) */
 const CHECKED = [
-  'terrainSourceId', 'imagerySourceId', 'imageryZoomOffset', 'exaggeration', 'atmosphere', 'shadows', 'sunHour',
-  'sunFromTrack', 'exposureEv', 'trackColorBy', 'camera', 'flyoverDurationS', 'pacing', 'film', 'labels', 'weather',
-  'weatherScene', 'overlay', 'video', 'landmarks', 'race', 'grading', 'trackStyle',
+  'terrainSourceId',
+  'imagerySourceId',
+  'imageryZoomOffset',
+  'exaggeration',
+  'atmosphere',
+  'shadows',
+  'sunHour',
+  'sunFromTrack',
+  'exposureEv',
+  'trackColorBy',
+  'camera',
+  'flyoverDurationS',
+  'pacing',
+  'film',
+  'labels',
+  'weather',
+  'weatherScene',
+  'overlay',
+  'video',
+  'landmarks',
+  'race',
+  'grading',
+  'trackStyle',
 ] as const
 
 /** The look of every film saved before a new project started graded (« Contrasté ») with a halo on its line. */
@@ -60,8 +80,19 @@ describe('frozen old projects', () => {
       race: { enabled: false, sync: 'elapsed' },
     })
     expect(s.camera).toEqual({
-      style: 'orbit', distance: 1.2, pitchDeg: 30, headingOffsetDeg: 0, smoothing: 1, northUp: false,
-      turnSmoothingM: 0, aimSmoothingS: 0, cameraSmoothingS: 3, endingS: 0, orbitTurns: 1, leadRoomPct: 15, bankDeg: 0,
+      style: 'orbit',
+      distance: 1.2,
+      pitchDeg: 30,
+      headingOffsetDeg: 0,
+      smoothing: 1,
+      northUp: false,
+      turnSmoothingM: 0,
+      aimSmoothingS: 0,
+      cameraSmoothingS: 3,
+      endingS: 0,
+      orbitTurns: 1,
+      leadRoomPct: 15,
+      bankDeg: 0,
     })
     expect(s.pacing).toEqual({ keepDuration: false, transitionS: 1.5 })
     expect(s.film).toEqual({
@@ -69,8 +100,16 @@ describe('frozen old projects', () => {
       closing: { style: 'descente', durationS: 5 },
       // v7: the pauses of the pacing were its automatic stops
       autoStops: false,
-      stops: [], speeds: [], cameraKeys: [], paramKeys: [], markerKeys: [], texts: [], media: [], audio: [],
-      duckMusic: false, pois: [],
+      stops: [],
+      speeds: [],
+      cameraKeys: [],
+      paramKeys: [],
+      markerKeys: [],
+      texts: [],
+      media: [],
+      audio: [],
+      duckMusic: false,
+      pois: [],
       nights: { enabled: false, duskS: 3, nightS: 2, dawnS: 3 },
       // v3: the nights were off, the stages « À la suite » kept their fades
       junctionDefault: { kind: 'fondu-noir', holdS: 1.5, card: true, night: false },
@@ -200,13 +239,12 @@ describe('frozen old projects', () => {
       const doc = JSON.parse(V2)
       Object.assign(doc.settings.film, {
         landmarkTitles,
-        speeds: [
-          { id: 'speed-1', fromM: 0, toM: 80, factor: 2 },
-          ...(generated ? [{ id: 'auto-speed-node-123', fromM: 250, toM: 650, factor: 0.5 }] : []),
-        ],
+        speeds: [{ id: 'speed-1', fromM: 0, toM: 80, factor: 2 }, ...(generated ? [{ id: 'auto-speed-node-123', fromM: 250, toM: 650, factor: 0.5 }] : [])],
         texts: [
           ...doc.settings.film.texts,
-          ...(generated ? [{ id: 'auto-text-node-123', startS: 9, durationS: 4, text: 'Col de Voza', subtitle: '1 653 m', anchor: 'top-center', size: 1 }] : []),
+          ...(generated
+            ? [{ id: 'auto-text-node-123', startS: 9, durationS: 4, text: 'Col de Voza', subtitle: '1 653 m', anchor: 'top-center', size: 1 }]
+            : []),
         ],
       })
       return JSON.stringify(doc)

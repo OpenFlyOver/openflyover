@@ -7,7 +7,8 @@ const messages: Messages['settings'] = {
   'diagnostic.show': 'Show the report',
   'diagnostic.noEncoding': 'Test export without encoding',
   'diagnostic.layerCost': 'Measure the cost of the layers',
-  'diagnostic.layerCostHint': 'Renders a few frames with each layer switched off in turn (clouds, shadows, forest…) and shows the time saved per frame. A few minutes, longer on a phone; the project is not changed and nothing is added to the history.',
+  'diagnostic.layerCostHint':
+    'Renders a few frames with each layer switched off in turn (clouds, shadows, forest…) and shows the time saved per frame. A few minutes, longer on a phone; the project is not changed and nothing is added to the history.',
   'diagnostic.layerCostRunning': 'Measure {index} / {total}: {label}',
   'diagnostic.layerCostStarting': 'Getting the measure ready…',
   'diagnostic.layerCostCancel': 'Stop the measure',

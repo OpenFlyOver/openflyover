@@ -49,7 +49,10 @@ function findChrome() {
   if (process.env.OPENFLYOVER_CHROME) return process.env.OPENFLYOVER_CHROME
   for (const base of ['/opt/pw-browsers', join(homedir(), '.cache/ms-playwright')]) {
     if (!existsSync(base)) continue
-    for (const dir of readdirSync(base).filter((d) => d.startsWith('chromium_headless_shell')).sort().reverse()) {
+    for (const dir of readdirSync(base)
+      .filter((d) => d.startsWith('chromium_headless_shell'))
+      .sort()
+      .reverse()) {
       for (const sub of ['chrome-linux/headless_shell', 'chrome-headless-shell-linux64/chrome-headless-shell']) {
         if (existsSync(join(base, dir, sub))) return join(base, dir, sub)
       }

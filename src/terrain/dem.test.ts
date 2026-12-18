@@ -164,7 +164,10 @@ describe('relief read from a tile higher up', () => {
     })
     // a 256 px source, two levels; never above the source's lowest zoom; a tile as fine as its mesh reads itself
     expect(demSourceTile({ tileSize: 256, minZoom: 0 }, { z: 10, x: 5, y: 6 }, 64).crop).toEqual({ x: 64, y: 128, size: 64 })
-    expect(demSourceTile({ tileSize: 512, minZoom: 5 }, { z: 6, x: 65, y: 33 }, 64)).toEqual({ key: { z: 5, x: 32, y: 16 }, crop: { x: 256, y: 256, size: 256 } })
+    expect(demSourceTile({ tileSize: 512, minZoom: 5 }, { z: 6, x: 65, y: 33 }, 64)).toEqual({
+      key: { z: 5, x: 32, y: 16 },
+      crop: { x: 256, y: 256, size: 256 },
+    })
     expect(demSourceTile({ tileSize: 64, minZoom: 0 }, { z: 12, x: 1, y: 2 }, 64)).toEqual({ key: { z: 12, x: 1, y: 2 } })
   })
 
@@ -194,7 +197,7 @@ describe('relief read from a tile higher up', () => {
     for (let j = 0; j <= 4; j++) {
       expect(west.vertexGrid.data[j * 5 + 4]).toBe(east.vertexGrid.data[j * 5])
     }
-    expect(west.vertexGrid.data[5 * 2 + 4]).toBeCloseTo((sampleGrid(source, 8 / 16, 4 / 16) as number), 6)
+    expect(west.vertexGrid.data[5 * 2 + 4]).toBeCloseTo(sampleGrid(source, 8 / 16, 4 / 16) as number, 6)
     expect(west.vertexGrid.data[5 * 2 + 4]).toBeCloseTo(75 + 3.5, 6)
   })
 })

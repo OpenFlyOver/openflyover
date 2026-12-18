@@ -174,7 +174,7 @@ async function waybackVersions(tile: { z: number; x: number; y: number }, at: Lo
   const all = await waybackReleases()
   const index = new Map(all.map((r, i) => [r.release, i]))
   const versions: WaybackRelease[] = []
-  for (let i = 0; i < all.length && versions.length < MAX_WAYBACK_VERSIONS; ) {
+  for (let i = 0; i < all.length && versions.length < MAX_WAYBACK_VERSIONS;) {
     const map = await fetchJson<{ data?: number[]; select?: number[] }>(`${WAYBACK_TILEMAP_URL}/${all[i].release}/${tile.z}/${tile.y}/${tile.x}`)
     if (!map.data?.[0]) break
     const selected = map.select?.[0] ?? all[i].release

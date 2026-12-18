@@ -217,8 +217,7 @@ function decodeFit(buffer: ArrayBuffer): { messages: FitMessages; error?: string
             continue
           }
           // other arrays (size > base type size) are not read: none of the kept fields is one
-          const value =
-            size === BASE_TYPE_SIZES[baseType] ? readInteger(view, at, baseType, definition.little) : undefined
+          const value = size === BASE_TYPE_SIZES[baseType] ? readInteger(view, at, baseType, definition.little) : undefined
           at += size
           if (value === undefined) continue
           if (num === 253) lastTimestamp = value

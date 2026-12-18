@@ -19,7 +19,13 @@ const FIGURINE: MarkerSettings = { ...DEFAULT_MARKER, kind: 'figurine', model3d:
 
 async function show(marker: MarkerSettings, markerKeys: { kind: MarkerSettings['kind'] }[] = []) {
   usePreferences.setState({ uiMode: 'expert' })
-  useAppStore.setState((s) => ({ settings: { ...s.settings, marker, film: { ...s.settings.film, markerKeys: markerKeys.map((key, i) => ({ id: `k${i}`, atM: i * 100, figure: 'auto', ...key })) as never } } }))
+  useAppStore.setState((s) => ({
+    settings: {
+      ...s.settings,
+      marker,
+      film: { ...s.settings.film, markerKeys: markerKeys.map((key, i) => ({ id: `k${i}`, atM: i * 100, figure: 'auto', ...key })) as never },
+    },
+  }))
   const host = document.body.appendChild(document.createElement('div'))
   const root = createRoot(host)
   await act(async () => root.render(<MarkerSection hidden={false} />))
@@ -35,7 +41,8 @@ describe('MarkerSection', () => {
 
   it('does not offer the stick, the badge, the label and the ring with a 3D model, which ignores them', async () => {
     const view = await show(FIGURINE)
-    for (const key of ['marker.section.stick', 'marker.section.badge', 'marker.section.label', 'marker.section.edgeColor']) expect(view.text()).not.toContain(t(key as never))
+    for (const key of ['marker.section.stick', 'marker.section.badge', 'marker.section.label', 'marker.section.edgeColor'])
+      expect(view.text()).not.toContain(t(key as never))
     await view.stop()
   })
 
@@ -68,7 +75,10 @@ describe('MarkerSection', () => {
   })
 
   it('offers the accent colour of the wing for the paraglider only, in both colour modes', async () => {
-    for (const [figure, shown] of [['parapente', true], ['randonneur', false]] as const) {
+    for (const [figure, shown] of [
+      ['parapente', true],
+      ['randonneur', false],
+    ] as const) {
       for (const modelColors of ['natural', 'track'] as const) {
         const view = await show({ ...FIGURINE, figure, modelColors })
         expect(view.text().includes(t('marker.section.accentColor' as never))).toBe(shown)

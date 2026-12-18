@@ -34,9 +34,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
-      .then((cache) =>
-        cache.addAll(PRECACHE.map((path) => new Request(new URL(path, scope()), FINGERPRINTED.test(path) ? undefined : { cache: 'reload' }))),
-      ),
+      .then((cache) => cache.addAll(PRECACHE.map((path) => new Request(new URL(path, scope()), FINGERPRINTED.test(path) ? undefined : { cache: 'reload' })))),
   )
 })
 
@@ -62,9 +60,7 @@ async function receiveShare(request) {
   await caches.delete(SHARE_CACHE)
   const cache = await caches.open(SHARE_CACHE)
   await Promise.all(
-    files.map((file, i) =>
-      cache.put(new URL(`share/${i}`, scope()), new Response(file, { headers: { 'x-file-name': encodeURIComponent(file.name) } })),
-    ),
+    files.map((file, i) => cache.put(new URL(`share/${i}`, scope()), new Response(file, { headers: { 'x-file-name': encodeURIComponent(file.name) } }))),
   )
   return Response.redirect(new URL('./?partage', scope()).href, 303)
 }

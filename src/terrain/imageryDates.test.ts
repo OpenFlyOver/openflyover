@@ -89,7 +89,10 @@ describe('the IGN flights at a place', () => {
     const graphs: Record<string, { pva: number; date_vol: string }[]> = {
       'GRAPHE-MOSAIQUAGE': [{ pva: 2025, date_vol: '2025-07-09Z' }],
       '2000-2005': [{ pva: 2003, date_vol: '2003-01-01Z' }],
-      '2006-2010': [{ pva: 2008, date_vol: '2008-07-22Z' }, { pva: 2008, date_vol: '2008-07-15Z' }],
+      '2006-2010': [
+        { pva: 2008, date_vol: '2008-07-22Z' },
+        { pva: 2008, date_vol: '2008-07-15Z' },
+      ],
       '2011-2015': [{ pva: 2013, date_vol: '2013-08-21Z' }],
       '2016-2020': [{ pva: 2019, date_vol: '2019-08-16Z' }],
       '2021-2023': [{ pva: 2022, date_vol: '2022-07-02Z' }],

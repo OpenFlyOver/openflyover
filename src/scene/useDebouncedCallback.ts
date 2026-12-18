@@ -35,11 +35,7 @@ export interface DebounceOptions {
  * Trailing-edge debounce: `fn` runs once, `delayMs` after the last call, with the last call's arguments,
  * and no later than `maxWaitMs` after the first call of a burst when that option is set.
  */
-export function createDebounced<A extends unknown[]>(
-  fn: (...args: A) => void,
-  delayMs: number,
-  options: DebounceOptions = {},
-): Debounced<A> {
+export function createDebounced<A extends unknown[]>(fn: (...args: A) => void, delayMs: number, options: DebounceOptions = {}): Debounced<A> {
   const { maxWaitMs, hold } = options
   /** the invocation was due while held: it waits for `flush()` or the next call */
   let held = false
@@ -100,10 +96,7 @@ export function useDebouncedCallback<A extends unknown[]>(
   maxWaitMs?: number,
   hold?: () => boolean,
 ): Debounced<A> {
-  const debounced = useMemo(
-    () => createDebounced<A>(callback, delayMs, { maxWaitMs, hold }),
-    [callback, delayMs, maxWaitMs, hold],
-  )
+  const debounced = useMemo(() => createDebounced<A>(callback, delayMs, { maxWaitMs, hold }), [callback, delayMs, maxWaitMs, hold])
 
   useEffect(() => () => debounced.cancel(), [debounced])
 
