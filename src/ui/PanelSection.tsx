@@ -232,12 +232,12 @@ export function ModeGate({ min, paths, also = false, children }: { min: UiMode; 
 type HintPanel = 'trace' | 'carte' | 'meteo' | 'lumiere' | 'survol' | 'habillage' | 'export'
 
 const HINTS: Record<HintPanel, Partial<Record<UiMode, MessageKey>>> = {
-  trace: { debutant: 'shell.mode.hint.trace.debutant', confirme: 'shell.mode.hint.trace.confirme' },
-  carte: { debutant: 'shell.mode.hint.carte.debutant', confirme: 'shell.mode.hint.carte.confirme' },
+  trace: { confirme: 'shell.mode.hint.trace.confirme' },
+  carte: { confirme: 'shell.mode.hint.carte.confirme' },
   meteo: { confirme: 'shell.mode.hint.meteo.confirme' },
   lumiere: { confirme: 'shell.mode.hint.lumiere.confirme' },
-  survol: { debutant: 'shell.mode.hint.survol.debutant', confirme: 'shell.mode.hint.survol.confirme' },
-  habillage: { debutant: 'shell.mode.hint.habillage.debutant', confirme: 'shell.mode.hint.habillage.confirme' },
+  survol: { confirme: 'shell.mode.hint.survol.confirme' },
+  habillage: { confirme: 'shell.mode.hint.habillage.confirme' },
   export: { debutant: 'shell.mode.hint.export.debutant', confirme: 'shell.mode.hint.export.confirme' },
 }
 

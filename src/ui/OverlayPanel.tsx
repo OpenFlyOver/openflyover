@@ -627,7 +627,6 @@ export function OverlayPanel() {
         title={t('overlay.panel.labels3d')}
         summary={`${t('track.labels.sizeShort')} ×${formatNumber(labels.size, 1)} · ${t('track.labels.rangeShort')} ${formatNumber(labels.rangeKm)} km`}
         keys={['labels']}
-        min="confirme"
       >
         <LabelSettings />
         <LabelColors overlay={overlay} onChange={(next) => setSetting('overlay', next)} />
@@ -641,7 +640,6 @@ export function OverlayPanel() {
           <PanelSection
             title={t('overlay.panel.counters')}
             summary={overlay.counters.enabled ? t('common.on') : t('common.off')}
-            min="confirme"
             paths={['overlay.counters', 'overlay.leaderboard']}
           >
             <WidgetGroup
@@ -689,7 +687,6 @@ export function OverlayPanel() {
           <PanelSection
             title={t('overlay.panel.profileMinimap')}
             summary={[overlay.profile.enabled && t('overlay.panel.profile'), overlay.minimap.enabled && t('overlay.panel.minimap')].filter(Boolean).join(' · ') || t('common.off')}
-            min="confirme"
             paths={['overlay.profile', 'overlay.minimap']}
           >
             {/* a track without elevations has no profile to draw */}
@@ -762,7 +759,6 @@ export function OverlayPanel() {
                 .filter(Boolean)
                 .join(' · ') || t('common.off')
             }
-            min="confirme"
             paths={['overlay.weather', 'overlay.logos', 'overlay.text']}>
             <WidgetGroup
               label={t('overlay.panel.weather')}

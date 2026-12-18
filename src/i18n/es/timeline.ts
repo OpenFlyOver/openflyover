@@ -40,7 +40,6 @@ const messages: Messages['timeline'] = {
   'lane.stages': 'Etapas',
   'lane.shots': 'Planos',
   'lane.marker': 'Marcador',
-  'lane.holds': 'Paradas',
   'lane.nights': 'Noches',
   'lane.texts': 'Textos',
   'lane.media': 'Multimedia',

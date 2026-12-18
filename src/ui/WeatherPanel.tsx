@@ -206,7 +206,7 @@ export function WeatherSection({ hidden }: { hidden: boolean }) {
   const t = useT()
   const enabled = useAppStore((s) => s.settings.weather.enabled)
   return (
-    <PanelSection title={t('shell.section.weather')} summary={enabled ? t('common.on') : t('common.off')} keys={['weather']} hidden={hidden} min="confirme">
+    <PanelSection title={t('shell.section.weather')} summary={enabled ? t('common.on') : t('common.off')} keys={['weather']} hidden={hidden}>
       <WeatherPanel />
       {/* the « Météo » keys: the weather of the scene, its clouds and the overlay's panel fade together */}
       <PanelKeys target={{ kind: 'param', param: 'weather' }} />

@@ -4,14 +4,9 @@
  * not at its default value shows in every mode (the « modifié » marker, `modifiedPaths`). Ctrl+K finds hidden sections.
  */
 import { useMemo } from 'react'
-import type { LonLat } from '../core/types'
-import { PLAIN_DAY, solarDay, sunChipHour, sunDayMs } from '../flyover/sun'
-import type { SolarDay } from '../flyover/sun'
 import { modifiedPaths } from '../project/apply'
 import type { SettingPath } from '../project/apply'
 import { useAppStore } from '../state/store'
-import type { Settings } from '../state/store'
-import type { CloudMode } from '../weather/sceneClouds'
 import { usePreferences } from './preferences'
 import { UI_MODES } from './shell'
 import type { ShellTab, UiMode } from './shell'
@@ -27,41 +22,6 @@ export function useModeShows(min: UiMode | undefined, paths: readonly SettingPat
   const reached = usePreferences((s) => min === undefined || modeAtLeast(s.uiMode, min))
   const modified = useAppStore((s) => !reached && modifiedPaths(s.settings, paths).length > 0)
   return reached || modified
-}
-
-/** The chips of « Ambiance » (« Débutant », map tab): « Météo du jour », « Grand beau », « Coucher de soleil ». */
-export const AMBIANCES = ['weather', 'sunny', 'sunset'] as const
-export type Ambiance = (typeof AMBIANCES)[number]
-
-/** The mode of the clouds each chip sets. */
-export const AMBIANCE_CLOUDS: Record<Ambiance, CloudMode> = { weather: 'meteo', sunny: 'aucun', sunset: 'meteo' }
-/** The sun each chip sets: the recorded time of the track (none), or the solar hour of one of the sun's chips. */
-const AMBIANCE_SUN = { weather: null, sunny: 'midi', sunset: 'coucher' } as const
-
-/** The solar day the chips work on: at the place and on the day of the film track (`PLAIN_DAY` before there is a place). */
-export function ambianceDay(origin: LonLat | null, sunDate: string, startTime: number | undefined, today: number): SolarDay {
-  return origin ? solarDay(origin.lat, origin.lon, sunDayMs(sunDate, startTime, today)) : PLAIN_DAY
-}
-
-/** The solar hour each chip sets on `day`: none (`undefined`) for the recorded time, `null` when the day has no such hour. */
-export function ambianceHours(day: SolarDay): Record<Ambiance, number | null | undefined> {
-  const hour = (a: Ambiance) => {
-    const chip = AMBIANCE_SUN[a]
-    return chip === null ? undefined : sunChipHour(chip, day)
-  }
-  return { weather: hour('weather'), sunny: hour('sunny'), sunset: hour('sunset') }
-}
-
-/** The chip whose values these settings are, if any: the one that shows lit, and whose choice the tabs need not show again. */
-export function ambianceOf(settings: Pick<Settings, 'clouds' | 'sunFromTrack' | 'sunHour' | 'weatherScene'>, day: SolarDay): Ambiance | undefined {
-  const hours = ambianceHours(day)
-  // « Grand beau » is a sky with no haze nor veil either: the weather of the day does not act on the scene (the other chips keep it)
-  return AMBIANCES.find(
-    (a) =>
-      settings.clouds.mode === AMBIANCE_CLOUDS[a] &&
-      settings.weatherScene.enabled === (a !== 'sunny') &&
-      (hours[a] === undefined ? settings.sunFromTrack : !settings.sunFromTrack && settings.sunHour === hours[a]),
-  )
 }
 
 /** The tabs that a lower mode of the editor leaves out, and the settings that bring them back when they are modified. */
@@ -86,11 +46,4 @@ export function useModeTabs(tabs: readonly ShellTab[]): readonly ShellTab[] {
       .join()
   })
   return useMemo(() => (shown ? (shown.split(',') as ShellTab[]) : []), [shown])
-}
-
-/** The paths of the fields of the object setting `key` (`defaults`: its default value) but `except`: what a mode hides beside them. */
-export function pathsBut(key: string, defaults: object, ...except: string[]): SettingPath[] {
-  return Object.keys(defaults)
-    .filter((field) => !except.includes(field))
-    .map((field) => `${key}.${field}`) as SettingPath[]
 }

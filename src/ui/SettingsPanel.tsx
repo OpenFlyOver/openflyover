@@ -22,12 +22,7 @@ import { SNOW_LINE_RANGE, snowLineAtProgress, type SnowMode, type SnowUnknown } 
 import { useWeatherStore, weatherSeriesOf } from '../weather/store'
 import { NightSettings } from './NightSettings'
 import { PanelKeys } from './KeyControls'
-import { AMBIANCES, AMBIANCE_CLOUDS, ambianceDay, ambianceHours, ambianceOf } from './uiMode'
-import type { Ambiance } from './uiMode'
 import { InfoTip, ModeGate, PanelSection, RangeField, SettingRow } from './PanelSection'
-import { TILE, TILE_GRID, TILE_LABEL, TILE_NAME } from './CameraPanel'
-import { Icon } from './icons'
-import { usePreferences } from './preferences'
 import { CONTOUR_INTERVAL_RANGE, CONTOUR_OPACITY_RANGE } from '../terrain/contours'
 import { formatEv, formatNumber, formatPercent } from './format'
 import { Button, Checkbox, ColorField, DateField, Radio, RadioGroup, Select, Slider, Switch } from './primitives'
@@ -647,90 +642,6 @@ function DemCleanControl() {
   )
 }
 
-/** Day used by the chips of the « Ambiance » of the map tab: the solar day at the place and on the day of the film track. */
-function useSolarDay(): SolarDay {
-  const origin = useAppStore((s) => s.frameOrigin)
-  const sunDate = useAppStore((s) => s.settings.sunDate)
-  const startTime = useFilmTrack()?.stats.startTime
-  const [today] = useState(() => Date.now())
-  return useMemo(() => ambianceDay(origin, sunDate, startTime, today), [origin, sunDate, startTime, today])
-}
-
-/**
- * « Fond de carte » in « Débutant »: photos or a map, in one tile each. A tile picks the first source of its kind that
- * covers the first track (the regional one before the worldwide one); a source of that kind already chosen stays.
- */
-function BasemapChoice() {
-  const t = useT()
-  const sourceId = useAppStore((s) => s.settings.imagerySourceId)
-  const setSetting = useAppStore((s) => s.setSetting)
-  const groups = useImageryGroups()
-  const first = { photos: groups.find((g) => g.kind === 'photos')?.sources[0], maps: groups.find((g) => g.kind === 'maps')?.sources[0] }
-  const kind = getImagerySource(sourceId).map ? 'maps' : 'photos'
-  return (
-    <RadioGroup
-      look="plain"
-      className={`${TILE_GRID} grid-cols-2!`}
-      aria-label={t('light.map.background')}
-      value={kind}
-      onChange={(next: 'photos' | 'maps') => {
-        const source = first[next]
-        if (source && next !== kind) setSetting('imagerySourceId', source.id)
-      }}
-    >
-      {(['photos', 'maps'] as const).map((k) => (
-        <Radio key={k} value={k} disabled={!first[k]} className={TILE} labelClassName={TILE_LABEL}>
-          <Icon name={k === 'photos' ? 'satellite' : 'map'} size={20} />
-          <span className={TILE_NAME}>{t(k === 'photos' ? 'light.map.basemapPhotos' : 'light.map.basemapMap')}</span>
-        </Radio>
-      ))}
-    </RadioGroup>
-  )
-}
-
-/**
- * « Ambiance » in « Débutant », where the Météo and Lumière tabs are left out: one choice sets the clouds and the sun of
- * the film. « Météo du jour »: clouds of the weather, sun at the recorded time. « Grand beau »: no clouds, sun at
- * noon. « Coucher de soleil »: clouds of the weather, sun at sunset. One undo step; none is chosen once the
- * settings are anything else. While they are one chip's, the tabs they belong to stay hidden (`ambianceOf`, `useModeTabs`).
- */
-function AmbianceSection() {
-  const t = useT()
-  const atmosphere = useAppStore((s) => s.settings.atmosphere)
-  const weatherScene = useAppStore((s) => s.settings.weatherScene)
-  const clouds = useAppStore((s) => s.settings.clouds)
-  const sunFromTrack = useAppStore((s) => s.settings.sunFromTrack)
-  const sunHour = useAppStore((s) => s.settings.sunHour)
-  const setSetting = useAppStore((s) => s.setSetting)
-  const day = useSolarDay()
-  const hours = ambianceHours(day)
-  const chosen = ambianceOf({ clouds, sunFromTrack, sunHour, weatherScene }, day)
-  const pick = (ambiance: Ambiance | '') => {
-    if (!ambiance) return
-    const hour = hours[ambiance]
-    if (hour === null) return
-    getSettingsHistory().transaction(() => {
-      setSetting('clouds', { ...clouds, mode: AMBIANCE_CLOUDS[ambiance] })
-      setSetting('weatherScene', { ...weatherScene, enabled: ambiance !== 'sunny' })
-      setSetting('sunFromTrack', hour === undefined)
-      if (hour !== undefined) setSetting('sunHour', hour)
-    })
-  }
-  // the chips set the sky and the sun: without the atmosphere there is neither
-  if (!atmosphere) return null
-  return (
-    <PanelSection title={t('light.ambiance.title')} summary={chosen ? t(`light.ambiance.${chosen}`) : undefined}>
-      <RadioGroup wrap aria-label={t('light.ambiance.title')} value={chosen ?? ''} onChange={pick}>
-        {AMBIANCES.map((a) => (
-          <Radio key={a} value={a} disabled={hours[a] === null} title={hours[a] === null ? t('light.sun.notThatDay') : undefined}>
-            {t(`light.ambiance.${a}`)}
-          </Radio>
-        ))}
-      </RadioGroup>
-    </PanelSection>
-  )
-}
-
 /** « Carte » tab, before the track and the landmarks: sections Fond de carte and Relief. */
 export function MapSettings() {
   const t = useT()
@@ -742,15 +653,11 @@ export function MapSettings() {
   const imageryId = `${id}-imagery`
   const zoomLabel = ZOOM_OFFSETS.find((o) => o.value === settings.imageryZoomOffset)?.label
   const terrainName = TERRAIN_SOURCES.find((source) => source.id === settings.terrainSourceId)?.name
-  const mode = usePreferences((s) => s.uiMode)
 
   return (
     <>
       {/* the imagery source is left out of the marker: the import picks it per region (IGN, swisstopo) */}
       <PanelSection title={t('light.map.background')} summary={getImagerySource(settings.imagerySourceId).name} keys={['terrainSourceId', 'imageryZoomOffset', 'imageryVivid', 'water', 'forest']}>
-        {mode === 'debutant' && <BasemapChoice />}
-        {/* the import picks the imagery by region: its choice is shown from « Confirmé » on whatever its value */}
-        <ModeGate min="confirme">
         <div className="field">
           <label className="type-label" htmlFor={imageryId}>
             {t('light.map.imagery')}
@@ -776,13 +683,12 @@ export function MapSettings() {
             </p>
           )}
         </div>
-        </ModeGate>
 
         <ImageryDateControl />
 
         {/* only the IGN photos are livened (terrain/vividShader.ts); the value is kept with another imagery */}
         {settings.imagerySourceId === 'ign-ortho' && (
-          <SettingRow label={t('light.map.vivid')} value={formatPercent(settings.imageryVivid)} paths={['imageryVivid']} min="confirme">
+          <SettingRow label={t('light.map.vivid')} value={formatPercent(settings.imageryVivid)} paths={['imageryVivid']}>
             <RangeField
               label={t('light.map.vivid')}
               tip={t('light.map.vividTip')}
@@ -796,13 +702,9 @@ export function MapSettings() {
           </SettingRow>
         )}
 
-        <ModeGate min="confirme" paths={['water']}>
-          <WaterControl />
-        </ModeGate>
+        <WaterControl />
 
-        <ModeGate min="confirme" paths={['forest']}>
-          <ForestControl />
-        </ModeGate>
+        <ForestControl />
 
         <SettingRow label={t('light.map.imageryDetail')} value={zoomLabel} paths={['imageryZoomOffset']} min="expert">
           <fieldset className="field min-w-0">
@@ -857,7 +759,6 @@ export function MapSettings() {
       </PanelSection>
 
       <ContoursSection />
-      {mode === 'debutant' && <AmbianceSection />}
     </>
   )
 }
@@ -874,7 +775,6 @@ function ContoursSection() {
       title={t('light.map.contours')}
       summary={contours.enabled ? `${formatNumber(contours.intervalM)} m · ${formatPercent(contours.opacity)}` : t('common.off')}
       keys={['contours']}
-      min="confirme"
     >
       <div className="flex items-center gap-1">
         <Switch checked={contours.enabled} onChange={(enabled) => update({ enabled })}>{t('light.map.contours')}</Switch>
@@ -1009,7 +909,7 @@ export function WeatherSettings() {
 
   return (
     <>
-      <PanelSection title={t('light.weather.clouds')} summary={CLOUD_MODE_OPTIONS.find((option) => option.value === clouds.mode)?.label} keys={['clouds']} min="confirme">
+      <PanelSection title={t('light.weather.clouds')} summary={CLOUD_MODE_OPTIONS.find((option) => option.value === clouds.mode)?.label} keys={['clouds']}>
         {atmosphere ? <CloudsControl weatherReady={weatherReady} /> : <AtmosphereOffHint what="clouds" />}
       </PanelSection>
 
@@ -1049,7 +949,7 @@ export function WeatherSettings() {
         )}
       </PanelSection>
 
-      <PanelSection title={t('light.weather.snow')} summary={SNOW_MODE_OPTIONS.find((option) => option.value === snowMode)?.label} keys={['snow']} min="confirme">
+      <PanelSection title={t('light.weather.snow')} summary={SNOW_MODE_OPTIONS.find((option) => option.value === snowMode)?.label} keys={['snow']}>
         <SnowControl />
       </PanelSection>
     </>
@@ -1112,7 +1012,7 @@ export function LightSettings() {
         )}
       </PanelSection>
 
-      <PanelSection title={t('light.atmosphere.sun')} summary={sunFromTrack ? t('light.sun.follow') : `${t('light.sun.fixed')} · ${formatHour(sunHour)}`} keys={['sunFromTrack', 'sunHour', 'sunDate']} min="confirme">
+      <PanelSection title={t('light.atmosphere.sun')} summary={sunFromTrack ? t('light.sun.follow') : `${t('light.sun.fixed')} · ${formatHour(sunHour)}`} keys={['sunFromTrack', 'sunHour', 'sunDate']}>
         {atmosphere ? (
           <SunTimeControl />
         ) : (

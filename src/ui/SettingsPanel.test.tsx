@@ -4,7 +4,6 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildTrack } from '../import/stats'
 import { getPlatform } from '../platform'
-import { getSettingsHistory } from '../project/history'
 import { gradingOfPreset } from '../scene/grading'
 import { useAppStore } from '../state/store'
 import { findImageryDates } from '../terrain/imageryDates'
@@ -129,21 +128,13 @@ describe('Modes of the interface', () => {
     document.body.innerHTML = ''
   })
 
-  it('« Carte » shows the basemap, the relief and the ambiance in Débutant, then the choice of images, water, forest and contours in Confirmé, the rest in Expert', async () => {
+  it('« Carte » shows the choice of images, water, forest and contours in Confirmé, the rest in Expert', async () => {
     useAppStore.getState().replaceTracks([{ ...buildTrack({ name: 't', source: 'gpx', segments: [{ points }] }), color: '#ff5a36' }])
-    usePreferences.setState({ uiMode: 'debutant' })
+    usePreferences.setState({ uiMode: 'confirme' })
     const { host, unmount } = await mount(<MapSettings />)
-    expect(sections(host)).toEqual(['Fond de carte', 'Relief', 'Ambiance'])
-    expect(host.textContent).toContain('Satellite')
-    expect(host.textContent).not.toContain('Imagerie')
-    expect(host.textContent).not.toContain('Forêts')
-    expect(host.textContent).not.toContain('Nettoyer le relief')
-
-    await act(async () => usePreferences.setState({ uiMode: 'confirme' }))
     expect(sections(host)).toEqual(['Fond de carte', 'Relief', 'Courbes de niveau'])
     expect(host.textContent).toContain('Imagerie')
     expect(host.textContent).toContain('Forêts')
-    expect(host.textContent).not.toContain('Satellite')
     expect(host.textContent).not.toContain('Date des photos')
     expect(host.textContent).not.toContain('Source du relief')
     expect(host.textContent).not.toContain('Nettoyer le relief')
@@ -156,63 +147,15 @@ describe('Modes of the interface', () => {
   })
 
   it('a setting that is not at its default value stays in sight in a mode that hides it, and goes back when reset', async () => {
-    usePreferences.setState({ uiMode: 'debutant' })
+    usePreferences.setState({ uiMode: 'confirme' })
     const { host, unmount } = await mount(<MapSettings />)
-    expect(sections(host)).not.toContain('Courbes de niveau')
-    await act(async () => useAppStore.getState().setSetting('contours', { ...initial.contours, enabled: true }))
-    expect(sections(host)).toContain('Courbes de niveau')
-    // the value stays: the film is the same whatever the mode
-    expect(useAppStore.getState().settings.contours.enabled).toBe(true)
-    await act(async () => useAppStore.getState().setSetting('contours', initial.contours))
-    expect(sections(host)).not.toContain('Courbes de niveau')
-    // a row: the quality of the elevation data shows once it is changed
+    expect(host.textContent).not.toContain('Source du relief')
     await act(async () => useAppStore.getState().setSetting('terrainSourceId', 'aws-terrarium'))
     expect(host.textContent).toContain('Source du relief')
-    await unmount()
-  })
-
-  it('the basemap tiles pick the photos or the map that cover the track, and keep a source of the same kind', async () => {
-    useAppStore.getState().replaceTracks([{ ...buildTrack({ name: 't', source: 'gpx', segments: [{ points }] }), color: '#ff5a36' }])
-    useAppStore.getState().setSetting('imagerySourceId', 'arcgis-world-imagery')
-    usePreferences.setState({ uiMode: 'debutant' })
-    const { host, unmount } = await mount(<MapSettings />)
-    const tile = (label: string) => [...host.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((i) => i.labels?.[0]?.textContent === label)!
-    expect(tile('Satellite').checked).toBe(true)
-    // the photos already chosen are not replaced by the regional ones
-    await act(async () => tile('Satellite').click())
-    expect(useAppStore.getState().settings.imagerySourceId).toBe('arcgis-world-imagery')
-    await act(async () => tile('Carte').click())
-    expect(useAppStore.getState().settings.imagerySourceId).toBe('ign-plan')
-    expect(tile('Carte').checked).toBe(true)
-    await act(async () => tile('Satellite').click())
-    expect(useAppStore.getState().settings.imagerySourceId).toBe('ign-ortho')
-    await unmount()
-  })
-
-  it('the ambiance sets the clouds and the sun in one undo step, and the chip is lit while the settings match', async () => {
-    useAppStore.getState().replaceTracks([{ ...buildTrack({ name: 't', source: 'gpx', segments: [{ points }] }), color: '#ff5a36' }])
-    usePreferences.setState({ uiMode: 'debutant' })
-    const { host, unmount } = await mount(<MapSettings />)
-    const chip = (label: string) => [...host.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((i) => i.labels?.[0]?.textContent === label)!
-    expect(chip('Météo du jour').checked).toBe(true)
-    await act(async () => chip('Grand beau').click())
-    let now = useAppStore.getState().settings
-    expect(now.clouds.mode).toBe('aucun')
-    expect(now.sunFromTrack).toBe(false)
-    expect(chip('Grand beau').checked).toBe(true)
-    await act(async () => chip('Coucher de soleil').click())
-    now = useAppStore.getState().settings
-    expect(now.clouds.mode).toBe('meteo')
-    expect(now.sunFromTrack).toBe(false)
-    expect(now.sunHour).toBeGreaterThan(15)
-    await act(async () => chip('Météo du jour').click())
-    expect(useAppStore.getState().settings.clouds).toEqual(initial.clouds)
-    expect(useAppStore.getState().settings.sunFromTrack).toBe(true)
-    // one step back from « Grand beau » is the sunset again, not half of a change
-    await act(async () => chip('Grand beau').click())
-    await act(async () => getSettingsHistory().undo())
-    expect(useAppStore.getState().settings.clouds).toEqual(initial.clouds)
-    expect(useAppStore.getState().settings.sunFromTrack).toBe(true)
+    // the value stays: the film is the same whatever the mode
+    expect(useAppStore.getState().settings.terrainSourceId).toBe('aws-terrarium')
+    await act(async () => useAppStore.getState().setSetting('terrainSourceId', initial.terrainSourceId))
+    expect(host.textContent).not.toContain('Source du relief')
     await unmount()
   })
 

@@ -315,24 +315,22 @@ describe('CameraPanel: the modes of the interface', () => {
     document.body.innerHTML = ''
   })
 
-  it('shows « Mouvement », « Hauteur » and the duration in Débutant, the framing from Confirmé, the smoothings from Expert; a changed value stays', async () => {
-    usePreferences.setState({ uiMode: 'debutant' })
+  it('shows the framing in Confirmé, the aim and the smoothings from Expert; a changed value stays', async () => {
+    usePreferences.setState({ uiMode: 'confirme' })
     const { host, root } = await mount(timed, 60)
     const labels = () => [...host.querySelectorAll('[data-testid="setting-row-label"]')].map((el) => el.textContent)
-    expect(labels()).toEqual([])
     expect(host.textContent).toContain('Cinéma')
     expect(host.querySelector('[data-testid="camera-height-name"]')).not.toBeNull()
-    await act(async () => usePreferences.setState({ uiMode: 'confirme' }))
     expect(labels()).toEqual(expect.arrayContaining(['Distance', 'Inclinaison']))
     expect(labels()).not.toContain('Style')
     expect(labels()).not.toContain('Visée')
     await act(async () => usePreferences.setState({ uiMode: 'expert' }))
     expect(labels()).toContain('Visée')
-    // back in Débutant: the distance changed by hand is still there, the others are not
-    await act(async () => useAppStore.getState().setSetting('camera', { ...DEFAULT_SETTINGS.camera, distance: 2 }))
-    await act(async () => usePreferences.setState({ uiMode: 'debutant' }))
-    expect(labels()).toEqual(['Distance'])
-    expect(useAppStore.getState().settings.camera.distance).toBe(2)
+    // back in Confirmé: the aim changed by hand is still there
+    await act(async () => useAppStore.getState().setSetting('camera', { ...DEFAULT_SETTINGS.camera, headingOffsetDeg: 20 }))
+    await act(async () => usePreferences.setState({ uiMode: 'confirme' }))
+    expect(labels()).toContain('Visée')
+    expect(useAppStore.getState().settings.camera.headingOffsetDeg).toBe(20)
     act(() => root.unmount())
   })
 })
