@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { ShaderLib, Uniform, type WebGLProgramParametersWithUniforms } from 'three'
+import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three'
 import { NO_SNOW_LINE_M, snowUniforms } from '../terrain/snowShader'
 import { MAX_STREAM_WIDENING, createWaterMaterial } from './WaterLayer'
 
 // the patch rewrites the text of three's standard shader: this test fails when an upgrade moves that text
 
 function compile() {
-  const material = createWaterMaterial({ waterTime: new Uniform(0) })
+  const material = createWaterMaterial({})
   const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader }
   material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, null as never)
   return shader
@@ -22,7 +22,8 @@ describe('water material', () => {
     expect(fragmentShader).toContain(`snowLine < ${NO_SNOW_LINE_M.toFixed(1)} * 0.5`)
     // only a lake freezes: not a river, a ribbon or the sea
     expect(fragmentShader).toContain('vWaterLake > 0.5')
-    expect(fragmentShader).toContain('(1.0 - waterIce) * amplitude')
+    // a flat surface: no wave left in the shader
+    expect(fragmentShader).not.toContain('waterWave')
     expect(fragmentShader).toContain('roughnessFactor = mix(roughnessFactor, 1.0, waterIce);')
     expect(fragmentShader).toContain('indirectSpecular += sky * fresnel * waterAmount * (1.0 - waterIce)')
     expect(fragmentShader).toContain(', 1.0, waterIce) * waterAmount;')
