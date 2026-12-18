@@ -34,6 +34,7 @@ import {
   useLibraryStore,
   writeOpenEntry,
 } from './library'
+import { usePreferences } from './preferences'
 import { askOpenChoice, askUnsavedChanges, dismissOpenQuestions } from './openChoice'
 import { effectiveProjectName, openedTracksAction, routeOpenedFiles } from './shell'
 import { dismissToast, showToast } from './toast'
@@ -379,7 +380,8 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
   })
   const imported = outcome.tracks
   // its film is made and played at once: « Standard », the marker of the activity read from the file, « Annuler » in the message
-  if (first && imported.length > 0 && applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType) })) useAppStore.getState().setPlaying(true)
+  const fastClouds = usePreferences.getState().uiMode === 'debutant'
+  if (first && imported.length > 0 && applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), fastClouds })) useAppStore.getState().setPlaying(true)
   if (followEachOther(imported)) {
     showUntilTracksChange({
       kind: 'info',

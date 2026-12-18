@@ -4,6 +4,7 @@ import { getSettingsHistory } from '../project/history'
 import { DEFAULT_SETTINGS, resetAppStore, useAppStore } from '../state/store'
 import { figureOfActivity } from '../scene/markerSettings'
 import { applyAutoFilm } from './autoFilm'
+import { usePreferences } from './preferences'
 import { runImport } from './projectActions'
 import { useToastStore } from './toast'
 
@@ -64,6 +65,16 @@ describe('the first track of a project', () => {
     expect(settings.flyoverDurationS + settings.film.opening.durationS + settings.film.closing.durationS).toBe(60)
     expect(settings.marker).toMatchObject({ kind: 'figurine', figure: figureOfActivity('cycling') })
     expect(playback.playing).toBe(true)
+  })
+
+  it('in « Débutant », the clouds of the weather are exported at their fastest quality', async () => {
+    await importRando()
+    expect(useAppStore.getState().settings.clouds.quality).toBe('auto')
+    resetAppStore()
+    usePreferences.setState({ uiMode: 'debutant' })
+    await importRando()
+    usePreferences.setState({ uiMode: 'expert' })
+    expect(useAppStore.getState().settings.clouds).toEqual({ ...DEFAULT_SETTINGS.clouds, quality: 'low' })
   })
 
   it('« Annuler » in the message gives the raw track back', async () => {
