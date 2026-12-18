@@ -2275,15 +2275,15 @@ The interface and the texts drawn into the films and posters exist in **French**
 ## Automatic film (« Film automatique »)
 
 - **What**: the first section of the « Survol » tab (`AutoFilmSection`, `src/ui/AutoFilmDialog.tsx`; the button is off without a
-  track) opens a dialog with three gabarits shown as cards to choose from (radio cards, « Résumé 1 min » chosen at first; the card
+  track) opens a dialog with three gabarits shown as cards to choose from (radio cards, « Standard 1 min » chosen at first; the card
   chosen carries « Appliquer », the others only their facts): the format as a small outline of its proportions (« 9:16 Reels » /
   « 16:9 YouTube »), the name, the total length as a big figure, then three or four facts with an icon (the camera preset, the
   title and closing card, the stops and slow motion, the counters and cards; `autoFilmFacts`, strings `film.auto.fact.*`), each
-  card with an accent of the palette (`ACCENTS`). All three start from the same look: the « Cinéma » camera preset and the
+  card with an accent of the palette (`ACCENTS`). All three start from the same look: the « Drone haut » camera preset and the
   « Cinéma » overlay style (its figures sit on black bars, so they stay readable on the forest and the snow, unlike the styles
   drawn straight on the image). Above them one sentence: everything stays editable and « Annuler » reverts.
-  The cards stack under 760 px. « Reel 30 s » (9:16, 30 s, no stops, closing card of three figures),
-  « Résumé 1 min » (16:9, 60 s, stops, counters, day or stage cards) and « Souvenir 3 min » (16:9, 3 min,
+  The cards stack under 760 px. « Court 30 s » (9:16, 30 s, no stops, closing card of three figures),
+  « Standard 1 min » (16:9, 60 s, stops, counters, day or stage cards) and « Long 1 min 30 » (16:9, 90 s,
   slow motion on the climbs, counters). **No music.** A gabarit is a row of `AUTO_FILM_TEMPLATES`
   (`src/film/autoFilm.ts`): total length and the length of the opening and closing shots (`settings.flyoverDurationS` = total −
   the two shots, so the length announced is the film's, before the nights and the passages between stages), the platform preset of
