@@ -64,7 +64,7 @@ function applyGradingPreset(preset: GradingPresetId): void {
 
 const EXPOSURE_EV_MIN = -2
 const EXPOSURE_EV_MAX = 2
-const EXPOSURE_EV_STEP = 0.5
+const EXPOSURE_EV_STEP = 0.05
 
 const GRADING_KEYS: readonly (keyof GradingValues)[] = ['contrast', 'saturation', 'warmth', 'vignette']
 
@@ -132,6 +132,7 @@ function ExposureSlider() {
         min={EXPOSURE_EV_MIN}
         max={EXPOSURE_EV_MAX}
         step={EXPOSURE_EV_STEP}
+        origin={0}
         value={exposureEv}
         format={formatEv}
         onChange={setExposureEv}
@@ -161,8 +162,10 @@ function GradingSlider({ name, label, tip }: { name: keyof GradingValues; label:
           min={range.min}
           max={range.max}
           step={range.step}
+          origin={range.min < 0 ? 0 : undefined}
+          className={name === 'warmth' ? 'slider--warmth' : undefined}
           value={value}
-          resetTo={DEFAULT_SETTINGS.grading[name]}
+          resetTo={range.min < 0 ? 0 : DEFAULT_SETTINGS.grading[name]}
           onChange={setValue}
           format={() => text}
           wide={false}

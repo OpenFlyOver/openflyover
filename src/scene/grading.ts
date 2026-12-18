@@ -86,10 +86,10 @@ export const DEFAULT_GRADING: GradingSettings = { preset: 'contraste', ...GRADIN
 
 /** Slider bounds of each value (also the validation of saved projects). */
 export const GRADING_RANGES: Record<keyof GradingValues, { min: number; max: number; step: number }> = {
-  contrast: { min: -1, max: 1, step: 0.05 },
-  saturation: { min: -1, max: 1, step: 0.05 },
-  warmth: { min: -1, max: 1, step: 0.05 },
-  vignette: { min: 0, max: 1, step: 0.05 },
+  contrast: { min: -1, max: 1, step: 0.01 },
+  saturation: { min: -1, max: 1, step: 0.01 },
+  warmth: { min: -1, max: 1, step: 0.01 },
+  vignette: { min: 0, max: 1, step: 0.01 },
 }
 
 const VALUE_KEYS = Object.keys(GRADING_RANGES) as (keyof GradingValues)[]

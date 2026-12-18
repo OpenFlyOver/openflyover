@@ -10,7 +10,7 @@ import { playsBilan } from '../flyover/sequence'
 import { setFlightTiming, useFilmClock, useFilmTrack } from '../scene/usePacing'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { formatFilmTime } from '../film/timeline'
-import { formatDegrees, formatDistance, formatNumber, formatPercent, formatSecondsShort } from './format'
+import { formatDegrees, formatDistance, formatPercent, formatSecondsShort, formatShort } from './format'
 import { Icon } from './icons'
 import type { IconName } from './icons'
 import { PanelSection, RangeField, SettingRow } from './PanelSection'
@@ -110,7 +110,7 @@ const SLIDERS: Slider[] = [
     get tip() {
       return t('camera.slider.distanceTip')
     },
-    format: (v) => `×${formatNumber(v, 1)}`,
+    format: (v) => `×${formatShort(v)}`,
   },
   {
     key: 'pitchDeg',
@@ -348,7 +348,7 @@ export function CameraPanel() {
             {...CAMERA_RANGES.orbitTurns}
             value={camera.orbitTurns}
             defaultValue={DEFAULT_SETTINGS.camera.orbitTurns}
-            format={(v) => formatNumber(v, 1)}
+            format={formatShort}
             onChange={(orbitTurns) => update({ orbitTurns })}
           />
         )}

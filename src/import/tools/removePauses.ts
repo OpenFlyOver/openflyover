@@ -11,8 +11,8 @@ export interface PauseOptions {
 }
 
 export const DEFAULT_PAUSES: PauseOptions = { radiusM: 15, minDurationS: 120 }
-export const PAUSE_RADIUS_RANGE = { min: 5, max: 50, step: 5 }
-export const PAUSE_DURATION_RANGE = { min: 30, max: 600, step: 10 }
+export const PAUSE_RADIUS_RANGE = { min: 5, max: 50, step: 1 }
+export const PAUSE_DURATION_RANGE = { min: 30, max: 600, step: 5 }
 
 /** A stop found: the points `fromIndex` (kept) to `toIndex` (over every segment) and where and when it was. */
 export interface Pause {

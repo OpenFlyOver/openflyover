@@ -15,9 +15,9 @@ export function formatNumber(value: number, fractionDigits = 0): string {
   return formatNumberIntl(value, fractionDigits)
 }
 
-/** 0.5 -> "+0,5 IL" (stops of light) */
+/** 0.5 -> "+0,5 IL", 0.05 -> "+0,05 IL" (stops of light: a second decimal only when the slider reaches it) */
 export function formatEv(ev: number): string {
-  return t('light.ev', { value: `${ev > 0 ? '+' : ev < 0 ? '−' : ''}${formatNumber(Math.abs(ev), 1)}` })
+  return t('light.ev', { value: `${ev > 0 ? '+' : ev < 0 ? '−' : ''}${formatNumberIntl(Math.abs(ev), 2, 1)}` })
 }
 
 /** bytes -> "420 Mo", "1,2 Go" (French) / "420 MB", "1.2 GB" (English) */

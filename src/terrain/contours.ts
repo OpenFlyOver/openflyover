@@ -11,8 +11,8 @@ export interface ContourSettings {
   color: string
 }
 
-export const CONTOUR_INTERVAL_RANGE = { min: 10, max: 500, step: 10 } as const
-export const CONTOUR_OPACITY_RANGE = { min: 0.1, max: 1, step: 0.05 } as const
+export const CONTOUR_INTERVAL_RANGE = { min: 10, max: 500, step: 5 } as const
+export const CONTOUR_OPACITY_RANGE = { min: 0.1, max: 1, step: 0.01 } as const
 export const DEFAULT_CONTOURS: ContourSettings = { enabled: false, intervalM: 50, opacity: 0.6, color: '#ffffff' }
 
 export function isValidContours(v: ContourSettings): boolean {

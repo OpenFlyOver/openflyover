@@ -1278,20 +1278,18 @@ const SCENARIOS = [
         store.useExportHistory
           .getState()
           .add(history.entryOf({ ...base, request: { ...request, baseName: 'Film A' }, outcome: 'done', settings: other, at: Date.now() - 60_000 }))
-        store.useExportHistory
-          .getState()
-          .add(
-            history.entryOf({
-              ...base,
-              request: { ...request, baseName: 'Film B' },
-              outcome: 'error',
-              error: 'WebGL perdu',
-              result: null,
-              encoded: 12,
-              settings,
-              at: Date.now(),
-            }),
-          )
+        store.useExportHistory.getState().add(
+          history.entryOf({
+            ...base,
+            request: { ...request, baseName: 'Film B' },
+            outcome: 'error',
+            error: 'WebGL perdu',
+            result: null,
+            encoded: 12,
+            settings,
+            at: Date.now(),
+          }),
+        )
         return { fps: settings.video.fps, quality: settings.video.quality, style: settings.camera.style }
       })
       await page.waitForSelector(H, { timeout: STEP_MS })

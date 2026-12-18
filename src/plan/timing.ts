@@ -26,7 +26,7 @@ export const PLAN_ACTIVITY_LABELS: Readonly<Record<PlanActivity, string>> = {
 }
 
 /** « Rythme »: factor on every duration (1 = the model, 1.2 = 20 % more time, 0.8 = 20 % less). */
-export const PACE_RANGE = { min: 0.7, max: 1.5, step: 0.05 } as const
+export const PACE_RANGE = { min: 0.7, max: 1.5, step: 0.01 } as const
 
 export interface OutingPlan {
   activity: PlanActivity

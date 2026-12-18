@@ -47,14 +47,14 @@ export interface TrackStyle {
   flightShadow: boolean
 }
 
-export const TRACK_WIDTH_RANGE = { min: 1, max: 12, step: 0.5 } as const
-export const TRACK_SMOOTHING_RANGE = { min: 0, max: 300, step: 10 } as const
+export const TRACK_WIDTH_RANGE = { min: 1, max: 12, step: 0.1 } as const
+export const TRACK_SMOOTHING_RANGE = { min: 0, max: 300, step: 2 } as const
 /** « Longueur du rideau »: the maximum means « Jusqu'au sol » */
 export const TRACK_CURTAIN_RANGE = { min: 20, max: 1000, step: 10 } as const
-export const TRACK_GLOW_INTENSITY_RANGE = { min: 0.1, max: 1, step: 0.05 } as const
-export const TRACK_GLOW_WIDTH_RANGE = { min: 6, max: 64, step: 2 } as const
-export const TRACK_COMET_LENGTH_RANGE = { min: 50, max: 2000, step: 50 } as const
-export const TRACK_COMET_INTENSITY_RANGE = { min: 0.1, max: 1, step: 0.05 } as const
+export const TRACK_GLOW_INTENSITY_RANGE = { min: 0.1, max: 1, step: 0.01 } as const
+export const TRACK_GLOW_WIDTH_RANGE = { min: 6, max: 64, step: 1 } as const
+export const TRACK_COMET_LENGTH_RANGE = { min: 50, max: 2000, step: 25 } as const
+export const TRACK_COMET_INTENSITY_RANGE = { min: 0.1, max: 1, step: 0.01 } as const
 
 export const DEFAULT_TRACK_STYLE: TrackStyle = {
   width: 4,
@@ -203,7 +203,7 @@ export interface MarkerSettings {
   stick: boolean
 }
 
-export const MARKER_SIZE_RANGE = { min: 0.5, max: 3, step: 0.25 } as const
+export const MARKER_SIZE_RANGE = { min: 0.5, max: 3, step: 0.02 } as const
 
 /** Bound on the stored picture: a 128-pixel PNG is far below, a pasted photo is not. */
 export const MARKER_IMAGE_MAX_CHARS = 300_000

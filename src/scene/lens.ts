@@ -20,11 +20,11 @@ export const DEFAULT_LENS: LensSettings = { shutter: 0, bloom: 0, bloomRadius: 0
 
 /** Slider bounds of each value (also the validation of saved projects). */
 export const LENS_RANGES: Record<keyof LensSettings, { min: number; max: number; step: number }> = {
-  shutter: { min: 0, max: 1, step: 0.05 },
-  bloom: { min: 0, max: 1, step: 0.05 },
-  bloomRadius: { min: 0, max: 1, step: 0.05 },
-  flare: { min: 0, max: 1, step: 0.05 },
-  depthOfField: { min: 0, max: 1, step: 0.05 },
+  shutter: { min: 0, max: 1, step: 0.01 },
+  bloom: { min: 0, max: 1, step: 0.01 },
+  bloomRadius: { min: 0, max: 1, step: 0.01 },
+  flare: { min: 0, max: 1, step: 0.01 },
+  depthOfField: { min: 0, max: 1, step: 0.01 },
 }
 
 const LENS_KEYS = Object.keys(LENS_RANGES) as (keyof LensSettings)[]
