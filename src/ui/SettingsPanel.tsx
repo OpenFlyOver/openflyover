@@ -34,7 +34,7 @@ import { NightSettings } from './NightSettings'
 import { PanelKeys } from './KeyControls'
 import { InfoTip, ModeGate, PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
 import { CONTOUR_INTERVAL_RANGE, CONTOUR_OPACITY_RANGE } from '../terrain/contours'
-import { IMAGERY_GRADING_RANGE, type ImageryGrading } from '../terrain/imageryGradingShader'
+import { GREENERY_RANGE, IMAGERY_GRADING_RANGE, type ImageryGrading } from '../terrain/imageryGradingShader'
 import { formatEv, formatNumber, formatPercent, formatShort } from './format'
 import { Button, Checkbox, ColorField, DateField, Radio, RadioGroup, Select, Slider, Switch } from './primitives'
 
@@ -699,9 +699,10 @@ const IMAGERY_SLIDERS: { key: keyof ImageryGrading; label(): string; tip?(): str
   { key: 'saturation', label: () => t('light.grading.saturation'), rail: 'slider--saturation' },
   { key: 'warmth', label: () => t('light.grading.warmth'), tip: () => t('light.grading.warmthTip'), rail: 'slider--warmth' },
   { key: 'tint', label: () => t('light.grading.tint'), tip: () => t('light.grading.tintTip'), rail: 'slider--tint' },
+  { key: 'greenery', label: () => t('light.map.greenery'), tip: () => t('light.map.greeneryTip'), rail: 'slider--greenery' },
 ]
 
-/** « Couleurs de l’imagerie », under « Couleurs vives »: any imagery source (terrain/imageryGradingShader.ts). The ↺ of « Fond de carte » resets the five. */
+/** « Couleurs de l’imagerie »: any imagery source (terrain/imageryGradingShader.ts). The ↺ of « Fond de carte » resets the six. */
 function ImageryColours() {
   const t = useT()
   const grading = useAppStore((s) => s.settings.imageryGrading)
@@ -710,23 +711,28 @@ function ImageryColours() {
     <fieldset className="field min-w-0" data-testid="imagery-colours">
       <legend className="type-label mb-1">{t('light.map.imageryColours')}</legend>
       <p className="type-hint">{t('light.map.imageryColoursHint')}</p>
-      {IMAGERY_SLIDERS.map((slider) => (
-        <RangeField
-          key={slider.key}
-          label={slider.label()}
-          tip={slider.tip?.()}
-          className={slider.rail}
-          min={IMAGERY_GRADING_RANGE.min}
-          max={IMAGERY_GRADING_RANGE.max}
-          step={IMAGERY_GRADING_RANGE.step}
-          origin={0}
-          value={grading[slider.key]}
-          defaultValue={0}
-          format={signedPercentText}
-          onChange={(value) => setSetting('imageryGrading', { ...grading, [slider.key]: value })}
-          wide={false}
-        />
-      ))}
+      {IMAGERY_SLIDERS.map((slider) => {
+        // « Verdure » goes one way, from the left: no origin
+        const signed = slider.key !== 'greenery'
+        const range = signed ? IMAGERY_GRADING_RANGE : GREENERY_RANGE
+        return (
+          <RangeField
+            key={slider.key}
+            label={slider.label()}
+            tip={slider.tip?.()}
+            className={slider.rail}
+            min={range.min}
+            max={range.max}
+            step={range.step}
+            origin={signed ? 0 : undefined}
+            value={grading[slider.key]}
+            defaultValue={0}
+            format={signed ? signedPercentText : formatPercent}
+            onChange={(value) => setSetting('imageryGrading', { ...grading, [slider.key]: value })}
+            wide={false}
+          />
+        )
+      })}
     </fieldset>
   )
 }
@@ -749,7 +755,7 @@ export function MapSettings() {
       <PanelSection
         title={t('light.map.background')}
         summary={getImagerySource(settings.imagerySourceId).name}
-        keys={['imageryZoomOffset', 'imageryVivid', 'imageryGrading', 'water', 'forest']}
+        keys={['imageryZoomOffset', 'imageryGrading', 'water', 'forest']}
       >
         <div className="field">
           <label className="type-label" htmlFor={imageryId}>
@@ -778,22 +784,6 @@ export function MapSettings() {
         </div>
 
         <ImageryDateControl />
-
-        {/* only the IGN imagery is livened (terrain/vividShader.ts); the value is kept with another imagery */}
-        {settings.imagerySourceId === 'ign-ortho' && (
-          <SettingRow label={t('light.map.vivid')} value={formatPercent(settings.imageryVivid)} paths={['imageryVivid']}>
-            <RangeField
-              label={t('light.map.vivid')}
-              tip={t('light.map.vividTip')}
-              min={0}
-              max={1}
-              step={0.01}
-              value={settings.imageryVivid}
-              format={formatPercent}
-              onChange={(vivid) => setSetting('imageryVivid', vivid)}
-            />
-          </SettingRow>
-        )}
 
         <ImageryColours />
 

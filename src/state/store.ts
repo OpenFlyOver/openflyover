@@ -45,7 +45,7 @@ import { DEFAULT_CLOUDS } from '../weather/sceneClouds'
 import type { CloudSettings } from '../weather/sceneClouds'
 import { DEFAULT_WEATHER_SCENE } from '../weather/sceneWeather'
 import { DEFAULT_DEM_CLEAN } from '../terrain/demClean'
-import { DEFAULT_IMAGERY_GRADING, type ImageryGrading } from '../terrain/imageryGradingShader'
+import { IGN_IMAGERY_GRADING, imageryGradingForSource, type ImageryGrading } from '../terrain/imageryGradingShader'
 import type { WeatherSceneSettings } from '../weather/sceneWeather'
 
 export interface Settings {
@@ -56,9 +56,7 @@ export interface Settings {
   /** « Date des photos » of IGN BD ORTHO and Esri: '' = the latest, 'ign:<year>', 'esri:<release>' (terrain/imageryDates.ts) */
   imageryDate: string
   imageryZoomOffset: 0 | 1 | 2
-  /** « Couleurs vives » of the IGN photos, 0 to 1 (terrain/vividShader.ts): kept, but unused, with any other imagery */
-  imageryVivid: number
-  /** « Couleurs de l’imagerie »: brightness, contrast, saturation, temperature and tint of the map images only, 0 = unchanged (terrain/imageryGradingShader.ts) */
+  /** « Couleurs de l’imagerie »: brightness, contrast, saturation, temperature, tint and greenery of the map images only, 0 = unchanged (terrain/imageryGradingShader.ts) */
   imageryGrading: ImageryGrading
   exaggeration: number
   /** physically based sky, sun light and aerial perspective */
@@ -224,8 +222,8 @@ export const DEFAULT_SETTINGS: Settings = {
   imagerySourceId: 'ign-ortho',
   imageryDate: '',
   imageryZoomOffset: 1,
-  imageryVivid: 1,
-  imageryGrading: DEFAULT_IMAGERY_GRADING,
+  // the default imagery is the IGN one: its look is the old « Couleurs vives » (addTracks resets it when the country picks another source)
+  imageryGrading: IGN_IMAGERY_GRADING,
   exaggeration: 1,
   atmosphere: true,
   shadows: true,
@@ -325,7 +323,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
         .then(() => {
           const now = get().settings
           const picked = defaultImageryFor(at)
-          if (now.imagerySourceId === DEFAULT_SETTINGS.imagerySourceId && picked !== now.imagerySourceId) set({ settings: { ...now, imagerySourceId: picked } })
+          if (now.imagerySourceId === DEFAULT_SETTINGS.imagerySourceId && picked !== now.imagerySourceId) {
+            const imageryGrading = imageryGradingForSource(now.imageryGrading, now.imagerySourceId, picked)
+            set({ settings: { ...now, imagerySourceId: picked, imageryGrading } })
+          }
         })
         .catch(() => undefined) // the chunk did not load (offline): the default stays
     }

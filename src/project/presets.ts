@@ -56,7 +56,6 @@ export const PRESET_SCOPE_KEYS: Record<Exclude<PresetScope, 'tout'>, readonly (k
     'imagerySourceId',
     'imageryDate',
     'imageryZoomOffset',
-    'imageryVivid',
     'imageryGrading',
     'exaggeration',
     'atmosphere',

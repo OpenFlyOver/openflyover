@@ -15,7 +15,6 @@ import { createLocalFrame } from '../geo/ellipsoid'
 import { createTerrainEngine, restoreEngineImagery } from '../terrain/engine'
 import { createTileFetcher } from '../terrain/fetch'
 import { setImageryGradingUniforms } from '../terrain/imageryGradingShader'
-import { setVividUniforms } from '../terrain/vividShader'
 import { exportLodHeight } from '../export/schedule'
 import { isExportBusy, useExportStore } from '../export/store'
 import { playsBilan } from '../flyover/sequence'
@@ -137,7 +136,6 @@ export function TerrainLayer({ children }: TerrainLayerProps) {
   // Per-frame update + throttled stats (4 Hz, only when values change).
   useFrame(({ camera, size }, delta) => {
     const { settings } = useAppStore.getState()
-    setVividUniforms(settings)
     setImageryGradingUniforms(settings.imageryGrading)
     if (!engine) return
     const perspective = camera as PerspectiveCamera

@@ -137,8 +137,8 @@ const messages: Messages['light'] = {
   'map.imageryEsriCaution':
     'Die Bedingungen von Esri behalten diese Luftbilder seinen Kunden vor. Wählen Sie lieber eine offene Quelle, wenn eine Ihren Track abdeckt.',
   'map.imageryEoxCaution': 'Satellitenbilder mit 10 m pro Pixel: aus der Ferne schön, aus der Nähe unscharf. Die Kamera wechselt in die Ansicht „Satellit“.',
-  'map.vivid': 'Lebhafte Farben',
-  'map.vividTip': 'IGN-Fotos lebendiger und kontrastreicher, gelbes Gras etwas grüner. 0 %: die Fotos unverändert.',
+  'map.greenery': 'Grün',
+  'map.greeneryTip': 'Dreht Gelbtöne ins Grüne (trockenes Gras), die anderen Farben bleiben.',
   'map.imageryColours': 'Luftbildfarben',
   'map.imageryColoursHint': 'Ändert die Luft- und Satellitenbilder des Reliefs, nicht Himmel, Spur oder importierte Fotos.',
   'map.brightness': 'Helligkeit',

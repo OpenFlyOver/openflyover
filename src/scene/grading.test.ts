@@ -15,11 +15,12 @@ import {
 const luminance = ([r, g, b]: readonly number[]) => LUMA_WEIGHTS[0] * r + LUMA_WEIGHTS[1] * g + LUMA_WEIGHTS[2] * b
 
 describe('presets', () => {
-  it('« Naturel » is the identity, the other presets change the image, and a new project starts on « Contrasté »', () => {
+  it('« Naturel » is the identity, the other presets change the image, and a new project starts on « Naturel », every value at 0', () => {
     expect(isIdentityGrading(GRADING_PRESETS[0].values)).toBe(true)
     for (const preset of GRADING_PRESETS.slice(1)) expect(isIdentityGrading(preset.values), preset.id).toBe(false)
-    expect(DEFAULT_GRADING).toEqual(gradingOfPreset('contraste'))
-    expect(matchingPreset(DEFAULT_GRADING)).toBe('contraste')
+    expect(DEFAULT_GRADING).toEqual({ preset: 'naturel', contrast: 0, saturation: 0, vibrance: 0, warmth: 0, tint: 0, shadows: 0, highlights: 0, vignette: 0 })
+    expect(DEFAULT_GRADING).toEqual(gradingOfPreset('naturel'))
+    expect(matchingPreset(DEFAULT_GRADING)).toBe('naturel')
   })
 
   it('every preset is valid and recognised from its values', () => {
