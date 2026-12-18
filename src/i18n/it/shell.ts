@@ -4,6 +4,7 @@ const messages: Messages['shell'] = {
   loading: 'Caricamento…',
   'drop.title': 'Rilascia le tue tracce GPX, FIT, IGC o KML',
   'drop.hint': 'o un progetto .opnflvr',
+  'tab.film': 'Il mio film',
   'tab.trace': 'Traccia',
   'tab.carte': 'Mappa',
   'tab.meteo': 'Meteo',

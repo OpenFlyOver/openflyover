@@ -4,6 +4,7 @@ const messages: Messages['shell'] = {
   loading: 'Loading…',
   'drop.title': 'Drop your GPX, FIT, IGC or KML tracks',
   'drop.hint': 'or a .opnflvr project',
+  'tab.film': 'My film',
   'tab.trace': 'Track',
   'tab.carte': 'Map',
   'tab.meteo': 'Weather',

@@ -368,6 +368,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <p>Quando il tuo primo film si ferma, una breve visita guidata indica l'importazione, le schede, la timeline e l'esportazione; puoi fermarla quando vuoi. "Revoir la visite guidée" nell'aiuto (<kbd>?</kbd>) la rilancia.</p>
   <h3 class="sub">Tre modalità dell’interfaccia</h3>
   <p>La modalità stabilisce quante impostazioni sono mostrate: <strong>Principiante</strong>, <strong>Intermedio</strong> o <strong>Esperto</strong> (Esperto mostra tutto, come prima). La domanda viene posta al primo avvio; la scelta si cambia in qualsiasi momento in «Impostazioni», sezione «Modalità dell’interfaccia». Vale per questo dispositivo, non per il progetto.</p>
+  <p><strong>Principiante</strong> è la via breve: una sola scheda, "Mon film", regola la durata (Corto, Standard, Lungo), il formato (orizzontale o verticale), lo stile e l'attività del film creato all'importazione, e una barra di riproduzione sostituisce la timeline. "Personnaliser" apre l'editor completo sullo stesso film, in modalità Intermedio. <strong>Intermedio</strong> ed <strong>Esperto</strong> sono i due livelli dell'editor, che la tabella descrive.</p>
   <ul>
     <li>Una modalità nasconde impostazioni, non cambia nulla: il film è lo stesso nelle tre modalità, e un’impostazione nascosta conserva il suo valore.</li>
     <li>Un’impostazione che avete modificato resta visibile in tutte le modalità, con il segno «modificato» (↺).</li>
@@ -376,20 +377,19 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Scheda</th><th>Principiante</th><th>Intermedio</th><th>Esperto</th></tr></thead>
+      <thead><tr><th>Scheda</th><th>Intermedio</th><th>Esperto</th></tr></thead>
       <tbody>
-        <tr><td>Traccia</td><td>Elenco delle tracce, spessore e colore della linea, forma del marcatore</td><td>+ tutte le impostazioni della traccia e del marcatore, «Prevedere l’uscita», «Correggere i numeri», strumenti della traccia</td><td>+ opzioni avanzate e chiavi del marcatore</td></tr>
-        <tr><td>Mappa</td><td>Sfondo in due miniature (Satellite, Mappa), rilievo accentuato, atmosfera</td><td>+ scelta delle immagini, acqua, foresta, curve di livello, punti di riferimento</td><td>+ data e dettaglio delle immagini, sorgente del rilievo, pulizia del DEM</td></tr>
-        <tr><td>Meteo, Luce</td><td>Nascoste: il meteo del giorno e il sole si regolano da soli, o con l’atmosfera</td><td>Meteo dell’uscita, nuvole, neve, sole, giorni e notti, colori</td><td>+ pioggia e foschia, atmosfera, ombre delle nuvole, chiarore delle notti</td></tr>
-        <tr><td>Sorvolo</td><td>Film automatico, stili di camera in miniature, durata</td><td>+ stile, distanza, inclinazione, transizioni</td><td>+ direzione, anticipo, smussature</td></tr>
-        <tr><td>Obiettivo</td><td>Nascosta</td><td>Nascosta</td><td>Effetti dell’obiettivo</td></tr>
-        <tr><td>Overlay</td><td>Overlay sì / no, stile, titoli</td><td>+ etichette 3D, contatori, profilo e minimappa, meteo, logo e testo</td><td>+ colori e caratteri imposti, crediti</td></tr>
-        <tr><td>Timeline</td><td>Soste, testi, media, musica</td><td>+ inquadrature, velocità, area di riproduzione</td><td>+ tappe, piste di fotogrammi chiave, marcatore</td></tr>
-        <tr><td>Esporta</td><td>«Per una piattaforma» poi «Esporta»</td><td>+ proporzioni, risoluzione, fotogrammi al secondo, qualità, più formati, poster</td><td>+ codifica, sequenza PNG, overlay da solo, registrazione diretta</td></tr>
+        <tr><td>Traccia</td><td>Elenco delle tracce, spessore e colore della linea, forma del marcatore, tutte le impostazioni della traccia e del marcatore, «Prevedere l’uscita», «Correggere i numeri», strumenti della traccia</td><td>+ opzioni avanzate e chiavi del marcatore</td></tr>
+        <tr><td>Mappa</td><td>Rilievo accentuato, scelta delle immagini, acqua, foresta, curve di livello, punti di riferimento</td><td>+ data e dettaglio delle immagini, sorgente del rilievo, pulizia del DEM</td></tr>
+        <tr><td>Meteo, Luce</td><td>Meteo dell’uscita, nuvole, neve, sole, giorni e notti, colori</td><td>+ pioggia e foschia, atmosfera, ombre delle nuvole, chiarore delle notti</td></tr>
+        <tr><td>Sorvolo</td><td>Film automatico, stili di camera in miniature, durata, stile, distanza, inclinazione, transizioni</td><td>+ direzione, anticipo, smussature</td></tr>
+        <tr><td>Obiettivo</td><td>Nascosta</td><td>Effetti dell’obiettivo</td></tr>
+        <tr><td>Overlay</td><td>Overlay sì / no, stile, titoli, etichette 3D, contatori, profilo e minimappa, meteo, logo e testo</td><td>+ colori e caratteri imposti, crediti</td></tr>
+        <tr><td>Timeline</td><td>Testi, media, musica, inquadrature, velocità, area di riproduzione</td><td>+ tappe, piste di fotogrammi chiave, marcatore</td></tr>
+        <tr><td>Esporta</td><td>«Per una piattaforma» poi «Esporta», proporzioni, risoluzione, fotogrammi al secondo, qualità, più formati, poster</td><td>+ codifica, sequenza PNG, overlay da solo, registrazione diretta</td></tr>
       </tbody>
     </table>
   </div>
-  <p>In modalità Principiante, la sezione «Atmosfera» della scheda Mappa regola nuvole e sole con un clic: «Meteo del giorno» (le nuvole del meteo, il sole all’ora della traccia), «Cielo sereno» (senza nuvole, il sole a mezzogiorno) o «Tramonto» (le nuvole del meteo, il sole al tramonto). Regola solo impostazioni esistenti, che le schede Meteo e Luce dettagliano dalla modalità Intermedio. Finché i valori sono quelli di un pulsante, queste schede restano nascoste; regolati diversamente, le fanno comparire, anche in modalità Principiante.</p>
 </section>
 
 <!-- ================================================================== 3 -->

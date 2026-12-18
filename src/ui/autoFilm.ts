@@ -17,9 +17,10 @@ import { showToast } from './toast'
 
 /**
  * Apply gabarit `id` to the film of the open project; false when there is no track to apply it to.
- * `figure` (the activity read at the import) also becomes the marker, in the same undo step.
+ * `figure` (the activity read at the import) also becomes the marker, in the same undo step. `express`: the choice of a
+ * length in the express panel, which keeps the format chosen beside it and shows no message.
  */
-export function applyAutoFilm(id: AutoFilmId, figure?: MarkerFigure): boolean {
+export function applyAutoFilm(id: AutoFilmId, { figure, express = false }: { figure?: MarkerFigure; express?: boolean } = {}): boolean {
   const { tracks, settings: before } = useAppStore.getState()
   const track = filmTrackOf(tracks, before.race)
   if (!track) return false
@@ -28,12 +29,14 @@ export function applyAutoFilm(id: AutoFilmId, figure?: MarkerFigure): boolean {
   const history = getSettingsHistory()
   history.transaction(() => {
     const from: typeof before = figure ? { ...before, marker: { ...before.marker, kind: 'figurine', figure } } : before
-    applySettings(autoFilmSettings(from, id, { days, stages }))
+    const next = autoFilmSettings(from, id, { days, stages })
+    applySettings(express ? { ...next, video: before.video } : next)
     // the texts and media attached to a stop follow the new duration
     followFlightTiming(before)
   })
   const after = useAppStore.getState().settings
   if (after.video.aspect !== before.video.aspect) useAppStore.getState().setFreeFraming(false)
+  if (express) return true
   showToast({
     kind: 'success',
     text: t('film.auto.applied', { name: AUTO_FILM_LABELS[id] }),

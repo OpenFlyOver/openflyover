@@ -2,6 +2,7 @@ export default {
   loading: 'Chargement…',
   'drop.title': 'Déposez vos traces GPX, FIT, IGC ou KML',
   'drop.hint': 'ou un projet .opnflvr',
+  'tab.film': 'Mon film',
   'tab.trace': 'Trace',
   'tab.carte': 'Carte',
   'tab.meteo': 'Météo',

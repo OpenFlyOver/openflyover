@@ -368,6 +368,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <p>Quand votre premier film s’arrête, une courte visite guidée montre l’import, les onglets, la timeline et l’export ; arrêtez-la quand vous voulez. « Revoir la visite guidée » dans l’aide (<kbd>?</kbd>) la relance.</p>
   <h3 class="sub">Trois modes d’interface</h3>
   <p>Le mode règle le nombre de réglages affichés : <strong>Débutant</strong>, <strong>Confirmé</strong> ou <strong>Expert</strong> (Expert montre tout, comme avant). La question est posée au premier lancement ; le choix se change ensuite à tout moment dans « Réglages », section « Mode de l’interface ». Il vaut pour cet appareil, pas pour le projet.</p>
+  <p><strong>Débutant</strong> est le chemin court : un seul onglet, « Mon film », règle la durée (Court, Standard, Long), le format (paysage ou vertical), le style et l’activité du film composé à l’import, et une barre de lecture remplace la timeline. « Personnaliser » ouvre l’éditeur complet sur le même film, en mode Confirmé. <strong>Confirmé</strong> et <strong>Expert</strong> sont les deux niveaux de l’éditeur, que le tableau détaille.</p>
   <ul>
     <li>Un mode cache des réglages, il ne change rien : le film est le même dans les trois modes, et un réglage caché garde sa valeur.</li>
     <li>Un réglage que vous avez modifié reste visible dans tous les modes, avec la marque « modifié » (↺).</li>
@@ -376,20 +377,19 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Onglet</th><th>Débutant</th><th>Confirmé</th><th>Expert</th></tr></thead>
+      <thead><tr><th>Onglet</th><th>Confirmé</th><th>Expert</th></tr></thead>
       <tbody>
-        <tr><td>Trace</td><td>Liste des traces, épaisseur et couleur de la ligne, forme du marqueur</td><td>+ tous les réglages de la trace et du marqueur, « Prévoir la sortie », « Corriger les chiffres », outils de la trace</td><td>+ options avancées et images clés du marqueur</td></tr>
-        <tr><td>Carte</td><td>Fond en deux vignettes (Satellite, Carte), relief accentué, ambiance</td><td>+ choix des images, eau, forêt, courbes de niveau, repères</td><td>+ date et détail des images, source du relief, nettoyage du MNT</td></tr>
-        <tr><td>Météo, Lumière</td><td>Masqués : la météo du jour et le soleil se règlent seuls, ou par l’ambiance</td><td>Météo de la sortie, nuages, neige, soleil, jours et nuits, couleurs</td><td>+ pluie et brume, atmosphère, ombres des nuages, clarté des nuits</td></tr>
-        <tr><td>Survol</td><td>Film automatique, styles de caméra en vignettes, durée</td><td>+ style, distance, inclinaison, transitions</td><td>+ visée, avance, lissages</td></tr>
-        <tr><td>Objectif</td><td>Masqué</td><td>Masqué</td><td>Effets d’objectif</td></tr>
-        <tr><td>Habillage</td><td>Habillage oui / non, style, titres</td><td>+ étiquettes 3D, compteurs, profil et mini-carte, météo, logo et texte</td><td>+ couleurs et polices imposées, crédits</td></tr>
-        <tr><td>Timeline</td><td>Arrêts, textes, médias, musique</td><td>+ plans, vitesse, zone de lecture</td><td>+ étapes, pistes à images clés, marqueur</td></tr>
-        <tr><td>Export</td><td>« Pour une plateforme » puis « Exporter »</td><td>+ proportions, résolution, images par seconde, qualité, plusieurs formats, affiche</td><td>+ encodage, séquence PNG, habillage seul, enregistrement direct</td></tr>
+        <tr><td>Trace</td><td>Liste des traces, épaisseur et couleur de la ligne, forme du marqueur, tous les réglages de la trace et du marqueur, « Prévoir la sortie », « Corriger les chiffres », outils de la trace</td><td>+ options avancées et images clés du marqueur</td></tr>
+        <tr><td>Carte</td><td>Relief accentué, choix des images, eau, forêt, courbes de niveau, repères</td><td>+ date et détail des images, source du relief, nettoyage du MNT</td></tr>
+        <tr><td>Météo, Lumière</td><td>Météo de la sortie, nuages, neige, soleil, jours et nuits, couleurs</td><td>+ pluie et brume, atmosphère, ombres des nuages, clarté des nuits</td></tr>
+        <tr><td>Survol</td><td>Film automatique, styles de caméra en vignettes, durée, style, distance, inclinaison, transitions</td><td>+ visée, avance, lissages</td></tr>
+        <tr><td>Objectif</td><td>Masqué</td><td>Effets d’objectif</td></tr>
+        <tr><td>Habillage</td><td>Habillage oui / non, style, titres, étiquettes 3D, compteurs, profil et mini-carte, météo, logo et texte</td><td>+ couleurs et polices imposées, crédits</td></tr>
+        <tr><td>Timeline</td><td>Textes, médias, musique, plans, vitesse, zone de lecture</td><td>+ étapes, pistes à images clés, marqueur</td></tr>
+        <tr><td>Export</td><td>« Pour une plateforme » puis « Exporter », proportions, résolution, images par seconde, qualité, plusieurs formats, affiche</td><td>+ encodage, séquence PNG, habillage seul, enregistrement direct</td></tr>
       </tbody>
     </table>
   </div>
-  <p>En mode Débutant, la section « Ambiance » de l’onglet Carte règle les nuages et le soleil d’un clic : « Météo du jour » (les nuages de la météo, le soleil à l’heure de la trace), « Grand beau » (sans nuages, le soleil à midi) ou « Coucher de soleil » (les nuages de la météo, le soleil au coucher). Elle ne fait que régler des réglages existants, que les onglets Météo et Lumière détaillent à partir du mode Confirmé. Tant que les valeurs sont celles d’une puce, ces onglets restent masqués ; réglées autrement, elles les font apparaître, même en mode Débutant.</p>
 </section>
 
 <!-- ================================================================== 3 -->

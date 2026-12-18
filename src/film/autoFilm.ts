@@ -52,6 +52,12 @@ export const AUTO_FILM_TEMPLATES: Record<AutoFilmId, AutoFilmTemplate> = {
   souvenir: { totalS: 90, openingS: 6, closingS: 6, platform: 'youtube', camera: 'high-drone', style: 'cinema', counters: true, figures: ['distance', 'ascent', 'maxAltitude', 'time'], stops: true, places: true, cards: true },
 }
 
+/** The gabarit whose length the film has (opening, flight and closing), if any: the one lit in the express panel. */
+export function autoFilmOf(settings: Pick<Settings, 'flyoverDurationS' | 'film'>): AutoFilmId | undefined {
+  const totalS = settings.film.opening.durationS + settings.flyoverDurationS + settings.film.closing.durationS
+  return AUTO_FILM_IDS.find((id) => AUTO_FILM_TEMPLATES[id].totalS === totalS)
+}
+
 export const AUTO_FILM_LABELS: Record<AutoFilmId, string> = {
   get reel() { return t('film.auto.reel.name') },
   get resume() { return t('film.auto.resume.name') },
