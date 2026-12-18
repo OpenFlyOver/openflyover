@@ -631,7 +631,8 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
           )
     if (isCanceled()) throw new ExportCanceledError()
     // the web video export keeps its packets on the device; where the browser has no storage for it, nothing is kept
-    if (!noEncoding && !request.sequence && !request.probe && getPlatform().capabilities.videoEncoder === 'webcodecs') {
+    // a draft keeps nothing: it would replace the final film's frames kept to resume
+    if (!noEncoding && !request.sequence && !request.probe && !request.draft && getPlatform().capabilities.videoEncoder === 'webcodecs') {
       // storage that does not answer: the export goes on, without being resumable
       const begin = async (): Promise<ResumeRun | null> => {
         const storage = await openStorage()
@@ -721,8 +722,8 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
       (settings.water.enabled && useWaterStore.getState().polygons > 0)
     const localFrame = deps.frame()
     const aspect = width / height
-    // most renders per frame: lowered by the quality (qualityTier.ts)
-    const { maxSubFrames } = effectiveRender(request.quality, settings.clouds)
+    // most renders per frame: lowered by the quality (qualityTier.ts), one for a draft (its motion blur is not looked at)
+    const maxSubFrames = request.draft ? 1 : effectiveRender(request.quality, settings.clouds).maxSubFrames
     /** the view of the last rendered frame moved with time */
     let previousTimed = false
     let previousOverlay = ''

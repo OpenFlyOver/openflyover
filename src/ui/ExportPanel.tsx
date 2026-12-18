@@ -60,11 +60,13 @@ import {
 } from '../export/schedule'
 import {
   chooseVideoDestination,
+  draftRequest,
   isExportBusy,
   overlayBaseName,
   useExportStore,
   videoFileName,
   warnsInMemory,
+  type ExportRequest,
   type ExportResult,
 } from '../export/store'
 import { getPlatform, videoEncoderMissingHint } from '../platform'
@@ -414,7 +416,8 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
   // the clouds chosen by hand: nothing to the overlay alone, which has no sky
   const custom = customised && !overlayOnly
 
-  const start = (options?: { resume?: boolean }) => {
+  const lastDraft = useRef(false)
+  const start = (options?: { resume?: boolean; draft?: boolean }) => {
     const asSequence = sequence && !overlayOnly
     if (!trackName || (!codec && !asSequence)) return
     const named = expandNameTemplate(
@@ -451,25 +454,28 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       })
       return
     }
+    const film: Omit<ExportRequest, 'id'> = {
+      width,
+      height,
+      fps: video.fps,
+      quality: video.quality,
+      encoding,
+      durationS,
+      progressAt: pacing.progressAtTime,
+      holdStartS: EXPORT_HOLD_START_S,
+      holdEndS: EXPORT_HOLD_END_S,
+      baseName,
+      overlayOnly,
+      resumeStored: options?.resume === true,
+    }
+    // « Réessayer » after a failed draft makes a draft again
+    lastDraft.current = options?.draft === true
+    const request = options?.draft ? draftRequest(film) : film
     // asked now: the browser's save picker needs this click
-    const fileName = videoFileName(baseName, `.${codec!.container}`)
+    const fileName = videoFileName(request.baseName, `.${codec!.container}`)
     void chooseVideoDestination(getPlatform(), fileName).then(({ start: go, destination }) => {
       if (!go) return
-      useExportStore.getState().start({
-        width,
-        height,
-        fps: video.fps,
-        quality: video.quality,
-        encoding,
-        durationS,
-        progressAt: pacing.progressAtTime,
-        holdStartS: EXPORT_HOLD_START_S,
-        holdEndS: EXPORT_HOLD_END_S,
-        baseName,
-        destination,
-        overlayOnly,
-        resumeStored: options?.resume === true,
-      })
+      useExportStore.getState().start({ ...request, destination })
     })
   }
 
@@ -848,8 +854,15 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
             <Icon name="download" size={18} />
             {overlayOnly ? t('export.panel.exportOverlay') : t('export.panel.exportVideo')}
           </Button>
+          {/* the video only: a draft of the images or of the overlay alone checks nothing more than the video's */}
+          {!overlayOnly && !sequence && (
+            <Button onClick={() => start({ draft: true })} disabled={!trackName || !codec}>
+              {t('export.panel.draft')}
+            </Button>
+          )}
         </div>
       )}
+      {!busy && !overlayOnly && !sequence && <p className="type-hint">{t('export.panel.draftHint')}</p>}
 
       {busy && (
         <div className="field">
@@ -875,7 +888,7 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
               </Button>
             )}
             {resumeFrom === null && (
-              <Button size="sm" variant="primary" onClick={() => start()}>
+              <Button size="sm" variant="primary" onClick={() => start({ draft: lastDraft.current && !overlayOnly && !sequence })}>
                 {t('common.retry')}
               </Button>
             )}
