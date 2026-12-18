@@ -33,7 +33,7 @@ const messages: Messages['poster'] = {
   'progress.rendering': 'Rendering della vista 3D…',
   'progress.aria': 'Avanzamento dell’immagine',
   'panel.modified': 'Poster',
-  'panel.closeAria': 'Chiudi il pannello di esportazione',
+  'panel.closeAria': 'Chiudi il cassetto di esportazione',
   'panel.addTrack': 'Aggiungi una traccia per comporre il poster.',
   'panel.format': 'Formato',
   'panel.size': '{width} × {height} px',
@@ -59,11 +59,11 @@ const messages: Messages['poster'] = {
   'panel.imageTypeHint': 'Per il poster e l’immagine fissa. PNG senza perdita, JPEG più leggero.',
   'panel.create': 'Crea il poster',
   'panel.still': 'Immagine fissa',
-  'panel.stillTip': 'La vista del film alla posizione di lettura, alle dimensioni del video (modalità «Video»), con l’overlay',
+  'panel.stillTip': 'La vista del film alla testina, alle dimensioni del video (modalità «Video»), con l’overlay',
   'panel.failed': 'Errore: {error}',
   'panel.done': '{file} ({size})',
   'panel.saveAgain': 'Salva di nuovo…',
-  'panel.missingTiles': { one: '— {n} immagine di mappa mai ricevuta (in grigio): riprova più tardi o cambia sfondo mappa.', other: '— {n} immagini di mappa mai ricevute (in grigio): riprova più tardi o cambia sfondo mappa.' },
+  'panel.missingTiles': { one: '— {n} immagine di mappa mai ricevuta (in grigio): riprova più tardi o cambia immagini.', other: '— {n} immagini di mappa mai ricevute (in grigio): riprova più tardi o cambia immagini.' },
 }
 
 export default messages

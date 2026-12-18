@@ -110,7 +110,7 @@ export default {
   'section.allKeyed': 'Chaque transition a déjà son image clé.',
   'section.perStage': 'Un marqueur par étape ({count})',
   'section.perDay': 'Un marqueur par jour ({count})',
-  'section.junctionHint': 'Place une image clé de marqueur à chaque transition ; réglez-les dans la voie « Marqueur » de la timeline.',
+  'section.junctionHint': 'Place une image clé de marqueur à chaque transition ; réglez-les dans la piste « Marqueur » de la timeline.',
   'section.more': "Plus d'options",
   'section.badge': 'Badge',
   'section.outlineColor': 'Couleur du contour',

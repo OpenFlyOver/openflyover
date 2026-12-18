@@ -59,7 +59,7 @@ const messages: Messages['poster'] = {
   'panel.imageTypeHint': 'Für Poster und Standbild. PNG verlustfrei, JPEG kleiner.',
   'panel.create': 'Poster erstellen',
   'panel.still': 'Standbild',
-  'panel.stillTip': 'Die Ansicht des Films an der Wiedergabeposition, in der Größe des Videos (Modus „Video“), mit Overlay',
+  'panel.stillTip': 'Die Ansicht des Films am Abspielkopf, in der Größe des Videos (Modus „Video“), mit Overlay',
   'panel.failed': 'Fehlgeschlagen: {error}',
   'panel.done': '{file} ({size})',
   'panel.saveAgain': 'Erneut speichern…',

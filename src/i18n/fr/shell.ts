@@ -69,7 +69,7 @@ export default {
   'tour.tabs.body': 'Chaque famille règle un aspect du film : trace, scène, caméra, habillage, projet. Un sélecteur en haut du panneau passe d’un onglet à l’autre. Ctrl+K trouve un réglage par son nom.',
   'tour.panel.title': 'Le panneau des réglages',
   'tour.panel.body': 'Les sections s’ouvrent et se ferment. L’aperçu change dès que vous modifiez une valeur.',
-  'tour.timeline.title': 'La chronologie',
+  'tour.timeline.title': 'La timeline',
   'tour.timeline.body': 'Elle place les plans, les arrêts et les textes du film. Glissez la tête de lecture pour voir le résultat.',
   'tour.export.title': 'Exportez votre film',
   'tour.export.body': 'Quand le film vous plaît, exportez-le en vidéo.',

@@ -11,7 +11,7 @@ const messages: Messages['settings'] = {
   'diagnostic.layerCostRunning': 'Medición {index} / {total}: {label}',
   'diagnostic.layerCostStarting': 'Preparando la medición…',
   'diagnostic.layerCostCancel': 'Detener la medición',
-  'diagnostic.layerCostNoTrack': 'Abra un proyecto con una traza para medir.',
+  'diagnostic.layerCostNoTrack': 'Abra un proyecto con un track para medir.',
   'diagnostic.layerCostBusy': 'Hay una exportación en curso.',
   'diagnostic.layerCostFailed': 'No se pudo medir: {error}',
   'diagnostic.dialogTitle': 'Informe de diagnóstico',

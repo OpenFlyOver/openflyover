@@ -112,7 +112,7 @@ const messages: Messages['marker'] = {
   'section.allKeyed': 'Jeder Übergang hat schon seinen Keyframe.',
   'section.perStage': 'Ein Marker pro Etappe ({count})',
   'section.perDay': 'Ein Marker pro Tag ({count})',
-  'section.junctionHint': 'Setzt an jedem Übergang einen Marker-Keyframe; stellen Sie sie in der Zeile „Marker“ der Timeline ein.',
+  'section.junctionHint': 'Setzt an jedem Übergang einen Marker-Keyframe; stellen Sie sie in der Spur „Marker“ der Zeitleiste ein.',
   'section.more': 'Mehr Optionen',
   'section.badge': 'Badge',
   'section.outlineColor': 'Konturfarbe',

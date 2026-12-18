@@ -113,7 +113,7 @@ export default {
   'auto.card.unitSec': 's',
   'auto.card.total': 'durée du film',
   'auto.fact.camera': 'Caméra : {camera}',
-  'auto.fact.titleEnd': 'Titre et date au début, carte de fin avec {figures} chiffres',
+  'auto.fact.titleEnd': 'Titre et date au début, carte de clôture avec {figures} chiffres',
   'auto.fact.cards': 'Cartes de jour ou d’étape',
   'auto.fact.counters': 'Compteurs en direct',
   'auto.fact.countersCards': 'Compteurs et cartes de jour',

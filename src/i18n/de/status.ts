@@ -35,7 +35,7 @@ const messages: Messages['status'] = {
   // --- « Forêts » chip, waiting for the other OpenStreetMap requests ---
   'source.forest': 'Wälder (OpenStreetMap)',
   'chip.queued': '{source}: wartet, die anderen OpenStreetMap-Ladevorgänge kommen zuerst',
-  forestError: 'Wälder (OpenStreetMap): Laden fehlgeschlagen, es gibt keine Bäume. Neuer Versuch bei der nächsten Strecke oder der nächsten Einstellungsänderung.',
+  forestError: 'Wälder (OpenStreetMap): Laden fehlgeschlagen, es gibt keine Bäume. Neuer Versuch beim nächsten Track oder der nächsten Einstellungsänderung.',
   // Glaciers
   'source.glacier': 'Gletscher (OpenStreetMap)',
 }

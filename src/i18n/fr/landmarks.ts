@@ -91,7 +91,7 @@ export default {
   'map.zoomIn': 'Zoom avant',
   'map.zoomOut': 'Zoom arrière',
   'map.fit': 'Tout voir',
-  'map.tilesFailed': 'Fond de carte indisponible : la trace et les repères restent affichés',
+  'map.tilesFailed': 'Imagerie indisponible : la trace et les repères restent affichés',
   'map.corridor': 'La bande claire est la distance à la trace : {distance}',
   'map.pick': 'Cliquez un repère sur le profil ou sur la carte pour le régler.',
   'map.zoneClear': 'Effacer la zone',
@@ -123,7 +123,7 @@ export default {
   poiDeleteAria: "Supprimer le point d'intérêt {name}",
   poiDefaultName: "Point d'intérêt",
   poiAdd: "Point d'intérêt au marqueur",
-  poiHint: 'Vos lieux à vous, aussi par un clic droit sur le relief.',
+  poiHint: 'Vos points d’intérêt, aussi par un clic droit sur le relief.',
   // --- records of the outing ---
   'badge.record': 'Record',
   'poiIcon.trophee': 'Trophée',

@@ -33,7 +33,7 @@ const messages: Messages['poster'] = {
   'progress.rendering': 'Rendering the 3D view…',
   'progress.aria': 'Image progress',
   'panel.modified': 'Poster',
-  'panel.closeAria': 'Close the export panel',
+  'panel.closeAria': 'Close the export drawer',
   'panel.addTrack': 'Add a track to compose the poster.',
   'panel.format': 'Format',
   'panel.size': '{width} × {height} px',
@@ -59,11 +59,11 @@ const messages: Messages['poster'] = {
   'panel.imageTypeHint': 'For the poster and the still image. PNG is lossless, JPEG is lighter.',
   'panel.create': 'Create the poster',
   'panel.still': 'Still image',
-  'panel.stillTip': 'The film view at the playback position, at the size of the video (“Video” mode), with the overlay',
+  'panel.stillTip': 'The film view at the playhead, at the size of the video (“Video” mode), with the overlay',
   'panel.failed': 'Failed: {error}',
   'panel.done': '{file} ({size})',
   'panel.saveAgain': 'Save again…',
-  'panel.missingTiles': { one: '— {n} map image never received (in grey): try again later or change the map background.', other: '— {n} map images never received (in grey): try again later or change the map background.' },
+  'panel.missingTiles': { one: '— {n} map image never received (in grey): try again later or change the imagery.', other: '— {n} map images never received (in grey): try again later or change the imagery.' },
 }
 
 export default messages

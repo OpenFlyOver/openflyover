@@ -92,7 +92,7 @@ const messages: Messages['film'] = {
   // ---- Película automática (src/film/autoFilm.ts, src/ui/AutoFilmDialog.tsx)
   'auto.title': 'Película automática',
   'auto.sectionHint': 'En un clic: la duración, la cámara, los títulos y el formato de exportación de una película lista para publicar. Todo se puede modificar después.',
-  'auto.needTrack': 'Importa un recorrido para crear una película automática.',
+  'auto.needTrack': 'Importa un track para crear una película automática.',
   'auto.open': 'Elegir una plantilla…',
   'express.length': 'Duración',
   'express.format': 'Formato',

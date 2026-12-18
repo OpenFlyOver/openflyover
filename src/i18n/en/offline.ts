@@ -27,7 +27,7 @@ const messages: Messages['offline'] = {
   'panel.ready': 'Ready offline: {name}',
   'panel.limited': 'Daily limit reached for this source. Run it again tomorrow to finish.',
   'panel.stopped': 'Preparation stopped. {error}',
-  'panel.intro': 'Download the map images of the track once: the map and the relief then work without a connection.',
+  'panel.intro': 'Download the map images of the track once: the map and the terrain then work without a connection.',
   'panel.noStorage': 'This browser cannot keep map images (insecure page, no HTTPS).',
   'panel.corridor': 'Corridor width',
   'panel.terrain': 'Terrain: {name}',

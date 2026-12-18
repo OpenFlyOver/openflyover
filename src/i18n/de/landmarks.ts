@@ -125,7 +125,7 @@ const messages: Messages['landmarks'] = {
   poiDeleteAria: 'POI {name} löschen',
   poiDefaultName: 'POI',
   poiAdd: 'POI am Marker',
-  poiHint: 'Eigene Orte, auch per Rechtsklick auf das Gelände.',
+  poiHint: 'Eigene POI, auch per Rechtsklick auf das Gelände.',
   // --- records of the outing ---
   'badge.record': 'Rekord',
   'poiIcon.trophee': 'Pokal',
@@ -145,9 +145,9 @@ const messages: Messages['landmarks'] = {
   'record.thermal': '+{value} m/s',
   // the switch and the recomputation of the records
   'records.enable': 'Rekorde der Tour',
-  'records.tip': 'Die Höchstleistungen der Tour, aus dem Track berechnet: je ein 3D-Etikett. Ausgeschaltet sind sie ausgeblendet.',
+  'records.tip': 'Die Höchstleistungen der Tour, aus dem Track berechnet: je eine 3D-Beschriftung. Ausgeschaltet sind sie ausgeblendet.',
   'records.recompute': 'Rekorde neu berechnen',
-  'records.recomputeTip': 'Liest die Spur erneut und gleicht dann die automatischen Stopps des Films mit den Rekorden ab: Ihre eigenen Stopps bleiben, wo sie sind.',
+  'records.recomputeTip': 'Liest den Track erneut und gleicht dann die automatischen Stopps des Films mit den Rekorden ab: Ihre eigenen Stopps bleiben, wo sie sind.',
   'records.removed': { one: '{count} Rekord entfernt', other: '{count} Rekorde entfernt' },
   'records.added': { one: '{count} Rekord hinzugefügt', other: '{count} Rekorde hinzugefügt' },
   'records.unchanged': 'Nichts hat sich geändert',

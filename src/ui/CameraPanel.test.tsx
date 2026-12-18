@@ -190,7 +190,7 @@ describe('CameraPanel: « Mouvement » and « Hauteur »', () => {
       expect(camera(), name).toEqual({ ...before, style })
     }
     // the sentence under it describes the one chosen
-    expect(host.textContent).toContain('Derrière le marqueur, dans la direction du trajet.')
+    expect(host.textContent).toContain('Derrière le marqueur, dans la direction de la trace.')
     act(() => root.unmount())
   })
 
