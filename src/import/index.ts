@@ -8,6 +8,12 @@ import { t } from '../i18n'
 /** Palette for track lines and UI swatches: bright enough to read over orthophotos (balise red first). */
 export const TRACK_COLORS: readonly string[] = ['#FF5A36', '#FFC53D', '#5BC0EB', '#FFFFFF', '#B79CFF', '#7AD9A0']
 
+/**
+ * Largest track file read (bytes), the same as the KML inflated from a KMZ (`MAX_KML_BYTES` of kmz.ts): a track of a
+ * day is a few MB, a file far beyond would freeze or crash the page (a phone first) before failing.
+ */
+export const MAX_TRACK_FILE_BYTES = 64 * 1024 * 1024
+
 export type SupportedExtension = 'gpx' | 'fit' | 'igc' | 'kml' | 'kmz'
 
 /** Lower-cased extension (without the dot) when the format is supported, else undefined. */
@@ -34,10 +40,15 @@ export function importText(text: string, fileName: string, colorIndex = 0): Trac
 
 /**
  * Parse a dropped / selected file by extension (.gpx, .fit, .igc, .kml, .kmz, case-insensitive).
- * Throws `Error('Format non supporté : …')` for anything else.
+ * Throws `Error('Format non supporté : …')` for anything else, and refuses a file over `MAX_TRACK_FILE_BYTES` unread.
  */
 export async function importFile(file: File, colorIndex = 0): Promise<Track[]> {
-  switch (supportedExtension(file.name)) {
+  const extension = supportedExtension(file.name)
+  if (extension && file.size > MAX_TRACK_FILE_BYTES) {
+    const megabytes = (bytes: number) => Math.ceil(bytes / (1024 * 1024))
+    throw new Error(t('imports.tooBig', { name: file.name, size: megabytes(file.size), max: megabytes(MAX_TRACK_FILE_BYTES) }))
+  }
+  switch (extension) {
     case 'gpx':
       return importText(await file.text(), file.name, colorIndex)
     case 'fit': {
