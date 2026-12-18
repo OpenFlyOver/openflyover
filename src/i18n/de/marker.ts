@@ -43,6 +43,7 @@ const messages: Messages['marker'] = {
   'image.hint': 'Foto oder Avatar, rund zugeschnitten. Parallel behalten die anderen Tracks ihre Kugel.',
   'track.solid': 'Einfarbig',
   'track.title': 'Track-Stil',
+  'track.animationGroup': 'Animation',
   'track.lineGroup': 'Linie',
   'track.haloGroup': 'Leuchten',
   'track.drawOn': 'Track zeichnet sich',

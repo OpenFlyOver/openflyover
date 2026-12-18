@@ -43,6 +43,7 @@ const messages: Messages['marker'] = {
   'image.hint': 'Foto o avatar, recortado en círculo. En paralelo, los demás tracks conservan su bola.',
   'track.solid': 'Uniforme',
   'track.title': 'Estilo del track',
+  'track.animationGroup': 'Animación',
   'track.lineGroup': 'Línea',
   'track.haloGroup': 'Halo',
   'track.drawOn': 'Track que se dibuja',
