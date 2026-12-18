@@ -6,7 +6,7 @@
 import { t } from '../i18n'
 import type { MessageKey } from '../i18n'
 import type { ShellTab, UiMode } from './shell'
-import { modeAtLeast } from './uiMode'
+import { EXPRESS_TABS, modeAtLeast } from './uiMode'
 
 interface SectionEntry {
   tab: ShellTab
@@ -96,7 +96,9 @@ export function searchSections(query: string, tabs: readonly ShellTab[], mode: U
       if (best === null) return
       score += best
     }
-    found.push({ match: { tab: entry.tab, title, tabLabel, needs: entry.min && !modeAtLeast(mode, entry.min) ? entry.min : undefined }, score, order })
+    // a section of the editor's tabs, which the express mode leaves out, needs the first mode of the editor at least
+    const min = entry.min ?? (EXPRESS_TABS.includes(entry.tab) ? undefined : 'confirme')
+    found.push({ match: { tab: entry.tab, title, tabLabel, needs: min && !modeAtLeast(mode, min) ? min : undefined }, score, order })
   })
   return found.sort((a, b) => a.score - b.score || a.order - b.order).map((f) => f.match)
 }

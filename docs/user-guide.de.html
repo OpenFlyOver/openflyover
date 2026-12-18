@@ -368,6 +368,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <p>Sobald Ihr erster Film anhält, zeigt eine kurze geführte Tour den Import, die Tabs, die Zeitleiste und den Export; Sie können sie jederzeit beenden. „Revoir la visite guidée“ in der Hilfe (<kbd>?</kbd>) startet sie erneut.</p>
   <h3 class="sub">Drei Modi der Oberfläche</h3>
   <p>Der Modus legt fest, wie viele Einstellungen angezeigt werden: <strong>Einsteiger</strong>, <strong>Fortgeschritten</strong> oder <strong>Experte</strong> (Experte zeigt alles, wie bisher). Die Frage wird beim ersten Start gestellt; die Wahl lässt sich jederzeit unter „Einstellungen“, Abschnitt „Modus der Oberfläche“, ändern. Sie gilt für dieses Gerät, nicht für das Projekt.</p>
+  <p><strong>Einsteiger</strong> ist der kurze Weg: Ein einziger Tab, „Mon film“, stellt Länge (Kurz, Standard, Lang), Format (Quer- oder Hochformat), Stil und Aktivität des beim Import erstellten Films ein, und eine Wiedergabeleiste ersetzt die Zeitleiste. „Personnaliser“ öffnet den vollständigen Editor mit demselben Film, im Modus Fortgeschritten. <strong>Fortgeschritten</strong> und <strong>Experte</strong> sind die beiden Stufen des Editors, die die Tabelle beschreibt.</p>
   <ul>
     <li>Ein Modus blendet Einstellungen aus, er ändert nichts: Der Film ist in den drei Modi derselbe, und eine ausgeblendete Einstellung behält ihren Wert.</li>
     <li>Eine Einstellung, die Sie geändert haben, bleibt in jedem Modus sichtbar, mit der Markierung „geändert“ (↺).</li>
@@ -376,20 +377,19 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Reiter</th><th>Einsteiger</th><th>Fortgeschritten</th><th>Experte</th></tr></thead>
+      <thead><tr><th>Reiter</th><th>Fortgeschritten</th><th>Experte</th></tr></thead>
       <tbody>
-        <tr><td>Track</td><td>Trackliste, Breite und Farbe der Linie, Form der Markierung</td><td>+ alle Einstellungen von Track und Markierung, „Tour planen“, „Zahlen korrigieren“, Track-Werkzeuge</td><td>+ erweiterte Optionen und Keyframes der Markierung</td></tr>
-        <tr><td>Karte</td><td>Hintergrund als zwei Kacheln (Satellit, Karte), betontes Relief, Stimmung</td><td>+ Bildauswahl, Wasser, Wald, Höhenlinien, Orientierungspunkte</td><td>+ Datum und Detail der Bilder, Reliefquelle, DGM-Bereinigung</td></tr>
-        <tr><td>Wetter, Licht</td><td>Ausgeblendet: Wetter des Tages und Sonne stellen sich selbst ein, oder mit der Stimmung</td><td>Wetter der Tour, Wolken, Schnee, Sonne, Tage und Nächte, Farben</td><td>+ Regen und Dunst, Atmosphäre, Wolkenschatten, Nachthelligkeit</td></tr>
-        <tr><td>Überflug</td><td>Automatischer Film, Kamerastile als Kacheln, Dauer</td><td>+ Stil, Abstand, Neigung, Übergänge</td><td>+ Blickrichtung, Vorlauf, Glättungen</td></tr>
-        <tr><td>Objektiv</td><td>Ausgeblendet</td><td>Ausgeblendet</td><td>Objektiveffekte</td></tr>
-        <tr><td>Overlay</td><td>Overlay an / aus, Stil, Titel</td><td>+ 3D-Beschriftungen, Zähler, Profil und Minikarte, Wetter, Logo und Text</td><td>+ vorgegebene Farben und Schriften, Quellenangaben</td></tr>
-        <tr><td>Zeitleiste</td><td>Stopps, Texte, Medien, Musik</td><td>+ Einstellungen, Geschwindigkeit, Wiedergabebereich</td><td>+ Etappen, Keyframe-Spuren, Markierung</td></tr>
-        <tr><td>Export</td><td>„Für eine Plattform“, dann „Exportieren“</td><td>+ Seitenverhältnis, Auflösung, Bilder pro Sekunde, Qualität, mehrere Formate, Poster</td><td>+ Kodierung, PNG-Sequenz, Overlay allein, direkte Aufnahme</td></tr>
+        <tr><td>Track</td><td>Trackliste, Breite und Farbe der Linie, Form der Markierung, alle Einstellungen von Track und Markierung, „Tour planen“, „Zahlen korrigieren“, Track-Werkzeuge</td><td>+ erweiterte Optionen und Keyframes der Markierung</td></tr>
+        <tr><td>Karte</td><td>Betontes Relief, Bildauswahl, Wasser, Wald, Höhenlinien, Orientierungspunkte</td><td>+ Datum und Detail der Bilder, Reliefquelle, DGM-Bereinigung</td></tr>
+        <tr><td>Wetter, Licht</td><td>Wetter der Tour, Wolken, Schnee, Sonne, Tage und Nächte, Farben</td><td>+ Regen und Dunst, Atmosphäre, Wolkenschatten, Nachthelligkeit</td></tr>
+        <tr><td>Überflug</td><td>Automatischer Film, Kamerastile als Kacheln, Dauer, Stil, Abstand, Neigung, Übergänge</td><td>+ Blickrichtung, Vorlauf, Glättungen</td></tr>
+        <tr><td>Objektiv</td><td>Ausgeblendet</td><td>Objektiveffekte</td></tr>
+        <tr><td>Overlay</td><td>Overlay an / aus, Stil, Titel, 3D-Beschriftungen, Zähler, Profil und Minikarte, Wetter, Logo und Text</td><td>+ vorgegebene Farben und Schriften, Quellenangaben</td></tr>
+        <tr><td>Zeitleiste</td><td>Texte, Medien, Musik, Einstellungen, Geschwindigkeit, Wiedergabebereich</td><td>+ Etappen, Keyframe-Spuren, Markierung</td></tr>
+        <tr><td>Export</td><td>„Für eine Plattform“, dann „Exportieren“, Seitenverhältnis, Auflösung, Bilder pro Sekunde, Qualität, mehrere Formate, Poster</td><td>+ Kodierung, PNG-Sequenz, Overlay allein, direkte Aufnahme</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Im Modus Einsteiger stellt der Abschnitt „Stimmung“ des Reiters Karte Wolken und Sonne mit einem Klick ein: „Wetter des Tages“ (die Wolken des Wetters, die Sonne zur Zeit des Tracks), „Klarer Himmel“ (ohne Wolken, die Sonne mittags) oder „Sonnenuntergang“ (die Wolken des Wetters, die Sonne beim Untergang). Er stellt nur vorhandene Einstellungen ein, die die Reiter Wetter und Licht ab dem Modus Fortgeschritten im Detail zeigen. Solange die Werte die einer Schaltfläche sind, bleiben diese Reiter ausgeblendet; anders eingestellt, lassen sie die Reiter erscheinen, auch im Modus Einsteiger.</p>
 </section>
 
 <!-- ================================================================== 3 -->

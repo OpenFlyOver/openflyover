@@ -124,7 +124,7 @@ export function isProjectDirty(current: SavedProject, saved: SavedProject): bool
  * In montage order: the track, the place, the weather, the light, the camera, the lens, the overlay, the project; then
  * the preferences of the app (not of the project).
  */
-export const SHELL_TABS = ['trace', 'carte', 'meteo', 'lumiere', 'survol', 'objectif', 'habillage', 'projet', 'reglages'] as const
+export const SHELL_TABS = ['film', 'trace', 'carte', 'meteo', 'lumiere', 'survol', 'objectif', 'habillage', 'projet', 'reglages'] as const
 export type ShellTab = (typeof SHELL_TABS)[number]
 
 /**
@@ -132,6 +132,7 @@ export type ShellTab = (typeof SHELL_TABS)[number]
  * the tab of a group opens the one of its tabs last shown, and the panel switches between them. In montage order, like the tabs.
  */
 export const TAB_GROUPS = {
+  film: ['film'],
   trace: ['trace'],
   decor: ['carte', 'meteo', 'lumiere'],
   camera: ['survol', 'objectif'],

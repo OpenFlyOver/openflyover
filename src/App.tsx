@@ -21,6 +21,7 @@ import { EmptyState } from './ui/EmptyState'
 import { GradingPanel } from './ui/GradingPanel'
 import { HelpDialog } from './ui/HelpDialog'
 import { ModeQuestion } from './ui/ModeChoice'
+import { MyFilmPanel } from './ui/MyFilmPanel'
 import { Tour } from './ui/Tour'
 import { SettingsSearch } from './ui/SettingsSearch'
 import { isSectionShown, revealSection } from './ui/searchSections'
@@ -61,7 +62,8 @@ import { Timeline } from './ui/Timeline'
 import { TimelineResizer } from './ui/TimelineResizer'
 import { Toaster } from './ui/Toaster'
 import { t as translate, useT } from './i18n'
-import { setPreferences } from './ui/preferences'
+import { setPreferences, usePreferences } from './ui/preferences'
+import { PlaybackBar } from './ui/PlaybackBar'
 import { showToast } from './ui/toast'
 import { TopBar } from './ui/TopBar'
 import { TrackList } from './ui/TrackList'
@@ -79,6 +81,7 @@ const RenderWindowBar = lazy(() => import('./ui/RenderWindowBar').then((m) => ({
 const FilmInspector = lazy(() => import('./ui/FilmInspector').then((m) => ({ default: m.FilmInspector })))
 
 const TAB_LABELS: Record<ShellTab, { label: string; icon: IconName }> = {
+  film: { get label() { return translate('shell.tab.film') }, icon: 'clapperboard' },
   trace: { get label() { return translate('shell.tab.trace') }, icon: 'route' },
   carte: { get label() { return translate('shell.tab.carte') }, icon: 'map' },
   meteo: { get label() { return translate('shell.tab.meteo') }, icon: 'cloud-sun' },
@@ -92,6 +95,7 @@ const TAB_LABELS: Record<ShellTab, { label: string; icon: IconName }> = {
 
 /** The tabs of the rail, in groups (`TAB_GROUPS`), on every device: Trace, Habillage and Projet keep the name of their first tab. */
 const GROUP_LABELS: Record<TabGroup, { label: string; icon: IconName }> = {
+  film: TAB_LABELS.film,
   trace: TAB_LABELS.trace,
   decor: { get label() { return translate('shell.group.decor') }, icon: 'mountain' },
   camera: { get label() { return translate('shell.group.camera') }, icon: 'video' },
@@ -317,6 +321,8 @@ export default function App() {
   const selection = useAppStore((s) => (s.tracks.length > 0 ? s.filmSelection : null))
   const selected = selection !== null
   const phone = usePhone()
+  // the express mode: its own tab for the film and a playback bar, in place of the editor's tabs and timeline
+  const express = usePreferences((s) => s.uiMode === 'debutant')
   const [shell, dispatch] = useReducer(shellReducer, undefined, () =>
     shellReducer(
       { ...loadPrefs(), ...(isDrawer() && { collapsed: true }), dockOpen: false, collapsedByDock: false, inspecting: false, editing: false, home: null },
@@ -417,6 +423,11 @@ export default function App() {
   useEffect(() => {
     if (!railTabs.includes(shell.tab) && !shell.collapsed) dispatch({ type: 'select-tab', tab: railTabs[0], narrow: isNarrow() })
   }, [railTabs, shell.tab, shell.collapsed])
+
+  // a phone in the express mode: no timeline under the preview, « Mon film » takes its room as soon as there is a film
+  useEffect(() => {
+    if (express && phone && hasTracks) dispatch({ type: 'select-tab', tab: 'film', narrow: isNarrow() })
+  }, [express, phone, hasTracks])
 
   useEffect(() => {
     dockOpen.current = shell.dockOpen
@@ -594,6 +605,7 @@ export default function App() {
   // only the shell changes (else a tab switch re-renders the nine panels and reconciles the 3D scene; slow on a phone)
   const contents = useMemo(
     () => ({
+      film: <MyFilmPanel />,
       trace: (
         <>
           <TrackList />
@@ -660,7 +672,10 @@ export default function App() {
   // the landscape phone timeline folds under a sheet; the portrait one stays (the sheet lies over it)
   const sheetOpen = (!shell.collapsed || shell.dockOpen) && !phone
   const timeline = useMemo(
-    () => (
+    () =>
+      express ? (
+        <PlaybackBar />
+      ) : (
       <Timeline
         sheetOpen={sheetOpen}
         centred={phone}
@@ -669,7 +684,7 @@ export default function App() {
         }}
       />
     ),
-    [sheetOpen, phone],
+    [sheetOpen, phone, express],
   )
 
   return (
@@ -751,7 +766,7 @@ export default function App() {
 
         <main className="flex min-h-0 min-w-0 flex-auto flex-col bg-chrome phone:order-1 phone-any:relative">
           {contents.stage}
-          {hasTracks && !renderWindow && <TimelineResizer disabled={exporting} />}
+          {hasTracks && !renderWindow && !express && <TimelineResizer disabled={exporting} />}
           {!renderWindow && timeline}
         </main>
 
@@ -784,7 +799,7 @@ export default function App() {
         onPick={({ tab, title, needs }) => {
           setSearchOpen(false)
           // a section the mode hides: the mode that has it comes on, and says so
-          if (needs && !isSectionShown(title)) {
+          if (needs && (!isSectionShown(title) || !railTabs.includes(tab))) {
             setPreferences({ uiMode: needs })
             showToast({ kind: 'info', text: t('shell.mode.switched', { mode: t(`shell.mode.${needs}`) }) })
           }

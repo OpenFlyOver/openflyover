@@ -379,7 +379,7 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
   })
   const imported = outcome.tracks
   // its film is made and played at once: « Standard », the marker of the activity read from the file, « Annuler » in the message
-  if (first && imported.length > 0 && applyAutoFilm(FIRST_AUTO_FILM, figureOfActivity(imported[0].activityType))) useAppStore.getState().setPlaying(true)
+  if (first && imported.length > 0 && applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType) })) useAppStore.getState().setPlaying(true)
   if (followEachOther(imported)) {
     showUntilTracksChange({
       kind: 'info',
