@@ -208,7 +208,7 @@ describe('serializeProject / parseProject', () => {
     }
     const ign = { imagerySourceId: 'ign-ortho' }
     expect(read({ ...ign, imageryVivid: 1 })).toEqual(IGN_IMAGERY_GRADING)
-    expect(read({ ...ign, imageryVivid: 0.5 })).toEqual({ brightness: -0.065, contrast: 0.155, saturation: 0.11, warmth: 0, tint: 0, greenery: 0.5 })
+    expect(read({ ...ign, imageryVivid: 0.5 })).toEqual({ brightness: -0.065, contrast: 0.155, saturation: 0.11, warmth: 0, tint: 0, greenery: 0.175 })
     expect(read({ ...ign, imageryVivid: 0 })).toEqual(DEFAULT_IMAGERY_GRADING)
     // a project without the key had it at 100 %, with the IGN photos by default
     expect(read({})).toEqual(IGN_IMAGERY_GRADING)
