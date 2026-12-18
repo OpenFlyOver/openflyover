@@ -100,7 +100,7 @@ const messages: Messages['film'] = {
   'express.vertical': 'Vertical 9:16',
   'express.activity': 'Actividad',
   'express.customize': 'Personalizar',
-  'express.customizeHint': 'Abre el editor completo con esta película: todas las pestañas de ajustes y la línea de tiempo. No se pierde nada. Para volver aquí: Ajustes › Modo de la interfaz › Principiante.',
+  'express.customizeHint': 'Abre el editor completo con esta película, sin perder nada. Para volver aquí: Ajustes › Modo de la interfaz › Principiante.',
   'auto.intro': 'Todo se puede modificar después, y «Deshacer» lo revierte.',
   'auto.apply': 'Aplicar',
   'auto.applyNamed': 'Aplicar la plantilla «{name}»',

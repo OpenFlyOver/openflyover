@@ -57,7 +57,7 @@ const messages: Messages['weather'] = {
   'panel.title': 'Meteo dell’uscita',
   'panel.enable': 'Meteo del giorno dell’uscita (Open-Meteo)',
   'panel.off': 'Disattivato: nessuna richiesta inviata.',
-  'panel.keyed': 'I keyframe della corsia «Meteo» della timeline guidano il meteo lungo il percorso: l’interruttore modifica allora il keyframe sul marcatore (ne viene creato uno se serve).',
+  'panel.keyed': 'I keyframe della riga «Meteo» determinano il meteo: l’interruttore modifica il keyframe sul marcatore.',
   'panel.loading': 'Caricamento del meteo…',
   'panel.stageError': 'Meteo delle tappe successive: {reason}',
   'panel.forecast': 'Previsione',

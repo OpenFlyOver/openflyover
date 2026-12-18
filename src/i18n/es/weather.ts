@@ -57,7 +57,7 @@ const messages: Messages['weather'] = {
   'panel.title': 'Meteorología de la salida',
   'panel.enable': 'Meteorología del día de la salida (Open-Meteo)',
   'panel.off': 'Desactivada: no se envía ninguna petición.',
-  'panel.keyed': 'Unos fotogramas clave de la pista «Meteo» de la línea de tiempo controlan el tiempo a lo largo del recorrido: el interruptor modifica entonces el fotograma clave en el marcador (se crea uno si hace falta).',
+  'panel.keyed': 'Los fotogramas clave de la línea «Meteo» fijan la meteo: el interruptor modifica el fotograma clave en el marcador.',
   'panel.loading': 'Cargando la meteorología…',
   'panel.stageError': 'Meteorología de las etapas siguientes: {reason}',
   'panel.forecast': 'Previsión',

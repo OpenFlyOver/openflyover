@@ -3,7 +3,7 @@ import type { Messages } from '../messages'
 const messages: Messages['lens'] = {
   off: 'Off',
   'shutter.label': 'Sfocatura di movimento (otturatore)',
-  'shutter.tip': 'Effetto velocità: i bordi dell’immagine sfilano nella direzione del movimento, il centro resta nitido, in base alla velocità della camera. In esportazione, ogni fotogramma fa anche la media di fino a 8 rendering (4 in qualità Standard) durante l’apertura dell’otturatore (esportazione più lunga quando la camera si muove veloce, nessun costo aggiuntivo da fermi). Nell’anteprima compare solo durante la riproduzione.',
+  'shutter.tip': 'I bordi dell’immagine sfilano nel senso del movimento, il centro resta nitido. L’esportazione è più lunga.',
   'bloom.label': 'Bagliore',
   'bloom.tip': 'Le zone chiare irradiano luce: sole, neve, riflessi sull’acqua.',
   'dof.label': 'Profondità di campo',

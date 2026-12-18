@@ -82,9 +82,9 @@ const messages: Messages['landmarks'] = {
   hideAll: 'Hide all',
   keepPinned: 'Keep “Always” only',
   keepPinnedTip: 'Dismisses all the other landmarks, without suggesting new ones',
-  hint: 'Open the map to choose the landmarks: a click on one sets it (Auto, Always, Never) and gives it a “Hold” (the film holds there for the time given).',
+  hint: 'A click on a landmark on the map sets it (Auto, Always, Never) and gives it a “Hold”.',
   labelsWhere: 'Their 3D labels (size, range, colours) are set in Overlay › 3D labels.',
-  hintAuto: 'Automatic holds (⋯ Film options, on the timeline): the passes crossed and summits nearby shown here make a few holds, the most notable first; changing the types, the density or the distance changes them, editing one freezes them.',
+  hintAuto: 'The passes and summits shown here get a few automatic holds (⋯ Film options). Editing one freezes them.',
   'map.open': 'Choose on the map and the profile',
   'map.title': 'Landmarks along the track',
   'map.profile': 'Altitude profile: click to go to a point',
@@ -145,13 +145,13 @@ const messages: Messages['landmarks'] = {
   'record.thermal': '+{value} m/s',
   // the switch and the recomputation of the records
   'records.enable': 'Records of the outing',
-  'records.tip': 'The feats of the outing, worked out from the track: a 3D label each and, for the main ones, an automatic hold. Switched off, they are hidden and nothing is erased.',
+  'records.tip': 'The feats of the outing, worked out from the track: a 3D label each. Switched off, they are hidden.',
   'records.recompute': 'Recompute the records',
   'records.recomputeTip': 'Reads the track again, then brings the automatic holds of the film in line with the records: your own holds do not move.',
   'records.removed': { one: '{count} record removed', other: '{count} records removed' },
   'records.added': { one: '{count} record added', other: '{count} records added' },
   'records.unchanged': 'Nothing changed',
-  hintRecords: 'Records are the feats of the outing (steepest climb, fastest descent, highest point…): they are computed from the track itself, and correcting the figures by hand does not change them. Climbs, descents and kilometres ignore the stretches flown, which have their own best thermal and greatest height above the ground. Only the steepest climb, the highest point, the fastest descent and the best thermal make an automatic hold; the others stay labels.',
+  hintRecords: 'Records are computed from the track itself: correcting the figures by hand does not change them.',
   metaRecord: 'km {km}',
 }
 

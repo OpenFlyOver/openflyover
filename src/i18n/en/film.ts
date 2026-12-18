@@ -100,7 +100,7 @@ const messages: Messages['film'] = {
   'express.vertical': 'Vertical 9:16',
   'express.activity': 'Activity',
   'express.customize': 'Customise',
-  'express.customizeHint': 'Opens the full editor on this film: every settings tab and the timeline. Nothing is lost. To come back here: Settings › Interface mode › Beginner.',
+  'express.customizeHint': 'Opens the full editor on this film, nothing is lost. To come back here: Settings › Interface mode › Beginner.',
   'auto.intro': 'Everything stays editable afterwards, and "Undo" takes it back.',
   'auto.apply': 'Apply',
   'auto.applyNamed': 'Apply the template "{name}"',

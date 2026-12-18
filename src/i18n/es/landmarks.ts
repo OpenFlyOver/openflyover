@@ -82,9 +82,9 @@ const messages: Messages['landmarks'] = {
   hideAll: 'Ocultar todo',
   keepPinned: 'Conservar solo «Siempre»',
   keepPinnedTip: 'Descarta todas las demás referencias, sin proponer otras nuevas',
-  hint: 'Abra el mapa para elegir las referencias: un clic en una la ajusta (Auto, Siempre, Nunca) y le da una «Parada» (la película se detiene allí el tiempo indicado).',
+  hint: 'Un clic en una referencia del mapa la ajusta (Auto, Siempre, Nunca) y le da una «Parada».',
   labelsWhere: 'Sus etiquetas 3D (tamaño, alcance, colores) se ajustan en Gráficos › Etiquetas 3D.',
-  hintAuto: 'Paradas automáticas (⋯ Opciones de la película, en la línea de tiempo): los puertos cruzados y las cumbres cercanas mostrados aquí hacen algunas paradas, las más destacadas primero; cambiar los tipos, la densidad o la distancia las cambia, retocar una las fija.',
+  hintAuto: 'Los puertos y cumbres mostrados aquí hacen algunas paradas automáticas (⋯ Opciones de la película). Retocar una las fija.',
   'map.open': 'Elegir en el mapa y el perfil',
   'map.title': 'Referencias a lo largo del track',
   'map.profile': 'Perfil de altitud: haga clic para ir a un punto',
@@ -145,13 +145,13 @@ const messages: Messages['landmarks'] = {
   'record.thermal': '+{value} m/s',
   // the switch and the recomputation of the records
   'records.enable': 'Récords de la salida',
-  'records.tip': 'Las hazañas de la salida, calculadas a partir del track: una etiqueta 3D cada una y, en las principales, una parada automática. Desactivados, se ocultan sin borrar nada.',
+  'records.tip': 'Las hazañas de la salida, calculadas a partir del track: una etiqueta 3D cada una. Desactivados, se ocultan.',
   'records.recompute': 'Recalcular los récords',
   'records.recomputeTip': 'Vuelve a leer el track y ajusta las paradas automáticas de la película a los récords: tus propias paradas no se mueven.',
   'records.removed': { one: '{count} récord quitado', other: '{count} récords quitados' },
   'records.added': { one: '{count} récord añadido', other: '{count} récords añadidos' },
   'records.unchanged': 'Nada ha cambiado',
-  hintRecords: 'Los récords son las hazañas de la salida (subida más empinada, bajada más rápida, punto más alto…): se calculan a partir del propio track, y corregir las cifras a mano no los cambia. Las subidas, bajadas y kilómetros ignoran los tramos en vuelo, que tienen su mejor térmica y su mayor altura sobre el suelo. Solo la subida más empinada, el punto más alto, la bajada más rápida y la mejor térmica hacen una parada automática; los demás siguen siendo etiquetas.',
+  hintRecords: 'Los récords se calculan a partir del track: corregir las cifras a mano no los cambia.',
   metaRecord: 'km {km}',
 }
 

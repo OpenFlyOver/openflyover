@@ -3,7 +3,7 @@ import type { Messages } from '../messages'
 const messages: Messages['lens'] = {
   off: 'No',
   'shutter.label': 'Desenfoque de movimiento (obturador)',
-  'shutter.tip': 'Efecto de velocidad: los bordes de la imagen se estiran en la dirección del movimiento y el centro se mantiene nítido, según la velocidad de la cámara. Al exportar, cada fotograma promedia además hasta 8 renders (4 en calidad Estándar) mientras el obturador está abierto (exportación más larga cuando la cámara se mueve deprisa, sin sobrecoste cuando está parada). En la vista previa solo aparece durante la reproducción.',
+  'shutter.tip': 'Los bordes de la imagen se estiran en el sentido del movimiento, el centro queda nítido. La exportación es más larga.',
   'bloom.label': 'Halo luminoso',
   'bloom.tip': 'Las zonas claras irradian luz: sol, nieve, reflejos en el agua.',
   'dof.label': 'Profundidad de campo',

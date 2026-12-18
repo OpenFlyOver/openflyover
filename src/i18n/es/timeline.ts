@@ -118,7 +118,7 @@ const messages: Messages['timeline'] = {
   'zoom.fitTip': 'Ver toda la película',
   'magnet.off': 'Desactivar el imán',
   'magnet.on': 'Activar el imán',
-  'magnet.onTip': 'Imán: los bloques se alinean con los bordes, los centros, el cabezal de reproducción…, los gráficos con el centro de la vista previa y los demás elementos (Alt durante un arrastre: lo contrario)',
+  'magnet.onTip': 'Imán: los bloques se alinean con los bordes y el cabezal de reproducción (Alt durante un arrastre: lo contrario)',
   'magnet.offTip': 'Imán desactivado (Alt durante un arrastre: activarlo)',
   'fold.unfold': 'Desplegar las pistas',
   'fold.fold': 'Plegar las pistas',

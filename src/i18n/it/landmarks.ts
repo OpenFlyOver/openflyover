@@ -82,9 +82,9 @@ const messages: Messages['landmarks'] = {
   hideAll: 'Nascondi tutti',
   keepPinned: 'Tieni solo «Sempre»',
   keepPinnedTip: 'Scarta tutti gli altri riferimenti, senza proporne di nuovi',
-  hint: 'Apri la mappa per scegliere i riferimenti: un clic su uno lo imposta (Auto, Sempre, Mai) e gli dà una «Sosta» (il film si ferma lì per il tempo indicato).',
+  hint: 'Un clic su un riferimento della mappa lo imposta (Auto, Sempre, Mai) e gli dà una «Sosta».',
   labelsWhere: 'Le loro etichette 3D (dimensione, portata, colori) si regolano in Overlay › Etichette 3D.',
-  hintAuto: 'Soste automatiche (⋯ Opzioni del film, sulla timeline): i passi attraversati e le cime vicine mostrati qui fanno alcune soste, le più notevoli per prime; cambiare i tipi, la densità o la distanza le cambia, ritoccarne una le fissa.',
+  hintAuto: 'I passi e le cime mostrati qui fanno alcune soste automatiche (⋯ Opzioni del film). Ritoccarne una le fissa.',
   'map.open': 'Scegli sulla mappa e sul profilo',
   'map.title': 'Riferimenti lungo la traccia',
   'map.profile': 'Profilo altimetrico: clicca per andare a un punto',
@@ -145,13 +145,13 @@ const messages: Messages['landmarks'] = {
   'record.thermal': '+{value} m/s',
   // the switch and the recomputation of the records
   'records.enable': 'Record dell’uscita',
-  'records.tip': 'Le imprese dell’uscita, calcolate dalla traccia: un’etichetta 3D ciascuna e, per le principali, una sosta automatica. Spenti, sono nascosti senza cancellare nulla.',
+  'records.tip': 'Le imprese dell’uscita, calcolate dalla traccia: un’etichetta 3D ciascuna. Spenti, sono nascosti.',
   'records.recompute': 'Ricalcola i record',
   'records.recomputeTip': 'Rilegge la traccia e allinea le soste automatiche del film ai record: le tue soste non si spostano.',
   'records.removed': { one: '{count} record tolto', other: '{count} record tolti' },
   'records.added': { one: '{count} record aggiunto', other: '{count} record aggiunti' },
   'records.unchanged': 'Nulla è cambiato',
-  hintRecords: 'I record sono le imprese dell’uscita (salita più ripida, discesa più veloce, punto più alto…): si calcolano dalla traccia stessa, e correggere le cifre a mano non li cambia. Salite, discese e chilometri ignorano i tratti in volo, che hanno la loro miglior termica e la massima altezza dal suolo. Solo la salita più ripida, il punto più alto, la discesa più veloce e la miglior termica fanno una sosta automatica; gli altri restano etichette.',
+  hintRecords: 'I record sono calcolati dalla traccia stessa: correggere le cifre a mano non li cambia.',
   metaRecord: 'km {km}',
 }
 
