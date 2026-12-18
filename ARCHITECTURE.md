@@ -1158,7 +1158,7 @@ The interface and the texts drawn into the films and posters exist in **French**
   terrain, so the height follows sharper tiles an instant at a time. On the sample outing over the 12 presets: change of
   vertical speed per frame (max) 16,000–155,000 → under 3,000 m/s², shake 8–110 → under 2.5 m, terrain reads +5 %.
 - **Lead room and banking** (« Espace devant » `leadRoomPct`, 15 % by default, 0–40; « Inclinaison dans les virages » `bankDeg`,
-  3° by default, 0–10°; `camera.ts`, `computeCameraView`): both are part of the view, a pure function of the film time like the
+  0° by default in every preset (the picture stays level unless asked), 0–10°; `camera.ts`, `computeCameraView`): both are part of the view, a pure function of the film time like the
   rest (no state from frame to frame), and both scale with how fast the marker (lead room) and the camera's point of the
   track (bank) move, `motionShares` in `timeSmoothing.ts`: the progress gained over `MOTION_WINDOW_S` (2 s) centred on the
   film time, as a share of a flight's constant pace, so they ease to 0 into a stop, a pause or a shot instead of jumping.
@@ -2722,7 +2722,7 @@ exports) gets it from the terrain source of the settings.
   (free formats), priority in [0, 50) below waypoints and climbs (pass crossed > high and nearby summit > neighboring pass > hut >
   lake > waterfall / viewpoint / glacier > place). A place mapped as an area is measured to its bounding box (0 when crossed);
   places rank by `population` when tagged (3·log10 − 6, in [0, 10]), else city 9 > town 6 > village 3 > hamlet 0.
-  Deduplication by name within 1 km or inside the other's box, cap of the density's count (40 by default, see "Density") with `PLACE_SHARE` (25 %) of them kept for
+  Deduplication by name within 1 km or inside the other's box, cap of the density's count (15 by default, « Peu », see "Density") with `PLACE_SHARE` (25 %) of them kept for
   places when there are enough (also for the 3D labels), label "Nom · 1 653 m" for summits and passes.
 - **State** (`src/osm/store.ts`): `useLandmarkStore` driven by `syncLandmarks` from `LandmarkPanel`; the landmarks of all
   tracks are published to the 3D labels through `setLabelSource('osm', …)` (empty list when disabled). The panel list follows

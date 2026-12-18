@@ -66,7 +66,7 @@ export const DEFAULT_CAMERA: CameraSettings = {
   endingS: 0,
   orbitTurns: 1,
   leadRoomPct: 15,
-  bankDeg: 3,
+  bankDeg: 0,
 }
 
 const fillCameraDefaults = withDefaults(DEFAULT_CAMERA)
@@ -124,13 +124,13 @@ export interface CameraPreset {
 /** The default first, then from the lowest and closest to the highest, then the free camera. */
 export const CAMERA_PRESETS: readonly CameraPreset[] = [
   { id: 'chase', get name() { return t('camera.preset.chase') }, camera: DEFAULT_CAMERA },
-  { id: 'fast-drone', get name() { return t('camera.preset.fast-drone') }, camera: { ...DEFAULT_CAMERA, distance: 0.5, pitchDeg: 20, smoothing: 0.75, cameraSmoothingS: 1.5, bankDeg: 6 } },
-  { id: 'bird', get name() { return t('camera.preset.bird') }, camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 0.8, pitchDeg: 35, smoothing: 0.5, cameraSmoothingS: 1, bankDeg: 8 } },
+  { id: 'fast-drone', get name() { return t('camera.preset.fast-drone') }, camera: { ...DEFAULT_CAMERA, distance: 0.5, pitchDeg: 20, smoothing: 0.75, cameraSmoothingS: 1.5 } },
+  { id: 'bird', get name() { return t('camera.preset.bird') }, camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 0.8, pitchDeg: 35, smoothing: 0.5, cameraSmoothingS: 1 } },
   { id: 'helicopter', get name() { return t('camera.preset.helicopter') }, camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 1.3, pitchDeg: 25, smoothing: 1.5 } },
   { id: 'orbit', get name() { return t('camera.preset.orbit') }, camera: { ...DEFAULT_CAMERA, style: 'orbit', distance: 1.2, bankDeg: 0 } },
   { id: 'cinema', get name() { return t('camera.preset.cinema') }, camera: { ...DEFAULT_CAMERA, style: 'cinematic', smoothing: 2 } },
   { id: 'high-drone', get name() { return t('camera.preset.high-drone') }, camera: { ...DEFAULT_CAMERA, distance: 1.8, pitchDeg: 55, smoothing: 1.5 } },
-  { id: 'glider', get name() { return t('camera.preset.glider') }, camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 2, pitchDeg: 15, smoothing: 2.5, cameraSmoothingS: 5, bankDeg: 6 } },
+  { id: 'glider', get name() { return t('camera.preset.glider') }, camera: { ...DEFAULT_CAMERA, style: 'sway', distance: 2, pitchDeg: 15, smoothing: 2.5, cameraSmoothingS: 5 } },
   {
     id: 'balloon',
     get name() { return t('camera.preset.balloon') },
