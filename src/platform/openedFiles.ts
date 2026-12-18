@@ -1,6 +1,6 @@
 /**
- * Desktop: project files the system asks the app to open (double-click on a `.opnflvr`, « Ouvrir avec… », a file given
- * on the command line; on macOS also while the app runs). The Rust side (src-tauri/src/opened.rs) adds each path to the
+ * Desktop: project and track files the system asks the app to open (double-click on a `.opnflvr` or a `.gpx`, « Ouvrir
+ * avec… », a file given on the command line; on macOS also while the app runs). The Rust side (src-tauri/src/opened.rs) adds each path to the
  * fs scope and queues it; `takeOpenedFiles` drains the queue (once at start-up, then each time the event
  * `OPENED_FILES_EVENT` says the system sent more) and reads the files, which remember their path (`fileTargetOf`), so
  * « Enregistrer » writes them again in place. Nothing happens on the website.

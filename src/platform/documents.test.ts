@@ -245,11 +245,11 @@ describe('files opened by the system', () => {
     return { bridge, stop, emit: () => listener?.(), queue }
   }
 
-  it('reads the queued files once; the failing ones are reported, not opened', async () => {
-    const { bridge } = fakeBridge(['/a/Tour.opnflvr', '/a/cassé.opnflvr'], ['/a/cassé.opnflvr'])
+  it('reads the queued files once (projects and tracks); the failing ones are reported, not opened', async () => {
+    const { bridge } = fakeBridge(['/a/Tour.opnflvr', '/a/sortie.gpx', '/a/cassé.opnflvr'], ['/a/cassé.opnflvr'])
     const fail = vi.fn()
     const files = await takeOpenedFiles(fail, bridge, desktopScope)
-    expect(files.map((f) => f.name)).toEqual(['Tour.opnflvr'])
+    expect(files.map((f) => f.name)).toEqual(['Tour.opnflvr', 'sortie.gpx'])
     expect(fail).toHaveBeenCalledWith('cassé.opnflvr', 'Accès refusé')
     expect(await takeOpenedFiles(fail, bridge, desktopScope)).toEqual([])
   })

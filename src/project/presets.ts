@@ -111,23 +111,65 @@ function withOverlayContentOf(overlay: OverlaySettings, content: OverlaySettings
   return { ...overlay, title: opening, end, text: { ...overlay.text, text: content.text.text }, logos: content.logos.map((logo, i) => ({ ...(overlay.logos[i] ?? logo), image: logo.image })) }
 }
 
+/** A stored or imported preset: a name, settings, a known family (its values are checked when applied, `presetSettings`). */
+function isPreset(p: unknown): p is Preset {
+  if (p === null || typeof p !== 'object') return false
+  const { name, settings, scope } = p as Record<string, unknown>
+  return typeof name === 'string' && name !== '' && typeof settings === 'object' && settings !== null && (scope === undefined || (PRESET_SCOPES as readonly unknown[]).includes(scope))
+}
+
 function readPresets(storage: StorageLike | null): Preset[] {
   try {
     const raw: unknown = JSON.parse(storage?.getItem(PRESETS_STORAGE_KEY) ?? '[]')
     if (!Array.isArray(raw)) return []
-    return raw.filter(
-      (p): p is Preset =>
-        p !== null &&
-        typeof p === 'object' &&
-        typeof p.name === 'string' &&
-        p.name !== '' &&
-        typeof p.settings === 'object' &&
-        p.settings !== null &&
-        (p.scope === undefined || (PRESET_SCOPES as readonly unknown[]).includes(p.scope)),
-    )
+    return raw.filter(isPreset)
   } catch {
     return []
   }
+}
+
+/** Marker and version of a presets file (« Exporter les préréglages… »): any other JSON is refused. */
+export const PRESETS_FILE_KIND = 'openflyover-presets'
+export const PRESETS_FILE_VERSION = 1
+export const PRESETS_FILE_NAME = 'presets.openflyover.json'
+
+/** Every preset of `presets` as one file, to take them to another device. */
+export function serializePresets(presets: readonly Preset[]): string {
+  return JSON.stringify({ kind: PRESETS_FILE_KIND, version: PRESETS_FILE_VERSION, presets }, null, 2)
+}
+
+/** The valid presets of a presets file; throws, with a message for the user, on any other file (or a newer version). */
+export function parsePresetsFile(text: string): Preset[] {
+  let file: unknown
+  try {
+    file = JSON.parse(text)
+  } catch {
+    file = null
+  }
+  const { kind, version, presets } = (file ?? {}) as Record<string, unknown>
+  if (kind !== PRESETS_FILE_KIND || typeof version !== 'number' || version > PRESETS_FILE_VERSION || !Array.isArray(presets)) {
+    throw new Error(t('project.presets.notPresetsFile'))
+  }
+  return presets.filter(isPreset).map((p) => ({ ...p, name: normalizePresetName(p.name) })).filter((p) => p.name !== '')
+}
+
+/**
+ * Put `imported` in `store`. A preset with the name of one already there replaces it, as « Enregistrer » does with a
+ * name in use: `replaced` (the presets as they were) and `added` (the new names) let « Annuler » undo it.
+ */
+export function mergePresets(store: PresetStore, imported: readonly Preset[]): { added: string[]; replaced: Preset[]; stored: boolean } {
+  const kept = new Map(store.list().map((p) => [p.name, p]))
+  const added: string[] = []
+  const replaced: Preset[] = []
+  let stored = true
+  // the last of a name wins, as in the store
+  for (const preset of new Map(imported.map((p) => [p.name, p])).values()) {
+    const old = kept.get(preset.name)
+    if (old) replaced.push(old)
+    else added.push(preset.name)
+    stored = store.restore(preset) && stored
+  }
+  return { added, replaced, stored }
 }
 
 export function createPresetStore(storage: StorageLike | null): PresetStore {

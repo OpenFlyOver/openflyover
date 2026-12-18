@@ -178,9 +178,10 @@ export function CloudsLayer({ date, marker, nightFill, noise }: CloudsLayerProps
   const { frame } = useTerrainContext()
   const qualitySetting = useAppStore((s) => s.settings.clouds.quality)
   const exportQuality = useExportStore((s) => s.request?.quality ?? 'high')
+  const draft = useExportStore((s) => s.request?.draft === true)
   const exporting = useExportStore((s) => isExportBusy(s.phase))
-  // the export quality of the clouds: the one chosen by hand, else the tier of the export quality (qualityTier.ts)
-  const quality = effectiveRender(exportQuality, { quality: qualitySetting }).cloudsQuality
+  // the export quality of the clouds: the one chosen by hand, else the tier of the export quality (qualityTier.ts); a draft's tier always
+  const quality = effectiveRender(exportQuality, { quality: draft ? 'auto' : qualitySetting }).cloudsQuality
   const clock = useFilmClock()
   /**
    * resolution of the cloud pass in the preview (fraction of the canvas): full on a computer, so that the average of a

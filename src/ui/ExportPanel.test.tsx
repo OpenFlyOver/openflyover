@@ -94,6 +94,20 @@ describe('ExportPanel, « Vidéo »: what each output sets', () => {
     expect(video().textContent).toContain('la qualité de rendu ne compte pas')
   })
 
+  it('« Brouillon rapide » next to « Exporter la vidéo » for the video only, with its hint', async () => {
+    const { output, video } = await mount()
+    const draft = () => [...video().querySelectorAll('button')].find((b) => b.textContent === 'Brouillon rapide')
+    expect(draft()).toBeDefined()
+    // no track loaded: disabled like « Exporter la vidéo »
+    expect(draft()!.disabled).toBe(true)
+    expect(video().textContent).toContain('pour vérifier le cadrage, le rythme et les textes')
+    await act(async () => output('Séquence d’images PNG')!.click())
+    expect(draft()).toBeUndefined()
+    await act(async () => output('Habillage seul (fond transparent)')!.click())
+    expect(draft()).toBeUndefined()
+    expect(video().textContent).not.toContain('pour vérifier le cadrage')
+  })
+
   it('without any video encoder, hides « Encodage » and keeps the alert', async () => {
     device.videoEncoder = null
     const { video } = await mount()
