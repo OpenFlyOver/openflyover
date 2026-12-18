@@ -6,6 +6,7 @@ import { useT } from '../i18n'
 import { useHandViewStore } from '../scene/handView'
 import { create } from 'zustand'
 import { useAppStore } from '../state/store'
+import { ErrorBoundary } from './ErrorBoundary'
 import { Icon } from './icons'
 import { SafeZones, useSafeZonesStore } from './SafeZones'
 import { BOTTOM_SHEET_QUERY, frameRect, matchesQuery, phonePreviewHeight } from './shell'
@@ -122,14 +123,17 @@ export function Stage({ children }: { children?: ReactNode }) {
     >
       {/* `data-stage`: what the thumbnail looks for; its canvases and overlays fill it (`stage-frame`) */}
       <div className="stage-frame" data-stage="" style={rect ?? undefined}>
-        {viewStarted && (
+        {/* a crash of the 3D view or its overlay leaves the buttons and the messages over it */}
+        <ErrorBoundary zone>
+          {viewStarted && (
+            <Suspense>
+              <FlyoverCanvas />
+            </Suspense>
+          )}
           <Suspense>
-            <FlyoverCanvas />
+            <OverlayCanvas />
           </Suspense>
-        )}
-        <Suspense>
-          <OverlayCanvas />
-        </Suspense>
+        </ErrorBoundary>
         {rect && safeZones && <SafeZones aspect={aspectId} />}
       </div>
       {full && (

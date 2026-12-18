@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { isExportBusy, useExportStore } from '../export/store'
 import { useT } from '../i18n'
-import { useRegionStore } from '../osm/region'
+import { retryRegion, useRegionStore } from '../osm/region'
 import { hasOsmLandmarks, useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { useForestStatusStore } from '../scene/forestStatus'
 import { useGlacierStatusStore } from '../scene/glacierStatus'
 import { useWaterStatusStore } from '../scene/waterStatus'
+import { retryDelayMs, useRetryStore } from '../state/retry'
 import { useAppStore } from '../state/store'
 import { useWeatherStore, weatherShown } from '../weather/store'
 import { formatPercent } from './format'
@@ -103,6 +105,30 @@ function FetchChips() {
   const chips = [shown.weather && weather, shown.landmarks && landmarks, shown.region && region, shown.water && water, shown.forest && forest, shown.glacier && glacier].filter((c) => !!c)
   const { loading, failed } = layerNotices(chips)
   const failedTips = failed.map((chip) => chip.tip).join(' ')
+
+  // a fetch that failed does not stay so: asked again after a growing wait, and at once when the network comes back.
+  // Not while a film renders (it keeps what it started with). A layer asked again is loading, no longer failed: the wait
+  // grows only when it fails again, and starts over once nothing is failed nor loading.
+  const anyFailed = failed.length > 0
+  const anyLoading = loading.length > 0
+  const exporting = useExportStore((s) => isExportBusy(s.phase))
+  const tries = useRetryStore((s) => s.tries)
+  const inARow = useRef(0)
+  useEffect(() => {
+    if (!anyFailed && !anyLoading) inARow.current = 0
+    if (!anyFailed || exporting) return
+    const again = () => {
+      inARow.current += 1
+      retryRegion()
+      useRetryStore.setState((s) => ({ tries: s.tries + 1 }))
+    }
+    const timer = setTimeout(again, retryDelayMs(inARow.current))
+    addEventListener('online', again)
+    return () => {
+      clearTimeout(timer)
+      removeEventListener('online', again)
+    }
+  }, [anyFailed, anyLoading, exporting, tries])
   if (loading.length === 0 && failed.length === 0) return null
   return (
     <p className="flex min-w-0 items-center gap-3 overflow-hidden">

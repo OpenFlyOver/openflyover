@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import gpxText from './__fixtures__/two-segments.gpx?raw'
 import { buildFitActivity } from './__fixtures__/fit-activity'
-import { TRACK_COLORS, assignColors, importFile, importText, supportedExtension } from './index'
+import { MAX_TRACK_FILE_BYTES, TRACK_COLORS, assignColors, importFile, importText, supportedExtension } from './index'
 
 describe('TRACK_COLORS / assignColors', () => {
   it('cycles through the palette from colorIndex', () => {
@@ -66,6 +66,11 @@ describe('importFile', () => {
   it('rejects unsupported formats with a French message', async () => {
     await expect(importFile(new File(['x'], 'trace.tcx'))).rejects.toThrow('Format non supporté : .tcx')
     await expect(importFile(new File(['x'], 'sansextension'))).rejects.toThrow(/Format non supporté/)
+  })
+
+  it('refuses a track file over MAX_TRACK_FILE_BYTES unread, naming it and the limit', async () => {
+    const heavy = Object.defineProperty(new File([gpxText], 'raid.gpx'), 'size', { value: MAX_TRACK_FILE_BYTES + 1 })
+    await expect(importFile(heavy)).rejects.toThrow('« raid.gpx » trop lourd (65 Mo) : 64 Mo au plus.')
   })
 
   it('propagates parser errors', async () => {

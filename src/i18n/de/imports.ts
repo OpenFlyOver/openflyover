@@ -47,6 +47,7 @@ const messages: Messages['imports'] = {
   'chainError.needTwo': 'Zum Verketten sind mindestens zwei Tracks nötig.',
   'chainError.overlap': '„{a}“ und „{b}“ wurden zur selben Zeit aufgezeichnet: Sie lassen sich nicht verketten.',
   unsupported: 'Nicht unterstütztes Format: {shown} (unterstützte Formate: .gpx, .fit, .igc, .kml, .kmz)',
+  tooBig: '„{name}“ zu groß ({size} MB): höchstens {max} MB.',
 }
 
 export default messages
