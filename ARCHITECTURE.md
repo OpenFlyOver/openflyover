@@ -589,7 +589,7 @@ pointer (`appearance.css`).
   automatically in « Mes projets », see "Project"), undo / redo, "Ouvrir" (open, icon only; a single picker: `.opnflvr` / `.json` → project, anything else → track import,
   `routeOpenedFiles`; opening a project clears the history), "Enregistrer" (save); in the center the **output format** ("Libre" (free),
   16:9, 9:16, 1:1, 4:5, 21:9); on the right the language and "Exporter" (export), the only primary button of the shell, which opens
-  the export drawer and becomes "42 % · Annuler" (cancel) during an export. In the desktop app it is the title bar of the window
+  the export drawer and becomes "42 % · Annuler" (cancel) during an export. Meanwhile the side panel, the inspector and the timeline are `inert` (the export reads the settings and the film live) and look switched off (`shell-frame` in `ui/utilities.css`: dimmed and grey). In the desktop app it is the title bar of the window
   (see "Desktop application", « Title bar »): `data-tauri-drag-region` on the bar and on each of its empty containers (the attribute works only on the
   element that carries it), and `WindowButtons` after "Exporter" when `Platform.windowControls` exists (`btn-chrome-close`, `utilities.css`: red under the pointer).
 - **OpenFlyover menu** (`AppMenu.tsx`: `useAppMenu` builds the entries and their dialogs, `LogoMenu` is the button, `Menu` primitive): what is about the

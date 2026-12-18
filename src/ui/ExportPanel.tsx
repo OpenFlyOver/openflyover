@@ -874,6 +874,11 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
                 {t('export.panel.resume', { frame: resumeFrom + 1 })}
               </Button>
             )}
+            {resumeFrom === null && (
+              <Button size="sm" variant="primary" onClick={() => start()}>
+                {t('common.retry')}
+              </Button>
+            )}
             <Button size="sm" onClick={() => showDiagnostic(currentReport())}>
               {t('export.panel.diagnostic')}
             </Button>
