@@ -469,9 +469,13 @@ License: CC0 1.0. By AliceCassie, https://poly.pizza/m/j20srJUjpB, licence https
 
 License: CC0 1.0. By iPoly3D, https://opengameart.org/content/lowpoly-light-plane, licence https://creativecommons.org/publicdomain/zero/1.0/. Modified: converted from Blender to glTF, animation removed, propeller turns with the phase, flat colours and outline added in the app.
 
-### 3D model « SquareFrameBicycle (Public Transport) » (public/models/bicycle.glb)
+### 3D model « 3D road bike » (public/models/road-bike.glb)
 
-License: CC0 1.0. By Quaternius, https://opengameart.org/content/lowpoly-public-transport, licence https://creativecommons.org/publicdomain/zero/1.0/. Modified: converted from Blender to glTF, wheels turn with the phase, flat colours and outline added in the app; the battery and the bags are made in code.
+License: CC BY 4.0. By jamielynne69, https://sketchfab.com/3d-models/3d-road-bike-43860f8a9f174cb9b9cc15a3f6786fbf, licence https://creativecommons.org/licenses/by/4.0/. Modified: levelled, scaled to metres, wheels split out so they turn, texture replaced by three flat colours, simplified from 80 917 to 7 865 triangles; flat colours and outline added in the app.
+
+### 3D model « Low poly bicycle » (public/models/touring-bike.glb)
+
+License: CC BY 4.0. By takeawalk, https://sketchfab.com/3d-models/low-poly-bicycle-0f35b95712d44704a5521829a5ebdb42, licence https://creativecommons.org/licenses/by/4.0/. Modified: scaled to metres, wheels split out so they turn, spokes and hubs added; flat colours and outline added in the app, the battery and the bags are made in code.
 
 ### 3D model « Bicycle (Public Transport) » (public/models/bicycle-round.glb)
 
