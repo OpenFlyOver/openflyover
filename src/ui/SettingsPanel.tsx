@@ -33,7 +33,7 @@ import { useWeatherStore, weatherSeriesOf } from '../weather/store'
 import { NightSettings } from './NightSettings'
 import { PanelKeys } from './KeyControls'
 import { InfoTip, ModeGate, PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
-import { GREENERY_RANGE, IMAGERY_GRADING_RANGE, type ImageryGrading } from '../terrain/imageryGradingShader'
+import { GREENERY_RANGE, IMAGERY_GRADING_RANGE, type ImageryGrading } from '../terrain/imageryGrading'
 import { formatEv, formatNumber, formatPercent, formatShort } from './format'
 import { Button, Checkbox, DateField, Radio, RadioGroup, Select, Slider, Switch } from './primitives'
 

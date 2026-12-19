@@ -1,6 +1,7 @@
 # Desktop installers (Tauri) for Windows, macOS and Linux.
-# Manual run: installers as workflow artifacts. Tag v*: the same, plus a GitHub Release published once the three
-# systems are built (created as a draft first, so the jobs upload to one release and it never shows half empty).
+# Manual run: installers as workflow artifacts. Tag v*: the same, plus a GitHub Release published once Windows and Linux
+# are built (created as a draft first, so the jobs upload to one release and it never shows half empty); macOS does not
+# hold it back.
 # Signing is optional: without the secrets (see docs/installers.md) the installers are built unsigned.
 # The same goes for the update key (secret TAURI_SIGNING_PRIVATE_KEY): with it the build also makes the signed update
 # packages and latest.json, which « Rechercher une mise à jour » reads; without it the app is built without that feature.
@@ -50,6 +51,9 @@ jobs:
 
     runs-on: ${{ matrix.platform }}
     timeout-minutes: 60
+    # GitHub's macOS runners often wait or time out: macOS never holds the release back, re-run its job once they answer
+    # (it uploads to the same release and adds its entry to latest.json)
+    continue-on-error: ${{ matrix.platform == 'macos-latest' }}
     permissions:
       contents: write # uploads the installers to the release
 
@@ -166,10 +170,11 @@ jobs:
           # tag push only: empty on a manual run, which builds without a release
           releaseId: ${{ needs.release.outputs.id }}
 
-  # tag only: publish the release once every system uploaded its installers (a failed build leaves it as a draft)
+  # tag only: publish the release once Windows and Linux uploaded their installers (a failed build of either leaves it
+  # as a draft; macOS may come later)
   publish:
     needs: [release, build]
-    if: github.ref_type == 'tag'
+    if: ${{ github.ref_type == 'tag' && !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # publishes the release

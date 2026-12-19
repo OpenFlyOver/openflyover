@@ -44,7 +44,7 @@ import { DEFAULT_CLOUDS } from '../weather/sceneClouds'
 import type { CloudSettings } from '../weather/sceneClouds'
 import { DEFAULT_WEATHER_SCENE } from '../weather/sceneWeather'
 import { DEFAULT_DEM_CLEAN } from '../terrain/demClean'
-import { IGN_IMAGERY_GRADING, imageryGradingForSource, type ImageryGrading } from '../terrain/imageryGradingShader'
+import { IGN_IMAGERY_GRADING, imageryGradingForSource, type ImageryGrading } from '../terrain/imageryGrading'
 import type { WeatherSceneSettings } from '../weather/sceneWeather'
 
 export interface Settings {
