@@ -57,9 +57,11 @@ Settings › Actions › General › « Allow GitHub Actions to create and appro
 - After *Run workflow* or a tag: *Actions* › the workflow run › at the bottom, *Artifacts* (one zip file per
   installer, kept 90 days).
 - After a tag, in addition: *Releases*, the release `OpenFlyover v1.0.0` with all the installers, **published
-  automatically** once the three systems are built (public on a public repository). While the builds run, it stays
-  a draft that only the repository owner can see; if one system fails, it stays a draft: re-run the failed job
-  (*Re-run failed jobs*), which publishes it at the end, or publish it by hand (*Edit* › *Publish release*).
+  automatically** once Windows and Linux are built (public on a public repository). While the builds run, it stays
+  a draft that only the repository owner can see; if Windows or Linux fails, it stays a draft: re-run the failed job
+  (*Re-run failed jobs*), which publishes it at the end, or publish it by hand (*Edit* › *Publish release*). macOS
+  never holds it back (GitHub macOS runners often wait or time out): re-run its job later, it adds the .dmg and its
+  latest.json entry to the same release.
 
 ## Without a certificate (current situation)
 

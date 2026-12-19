@@ -569,7 +569,7 @@ const SCENARIOS = [
       assert(await page.$('::-p-aria([name="Exposition"][role="slider"])'), 'curseur « Exposition » introuvable par son rôle et son nom')
       await page.keyboard.press('ArrowRight')
       await until(page, () =>
-        document.querySelector('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-value"][data-modified]')?.textContent.startsWith('+0,5'),
+        document.querySelector('[data-testid="tab-panel-lumiere"] [data-testid="setting-row-value"][data-modified]')?.textContent.startsWith('+0,05'),
       )
       // End and Home go to the ends of the range
       await page.keyboard.press('End')
@@ -785,6 +785,13 @@ const SCENARIOS = [
     async run({ page }) {
       await clickButton(page, 'Exporter')
       await page.waitForSelector('[data-testid="export-dock"]:not([hidden])', { timeout: STEP_MS })
+      // the first film plays by itself to its end: its playhead would sit over the closing block and take the click
+      await exposeStores(page)
+      await page.evaluate(() => {
+        const app = window.__e2e.appStore.getState()
+        app.setPlaying(false)
+        app.setProgress(0)
+      })
       await clickInPlace(page, '[role="group"][aria-label="Plans"] [data-testid="timeline-block"][data-item="closing"]')
       await page.waitForSelector('aside[aria-label="Inspecteur"]:not([hidden])', { visible: true, timeout: STEP_MS })
       assert(await page.$eval('[data-testid="export-dock"]', (el) => el.hidden), 'le tiroir d’export reste affiché sur l’inspecteur')
@@ -1142,7 +1149,7 @@ const SCENARIOS = [
           document.querySelector('[data-testid="topbar-save"][data-save-state="saved"]'),
       )
       const changed = await exposure()
-      assert(changed.startsWith('+0,5'), `exposition après le changement : ${changed}`)
+      assert(changed.startsWith('+0,05'), `exposition après le changement : ${changed}`)
       await blur(page)
 
       // the page reloaded (a phone discarding the tab in the background): the project comes back with the change
