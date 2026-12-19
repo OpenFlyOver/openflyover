@@ -1,6 +1,6 @@
 [package]
 name = "openflyover"
-version = "1.1.1"
+version = "1.1.2"
 description = "Films de survol 3D à partir de traces GPX, FIT, IGC ou KML"
 license = "MIT"
 edition = "2021"

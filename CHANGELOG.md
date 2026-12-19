@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## 1.1.2 (December 2026)
+
+- **Dependencies of the app updated**, security fixes included: the list is in the commits since 1.1.1.
+
 ## 1.1.1 (December 2026)
 
 - **New 3D bikes at real scale**: a road bike for « Cycliste », a touring bike for « Bikepacking » and « Vélo
