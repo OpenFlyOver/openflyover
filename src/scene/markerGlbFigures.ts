@@ -273,7 +273,6 @@ function addPart(parent: Object3D, name: string, color: string, geometry: Buffer
 const across = (radius: number, length: number) => new CylinderGeometry(radius, radius, length, 20).rotateZ(Math.PI / 2)
 
 const BOTTOM_BRACKET = new Vector3(0, 0.15, 0.75)
-const FRAME_FRONT = new Vector3(0, 1.15, -1.05)
 const REAR_AXLE = new Vector3(0, 0, 2.25)
 const STEEL = '#9aa0a6'
 const DARK = '#2b2d30'
@@ -325,51 +324,70 @@ function addBikeParts(model: Group): void {
   }
 }
 
-/** « SquareFrameBicycle » (Quaternius, CC0): the frame in the colour of the track, the wheels and saddle dark; it faces -Z in its file. */
-const ROAD_BIKE: Omit<VehicleSpec, 'stand'> = {
-  file: 'models/bicycle.glb',
-  main: 'Material.001',
-  length: 2.4,
-  yaw: Math.PI,
-  spin: [{ match: /Wheel/, axis: 'y', turns: 2.5 }],
-  extras: addBikeParts,
-  colors: { 'Material.001': '#c8372d', 'Material.002': DARK, 'Material.003': '#1f2022' },
-}
+/**
+ * The bikes are 1.75 m long, at the scale of the walkers (`MODEL_HEIGHT`). « 3D road bike » (jamielynne69, CC BY 4.0) and
+ * « Low poly bicycle » (takeawalk, CC BY 4.0) were prepared for the app: in metres, facing +Z, wheels apart (`FrontWheel`,
+ * `BackWheel`, axle along X), flat materials Frame, Dark and Light; the road bike simplified, the other given spokes.
+ */
+const BIKE_LENGTH = 1.75
+const BIKE_WHEELS: Spinner = { match: /Wheel/, axis: 'x', turns: 2.5 }
 
-export const roadBike = (stand: () => MarkerModel): MarkerModel => createVehicle({ ...ROAD_BIKE, stand })
-
-/** « Bicycle » (same pack), a rounder frame on fat tyres. */
-export const mountainBike = (stand: () => MarkerModel): MarkerModel =>
+export const roadBike = (stand: () => MarkerModel): MarkerModel =>
   createVehicle({
-    ...ROAD_BIKE,
-    file: 'models/bicycle-round.glb',
-    main: 'Bike',
-    spin: [{ match: /Wheel/, axis: 'y', turns: 2.5, thick: 2.4 }],
-    colors: { Bike: '#2f7d4a', Wheel: DARK, 'Material.003': '#1f2022' },
+    file: 'models/road-bike.glb',
+    main: 'Frame',
+    length: BIKE_LENGTH,
+    yaw: 0,
+    spin: [BIKE_WHEELS],
+    colors: { Frame: '#c8372d', Dark: '#1f2022', Light: '#9c845c' },
     stand,
   })
 
-/** The road bike with a battery along the down tube. */
+/** The touring bike: its frame in the colour of the track, `extras` adds what makes it electric or loaded. */
+const TOURING_BIKE: Omit<VehicleSpec, 'stand'> = {
+  file: 'models/touring-bike.glb',
+  main: 'Frame',
+  length: BIKE_LENGTH,
+  yaw: 0,
+  spin: [BIKE_WHEELS],
+  colors: { Frame: '#c8372d', Dark: '#1f2022', Light: STEEL },
+}
+/** Bottom bracket and top of the down tube of the touring bike, in metres. */
+const TOURING_BOTTOM_BRACKET = new Vector3(0, 0.25, -0.2)
+const TOURING_HEAD = new Vector3(0, 0.775, 0.37)
+
+/** The touring bike with a battery along the down tube. */
 export const electricBike = (stand: () => MarkerModel): MarkerModel =>
   createVehicle({
-    ...ROAD_BIKE,
+    ...TOURING_BIKE,
     extras(model) {
-      addBikeParts(model)
-      const tube = FRAME_FRONT.clone().sub(BOTTOM_BRACKET)
-      addPart(model, 'Battery', '#59616a', new BoxGeometry(0.34, 0.3, 1.3), BOTTOM_BRACKET.clone().addScaledVector(tube, 0.48), tube)
+      const tube = TOURING_HEAD.clone().sub(TOURING_BOTTOM_BRACKET)
+      addPart(model, 'Battery', '#59616a', new BoxGeometry(0.07, 0.06, 0.3), TOURING_BOTTOM_BRACKET.clone().addScaledVector(tube, 0.48), tube)
     },
     stand,
   })
 
-/** The road bike with a saddle bag, a frame bag and a roll on the handlebar. */
+/** The touring bike with a saddle bag, a frame bag and a roll on the handlebar. */
 export const bikepackingBike = (stand: () => MarkerModel): MarkerModel =>
   createVehicle({
-    ...ROAD_BIKE,
+    ...TOURING_BIKE,
     extras(model) {
-      addBikeParts(model)
-      addPart(model, 'BagSaddle', '#6b5a43', new BoxGeometry(0.5, 0.5, 1.0), new Vector3(0, 1.55, 2.05))
-      addPart(model, 'BagFrame', '#4c5a44', new BoxGeometry(0.24, 0.8, 1.1), new Vector3(0, 0.95, 0.2))
-      addPart(model, 'BagRoll', '#6b5a43', across(0.22, 1.5), new Vector3(0, 1.98, -1.6))
+      addPart(model, 'BagSaddle', '#6b5a43', new BoxGeometry(0.1, 0.1, 0.2), new Vector3(0, 0.76, -0.38))
+      addPart(model, 'BagFrame', '#4c5a44', new BoxGeometry(0.045, 0.16, 0.3), new Vector3(0, 0.6, 0))
+      addPart(model, 'BagRoll', '#6b5a43', across(0.05, 0.36), new Vector3(0, 0.88, 0.44))
     },
+    stand,
+  })
+
+/** « Bicycle » (Quaternius, CC0), a round frame on fat tyres; it faces -Z in its file. */
+export const mountainBike = (stand: () => MarkerModel): MarkerModel =>
+  createVehicle({
+    file: 'models/bicycle-round.glb',
+    main: 'Bike',
+    length: BIKE_LENGTH,
+    yaw: Math.PI,
+    spin: [{ match: /Wheel/, axis: 'y', turns: 2.5, thick: 2.4 }],
+    extras: addBikeParts,
+    colors: { Bike: '#2f7d4a', Wheel: DARK, 'Material.003': '#1f2022' },
     stand,
   })
