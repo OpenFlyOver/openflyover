@@ -1,6 +1,6 @@
 import { CAMERA_PRESETS } from '../flyover/cameraSettings'
 import { useAppStore } from '../state/store'
-import { imageryGradingForSource } from '../terrain/imageryGradingShader'
+import { imageryGradingForSource } from '../terrain/imageryGrading'
 import { getSettingsHistory } from './history'
 
 /** The source with the 10 m photos: pretty from afar, so choosing it puts the camera in the « Satellite » view (and says so under the picker). */
