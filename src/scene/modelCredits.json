@@ -77,19 +77,31 @@
     "modifications": "converted from Blender to glTF, animation removed, propeller turns with the phase, flat colours and outline added in the app"
   },
   {
-    "id": "bicycle",
-    "title": "SquareFrameBicycle (Public Transport)",
-    "author": "Quaternius",
-    "license": "CC0 1.0",
-    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "sourceUrl": "https://opengameart.org/content/lowpoly-public-transport",
-    "file": "models/bicycle.glb",
+    "id": "road-bike",
+    "title": "3D road bike",
+    "author": "jamielynne69",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://sketchfab.com/3d-models/3d-road-bike-43860f8a9f174cb9b9cc15a3f6786fbf",
+    "file": "models/road-bike.glb",
     "figures": [
-      "cycliste",
+      "cycliste"
+    ],
+    "modifications": "levelled, scaled to metres, wheels split out so they turn, texture replaced by three flat colours, simplified from 80 917 to 7 865 triangles; flat colours and outline added in the app"
+  },
+  {
+    "id": "touring-bike",
+    "title": "Low poly bicycle",
+    "author": "takeawalk",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://sketchfab.com/3d-models/low-poly-bicycle-0f35b95712d44704a5521829a5ebdb42",
+    "file": "models/touring-bike.glb",
+    "figures": [
       "vae",
       "bikepacking"
     ],
-    "modifications": "converted from Blender to glTF, wheels turn with the phase, flat colours and outline added in the app; the battery and the bags are made in code"
+    "modifications": "scaled to metres, wheels split out so they turn, spokes and hubs added; flat colours and outline added in the app, the battery and the bags are made in code"
   },
   {
     "id": "bicycle-round",
