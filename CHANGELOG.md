@@ -3,6 +3,13 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## 1.1.1 (December 2026)
+
+- **New 3D bikes at real scale**: a road bike for « Cycliste », a touring bike for « Bikepacking » and « Vélo
+  électrique » (with its bags or battery). All four bikes are 1.75 m long, the size of the walkers. Models by
+  jamielynne69 and takeawalk (CC BY 4.0), credited in the film.
+- **Releases no longer wait for macOS**: the installers are published once Windows and Linux are built.
+
 ## 1.1.0 (December 2026)
 
 - **A first film with no decision**: a track gets a Standard film (1 min) that plays by itself; Short, Standard and Long
