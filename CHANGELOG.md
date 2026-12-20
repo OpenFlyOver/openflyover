@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The terrain shows again on phones with the atmosphere on**: the haze computed the view ray from the far plane,
+  which phone GPUs turned into NaN, and the whole terrain was drawn black.
+
 ## 1.1.1 (December 2026)
 
 - **New 3D bikes at real scale**: a road bike for « Cycliste », a touring bike for « Bikepacking » and « Vélo
