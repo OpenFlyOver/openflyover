@@ -3,7 +3,7 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
-## Unreleased
+## 1.1.2 (December 2026)
 
 - **The terrain shows again on phones with the atmosphere on**: the haze computed the view ray from the far plane,
   which phone GPUs turned into NaN, and the whole terrain was drawn black.
