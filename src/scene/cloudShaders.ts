@@ -116,8 +116,8 @@ export function patchExactLogDepth(source: string): string {
   return source.replace(
     LOG_DEPTH_TO_VIEW,
     (original) => `#ifdef USE_LOGARITHMIC_DEPTH_BUFFER
-  vec4 farPoint = inverseProjectionMatrix * vec4(uv * 2.0 - 1.0, 1.0, 1.0);
-  vec3 viewRay = farPoint.xyz / farPoint.w;
+  vec4 nearPoint = inverseProjectionMatrix * vec4(uv * 2.0 - 1.0, -1.0, 1.0);
+  vec3 viewRay = nearPoint.xyz / nearPoint.w;
   vec3 viewPosition = viewRay * (-(exp2(depth * log2(cameraFar + 1.0)) - 1.0) / viewRay.z);
   #else
   ${original}
