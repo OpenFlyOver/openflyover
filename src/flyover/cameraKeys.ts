@@ -50,6 +50,9 @@ export function keyedCamera(camera: CameraSettings, keys: readonly FilmCameraKey
 /** Pose of a keyframe, without its place (`FilmCameraKey`). */
 export type KeyFraming = Required<Pick<FilmCameraKey, 'distance' | 'pitchDeg' | 'headingOffsetDeg' | 'aimRightM' | 'aimAheadM'>>
 
+/** The settings of the « Caméra » panel a key holds: changed on a key, they change the key (the others are the film's). */
+export const KEY_SETTINGS = ['distance', 'pitchDeg', 'headingOffsetDeg'] as const satisfies readonly (keyof KeyFraming)[]
+
 export const keyFraming = (k: FilmCameraKey): KeyFraming => ({
   distance: k.distance,
   pitchDeg: k.pitchDeg,

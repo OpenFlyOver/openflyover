@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { act } from 'react'
-import { addStop } from '../film/timeline'
+import { addCameraKey, addStop } from '../film/timeline'
+import { filmClockFor } from '../film/clock'
+import { editFilm, getFilmSource } from '../scene/usePacing'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { maintainerOuting } from '../flyover/__fixtures__/maintainerOuting'
@@ -239,6 +241,32 @@ describe('CameraPanel: « Mouvement » and « Hauteur »', () => {
       expect(host.querySelector('[data-testid="camera-height-name"]')!.textContent, name).toBe(name)
       expect(camera(), name).toEqual({ ...before, distance, pitchDeg })
     }
+    act(() => root.unmount())
+  })
+
+  it('on a camera key, « Hauteur » changes that key and not the camera of the film; away from it, the film', async () => {
+    const { host, root } = await mount(timed, 60)
+    const before = camera()
+    const key = () => useAppStore.getState().settings.film.cameraKeys[0]
+    const press = (name: string) =>
+      act(async () => {
+        heightThumb(host).focus()
+        heightThumb(host).dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }))
+      })
+    await act(async () => {
+      editFilm((f) => addCameraKey(f, 2500, { distance: 3, pitchDeg: 35, headingOffsetDeg: 0, aimRightM: 0, aimAheadM: 0 }))
+      const clock = filmClockFor(getFilmSource())
+      useAppStore.getState().setProgress(clock.progressAtTime(clock.cameraKeys[0].timeS), clock.cameraKeys[0].timeS)
+    })
+    // the panel shows the framing of the key
+    expect(host.querySelector('[data-testid="camera-height-name"]')!.textContent).toBe('Avion')
+    await press('Home')
+    expect(key()).toMatchObject({ distance: 0.5, pitchDeg: 20 })
+    expect(camera()).toEqual(before)
+    await act(async () => useAppStore.getState().setProgress(0, 0))
+    await press('End')
+    expect(key()).toMatchObject({ distance: 0.5, pitchDeg: 20 })
+    expect(camera()).toEqual({ ...before, distance: 4, pitchDeg: 85 })
     act(() => root.unmount())
   })
 

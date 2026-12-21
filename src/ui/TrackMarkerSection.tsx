@@ -1,6 +1,9 @@
 import { useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { junctionsM } from '../film/markerKeys'
+import { KEY_SETTINGS, junctionsM, withKey } from '../film/markerKeys'
+import { useMediaStore } from '../film/media'
+import { updateMarkerKey } from '../film/timeline'
+import { splitPatch } from './keyPatch'
 import { t as translate, useT } from '../i18n'
 import { TRACK_COLOR_MODES, TRACK_METRICS, hasMetric } from '../flyover/trackColor'
 import type { TrackMetric } from '../flyover/trackColor'
@@ -50,7 +53,7 @@ import type {
   TrackTailSettings,
 } from '../scene/markerSettings'
 import type { SettingPath } from '../project/apply'
-import { addJunctionMarkerKeys, useFilmSequence, useFilmTrack } from '../scene/usePacing'
+import { addJunctionMarkerKeys, editFilm, useFilmClock, useFilmSequence, useFilmTrack, useKeyHere } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { appliedSmoothingM } from '../flyover/smooth'
 import { formatDistance, formatPercent, formatShort } from './format'
@@ -531,7 +534,12 @@ function AccentColorRow({ value, onChange }: { value: string; onChange(color: st
  */
 export function MarkerSection({ hidden }: { hidden: boolean }) {
   const t = useT()
-  const marker = useAppStore((s) => s.settings.marker)
+  const settings = useAppStore((s) => s.settings.marker)
+  const media = useMediaStore((s) => s.table)
+  const clock = useFilmClock()
+  // on a marker key, the section shows the look of that key and changes it
+  const keyHere = useKeyHere(clock, clock.markerKeys)
+  const marker = keyHere ? withKey(settings, keyHere, (imageId) => media[imageId]?.data ?? '') : settings
   const markerValue = useAppStore((s) => s.settings.markerValue)
   const id = useId()
   const setSetting = useAppStore((s) => s.setSetting)
@@ -542,7 +550,11 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
   const filmTrack = useFilmTrack()
   const sequence = useFilmSequence()
   const junctions = useMemo(() => junctionsM(filmTrack, sequence?.cutsM).length, [filmTrack, sequence])
-  const updateMarker = (patch: Partial<MarkerSettings>) => setSetting('marker', { ...marker, ...patch })
+  const updateMarker = (patch: Partial<MarkerSettings>) => {
+    const { onKey, onFilm } = splitPatch(patch, keyHere ? KEY_SETTINGS : [])
+    if (keyHere && onKey) editFilm((f) => ({ film: updateMarkerKey(f, keyHere.id, onKey) }), { step: false })
+    if (onFilm) setSetting('marker', { ...settings, ...onFilm })
+  }
   const trackColor = firstTrack?.color ?? '#ffffff'
   const activityFigure = figureOfActivity(firstTrack?.activityType)
   const figurine = marker.kind === 'figurine'

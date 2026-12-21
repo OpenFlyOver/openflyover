@@ -37,6 +37,18 @@ export interface FilmMarkerKey {
 /** What a key holds as its look: a key is added with the one in effect, so adding it changes nothing on screen. */
 export type MarkerKeyLook = Pick<FilmMarkerKey, 'kind' | 'figure' | 'imageId' | 'color' | 'figureColor' | 'size' | 'ballStyle' | 'shape' | 'animated'>
 
+/** The settings of the « Marqueur » panel a key holds: changed on a key, they change the key (the picture and the others are the film's). */
+export const KEY_SETTINGS = [
+  'kind',
+  'figure',
+  'color',
+  'figureColor',
+  'size',
+  'ballStyle',
+  'shape',
+  'animated',
+] as const satisfies readonly (keyof MarkerKeyLook)[]
+
 /**
  * The look of `key` as stored (its own colours and size stay unset when it has none), else the shape and figure of the
  * `base` settings with colours and size unset: they keep following the « Marqueur » panel.
