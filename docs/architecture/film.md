@@ -205,16 +205,19 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   région" (highlight the region) in the shot inspector, under "Hauteur de départ" (start height), "Hauteur de fin" for
   the closing; `highlight`, off by default: no Overpass request and an unchanged framing for every film saved before,
   the user opts in): while the opening or the closing highlights it (`highlightsRegion`), `RegionHighlight` calls
-  `syncRegion` with the first track's box and the place chosen (`src/osm/region.ts`: one Overpass `is_in` request for
-  the areas around the centre of the box, tags and box only: admin levels 4 to 6, `boundary=national_park` /
+  `syncRegion` with the first track's box and the place chosen (`src/osm/region.ts`). The region comes from Nominatim
+  (`src/osm/nominatim.ts`), in about a second: `regionId` of the first shot that highlights (`filmRegionId`;
+  `setFilmPlace` writes both shots: one place per film, one region in the store) while it contains the track
+  (`regionOutline`), else the automatic choice (`automaticRegion`, `autoId`): the smallest administrative area around
+  the centre of the box that contains the box and is at least 5 times larger, a county (département) then a state
+  (région), one request each. The server sends the outline already simplified; it is capped at 2,000 points and
+  cached like the landmarks. When Nominatim fails, Overpass gives the same region (`overpassRegion`: `chooseRegion`
+  among the areas, then the full geometry of the chosen one, rings stitched with `stitchRings`). The places offered
+  in « Région » still come from Overpass, in one `is_in` request (admin levels 4 to 6, `boundary=national_park` /
   `protected_area`, `leisure=nature_reserve`, `place=island`, `natural=mountain_range`, relations and closed ways;
-  those containing the whole box, smallest first, are offered in « Région » (`containingRegions`, store `candidates`,
-  published as soon as this query answers, before the geometry);
-  `regionId` of the first shot that highlights (`filmRegionId`; `setFilmPlace` writes both shots: one place per film,
-  one region in the store), else the automatic choice, unchanged: the smallest administrative boundary that contains
-  the track's box and is at least 5 times larger (`chooseRegion`, `autoId`); a saved place no longer offered falls
-  back to it. Then the geometry of the chosen area only, rings stitched with `stitchRings` (a closed way is one ring)
-  and simplified to 2,000 points, same cache as the landmarks and the same queue, but with `urgent` set: both queries go before the ones still waiting (never before the one on the wire), so a film of several stages does not make the region wait behind every stage's landmarks, water, forests and glaciers); `FlyoverRig` and the export frame it
+  those containing the whole box, smallest first: `containingRegions`, store `candidates`): they are published when
+  that query answers and never hold the region back. The Overpass queries of the region are `urgent`: they go before
+  the ones still waiting (never before the one on the wire); `FlyoverRig` and the export frame it
   (`useRegionStore.frame`), and the camera is placed again when it arrives, except during a video export: the export
   holds the region it started with (`holdRegion`, none if it was still loading) and an answer arriving meanwhile is
   applied at its end, so neither the framing nor the highlight changes mid-film. No boundary, offline or a failed query

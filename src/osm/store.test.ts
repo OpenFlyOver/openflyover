@@ -258,7 +258,7 @@ describe('holdRegion', () => {
   const later = () => {
     let resolve: (r: RegionAnswer) => void = () => {}
     const fetch = vi.fn((_track: unknown, _id: string | null) => new Promise<RegionAnswer>((r) => (resolve = r)))
-    return { fetch, resolve: (r: AdminRegion | null) => resolve({ candidates: [], autoId: r?.id ?? null, region: r }) }
+    return { fetch, resolve: (r: AdminRegion | null) => resolve({ region: r, automatic: true }) }
   }
 
   it('keeps a region arriving during an export aside until it ends', async () => {
@@ -306,15 +306,37 @@ describe('holdRegion', () => {
     syncRegion(null, false)
   })
 
-  it('lists the places as soon as they are known, before the region geometry', () => {
+  it('lists the places when they are known, before the region or after it', async () => {
     syncRegion(null, false)
     const park: AdminCandidate = { type: 'relation', id: 9, kind: 'protege', level: NaN, name: 'Parc', bounds: box }
-    const fetch = vi.fn((_t: unknown, _id: string | null, _s: AbortSignal, onListed: (l: Omit<RegionAnswer, 'region'>) => void) => {
-      onListed({ candidates: [park], autoId: 'relation/9' })
-      return new Promise<RegionAnswer>(() => {})
+    let list: (candidates: AdminCandidate[]) => void = () => {}
+    let settle: (answer: RegionAnswer) => void = () => {}
+    const fetch = vi.fn((_t: unknown, _id: string | null, _s: AbortSignal, onListed: typeof list) => {
+      list = onListed
+      return new Promise<RegionAnswer>((r) => (settle = r))
     })
     syncRegion(box, true, null, fetch)
-    expect(useRegionStore.getState()).toMatchObject({ status: 'loading', candidates: [park], autoId: 'relation/9' })
+    settle({ region, automatic: true })
+    await flush()
+    expect(useRegionStore.getState()).toMatchObject({ status: 'ready', region, autoId: 'relation/1', candidates: [] })
+    list([park])
+    expect(useRegionStore.getState()).toMatchObject({ status: 'ready', region, candidates: [park] })
+    syncRegion(null, false)
+  })
+
+  it('keeps the places and the region arriving during an export, both applied when it ends', async () => {
+    syncRegion(null, false)
+    const park: AdminCandidate = { type: 'relation', id: 9, kind: 'protege', level: NaN, name: 'Parc', bounds: box }
+    const fetch = vi.fn(async (_t: unknown, _id: string | null, _s: AbortSignal, onListed: (candidates: AdminCandidate[]) => void) => {
+      onListed([park])
+      return { region, automatic: true }
+    })
+    holdRegion(true)
+    syncRegion(box, true, null, fetch)
+    await flush()
+    expect(useRegionStore.getState()).toMatchObject({ status: 'loading', candidates: [] })
+    holdRegion(false)
+    expect(useRegionStore.getState()).toMatchObject({ status: 'ready', region, candidates: [park] })
     syncRegion(null, false)
   })
 
@@ -417,71 +439,154 @@ describe('region candidates', () => {
   })
 })
 
-describe('fetchRegion and the Overpass queue', () => {
+describe('fetchRegion', () => {
   const box = { west: 6.7, south: 45.7, east: 6.9, north: 45.95 }
-  /** Savoie-like admin area around the box, with a square outer ring. */
-  const AREA = { west: 5.5, south: 45.0, east: 7.5, north: 46.5 }
-  const ring = [
-    { lon: AREA.west, lat: AREA.south },
-    { lon: AREA.east, lat: AREA.south },
-    { lon: AREA.east, lat: AREA.north },
-    { lon: AREA.west, lat: AREA.north },
-    { lon: AREA.west, lat: AREA.south },
+  /** Savoie-like department around the box, and its region around the department. */
+  const COUNTY = { west: 5.5, south: 45.0, east: 7.5, north: 46.5 }
+  const STATE = { west: 2, south: 44, east: 8, north: 47 }
+  const square = (b: typeof COUNTY) => [
+    [b.west, b.south],
+    [b.east, b.south],
+    [b.east, b.north],
+    [b.west, b.north],
+    [b.west, b.south],
   ]
+  /** A Nominatim place: relation `id` named `name`, of box and outline `b`. */
+  const place = (id: number, name: string, b: typeof COUNTY) => ({
+    osm_type: 'relation',
+    osm_id: id,
+    category: 'boundary',
+    type: 'administrative',
+    namedetails: { name },
+    boundingbox: [b.south, b.north, b.west, b.east].map(String),
+    geojson: { type: 'Polygon', coordinates: [square(b)] },
+  })
   const CANDIDATES = {
     elements: [
       {
         type: 'relation',
         id: 100,
-        tags: { boundary: 'administrative', admin_level: '4', name: 'Savoie' },
-        bounds: { minlat: AREA.south, minlon: AREA.west, maxlat: AREA.north, maxlon: AREA.east },
+        tags: { boundary: 'administrative', admin_level: '6', name: 'Savoie' },
+        bounds: { minlat: COUNTY.south, minlon: COUNTY.west, maxlat: COUNTY.north, maxlon: COUNTY.east },
       },
     ],
   }
+  const ring = square(COUNTY).map(([lon, lat]) => ({ lon, lat }))
   const GEOMETRY = { elements: [{ type: 'relation', id: 100, tags: { name: 'Savoie' }, members: [{ type: 'way', role: 'outer', geometry: ring }] }] }
 
-  /** Fake server: answers the region queries and the landmarks (empty), records the kind of each request in the order sent. */
-  function fakeServer() {
+  /**
+   * Fake servers, recording the kind of each request in the order sent: Nominatim answers `county` and `state`
+   * (« reverse ») and `picked` (« lookup »), or fails when `nominatimDown`; Overpass answers the areas, the geometry of
+   * relation 100 and the landmarks (empty), or fails when `overpassDown`.
+   */
+  function fakeServers(options: { county?: object; state?: object; picked?: object[]; nominatimDown?: boolean; overpassDown?: boolean } = {}) {
+    const { county = place(100, 'Savoie', COUNTY), state = place(200, 'Auvergne-Rhône-Alpes', STATE), picked = [] } = options
     const sent: string[] = []
-    const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
-      const query = String((init?.body as URLSearchParams).get('data'))
-      const kind = query.includes('is_in') ? 'region candidates' : query.includes('rel(100)') ? 'region geometry' : 'landmarks'
-      sent.push(kind)
+    const fetch = vi.fn(async (url: string, init?: RequestInit) => {
       await Promise.resolve()
-      const body = kind === 'region candidates' ? CANDIDATES : kind === 'region geometry' ? GEOMETRY : { elements: [] }
-      return new Response(JSON.stringify(body))
+      if (!init?.body) {
+        const { pathname, searchParams } = new URL(url)
+        const kind = pathname === '/lookup' ? 'lookup' : `reverse ${searchParams.get('zoom')}`
+        sent.push(kind)
+        if (options.nominatimDown) return new Response('', { status: 503 })
+        return new Response(JSON.stringify(kind === 'lookup' ? picked : kind === 'reverse 8' ? county : state))
+      }
+      const query = String((init.body as URLSearchParams).get('data'))
+      const kind = query.includes('is_in') ? 'areas' : query.includes('rel(100)') ? 'geometry' : 'landmarks'
+      sent.push(kind)
+      if (options.overpassDown) return new Response('', { status: 400 })
+      return new Response(JSON.stringify(kind === 'areas' ? CANDIDATES : kind === 'geometry' ? GEOMETRY : { elements: [] }))
     })
     const deps: OverpassDeps = { fetch: fetch as unknown as typeof globalThis.fetch, sleep: async () => {}, storage: null, now: () => 0 }
     return { sent, deps }
   }
+  const OUTLINE = [
+    [
+      [5.5, 45],
+      [7.5, 45],
+      [7.5, 46.5],
+      [5.5, 46.5],
+    ],
+  ]
 
   beforeEach(() => clearOverpassMemoryCache())
 
-  it('finds the region of a single track: the area around it and its simplified outline', async () => {
-    const { sent, deps } = fakeServer()
+  it('finds the region in one Nominatim request: the department around the track and its outline', async () => {
+    const { sent, deps } = fakeServers()
     const answer = await fetchRegion(box, null, undefined, undefined, deps)
-    expect(sent).toEqual(['region candidates', 'region geometry'])
-    expect(answer.autoId).toBe('relation/100')
-    expect(answer.candidates.map(candidateId)).toEqual(['relation/100'])
-    expect(answer.region).toMatchObject({ id: 'relation/100', name: 'Savoie', bounds: AREA })
-    expect(answer.region?.rings).toEqual([
-      [
-        [5.5, 45],
-        [7.5, 45],
-        [7.5, 46.5],
-        [5.5, 46.5],
-      ],
-    ])
+    expect(sent.filter((kind) => kind !== 'areas')).toEqual(['reverse 8'])
+    expect(answer).toEqual({ automatic: true, region: { id: 'relation/100', name: 'Savoie', bounds: COUNTY, rings: OUTLINE } })
   })
 
-  it('does not wait for the requests of every track: its two queries go right after the one on the wire', async () => {
-    const { sent, deps } = fakeServer()
+  it('takes the larger area when the department does not contain the track or is not 5 × larger', async () => {
+    const small = { west: 6.6, south: 45.6, east: 7.0, north: 46.0 }
+    for (const county of [place(100, 'Petit', small), place(100, 'Voisin', { ...COUNTY, east: 6.8 })]) {
+      const { sent, deps } = fakeServers({ county })
+      const answer = await fetchRegion(box, null, undefined, undefined, deps)
+      expect(sent.filter((kind) => kind !== 'areas')).toEqual(['reverse 8', 'reverse 5'])
+      expect(answer.region?.id).toBe('relation/200')
+    }
+  })
+
+  it('keeps the largest area containing the track when none is 5 × larger, none when no area contains it', async () => {
+    const small = { west: 6.6, south: 45.6, east: 7.0, north: 46.0 }
+    const kept = await fetchRegion(
+      box,
+      null,
+      undefined,
+      undefined,
+      fakeServers({ county: place(100, 'Petit', small), state: { error: 'Unable to geocode' } }).deps,
+    )
+    expect(kept.region?.id).toBe('relation/100')
+    const none = await fetchRegion(box, null, undefined, undefined, fakeServers({ county: { error: 'Unable to geocode' }, state: {} }).deps)
+    expect(none).toEqual({ region: null, automatic: true })
+  })
+
+  it('highlights the place picked while it contains the track, else the automatic region', async () => {
+    const park = { ...place(9, 'Parc', COUNTY), category: 'boundary', type: 'national_park' }
+    const picked = fakeServers({ picked: [park] })
+    expect(await fetchRegion(box, 'relation/9', undefined, undefined, picked.deps)).toMatchObject({
+      automatic: false,
+      region: { id: 'relation/9', name: 'Parc' },
+    })
+    expect(picked.sent.filter((kind) => kind !== 'areas')).toEqual(['lookup'])
+    const elsewhere = fakeServers({ picked: [place(9, 'Ailleurs', { west: 0, south: 40, east: 1, north: 41 })] })
+    expect(await fetchRegion(box, 'relation/9', undefined, undefined, elsewhere.deps)).toMatchObject({ automatic: true, region: { id: 'relation/100' } })
+  })
+
+  it('lists the places from Overpass, and finds the region without them when Overpass is down', async () => {
+    const onListed = vi.fn()
+    const up = fakeServers()
+    await fetchRegion(box, null, undefined, onListed, up.deps)
+    await flush()
+    expect(onListed.mock.calls[0][0].map(candidateId)).toEqual(['relation/100'])
+    onListed.mockClear()
+    clearOverpassMemoryCache()
+    const answer = await fetchRegion(box, null, undefined, onListed, fakeServers({ overpassDown: true }).deps)
+    await flush()
+    expect(answer.region?.id).toBe('relation/100')
+    expect(onListed).not.toHaveBeenCalled()
+  })
+
+  it('asks Overpass for the region when Nominatim is down: the areas, then the geometry of the chosen one', async () => {
+    const { sent, deps } = fakeServers({ nominatimDown: true })
+    const answer = await fetchRegion(box, null, undefined, undefined, deps)
+    expect(sent).toEqual(['reverse 8', 'areas', 'geometry'])
+    expect(answer).toEqual({ automatic: true, region: { id: 'relation/100', name: 'Savoie', bounds: COUNTY, rings: OUTLINE } })
+  })
+
+  it('fails when both servers are down', async () => {
+    await expect(fetchRegion(box, null, undefined, undefined, fakeServers({ nominatimDown: true, overpassDown: true }).deps)).rejects.toThrow()
+  })
+
+  it('does not wait for the requests of every track: the Overpass queries of the region go right after the one on the wire', async () => {
+    const { sent, deps } = fakeServers({ nominatimDown: true })
     // five tracks, as many landmark requests already queued (the first one is on the wire)
     const tracks = ['a', 'b', 'c', 'd', 'e'].map((id, i) => makeTrack(id, 6.7 + i * 0.1))
     const landmarks = tracks.map((track) => fetchTrackFeatures(track, undefined, deps))
     const region = fetchRegion(box, null, undefined, undefined, deps)
     await Promise.all([...landmarks, region])
     expect((await region).region?.id).toBe('relation/100')
-    expect(sent).toEqual(['landmarks', 'region candidates', 'region geometry', 'landmarks', 'landmarks', 'landmarks', 'landmarks'])
+    expect(sent.filter((kind) => !kind.startsWith('reverse'))).toEqual(['landmarks', 'areas', 'geometry', 'landmarks', 'landmarks', 'landmarks', 'landmarks'])
   })
 })
