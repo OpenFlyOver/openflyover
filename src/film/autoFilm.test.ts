@@ -72,6 +72,14 @@ describe('autoFilmSettings', () => {
     }
   })
 
+  it('ends the opening title before the opening shot does, unless the user placed it', () => {
+    for (const id of AUTO_FILM_IDS) {
+      const s = autoFilmSettings(DEFAULT_SETTINGS, id, single)
+      expect(s.overlay.title.window?.startS).toBe(0)
+      expect(s.overlay.title.window?.endS).toBeCloseTo(s.film.opening.durationS * 0.6)
+    }
+  })
+
   it('never touches what the user wrote or placed by hand', () => {
     const own: Settings = {
       ...DEFAULT_SETTINGS,

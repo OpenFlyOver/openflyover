@@ -389,10 +389,9 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
     },
   })
   const imported = outcome.tracks
-  // its film is made and played at once: « Standard », the marker of the activity read from the file, « Annuler » in the message
+  // its film is made at once and stays paused: « Standard », the marker of the activity read from the file, « Annuler » in the message
   const fastClouds = usePreferences.getState().uiMode === 'debutant'
-  if (first && imported.length > 0 && applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), fastClouds }))
-    useAppStore.getState().setPlaying(true)
+  if (first && imported.length > 0) applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), fastClouds })
   if (followEachOther(imported)) {
     showUntilTracksChange({
       kind: 'info',
