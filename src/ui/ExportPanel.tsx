@@ -256,13 +256,13 @@ function DockHead({ id, modified, busy, onClose }: { id: string; modified?: (key
  */
 function ExportProgress() {
   const t = useT()
-  const { phase, frame, frameCount, etaS, tiles } = useExportStore(
-    useShallow((s) => ({ phase: s.phase, frame: s.frame, frameCount: s.frameCount, etaS: s.etaS, tiles: s.tiles })),
+  const { phase, frame, frameCount, etaS, msPerFrame, tiles } = useExportStore(
+    useShallow((s) => ({ phase: s.phase, frame: s.frame, frameCount: s.frameCount, etaS: s.etaS, msPerFrame: s.msPerFrame, tiles: s.tiles })),
   )
   // the tiles of the film fetched before its first frame (`export/tilePreload.ts`)
   const preloading = phase === 'rendering' && frame === 0 && tiles !== null && tiles.total > 0
-  // the pace of the remaining time (all the time spent since the first frame): the two figures of the line agree
-  const secondsPerImage = etaS !== null && frameCount > frame ? etaS / (frameCount - frame) : null
+  // the pace of the remaining time: the two figures of the line agree
+  const secondsPerImage = etaS !== null && msPerFrame !== null && frameCount > frame ? msPerFrame / 1000 : null
   // time since « Exporter » (this line is mounted with the export), one tick a second
   const [since] = useState(() => performance.now())
   const [now, setNow] = useState(since)

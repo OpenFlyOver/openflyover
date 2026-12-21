@@ -177,8 +177,12 @@ export interface ExportState {
   /** frames encoded so far / total */
   frame: number
   frameCount: number
-  /** performance.now() when rendering started, moved to the first frame once the film is prepared (soundtrack, encoder, tiles) */
-  startedAt: number
+  /** frames of the film a resumed export does not render again (0 for a new one) */
+  skipped: number
+  /** performance.now() of the last report; before the first one, when the film was prepared (soundtrack, encoder, tiles) */
+  reportedAt: number
+  /** pace of the remaining time, ms per frame that is not a held one, null until the first frame */
+  msPerFrame: number | null
   /** estimated remaining time in seconds, null until the first frame */
   etaS: number | null
   result: ExportResult | null
@@ -216,10 +220,13 @@ export function isExportBusy(phase: ExportPhase): boolean {
   return BUSY_PHASES.includes(phase)
 }
 
-/** Remaining seconds from the average time per frame so far, null before the first frame. */
-export function estimateRemainingS(elapsedMs: number, done: number, total: number): number | null {
-  if (done <= 0 || elapsedMs < 0) return null
-  return ((elapsedMs / done) * Math.max(0, total - done)) / 1000
+/**
+ * Pace (ms per frame) once `frames` more frames took `spentMs`, `done` in all: an average where a frame weighs its rank, so
+ * that slow first frames (shaders, cold tiles) fade out of the remaining time while one slow frame barely moves it.
+ */
+export function framePace(paceMs: number | null, spentMs: number, frames: number, done: number): number {
+  const latest = spentMs / frames
+  return paceMs === null ? latest : paceMs + Math.min(1, (2 * frames) / done) * (latest - paceMs)
 }
 
 /** `<name><extension>` without the characters file systems reject; 'openflyover' when nothing is left. */
@@ -279,7 +286,9 @@ const IDLE = {
   cancelRequested: false,
   frame: 0,
   frameCount: 0,
-  startedAt: 0,
+  skipped: 0,
+  reportedAt: 0,
+  msPerFrame: null,
   etaS: null,
   result: null,
   error: null,
@@ -366,13 +375,27 @@ export const useExportStore = create<ExportState>()((set, get) => ({
   begin(id, frameCount, now) {
     const { phase, request } = get()
     if (phase !== 'starting' || request?.id !== id) return false
-    set({ phase: 'rendering', frame: 0, frameCount, startedAt: now, etaS: null, timings: EMPTY_TIMINGS, tiles: null })
+    set({ phase: 'rendering', frame: 0, frameCount, skipped: 0, reportedAt: now, msPerFrame: null, etaS: null, timings: EMPTY_TIMINGS, tiles: null })
     return true
   },
 
   reportFrame(frame, now, timings) {
-    const { startedAt, frameCount } = get()
-    set({ frame, etaS: estimateRemainingS(now - startedAt, frame, frameCount), ...(timings && { timings: { ...timings } }) })
+    const { request, reportedAt, frameCount, skipped, frame: before, msPerFrame } = get()
+    // the frames held on the first and last images repeat one image, for next to nothing: out of the pace and of what is left
+    const held = (seconds = 0) => (request?.overlayOnly ? 0 : Math.round(seconds * (request?.fps ?? 0)))
+    const opening = Math.max(0, held(request?.holdStartS) - skipped)
+    const total = Math.max(1, frameCount - opening - held(request?.holdEndS))
+    const counted = (f: number) => Math.min(f, total, Math.max(1, f - opening))
+    const done = counted(frame)
+    const frames = done - counted(before)
+    const pace = frames > 0 ? framePace(msPerFrame, now - reportedAt, frames, done) : msPerFrame
+    set({
+      frame,
+      reportedAt: now,
+      msPerFrame: pace,
+      etaS: pace === null ? null : (pace * (total - done)) / 1000,
+      ...(timings && { timings: { ...timings } }),
+    })
   },
 
   reportTiles(done, total) {
