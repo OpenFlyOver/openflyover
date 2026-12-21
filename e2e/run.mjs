@@ -1021,15 +1021,30 @@ const SCENARIOS = [
       await page.waitForSelector(`${lane} [data-testid="timeline-key"]`, { visible: true, timeout: STEP_MS })
       const key = `${lane} [data-testid="timeline-key"]`
       await clickInPlace(page, key)
-      // what the click left: said when Suppr removes nothing (the key not chosen, or the keyboard elsewhere)
-      const before = await page.evaluate((selector) => {
-        const active = document.activeElement
-        const name = active ? `${active.tagName} ${active.getAttribute('aria-label') ?? active.getAttribute('data-testid') ?? ''}` : 'rien'
-        return `clé choisie : ${document.querySelector(selector)?.getAttribute('aria-pressed')}, clavier sur : ${name.trim()}`
-      }, key)
+      // what the click left and what Suppr met: said when the key stays
+      await exposeStores(page)
+      await page.evaluate(() => {
+        window.__e2e.keys = []
+        window.addEventListener('keydown', (e) => window.__e2e.keys.push(`${e.key} sur ${e.target?.tagName}, pris : ${e.defaultPrevented}`), { once: true })
+      })
+      const state = () =>
+        page.evaluate((selector) => {
+          const active = document.activeElement
+          const { filmSelection, filmKeys, settings } = window.__e2e.appStore.getState()
+          return JSON.stringify({
+            clavier: active ? `${active.tagName} ${active.getAttribute('aria-label') ?? active.getAttribute('data-testid') ?? ''}`.trim() : 'rien',
+            cles: [...document.querySelectorAll(selector)].map((k) => `${k.dataset.item} ${k.getAttribute('aria-pressed')}`),
+            selection: filmSelection,
+            groupe: filmKeys,
+            film: (settings.film.paramKeys ?? []).map((k) => `${k.id} ${k.param}`),
+            fenetre: !!document.querySelector('[role="dialog"]'),
+            touches: window.__e2e.keys,
+          })
+        }, key)
+      const before = await state()
       await page.keyboard.press('Delete')
-      await until(page, () => !document.querySelector('[role="group"][aria-label="Étiquettes"]')).catch((error) => {
-        throw new Error(`${error.message} (${before})`)
+      await until(page, () => !document.querySelector('[role="group"][aria-label="Étiquettes"]'), undefined, 15_000).catch(async (error) => {
+        throw new Error(`${error.message}\n    avant : ${before}\n    après : ${await state()}`)
       })
       await blur(page)
     },
