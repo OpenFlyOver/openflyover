@@ -17,10 +17,13 @@ import type { Segments, ToolId } from '../import/tools/common'
 import { distanceMap } from '../import/tools/distanceMap'
 import type { Anchors } from '../import/tools/distanceMap'
 import { gpxFileName, trackToGpx } from '../import/tools/exportGpx'
+import { isExportBusy, useExportStore } from '../export/store'
 import { getPlatform } from '../platform'
 import { getSettingsHistory } from '../project/history'
 import { filmSpans, getFilmSource } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
+import { detectTrackFlights } from '../terrain/elevation'
+import { getTerrainSource } from '../terrain/sources'
 import { t } from '../i18n'
 import { showUntilTracksChange } from './projectActions'
 import { showToast } from './toast'
@@ -96,6 +99,21 @@ export function applyTrackTool(track: Track, segments: Segments, tool: ToolId, t
   const applied: AppliedTool = { tool: toolName, segments: next.segments, dropped: remapped.dropped, undo }
   showUntilTracksChange({ kind: 'success', text: appliedText(applied, next.name), action: { label: t('common.undo'), run: undo } })
   return applied
+}
+
+/**
+ * After « Recaler l'altitude » (which drops the flights): the flights of the track `id` are looked for again on its new
+ * heights, against the terrain of the settings as at import. The track stays on the ground when the tiles cannot be
+ * read, and nothing is written when its points changed meanwhile or an export started. Playback is left where it is.
+ */
+export async function detectFlightsAgain(id: string, segments: Segments): Promise<void> {
+  const current = () => useAppStore.getState().tracks.find((track) => track.id === id && track.segments === segments)
+  const track = current()
+  if (!track) return
+  const found = await detectTrackFlights(track, getTerrainSource(useAppStore.getState().settings.terrainSourceId)).catch(() => track)
+  const now = current()
+  if (!found.flights || !now || isExportBusy(useExportStore.getState().phase)) return
+  useAppStore.setState((state) => ({ tracks: state.tracks.map((other) => (other === now ? { ...now, flights: found.flights } : other)) }))
 }
 
 /** « Exporter la trace en GPX »: the track as it is now, through the platform's save dialog. */

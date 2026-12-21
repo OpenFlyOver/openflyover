@@ -205,10 +205,15 @@ export function withFlights(track: Track, sample: HeightSampler): Track {
 }
 
 /**
- * At import: `withFlights` with the ground of `source` under every point, for a track with recorded elevation that
- * needs at most `maxTiles` tiles (the same track otherwise). Rejects on a network failure.
+ * At import and after « Recaler l'altitude »: `withFlights` with the ground of `source` under every point, for a track
+ * with recorded elevation that needs at most `maxTiles` tiles (the same track otherwise). Rejects on a network failure.
  */
-async function detectTrackFlights(track: Track, source: TerrainSource, maxTiles: number, options: { load?: GridLoader; signal?: AbortSignal }): Promise<Track> {
+export async function detectTrackFlights(
+  track: Track,
+  source: TerrainSource,
+  maxTiles = AUTO_ELEVATION_MAX_TILES,
+  options: { load?: GridLoader; signal?: AbortSignal } = {},
+): Promise<Track> {
   const z = elevationZoom(source)
   if (track.stats.maxEle === undefined || track.elevationEstimated === 'all') return track
   if (sampledPointsByTile(track, z, true).size > maxTiles) return track

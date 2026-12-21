@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **"Recaler l'altitude" in the track tools**: shifts every elevation by a number of metres. A track recorded too
+  high all along (a ski descent drawn as a paraglider flight) goes back on the ground.
+
 ## 1.1.2 (December 2026)
 
 - **The terrain shows again on phones with the atmosphere on**: the haze computed the view ray from the far plane,

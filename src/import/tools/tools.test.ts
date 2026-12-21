@@ -11,6 +11,7 @@ import { gpxFileName, trackToGpx } from './exportGpx'
 import { findPauses, removePauses } from './removePauses'
 import { findSpikes, removeSpikes } from './removeSpikes'
 import { reverse } from './reverse'
+import { shiftElevation } from './shiftElevation'
 import { clockOf, instantOf, shiftTime } from './shiftTime'
 import { simplify } from './simplify'
 import { trim } from './trim'
@@ -294,6 +295,29 @@ describe('reverse', () => {
   })
 })
 
+describe('shiftElevation', () => {
+  it('moves every elevation by the signed offset and leaves the rest of the points', () => {
+    const segments = [line(3, 10)]
+    const down = shiftElevation(segments, -150)
+    expect(flat(down).map((p) => p.ele)).toEqual(flat(segments).map((p) => p.ele! - 150))
+    expect(times(down)).toEqual(times(segments))
+  })
+
+  it('leaves the same array for no offset or without elevation', () => {
+    const segments = [line(3, 10)]
+    expect(shiftElevation(segments, 0)).toBe(segments)
+    const bare: TrackSegment[] = [
+      {
+        points: [
+          { lon: 1, lat: 45 },
+          { lon: 1.001, lat: 45 },
+        ],
+      },
+    ]
+    expect(shiftElevation(bare, 100)).toBe(bare)
+  })
+})
+
 describe('shiftTime', () => {
   it('moves every time by the signed offset', () => {
     const segments = [line(3, 10)]
@@ -356,6 +380,8 @@ describe('withSegments', () => {
     expect(gone).not.toHaveProperty('flights')
     const shifted = withSegments(track, shiftTime(track.segments, 1000), 'shift')
     expect(shifted.flights).toEqual(track.flights)
+    // new heights: the flights of the old ones are dropped
+    expect(withSegments(track, shiftElevation(track.segments, -150), 'altitude', distanceMap(track.segments, track.segments)).flights).toBeUndefined()
   })
 
   it('drops the waypoints set on a removed stretch, keeps the others and those away from the track', () => {

@@ -193,6 +193,11 @@ export default {
   'tools.shift.day': 'Date du départ',
   'tools.shift.time': 'Heure du départ',
   'tools.shift.start': 'Départ : {from} → {to}',
+  'tools.altitude.name': 'Recaler l’altitude',
+  'tools.altitude.hint':
+    'Corrige un appareil qui a lu trop haut ou trop bas sur toute la trace. Les vols sont ensuite cherchés de nouveau : une trace recalée au sol n’est plus dessinée en l’air.',
+  'tools.altitude.offset': 'Décalage en mètres (− pour descendre)',
+  'tools.altitude.top': 'Point haut : {from} → {to}',
   'tools.gpx.name': 'Exporter la trace en GPX',
   'tools.gpx.hint': 'Enregistre la trace retouchée, avec rythme cardiaque, cadence, puissance et température si elle en avait.',
   'tools.open': 'Outils de la trace…',

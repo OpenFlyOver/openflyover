@@ -10,7 +10,7 @@ import { cumulativeOf, type DistanceMap } from './distanceMap'
 
 export type Segments = TrackSegment[]
 
-export const TOOL_IDS = ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift'] as const
+export const TOOL_IDS = ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift', 'altitude'] as const
 export type ToolId = (typeof TOOL_IDS)[number]
 
 export function pointCount(segments: Segments): number {
@@ -53,6 +53,7 @@ const INVALIDATED: Record<ToolId, readonly (keyof StatsOverride)[]> = {
   // climbing becomes descending
   reverse: ['ascentM'],
   shift: [],
+  altitude: ['maxEle'],
 }
 
 /** The corrected figures of `track` that `tool` would make wrong. */
@@ -98,7 +99,7 @@ function keptWaypoints(waypoints: Waypoint[], before: Segments, distances: Dista
  * `track` over new segments: statistics and bounds recomputed. The figures corrected by hand that `tool` makes wrong are
  * dropped (`invalidatedFigures`). With `distances` (old distance → new distance of the same place) the stretches flown
  * (`flights`, metres along the track) move with it; `elevationFilled` is indexed on the old points: dropped. A time shift
- * moves nothing: both stay. The GPX waypoints set on a removed stretch go with it. Returns `track` itself when
+ * moves nothing: both stay; an elevation shift drops the flights. The GPX waypoints set on a removed stretch go with it. Returns `track` itself when
  * `segments` is its own (the tool had nothing to do).
  */
 export function withSegments(track: Track, segments: Segments, tool: ToolId, distances?: DistanceMap): Track {
@@ -109,7 +110,8 @@ export function withSegments(track: Track, segments: Segments, tool: ToolId, dis
   if (tool !== 'shift') {
     delete out.elevationFilled
     delete out.flights
-    const flights = track.flights && distances ? movedFlights(track.flights, distances) : []
+    // new heights: the flights found on the old ones no longer hold (`detectFlightsAgain` looks for them again)
+    const flights = tool !== 'altitude' && track.flights && distances ? movedFlights(track.flights, distances) : []
     if (flights.length > 0) out.flights = flights
   }
   if (track.waypoints && distances) {

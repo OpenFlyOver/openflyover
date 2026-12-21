@@ -196,6 +196,11 @@ const messages: Messages['track'] = {
   'tools.shift.day': 'Startdatum',
   'tools.shift.time': 'Startzeit',
   'tools.shift.start': 'Start: {from} → {to}',
+  'tools.altitude.name': 'Höhe verschieben',
+  'tools.altitude.hint':
+    'Korrigiert ein Gerät, das auf dem ganzen Track zu hoch oder zu tief gemessen hat. Die Flüge werden danach neu gesucht: Ein auf den Boden verschobener Track wird nicht mehr in der Luft gezeichnet.',
+  'tools.altitude.offset': 'Verschiebung in Metern (− nach unten)',
+  'tools.altitude.top': 'Höchster Punkt: {from} → {to}',
   'tools.gpx.name': 'Track als GPX exportieren',
   'tools.gpx.hint': 'Speichert den bearbeiteten Track, mit Herzfrequenz, Trittfrequenz, Leistung und Temperatur, falls vorhanden.',
   'tools.open': 'Werkzeuge für den Track…',

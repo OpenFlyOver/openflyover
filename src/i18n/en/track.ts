@@ -192,6 +192,11 @@ const messages: Messages['track'] = {
   'tools.shift.day': 'Start date',
   'tools.shift.time': 'Start time',
   'tools.shift.start': 'Start: {from} → {to}',
+  'tools.altitude.name': 'Shift the elevation',
+  'tools.altitude.hint':
+    'Fixes a device that read too high or too low along the whole track. The flights are then looked for again: a track shifted back to the ground is no longer drawn in the air.',
+  'tools.altitude.offset': 'Shift in metres (− to go down)',
+  'tools.altitude.top': 'Highest point: {from} → {to}',
   'tools.gpx.name': 'Export the track as GPX',
   'tools.gpx.hint': 'Saves the edited track, with heart rate, cadence, power and temperature if it had them.',
   'tools.open': 'Track tools…',

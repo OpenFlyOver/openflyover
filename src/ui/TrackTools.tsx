@@ -12,6 +12,7 @@ import type { CutMode } from '../import/tools/cutSection'
 import { DEFAULT_PAUSES, PAUSE_DURATION_RANGE, PAUSE_RADIUS_RANGE, findPauses, removePauses } from '../import/tools/removePauses'
 import { DEFAULT_SPIKES, SPIKE_FACTOR_RANGE, findSpikes, removeSpikes } from '../import/tools/removeSpikes'
 import { reverse } from '../import/tools/reverse'
+import { shiftElevation } from '../import/tools/shiftElevation'
 import { clockOf, clockOffsetMin, instantOf, shiftTime } from '../import/tools/shiftTime'
 import { DEFAULT_SIMPLIFY_M, SIMPLIFY_RANGE, SIMPLIFY_WARNING_M, simplify } from '../import/tools/simplify'
 import { trim } from '../import/tools/trim'
@@ -21,12 +22,12 @@ import { Icon } from './icons'
 import { Button, DateField, Modal, NumberField, Radio, RadioGroup, Slider, TimeField } from './primitives'
 import { TrackPreview } from './TrackPreview'
 import type { PointRange } from './TrackPreview'
-import { appliedText, applyTrackTool, exportTrackGpx } from './applyTrackTool'
+import { appliedText, applyTrackTool, detectFlightsAgain, exportTrackGpx } from './applyTrackTool'
 import type { AppliedTool } from './applyTrackTool'
 
 /**
  * « Outils de la trace »: one button on the track's card opens a window of its own (the editing interface stays about the
- * film, not the GPX). The window has the track before and after at the top (`TrackPreview`), the seven tools in a list
+ * film, not the GPX). The window has the track before and after at the top (`TrackPreview`), the eight tools in a list
  * on the left, the chosen one's parameters, figures and « Appliquer » (`applyTrackTool`: one step, « Annuler » in the
  * message and in the window) on the right, and « Exporter en GPX » and « Fermer » at the bottom. The tools are pure
  * (`src/import/tools/*`).
@@ -55,6 +56,9 @@ const TOOL_NAMES: Record<ToolId, string> = {
   get shift() {
     return t('track.tools.shift.name')
   },
+  get altitude() {
+    return t('track.tools.altitude.name')
+  },
 }
 const TOOL_HINTS: Record<ToolId, string> = {
   get trim() {
@@ -77,6 +81,9 @@ const TOOL_HINTS: Record<ToolId, string> = {
   },
   get shift() {
     return t('track.tools.shift.hint')
+  },
+  get altitude() {
+    return t('track.tools.altitude.hint')
   },
 }
 
@@ -421,6 +428,39 @@ function ShiftDialog({ track, onApplied }: DialogProps) {
   )
 }
 
+/** Largest shift offered (metres): beyond any error of a device. */
+const ALTITUDE_SHIFT_MAX_M = 2000
+
+function AltitudeDialog({ track, onApplied }: DialogProps) {
+  const t = useT()
+  const [offsetM, setOffsetM] = useState(0)
+  const next = useMemo(() => shiftElevation(track.segments, offsetM), [track, offsetM])
+  const top = track.stats.maxEle
+  // the flights were found on the old heights: looked for again on the new ones
+  const applied = (done: AppliedTool) => {
+    onApplied(done)
+    void detectFlightsAgain(track.id, done.segments)
+  }
+  return (
+    <ToolFrame track={track} tool="altitude" next={next} onApplied={applied}>
+      <NumberField
+        label={t('track.tools.altitude.offset')}
+        value={offsetM}
+        min={-ALTITUDE_SHIFT_MAX_M}
+        max={ALTITUDE_SHIFT_MAX_M}
+        step={1}
+        live
+        onChange={setOffsetM}
+      />
+      {top !== undefined && (
+        <p className="font-semibold tabular-nums text-text-1" data-testid="altitude-top">
+          {t('track.tools.altitude.top', { from: `${formatNumber(top)} m`, to: `${formatNumber(top + offsetM)} m` })}
+        </p>
+      )}
+    </ToolFrame>
+  )
+}
+
 const DIALOGS: Record<ToolId, (props: DialogProps) => ReactNode> = {
   trim: TrimDialog,
   cut: CutDialog,
@@ -429,6 +469,7 @@ const DIALOGS: Record<ToolId, (props: DialogProps) => ReactNode> = {
   simplify: SimplifyDialog,
   reverse: ReverseDialog,
   shift: ShiftDialog,
+  altitude: AltitudeDialog,
 }
 
 /** « Outils de la trace… »: the one line of the track's card; the tools themselves are in the window it opens. */
