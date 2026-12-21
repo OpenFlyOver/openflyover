@@ -3,6 +3,12 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## 1.3.1 (December 2026)
+
+- **The thumb of a switch stays inside its track**: it went too far to the right when on, most of all on a phone.
+- **No empty strip under the tab bar of a phone**: the status strip shows only while the map loads or something
+  failed. The « © » button goes; the credits stay in the film and in « À propos et mises à jour ».
+
 ## 1.3.0 (December 2026)
 
 - **A clearer interface on a phone**: dark panels, « Exporter » as a word, taller timeline lanes with an icon each,
