@@ -4,6 +4,8 @@ const messages: Messages['news'] = {
   title: 'What’s new',
   hint: 'What changed in OpenFlyover, version after version.',
   version: 'Version {version}',
+  'v12.altitude.title': 'Elevation set on the terrain',
+  'v12.altitude.text': 'A track recorded with a wrong elevation takes the terrain’s, with nothing to type. The tool is in Track, Track tools.',
   'v11.film.title': 'Your first film, on its own',
   'v11.film.text': 'Add a track and a 1 minute film starts by itself. Pick Short, Standard or Long, then Share it when the export is done.',
   'v11.ui.title': 'A clearer interface',
