@@ -521,7 +521,7 @@ Production dependencies of `package.json` and their transitive dependencies (som
 - @types/dom-webcodecs 0.1.13: MIT
 - @types/draco3d 1.4.10: MIT
 - @types/offscreencanvas 2019.7.3: MIT
-- @types/react 19.3.3: MIT
+- @types/react 19.3.4: MIT
 - @types/react-reconciler 0.28.9: MIT
 - @types/stats.js 0.17.4: MIT
 - @types/three 0.187.0: MIT
@@ -552,7 +552,7 @@ Production dependencies of `package.json` and their transitive dependencies (som
 - its-fine 2.1.1: MIT
 - lie 3.3.0: MIT
 - maath 0.10.8: MIT (no license file in the package; standard text below)
-- mediabunny 1.66.5: MPL-2.0
+- mediabunny 1.66.8: MPL-2.0
 - meshline 3.3.1: MIT
 - meshoptimizer 1.1.1: MIT
 - n8ao 2.0.1: ISC
@@ -601,7 +601,7 @@ Production dependencies of `package.json` and their transitive dependencies (som
 
 ### License texts of the npm packages
 
-#### @types/dom-mediacapture-transform 0.1.12, @types/dom-webcodecs 0.1.13, @types/draco3d 1.4.10, @types/offscreencanvas 2019.7.3, @types/react 19.3.3, @types/react-reconciler 0.28.9, @types/stats.js 0.17.4, @types/three 0.187.0, @types/webxr 0.5.24
+#### @types/dom-mediacapture-transform 0.1.12, @types/dom-webcodecs 0.1.13, @types/draco3d 1.4.10, @types/offscreencanvas 2019.7.3, @types/react 19.3.4, @types/react-reconciler 0.28.9, @types/stats.js 0.17.4, @types/three 0.187.0, @types/webxr 0.5.24
 
 ```text
 MIT License
@@ -2408,7 +2408,7 @@ The above copyright notice and this permission notice shall be included in all c
 **THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.**
 ```
 
-#### mediabunny 1.66.5
+#### mediabunny 1.66.8
 
 ```text
 Mozilla Public License Version 2.0
