@@ -72,6 +72,11 @@ export interface DeviceBudget {
   shadowMapSize: number
   /** anisotropic filtering of the imagery textures (three clamps it to the GPU's maximum): each level costs sampling time on a phone's GPU */
   anisotropy: number
+  /**
+   * slow, high-latency network (a phone on 4G): the preview loads the tiles outside the view only once the view has none
+   * pending, and the fetcher waits longer before it asks a second time (terrain/fetch.ts `hedgeDelayMs`)
+   */
+  mobileNetwork: boolean
   /** most trees the forests place (scene/forestPoints.ts): one instance each, ~30 triangles, drawn only near the camera */
   maxTrees: number
 }
@@ -102,6 +107,7 @@ export const DESKTOP_BUDGET: Readonly<DeviceBudget> = {
   shadowMapSize: 4096,
   maxTrees: 250_000,
   anisotropy: 16,
+  mobileNetwork: false,
 }
 
 const MOBILE_BUDGET: Omit<
@@ -116,6 +122,7 @@ const MOBILE_BUDGET: Omit<
   | 'maxResidentTiles'
   | 'tileTextureBytes'
   | 'maxTileLoads'
+  | 'mobileNetwork'
 > = {
   maxPixelRatio: 2,
   movingPixelRatio: 1.5,
@@ -178,6 +185,7 @@ export function budgetFor({ coarsePointer, shortSidePx, memoryGb }: DeviceTraits
     tileTextureBytes: Infinity,
     // an iPhone 12 held ~94 tiles pending at once in a low view: their decode copies pile up before the cap applies
     maxTileLoads: phone ? 6 : 12,
+    mobileNetwork: phone,
   }
   if (memoryGb !== undefined && memoryGb <= LOW_MEMORY_GB) {
     return {
