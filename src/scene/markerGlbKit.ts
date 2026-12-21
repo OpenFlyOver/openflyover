@@ -26,10 +26,13 @@ export async function whenMarkerModelsLoaded(): Promise<void> {
 export function loadFile(file: string): Promise<Loaded> {
   let scene = files.get(file)
   if (!scene) {
-    scene = import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
-      const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}${file}`)
-      return { scene: gltf.scene, animations: gltf.animations }
-    })
+    // the big figures are meshopt-compressed (docs/architecture/desktop-mobile.md "3D models")
+    scene = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]).then(
+      async ([{ GLTFLoader }, { MeshoptDecoder }]) => {
+        const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${import.meta.env.BASE_URL}${file}`)
+        return { scene: gltf.scene, animations: gltf.animations }
+      },
+    )
     files.set(file, scene)
     // a file that failed is asked again by the next marker
     scene.catch(() => files.delete(file))

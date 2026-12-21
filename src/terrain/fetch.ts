@@ -164,17 +164,25 @@ export const TILE_HEDGE_MIN_MS = 500
  */
 const HEDGE_FACTOR = 4
 export const TILE_HEDGE_MAX_MS = 2_000
+/**
+ * On a mobile network (`DeviceBudget.mobileNetwork`) answers take longer and a second request adds load to a thin link:
+ * a higher floor and ceiling, and the ceiling for a server that has not answered yet (nothing says what is late).
+ */
+export const MOBILE_HEDGE_MIN_MS = 1_500
+export const MOBILE_HEDGE_MAX_MS = 6_000
 /** answers remembered for each server */
 const ANSWERS_KEPT = 31
 /** last answer times of each server (ms), oldest first */
 const answerTimes = new Map<string, number[]>()
 
 /** How long a request to `url` waits for its answer before it is asked a second time. */
-export function hedgeDelayMs(url: string): number {
+export function hedgeDelayMs(url: string, mobile = deviceBudget().mobileNetwork): number {
+  const min = mobile ? MOBILE_HEDGE_MIN_MS : TILE_HEDGE_MIN_MS
+  const max = mobile ? MOBILE_HEDGE_MAX_MS : TILE_HEDGE_MAX_MS
   const times = answerTimes.get(hostOf(url))
-  if (!times || times.length === 0) return TILE_HEDGE_MIN_MS
+  if (!times || times.length === 0) return mobile ? max : min
   const median = [...times].sort((x, y) => x - y)[times.length >> 1]
-  return Math.min(TILE_HEDGE_MAX_MS, Math.max(TILE_HEDGE_MIN_MS, HEDGE_FACTOR * median))
+  return Math.min(max, Math.max(min, HEDGE_FACTOR * median))
 }
 
 function noteAnswerTime(url: string, ms: number): void {

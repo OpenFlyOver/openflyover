@@ -10,6 +10,7 @@ export default {
   layersLoading: 'Chargement : {layers}',
   layersFailed: 'Échec du chargement : {layers}',
   creditSources: 'Sources {name}',
+  credits: 'Crédits des sources',
   about: 'À propos et mises à jour',
   sourcesTitle: 'Sources et licences',
   version: 'Version : {version}',

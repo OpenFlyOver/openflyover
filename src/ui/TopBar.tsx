@@ -352,9 +352,11 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
                 onClick={onToggleExport}
                 aria-expanded={exportOpen}
                 aria-controls="export-dock"
+                aria-label={t('topbar.export')}
               >
                 <Icon name="download" size={16} />
-                {t('topbar.export')}
+                {/* a portrait phone: the icon alone, the name of the project takes the room */}
+                <span className="phone:hidden">{t('topbar.export')}</span>
               </Button>
             </Tip>
           )

@@ -37,6 +37,7 @@ describe('budgetFor', () => {
       shadowMapSize: 4096,
       maxTrees: 250_000,
       anisotropy: 16,
+      mobileNetwork: false,
     })
     // a laptop with little memory is still a computer, with a smaller budget for the tile textures only
     expect(budgetFor({ coarsePointer: false, shortSidePx: 768, memoryGb: 2 })).toEqual({ ...DESKTOP_BUDGET, tileTextureBytes: 400e6 })
@@ -67,6 +68,7 @@ describe('budgetFor', () => {
       shadowMapSize: 2048,
       maxTrees: 60_000,
       anisotropy: 4,
+      mobileNetwork: true,
     })
   })
 
@@ -79,6 +81,7 @@ describe('budgetFor', () => {
       tileBitmaps: 200,
       maxResidentTiles: 160,
       maxTileLoads: 12,
+      mobileNetwork: false,
     })
   })
 

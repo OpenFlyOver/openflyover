@@ -26,9 +26,9 @@ export const READOUT = 'tabular-nums whitespace-nowrap text-glacier'
 /** The play button: white on a veil of its own (the other buttons of the bar are `btn-chrome`, glacier). */
 /** The named buttons of a phone's bar: a white veil, and white for « Ajouter », the one to find first. */
 export const PILL =
-  'rounded-full [--button-bg-hover:rgb(255_255_255/0.2)] [--button-bg:rgb(255_255_255/0.1)] border-transparent! shadow-none! [--button-fg:var(--color-white)]'
+  'rounded-full whitespace-nowrap [--button-bg-hover:rgb(255_255_255/0.2)] [--button-bg:rgb(255_255_255/0.1)] border-transparent! shadow-none! [--button-fg:var(--color-white)]'
 export const PILL_LIGHT =
-  'rounded-full [--button-bg-hover:var(--color-glacier)] [--button-bg:var(--color-white)] border-transparent! shadow-none! [--button-fg:var(--color-ink)]'
+  'rounded-full whitespace-nowrap [--button-bg-hover:var(--color-glacier)] [--button-bg:var(--color-white)] border-transparent! shadow-none! [--button-fg:var(--color-ink)]'
 export const BAR_PLAY =
   '[--button-bg-hover:rgb(255_255_255/0.22)] [--button-bg-pressed:rgb(255_255_255/0.3)] [--button-bg:rgb(255_255_255/0.12)] [--button-fg:var(--color-white)]'
 /** The checkbox of the dark options panel: the roles it reads, turned to their on-chrome values. */

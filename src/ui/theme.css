@@ -460,10 +460,10 @@ select {
   :root {
     /* two fingers on the interface do not zoom the page (it stayed zoomed, the bars out of reach): the 3D view and the timeline take the pinch for themselves */
     touch-action: pan-x pan-y;
-    /* a finger: 56 and 44 px on a tablet, in proportion on a phone, never under 36 px for a target */
+    /* a finger: 56 and 44 px on a tablet, in proportion on a phone, never under 44 px for a target */
     --topbar-h: 3.5rem;
-    --control-h: max(36px, 2.75rem);
-    --control-h-lg: max(36px, 2.75rem);
+    --control-h: max(44px, 2.75rem);
+    --control-h-lg: max(44px, 2.75rem);
   }
 
   .btn,

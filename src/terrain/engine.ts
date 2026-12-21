@@ -133,6 +133,11 @@ export interface EngineTuning {
    * coarsened for it. Infinity: no budget (phones and tablets have `maxResidentTiles`).
    */
   textureBudgetBytes: number
+  /**
+   * preview: the tiles outside the view start loading only once the view has none pending, at the background priority
+   * (a phone's few load slots and its network go to the tiles on screen first; false on a computer)
+   */
+  deferCulledLoads: boolean
   /** share of `maxConcurrentLoads` that prefetches may use (the rest stays free for the current view) */
   prefetchLoadShare: number
   /** skirt depth as a fraction of the tile ground size */
@@ -162,6 +167,7 @@ export const DEFAULT_TUNING: Readonly<EngineTuning> = {
   exportMaxLoadAttempts: 8,
   exportRetryDelayMs: 1_000,
   exportMaxRetryDelayMs: 30_000,
+  deferCulledLoads: deviceBudget().mobileNetwork,
   prefetchLoadShare: 0.5,
   skirtRatio: 0.015,
   minSkirtDepthM: 20,
@@ -1019,10 +1025,14 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
     const toLoad = selection.toLoad
     enforceCap(Math.max(0, Math.min(toLoad.length, cfg.maxConcurrentLoads - loadingCount)))
     enforceTextureBudget()
+    const deferCulled = !exporting && cfg.deferCulledLoads && selection.pendingVisible > 0
     let started = 0
     for (let i = 0; i < toLoad.length && loadingCount < cfg.maxConcurrentLoads; i++) {
-      // an export: the children outside the view (priority < 0) are fetched after the look-ahead, not before it
-      startLoad(toLoad[i], exporting && toLoad[i].priority < 0 ? CULLED_RANK + i : i)
+      const culled = toLoad[i].priority < 0
+      // the preview of a phone: the tiles outside the view wait until the view has all its own (toLoad is sorted, they come last)
+      if (culled && deferCulled) break
+      // an export: the children outside the view are fetched after the look-ahead, not before it
+      startLoad(toLoad[i], culled && (exporting || cfg.deferCulledLoads) ? CULLED_RANK + i : i)
       started++
     }
 
@@ -1040,7 +1050,7 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
   const PREFETCH_RANK = BACKGROUND_PRIORITY
   /** Fetch ranks of retries start here: after the prefetches. */
   const RETRY_RANK = 2 * PREFETCH_RANK
-  /** During an export the view's off-screen children are fetched after the look-ahead (whose ranks stay far below this). */
+  /** The view's off-screen children are fetched after the look-ahead of an export, and in the background on a phone's preview (the look-ahead's ranks stay far below this). */
   const CULLED_RANK = PREFETCH_RANK + 10_000
   /** Loads the look-ahead of an export started and that are still in flight: its share is counted apart from the view's. */
   const prefetchLoads = new Set<TileNode>()

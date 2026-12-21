@@ -55,9 +55,13 @@ function atmosphereAssets(): Plugin {
 /**
  * Service worker of the website (`src/platform/serviceWorker.js`), emitted as `sw.js` with its precache list: every
  * build file and public file except the sky and cloud textures (cached on first use) and the Strava callback page.
+ * The 3D models and the chunks of `ON_DEMAND_CHUNK` go to a second list, cached after the start.
  * Names are relative to the scope, so the same worker serves under /openflyover/ or at a root. Build only.
  */
 function serviceWorker(): Plugin {
+  /** Chunks nobody needs to start: the video encoder, the export panel, the desktop app's, the other languages */
+  const ON_DEMAND_CHUNK =
+    /node_modules\/(mediabunny|@tauri-apps)\/|src\/export\/nativeEncoder|src\/ui\/ExportPanel\.tsx|src\/i18n\/(en|es|it|de)\/|src\/i18n\/resume\/(en|es|it|de)\.ts/
   const publicDir = fileURLToPath(new URL('./public/', import.meta.url))
   const hash = (files: [string, string | Uint8Array][]) => {
     const h = createHash('sha256')
@@ -71,6 +75,11 @@ function serviceWorker(): Plugin {
     generateBundle(_, bundle) {
       const built = Object.values(bundle).map((f): [string, string | Uint8Array] => [f.fileName, f.type === 'chunk' ? f.code : f.source])
       const sky = built.filter(([name]) => /^(atmosphere|clouds)\//.test(name))
+      const onDemand = new Set(
+        Object.values(bundle)
+          .filter((f) => f.type === 'chunk' && f.moduleIds.some((id) => ON_DEMAND_CHUNK.test(id)))
+          .map((f) => f.fileName),
+      )
       const publicFiles = readdirSync(publicDir, { recursive: true, withFileTypes: true })
         .filter((d) => d.isFile())
         .map((d): [string, Uint8Array] => {
@@ -79,10 +88,13 @@ function serviceWorker(): Plugin {
         })
         .filter(([name]) => name !== 'oauth-callback.html')
       const shell = [...built.filter(([name]) => !sky.some(([s]) => s === name)), ...publicFiles]
-      const precache = ['./', ...shell.map(([name]) => name).filter((name) => name !== 'index.html')]
+      const names = shell.map(([name]) => name).filter((name) => name !== 'index.html')
+      const isDeferred = (name: string) => onDemand.has(name) || name.startsWith('models/')
+      const precache = ['./', ...names.filter((name) => !isDeferred(name))]
       const template = readFileSync(new URL('./src/platform/serviceWorker.js', import.meta.url), 'utf8')
       const source = template
         .replace('/* PRECACHE */ []', JSON.stringify(precache))
+        .replace('/* DEFERRED */ []', JSON.stringify(names.filter(isDeferred)))
         .replace("/* VERSION */ 'dev'", JSON.stringify(hash([...shell, ['sw.js', template]])))
         .replace("/* SKY_VERSION */ 'dev'", JSON.stringify(hash(sky)))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })

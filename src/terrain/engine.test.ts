@@ -248,6 +248,29 @@ describe('createTerrainEngine', () => {
     expect(engine.stats.pendingVisibleTiles).toBe(0)
   })
 
+  it('deferCulledLoads: the tiles outside the view start only once the view has none pending', async () => {
+    const camera = cameraAbove(600_000, 2) // narrow view: most roots are culled but queued
+    const firstWave = async (deferCulledLoads: boolean) => {
+      const deps = createFakeDeps({ deferDem: true })
+      const engine = engineWith(deps, { maxZoom: ROOT_ZOOM + 1 }, { maxConcurrentLoads: 24, deferCulledLoads })
+      engine.update(camera, 1000)
+      return { deps, engine, started: deps.fetched.length }
+    }
+    const eager = await firstWave(false)
+    const deferred = await firstWave(true)
+    expect(deferred.started).toBeGreaterThan(0)
+    expect(deferred.started).toBeLessThan(eager.started)
+
+    for (let i = 0; i < 6 && deferred.engine.stats.pendingVisibleTiles! > 0; i++) {
+      deferred.deps.release()
+      await settle()
+      deferred.engine.update(camera, 1000)
+    }
+    expect(deferred.engine.stats.pendingVisibleTiles).toBe(0)
+    deferred.engine.update(camera, 1000)
+    expect(deferred.deps.fetched.length).toBeGreaterThan(deferred.started)
+  })
+
   it('prefetches the tiles of another camera after the view, within its share of the load budget', async () => {
     const deps = createFakeDeps({ deferDem: true })
     const engine = engineWith(deps, { maxZoom: ROOT_ZOOM + 4 }, { maxConcurrentLoads: 24, prefetchLoadShare: 0.5 })

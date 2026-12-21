@@ -5,18 +5,19 @@
  * (`wakeScene`), long enough for the temporal upscaling of the clouds to fill (~16 frames); by the clouds until a still
  * view has averaged CLOUD_SETTLE_FRAMES frames; and by the orbit controls and R3F themselves.
  * The video export drives its frames itself (`frameloop` 'never', see ExportController). While the film plays on a phone
- * or tablet the preview is also capped at 60 frames per second, 30 with a light preview (`playbackFrameIntervalMs`).
+ * or tablet the preview is also capped at 60 frames per second, 30 with a light preview (`playbackFrameIntervalMs`); while
+ * only loading tiles keeps the loop alive (nothing plays, moves or was changed) it is capped at 30 there too.
  */
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { addAfterEffect, addEffect, invalidate, useFrame, useThree } from '@react-three/fiber'
-import { DefaultLoadingManager } from 'three'
-import { deviceBudget } from '../core/deviceBudget'
+import { DefaultLoadingManager, Matrix4 } from 'three'
+import { deviceBudget, type DeviceKind } from '../core/deviceBudget'
 import { isExportBusy, useExportStore } from '../export/store'
 import { useRegionStore } from '../osm/region'
 import { useAppStore } from '../state/store'
 import { useWeatherStore } from '../weather/store'
 import { useLabelSources } from './labelSources'
-import { createFrameCap, currentPreviewRung, frameIntervalMs } from './previewQuality'
+import { createFrameCap, currentPreviewRung, frameIntervalMs, type PreviewRung } from './previewQuality'
 import { useTerrainContext } from './terrainContext'
 
 /** Frames drawn after a change (~0.5 s at 60 frames per second). */
@@ -45,10 +46,33 @@ export function frameDelta(delta: number): number {
   return Math.min(delta, MAX_FRAME_DELTA_S)
 }
 
-/** Shortest time (ms) between two frames now: the cap of a phone or tablet while the film plays, never during an export; 0 = none. */
+/** Shortest time (ms) between two frames of a phone or tablet whose only reason to draw is the loading of tiles. */
+export const LOADING_FRAME_INTERVAL_MS = 1000 / 30
+
+/** The only reason to draw is the loading of tiles: nothing plays, no store changed (`remaining`), the camera did not move. */
+export function isLoadingOnly(pendingTiles: number, playing: boolean, remainingFrames: number, cameraMoved: boolean): boolean {
+  return pendingTiles > 0 && !playing && remainingFrames <= 0 && !cameraMoved
+}
+
+/** Shortest time (ms) between two frames: never capped during an export or on a computer; 0 = none. */
+export function frameInterval(kind: DeviceKind, rung: PreviewRung, playing: boolean, exporting: boolean, loadingOnly: boolean): number {
+  if (exporting || kind === 'desktop') return 0
+  if (playing) return frameIntervalMs(kind, rung)
+  return loadingOnly ? LOADING_FRAME_INTERVAL_MS : 0
+}
+
+/** true while the last frame drawn had no other reason than the loading of tiles (set by `useRenderOnDemand`) */
+let loadingOnly = false
+
+/** Shortest time (ms) between two frames now: the cap of a phone or tablet while the film plays or tiles load; 0 = none. */
 export function playbackFrameIntervalMs(): number {
-  if (!useAppStore.getState().playback.playing || isExportBusy(useExportStore.getState().phase)) return 0
-  return frameIntervalMs(deviceBudget().kind, currentPreviewRung())
+  return frameInterval(
+    deviceBudget().kind,
+    currentPreviewRung(),
+    useAppStore.getState().playback.playing,
+    isExportBusy(useExportStore.getState().phase),
+    loadingOnly,
+  )
 }
 
 /**
@@ -128,8 +152,14 @@ export function useRenderOnDemand(): void {
     }
   }, [internal])
 
-  useFrame(() => {
-    const busy = useAppStore.getState().playback.playing || (engine?.stats.pendingTiles ?? 0) > 0
+  const lastView = useRef(new Matrix4())
+  useFrame(({ camera }) => {
+    const { playing } = useAppStore.getState().playback
+    const pending = engine?.stats.pendingTiles ?? 0
+    const cameraMoved = !lastView.current.equals(camera.matrixWorld)
+    lastView.current.copy(camera.matrixWorld)
+    const busy = playing || pending > 0
+    loadingOnly = isLoadingOnly(pending, playing, remaining, cameraMoved)
     if (remaining > 0) remaining--
     if (busy || remaining > 0) invalidate()
     else idle = true

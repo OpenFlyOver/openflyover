@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   BACKGROUND_PRIORITY,
+  MOBILE_HEDGE_MAX_MS,
+  MOBILE_HEDGE_MIN_MS,
   TILE_ANSWER_TIMEOUT_MS,
   TILE_HEDGE_MAX_MS,
   TILE_HEDGE_MIN_MS,
@@ -152,6 +154,29 @@ describe('fetchTileBlob', () => {
       // a server slow for every answer: the wait grows, up to its ceiling
       for (let i = 0; i < 6; i++) await answerAfter(`https://slow.test/${i}.png`, 1_500)
       expect(hedgeDelayMs('https://slow.test/next.png')).toBe(TILE_HEDGE_MAX_MS)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('on a mobile network, hedges later than a computer, and latest for a host that has not answered yet', async () => {
+    vi.useFakeTimers()
+    try {
+      expect(hedgeDelayMs('https://phone.test/0.png', true)).toBe(MOBILE_HEDGE_MAX_MS)
+      expect(hedgeDelayMs('https://phone.test/0.png', false)).toBe(TILE_HEDGE_MIN_MS)
+      const answerAfter = async (url: string, ms: number): Promise<void> => {
+        const from = pending.length
+        const promise = fetchTileBlob(url)
+        await vi.advanceTimersByTimeAsync(ms)
+        for (const p of pending.slice(from)) p.d.resolve(okResponse())
+        await promise
+      }
+      await answerAfter('https://phone.test/0.png', 20)
+      // quick answers: the floor, higher than a computer's; slow ones: the ceiling
+      expect(hedgeDelayMs('https://phone.test/1.png', true)).toBe(MOBILE_HEDGE_MIN_MS)
+      expect(hedgeDelayMs('https://phone.test/1.png', false)).toBe(TILE_HEDGE_MIN_MS)
+      for (let i = 0; i < 6; i++) await answerAfter(`https://slow-phone.test/${i}.png`, 2_000)
+      expect(hedgeDelayMs('https://slow-phone.test/next.png', true)).toBe(MOBILE_HEDGE_MAX_MS)
     } finally {
       vi.useRealTimers()
     }

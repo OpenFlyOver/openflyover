@@ -193,10 +193,17 @@ const ENCODING_DEFAULTS = {
   margins: false,
 } as const satisfies Partial<VideoSettings>
 
+/** A new project on a phone held upright starts in 9:16 (a 16:9 frame would be a strip on its screen), else in 16:9. */
+export function defaultAspect(phone: boolean, portrait: boolean): VideoAspect {
+  return phone && portrait ? '9:16' : '16:9'
+}
+
+const isPhone = deviceBudget().kind === 'phone'
+
 /** A phone starts at 720p (44 % fewer pixels than 1080p); it can still choose up to its cap. */
 export const DEFAULT_VIDEO_SETTINGS: VideoSettings = {
-  aspect: '16:9',
-  resolution: deviceBudget().kind === 'phone' ? '720p' : '1080p',
+  aspect: defaultAspect(isPhone, globalThis.matchMedia?.('(orientation: portrait)').matches ?? false),
+  resolution: isPhone ? '720p' : '1080p',
   fps: 30,
   quality: 'high',
   ...ENCODING_DEFAULTS,
@@ -331,7 +338,7 @@ function upgradedVideo(raw: Record<string, unknown>): Record<string, unknown> {
   if (!('format' in raw)) return { ...ENCODING_DEFAULTS, ...raw }
   const { format, ...rest } = raw
   if ('aspect' in rest && 'resolution' in rest) return { ...ENCODING_DEFAULTS, ...rest }
-  const legacy = (typeof format === 'string' && LEGACY_FORMATS[format]) || DEFAULT_VIDEO_SETTINGS
+  const legacy = (typeof format === 'string' && LEGACY_FORMATS[format]) || { ...DEFAULT_VIDEO_SETTINGS, aspect: '16:9' as const }
   return { ...ENCODING_DEFAULTS, ...rest, aspect: legacy.aspect, resolution: legacy.resolution }
 }
 

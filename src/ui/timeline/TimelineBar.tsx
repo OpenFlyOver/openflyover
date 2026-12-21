@@ -228,7 +228,7 @@ export function TimelineBar({
         collapsed={collapsed}
       />
       <span className={centred ? 'hidden' : 'flex-1 basis-0'} />
-      {/* a phone upright: three named buttons, all in sight (a row that scrolled hid what it held) */}
+      {/* a phone upright: three buttons, all in sight (a row that scrolled hid what it held); the keys are an icon, as in video editors */}
       {centred && (
         <div className="flex min-w-0 flex-auto items-center justify-end gap-1.5" data-testid="timeline-tools">
           <Popover
@@ -236,9 +236,8 @@ export function TimelineBar({
             placement="top end"
             sheet
             trigger={
-              <Button size="sm" className={PILL}>
-                <Icon name="diamond" size={15} />
-                {t('timeline.bar.keys')}
+              <Button size="sm" className={PILL} aria-label={t('timeline.bar.keys')}>
+                <Icon name="diamond-plus" size={20} />
               </Button>
             }
           >

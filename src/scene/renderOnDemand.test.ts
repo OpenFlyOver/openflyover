@@ -8,8 +8,19 @@ vi.mock('../core/deviceBudget', async (importOriginal) => {
   return { ...actual, deviceBudget: () => ({ ...actual.DESKTOP_BUDGET, kind: device.kind }) }
 })
 
-const { CLOUD_SETTLE_FRAMES, MAX_FRAME_DELTA_S, frameDelta, holdBackFrame, playbackFrameIntervalMs, previewCloudPass, sceneChanged, wakeScene } =
-  await import('./renderOnDemand')
+const {
+  CLOUD_SETTLE_FRAMES,
+  LOADING_FRAME_INTERVAL_MS,
+  MAX_FRAME_DELTA_S,
+  frameDelta,
+  frameInterval,
+  isLoadingOnly,
+  holdBackFrame,
+  playbackFrameIntervalMs,
+  previewCloudPass,
+  sceneChanged,
+  wakeScene,
+} = await import('./renderOnDemand')
 const { createFrameCap, usePreviewMeasure } = await import('./previewQuality')
 const { usePreferences } = await import('../ui/preferences')
 const { useAppStore } = await import('../state/store')
@@ -113,5 +124,28 @@ describe('frame cap while the film plays', () => {
     useExportStore.setState({ phase: 'idle' })
     expect(playbackFrameIntervalMs()).toBeGreaterThan(0)
     play(false)
+  })
+})
+
+describe('frame cap while tiles load', () => {
+  it('is loading only when nothing else asks for a frame', () => {
+    expect(isLoadingOnly(3, false, 0, false)).toBe(true)
+    expect(isLoadingOnly(0, false, 0, false)).toBe(false)
+    expect(isLoadingOnly(3, true, 0, false)).toBe(false) // the film plays
+    expect(isLoadingOnly(3, false, 5, false)).toBe(false) // a store changed
+    expect(isLoadingOnly(3, false, 0, true)).toBe(false) // the camera moves
+  })
+
+  it('caps a phone or tablet at 30 frames per second, a computer never, an export never', () => {
+    expect(frameInterval('phone', 0, false, false, true)).toBe(LOADING_FRAME_INTERVAL_MS)
+    expect(frameInterval('tablet', 0, false, false, true)).toBe(LOADING_FRAME_INTERVAL_MS)
+    expect(frameInterval('desktop', 0, false, false, true)).toBe(0)
+    expect(frameInterval('phone', 0, false, true, true)).toBe(0)
+    expect(frameInterval('phone', 0, false, false, false)).toBe(0)
+  })
+
+  it('keeps the playback cap while the film plays', () => {
+    expect(frameInterval('phone', 0, true, false, true)).toBe(1000 / 60)
+    expect(frameInterval('phone', 1, true, false, false)).toBe(1000 / 30)
   })
 })

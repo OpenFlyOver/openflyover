@@ -229,6 +229,9 @@ describe('service worker', () => {
     'manifest.webmanifest',
   ]
 
+  /** files left out of the precache; the first one is in the cache already, the second one is missing on the server */
+  const DEFERRED = ['models/horse.glb', 'models/gone.glb', 'assets/en-BWYKVeN-.js']
+
   /** the worker evaluated against a fake `self`, with the caches it holds and the listeners it registers */
   function load(cacheNames: string[] = [], fetch: (url: string, init?: RequestInit) => Promise<unknown> = () => Promise.reject(new TypeError('offline'))) {
     const listeners: Record<string, (event: unknown) => void> = {}
@@ -242,11 +245,19 @@ describe('service worker', () => {
     }
     const caches = {
       match: (url: string) => Promise.resolve(url === 'https://example.org/openflyover/' ? 'cached page' : undefined),
-      open: () => Promise.resolve({ addAll: (requests: Request[]) => Promise.resolve(void added.push(...requests)) }),
+      open: () =>
+        Promise.resolve({
+          addAll: (requests: Request[]) => Promise.resolve(void added.push(...requests)),
+          match: (request: Request) => Promise.resolve(request.url.endsWith(DEFERRED[0]) ? 'cached' : undefined),
+          add: (request: Request) => (request.url.endsWith(DEFERRED[1]) ? Promise.reject(new TypeError('404')) : Promise.resolve(void added.push(request))),
+        }),
       keys: () => Promise.resolve(cacheNames),
       delete: (name: string) => Promise.resolve(void deleted.push(name)),
     }
-    const source = workerSource.replace('/* PRECACHE */ []', JSON.stringify(PRECACHE)).replace("/* VERSION */ 'dev'", "'v2'")
+    const source = workerSource
+      .replace('/* PRECACHE */ []', JSON.stringify(PRECACHE))
+      .replace('/* DEFERRED */ []', JSON.stringify(DEFERRED))
+      .replace("/* VERSION */ 'dev'", "'v2'")
     new Function('self', 'caches', 'fetch', source)(self, caches, fetch)
     const run = async (type: string, data?: unknown) => {
       let pending: Promise<unknown> = Promise.resolve()
@@ -258,6 +269,12 @@ describe('service worker', () => {
       new Promise((resolve) => listeners.fetch({ request: { url, method: 'GET', mode: 'navigate' }, respondWith: (p: Promise<unknown>) => resolve(p) }))
     return { self, added, deleted, run, listeners, navigate }
   }
+
+  it('caches the deferred files missing from its cache when the page asks, a failed one not stopping the others', async () => {
+    const { added, run } = load()
+    await run('message', { type: 'CACHE_DEFERRED' })
+    expect(added.map((request) => request.url)).toEqual(['https://example.org/openflyover/assets/en-BWYKVeN-.js'])
+  })
 
   it('asks the network for the page first, revalidating the HTTP cache, so a reload shows a new release', async () => {
     const fresh = { ok: true, redirected: false, body: 'new page' }

@@ -4,6 +4,7 @@ import { DEFAULT_FILM } from '../film/model'
 import { DEFAULT_PACING } from '../flyover/pacing'
 import {
   DEFAULT_VIDEO_SETTINGS,
+  defaultAspect,
   NAME_TEMPLATE_MAX,
   PLATFORM_PRESETS,
   VIDEO_ASPECTS,
@@ -22,6 +23,12 @@ import {
 } from './schedule'
 
 describe('video formats', () => {
+  it('starts a new project in 9:16 on a phone held upright, in 16:9 anywhere else', () => {
+    expect(defaultAspect(true, true)).toBe('9:16')
+    expect(defaultAspect(true, false)).toBe('16:9')
+    expect(defaultAspect(false, true)).toBe('16:9')
+  })
+
   it('sizes every aspect × resolution from the short side', () => {
     const sizes = VIDEO_ASPECTS.map((a) =>
       VIDEO_RESOLUTIONS.map((r) => {

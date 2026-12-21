@@ -180,7 +180,7 @@ interface CloudsLayerProps {
 }
 
 export function CloudsLayer({ date, marker, nightFill, noise }: CloudsLayerProps) {
-  const { frame } = useTerrainContext()
+  const { frame, engine } = useTerrainContext()
   const qualitySetting = useAppStore((s) => s.settings.clouds.quality)
   const exportQuality = useExportStore((s) => s.request?.quality ?? 'high')
   const draft = useExportStore((s) => s.request?.draft === true)
@@ -354,7 +354,9 @@ export function CloudsLayer({ date, marker, nightFill, noise }: CloudsLayerProps
     const inputs = cloudInputs(effect, camera, fieldVersion.current)
     const changed = inputs.length !== last.current.length || inputs.some((v, i) => v !== last.current[i])
     last.current = inputs
-    still.current = changed ? 0 : still.current + 1
+    // tiles still loading keep the cheap upscaled march: the fine one (and the settle frames) starts once they are in
+    const loading = (engine?.stats.pendingTiles ?? 0) > 0
+    still.current = changed || loading ? 0 : still.current + 1
     const pass = previewCloudPass(still.current, cloudSettleFrames)
     effect.temporalUpscale = pass.upscale
     const march = pass.upscale ? PREVIEW_MARCH : STILL_MARCH

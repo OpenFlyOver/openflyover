@@ -364,20 +364,13 @@ describe('dismissSheet', () => {
 })
 
 describe('phonePreviewHeight', () => {
-  it('is the frame of a 16:9 film at the width of the screen, with no black band above and below', () => {
-    expect(phonePreviewHeight(390, 669, 16 / 9)).toBe(219)
+  it('is what the bars and the timeline leave of the screen', () => {
+    expect(phonePreviewHeight(390, 664)).toBe(314)
+    expect(phonePreviewHeight(390, 844)).toBe(494)
   })
 
-  it('keeps the share of the screen for the sheets: not under 30 % nor over 55 %', () => {
-    // a 21:9 film at 390 px is 167 px high: lifted to 30 % of the screen
-    expect(phonePreviewHeight(390, 669, 21 / 9)).toBe(201)
-    // 9:16 and 4:5 frames at the full width would be taller than the screen
-    expect(phonePreviewHeight(390, 669, 9 / 16)).toBe(368)
-    expect(phonePreviewHeight(390, 669, 4 / 5)).toBe(368)
-  })
-
-  it('takes the default 42 % without a format (free framing, no track), and nothing without a screen', () => {
-    expect(phonePreviewHeight(390, 669, null)).toBe(281)
-    expect(phonePreviewHeight(0, 669, 16 / 9)).toBe(0)
+  it('keeps 30 % of the screen on a short one, and nothing without a screen', () => {
+    expect(phonePreviewHeight(390, 400)).toBe(120)
+    expect(phonePreviewHeight(0, 664)).toBe(0)
   })
 })

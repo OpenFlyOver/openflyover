@@ -53,6 +53,15 @@ describe('applyAutoFilm', () => {
     expect(useAppStore.getState().settings).toEqual(before)
   })
 
+  it('keeps the format of the project when asked (a phone held upright starts in 9:16)', () => {
+    useAppStore.getState().addTracks([rando()])
+    useAppStore.getState().setSetting('video', { ...DEFAULT_SETTINGS.video, aspect: '9:16' })
+    applyAutoFilm('resume', { keepFormat: true })
+    expect(useAppStore.getState().settings.video.aspect).toBe('9:16')
+    applyAutoFilm('resume')
+    expect(useAppStore.getState().settings.video.aspect).toBe('16:9')
+  })
+
   it('the message does not undo a later change', () => {
     useAppStore.getState().addTracks([rando()])
     applyAutoFilm('resume')
