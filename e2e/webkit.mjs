@@ -72,8 +72,8 @@ async function main() {
     await page.getByRole('button', { name: "Essayer avec l'exemple" }).tap()
     const preview = '[role="region"][aria-label="Vue 3D"]'
     await page.waitForSelector(`${preview} canvas`, { state: 'attached' })
-    // the first track gets its film and plays: nothing is asked
-    await page.getByRole('button', { name: 'Mettre en pause' }).waitFor()
+    // the first track gets its film, paused: nothing is asked
+    await page.getByRole('button', { name: 'Lancer le film' }).waitFor()
 
     // the terrain shows its photos: not black, not the grey of tiles that never came
     let share = 0
