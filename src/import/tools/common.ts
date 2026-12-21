@@ -53,7 +53,7 @@ const INVALIDATED: Record<ToolId, readonly (keyof StatsOverride)[]> = {
   // climbing becomes descending
   reverse: ['ascentM'],
   shift: [],
-  altitude: ['maxEle'],
+  altitude: ['ascentM', 'maxEle'],
 }
 
 /** The corrected figures of `track` that `tool` would make wrong. */
@@ -99,7 +99,7 @@ function keptWaypoints(waypoints: Waypoint[], before: Segments, distances: Dista
  * `track` over new segments: statistics and bounds recomputed. The figures corrected by hand that `tool` makes wrong are
  * dropped (`invalidatedFigures`). With `distances` (old distance → new distance of the same place) the stretches flown
  * (`flights`, metres along the track) move with it; `elevationFilled` is indexed on the old points: dropped. A time shift
- * moves nothing: both stay; an elevation shift drops the flights. The GPX waypoints set on a removed stretch go with it. Returns `track` itself when
+ * moves nothing: both stay; « Recaler l'altitude sur le relief » drops the flights and marks the elevation as computed. The GPX waypoints set on a removed stretch go with it. Returns `track` itself when
  * `segments` is its own (the tool had nothing to do).
  */
 export function withSegments(track: Track, segments: Segments, tool: ToolId, distances?: DistanceMap): Track {
@@ -110,9 +110,10 @@ export function withSegments(track: Track, segments: Segments, tool: ToolId, dis
   if (tool !== 'shift') {
     delete out.elevationFilled
     delete out.flights
-    // new heights: the flights found on the old ones no longer hold (`detectFlightsAgain` looks for them again)
+    // the heights are now the ground's: no flight, and the card says « altitude calculée »
     const flights = tool !== 'altitude' && track.flights && distances ? movedFlights(track.flights, distances) : []
     if (flights.length > 0) out.flights = flights
+    if (tool === 'altitude') out.elevationEstimated = 'all'
   }
   if (track.waypoints && distances) {
     const waypoints = keptWaypoints(track.waypoints, track.segments, distances)

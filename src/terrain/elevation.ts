@@ -205,15 +205,10 @@ export function withFlights(track: Track, sample: HeightSampler): Track {
 }
 
 /**
- * At import and after « Recaler l'altitude »: `withFlights` with the ground of `source` under every point, for a track
- * with recorded elevation that needs at most `maxTiles` tiles (the same track otherwise). Rejects on a network failure.
+ * At import: `withFlights` with the ground of `source` under every point, for a track with recorded elevation that
+ * needs at most `maxTiles` tiles (the same track otherwise). Rejects on a network failure.
  */
-export async function detectTrackFlights(
-  track: Track,
-  source: TerrainSource,
-  maxTiles = AUTO_ELEVATION_MAX_TILES,
-  options: { load?: GridLoader; signal?: AbortSignal } = {},
-): Promise<Track> {
+async function detectTrackFlights(track: Track, source: TerrainSource, maxTiles: number, options: { load?: GridLoader; signal?: AbortSignal }): Promise<Track> {
   const z = elevationZoom(source)
   if (track.stats.maxEle === undefined || track.elevationEstimated === 'all') return track
   if (sampledPointsByTile(track, z, true).size > maxTiles) return track
@@ -221,6 +216,25 @@ export async function detectTrackFlights(
   const fetcher = createTileFetcher(FETCHER_OPTIONS)
   try {
     return withFlights(track, await loadTerrainSampler(track, z, createGridLoader(source, fetcher), options.signal, true))
+  } finally {
+    fetcher.clear()
+  }
+}
+
+/**
+ * « Recaler l'altitude sur le relief »: the ground of `source` under every point of `track` (NaN where the source has no
+ * data). `load` replaces the tile fetcher (tests). Rejects on a network failure.
+ */
+export async function loadGroundSampler(
+  track: Track,
+  source: TerrainSource,
+  options: { load?: GridLoader; signal?: AbortSignal } = {},
+): Promise<HeightSampler> {
+  const z = elevationZoom(source)
+  if (options.load) return loadTerrainSampler(track, z, options.load, options.signal, true)
+  const fetcher = createTileFetcher(FETCHER_OPTIONS)
+  try {
+    return await loadTerrainSampler(track, z, createGridLoader(source, fetcher), options.signal, true)
   } finally {
     fetcher.clear()
   }

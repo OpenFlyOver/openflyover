@@ -1,4 +1,4 @@
-import { createContext, use, useId, useMemo, useState } from 'react'
+import { createContext, use, useEffect, useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Track } from '../core/types'
@@ -12,17 +12,21 @@ import type { CutMode } from '../import/tools/cutSection'
 import { DEFAULT_PAUSES, PAUSE_DURATION_RANGE, PAUSE_RADIUS_RANGE, findPauses, removePauses } from '../import/tools/removePauses'
 import { DEFAULT_SPIKES, SPIKE_FACTOR_RANGE, findSpikes, removeSpikes } from '../import/tools/removeSpikes'
 import { reverse } from '../import/tools/reverse'
-import { shiftElevation } from '../import/tools/shiftElevation'
+import { groundElevation } from '../import/tools/groundElevation'
 import { clockOf, clockOffsetMin, instantOf, shiftTime } from '../import/tools/shiftTime'
 import { DEFAULT_SIMPLIFY_M, SIMPLIFY_RANGE, SIMPLIFY_WARNING_M, simplify } from '../import/tools/simplify'
 import { trim } from '../import/tools/trim'
 import { t, useT } from '../i18n'
+import { useAppStore } from '../state/store'
+import { loadGroundSampler } from '../terrain/elevation'
+import type { HeightSampler } from '../terrain/elevation'
+import { getTerrainSource } from '../terrain/sources'
 import { formatAscent, formatDistance, formatDuration, formatNumber } from './format'
 import { Icon } from './icons'
 import { Button, DateField, Modal, NumberField, Radio, RadioGroup, Slider, TimeField } from './primitives'
 import { TrackPreview } from './TrackPreview'
 import type { PointRange } from './TrackPreview'
-import { appliedText, applyTrackTool, detectFlightsAgain, exportTrackGpx } from './applyTrackTool'
+import { appliedText, applyTrackTool, exportTrackGpx } from './applyTrackTool'
 import type { AppliedTool } from './applyTrackTool'
 
 /**
@@ -428,35 +432,30 @@ function ShiftDialog({ track, onApplied }: DialogProps) {
   )
 }
 
-/** Largest shift offered (metres): beyond any error of a device. */
-const ALTITUDE_SHIFT_MAX_M = 2000
-
+/** « Recaler l'altitude sur le relief »: the ground is read once under every point when the tool is chosen, then shown before « Appliquer ». */
 function AltitudeDialog({ track, onApplied }: DialogProps) {
   const t = useT()
-  const [offsetM, setOffsetM] = useState(0)
-  const next = useMemo(() => shiftElevation(track.segments, offsetM), [track, offsetM])
-  const top = track.stats.maxEle
-  // the flights were found on the old heights: looked for again on the new ones
-  const applied = (done: AppliedTool) => {
-    onApplied(done)
-    void detectFlightsAgain(track.id, done.segments)
-  }
+  const terrainSourceId = useAppStore((state) => state.settings.terrainSourceId)
+  const [ground, setGround] = useState<{ sample: HeightSampler } | 'failed' | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    loadGroundSampler(track, getTerrainSource(terrainSourceId), { signal: controller.signal }).then(
+      (sample) => setGround({ sample }),
+      () => controller.signal.aborted || setGround('failed'),
+    )
+    return () => controller.abort()
+  }, [track, terrainSourceId])
+  const next = useMemo(() => (ground && ground !== 'failed' ? groundElevation(track.segments, ground.sample) : track.segments), [track, ground])
+  const top = (segments: Track['segments']) => formatAscent(Math.max(...segments.flatMap((s) => s.points.map((p) => p.ele ?? -Infinity))))
   return (
-    <ToolFrame track={track} tool="altitude" next={next} onApplied={applied}>
-      <NumberField
-        label={t('track.tools.altitude.offset')}
-        value={offsetM}
-        min={-ALTITUDE_SHIFT_MAX_M}
-        max={ALTITUDE_SHIFT_MAX_M}
-        step={1}
-        live
-        onChange={setOffsetM}
-      />
-      {top !== undefined && (
-        <p className="font-semibold tabular-nums text-text-1" data-testid="altitude-top">
-          {t('track.tools.altitude.top', { from: `${formatNumber(top)} m`, to: `${formatNumber(top + offsetM)} m` })}
-        </p>
-      )}
+    <ToolFrame track={track} tool="altitude" next={next} onApplied={onApplied}>
+      <p className="font-semibold tabular-nums text-text-1" role="status" data-testid="altitude-ground">
+        {ground === null
+          ? t('track.tools.altitude.reading')
+          : ground === 'failed'
+            ? t('track.tools.altitude.offline')
+            : t('track.tools.altitude.top', { from: top(track.segments), to: top(next) })}
+      </p>
     </ToolFrame>
   )
 }
