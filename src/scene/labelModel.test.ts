@@ -16,6 +16,9 @@ import {
   PHOTO_PRIORITY,
   ENDPOINT_PRIORITY,
   DEFAULT_LABELS,
+  LABEL_SIZE_RANGE,
+  PHONE_LABEL_SIZE,
+  defaultLabelSize,
   upgradeLabelSettings,
   withLabelDefaults,
   isValidLabelSettings,
@@ -129,6 +132,15 @@ describe('label texts and sources', () => {
       rangeKm: 70,
     })
     expect(withLabelDefaults({ climbs: true, waypoints: true, kmStep: 5 })).toMatchObject({ kmStep: 5 })
+  })
+
+  it('starts a new project with larger labels on a phone, on a step of the slider; an older project without a size keeps ×1', () => {
+    expect(defaultLabelSize(true)).toBe(1.58)
+    expect(defaultLabelSize(false)).toBe(1)
+    expect(isValidLabelSettings({ ...DEFAULT_LABELS, size: PHONE_LABEL_SIZE })).toBe(true)
+    const steps = (PHONE_LABEL_SIZE - LABEL_SIZE_RANGE.min) / LABEL_SIZE_RANGE.step
+    expect(steps).toBeCloseTo(Math.round(steps), 6)
+    expect(upgradeLabelSettings({ waypoints: true })).toMatchObject({ size: 1 })
   })
 
   it('a project saved before « Photos sur le relief » keeps its film as it was; the setting is kept when it is there', () => {

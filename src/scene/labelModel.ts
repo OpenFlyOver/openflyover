@@ -117,6 +117,14 @@ export function endpointLabels(track: Track, withText = true): LandmarkLabel[] {
 /** « Étiquettes dans la vue » (`settings.labels`): waypoints on, the rest off, size ×1, range 70 km (`LABEL_FADE_END_M`). */
 export const DEFAULT_LABELS = { waypoints: true, kmStep: 0, endpoints: false, photos: false, photoPins: true, size: 1, rangeKm: 70 }
 
+/** Label size of a new project on a phone, whose small preview makes ×1 labels hard to read. */
+export const PHONE_LABEL_SIZE = 1.58
+
+/** A new project starts with larger labels on a phone; an older project without a size keeps ×1 (`withLabelDefaults`). */
+export function defaultLabelSize(phone: boolean): number {
+  return phone ? PHONE_LABEL_SIZE : DEFAULT_LABELS.size
+}
+
 /** Labels settings of an older project: the fields added since take their default. */
 export const withLabelDefaults = withDefaults(DEFAULT_LABELS)
 

@@ -16,6 +16,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   nothing, are not counted, and slow first frames weigh less and less.
 - **The settings of the 3D labels are in « Carte »**: « Étiquettes 3D » leaves « Habillage » and sits under « Repères et
   points d'intérêt », on a phone and on a computer.
+- **Larger 3D labels by default on a phone**: a new project starts at ×1.58; a saved project keeps its own size.
 
 ## 1.3.1 (December 2026)
 
