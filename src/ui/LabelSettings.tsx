@@ -3,14 +3,16 @@ import { playsBilan } from '../flyover/sequence'
 import { KM_MARKER_STEPS, LABEL_RANGE_KM, LABEL_SIZE_RANGE } from '../scene/labelModel'
 import { useAppStore } from '../state/store'
 import { formatNumber, formatShort } from './format'
-import { RangeField, SettingRow } from './PanelSection'
+import { PanelKeys } from './KeyControls'
+import { LabelColors } from './OverlayPanel'
+import { PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
 import { Checkbox, Select } from './primitives'
 
 /** 0 -> "Aucune", 1 -> "Tous les kilomètres", 5 -> "Tous les 5 km" */
 const kmStepLabel = (step: number) =>
   step === 0 ? t('track.labels.kmStepNone') : step === 1 ? t('track.labels.kmStepOne') : t('track.labels.kmStepMany', { step })
 
-/** « Étiquettes 3D » section of the Habillage tab: which 3D labels are shown in the view, the kilometre markers, size and range. */
+/** Which 3D labels are shown in the view, the kilometre markers, size and range. */
 export function LabelSettings() {
   const tr = useT()
   const labels = useAppStore((s) => s.settings.labels)
@@ -79,5 +81,28 @@ export function LabelSettings() {
         />
       </SettingRow>
     </>
+  )
+}
+
+/** « Étiquettes 3D » section of the Carte tab, every setting of the 3D labels in one place: what shows, size and range, colours, keys along the way. */
+export function LabelSection() {
+  const t = useT()
+  const labels = useAppStore((s) => s.settings.labels)
+  const overlay = useAppStore((s) => s.settings.overlay)
+  const setSetting = useAppStore((s) => s.setSetting)
+  return (
+    <PanelSection
+      title={t('overlay.panel.labels3d')}
+      summary={`${t('track.labels.sizeShort')} ×${formatShort(labels.size)} · ${t('track.labels.rangeShort')} ${formatNumber(labels.rangeKm)} km`}
+      keys={['labels']}
+    >
+      <LabelSettings />
+      <LabelColors overlay={overlay} onChange={(next) => setSetting('overlay', next)} />
+      <p className="type-hint">{t('overlay.panel.labels3dHint')}</p>
+      <p className="type-hint">
+        {t('overlay.panel.labels3dWhich')} <SectionLink title="landmarks.title" />
+      </p>
+      <PanelKeys target={{ kind: 'param', param: 'labels' }} />
+    </PanelSection>
   )
 }

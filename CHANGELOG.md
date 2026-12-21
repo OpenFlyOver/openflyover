@@ -14,6 +14,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Kilometre markers further apart**: every 20, 25, 50 or 100 km, besides every 1, 2, 5 or 10 km.
 - **The remaining time of an export is no longer too high**: the frames held on the last image, which cost next to
   nothing, are not counted, and slow first frames weigh less and less.
+- **The settings of the 3D labels are in « Carte »**: « Étiquettes 3D » leaves « Habillage » and sits under « Repères et
+  points d'intérêt », on a phone and on a computer.
 
 ## 1.3.1 (December 2026)
 

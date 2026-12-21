@@ -33,6 +33,7 @@ vi.mock('./ui/LandmarkPanel', async () => {
     ),
   }
 })
+vi.mock('./ui/LabelSettings', () => ({ LabelSection: counted('LabelSection') }))
 vi.mock('./ui/WeatherPanel', () => ({ WeatherPanel: counted('WeatherPanel'), WeatherSection: counted('WeatherPanel') }))
 vi.mock('./ui/GradingPanel', () => ({ GradingPanel: counted('GradingPanel') }))
 vi.mock('./ui/CameraPanel', () => ({ CameraPanel: counted('CameraPanel') }))
@@ -102,9 +103,9 @@ describe('App shell', () => {
     }
     expect(renders).toEqual(before)
 
-    // the track, its line and its marker settings in « Trace » (the 3D labels are in « Habillage »); the map in « Carte »
+    // the track, its line and its marker settings in « Trace »; the map, its landmarks and the 3D labels in « Carte »
     expect(mocksIn('trace')).toEqual(['TrackList', 'TrackStyleSection', 'MarkerSection'])
-    expect(mocksIn('carte')).toEqual(['MapSettings', 'LandmarkPanel'])
+    expect(mocksIn('carte')).toEqual(['MapSettings', 'LandmarkPanel', 'LabelSection'])
     expect(mocksIn('reglages')).toEqual(['PreferencesPanel'])
     act(() => root.unmount())
   })

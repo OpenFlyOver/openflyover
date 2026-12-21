@@ -219,7 +219,7 @@ exports) gets it from the terrain source of the settings.
   `labels.photos`, priority 190, `MediaAsset.lon` / `lat` read from EXIF when the photo is added) use the pictogram
   panel of the points of interest. Setting `settings.labels { waypoints, kmStep, endpoints, photos, size, rangeKm }` (old projects completed by
   `withLabelDefaults`, values checked by `isValidLabelSettings`), section
-  « Habillage » › « Étiquettes 3D » (`LabelSettings`, with the colours and the keys).
+  « Carte » › « Étiquettes 3D » (`LabelSection`, with the colours and the keys).
 
 ## Figure above the marker (« Donnée au-dessus du marqueur »)
 

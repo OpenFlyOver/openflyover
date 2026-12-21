@@ -41,7 +41,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   `paramKeys[]` `{ id, atM, param, value }` (a film-wide setting pinned along the first track in metres,
   like the camera keys, so values hold during stops; `param`: `speed` (×0.25–×4), `exposure` (±4 EV), `sunHour` (0–24 h
   solar), `saturation`, `contrast`, `warmth`, `vignette`, `vibrance`, `tint`, `shadows`, `highlights`, `labels` (0–1 opacity of the 3D labels, 1 without a key: read by `Labels`
-  per frame, set from « Habillage » › « Étiquettes 3D », hidden under 2 %), `weather` (0–1 share of the weather, 1 without a
+  per frame, set from « Carte » › « Étiquettes 3D », hidden under 2 %), `weather` (0–1 share of the weather, 1 without a
   key: multiplies `weatherScene.strength` in `AtmosphereLayer`, the clouds' `densityScale` in `CloudsLayer` when they follow
   the weather (« Météo » mode), and the overlay's weather panel through `OverlayExtras.weatherOpacity`, structures included;
   its ◀ ◇ ▶ group sits in the Météo tab under « Météo de la sortie »; anchored in metres like the others, so the last key holds
@@ -635,7 +635,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
 ## Photos on the terrain (« Photos sur le relief »)
 
 - **Use**: the pictures and clips of the timeline stand on the relief as 3D pins, and the flight camera turns towards the one
-  whose photo is about to appear. Setting `settings.labels.photoPins` (« Habillage › Étiquettes 3D », next to
+  whose photo is about to appear. Setting `settings.labels.photoPins` (« Carte › Étiquettes 3D », next to
   « Photos, là où elles ont été prises », `labels.photos`, which only puts a name at the EXIF position): on for a new project;
   a project saved without it opens with it off (`upgradeLabelSettings`, in `SETTING_UPGRADES`), so its film does not change.
 - **Where** (`film/photoPins.ts`, pure, tested): `photoPins(media, path, clock, table)` gives one `PhotoPin` per medium whose

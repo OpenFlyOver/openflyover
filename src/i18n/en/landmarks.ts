@@ -83,7 +83,7 @@ const messages: Messages['landmarks'] = {
   keepPinned: 'Keep “Always” only',
   keepPinnedTip: 'Dismisses all the other landmarks, without suggesting new ones',
   hint: 'A click on a landmark on the map sets it (Auto, Always, Never) and gives it a “Hold”.',
-  labelsWhere: 'Their 3D labels (size, range, colours) are set in Overlay › 3D labels.',
+  labelsWhere: 'Their 3D labels (size, range, colours) are set in Map › 3D labels.',
   hintAuto: 'The passes and summits shown here get a few automatic holds (⋯ Film options). Editing one freezes them.',
   'map.open': 'Choose on the map and the profile',
   'map.title': 'Landmarks along the track',

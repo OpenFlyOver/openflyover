@@ -58,9 +58,7 @@ import { getSettingsHistory } from '../project/history'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { useWeatherStore } from '../weather/store'
 import { AnchorPicker } from './AnchorPicker'
-import { formatNumber, formatPercent, formatShort } from './format'
-import { PanelKeys } from './KeyControls'
-import { LabelSettings } from './LabelSettings'
+import { formatPercent, formatShort } from './format'
 import { InfoTip, ModeGate, PanelSection, RangeField, SectionLink, SettingRow } from './PanelSection'
 import {
   Button,
@@ -606,7 +604,7 @@ const COLOURED_LABEL_KINDS = LABEL_KINDS.filter((kind) => kind !== 'climb')
  * « Couleurs des étiquettes »: a list to pick the kind of 3D label (col, sommet, refuge…), then its colour (the
  * style's until changed). The labels also take the style's font and panel.
  */
-function LabelColors({ overlay, onChange }: { overlay: OverlaySettings; onChange(next: OverlaySettings): void }) {
+export function LabelColors({ overlay, onChange }: { overlay: OverlaySettings; onChange(next: OverlaySettings): void }) {
   const t = useT()
   const kindId = useId()
   const [kind, setKind] = useState<LabelKind>(COLOURED_LABEL_KINDS[0] ?? 'pass')
@@ -652,7 +650,6 @@ function LabelColors({ overlay, onChange }: { overlay: OverlaySettings; onChange
 export function OverlayPanel() {
   const t = useT()
   const overlay = useAppStore((s) => s.settings.overlay)
-  const labels = useAppStore((s) => s.settings.labels)
   const setSetting = useAppStore((s) => s.setSetting)
   const track = useAppStore((s) => s.tracks[0])
   const severalTracks = useAppStore((s) => s.tracks.length >= 2)
@@ -746,21 +743,6 @@ export function OverlayPanel() {
       >
         <CardSwitch card={TITLE_CARD_ID} enabled={overlay.title.enabled} onToggle={(enabled) => setWidget('title', { enabled })} />
         <CardSwitch card={END_CARD_ID} enabled={overlay.end.enabled} onToggle={(enabled) => setWidget('end', { enabled })} />
-      </PanelSection>
-
-      {/* every setting of the 3D labels in one place: what shows, size and range, colours, keys along the way */}
-      <PanelSection
-        title={t('overlay.panel.labels3d')}
-        summary={`${t('track.labels.sizeShort')} ×${formatShort(labels.size)} · ${t('track.labels.rangeShort')} ${formatNumber(labels.rangeKm)} km`}
-        keys={['labels']}
-      >
-        <LabelSettings />
-        <LabelColors overlay={overlay} onChange={(next) => setSetting('overlay', next)} />
-        <p className="type-hint">{t('overlay.panel.labels3dHint')}</p>
-        <p className="type-hint">
-          {t('overlay.panel.labels3dWhich')} <SectionLink title="landmarks.title" />
-        </p>
-        <PanelKeys target={{ kind: 'param', param: 'labels' }} />
       </PanelSection>
 
       {overlay.enabled && (
