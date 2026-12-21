@@ -10,6 +10,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   flight) goes back on the ground and its ascent is computed again.
 - **The ground keeps its definition in a film exported on a phone**: the level of detail no longer moves back and
   forth every few frames under the phone's memory limit.
+- **Delete removes the selected block without the focus on it**: the shell took the key before it reached the
+  timeline, like the other timeline shortcuts (K, J, L, I, O, X, copy, paste, duplicate).
 
 ## 1.1.2 (December 2026)
 
