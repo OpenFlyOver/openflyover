@@ -9,6 +9,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   film, behind the names of the places. A record set to « Toujours » stays shown all along.
 - **A card without its title**: « Afficher le titre » in the settings of the opening and closing cards; off, only the
   figures and the other elements chosen are drawn.
+- **A slider keeps the value it shows when the finger lifts**: on a phone, a short drag beside the thumb made the value
+  jump on release. A tap on the rail still moves the thumb there.
 
 ## 1.3.1 (December 2026)
 
