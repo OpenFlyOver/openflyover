@@ -40,6 +40,20 @@ describe('LabelSettings', () => {
     await view.stop()
   })
 
+  it('shows the size on screen: the stored size in a landscape film, enlarged in a vertical one', async () => {
+    const withFilm = (aspect: '16:9' | '9:16') =>
+      useAppStore.setState((s) => ({ settings: { ...s.settings, video: { ...s.settings.video, aspect }, labels: { ...s.settings.labels, size: 1.58 } } }))
+    withFilm('16:9')
+    const landscape = await show(<LabelSection />)
+    expect(landscape.text()).toContain('×1,58')
+    await landscape.stop()
+    withFilm('9:16')
+    const vertical = await show(<LabelSection />)
+    expect(vertical.text()).toContain('×2,4')
+    expect(vertical.text()).not.toContain('×1,58')
+    await vertical.stop()
+  })
+
   it('offers the labels of the photos once the timeline has one', async () => {
     useAppStore.setState((s) => ({ settings: { ...s.settings, film: { ...s.settings.film, media: [{ id: 'p1' } as never] } } }))
     const view = await show()

@@ -24,6 +24,9 @@ function useLabelBoost(): number {
   })
 }
 
+/** The size on screen as shown: the stored size as it is in a landscape film, with the boost and one decimal in a tall one (×2,4). */
+const shownSize = (size: number, boost: number) => (boost === 1 ? formatShort(size) : formatNumber(size * boost, 1))
+
 /** Which 3D labels are shown in the view, the kilometre markers, size and range. */
 export function LabelSettings() {
   const tr = useT()
@@ -74,12 +77,12 @@ export function LabelSettings() {
           </div>
         </SettingRow>
       )}
-      <SettingRow label={tr('track.labels.size')} value={`×${formatShort(labels.size * boost)}`} paths={['labels.size']}>
+      <SettingRow label={tr('track.labels.size')} value={`×${shownSize(labels.size, boost)}`} paths={['labels.size']}>
         <RangeField
           label={tr('track.labels.sizeShort')}
           {...LABEL_SIZE_RANGE}
           value={labels.size}
-          format={(v) => `×${formatShort(v * boost)}`}
+          format={(v) => `×${shownSize(v, boost)}`}
           onChange={(size) => setSetting('labels', { ...labels, size })}
         />
       </SettingRow>
@@ -107,7 +110,7 @@ export function LabelSection() {
   return (
     <PanelSection
       title={t('overlay.panel.labels3d')}
-      summary={`${t('track.labels.sizeShort')} ×${formatShort(labels.size * boost)} · ${t('track.labels.rangeShort')} ${formatNumber(labels.rangeKm)} km`}
+      summary={`${t('track.labels.sizeShort')} ×${shownSize(labels.size, boost)} · ${t('track.labels.rangeShort')} ${formatNumber(labels.rangeKm)} km`}
       keys={['labels']}
     >
       <LabelSettings />
