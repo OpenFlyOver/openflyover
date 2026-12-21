@@ -1,6 +1,7 @@
 import { t, useT } from '../i18n'
 import { playsBilan } from '../flyover/sequence'
-import { KM_MARKER_STEPS, LABEL_RANGE_KM, LABEL_SIZE_RANGE } from '../scene/labelModel'
+import { VIDEO_ASPECTS } from '../export/schedule'
+import { KM_MARKER_STEPS, LABEL_RANGE_KM, LABEL_SIZE_RANGE, portraitLabelBoost } from '../scene/labelModel'
 import { useAppStore } from '../state/store'
 import { formatNumber, formatShort } from './format'
 import { PanelKeys } from './KeyControls'
@@ -12,6 +13,17 @@ import { Checkbox, Select } from './primitives'
 const kmStepLabel = (step: number) =>
   step === 0 ? t('track.labels.kmStepNone') : step === 1 ? t('track.labels.kmStepOne') : t('track.labels.kmStepMany', { step })
 
+/**
+ * How much larger a tall film draws its labels (`portraitLabelBoost`: ×1.5 in 9:16, ×1 in a landscape film). The size
+ * shown to the person includes it, so the figure is the size on screen; `labels.size` is stored without it.
+ */
+function useLabelBoost(): number {
+  return useAppStore((s) => {
+    const shape = VIDEO_ASPECTS.find((v) => v.id === s.settings.video.aspect)
+    return shape ? portraitLabelBoost(shape.x, shape.y) : 1
+  })
+}
+
 /** Which 3D labels are shown in the view, the kilometre markers, size and range. */
 export function LabelSettings() {
   const tr = useT()
@@ -21,6 +33,7 @@ export function LabelSettings() {
   const hasWaypoints = useAppStore((s) => s.tracks.some((track) => (track.waypoints?.length ?? 0) > 0))
   const hasMedia = useAppStore((s) => s.settings.film.media.length > 0)
   const bilan = useAppStore((s) => playsBilan(s.settings.race, s.tracks.length))
+  const boost = useLabelBoost()
 
   return (
     <>
@@ -61,12 +74,12 @@ export function LabelSettings() {
           </div>
         </SettingRow>
       )}
-      <SettingRow label={tr('track.labels.size')} value={`×${formatShort(labels.size)}`} paths={['labels.size']}>
+      <SettingRow label={tr('track.labels.size')} value={`×${formatShort(labels.size * boost)}`} paths={['labels.size']}>
         <RangeField
           label={tr('track.labels.sizeShort')}
           {...LABEL_SIZE_RANGE}
           value={labels.size}
-          format={(v) => `×${formatShort(v)}`}
+          format={(v) => `×${formatShort(v * boost)}`}
           onChange={(size) => setSetting('labels', { ...labels, size })}
         />
       </SettingRow>
@@ -90,10 +103,11 @@ export function LabelSection() {
   const labels = useAppStore((s) => s.settings.labels)
   const overlay = useAppStore((s) => s.settings.overlay)
   const setSetting = useAppStore((s) => s.setSetting)
+  const boost = useLabelBoost()
   return (
     <PanelSection
       title={t('overlay.panel.labels3d')}
-      summary={`${t('track.labels.sizeShort')} ×${formatShort(labels.size)} · ${t('track.labels.rangeShort')} ${formatNumber(labels.rangeKm)} km`}
+      summary={`${t('track.labels.sizeShort')} ×${formatShort(labels.size * boost)} · ${t('track.labels.rangeShort')} ${formatNumber(labels.rangeKm)} km`}
       keys={['labels']}
     >
       <LabelSettings />

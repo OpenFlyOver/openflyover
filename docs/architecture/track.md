@@ -219,7 +219,7 @@ exports) gets it from the terrain source of the settings.
   `labels.photos`, priority 190, `MediaAsset.lon` / `lat` read from EXIF when the photo is added) use the pictogram
   panel of the points of interest. Setting `settings.labels { waypoints, kmStep, endpoints, photos, size, rangeKm }` (old projects completed by
   `withLabelDefaults`, values checked by `isValidLabelSettings`), section
-  « Carte » › « Étiquettes 3D » (`LabelSection`, with the colours and the keys). A new project starts at size ×1, ×1.58 on a phone (`defaultLabelSize`).
+  « Carte » › « Étiquettes 3D » (`LabelSection`, with the colours and the keys). A new project starts at size ×1, ×1.58 on a phone (`defaultLabelSize`). The panel shows `labels.size` × `portraitLabelBoost` of the film's shape (`useLabelBoost`), the size on screen: ×2.36 for ×1.58 in 9:16.
 
 ## Figure above the marker (« Donnée au-dessus du marqueur »)
 
