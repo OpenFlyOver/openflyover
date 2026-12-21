@@ -62,6 +62,9 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   parameter has keys its slider edits the key under the playhead and creates one on the first change (`useKeyedValue` in `scene/usePacing.ts`;
   `KeyControls.tsx`, `GradingSlider`). The camera follows the mouse: with the playhead on a camera key, orbiting or zooming writes the
   pose into it as it goes (`FlyoverRig.tsx`: listeners on the OrbitControls start / change / end, `beginGesture()` makes one undo step).
+  The panels do the same: with the playhead on a camera key or on a marker key (`useKeyHere`), « Caméra » and « Marqueur »
+  show the values of that key, and a change of a setting the key holds (`KEY_SETTINGS` in `cameraKeys.ts` and
+  `markerKeys.ts`) goes to the key, the other settings to the film (`splitPatch` in `ui/keyPatch.ts`).
   The timeline's right-click menu (`onContentContextMenu` in `ui/timeline/contextMenu.ts`, `data-lane` on the lanes) acts at the film time of the click:
   on a block « Couper ici » and « Dupliquer » (a text or a photo: `splitFilmItem`, `duplicateFilmItem`), « Copier » (`copyBlocks`), « Zoomer sur ce bloc »,
   « Supprimer » and « Supprimer l'image clé » (the selected group); elsewhere (lanes, ruler) « Ajouter une image clé ici » (camera, parameter and

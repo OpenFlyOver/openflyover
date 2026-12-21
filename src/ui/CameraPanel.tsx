@@ -7,9 +7,11 @@ import type { CameraSettings, CameraStyle } from '../flyover/cameraSettings'
 import { PACING_RANGES } from '../flyover/pacing'
 import type { PacingSettings } from '../flyover/pacing'
 import { playsBilan } from '../flyover/sequence'
-import { setFlightTiming, useFilmClock, useFilmTrack } from '../scene/usePacing'
+import { editFilm, setFlightTiming, useFilmClock, useFilmTrack, useKeyHere } from '../scene/usePacing'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
-import { formatFilmTime } from '../film/timeline'
+import { formatFilmTime, updateCameraKey } from '../film/timeline'
+import { KEY_SETTINGS, keyFraming } from '../flyover/cameraKeys'
+import { splitPatch } from './keyPatch'
 import { formatDegrees, formatDistance, formatPercent, formatSecondsShort, formatShort } from './format'
 import { Icon } from './icons'
 import type { IconName } from './icons'
@@ -257,10 +259,13 @@ function ShotSummary() {
  */
 export function CameraPanel() {
   const t = useT()
-  const camera = useAppStore((s) => s.settings.camera)
+  const settings = useAppStore((s) => s.settings.camera)
   const pacing = useAppStore((s) => s.settings.pacing)
   const flyoverDurationS = useAppStore((s) => s.settings.flyoverDurationS)
   const film = useFilmClock()
+  // on a camera key, the panel shows the framing of that key and changes it
+  const keyHere = useKeyHere(film, film.cameraKeys)
+  const camera = keyHere ? { ...settings, ...keyFraming(keyHere) } : settings
   const cameraKeyCount = film.cameraKeys.length
   const bilan = useAppStore((s) => playsBilan(s.settings.race, s.tracks.length))
   // without a stop, a speed portion, a night or a stage junction the speed is constant: the pace settings change nothing
@@ -277,7 +282,11 @@ export function CameraPanel() {
     const { distance, pitchDeg } = CAMERA_HEIGHTS[index]
     update({ distance, pitchDeg })
   }
-  const update = (patch: Partial<CameraSettings>) => setSetting('camera', { ...camera, ...patch })
+  const update = (patch: Partial<CameraSettings>) => {
+    const { onKey, onFilm } = splitPatch(patch, keyHere ? KEY_SETTINGS : [])
+    if (keyHere && onKey) editFilm((f) => ({ film: updateCameraKey(f, keyHere.id, onKey) }), { step: false })
+    if (onFilm) setSetting('camera', { ...settings, ...onFilm })
+  }
   const updatePacing = (patch: Partial<PacingSettings>) => setFlightTiming({ pacing: { ...pacing, ...patch } })
   const lengthM = useFilmTrack()?.stats.distanceM ?? 0
   /** « Lissage des virages » in Auto for the first track */

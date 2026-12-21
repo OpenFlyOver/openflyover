@@ -141,6 +141,15 @@ export function useKeyedValue(param: FilmParam, base: number, setBase: (value: n
 }
 
 /**
+ * The key of `keys` the playhead is on (reached with ◀ ▶, or just added), null anywhere else. A panel then shows the
+ * values of that key and writes its changes to it (the camera, the marker), as `useKeyedValue` does for a parameter.
+ */
+export function useKeyHere<T extends { id: string; timeS: number }>(clock: FilmClock, keys: readonly T[]): T | null {
+  const id = useAppStore((s) => keyAt(keys, Math.min(clock.totalTime(), s.playback.timeS ?? clock.timeAtProgress(s.playback.progress)))?.id ?? null)
+  return keys.find((key) => key.id === id) ?? null
+}
+
+/**
  * The ◇ of a parameter (speed on its lane, the others under their slider): a key for `param` at the marker holding the
  * value the film shows there (the speed ×1 or the setting without key), so nothing changes until the inspector edits it;
  * a key already at that place keeps its value. One undo step, selected for the inspector.

@@ -9,6 +9,7 @@ import { t } from '../i18n'
 import { usePreferences } from './preferences'
 import { buildTrack } from '../import/stats'
 import { MarkerSection, TrackStyleSection } from './TrackMarkerSection'
+import { addMarkerKeyHere } from '../scene/usePacing'
 
 beforeAll(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -60,6 +61,29 @@ describe('MarkerSection', () => {
   it('offers them when a marker key turns the model into a ball somewhere in the film', async () => {
     const view = await show(FIGURINE, [{ kind: 'boule' }])
     expect(view.text()).toContain(t('marker.section.stick' as never))
+    await view.stop()
+  })
+
+  it('on a marker key, a new shape changes that key and not the marker of the film; away from it, the film', async () => {
+    const track = buildTrack({
+      name: 'Sortie',
+      source: 'gpx',
+      segments: [{ points: Array.from({ length: 11 }, (_, i) => ({ lon: 6.8, lat: 45.8 + i * 0.001, ele: 1000 })) }],
+    })
+    useAppStore.setState({ tracks: [track] })
+    const view = await show(DEFAULT_MARKER)
+    const pick = (kind: MarkerSettings['kind']) => act(async () => view.host.querySelector<HTMLInputElement>(`input[type="radio"][value="${kind}"]`)!.click())
+    const state = () => useAppStore.getState().settings
+    await act(async () => {
+      useAppStore.getState().setProgress(0.5)
+      addMarkerKeyHere()
+    })
+    await pick('figurine')
+    expect(state().film.markerKeys[0].kind).toBe('figurine')
+    expect(state().marker.kind).toBe(DEFAULT_MARKER.kind)
+    await act(async () => useAppStore.getState().setProgress(0))
+    await pick('figurine')
+    expect(state().marker.kind).toBe('figurine')
     await view.stop()
   })
 
