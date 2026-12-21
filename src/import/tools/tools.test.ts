@@ -8,6 +8,7 @@ import { invalidatedFigures, withSegments } from './common'
 import { distanceMap } from './distanceMap'
 import { cutSection } from './cutSection'
 import { gpxFileName, trackToGpx } from './exportGpx'
+import { groundElevation } from './groundElevation'
 import { findPauses, removePauses } from './removePauses'
 import { findSpikes, removeSpikes } from './removeSpikes'
 import { reverse } from './reverse'
@@ -294,6 +295,24 @@ describe('reverse', () => {
   })
 })
 
+describe('groundElevation', () => {
+  it('gives every point the height of the ground and leaves the rest of the points', () => {
+    const segments = [line(3, 10)]
+    const out = groundElevation(segments, (p) => 500 + p.lat)
+    expect(flat(out).map((p) => p.ele)).toEqual(flat(segments).map((p) => Math.round((500 + p.lat) * 10) / 10))
+    expect(times(out)).toEqual(times(segments))
+  })
+
+  it('keeps a point where the ground is unknown, and the same array when nothing changes', () => {
+    const segments = [line(3, 10)]
+    expect(groundElevation(segments, () => NaN)).toBe(segments)
+    expect(groundElevation(segments, (p) => p.ele!)).toBe(segments)
+    const first = segments[0].points[0]
+    const out = flat(groundElevation(segments, (p) => (p === first ? NaN : 700)))
+    expect(out.map((p) => p.ele)).toEqual([first.ele, 700, 700])
+  })
+})
+
 describe('shiftTime', () => {
   it('moves every time by the signed offset', () => {
     const segments = [line(3, 10)]
@@ -356,6 +375,15 @@ describe('withSegments', () => {
     expect(gone).not.toHaveProperty('flights')
     const shifted = withSegments(track, shiftTime(track.segments, 1000), 'shift')
     expect(shifted.flights).toEqual(track.flights)
+    // on the terrain: no flight left, the elevation is a computed one
+    const grounded = withSegments(
+      track,
+      groundElevation(track.segments, () => 700),
+      'altitude',
+      distanceMap(track.segments, track.segments),
+    )
+    expect(grounded.flights).toBeUndefined()
+    expect(grounded.elevationEstimated).toBe('all')
   })
 
   it('drops the waypoints set on a removed stretch, keeps the others and those away from the track', () => {

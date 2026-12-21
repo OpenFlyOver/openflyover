@@ -193,6 +193,12 @@ export default {
   'tools.shift.day': 'Date du départ',
   'tools.shift.time': 'Heure du départ',
   'tools.shift.start': 'Départ : {from} → {to}',
+  'tools.altitude.name': 'Recaler l’altitude sur le relief',
+  'tools.altitude.hint':
+    'Remplace l’altitude enregistrée par celle du relief sous chaque point, quand l’appareil a lu une altitude fausse. Le dénivelé est recalculé et la trace n’est plus dessinée en l’air.',
+  'tools.altitude.reading': 'Lecture du relief…',
+  'tools.altitude.offline': 'Relief indisponible : vérifiez la connexion, puis choisissez l’outil de nouveau.',
+  'tools.altitude.top': 'Point haut : {from} → {to}',
   'tools.gpx.name': 'Exporter la trace en GPX',
   'tools.gpx.hint': 'Enregistre la trace retouchée, avec rythme cardiaque, cadence, puissance et température si elle en avait.',
   'tools.open': 'Outils de la trace…',

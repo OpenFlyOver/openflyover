@@ -71,7 +71,7 @@ describe('TrackTools', () => {
     await open()
     expect(page.querySelector('[data-testid="track-tools-window"]')).not.toBeNull()
     expect(page.querySelector('[data-testid="track-tools-preview"] [data-testid="track-preview"]')).not.toBeNull()
-    for (const id of ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift']) expect(tool(id), id).not.toBeNull()
+    for (const id of ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift', 'altitude']) expect(tool(id), id).not.toBeNull()
     stop()
   })
 
@@ -88,7 +88,7 @@ describe('TrackTools', () => {
   it('shows each tool in turn with its preview and the figures before and after', async () => {
     const { page, open, pick, stop } = await mount(walk(true))
     await open()
-    for (const id of ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift']) {
+    for (const id of ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift', 'altitude']) {
       await pick(id)
       expect(page.querySelector(`[data-testid="track-tool-dialog"][data-tool="${id}"]`), id).not.toBeNull()
       expect(page.querySelectorAll('[data-testid="track-preview"]'), id).toHaveLength(1)

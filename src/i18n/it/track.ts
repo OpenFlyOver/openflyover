@@ -195,6 +195,12 @@ const messages: Messages['track'] = {
   'tools.shift.day': 'Data di partenza',
   'tools.shift.time': 'Ora di partenza',
   'tools.shift.start': 'Partenza: {from} → {to}',
+  'tools.altitude.name': 'Riallineare l’altitudine al rilievo',
+  'tools.altitude.hint':
+    'Sostituisce l’altitudine registrata con quella del rilievo sotto ogni punto, quando il dispositivo ha misurato un’altitudine sbagliata. Il dislivello viene ricalcolato e la traccia non è più disegnata in aria.',
+  'tools.altitude.reading': 'Lettura del rilievo…',
+  'tools.altitude.offline': 'Rilievo non disponibile: controllare la connessione, poi scegliere di nuovo lo strumento.',
+  'tools.altitude.top': 'Punto più alto: {from} → {to}',
   'tools.gpx.name': 'Esportare la traccia in GPX',
   'tools.gpx.hint': 'Salva la traccia ritoccata, con frequenza cardiaca, cadenza, potenza e temperatura se c’erano.',
   'tools.open': 'Strumenti della traccia…',

@@ -1020,6 +1020,8 @@ const SCENARIOS = [
       await page.click(`button[aria-label="${fr('Étiquettes : ajouter une image clé')}"]`)
       await page.waitForSelector(`${lane} [data-testid="timeline-key"]`, { visible: true, timeout: STEP_MS })
       await clickInPlace(page, `${lane} [data-testid="timeline-key"]`)
+      // Suppr removes the block chosen wherever the keyboard is: some browsers leave it on the page after the click
+      await blur(page)
       await page.keyboard.press('Delete')
       await until(page, () => !document.querySelector('[role="group"][aria-label="Étiquettes"]'))
       await blur(page)

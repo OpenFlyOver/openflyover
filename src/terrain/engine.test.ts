@@ -1532,6 +1532,7 @@ describe('hard tile cap through the level of detail (phone)', () => {
     const factors: number[] = []
     /** share of the tiles in view (before or after) that differ from the previous frame's */
     const redrawn: number[] = []
+    const finals: number[] = []
     let drawn: Mesh[] = []
     let before = new Set<string>()
     for (let i = 0; i < FRAMES; i++) {
@@ -1556,9 +1557,10 @@ describe('hard tile cap through the level of detail (phone)', () => {
       const now = new Set(drawn.map((m) => m.name))
       const changed = [...now].filter((n) => !before.has(n)).length + [...before].filter((n) => !now.has(n)).length
       redrawn.push(changed / new Set([...now, ...before]).size)
+      finals.push(Math.round(Math.log(engine.stats.lodFactor ?? 1) / Math.log(LOD_STEP)))
       before = now
     }
-    return { held, factors, drawn, redrawn }
+    return { held, factors, drawn, redrawn, finals }
   }
 
   /** zoom of the drawn tile nearest to the camera, and of the farthest one (horizontal distance) */
@@ -1587,16 +1589,6 @@ describe('hard tile cap through the level of detail (phone)', () => {
     return { factors, drawn: inView.map((m) => m.name).sort() }
   }
   const phoneEngine = () => engineWith(createFakeDeps(), { area: AREA_WIDE, maxZoom: 15, segments: 64, errorTargetPx: 3 }, PHONE)
-
-  it('an export frame depends on its view, not on the frames before', async () => {
-    const direct = phoneEngine()
-    const a = await settleOn(direct, filmCamera(149, true), 0)
-    const after = phoneEngine()
-    for (let i = 0; i < 40; i += 4) await settleOn(after, filmCamera(i, false), i)
-    const b = await settleOn(after, filmCamera(149, true), 40)
-    expect(b.factors.at(-1)).toBe(a.factors.at(-1))
-    expect(b.drawn).toEqual(a.drawn)
-  }, 60_000)
 
   it('the preview keeps its level on a still view and goes back to full detail one step at a time', async () => {
     const engine = phoneEngine()
@@ -1642,6 +1634,8 @@ describe('hard tile cap through the level of detail (phone)', () => {
       expect(phoneFar).toBeLessThan(freeFar)
       // the level hovers around the budget: no frame redraws a third of the view (×1.25 steps did, 36 % and 43 %)
       if (!low) expect(Math.max(...phone.redrawn.slice(3))).toBeLessThan(0.35)
+      // the level is kept from a frame to the next: the ground does not change definition every few frames (18 changes when each frame solved it from scratch)
+      expect(phone.finals.filter((level, k) => k > 0 && level !== phone.finals[k - 1]).length).toBeLessThanOrEqual(5)
     }, 120_000)
   }
 })

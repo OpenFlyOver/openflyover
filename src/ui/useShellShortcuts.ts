@@ -12,9 +12,24 @@ import { useSafeZonesStore } from './SafeZones'
 import type { ShellEvent } from './shell'
 import { isDrawer, isExporting, isNarrow } from './shellEnv'
 import { keyFocus, matchShortcut } from './shortcuts'
+import type { ShortcutAction } from './shortcuts'
 
 /** Escape is left to an open menu inside this element (it closes itself first). */
 const handlesOwnEscape = (target: EventTarget | null) => target instanceof Element && target.closest('[data-local-escape]') !== null
+
+/** The shortcuts this hook handles; every other one of `matchShortcut` is left untouched for `SeekShortcuts`. */
+const SHELL_ACTIONS: ReadonlySet<ShortcutAction> = new Set([
+  'save',
+  'save-as',
+  'open',
+  'export',
+  'fit',
+  'safe-zones',
+  'toggle-panel',
+  'help',
+  'search',
+  'close',
+])
 
 /** `setHelpOpen` and `setSearchOpen`: the state setters of the two dialogs (stable: the listener is installed once). */
 export function useShellShortcuts(
@@ -29,7 +44,8 @@ export function useShellShortcuts(
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
       if (e.isComposing || isModalOpen()) return
       const action = matchShortcut(e, keyFocus(e.target))
-      if (!action || action.startsWith('seek') || action.startsWith('add-')) return
+      // the others are for `SeekShortcuts` (bubble phase), which leaves a key already taken: Delete without the focus on the block removed nothing
+      if (!action || !SHELL_ACTIONS.has(action)) return
       if (action === 'close') {
         if (handlesOwnEscape(e.target)) return
         const store = useAppStore.getState()

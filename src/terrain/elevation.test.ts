@@ -12,6 +12,7 @@ import {
   hasMissingElevation,
   withTerrainElevation,
   withoutTerrainElevation,
+  loadGroundSampler,
 } from './elevation'
 import type { GridLoader } from './elevation'
 import { TileFetchError } from './fetch'
@@ -135,6 +136,16 @@ describe('cost', () => {
     expect(counts[3]).toBeGreaterThan(AUTO_ELEVATION_MAX_TILES)
     // 256 px tiles: about twice as many along a line
     expect(elevationTileCount(trackOf(line(100_000, 500)), aws)).toBe(31)
+  })
+})
+
+describe('loadGroundSampler', () => {
+  it('reads the ground under every point, recorded elevation or not', async () => {
+    const track = trackOf(line(2000, 200).map((p) => ({ ...p, ele: 9000 })))
+    const sample = await loadGroundSampler(track, mapterhorn, { load: flatLoader(() => 640) })
+    expect(track.segments[0].points.map(sample)).toEqual(track.segments[0].points.map(() => 640))
+    const none = await loadGroundSampler(track, mapterhorn, { load: flatLoader(() => null) })
+    expect(none(track.segments[0].points[0])).toBeNaN()
   })
 })
 

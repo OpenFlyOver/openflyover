@@ -809,16 +809,22 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
   }
 
   /**
-   * With a tile budget, the finest level of detail whose selection fits `maxResidentTiles`: a larger error target
-   * coarsens the distant tiles first, the near ones stay at their level. The preview keeps its level and goes one finer
-   * only when that fits within `LOD_RELAX_SHARE` of the budget (no back and forth); an export solves it from the view
-   * at every update, so a film frame does not depend on how the previous ones went.
+   * With a tile budget, a level of detail whose selection fits `maxResidentTiles`: a larger error target coarsens the
+   * distant tiles first, the near ones stay at their level. The level is kept from one update to the next and goes finer
+   * only when that fits within `LOD_RELAX_SHARE` of the budget (no back and forth): one step per update in the preview,
+   * as many as fit in an export. An export used to solve it from scratch at every update: the level then moved every few
+   * frames, both ways, and the ground changed definition in the film (18 changes over the 150 frames of the test dive, 3 now).
    */
   function solveLodLevel(): void {
     const budget = cfg.maxResidentTiles
     if (budget === Infinity) return
-    let level = retention ? 0 : lodLevel
-    if (level > 0 && fits(level - 1, Math.floor(budget * LOD_RELAX_SHARE))) level--
+    let level = lodLevel
+    const relaxed = Math.floor(budget * LOD_RELAX_SHARE)
+    while (level > 0 && fits(level - 1, relaxed)) {
+      level--
+      // the preview: one step per update. An export goes as fine as the margin allows, so the frame it waits for gets its level
+      if (!retention) break
+    }
     if (!fits(level, budget)) {
       // fits() only gets easier with the level: bisect for the first one that does (MAX_LOD_LEVEL if none)
       let low = Math.min(level + 1, MAX_LOD_LEVEL)

@@ -221,6 +221,25 @@ async function detectTrackFlights(track: Track, source: TerrainSource, maxTiles:
   }
 }
 
+/**
+ * « Recaler l'altitude sur le relief »: the ground of `source` under every point of `track` (NaN where the source has no
+ * data). `load` replaces the tile fetcher (tests). Rejects on a network failure.
+ */
+export async function loadGroundSampler(
+  track: Track,
+  source: TerrainSource,
+  options: { load?: GridLoader; signal?: AbortSignal } = {},
+): Promise<HeightSampler> {
+  const z = elevationZoom(source)
+  if (options.load) return loadTerrainSampler(track, z, options.load, options.signal, true)
+  const fetcher = createTileFetcher(FETCHER_OPTIONS)
+  try {
+    return await loadTerrainSampler(track, z, createGridLoader(source, fetcher), options.signal, true)
+  } finally {
+    fetcher.clear()
+  }
+}
+
 async function fillFromTerrain(track: Track, source: TerrainSource, load: GridLoader, signal?: AbortSignal): Promise<Track> {
   return withTerrainElevation(track, await loadTerrainSampler(track, elevationZoom(source), load, signal))
 }
