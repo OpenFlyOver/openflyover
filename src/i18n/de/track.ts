@@ -196,6 +196,12 @@ const messages: Messages['track'] = {
   'tools.shift.day': 'Startdatum',
   'tools.shift.time': 'Startzeit',
   'tools.shift.start': 'Start: {from} → {to}',
+  'tools.altitude.name': 'Höhe an das Gelände anpassen',
+  'tools.altitude.hint':
+    'Ersetzt die aufgezeichnete Höhe durch die des Geländes unter jedem Punkt, wenn das Gerät eine falsche Höhe gemessen hat. Der Anstieg wird neu berechnet und der Track wird nicht mehr in der Luft gezeichnet.',
+  'tools.altitude.reading': 'Gelände wird gelesen…',
+  'tools.altitude.offline': 'Gelände nicht verfügbar: Verbindung prüfen, dann das Werkzeug erneut wählen.',
+  'tools.altitude.top': 'Höchster Punkt: {from} → {to}',
   'tools.gpx.name': 'Track als GPX exportieren',
   'tools.gpx.hint': 'Speichert den bearbeiteten Track, mit Herzfrequenz, Trittfrequenz, Leistung und Temperatur, falls vorhanden.',
   'tools.open': 'Werkzeuge für den Track…',

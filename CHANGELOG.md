@@ -3,6 +3,16 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## 1.2.0 (December 2026)
+
+- **"Recaler l'altitude sur le relief" in the track tools**: replaces the recorded elevation with the terrain's under
+  each point, with nothing to type. A track recorded with a wrong elevation (a ski descent drawn as a paraglider
+  flight) goes back on the ground and its ascent is computed again.
+- **The ground keeps its definition in a film exported on a phone**: the level of detail no longer moves back and
+  forth every few frames under the phone's memory limit.
+- **Delete removes the selected block without the focus on it**: the shell took the key before it reached the
+  timeline, like the other timeline shortcuts (K, J, L, I, O, X, copy, paste, duplicate).
+
 ## 1.1.2 (December 2026)
 
 - **The terrain shows again on phones with the atmosphere on**: the haze computed the view ray from the far plane,

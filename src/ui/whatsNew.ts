@@ -21,6 +21,20 @@ export interface NewsVersion {
 
 export const WHATS_NEW: readonly NewsVersion[] = [
   {
+    version: '1.2',
+    items: [
+      {
+        icon: 'mountain',
+        get title() {
+          return t('news.v12.altitude.title')
+        },
+        get text() {
+          return t('news.v12.altitude.text')
+        },
+      },
+    ],
+  },
+  {
     version: '1.1',
     items: [
       {

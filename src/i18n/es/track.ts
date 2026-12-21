@@ -195,6 +195,12 @@ const messages: Messages['track'] = {
   'tools.shift.day': 'Fecha de salida',
   'tools.shift.time': 'Hora de salida',
   'tools.shift.start': 'Salida: {from} → {to}',
+  'tools.altitude.name': 'Ajustar la altitud al relieve',
+  'tools.altitude.hint':
+    'Sustituye la altitud grabada por la del relieve bajo cada punto, cuando el dispositivo midió una altitud errónea. El desnivel se calcula de nuevo y el track ya no se dibuja en el aire.',
+  'tools.altitude.reading': 'Leyendo el relieve…',
+  'tools.altitude.offline': 'Relieve no disponible: compruebe la conexión y elija la herramienta de nuevo.',
+  'tools.altitude.top': 'Punto más alto: {from} → {to}',
   'tools.gpx.name': 'Exportar el track en GPX',
   'tools.gpx.hint': 'Guarda el track retocado, con frecuencia cardíaca, cadencia, potencia y temperatura si los tenía.',
   'tools.open': 'Herramientas del track…',

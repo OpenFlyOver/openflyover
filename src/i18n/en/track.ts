@@ -192,6 +192,12 @@ const messages: Messages['track'] = {
   'tools.shift.day': 'Start date',
   'tools.shift.time': 'Start time',
   'tools.shift.start': 'Start: {from} → {to}',
+  'tools.altitude.name': 'Set the elevation on the terrain',
+  'tools.altitude.hint':
+    'Replaces the recorded elevation with the terrain’s under each point, when the device read a wrong elevation. The ascent is computed again and the track is no longer drawn in the air.',
+  'tools.altitude.reading': 'Reading the terrain…',
+  'tools.altitude.offline': 'Terrain unavailable: check the connection, then choose the tool again.',
+  'tools.altitude.top': 'Highest point: {from} → {to}',
   'tools.gpx.name': 'Export the track as GPX',
   'tools.gpx.hint': 'Saves the edited track, with heart rate, cadence, power and temperature if it had them.',
   'tools.open': 'Track tools…',

@@ -4,6 +4,9 @@ const messages: Messages['news'] = {
   title: 'Novità',
   hint: 'Cosa è cambiato in OpenFlyover, versione dopo versione.',
   version: 'Versione {version}',
+  'v12.altitude.title': 'L’altitudine riallineata al rilievo',
+  'v12.altitude.text':
+    'Una traccia registrata con un’altitudine sbagliata prende quella del rilievo, senza digitare nulla. Lo strumento è in Traccia, Strumenti della traccia.',
   'v11.film.title': 'Il tuo primo film, da solo',
   'v11.film.text': 'Aggiungi una traccia e parte da solo un film di un minuto. Scegli Corto, Standard o Lungo, poi condividilo a fine esportazione.',
   'v11.ui.title': 'Un’interfaccia più chiara',

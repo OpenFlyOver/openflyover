@@ -4,6 +4,9 @@ const messages: Messages['news'] = {
   title: 'Neuheiten',
   hint: 'Was sich in OpenFlyover geändert hat, Version für Version.',
   version: 'Version {version}',
+  'v12.altitude.title': 'Höhe an das Gelände angepasst',
+  'v12.altitude.text':
+    'Ein Track mit falsch aufgezeichneter Höhe übernimmt die des Geländes, ohne Eingabe. Das Werkzeug steht unter Track, Werkzeuge für den Track.',
   'v11.film.title': 'Ihr erster Film, von allein',
   'v11.film.text':
     'Fügen Sie eine Strecke hinzu, und ein Film von einer Minute startet von selbst. Wählen Sie Kurz, Standard oder Lang und teilen Sie ihn nach dem Export.',

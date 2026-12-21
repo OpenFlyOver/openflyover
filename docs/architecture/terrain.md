@@ -221,8 +221,11 @@ The terrain engine: elevation and imagery tiles, levels of detail, the mesh and 
      cancelling unvisited loads too, and a phone loads 6 tiles at a time (`maxTileLoads`, 12 tablet, 24 computer).
      The preview keeps its level and goes one level finer only when that selection holds within `LOD_RELAX_SHARE`
      (90 %) of the budget, one step per update: no back and forth on a still or slow view. An export (frame retention
-     set) solves the level from the view at every update, without memory: a film frame does not depend on how fast the
-     frames before it went (tested: the same view after another path gives the same tiles in view). The level still
+     set) keeps its level the same way and goes as many steps finer as fit that share within one update, so the frame it
+     waits for gets its level before it is drawn. It used to solve the level from scratch at every update: on the test
+     dive the level then changed 18 times over 150 frames, 12 of them back and forth, and the ground changed definition
+     in the film; kept, it changes 3 times, one level coarser on average. A frame now depends on the frames before it:
+     an export resumed after a stop may change level once at that place. The level still
      reads the tiles' bounding spheres, tight once loaded, like the selection itself. `stats.lodFactor` gives the
      multiplier (1 = full detail). Simulated (fake tiles, 720 px portrait, 300 m, 2° below the horizon, z15): 376–393
      tiles without the cap, 120 at most with it (loaded + loading, every update), level 5–6 once settled (×3.1–3.8),
