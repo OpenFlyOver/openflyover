@@ -8,7 +8,6 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **"Recaler l'altitude sur le relief" in the track tools**: replaces the recorded elevation with the terrain's under
   each point, with nothing to type. A track recorded with a wrong elevation (a ski descent drawn as a paraglider
   flight) goes back on the ground and its ascent is computed again.
-
 - **The ground keeps its definition in a film exported on a phone**: the level of detail no longer moves back and
   forth every few frames under the phone's memory limit.
 
