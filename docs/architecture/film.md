@@ -825,7 +825,8 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   cards.
   Logo as a PNG data URL of at most 512 px (self-contained projects). Validation: `isValidOverlay` (`SETTING_CHECKS`).
 - **What the cards show** (`CardExtras` on `overlay.title` and `overlay.end`, every key optional and absent in older
-  projects, so no upgrade: the cards are the same): `figures` (ids of `CARD_FIGURES`, drawn in that order; absent =
+  projects, so no upgrade: the cards are the same): `hideTitle` (« Afficher le titre » off: no title and no rule under
+  it, the typed text is kept), `figures` (ids of `CARD_FIGURES`, drawn in that order; absent =
   `cardFigures`: none on the opening card, `END_CARD_FIGURES`, the five it always showed, on the closing one), `line`
   (≤ `CARD_LINE_MAX` characters, a line of its own: after the date and subtitle line on the opening card, before the
   weather line on the closing one; `cardWidget` draws one subtitle line per `\n`), `image` (PNG data URL like

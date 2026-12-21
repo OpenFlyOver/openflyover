@@ -3,6 +3,7 @@ import type { Messages } from '../messages'
 const messages: Messages['inspector'] = {
   'card.trackName': 'Name des Tracks',
   'card.title': 'Titel',
+  'card.showTitle': 'Titel anzeigen',
   'card.subtitle': 'Untertitel',
   'card.subtitlePlaceholder': 'Ort, Anlass…',
   'card.showDate': 'Datum der Tour',

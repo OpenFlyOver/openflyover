@@ -1001,6 +1001,38 @@ describe('opening card contents', () => {
   })
 })
 
+describe('cards without a title', () => {
+  const hidden = (style: OverlayStyleId, title = {}, end = {}) => {
+    const base = withStyleLayout(enabled(), style)
+    return { ...base, title: { ...base.title, hideTitle: true, ...title }, end: { ...base.end, hideTitle: true, ...end } }
+  }
+
+  it.each(OVERLAY_STYLES)('%s: neither the track name nor a typed title, the figures and the date stay', (style) => {
+    const settings = hidden(style, { title: 'Mon titre' }, { title: 'Mon titre' })
+    const opening = draw(0.02, settings).joined.toLowerCase()
+    const closing = draw(0.99, settings).joined.toLowerCase()
+    for (const joined of [opening, closing]) expect(joined).not.toMatch(/tour du mont-blanc|mon titre/)
+    expect(opening).toContain('12 juillet')
+    expect(closing).toContain('dénivelé +')
+  })
+
+  it('the figures alone are centred in the frame, without the rule of the title', () => {
+    const { ctx, texts, rects } = fakeContext()
+    const settings = { ...hidden('editorial', {}, { showWeather: false }), enabled: false }
+    drawOverlay(ctx, overlayFrameAt(track, 0.99), settings, SIZE)
+    const label = texts.find((t) => t.text.toLowerCase() === 'distance')!
+    expect(rects.filter((r) => r.fill === OVERLAY_THEMES.editorial.accent)).toEqual([])
+    expect(Math.abs(label.y - SIZE.height / 2)).toBeLessThan(SIZE.height * 0.06)
+  })
+
+  it('a card with nothing to show draws nothing, not even its panel', () => {
+    const { ctx, texts, fills, rects } = fakeContext()
+    const settings = { ...hidden('app', {}, { figures: [], showWeather: false }), enabled: false }
+    drawOverlay(ctx, overlayFrameAt(track, 0.99), settings, SIZE)
+    expect([texts, fills, rects]).toEqual([[], [], []])
+  })
+})
+
 describe('counters of slope, time of day, pace, power and temperature', () => {
   it('slope, clock, pace, power and temperature, each left out when the track does not record it', () => {
     const settings = enabled({

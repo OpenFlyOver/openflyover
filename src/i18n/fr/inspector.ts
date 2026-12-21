@@ -1,6 +1,7 @@
 export default {
   'card.trackName': 'Nom de la trace',
   'card.title': 'Titre',
+  'card.showTitle': 'Afficher le titre',
   'card.subtitle': 'Sous-titre',
   'card.subtitlePlaceholder': 'Lieu, occasion…',
   'card.showDate': 'Date de la sortie',

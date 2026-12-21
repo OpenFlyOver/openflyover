@@ -7,6 +7,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 - **A record of the outing shows when the marker reaches it**: its label no longer comes and goes at the start of the
   film, behind the names of the places. A record set to « Toujours » stays shown all along.
+- **A card without its title**: « Afficher le titre » in the settings of the opening and closing cards; off, only the
+  figures and the other elements chosen are drawn.
 
 ## 1.3.1 (December 2026)
 

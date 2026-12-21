@@ -28,13 +28,26 @@ export function CardFields({ card }: { card: CardId }) {
   const hasWeather = useWeatherStore((s) => s.series !== null)
   const setTitle = (patch: Partial<TitleCardSettings>) => useAppStore.getState().setSetting('overlay', { ...overlay, title: { ...overlay.title, ...patch } })
   const setEnd = (patch: Partial<EndCardSettings>) => useAppStore.getState().setSetting('overlay', { ...overlay, end: { ...overlay.end, ...patch } })
-  const placeholder = trackName ?? t('inspector.card.trackName')
+  const cardTitle = (settings: TitleCardSettings | EndCardSettings, set: (patch: { title?: string; hideTitle?: boolean }) => void) => (
+    <>
+      <TextField
+        label={t('inspector.card.title')}
+        value={settings.title}
+        placeholder={trackName ?? t('inspector.card.trackName')}
+        disabled={settings.hideTitle}
+        onChange={(title) => set({ title })}
+      />
+      <Checkbox checked={!settings.hideTitle} onChange={(on) => set({ hideTitle: !on || undefined })}>
+        {t('inspector.card.showTitle')}
+      </Checkbox>
+    </>
+  )
 
   if (card === TITLE_CARD_ID) {
     const { title } = overlay
     return (
       <>
-        <TextField label={t('inspector.card.title')} value={title.title} placeholder={placeholder} onChange={(value) => setTitle({ title: value })} />
+        {cardTitle(title, setTitle)}
         <TextField
           label={t('inspector.card.subtitle')}
           value={title.subtitle}
@@ -56,7 +69,7 @@ export function CardFields({ card }: { card: CardId }) {
   const { end } = overlay
   return (
     <>
-      <TextField label={t('inspector.card.title')} value={end.title} placeholder={placeholder} onChange={(title) => setEnd({ title })} />
+      {cardTitle(end, setEnd)}
       <CardExtrasFields card="end" />
       <Checkbox checked={end.showWeather && hasWeather} disabled={!hasWeather} onChange={(on) => setEnd({ showWeather: on })}>
         {t('inspector.card.showWeather')}

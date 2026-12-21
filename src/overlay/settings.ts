@@ -327,6 +327,8 @@ export const CARD_LINE_MAX = 120
 
 /** What a card shows besides its title, chosen in its inspector; absent = not shown (`figures`: the card's own). */
 export interface CardExtras {
+  /** the card without its title (its text is kept); absent: title shown */
+  hideTitle?: boolean
   /** the figures, drawn in the order of CARD_FIGURES */
   figures?: CardFigure[]
   /** a line of the user's own under the title */
@@ -709,6 +711,7 @@ export function isValidOffset(o: unknown): boolean {
 const isLogoImage = (image: string) => image === '' || /^data:image\/(png|jpeg|webp);base64,/.test(image)
 
 const validExtras = (c: CardExtras) =>
+  (c.hideTitle === undefined || typeof c.hideTitle === 'boolean') &&
   (c.figures === undefined ||
     (Array.isArray(c.figures) && c.figures.every((f, i) => (CARD_FIGURES as readonly string[]).includes(f) && c.figures?.indexOf(f) === i))) &&
   (c.line === undefined || (typeof c.line === 'string' && c.line.length <= CARD_LINE_MAX)) &&

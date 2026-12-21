@@ -138,6 +138,8 @@ describe('overlay settings', () => {
     expect(isValidOverlay(end({ line: 'x'.repeat(121) }))).toBe(false)
     expect(isValidOverlay(end({ image: 'https://example.com/a.png' }))).toBe(false)
     expect(isValidOverlay(end({ showProfile: 'yes' }))).toBe(false)
+    expect(isValidOverlay(end({ hideTitle: true }))).toBe(true)
+    expect(isValidOverlay(end({ hideTitle: 'yes' }))).toBe(false)
   })
 
   it('validates what the opening card shows besides its title the same way', () => {
