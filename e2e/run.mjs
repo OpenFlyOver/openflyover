@@ -1019,9 +1019,18 @@ const SCENARIOS = [
       assert(!(await page.$(lane)), 'la piste Étiquettes existe sans clé')
       await page.click(`button[aria-label="${fr('Étiquettes : ajouter une image clé')}"]`)
       await page.waitForSelector(`${lane} [data-testid="timeline-key"]`, { visible: true, timeout: STEP_MS })
-      await clickInPlace(page, `${lane} [data-testid="timeline-key"]`)
+      const key = `${lane} [data-testid="timeline-key"]`
+      await clickInPlace(page, key)
+      // what the click left: said when Suppr removes nothing (the key not chosen, or the keyboard elsewhere)
+      const before = await page.evaluate((selector) => {
+        const active = document.activeElement
+        const name = active ? `${active.tagName} ${active.getAttribute('aria-label') ?? active.getAttribute('data-testid') ?? ''}` : 'rien'
+        return `clé choisie : ${document.querySelector(selector)?.getAttribute('aria-pressed')}, clavier sur : ${name.trim()}`
+      }, key)
       await page.keyboard.press('Delete')
-      await until(page, () => !document.querySelector('[role="group"][aria-label="Étiquettes"]'))
+      await until(page, () => !document.querySelector('[role="group"][aria-label="Étiquettes"]')).catch((error) => {
+        throw new Error(`${error.message} (${before})`)
+      })
       await blur(page)
     },
   },
