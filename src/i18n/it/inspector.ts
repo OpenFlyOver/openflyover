@@ -103,7 +103,6 @@ const messages: Messages['inspector'] = {
   'itemCamera.label': 'Inquadra la camera durante questo elemento',
   'itemCamera.tip': 'Inserisce un keyframe all’inizio (da impostare) e uno alla fine che ripristina la vista precedente',
   remove: 'Elimina',
-  noShot: 'Nessuna inquadratura',
   'shot.styleLabel': 'Stile',
   'shot.duration': 'Durata',
   'shot.sun': 'Sole',

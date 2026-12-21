@@ -10,7 +10,6 @@ import { useAppStore } from '../state/store'
 import { LogoMenu, NewsDot, useAppMenu, usePortraitPhone } from './AppMenu'
 import { AspectIcon, Icon } from './icons'
 import { LanguageMenu } from './LanguageMenu'
-import type { IconName } from './icons'
 import { saveProject } from './projectActions'
 import { effectiveProjectName, isProjectDirty } from './shell'
 import { withShortcut } from './shortcuts'
@@ -104,27 +103,34 @@ function FormatSwitcher({ disabled }: { disabled: boolean }) {
   )
 }
 
-/** The output format on a phone, in the place of the row of `FormatSwitcher`: a button with the chosen format opens the list as a sheet. */
-function FormatMenu({ disabled }: { disabled: boolean }) {
+/** The formats as menu rows (« Libre » first), the chosen one marked. */
+function useFormatChoices() {
   const t = useT()
   const format = useFormat()
   const choices = [{ id: FREE, label: t('topbar.format.free') }, ...VIDEO_ASPECTS.map((a) => ({ id: a.id, label: a.label }))]
-  const current = choices.find((c) => c.id === format)
+  const items: MenuItem[] = choices.map((c) => ({
+    id: c.id,
+    label: c.label,
+    icon: <FormatIcon id={c.id} />,
+    selected: c.id === format,
+    onSelect: () => pickFormat(c.id === FREE ? null : c.id),
+  }))
+  return { format, current: choices.find((c) => c.id === format), items }
+}
+
+/** The output format on a phone on its side, in the place of the row of `FormatSwitcher`: a button with the chosen format opens the list as a sheet. */
+function FormatMenu({ disabled }: { disabled: boolean }) {
+  const t = useT()
+  const { format, current, items } = useFormatChoices()
   return (
     <Menu
       label={t('topbar.format.aria')}
       sheet
-      items={choices.map((c) => ({
-        id: c.id,
-        label: c.label,
-        icon: <FormatIcon id={c.id} />,
-        selected: c.id === format,
-        onSelect: () => pickFormat(c.id === FREE ? null : c.id),
-      }))}
+      items={items}
       trigger={
         <Button
           variant="icon"
-          className="btn-chrome hidden w-control phone-any:inline-flex"
+          className="btn-chrome hidden w-control phone-landscape:inline-flex"
           aria-label={`${t('topbar.format.aria')} (${current?.label})`}
           disabled={disabled}
         >
@@ -133,6 +139,13 @@ function FormatMenu({ disabled }: { disabled: boolean }) {
       }
     />
   )
+}
+
+/** The list of formats as a sheet, opened by the « Format » row of « Plus d'actions » (portrait phone: the bar has no button for it). */
+function FormatSheet({ onClose }: { onClose(): void }) {
+  const t = useT()
+  const { items } = useFormatChoices()
+  return <Menu label={t('topbar.format.aria')} sheet items={items} point={{ x: 0, y: 0 }} onClose={onClose} />
 }
 
 /** Minimize, maximize or restore, close: the desktop window has no system title bar, the top bar is it (`Platform.windowControls`). */
@@ -163,33 +176,18 @@ function WindowButtons({ controls }: { controls: WindowControls }) {
   )
 }
 
-interface MoreItem {
-  label: string
-  icon: IconName
-  onClick(): void
-  disabled: boolean
-}
-
 /**
  * « Plus d'actions » (condensed bar only): the actions of the bar that do not fit, after `lead` (the OpenFlyover menu on a
- * portrait phone) and a line. `news`: the dot of the logo, which is not there on that phone.
+ * portrait phone) and a line. `news`: the dot of the logo, which is not there on that phone; the « Nouveautés » row says « Nouveau ».
  */
-function MoreMenu({ items, lead = [], news = false }: { items: MoreItem[]; lead?: MenuItem[]; news?: boolean }) {
+function MoreMenu({ items, lead = [], news = false }: { items: MenuItem[]; lead?: MenuItem[]; news?: boolean }) {
   const t = useT()
+  const marked = lead.map((item) => (news && item.id === 'news' ? { ...item, label: `${item.label} · ${t('news.badge')}` } : item))
   return (
     <Menu
       label={t('topbar.more')}
       sheet
-      items={[
-        ...lead.map((item, i) => (i === lead.length - 1 ? { ...item, separator: true } : item)),
-        ...items.map((item) => ({
-          id: item.label,
-          label: item.label,
-          icon: <Icon name={item.icon} size={18} />,
-          disabled: item.disabled,
-          onSelect: item.onClick,
-        })),
-      ]}
+      items={[...marked.map((item, i) => (i === marked.length - 1 ? { ...item, separator: true } : item)), ...items]}
       trigger={
         <Button
           variant="icon"
@@ -260,6 +258,10 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
   // a batch is busy between two films too (the export store is idle then)
   const batchRunning = useBatchStore((s) => s.phase === 'running')
   const busy = isExportBusy(phase) || batchRunning
+  const [formatOpen, setFormatOpen] = useState(false)
+  const format = useFormatChoices()
+  // a portrait phone with no track: the name and « Plus d'actions » only (nothing to undo, no format to set yet)
+  const toolsHidden = hasTracks ? '' : 'phone:hidden'
   // the save icon: a dot while changes are not saved, the accent colour for a few seconds once they are
   const unsaved = hasTracks && dirty
   const [justSaved, setJustSaved] = useState(false)
@@ -295,12 +297,12 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
         />
         <span className="mx-1 h-5 w-px flex-none bg-white/15 bar-condensed:hidden" aria-hidden="true" />
         <Tip text={withShortcut(t('topbar.undo'), 'undo')}>
-          <BarButton onClick={history.undo} disabled={!canUndo || busy} aria-label={t('topbar.undo')}>
+          <BarButton className={toolsHidden} onClick={history.undo} disabled={!canUndo || busy} aria-label={t('topbar.undo')}>
             <Icon name="undo" />
           </BarButton>
         </Tip>
         <Tip text={withShortcut(t('topbar.redo'), 'redo')}>
-          <BarButton onClick={history.redo} disabled={!canRedo || busy} aria-label={t('topbar.redo')}>
+          <BarButton className={toolsHidden} onClick={history.redo} disabled={!canRedo || busy} aria-label={t('topbar.redo')}>
             <Icon name="redo" />
           </BarButton>
         </Tip>
@@ -325,6 +327,7 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
 
       <FormatSwitcher disabled={busy} />
       <FormatMenu disabled={busy} />
+      {formatOpen && <FormatSheet onClose={() => setFormatOpen(false)} />}
 
       <div data-tauri-drag-region className="flex items-center justify-self-end gap-2">
         {/* a phone chooses its language in « Réglages »: the bar keeps undo and redo instead */}
@@ -335,8 +338,20 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
           lead={phone ? appMenu.items : undefined}
           news={phone && appMenu.newsUnseen}
           items={[
-            { label: t('topbar.openMore'), icon: 'folder-open', onClick: onOpen, disabled: busy },
-            { label: t('topbar.save'), icon: 'save', onClick: saveProject, disabled: busy },
+            // the format has no button in the bar of a portrait phone
+            ...(phone && hasTracks
+              ? [
+                  {
+                    id: 'format',
+                    label: `${t('topbar.format.aria')} : ${format.current?.label}`,
+                    icon: <FormatIcon id={format.format} />,
+                    disabled: busy,
+                    onSelect: () => setFormatOpen(true),
+                  },
+                ]
+              : []),
+            { id: 'open', label: t('topbar.openMore'), icon: <Icon name="folder-open" size={18} />, disabled: busy, onSelect: onOpen },
+            { id: 'save', label: t('topbar.save'), icon: <Icon name="save" size={18} />, disabled: busy, onSelect: saveProject },
           ]}
         />
         {busy ? (
@@ -354,9 +369,11 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
                 aria-controls="export-dock"
                 aria-label={t('topbar.export')}
               >
-                <Icon name="download" size={16} />
-                {/* a portrait phone: the icon alone, the name of the project takes the room */}
-                <span className="phone:hidden">{t('topbar.export')}</span>
+                {/* a portrait phone: the word alone, the icon would take the room of the project name */}
+                <span className="flex phone:hidden">
+                  <Icon name="download" size={16} />
+                </span>
+                {t('topbar.export')}
               </Button>
             </Tip>
           )

@@ -10,10 +10,15 @@ import { disableCard, editFilm, useFilmClock } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { Icon } from './icons'
 
+/** A button of the bar: at least the 44 px of a touch target, its label at least 12 px. */
+const TOOL = 'rail-tab min-h-[44px]'
+const LABEL = 'rail-label text-[12px]!'
+
 /**
  * Portrait phone: the actions of the selected timeline block in place of the tab bar (« Terminé » deselects it,
- * « Modifier » opens its inspector in the half sheet). « Couper » (at the playhead) and « Dupliquer » only for the blocks
- * that take them, as X and Ctrl+D: a text or a photo is cut, a text or a medium duplicated; never the flight nor a stop.
+ * « Modifier » opens its inspector in the half sheet, « Supprimer » removes it: the shot of the opening or the closing too).
+ * « Couper » (at the playhead) and « Dupliquer » only for the blocks that take them, as X and Ctrl+D: a text or a photo is cut,
+ * a text or a medium duplicated; never the flight nor a stop.
  */
 export function BlockTools({ onEdit, disabled }: { onEdit(): void; disabled: boolean }) {
   const t = useT()
@@ -39,41 +44,41 @@ export function BlockTools({ onEdit, disabled }: { onEdit(): void; disabled: boo
     })
   return (
     <div className="rail-frame chrome-focus items-center gap-0 px-0.5" data-rail="" role="toolbar" aria-label={t('shell.blockTools.aria')}>
-      <button type="button" className="rail-tab" onClick={() => useAppStore.getState().setFilmSelection(null)}>
+      <button type="button" className={TOOL} onClick={() => useAppStore.getState().setFilmSelection(null)}>
         <Icon name="check" />
-        <span className="rail-label">{t('common.done')}</span>
+        <span className={LABEL}>{t('common.done')}</span>
       </button>
       {/* (five buttons at most, a fifth of the width each: the line is thin and close) */}
       <span className="h-8 w-px flex-none bg-white/15" aria-hidden="true" />
-      <button type="button" className="rail-tab" onClick={onEdit} disabled={disabled}>
+      <button type="button" className={TOOL} onClick={onEdit} disabled={disabled}>
         <Icon name="sliders-horizontal" />
-        <span className="rail-label">{t('shell.blockTools.edit')}</span>
+        <span className={LABEL}>{t('shell.blockTools.edit')}</span>
       </button>
       {cuttable && (
         <button
           type="button"
-          className="rail-tab"
+          className={TOOL}
           disabled={disabled || !splits}
           onClick={() => make((f) => splitFilmItem(f, item, playheadS(useAppStore.getState())))}
         >
           <Icon name="scissors" />
-          <span className="rail-label">{t('shell.blockTools.split')}</span>
+          <span className={LABEL}>{t('shell.blockTools.split')}</span>
         </button>
       )}
       {duplicates && (
-        <button type="button" className="rail-tab" disabled={disabled} onClick={() => make((f) => duplicateFilmItem(f, item))}>
+        <button type="button" className={TOOL} disabled={disabled} onClick={() => make((f) => duplicateFilmItem(f, item))}>
           <Icon name="copy" />
-          <span className="rail-label">{t('shell.blockTools.duplicate')}</span>
+          <span className={LABEL}>{t('shell.blockTools.duplicate')}</span>
         </button>
       )}
       <button
         type="button"
-        className="rail-tab"
+        className={TOOL}
         disabled={disabled || shot?.style === 'aucune'}
         onClick={() => (isCardItem(item) ? disableCard(item) : editFilm((f) => ({ film: removeFilmItem(f, item), id: null }), { stops: isStop }))}
       >
         <Icon name="trash-2" />
-        <span className="rail-label">{shot ? t('inspector.noShot') : t('inspector.remove')}</span>
+        <span className={LABEL}>{t('inspector.remove')}</span>
       </button>
     </div>
   )

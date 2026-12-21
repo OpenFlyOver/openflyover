@@ -49,11 +49,15 @@ export function PlayheadReadouts({
   return (
     <>
       {/* fixed widths (tabular digits): a longer value never wraps the bar, so the view never resizes while it plays */}
-      <span className={TIME}>
+      <span className={`${TIME}${centred ? ' @max-[360px]/film-tl:min-w-0' : ''}`}>
         <strong className="text-accent-light" data-testid="timeline-time">
           {frameTimecode ? formatFrameTimecode(playheadS, fps) : formatTimecode(playheadS, true)}
-        </strong>{' '}
-        / {frameTimecode ? formatFrameTimecode(clock.totalTime(), fps) : formatTimecode(clock.totalTime())}
+        </strong>
+        {/* a phone upright narrower than 360 px keeps the time alone: the buttons beside it need the room */}
+        <span className={centred ? '@max-[360px]/film-tl:hidden' : undefined}>
+          {' '}
+          / {frameTimecode ? formatFrameTimecode(clock.totalTime(), fps) : formatTimecode(clock.totalTime())}
+        </span>
       </span>
       <span className={`${READOUT} ${centred ? 'hidden' : collapsed ? '@max-[1200px]/film-tl:hidden phone-any:hidden' : '@max-[1200px]/film-tl:hidden'}`}>
         <span className="inline-block text-right" style={{ minWidth: `${formatDistance(lengthM).length + 1}ch` }}>

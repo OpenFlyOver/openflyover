@@ -59,7 +59,7 @@
 .chip .radio__content[data-selected='true']::before {
   content: '✓';
   color: var(--accent);
-  font-size: 11px;
+  font-size: var(--text-caption);
 }
 
 .chip .checkbox__content[data-focus-visible='true'],

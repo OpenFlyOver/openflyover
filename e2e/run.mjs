@@ -1507,7 +1507,7 @@ const SCENARIOS = [
         await until(page, () => document.querySelector('[data-testid="side-panel"]').hidden)
         // the sample has no stop of its own: one at the marker
         await tap('[data-testid="timeline-tools"] button::-p-text(Ajouter)')
-        await tap('[role^="menuitem"]::-p-text(Ajouter un arrêt à la position du marqueur)')
+        await tap('[role="dialog"] button::-p-text(Arrêt)')
         await page.waitForSelector('[data-item^="stop-"]', { timeout: STEP_MS })
         // a tap on a stop selects it: its actions take the place of the tab bar; « Modifier » opens its inspector
         await page.$eval('[data-item^="stop-"]', (el) => el.scrollIntoView({ block: 'nearest', inline: 'center' }))

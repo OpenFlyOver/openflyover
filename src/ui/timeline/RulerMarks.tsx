@@ -66,7 +66,7 @@ export function RulerMarks({
       {ticks.map((t) => (
         <span
           key={t}
-          className={`${TICK} ${tickLabelFlips(xOf(t), contentWidth) ? '-translate-x-full pr-[3px] after:right-0' : 'pl-[3px] after:left-0'} ${centred ? 'leading-6' : 'leading-5 touch:leading-7'}`}
+          className={`${TICK} ${tickLabelFlips(xOf(t), contentWidth) ? '-translate-x-full pr-[3px] after:right-0' : 'pl-[3px] after:left-0'} ${centred ? 'text-[12px]! leading-6' : 'leading-5 touch:leading-7'}`}
           style={{ left: xOf(t) }}
         >
           {formatFilmTime(t)}

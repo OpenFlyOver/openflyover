@@ -83,9 +83,15 @@
   outline-offset: -2px;
 }
 
-/* the raised tile of the dark theme is lighter than its rail, as the white tile is on the paper */
+/* the raised tile of the dark theme (a phone's always) is lighter than its rail, as the white tile is on the paper */
 :root[data-theme='dark'] .segmented__option .radio__content[data-selected='true'] {
   background: color-mix(in srgb, var(--surface-card) 78%, var(--text-1));
+}
+
+@media (max-width: 699px), (max-height: 499px) {
+  :root[data-theme] .segmented__option .radio__content[data-selected='true'] {
+    background: color-mix(in srgb, var(--surface-card) 78%, var(--text-1));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

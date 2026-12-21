@@ -55,6 +55,7 @@ const messages: Messages['shell'] = {
   'blockTools.edit': 'Modifica',
   'blockTools.split': 'Dividi',
   'blockTools.duplicate': 'Duplica',
+  'blockTools.removeShot': 'Elimina l’inquadratura',
   exportBusy: 'Un’esportazione è in corso: il file non è stato aperto.',
   'tour.aria': 'Visita guidata',
   'tour.step': '{n} di {total}',

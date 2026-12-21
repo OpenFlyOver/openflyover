@@ -55,6 +55,7 @@ const messages: Messages['shell'] = {
   'blockTools.edit': 'Editar',
   'blockTools.split': 'Cortar',
   'blockTools.duplicate': 'Duplicar',
+  'blockTools.removeShot': 'Eliminar el plano',
   exportBusy: 'Hay una exportación en curso: no se ha abierto el archivo.',
   'tour.aria': 'Visita guiada',
   'tour.step': '{n} de {total}',

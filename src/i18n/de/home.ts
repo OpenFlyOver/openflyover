@@ -10,6 +10,7 @@ const messages: Messages['home'] = {
   'empty.links': 'Links',
   'empty.download': 'Desktop-App (Windows, macOS, Linux)',
   'empty.hint': 'Eine oder mehrere GPX-, FIT-, IGC- oder KML-Dateien an eine beliebige Stelle im Fenster ziehen.',
+  'empty.hintTouch': 'Eine GPX-, FIT-, IGC- oder KML-Datei auswählen.',
   'empty.importing': 'Import läuft…',
   'empty.chooseFile': 'Datei wählen',
   'empty.sample': 'Mit dem Beispiel testen',

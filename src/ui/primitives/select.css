@@ -124,6 +124,6 @@
 .select-group {
   padding: var(--space-2) var(--space-3) var(--space-1);
   color: var(--text-on-dark-2);
-  font: 700 11px/1 var(--font-body);
+  font: 700 var(--text-caption) / 1 var(--font-body);
 }
 }

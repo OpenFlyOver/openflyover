@@ -38,6 +38,8 @@ Chaque rôle a une valeur en thème clair (fond gris très clair, cartes blanche
 
 Sur la timeline, chaque type de bloc a sa teinte, posée à plat et translucide : les plans en bleu clair, les vitesses en ambre, les textes, cartes et musiques en mousse, les photos en glacier.
 
+Sur un téléphone (écran de moins de 700 px de large, ou de moins de 500 px de haut), les panneaux, les feuilles du bas et les champs prennent toujours les rôles du thème sombre, quel que soit le réglage : ils se fondent dans les barres sombres qui les entourent, sans éblouir le soir (`dark-roles` dans `theme.css`). La feuille d'un onglet y est compacte : un en-tête d'une ligne (titre à gauche, « Terminé » en toutes lettres à droite, « Agrandir » à côté ou en tirant la poignée) et la moitié de l'écran, l'aperçu restant entier au-dessus.
+
 Tout texte atteint 4,5:1 sur son fond, dans les deux thèmes, et les bordures de champ 3:1. Deux couleurs qu'il faut distinguer diffèrent par leur clarté, pas seulement par leur teinte.
 
 ## Typographie
@@ -51,7 +53,7 @@ Trois familles, chacune à sa place : Manrope pour les titres de l'interface, IB
 
 Fraunces quitte l'interface. Elle reste parmi les polices proposées pour les textes des films, qui appartiennent à la personne, comme Barlow, Plex et les autres.
 
-Les tailles suivent la taille de l'écran : une seule échelle, proportionnelle au plus petit côté (`clamp(13px, 10.85px + 0.735vmin, 16px)`), avec des planchers de lisibilité (11 px pour une étiquette, 13 px pour le corps, 36 px pour une cible tactile).
+Les tailles suivent la taille de l'écran : une seule échelle, proportionnelle au plus petit côté (`clamp(13px, 10.85px + 0.735vmin, 16px)`), avec des planchers de lisibilité (11 px pour une étiquette, 12 px sur un téléphone, 13 px pour le corps, 44 px pour une cible tactile).
 
 ## Formes et motifs
 

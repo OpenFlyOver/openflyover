@@ -103,7 +103,6 @@ const messages: Messages['inspector'] = {
   'itemCamera.label': 'Kamera während dieses Elements einstellen',
   'itemCamera.tip': 'Setzt einen Keyframe am Anfang (einzustellen) und einen am Ende, der die vorherige Ansicht wiederherstellt',
   remove: 'Löschen',
-  noShot: 'Ohne Einstellung',
   'shot.styleLabel': 'Stil',
   'shot.duration': 'Dauer',
   'shot.sun': 'Sonne',

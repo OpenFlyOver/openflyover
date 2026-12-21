@@ -13,7 +13,8 @@ async function show(onClose = () => undefined) {
   const sheet = document.body.appendChild(document.createElement('aside'))
   const root = createRoot(sheet)
   await act(async () => root.render(<SheetHandle title="Titre" onClose={onClose} />))
-  const button = (label: string) => sheet.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!
+  const button = (label: string) =>
+    sheet.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`) ?? [...sheet.querySelectorAll('button')].find((b) => b.textContent === label)!
   return { sheet, button, stop: () => act(() => root.unmount()) }
 }
 

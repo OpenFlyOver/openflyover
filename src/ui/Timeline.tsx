@@ -75,7 +75,7 @@ import { pickFiles } from './projectActions'
 import { COMPACT_QUERY, matchesQuery } from './shell'
 import { spacePlays, withShortcut } from './shortcuts'
 import { showToast } from './toast'
-import { Button, Menu } from './primitives'
+import { Menu } from './primitives'
 import type { MenuItem } from './primitives'
 import {
   ROOT,
@@ -87,6 +87,8 @@ import {
   KEY_DIAMOND,
   KEY_DOT,
   CENTRE_PLAYHEAD,
+  CENTRED_LANE_H,
+  laneIcon,
   MEDIA_FILTERS,
   MUSIC_FILTERS,
   PROFILE_SAMPLES,
@@ -103,6 +105,7 @@ import { fileAdders } from './timeline/addFiles'
 import { useZoomScroll } from './timeline/useZoomScroll'
 import { pointerGestures } from './timeline/pointerGestures'
 import { keyHandlers } from './timeline/keyboard'
+import type { AddTile } from './timeline/AddSheet'
 import { contextMenuOpener } from './timeline/contextMenu'
 import { laneBlocks } from './timeline/laneBlocks'
 import { RulerMarks } from './timeline/RulerMarks'
@@ -584,47 +587,44 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     focusKey,
     setSelected,
   })
-  /** what the « + » of a lane header adds at the playhead, and what « Ajouter » of a phone upright lists */
+  /** what the « + » of a lane header adds at the playhead, and what « Ajouter » of a phone upright lists (tiles) */
   const pickMedia = () => void pickFiles({ filters: MEDIA_FILTERS, multiple: true }).then((files) => (files.length > 0 ? addMediaFiles(files) : undefined))
   const addSpeedHere = () => addSpeedAt(Math.round(shownPlayback().progress * lengthM))
   const addTextHere = () => editFilm((f) => addText(f, playheadNow()))
-  /** a stop at the marker, then every highlight: the ticked ones already have a stop, which is selected (and the playhead goes to it) */
+  /** every highlight of the track: the ticked ones already have a stop, which is selected (and the playhead goes to it) */
+  const stopChoices = candidates.map((c, i) => {
+    const stop = stopAt(shownClock.stops, c.atM)
+    return {
+      id: `hold-${i}`,
+      label: c.label,
+      detail: formatDistance(c.atM),
+      done: stop !== undefined,
+      onSelect: () => {
+        if (!stop) return addStopAt(c.atM, { label: c.label, source: c.source })
+        setSelected(stop.id)
+        seek(stop.startS)
+      },
+    }
+  })
+  const addStopHere = () => addStopAt(Math.round(shownPlayback().progress * lengthM))
+  /** a stop at the marker, then every highlight */
   const holdItems: MenuItem[] = [
-    {
-      id: 'hold',
-      label: t('timeline.bar.addHold'),
+    { id: 'hold', label: t('timeline.bar.addHold'), icon: <Icon name="map-pin" size={16} />, selected: false, onSelect: addStopHere },
+    ...stopChoices.map((c) => ({
+      id: c.id,
+      label: `${t('timeline.bar.holdAt', { label: c.label })} · ${c.detail}`,
       icon: <Icon name="map-pin" size={16} />,
-      selected: false,
-      onSelect: () => addStopAt(Math.round(shownPlayback().progress * lengthM)),
-    },
-    ...candidates.map((c, i) => {
-      const stop = stopAt(shownClock.stops, c.atM)
-      return {
-        id: `hold-${i}`,
-        label: `${t('timeline.bar.holdAt', { label: c.label })} · ${formatDistance(c.atM)}`,
-        icon: <Icon name="map-pin" size={16} />,
-        selected: stop !== undefined,
-        onSelect: () => {
-          if (!stop) return addStopAt(c.atM, { label: c.label, source: c.source })
-          setSelected(stop.id)
-          seek(stop.startS)
-        },
-      }
-    }),
+      selected: c.done,
+      onSelect: c.onSelect,
+    })),
   ]
-  const addItems: MenuItem[] = [
-    ...holdItems,
-    { id: 'speed', label: t('timeline.bar.addSpeed'), icon: <Icon name="gauge" size={16} />, onSelect: addSpeedHere },
-    { id: 'text', label: t('timeline.bar.addText'), icon: <Icon name="type" size={16} />, onSelect: addTextHere },
-    {
-      id: 'media',
-      label: reading ? t('timeline.bar.readingFiles') : t('timeline.bar.addMedia'),
-      icon: <Icon name="image" size={16} />,
-      disabled: reading,
-      onSelect: pickMedia,
-    },
-    { id: 'music', label: t('timeline.options.addMusic'), icon: <Icon name="music" size={16} />, disabled: reading, onSelect: pickMusic },
-  ].map((item) => ({ selected: false, ...item }))
+  const addTiles: AddTile[] = [
+    { id: 'hold', label: t('timeline.bar.tile.stop'), icon: 'map-pin', onSelect: addStopHere },
+    { id: 'speed', label: t('timeline.bar.tile.speed'), icon: 'gauge', onSelect: addSpeedHere },
+    { id: 'text', label: t('timeline.bar.tile.text'), icon: 'type', onSelect: addTextHere },
+    { id: 'media', label: t('timeline.bar.tile.media'), icon: 'image', disabled: reading, onSelect: pickMedia },
+    { id: 'music', label: t('timeline.bar.tile.music'), icon: 'music', disabled: reading, onSelect: pickMusic },
+  ]
   /** the « + » of the lane headers; the one of « Plans » opens the stops menu */
   const holdAdd = { name: t('timeline.bar.addHold'), tip: withShortcut(t('timeline.bar.addHold'), 'add-stop'), items: holdItems }
   const laneAdds: Record<string, Parameters<typeof LaneAdd>[0]> = {
@@ -648,7 +648,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
       data-folded={collapsed || undefined}
       // the export reads the film live: nothing on the timeline changes while it runs
       inert={exporting}
-      className={`${ROOT}${centred ? 'min-h-0 flex-auto' : 'flex-none'}${!collapsed && !centred ? ` ${PHONE_SHEET} ${WIDE_MAX} timeline-sized:h-(--timeline-h)` : ''}`}
+      className={`${ROOT}${centred ? ' min-h-0 flex-auto' : 'flex-none'}${!collapsed && !centred ? ` ${PHONE_SHEET} ${WIDE_MAX} timeline-sized:h-(--timeline-h)` : ''}`}
       role="group"
       aria-label={t('timeline.aria', { name: track.name })}
       onDragOver={(e) => {
@@ -684,7 +684,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
         workSpan={workSpan}
         zoom={zoom}
         hasTrack={hasTrack}
-        addItems={addItems}
+        addTiles={addTiles}
+        addStops={stopChoices}
         lanesId={`${id}-lanes`}
         seek={seek}
         zoomBy={zoomBy}
@@ -701,21 +702,6 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
           className={`flex border-t border-white/10 ${SIZED_BODY}${centred ? ` relative min-h-0 flex-auto ${CENTRE_PLAYHEAD}` : ` ${WIDE_BODY}`}`}
           id={`${id}-lanes`}
         >
-          {/* centred (portrait phone): no column of headers (the lanes take the whole width); the name of each lane floats over its left end */}
-          {centred && (
-            <div className="pointer-events-none absolute top-0 left-0 z-5" data-testid="timeline-lane-names" aria-hidden="true">
-              <div className={rulerHeight} />
-              {lanes
-                .filter((lane) => !emptyLanes.has(lane.id))
-                .map((lane) => (
-                  <div key={lane.id} className="flex h-9 items-center">
-                    <span className="ml-1 max-w-24 truncate rounded-full bg-chrome/80 px-2 py-0.5 text-[11px] leading-none font-semibold text-glacier">
-                      {lane.name}
-                    </span>
-                  </div>
-                ))}
-            </div>
-          )}
           <LaneHeads
             headsRef={headsRef}
             centred={centred}
@@ -752,6 +738,21 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
               onPointerLeave={() => hover.set(null)}
               onContextMenu={onContentContextMenu}
             >
+              {/* centred (portrait phone): no column of headers (the lanes take the whole width); the icon of each lane floats over its left end (sticky: it follows both scrolls), its name stays on the lane for a screen reader */}
+              {centred && (
+                <div className="pointer-events-none sticky left-0 z-5 h-0 w-0" data-testid="timeline-lane-names" aria-hidden="true">
+                  <div className={rulerHeight} />
+                  {lanes
+                    .filter((lane) => !emptyLanes.has(lane.id))
+                    .map((lane) => (
+                      <div key={lane.id} className={`flex items-center ${CENTRED_LANE_H}`}>
+                        <span className="ml-1 flex size-6 items-center justify-center rounded-full bg-chrome/80 text-glacier">
+                          <Icon name={laneIcon(lane.id)} size={14} />
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              )}
               <RulerSlider
                 frozen={frozenPlayback}
                 clock={clock}
@@ -908,24 +909,6 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                 )}
                 {musicLane}
               </div>
-
-              {/* a phone upright: under the lanes, a row in sight whatever the scroll, which opens « Ajouter » */}
-              {centred && (
-                <div className="sticky left-0 w-screen px-3 pt-2 pb-3" data-testid="timeline-add-row">
-                  <Menu
-                    label={t('timeline.bar.add')}
-                    placement="top start"
-                    sheet
-                    items={addItems}
-                    trigger={
-                      <Button size="sm" block className="rounded-md border-dashed! border-white/25! bg-transparent! text-glacier! shadow-none!">
-                        <Icon name="plus" size={15} />
-                        {t('timeline.bar.addRow')}
-                      </Button>
-                    }
-                  />
-                </div>
-              )}
 
               {/* a lifted stage: a line across the lanes where it would land */}
               {stageDrag &&

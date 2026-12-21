@@ -8,6 +8,7 @@ export default {
   'empty.links': 'Liens',
   'empty.download': 'Appli de bureau (Windows, macOS, Linux)',
   'empty.hint': 'Glissez une ou plusieurs traces GPX, FIT, IGC ou KML n’importe où dans la fenêtre.',
+  'empty.hintTouch': 'Choisissez une trace GPX, FIT, IGC ou KML.',
   'empty.importing': 'Import en cours…',
   'empty.chooseFile': 'Choisir un fichier',
   'empty.sample': "Essayer avec l'exemple",

@@ -23,7 +23,7 @@ interface Props {
  * place in the head it is put in (`className`: grid cell, padding).
  */
 const RESET =
-  'inline-flex size-6 cursor-pointer items-center justify-center rounded-full transition-ui hover:enabled:brightness-95 disabled:cursor-not-allowed disabled:opacity-45 touch:size-9'
+  'inline-flex size-6 cursor-pointer items-center justify-center rounded-full transition-ui hover:enabled:brightness-95 disabled:cursor-not-allowed disabled:opacity-45 touch:size-(--control-h)'
 
 /**
  * Reset `keys` and say so, with « Annuler »; the message goes away at the next change of the settings (or an undo),

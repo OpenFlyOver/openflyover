@@ -271,18 +271,23 @@ export default function App() {
         </>
       ),
       reglages: <PreferencesPanel />,
-      stage: (
-        <Stage>
-          {!hasTracks && <EmptyState />}
-          <Toaster />
-        </Stage>
-      ),
     }),
     // `t`: the titles passed down are worded here, the panels render again on their own
     [hasTracks, t],
   )
   // the landscape phone timeline folds under a sheet; the portrait one stays (the sheet lies over it)
   const sheetOpen = (!shell.collapsed || shell.dockOpen) && !phone
+  // a sheet of the portrait phone, open: the preview shrinks to stay whole above it
+  const phoneSheetOpen = phone && (!shell.collapsed || shell.dockOpen || (shell.inspecting && shell.editing))
+  const stage = useMemo(
+    () => (
+      <Stage sheetOpen={phoneSheetOpen}>
+        {!hasTracks && <EmptyState />}
+        <Toaster />
+      </Stage>
+    ),
+    [hasTracks, phoneSheetOpen],
+  )
   const timeline = useMemo(
     () =>
       express ? (
@@ -382,8 +387,7 @@ export default function App() {
             hidden={shell.collapsed || renderWindow}
             inert={exporting}
           >
-            {/* no title: the tab bar stays in sight under the sheet and shows the open tab, the first section names it again */}
-            <SheetHandle onClose={() => dispatch({ type: 'fold' })} />
+            <SheetHandle title={GROUP_LABELS[groupOf(shell.tab)].label} onClose={() => dispatch({ type: 'fold' })} />
             {siblings.length > 1 && (
               <div className="sticky top-0 z-1 flex-none bg-surface-panel px-4 pt-2 pb-2 phone-any:px-3" data-sheet-fixed="" data-testid="tab-group-switch">
                 <ToggleButtonGroup<ShellTab>
@@ -404,13 +408,13 @@ export default function App() {
         </Tabs>
 
         <main className="flex min-h-0 min-w-0 flex-auto flex-col bg-chrome phone:order-1 phone-any:relative">
-          {contents.stage}
+          {stage}
           {hasTracks && !renderWindow && !express && <TimelineResizer disabled={exporting} />}
           {!renderWindow && timeline}
         </main>
 
         <aside id="export-dock" data-testid="export-dock" className="dock-frame" aria-label={t('shell.dock.export')} hidden={!shell.dockOpen || renderWindow}>
-          <SheetHandle onClose={() => !exporting && dispatch({ type: 'close-dock' })} />
+          <SheetHandle title={t('shell.dock.export')} onClose={() => !exporting && dispatch({ type: 'close-dock' })} />
           <ErrorBoundary zone>
             <Suspense fallback={<p className="type-hint px-4">{t('shell.loading')}</p>}>
               {dockMounted && <ExportPanel onClose={exporting ? undefined : () => dispatch({ type: 'close-dock' })} />}
@@ -425,7 +429,7 @@ export default function App() {
           hidden={shell.dockOpen || !shell.inspecting || (phone && !shell.editing)}
           inert={exporting}
         >
-          <SheetHandle onClose={() => dispatch({ type: 'edit', open: false })} />
+          <SheetHandle title={t('shell.dock.inspector')} onClose={() => dispatch({ type: 'edit', open: false })} />
           {shell.inspecting && !shell.dockOpen && (!phone || shell.editing) && (
             <ErrorBoundary zone>
               <Suspense>

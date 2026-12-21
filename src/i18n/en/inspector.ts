@@ -103,7 +103,6 @@ const messages: Messages['inspector'] = {
   'itemCamera.label': 'Frame the camera during this item',
   'itemCamera.tip': 'Adds a keyframe at the start (to adjust) and one at the end that gives back the previous view',
   remove: 'Delete',
-  noShot: 'No shot',
   'shot.styleLabel': 'Style',
   'shot.duration': 'Duration',
   'shot.sun': 'Sun',
