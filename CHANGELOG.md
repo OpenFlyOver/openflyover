@@ -11,6 +11,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   figures and the other elements chosen are drawn.
 - **A slider keeps the value it shows when the finger lifts**: on a phone, a short drag beside the thumb made the value
   jump on release. A tap on the rail still moves the thumb there.
+- **Kilometre markers further apart**: every 20, 25, 50 or 100 km, besides every 1, 2, 5 or 10 km.
 
 ## 1.3.1 (December 2026)
 

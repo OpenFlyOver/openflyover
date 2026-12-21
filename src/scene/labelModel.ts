@@ -68,7 +68,7 @@ export const LOOP_GAP_M = 100
 /** Kilometre markers give way to every named label. */
 export const KM_PRIORITY = 20
 /** Spacing of the kilometre markers (km) the user can pick; 0 = none. */
-export const KM_MARKER_STEPS = [0, 1, 2, 5, 10] as const
+export const KM_MARKER_STEPS = [0, 1, 2, 5, 10, 20, 25, 50, 100] as const
 /** Points of interest placed by hand come above every other label: the user named them. */
 export const POI_PRIORITY = 200
 /** « Montée 2 · cat. 3 · 1 653 m » (no category below catégorie 4); `index` starts at 0. */

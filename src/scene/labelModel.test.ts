@@ -108,6 +108,7 @@ describe('label texts and sources', () => {
 
   it('older projects get no kilometre markers; size and range stay within their bounds', () => {
     expect(isValidLabelSettings({ kmStep: 5, size: 1.2, rangeKm: 30 })).toBe(true)
+    expect(isValidLabelSettings({ kmStep: 50, size: 1, rangeKm: 70 })).toBe(true)
     expect(isValidLabelSettings({ kmStep: 3, size: 1, rangeKm: 70 })).toBe(false)
     expect(isValidLabelSettings({ kmStep: 0, size: 3.5, rangeKm: 70 })).toBe(false)
     expect(isValidLabelSettings({ kmStep: 0, size: 3, rangeKm: 70 })).toBe(true)
