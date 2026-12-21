@@ -18,7 +18,7 @@ import { DEFAULT_PREFERENCES } from './shell'
 
 /*
  * The strip's classes. It is a container (`@container/status`): narrower than 560 px the providers behind the credits fold
- * into « … ».
+ * into « … »; narrower than 420 px (a phone upright) the progress keeps its figure, the fetches their icon, and the credits fold into « © ».
  */
 const BAR =
   '@container/status chrome-focus flex min-w-0 items-center gap-3 border-t border-ink-soft bg-chrome pr-2 pl-3 text-caption whitespace-nowrap text-glacier tabular-nums phone-any:pb-[env(safe-area-inset-bottom)]'
@@ -134,14 +134,14 @@ function FetchChips() {
       {loading.length > 0 && (
         <span className="flex min-w-0 items-center gap-1.5 text-white">
           <span className={SPINNER} aria-hidden="true" />
-          <span className="truncate">{t('status.layersLoading', { layers: loading.join(', ') })}</span>
+          <span className="truncate @max-[420px]/status:sr-only">{t('status.layersLoading', { layers: loading.join(', ') })}</span>
         </span>
       )}
       {failed.length > 0 && (
         <Tip text={failedTips} side="top">
           <span className="inline-flex min-w-0 items-center gap-1 text-amber-light" tabIndex={0}>
             <Icon name="circle-alert" size={12} />
-            <span className="truncate">{t('status.layersFailed', { layers: failed.map((chip) => chip.label).join(', ') })}</span>
+            <span className="truncate @max-[420px]/status:sr-only">{t('status.layersFailed', { layers: failed.map((chip) => chip.label).join(', ') })}</span>
             <span className="sr-only">{t('status.chipSr', { tip: failedTips })}</span>
           </span>
         </Tip>
@@ -194,7 +194,8 @@ export function StatusBar() {
               aria-valuenow={Math.round(map.progress * 100)}
             >
               <ProgressRing value={map.progress} />
-              {t('status.map', { value: formatPercent(map.progress) })}
+              <span className="@max-[420px]/status:hidden">{t('status.map', { value: formatPercent(map.progress) })}</span>
+              <span className="hidden @max-[420px]/status:inline">{formatPercent(map.progress)}</span>
             </span>
           )}
           {map.failed > 0 && (
@@ -213,7 +214,7 @@ export function StatusBar() {
       </p>
       <FetchChips />
       {/* the credits give way (cut with « … ») so the button after them always shows */}
-      <div className="ml-auto min-w-0 shrink grow truncate text-right">
+      <div className="ml-auto min-w-0 shrink grow truncate text-right @max-[420px]/status:hidden">
         {short.map((item, i) => (
           <span key={item.text}>
             {i > 0 && ' · '}
@@ -245,6 +246,26 @@ export function StatusBar() {
           </span>
         ))}
       </div>
+      {/* a phone upright: the credits behind a « © » button, above the bar when open */}
+      <details className="relative ml-auto hidden @max-[420px]/status:block">
+        <summary className="cursor-pointer list-none px-1 [&::-webkit-details-marker]:hidden" aria-label={t('status.credits')}>
+          ©
+        </summary>
+        <ul className="fixed right-2 bottom-[calc(var(--statusbar-h)+env(safe-area-inset-bottom)+6px)] z-9 flex flex-col gap-1 rounded-sm bg-chrome px-2 py-1 whitespace-normal text-white shadow-pop">
+          {short.map((item) => (
+            <li key={item.text}>
+              {item.href ? (
+                <a className={CREDIT_LINK} href={item.href} target="_blank" rel="noreferrer">
+                  {item.text}
+                </a>
+              ) : (
+                item.text
+              )}
+              {item.more && ` — ${item.more}`}
+            </li>
+          ))}
+        </ul>
+      </details>
     </footer>
   )
 }

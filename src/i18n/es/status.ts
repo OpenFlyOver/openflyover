@@ -12,6 +12,7 @@ const messages: Messages['status'] = {
   layersLoading: 'Cargando: {layers}',
   layersFailed: 'Error de carga: {layers}',
   creditSources: 'Fuentes {name}',
+  credits: 'Créditos de las fuentes',
   about: 'Acerca de y actualizaciones',
   sourcesTitle: 'Fuentes y licencias',
   version: 'Versión: {version}',

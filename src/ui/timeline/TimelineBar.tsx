@@ -236,9 +236,9 @@ export function TimelineBar({
             placement="top end"
             sheet
             trigger={
-              <Button size="sm" className={PILL}>
+              <Button size="sm" className={PILL} aria-label={t('timeline.bar.keys')}>
                 <Icon name="diamond" size={15} />
-                {t('timeline.bar.keys')}
+                <span className="@max-[360px]/film-tl:hidden">{t('timeline.bar.keys')}</span>
               </Button>
             }
           >

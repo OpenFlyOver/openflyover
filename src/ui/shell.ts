@@ -33,21 +33,19 @@ export function frameRect(width: number, height: number, aspect: number | null):
   return { left: Math.floor((width - w) / 2), top: Math.floor((height - h) / 2), width: w, height: h }
 }
 
-/** The preview of a portrait phone is at least this share of the screen height, at most `PHONE_PREVIEW_MAX_SHARE`, and `PHONE_PREVIEW_DEFAULT_SHARE` when the view fills it. */
-export const PHONE_PREVIEW_MIN_SHARE = 0.3
-export const PHONE_PREVIEW_MAX_SHARE = 0.55
-export const PHONE_PREVIEW_DEFAULT_SHARE = 0.42
-
 /**
- * Height (px) of the preview of a portrait phone: the frame of the output format at the full width of the screen, so that
- * a 16:9 film no longer sits between two black bands, within a share of the screen (a 9:16 frame would take all of it);
- * the default share when the view has no format (free framing, no track yet).
+ * Space (px) of a portrait phone that is not the preview: the top bar, the tab bar and the status bar, then the timeline
+ * (transport row, ruler, the two lanes of an automatic film and the « + » row; more lanes scroll inside it).
  */
-export function phonePreviewHeight(width: number, height: number, aspect: number | null): number {
+export const PHONE_CHROME_PX = 120
+export const PHONE_TIMELINE_PX = 230
+/** The preview of a portrait phone keeps at least this share of the screen height. */
+export const PHONE_PREVIEW_MIN_SHARE = 0.3
+
+/** Height (px) of the preview of a portrait phone: what the bars and the timeline leave of the screen, the timeline taking the height of its lanes. */
+export function phonePreviewHeight(width: number, height: number): number {
   if (!(width > 0) || !(height > 0)) return 0
-  if (aspect === null || !(aspect > 0)) return Math.round(height * PHONE_PREVIEW_DEFAULT_SHARE)
-  const frame = width / aspect
-  return Math.round(Math.min(height * PHONE_PREVIEW_MAX_SHARE, Math.max(height * PHONE_PREVIEW_MIN_SHARE, frame)))
+  return Math.round(Math.max(height * PHONE_PREVIEW_MIN_SHARE, height - PHONE_CHROME_PX - PHONE_TIMELINE_PX))
 }
 
 /** Files picked with « Ouvrir » or dropped on the window: a project (.opnflvr, or an older .json) is opened, everything else goes to the track importer. */

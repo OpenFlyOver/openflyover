@@ -6,6 +6,7 @@
  */
 import { errorMessage } from '../core/errors'
 import type { Track } from '../core/types'
+import { DEFAULT_VIDEO_SETTINGS } from '../export/schedule'
 import { useBatchStore } from '../export/batch'
 import { isExportBusy, useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
@@ -391,7 +392,9 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
   const imported = outcome.tracks
   // its film is made and played at once: « Standard », the marker of the activity read from the file, « Annuler » in the message
   const fastClouds = usePreferences.getState().uiMode === 'debutant'
-  if (first && imported.length > 0 && applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), fastClouds }))
+  // a phone held upright starts in 9:16: its first film does not bring the project back to 16:9
+  const keepFormat = DEFAULT_VIDEO_SETTINGS.aspect === '9:16'
+  if (first && imported.length > 0 && applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), keepFormat, fastClouds }))
     useAppStore.getState().setPlaying(true)
   if (followEachOther(imported)) {
     showUntilTracksChange({

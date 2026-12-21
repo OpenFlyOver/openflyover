@@ -17,6 +17,11 @@ import { Button, Tip } from './primitives'
 const FlyoverCanvas = lazy(() => import('../scene/FlyoverCanvas').then((m) => ({ default: m.FlyoverCanvas })))
 const OverlayCanvas = lazy(() => import('../overlay/OverlayCanvas').then((m) => ({ default: m.OverlayCanvas })))
 
+/** A touch screen or a data-saving request: the 3D code is not fetched before a track is imported. */
+const isFrugalDevice = () =>
+  (window.matchMedia?.('(pointer: coarse)').matches ?? false) ||
+  ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ?? false)
+
 /** Pale sky behind the transparent canvas of a view that fills the stage. */
 const SKY = 'bg-[linear-gradient(180deg,var(--color-glacier)_0%,var(--color-paper)_100%)]'
 /** A phone on its side (the `phone-landscape` variant). */
@@ -50,12 +55,14 @@ export function Stage({ children }: { children?: ReactNode }) {
   const safeZones = useSafeZonesStore((s) => s.visible)
   const hasTracks = useAppStore((s) => s.tracks.length > 0)
   // the 3D view and its WebGL context (on the high-performance GPU) are created with the first track, then kept: the
-  // home screen keeps the GPU asleep. Its code still loads at once, so the first track does not wait for it.
+  // home screen keeps the GPU asleep. Its code loads at once, so the first track does not wait for it, except on a
+  // touch screen or with data saving (~530 kB gzip over a mobile connection): then once a file is being imported.
   const [viewStarted, setViewStarted] = useState(hasTracks)
   if (hasTracks && !viewStarted) setViewStarted(true)
+  const importing = useAppStore((s) => s.loading)
   useEffect(() => {
-    void import('../scene/FlyoverCanvas')
-  }, [])
+    if (importing || !isFrugalDevice()) void import('../scene/FlyoverCanvas')
+  }, [importing])
   const exporting = useExportStore((s) => isExportBusy(s.phase))
   // the view was moved away from the film's (orbited while paused): the way back
   const away = useHandViewStore((s) => s.away)
@@ -104,7 +111,7 @@ export function Stage({ children }: { children?: ReactNode }) {
     const root = document.documentElement
     const apply = () => {
       if (matchesQuery(BOTTOM_SHEET_QUERY))
-        root.style.setProperty('--phone-preview-h', `${phonePreviewHeight(window.innerWidth, window.innerHeight, aspect)}px`)
+        root.style.setProperty('--phone-preview-h', `${phonePreviewHeight(window.innerWidth, window.innerHeight)}px`)
       else root.style.removeProperty('--phone-preview-h')
     }
     apply()
