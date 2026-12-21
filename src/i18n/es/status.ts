@@ -14,7 +14,6 @@ const messages: Messages['status'] = {
   layersFailed: 'Error de carga: {layers}',
   failedRetry: { one: '{count} error · Reintentar', other: '{count} errores · Reintentar' },
   creditSources: 'Fuentes {name}',
-  credits: 'Créditos de las fuentes',
   about: 'Acerca de y actualizaciones',
   sourcesTitle: 'Fuentes y licencias',
   version: 'Versión: {version}',

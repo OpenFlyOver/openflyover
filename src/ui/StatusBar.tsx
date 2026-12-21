@@ -21,7 +21,7 @@ import { DEFAULT_PREFERENCES } from './shell'
  * into « … »; narrower than 420 px (a phone upright) the progress keeps its figure, the fetches their icon, and the credits fold into « © ».
  */
 const BAR =
-  '@container/status chrome-focus flex min-w-0 items-center gap-3 border-t border-ink-soft bg-chrome pr-2 pl-3 text-caption whitespace-nowrap text-glacier tabular-nums phone-any:pb-[env(safe-area-inset-bottom)] phone-any:text-[12px]'
+  '@container/status chrome-focus flex min-w-0 items-center gap-3 border-t border-ink-soft bg-chrome pr-2 pl-3 text-caption whitespace-nowrap text-glacier tabular-nums phone-any:pb-[env(safe-area-inset-bottom)] phone-any:text-[12px] phone:has-[p:not([hidden])]:h-[calc(var(--statusbar-h)+env(safe-area-inset-bottom))]'
 /** The spinner: a ring with its light-accent arc. */
 const SPINNER = 'spin-fast size-2.5 flex-none rounded-full border-2 border-ink-soft border-t-accent-light'
 /** A text-sized control with a 44 px touch area: the strip is 24 px high, the area spills over it (invisible). */
@@ -182,7 +182,8 @@ export function useCreditSources() {
 /**
  * Status strip under the timeline, calm: while something loads, the map (« Chargement de la carte… 72 % » ring while
  * the view waits for tiles), the import spinner and one indicator for the other fetches; what failed (tiles, a fetch)
- * stays in words; nothing once all is loaded. The short credits of the active sources are always visible; the full lines
+ * stays in words; nothing once all is loaded. The short credits of the active sources are always visible, except on a
+ * phone upright: there the strip shows only while it has something to say (the film carries the credits); the full lines
  * and the performance readout are in « À propos et mises à jour » (the OpenFlyover menu), not on the strip. Only the import
  * status is a live region: the map state changes several times a second and must not be announced by screen readers.
  */
@@ -261,26 +262,6 @@ export function StatusBar() {
           </span>
         ))}
       </div>
-      {/* a phone upright: the credits behind a « © » button, above the bar when open */}
-      <details className="relative ml-auto hidden @max-[420px]/status:block">
-        <summary className={`${TOUCH_AREA} list-none px-1 [&::-webkit-details-marker]:hidden`} aria-label={t('status.credits')}>
-          ©
-        </summary>
-        <ul className="fixed right-2 bottom-[calc(var(--statusbar-h)+env(safe-area-inset-bottom)+6px)] z-9 flex flex-col gap-1 rounded-sm bg-chrome px-2 py-1 whitespace-normal text-white shadow-pop">
-          {short.map((item) => (
-            <li key={item.text}>
-              {item.href ? (
-                <a className={CREDIT_LINK} href={item.href} target="_blank" rel="noreferrer">
-                  {item.text}
-                </a>
-              ) : (
-                item.text
-              )}
-              {item.more && ` — ${item.more}`}
-            </li>
-          ))}
-        </ul>
-      </details>
     </footer>
   )
 }

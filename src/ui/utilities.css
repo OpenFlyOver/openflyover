@@ -194,6 +194,11 @@
   @variant phone-any {
     @apply h-dvh grid-rows-[calc(var(--topbar-h)+var(--safe-top))_minmax(0,1fr)_calc(var(--statusbar-h)+env(safe-area-inset-bottom))] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)];
   }
+
+  /* a phone upright: the status strip takes room only while it has something to say (StatusBar.tsx) */
+  @variant phone {
+    @apply grid-rows-[calc(var(--topbar-h)+var(--safe-top))_minmax(0,1fr)_auto];
+  }
 }
 
 /* The 3D view framed to the output format: its canvases and overlays fill it; no callout or text selection under a long press. */

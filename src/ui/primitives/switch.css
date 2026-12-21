@@ -50,6 +50,8 @@
 
 .switch[data-selected='true'] .switch__thumb {
   margin-inline-start: 2px;
+  /* the thumb moves by the transform below alone, not also by HeroUI's own offset */
+  inset-inline-start: 0;
   background: var(--surface-control);
   box-shadow: none;
   transform: translateX(12px);

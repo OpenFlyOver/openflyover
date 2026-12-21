@@ -14,7 +14,6 @@ const messages: Messages['status'] = {
   layersFailed: 'Loading failed: {layers}',
   failedRetry: { one: '{count} failure · Retry', other: '{count} failures · Retry' },
   creditSources: 'Sources {name}',
-  credits: 'Source credits',
   about: 'About and updates',
   sourcesTitle: 'Sources and licences',
   version: 'Version: {version}',
