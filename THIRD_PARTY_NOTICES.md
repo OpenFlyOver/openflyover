@@ -3865,7 +3865,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Rust crates (493)
+## Rust crates (469)
 
 Every registry crate of `src-tauri/Cargo.lock`, including those used only on one operating system or at build time. License as declared on crates.io; the copyright notice of each crate is in its source, <https://crates.io/crates/NAME/VERSION>.
 
@@ -3873,7 +3873,6 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - aho-corasick 1.1.5: Unlicense OR MIT
 - alloc-no-stdlib 3.0.0: BSD-3-Clause
 - alloc-stdlib 0.3.0: BSD-3-Clause
-- android_system_properties 0.1.6: MIT OR Apache-2.0
 - anyhow 1.0.104: MIT OR Apache-2.0
 - async-broadcast 0.7.2: MIT OR Apache-2.0
 - async-channel 2.5.0: Apache-2.0 OR MIT
@@ -3893,16 +3892,13 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - base64 0.23.1: MIT OR Apache-2.0
 - bit-set 0.11.1: Apache-2.0 OR MIT
 - bit-vec 0.10.2: Apache-2.0 OR MIT
-- bitflags 1.3.2: MIT/Apache-2.0
 - bitflags 2.13.2: MIT OR Apache-2.0
 - block-buffer 0.12.1: MIT OR Apache-2.0
 - block2 0.6.2: MIT
 - blocking 1.7.0: Apache-2.0 OR MIT
 - brotli 9.0.0: BSD-3-Clause AND MIT
 - brotli-decompressor 6.0.1: BSD-3-Clause/MIT
-- bs58 0.5.1: MIT/Apache-2.0
 - bumpalo 3.20.3: MIT OR Apache-2.0
-- bytemuck 1.25.2: Zlib OR Apache-2.0 OR MIT
 - byteorder 1.5.0: Unlicense OR MIT
 - bytes 1.12.1: MIT
 - cairo-rs 0.22.11: MIT
@@ -3917,7 +3913,6 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - cfg-expr 0.20.11: MIT OR Apache-2.0
 - cfg-if 1.0.5: MIT OR Apache-2.0
 - cfg_aliases 0.2.2: MIT
-- chrono 0.4.45: MIT OR Apache-2.0
 - combine 4.6.8: MIT
 - concurrent-queue 2.5.0: Apache-2.0 OR MIT
 - const-oid 0.10.3: Apache-2.0 OR MIT
@@ -3939,9 +3934,6 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - darling_core 0.24.1: MIT
 - darling_macro 0.24.1: MIT
 - dbus 0.9.12: Apache-2.0/MIT
-- defmt 1.1.1: MIT OR Apache-2.0
-- defmt-macros 1.1.1: MIT OR Apache-2.0
-- defmt-parser 1.0.0: MIT OR Apache-2.0
 - deranged 0.5.8: MIT OR Apache-2.0
 - derive_more 2.1.1: MIT
 - derive_more-impl 2.1.1: MIT
@@ -4023,8 +4015,6 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - hyper 1.12.0: MIT
 - hyper-rustls 0.27.10: Apache-2.0 OR ISC OR MIT
 - hyper-util 0.1.21: MIT
-- iana-time-zone 0.1.65: MIT OR Apache-2.0
-- iana-time-zone-haiku 0.1.2: MIT OR Apache-2.0
 - ico 0.6.0: MIT
 - icu_collections 2.3.0: Unicode-3.0
 - icu_locale_core 2.3.0: Unicode-3.0
@@ -4045,11 +4035,6 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - itoa 1.0.18: MIT OR Apache-2.0
 - javascriptcore-rs 2.1.0: MIT
 - javascriptcore-rs-sys 2.1.0: MIT
-- jiff 0.2.38: Unlicense OR MIT
-- jiff-core 0.1.1: Unlicense OR MIT
-- jiff-static 0.2.38: Unlicense OR MIT
-- jiff-tzdb 0.1.9: Unlicense OR MIT
-- jiff-tzdb-platform 0.1.3: Unlicense OR MIT
 - jni 0.21.1: MIT/Apache-2.0
 - jni 0.22.4: MIT OR Apache-2.0
 - jni-macros 0.22.4: MIT OR Apache-2.0
@@ -4086,7 +4071,6 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - nix 0.31.3: MIT
 - ntapi 0.4.3: Apache-2.0 OR MIT
 - num-conv 0.2.2: MIT OR Apache-2.0
-- num-traits 0.2.19: MIT OR Apache-2.0
 - num_enum 0.7.6: BSD-3-Clause OR MIT OR Apache-2.0
 - num_enum_derive 0.7.6: BSD-3-Clause OR MIT OR Apache-2.0
 - objc2 0.6.5: MIT
@@ -4132,8 +4116,6 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - plist 1.10.1: MIT
 - png 0.18.1: MIT OR Apache-2.0
 - polling 3.11.0: Apache-2.0 OR MIT
-- portable-atomic 1.15.0: Apache-2.0 OR MIT
-- portable-atomic-util 0.2.8: Apache-2.0 OR MIT
 - potential_utf 0.1.6: Unicode-3.0
 - powerfmt 0.2.1: MIT OR Apache-2.0
 - precomputed-hash 0.1.1: MIT
@@ -4146,8 +4128,6 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - raw-window-handle 0.6.2: MIT OR Apache-2.0 OR Zlib
 - redox_syscall 0.5.18: MIT
 - redox_users 0.5.3: MIT
-- ref-cast 1.0.27: MIT OR Apache-2.0
-- ref-cast-impl 1.0.27: MIT OR Apache-2.0
 - regex 1.13.1: MIT OR Apache-2.0
 - regex-automata 0.4.18: MIT OR Apache-2.0
 - regex-syntax 0.8.11: MIT OR Apache-2.0
@@ -4167,18 +4147,16 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - same-file 1.0.6: Unlicense/MIT
 - schannel 0.1.29: MIT
 - schemars 0.8.22: MIT
-- schemars 0.9.0: MIT
-- schemars 1.2.2: MIT
 - schemars_derive 0.8.22: MIT
 - scopeguard 1.2.0: MIT OR Apache-2.0
 - security-framework 3.7.0: MIT OR Apache-2.0
 - security-framework-sys 2.17.0: MIT OR Apache-2.0
 - selectors 0.41.0: MPL-2.0
 - semver 1.0.28: MIT OR Apache-2.0
-- serde 1.0.229: MIT OR Apache-2.0
+- serde 1.0.230: MIT OR Apache-2.0
 - serde-untagged 0.1.9: MIT OR Apache-2.0
-- serde_core 1.0.229: MIT OR Apache-2.0
-- serde_derive 1.0.229: MIT OR Apache-2.0
+- serde_core 1.0.230: MIT OR Apache-2.0
+- serde_derive 1.0.230: MIT OR Apache-2.0
 - serde_derive_internals 0.29.1: MIT OR Apache-2.0
 - serde_json 1.0.157: MIT OR Apache-2.0
 - serde_repr 0.1.21: MIT OR Apache-2.0
@@ -4198,7 +4176,6 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - slab 0.4.12: MIT
 - smallvec 1.16.2: MIT OR Apache-2.0
 - socket2 0.6.5: MIT OR Apache-2.0
-- softbuffer 0.4.8: MIT OR Apache-2.0
 - soup3 0.9.0: MIT
 - soup3-sys 0.9.0: MIT
 - stable_deref_trait 1.2.1: MIT OR Apache-2.0
@@ -4221,10 +4198,10 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - tao-macros 0.1.4: MIT OR Apache-2.0
 - tar 0.4.46: MIT OR Apache-2.0
 - target-lexicon 0.13.5: Apache-2.0 WITH LLVM-exception
-- tauri 2.13.0: Apache-2.0 OR MIT
-- tauri-build 2.8.0: Apache-2.0 OR MIT
-- tauri-codegen 2.8.0: Apache-2.0 OR MIT
-- tauri-macros 2.8.0: Apache-2.0 OR MIT
+- tauri 2.13.1: Apache-2.0 OR MIT
+- tauri-build 2.8.1: Apache-2.0 OR MIT
+- tauri-codegen 2.8.1: Apache-2.0 OR MIT
+- tauri-macros 2.8.1: Apache-2.0 OR MIT
 - tauri-plugin 2.8.0: Apache-2.0 OR MIT
 - tauri-plugin-dialog 2.9.0: Apache-2.0 OR MIT
 - tauri-plugin-fs 2.8.0: Apache-2.0 OR MIT
@@ -4232,9 +4209,9 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - tauri-plugin-opener 2.7.3: Apache-2.0 OR MIT
 - tauri-plugin-process 2.4.0: Apache-2.0 OR MIT
 - tauri-plugin-updater 2.14.1: Apache-2.0 OR MIT
-- tauri-runtime 2.13.0: Apache-2.0 OR MIT
-- tauri-runtime-wry 2.13.0: Apache-2.0 OR MIT
-- tauri-utils 2.11.0: Apache-2.0 OR MIT
+- tauri-runtime 2.13.1: Apache-2.0 OR MIT
+- tauri-runtime-wry 2.14.0: Apache-2.0 OR MIT
+- tauri-utils 2.11.1: Apache-2.0 OR MIT
 - tauri-winres 0.3.7: MIT
 - tempfile 3.27.0: MIT OR Apache-2.0
 - tendril 0.5.1: MIT OR Apache-2.0
@@ -4246,7 +4223,6 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - time-core 0.1.9: MIT OR Apache-2.0
 - time-macros 0.2.32: MIT OR Apache-2.0
 - tinystr 0.8.4: Unicode-3.0
-- tinyvec 1.13.3: Zlib OR Apache-2.0 OR MIT
 - tokio 1.53.2: MIT
 - tokio-rustls 0.26.6: MIT OR Apache-2.0
 - tokio-util 0.7.19: MIT

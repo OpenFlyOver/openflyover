@@ -3,7 +3,7 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
-## Unreleased
+## 1.2.0 (December 2026)
 
 - **"Recaler l'altitude sur le relief" in the track tools**: replaces the recorded elevation with the terrain's under
   each point, with nothing to type. A track recorded with a wrong elevation (a ski descent drawn as a paraglider

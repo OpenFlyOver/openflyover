@@ -2,6 +2,8 @@ export default {
   title: 'Nouveautés',
   hint: 'Ce qui a changé dans OpenFlyover, version après version.',
   version: 'Version {version}',
+  'v12.altitude.title': 'L’altitude recalée sur le relief',
+  'v12.altitude.text': 'Une trace enregistrée avec une altitude fausse reprend celle du relief, sans rien saisir. L’outil est dans Trace, Outils de la trace.',
   'v11.film.title': 'Votre premier film, tout seul',
   'v11.film.text': 'Ajoutez une trace et un film d’une minute démarre seul. Choisissez Court, Standard ou Long, puis Partagez-le à la fin de l’export.',
   'v11.ui.title': 'Une interface plus claire',
