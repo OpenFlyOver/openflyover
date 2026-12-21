@@ -103,7 +103,6 @@ const messages: Messages['inspector'] = {
   'itemCamera.label': 'Encuadrar la cámara durante este elemento',
   'itemCamera.tip': 'Coloca un fotograma clave al inicio (por ajustar) y otro al final que devuelve la vista anterior',
   remove: 'Eliminar',
-  noShot: 'Sin plano',
   'shot.styleLabel': 'Estilo',
   'shot.duration': 'Duración',
   'shot.sun': 'Sol',

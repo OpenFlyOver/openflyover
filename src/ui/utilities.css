@@ -26,11 +26,11 @@
 }
 
 /*
- * Header of a section of a panel (title, marker, chevron): a 48 px bar, sticky (`panel-head`) while the section scrolls
+ * Header of a section of a panel (title, marker, chevron): a 48 px bar (44 px at least), sticky (`panel-head`) while the section scrolls
  * under it; a title that wraps makes it taller instead of spilling over the content.
  */
 @utility panel-bar {
-  @apply flex min-h-12 items-center gap-2 py-2;
+  @apply flex min-h-[max(44px,3rem)] items-center gap-2 py-2;
 }
 
 @utility panel-head {
@@ -342,7 +342,7 @@
  * (a toggle). The focus ring is the light accent, which reads on ink.
  */
 @utility btn-float {
-  @apply size-9 rounded-md shadow-pop touch:size-11;
+  @apply size-9 rounded-md shadow-pop touch:size-(--control-h);
   --button-bg: var(--surface-chrome);
   --button-bg-pressed: var(--color-ink-soft);
   --button-fg: var(--color-white);

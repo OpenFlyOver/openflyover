@@ -51,7 +51,7 @@
    * `text-title` section titles (in the heading font). Tailwind's own sizes stay for HeroUI's stylesheets.
    */
   /* in rem, so they follow the size of the screen (the root of `:root`, below), each with a floor for legibility: 11, 12, 14
-     and 16 px on a computer or a tablet, down to 11, 11, 13 and 14 px on a small phone */
+     and 16 px on a computer or a tablet; a phone, either way up, raises the first two to 12 px (see below) */
   --text-caption: max(11px, 0.6875rem);
   --text-caption--line-height: 1rem;
   --text-hint: max(11px, 0.75rem);
@@ -112,7 +112,16 @@
 @import './utilities.css';
 
 /* the project's own `dark:` variant (the theme attribute, never the system scheme) and the values HeroUI's theme overrode */
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+
+  /* a phone is always dark, see `dark-roles` below */
+  @media (max-width: 699px), (max-height: 499px) {
+    @slot;
+  }
+}
 
 @theme static {
   --color-accent: #2557d6;
@@ -317,9 +326,11 @@
 
 /*
  * Dark theme (`data-theme="dark"` on <html>, set by `applyAppearance`): remaps the roles of the panels; the bar, the rail
- * and the status bar are dark in both themes. Contrast: see the table of colours in docs/architecture/interface.md (all computed on the values below).
+ * and the status bar are dark in both themes. A phone, either way up, always takes these roles (`phone-any`): the sheets
+ * match the dark chrome around them, with no glare in the evening (docs/charter.md). Contrast: see the table of colours in
+ * docs/architecture/interface.md (all computed on the values below).
  */
-:root[data-theme='dark'] {
+@utility dark-roles {
   color-scheme: dark;
   --surface-panel: #0f1217;
   --surface-card: #181c23;
@@ -347,6 +358,16 @@
   --warning-foreground: var(--color-ink);
   --danger-foreground: var(--color-ink);
   --backdrop: rgb(0 0 0 / 0.6);
+}
+
+:root[data-theme='dark'] {
+  @apply dark-roles;
+}
+
+@variant phone-any {
+  :root {
+    @apply dark-roles;
+  }
 }
 
 @layer base {
@@ -482,6 +503,9 @@ select {
 @media (max-width: 699px), (max-height: 499px) {
   :root {
     overscroll-behavior: none;
+    /* no text under 12 px on a phone (the captions and hints of the scale are 11 px elsewhere) */
+    --text-caption: max(12px, 0.6875rem);
+    --text-hint: max(12px, 0.75rem);
   }
 }
 

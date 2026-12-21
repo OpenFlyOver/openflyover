@@ -1,5 +1,6 @@
 export default {
   title: 'Nouveautés',
+  badge: 'Nouveau',
   hint: 'Ce qui a changé dans OpenFlyover, version après version.',
   version: 'Version {version}',
   'v12.altitude.title': 'L’altitude recalée sur le relief',

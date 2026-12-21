@@ -105,7 +105,7 @@ describe('Timeline', () => {
     act(() => root.unmount())
   })
 
-  it('on a phone upright: the lanes with something on them, named over their left end; three named buttons and an add row', async () => {
+  it('on a phone upright: the lanes with something on them, marked by an icon over their left end; three named buttons', async () => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
     globalThis.ResizeObserver ??= class {
       observe() {}
@@ -117,21 +117,19 @@ describe('Timeline', () => {
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
     await act(async () => root.render(<Timeline centred />))
-    const names = Array.from(host.querySelectorAll('[data-testid="timeline-lane-names"] span')).map((s) => s.textContent)
-    // the empty lanes are not drawn: only « Plans » here
-    expect(names).toEqual(['Plans'])
+    // the empty lanes are not drawn: only « Plans » here, an icon over it, its name kept on the lane for a screen reader
+    expect(host.querySelectorAll('[data-testid="timeline-lane-names"] svg')).toHaveLength(1)
+    expect(host.querySelector('[data-lane-id="shots"]')!.getAttribute('aria-label')).toBe('Plans')
     const hidden = (lane: string) => host.querySelector(`[data-lane-id="${lane}"]`)!.classList.contains('hidden')
     expect(['param:speed', 'texts', 'media', 'music'].map(hidden)).toEqual([true, true, true, true])
-    // the row of the bar: three named buttons, nothing to scroll; a row under the lanes opens « Ajouter » too
+    // the row of the bar: three named buttons, nothing to scroll
     const tools = Array.from(host.querySelectorAll('[data-testid="timeline-tools"] button')).map((b) => b.textContent || b.getAttribute('aria-label'))
     expect(tools).toEqual(['Images clés', 'Ajouter', 'Options du film'])
-    expect(host.querySelector('[data-testid="timeline-add-row"] button')!.textContent).toBe('Texte, photo, musique')
     // the column of the headers stays hidden, the lanes keep the width
     expect(host.querySelector('[data-testid="timeline-heads"]')!.className).toContain('hidden')
-    // and a timeline that is not centred has the column and every lane, not the floating names nor the add row
+    // and a timeline that is not centred has the column and every lane, not the floating icons
     await act(async () => root.render(<Timeline />))
     expect(host.querySelector('[data-testid="timeline-lane-names"]')).toBeNull()
-    expect(host.querySelector('[data-testid="timeline-add-row"]')).toBeNull()
     // the empty lanes are thin strips with their name and their « + », not hidden
     expect(hidden('texts')).toBe(false)
     expect(host.querySelector('[data-lane-id="texts"]')!.className).toContain('h-4')

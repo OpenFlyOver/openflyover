@@ -39,12 +39,24 @@ export function frameRect(width: number, height: number, aspect: number | null):
  */
 export const PHONE_CHROME_PX = 120
 export const PHONE_TIMELINE_PX = 230
+/** The transport row (play, time, « Ajouter »), which stays in sight under the preview when a sheet is open. */
+export const PHONE_TRANSPORT_PX = 52
 /** The preview of a portrait phone keeps at least this share of the screen height. */
 export const PHONE_PREVIEW_MIN_SHARE = 0.3
+/** A sheet that is open takes this share of the screen height (4 or 5 settings under its head); the preview gives up the room, down to `PHONE_SHEET_PREVIEW_MIN_SHARE`. */
+export const PHONE_SHEET_SHARE = 0.5
+export const PHONE_SHEET_PREVIEW_MIN_SHARE = 0.27
 
-/** Height (px) of the preview of a portrait phone: what the bars and the timeline leave of the screen, the timeline taking the height of its lanes. */
-export function phonePreviewHeight(width: number, height: number): number {
+/**
+ * Height (px) of the preview of a portrait phone: what the bars and the timeline leave of the screen, the timeline taking the height of its lanes.
+ * With a sheet open (`sheetOpen`) the sheet covers the timeline and the preview shrinks to what the sheet leaves, so that it stays whole while a setting is tuned.
+ */
+export function phonePreviewHeight(width: number, height: number, sheetOpen = false): number {
   if (!(width > 0) || !(height > 0)) return 0
+  if (sheetOpen) {
+    const left = height - PHONE_CHROME_PX - PHONE_TRANSPORT_PX - height * PHONE_SHEET_SHARE
+    return Math.round(Math.max(height * PHONE_SHEET_PREVIEW_MIN_SHARE, left))
+  }
   return Math.round(Math.max(height * PHONE_PREVIEW_MIN_SHARE, height - PHONE_CHROME_PX - PHONE_TIMELINE_PX))
 }
 

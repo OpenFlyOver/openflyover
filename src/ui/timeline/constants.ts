@@ -6,6 +6,7 @@ import { AUDIO_FILE_EXTENSIONS } from '../../film/audio'
 import { ZOOM_RANGE } from '../../film/timeline'
 import { PLAYBACK_SPEEDS } from '../../state/store'
 import { t as translate } from '../../i18n'
+import type { IconName } from '../icons'
 
 /*
  * Looks of the strip. It is dark chrome in both themes: its root carries `chrome-focus` (the light-accent focus ring), the
@@ -37,6 +38,22 @@ export const CHECKBOX_ON_DARK =
 
 export const HEAD = 'flex px-2 text-caption font-semibold text-glacier'
 export const LANE = 'relative border-b border-white/10 odd:bg-white/3'
+/** A lane of the centred timeline (phone): 50 px (in px, the rem of a phone is scaled down), its blocks, a little in from its edges, at least the 44 px of a touch target. */
+export const CENTRED_LANE_H = 'h-[50px]'
+/** The icon that stands for a lane on the centred timeline, in place of its name. */
+export const laneIcon = (id: string): IconName =>
+  (
+    {
+      stages: 'route',
+      shots: 'clapperboard',
+      nights: 'moon',
+      'param:speed': 'gauge',
+      marker: 'map-pin',
+      texts: 'type',
+      media: 'image',
+      music: 'music',
+    } as Record<string, IconName>
+  )[id] ?? 'sliders-horizontal'
 /** The lane of the camera and the speed keys, taller by the group under its name in the header. */
 export const KEYED_HEIGHT = 'h-11.5 touch:h-13.5'
 /** A folded lane: a thin strip, its name and the button that unfolds it. */

@@ -42,6 +42,7 @@ import {
   FLAG,
   STEM,
   KEY_DIAMOND,
+  CENTRED_LANE_H,
   BLOCK_CHAR_PX,
   BLOCK_MIN_PX,
   BLOCK_PAD_PX,
@@ -121,7 +122,7 @@ export function laneBlocks(input: LaneBlocksInput) {
     setSelected,
   } = input
   const liftedItem = stageDrag ? stageItemId(stageDrag.id) : null
-  /** a lane: its height is the row of the heads (the camera and speed lanes, with keys, are taller), 36 px on the centred timeline */
+  /** a lane: its height is the row of the heads (the camera and speed lanes, with keys, are taller), 50 px on the centred timeline */
   // a lane folded to a strip or locked (per device, `laneState.ts`): its blocks are hidden or untouchable (`inert`: no focus, no pointer, so a press falls through to the scrub); not on the phone's centred timeline
   const isFolded = (id: string) => !centred && laneState.folded.includes(id)
   const isLocked = (id: string) => !centred && laneState.locked.includes(id)
@@ -149,7 +150,7 @@ export function laneBlocks(input: LaneBlocksInput) {
   /** a lane's height (and its header's): one row, or as many as its stacked blocks need */
   const rowsHeight = (id: string) => ((laneRows[id] ?? 1) > 1 ? STACKED_HEIGHT : 'h-7 touch:h-10')
   const laneProps = (id: string, keyed = false) => ({
-    className: `${LANE} ${centred ? 'h-9' : isFolded(id) ? FOLDED_HEIGHT : emptyLanes.has(id) ? EMPTY_HEIGHT : keyed ? KEYED_HEIGHT : rowsHeight(id)}${isFolded(id) || (!centred && emptyLanes.has(id)) ? ' [&>*]:invisible' : ''}${isLocked(id) ? ' opacity-60' : ''}${centred && emptyLanes.has(id) ? ' hidden' : ''}`,
+    className: `${LANE} ${centred ? CENTRED_LANE_H : isFolded(id) ? FOLDED_HEIGHT : emptyLanes.has(id) ? EMPTY_HEIGHT : keyed ? KEYED_HEIGHT : rowsHeight(id)}${isFolded(id) || (!centred && emptyLanes.has(id)) ? ' [&>*]:invisible' : ''}${isLocked(id) ? ' opacity-60' : ''}${centred && emptyLanes.has(id) ? ' hidden' : ''}`,
     inert: isFolded(id) || isLocked(id),
     style: railStyle(id),
     'data-lane-id': id,
@@ -199,7 +200,7 @@ export function laneBlocks(input: LaneBlocksInput) {
           data-item={item}
           data-testid="timeline-block"
           data-lifted={item === liftedItem ? '' : undefined}
-          className={`${BLOCK} ${className}${centred ? ' aria-pressed:touch-none' : ''}`}
+          className={`${BLOCK} ${className}${centred ? ' text-[12px]! aria-pressed:touch-none' : ''}`}
           style={{
             left,
             width,

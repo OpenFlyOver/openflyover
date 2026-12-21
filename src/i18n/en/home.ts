@@ -10,6 +10,7 @@ const messages: Messages['home'] = {
   'empty.links': 'Links',
   'empty.download': 'Desktop app (Windows, macOS, Linux)',
   'empty.hint': 'Drag one or more GPX, FIT, IGC or KML tracks anywhere in the window.',
+  'empty.hintTouch': 'Choose a GPX, FIT, IGC or KML track.',
   'empty.importing': 'Importing…',
   'empty.chooseFile': 'Choose a file',
   'empty.sample': 'Try the sample',

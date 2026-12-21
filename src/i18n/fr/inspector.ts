@@ -101,7 +101,6 @@ export default {
   'itemCamera.label': 'Cadrer la caméra pendant cet élément',
   'itemCamera.tip': "Pose une image clé au début (à régler) et une à la fin qui rend la vue d'avant",
   remove: 'Supprimer',
-  noShot: 'Sans plan',
   'shot.styleLabel': 'Style',
   'shot.duration': 'Durée',
   'shot.sun': 'Soleil',

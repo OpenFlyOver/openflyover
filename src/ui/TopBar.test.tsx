@@ -265,10 +265,29 @@ describe('TopBar: the OpenFlyover menu', () => {
     const more = host.querySelector<HTMLButtonElement>('button[aria-label^="Plus d\'actions"]')!
     expect(more.querySelector('[data-testid="news-dot"]')).not.toBeNull()
     await act(async () => more.click())
-    expect(rows().map((r) => r.textContent)).toEqual([...ENTRIES, 'Ouvrir…', 'Enregistrer'])
+    // the dot is explained in the menu: the row of the news says « Nouveau »
+    const entries = ENTRIES.map((e) => (e === 'Nouveautés' ? 'Nouveautés · Nouveau' : e))
+    expect(rows().map((r) => r.textContent)).toEqual([...entries, 'Ouvrir…', 'Enregistrer'])
     expect(document.querySelectorAll('[role="separator"]')).toHaveLength(1)
     expect(rows()[ENTRIES.length - 1].nextElementSibling?.getAttribute('role')).toBe('separator')
     act(() => root.unmount())
+    vi.unstubAllGlobals()
+  })
+
+  it('on a portrait phone the format is a row of « Plus d’actions » once there is a track, and opens the list of formats', async () => {
+    const query = { matches: true, addEventListener: () => {}, removeEventListener: () => {} }
+    vi.stubGlobal('matchMedia', () => query)
+    useAppStore.setState({
+      tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments: [{ points: [6.8, 6.81].map((lon) => ({ lon, lat: 45.9, ele: 1000 })) }] })],
+    })
+    const { host, root } = await mount()
+    await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label^="Plus d\'actions"]')!.click())
+    const format = rows().find((r) => r.textContent?.startsWith('Format de sortie : '))!
+    expect(format).toBeDefined()
+    await act(async () => format.click())
+    expect([...document.querySelectorAll('[role="menuitemradio"]')].map((r) => r.textContent)).toContain('Libre')
+    act(() => root.unmount())
+    useAppStore.setState({ tracks: [] })
     vi.unstubAllGlobals()
   })
 

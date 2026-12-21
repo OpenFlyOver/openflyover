@@ -21,10 +21,18 @@ import { DEFAULT_PREFERENCES } from './shell'
  * into « … »; narrower than 420 px (a phone upright) the progress keeps its figure, the fetches their icon, and the credits fold into « © ».
  */
 const BAR =
-  '@container/status chrome-focus flex min-w-0 items-center gap-3 border-t border-ink-soft bg-chrome pr-2 pl-3 text-caption whitespace-nowrap text-glacier tabular-nums phone-any:pb-[env(safe-area-inset-bottom)]'
+  '@container/status chrome-focus flex min-w-0 items-center gap-3 border-t border-ink-soft bg-chrome pr-2 pl-3 text-caption whitespace-nowrap text-glacier tabular-nums phone-any:pb-[env(safe-area-inset-bottom)] phone-any:text-[12px]'
 /** The spinner: a ring with its light-accent arc. */
 const SPINNER = 'spin-fast size-2.5 flex-none rounded-full border-2 border-ink-soft border-t-accent-light'
+/** A text-sized control with a 44 px touch area: the strip is 24 px high, the area spills over it (invisible). */
+const TOUCH_AREA = 'relative cursor-pointer before:absolute before:-inset-x-2 before:-inset-y-2.5'
 const CREDIT_LINK = 'text-inherit underline hover:text-white'
+
+/** Asks the failed fetches again now. */
+function retryNow() {
+  retryRegion()
+  useRetryStore.setState((s) => ({ tries: s.tries + 1 }))
+}
 
 /** Map state from the terrain stats, re-read when a load reaches its display delay. */
 function useMapStatus(): MapStatus {
@@ -118,8 +126,7 @@ function FetchChips() {
     if (!anyFailed || exporting) return
     const again = () => {
       inARow.current += 1
-      retryRegion()
-      useRetryStore.setState((s) => ({ tries: s.tries + 1 }))
+      retryNow()
     }
     const timer = setTimeout(again, retryDelayMs(inARow.current))
     addEventListener('online', again)
@@ -132,19 +139,27 @@ function FetchChips() {
   return (
     <p className="flex min-w-0 items-center gap-3 overflow-hidden">
       {loading.length > 0 && (
-        <span className="flex min-w-0 items-center gap-1.5 text-white">
+        // a phone upright: the map progress is the one state shown, the failures come after it
+        <span className="flex min-w-0 items-center gap-1.5 text-white @max-[420px]/status:hidden">
           <span className={SPINNER} aria-hidden="true" />
-          <span className="truncate @max-[420px]/status:sr-only">{t('status.layersLoading', { layers: loading.join(', ') })}</span>
+          <span className="truncate">{t('status.layersLoading', { layers: loading.join(', ') })}</span>
         </span>
       )}
       {failed.length > 0 && (
-        <Tip text={failedTips} side="top">
-          <span className="inline-flex min-w-0 items-center gap-1 text-amber-light" tabIndex={0}>
-            <Icon name="circle-alert" size={12} />
-            <span className="truncate @max-[420px]/status:sr-only">{t('status.layersFailed', { layers: failed.map((chip) => chip.label).join(', ') })}</span>
+        <>
+          <Tip text={failedTips} side="top">
+            <span className="inline-flex min-w-0 items-center gap-1 text-amber-light @max-[420px]/status:hidden" tabIndex={0}>
+              <Icon name="circle-alert" size={12} />
+              <span className="truncate">{t('status.layersFailed', { layers: failed.map((chip) => chip.label).join(', ') })}</span>
+              <span className="sr-only">{t('status.chipSr', { tip: failedTips })}</span>
+            </span>
+          </Tip>
+          {/* a phone upright: the count and the way out, one tap */}
+          <button type="button" className={`${TOUCH_AREA} hidden text-amber-light underline @max-[420px]/status:inline`} onClick={retryNow} title={failedTips}>
+            {t('status.failedRetry', { count: failed.length })}
             <span className="sr-only">{t('status.chipSr', { tip: failedTips })}</span>
-          </span>
-        </Tip>
+          </button>
+        </>
       )}
     </p>
   )
@@ -195,7 +210,7 @@ export function StatusBar() {
             >
               <ProgressRing value={map.progress} />
               <span className="@max-[420px]/status:hidden">{t('status.map', { value: formatPercent(map.progress) })}</span>
-              <span className="hidden @max-[420px]/status:inline">{formatPercent(map.progress)}</span>
+              <span className="hidden @max-[420px]/status:inline">{t('status.mapShort', { value: formatPercent(map.progress) })}</span>
             </span>
           )}
           {map.failed > 0 && (
@@ -248,7 +263,7 @@ export function StatusBar() {
       </div>
       {/* a phone upright: the credits behind a « © » button, above the bar when open */}
       <details className="relative ml-auto hidden @max-[420px]/status:block">
-        <summary className="cursor-pointer list-none px-1 [&::-webkit-details-marker]:hidden" aria-label={t('status.credits')}>
+        <summary className={`${TOUCH_AREA} list-none px-1 [&::-webkit-details-marker]:hidden`} aria-label={t('status.credits')}>
           ©
         </summary>
         <ul className="fixed right-2 bottom-[calc(var(--statusbar-h)+env(safe-area-inset-bottom)+6px)] z-9 flex flex-col gap-1 rounded-sm bg-chrome px-2 py-1 whitespace-normal text-white shadow-pop">

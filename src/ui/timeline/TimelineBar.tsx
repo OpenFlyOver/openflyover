@@ -26,9 +26,10 @@ import { ModifiedMarker } from '../ModifiedMarker'
 import { setPreferences, usePreferences } from '../preferences'
 import { withShortcut } from '../shortcuts'
 import { showToast } from '../toast'
-import { Button, Checkbox, Menu, Popover, Select, Slider, Tip } from '../primitives'
-import type { MenuItem } from '../primitives'
+import { Button, Checkbox, Popover, Select, Slider, Tip } from '../primitives'
 import { PILL, PILL_LIGHT, BAR_PLAY, CHECKBOX_ON_DARK, SPEEDS, BUTTON_ZOOM, ZOOM_SLIDER_STEPS, zoomToSlider, sliderToZoom } from './constants'
+import { AddSheet } from './AddSheet'
+import type { AddStop, AddTile } from './AddSheet'
 import { PlayheadReadouts } from './PlayheadParts'
 
 interface BarButtonProps {
@@ -134,7 +135,7 @@ function switchAutoStops(on: boolean): void {
   if (own > 0) showToast({ kind: 'info', text: translate('timeline.options.autoStopsReplaced', { count: own }) })
 }
 
-/** `seek`, `zoomBy`, `zoomToSelection`, `fitZoom`: the timeline's; `addItems`: what « Ajouter » lists; `lanesId`: the element the fold button controls. */
+/** `seek`, `zoomBy`, `zoomToSelection`, `fitZoom`: the timeline's; `addTiles`, `addStops`: what « Ajouter » lists; `lanesId`: the element the fold button controls. */
 export function TimelineBar({
   centred,
   collapsed,
@@ -150,7 +151,8 @@ export function TimelineBar({
   workSpan,
   zoom,
   hasTrack,
-  addItems,
+  addTiles,
+  addStops,
   lanesId,
   seek,
   zoomBy,
@@ -172,7 +174,8 @@ export function TimelineBar({
   workSpan: ReturnType<typeof clampWorkArea>
   zoom: number
   hasTrack: boolean
-  addItems: MenuItem[]
+  addTiles: readonly AddTile[]
+  addStops: readonly AddStop[]
   lanesId: string
   seek(timeS: number): void
   zoomBy(factor: number): void
@@ -247,18 +250,17 @@ export function TimelineBar({
                 { label: t('timeline.lane.shots'), target: { kind: 'camera' } as const },
                 { label: PARAM_LANE_LABELS.speed, target: { kind: 'param', param: 'speed' } as const },
               ].map(({ label, target }) => (
-                <div key={label} className="flex items-center justify-between gap-3">
+                // `size-11` follows the scaled rem of a phone (38 px): the buttons are held to 44 px
+                <div key={label} className="flex items-center justify-between gap-3 [&_button]:size-[44px]">
                   <span className="font-semibold text-glacier">{label}</span>
                   <KeyGroup target={target} clock={clock} timeS={frozenS} disabled={!hasTrack} look="bar" />
                 </div>
               ))}
             </div>
           </Popover>
-          <Menu
-            label={t('timeline.bar.add')}
-            placement="top end"
-            sheet
-            items={addItems}
+          <AddSheet
+            tiles={addTiles}
+            stops={addStops}
             trigger={
               <Button size="sm" className={PILL_LIGHT}>
                 <Icon name="plus" size={15} />

@@ -10,6 +10,7 @@ const messages: Messages['home'] = {
   'empty.links': 'Enlaces',
   'empty.download': 'Aplicación de escritorio (Windows, macOS, Linux)',
   'empty.hint': 'Arrastra uno o varios tracks GPX, FIT, IGC o KML a cualquier parte de la ventana.',
+  'empty.hintTouch': 'Elige un track GPX, FIT, IGC o KML.',
   'empty.importing': 'Importando…',
   'empty.chooseFile': 'Elegir un archivo',
   'empty.sample': 'Probar con el ejemplo',

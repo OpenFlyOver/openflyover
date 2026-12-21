@@ -2,6 +2,7 @@ import type { Messages } from '../messages'
 
 const messages: Messages['news'] = {
   title: 'Novità',
+  badge: 'Nuovo',
   hint: 'Cosa è cambiato in OpenFlyover, versione dopo versione.',
   version: 'Versione {version}',
   'v12.altitude.title': 'L’altitudine riallineata al rilievo',

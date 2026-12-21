@@ -55,6 +55,7 @@ const messages: Messages['shell'] = {
   'blockTools.edit': 'Edit',
   'blockTools.split': 'Split',
   'blockTools.duplicate': 'Duplicate',
+  'blockTools.removeShot': 'Delete the shot',
   exportBusy: 'An export is in progress: the file was not opened.',
   'tour.aria': 'Guided tour',
   'tour.step': '{n} of {total}',

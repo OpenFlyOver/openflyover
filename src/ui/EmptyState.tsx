@@ -8,6 +8,7 @@ import { setPreferences } from './preferences'
 import { chooseProjectToOpen, chooseTracksToImport, loadSample, openProject } from './projectActions'
 import { StravaImport } from './StravaImport'
 import { Button } from './primitives'
+import { useCoarsePointer } from './primitives/coarse'
 import { LATEST_NEWS, WHATS_NEW } from './whatsNew'
 
 // opened from the « Nouveau en … » card only: loaded when first asked for, out of the first screen
@@ -21,12 +22,12 @@ const PROJECT =
   'enabled:hover:bg-surface-card disabled:cursor-not-allowed disabled:opacity-45'
 /** « Ouvrir un projet… »: a link-like button under the actions. */
 const LINK =
-  'cursor-pointer rounded-sm px-2 py-1 text-body font-semibold text-text-1 underline underline-offset-[3px] transition-ui ' +
+  'cursor-pointer rounded-sm px-2 py-1 text-body font-semibold touch:min-h-11 text-text-1 underline underline-offset-[3px] transition-ui ' +
   'enabled:hover:text-(--accent-hover) disabled:cursor-not-allowed disabled:opacity-45'
 
 /** A link of the foot of the home screen (opens a new tab, the system browser on the desktop). */
 const FOOT_LINK =
-  'inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-hint text-text-2 no-underline underline-offset-[3px] transition-ui hover:text-text-1 hover:underline'
+  'inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-hint text-text-2 phone-any:text-[12px] no-underline underline-offset-[3px] transition-ui hover:text-text-1 hover:underline'
 
 /** Projects of « Mes projets » offered on the home screen, most recent first. */
 const RECENT_COUNT = 3
@@ -65,6 +66,8 @@ export function EmptyState() {
     setPreferences({ whatsNewSeen: LATEST_NEWS })
   }
   const web = !getPlatform().capabilities.isDesktop
+  // a finger cannot drop a file on the window
+  const touch = useCoarsePointer()
 
   const open = async (entry: ProjectEntry) => {
     const file = await libraryFile(entry)
@@ -79,7 +82,7 @@ export function EmptyState() {
           {t('home.empty.title')}
         </h2>
         <p className="max-w-[36ch] text-title text-text-1">{t('home.empty.pitch')}</p>
-        <ul className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-hint text-text-2">
+        <ul className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-hint text-text-2 phone-any:text-[12px]">
           {POINTS.map(({ icon, key }) => (
             <li key={key} className="inline-flex items-center gap-1.5">
               <Icon name={icon} size={14} />
@@ -87,7 +90,7 @@ export function EmptyState() {
             </li>
           ))}
         </ul>
-        <p className="mb-3 max-w-[32ch] text-body text-text-2">{t('home.empty.hint')}</p>
+        <p className="mb-3 max-w-[32ch] text-body text-text-2">{t(touch ? 'home.empty.hintTouch' : 'home.empty.hint')}</p>
         <Button variant="primary" block className="min-h-12 text-title" onClick={() => void chooseTracksToImport()} disabled={loading}>
           {loading ? t('home.empty.importing') : t('home.empty.chooseFile')}
         </Button>
@@ -97,7 +100,7 @@ export function EmptyState() {
             {t('home.empty.sample')}
           </Button>
         </div>
-        <p className="type-hint mt-2 max-w-[32ch]">{t('home.empty.autoFilm')}</p>
+        <p className="type-hint mt-2 max-w-[32ch] phone-any:text-[12px]">{t('home.empty.autoFilm')}</p>
         <button type="button" className={LINK} onClick={() => void chooseProjectToOpen()} disabled={loading}>
           {t('home.empty.openProject')}
         </button>
@@ -111,7 +114,7 @@ export function EmptyState() {
           <Icon name="sparkles" size={18} />
           <span className="min-w-0">
             <span className="block font-semibold text-text-1">{t('home.empty.news', { version: news.version })}</span>
-            <span className="type-hint block">
+            <span className="type-hint block phone-any:text-[12px]">
               {news.items
                 .slice(0, NEWS_TITLES)
                 .map((item) => item.title)
@@ -136,7 +139,7 @@ export function EmptyState() {
                   <button type="button" className={PROJECT} onClick={() => void open(entry)} disabled={loading}>
                     {entry.thumbnail ? <img className={THUMB} src={entry.thumbnail} alt="" /> : <span className={THUMB} aria-hidden="true" />}
                     <span className="truncate font-semibold">{entry.name}</span>
-                    <span className="type-hint truncate">{entry.summary}</span>
+                    <span className="type-hint truncate phone-any:text-[12px]">{entry.summary}</span>
                   </button>
                 </li>
               ))}

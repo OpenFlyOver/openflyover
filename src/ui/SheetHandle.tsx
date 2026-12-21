@@ -20,13 +20,13 @@ interface Drag {
 
 /** The head: a bar across the sheet (portrait phone only); `data-sheet-handle` is how `panel-frame` and `dock-frame` keep it out of the scrolling content. */
 const HEAD =
-  'hidden phone:relative phone:flex phone:h-13 phone:flex-none phone:cursor-grab phone:touch-none phone:items-center phone:gap-2 ' +
-  'phone:border-b phone:border-edge phone:bg-surface-panel phone:pr-2 phone:pl-4'
+  'hidden phone:relative phone:flex phone:h-[calc(var(--control-h-lg)+1px)] phone:flex-none phone:cursor-grab phone:touch-none phone:items-center phone:gap-2 ' +
+  'phone:border-b phone:border-edge phone:bg-surface-panel phone:pr-1 phone:pl-4'
 
 /**
- * Head of a half sheet (portrait phone only, hidden otherwise): grip, optional title, « Agrandir » (the sheet takes the
- * whole height under the top bar, the view behind it) and « Terminé » (✓), which closes it; dragging the head down past a
- * third of the sheet (or a flick down) closes it too.
+ * Head of a half sheet (portrait phone only, hidden otherwise), one row, a touch target high: grip, optional title, « Agrandir » (the
+ * sheet takes the whole height under the top bar, the view behind it) and « Terminé », which closes it; dragging the head
+ * down past a third of the sheet (or a flick down) closes it too.
  */
 export function SheetHandle({ title, onClose }: { title?: string; onClose(): void }) {
   const t = useT()
@@ -49,7 +49,7 @@ export function SheetHandle({ title, onClose }: { title?: string; onClose(): voi
   }
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     const sheet = e.currentTarget.parentElement
-    // the ✓ button keeps its own click
+    // the buttons keep their own click
     if (!sheet || e.button !== 0 || (e.target instanceof Element && e.target.closest('button'))) return
     e.currentTarget.setPointerCapture(e.pointerId)
     drag.current = { sheet, y0: e.clientY, y: e.clientY, t: e.timeStamp, velocity: 0, moved: false }
@@ -97,19 +97,17 @@ export function SheetHandle({ title, onClose }: { title?: string; onClose(): voi
       <Tip text={expanded ? t('common.sheetCollapse') : t('common.sheetExpand')} align="end">
         <Button
           variant="icon"
-          className="ml-auto size-11 text-text-1"
+          className="ml-auto h-full min-w-control-lg text-text-1"
           onClick={() => expand(!expanded)}
           aria-label={expanded ? t('common.sheetCollapse') : t('common.sheetExpand')}
           aria-pressed={expanded}
         >
-          <Icon name={expanded ? 'chevron-down' : 'chevron-up'} size={22} />
+          <Icon name={expanded ? 'chevron-down' : 'chevron-up'} size={20} />
         </Button>
       </Tip>
-      <Tip text={t('common.done')} align="end">
-        <Button variant="icon" className="size-11 text-text-1" onClick={done} aria-label={t('common.done')}>
-          <Icon name="check" size={22} />
-        </Button>
-      </Tip>
+      <Button variant="icon" className="h-full px-3 font-semibold text-brand" onClick={done}>
+        {t('common.done')}
+      </Button>
     </div>
   )
 }

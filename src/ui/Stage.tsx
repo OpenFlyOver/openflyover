@@ -34,16 +34,19 @@ const LANDSCAPE_QUERY = '(max-height: 499px) and (min-aspect-ratio: 1/1)'
  */
 export const useViewFull = create<{ full: boolean; auto: boolean }>(() => ({ full: false, auto: false }))
 
-/** A button floating over the view, at its right edge (the top is set per button, 3.5 rem apart, 4 rem on a touch screen). */
-const FLOAT = 'btn-float absolute right-3 z-4'
+/**
+ * The buttons floating over the view: one column at its right edge, top down, as many as are shown. When the view is too short
+ * for them (a phone with a sheet open) the column goes on to the left. The strip itself lets the touches through to the view.
+ */
+const FLOAT_COLUMN = 'pointer-events-none absolute inset-y-3 right-3 z-4 flex flex-col flex-wrap-reverse content-start gap-2 *:pointer-events-auto'
 
 /**
  * Centre of the shell: the 3D view and its overlay framed to the output format (letterbox in ink, the export
  * renders exactly this area), or filling the stage with « Libre » or without a track; the « Recadrer », « Zones de
  * sécurité », « Capturer cette image » and « Revenir à la vue du film » buttons, the welcome card and the messages
- * (`children`) float over it.
+ * (`children`) float over it. `sheetOpen`: a sheet of the portrait phone is open (the preview shrinks above it).
  */
-export function Stage({ children }: { children?: ReactNode }) {
+export function Stage({ sheetOpen = false, children }: { sheetOpen?: boolean; children?: ReactNode }) {
   const t = useT()
   const aspect = useAppStore((s) => {
     // nothing to frame before the first track: the welcome card sits on the whole stage
@@ -105,13 +108,13 @@ export function Stage({ children }: { children?: ReactNode }) {
 
   const rect = size && aspect !== null ? frameRect(size.width, size.height, aspect) : null
 
-  // portrait phone: the preview is as tall as the frame of the format at the screen's width (the sheets start under it), not a fixed share with black bands
+  // portrait phone: the preview is as tall as the bars and the timeline leave (a sheet that is open leaves it less, `sheetOpen`); the sheets start under it
   useLayoutEffect(() => {
     if (!hasTracks) return undefined
     const root = document.documentElement
     const apply = () => {
       if (matchesQuery(BOTTOM_SHEET_QUERY))
-        root.style.setProperty('--phone-preview-h', `${phonePreviewHeight(window.innerWidth, window.innerHeight)}px`)
+        root.style.setProperty('--phone-preview-h', `${phonePreviewHeight(window.innerWidth, window.innerHeight, sheetOpen)}px`)
       else root.style.removeProperty('--phone-preview-h')
     }
     apply()
@@ -120,7 +123,7 @@ export function Stage({ children }: { children?: ReactNode }) {
       window.removeEventListener('resize', apply)
       root.style.removeProperty('--phone-preview-h')
     }
-  }, [hasTracks, aspect])
+  }, [hasTracks, aspect, sheetOpen])
 
   return (
     <div
@@ -164,85 +167,81 @@ export function Stage({ children }: { children?: ReactNode }) {
           </Button>
         </>
       )}
-      {/* a phone: the view over the whole screen (bottom left, clear of the source credits at the right) */}
-      {hasTracks && !full && (
-        <Tip text={t('stage.full')} side="right">
-          <Button
-            variant="icon"
-            className="btn-float absolute bottom-3 left-3 z-4 hidden phone-any:inline-flex"
-            onClick={() => useViewFull.setState({ full: true, auto: false })}
-            aria-label={t('stage.full')}
-          >
-            <Icon name="maximize" />
-          </Button>
-        </Tip>
-      )}
-      {hasTracks && !full && (
-        <Tip text={withShortcut(t('stage.fit'), 'fit')} side="left">
-          <Button
-            variant="icon"
-            className={`${FLOAT} top-3`}
-            onClick={() => useAppStore.getState().requestFit()}
-            disabled={exporting}
-            aria-label={t('stage.fit')}
-          >
-            <Icon name="crosshair" />
-          </Button>
-        </Tip>
-      )}
-      {aspect !== null && !full && (
-        <Tip text={t('stage.tools')} side="left">
-          <Button
-            variant="icon"
-            className={`${FLOAT} hidden top-14 touch:top-16 phone:inline-flex`}
-            onClick={() => setToolsOpen((open) => !open)}
-            aria-pressed={toolsOpen}
-            aria-label={t('stage.tools')}
-          >
-            <Icon name="sliders-horizontal" />
-          </Button>
-        </Tip>
-      )}
-      {aspect !== null && !full && (
-        <Tip text={withShortcut(t('stage.safeZonesTip'), 'safe-zones')} side="left">
-          <Button
-            variant="icon"
-            className={`${FLOAT} top-14 touch:top-16 phone:top-25 phone:touch:top-29 ${toolsOpen ? '' : 'phone:hidden'}`}
-            onClick={() => useSafeZonesStore.getState().toggle()}
-            aria-pressed={safeZones}
-            aria-label={t('stage.safeZones')}
-          >
-            <Icon name="square-dashed" />
-          </Button>
-        </Tip>
-      )}
-      {aspect !== null && !full && (
-        <Tip text={t('stage.capture')} side="left">
-          {/* none in « Libre »: its view is not the picture of the film. The view as it is now, once moved by hand. */}
-          <Button
-            variant="icon"
-            className={`${FLOAT} top-25 touch:top-29 phone:top-36 phone:touch:top-42 ${toolsOpen ? '' : 'phone:hidden'}`}
-            onClick={() => void import('../poster/export').then((m) => m.startStill(away))}
-            disabled={exporting}
-            aria-label={t('stage.capture')}
-          >
-            <Icon name="image" />
-          </Button>
-        </Tip>
-      )}
-      {hasTracks && away && !full && (
-        <Tip text={t('stage.filmView')} side="left">
-          <Button
-            variant="icon"
-            className={`${FLOAT} ${aspect === null ? 'top-14 touch:top-16' : `top-36 touch:top-42 ${toolsOpen ? 'phone:top-47 phone:touch:top-55' : 'phone:top-25 phone:touch:top-29'}`}`}
-            onClick={() => useHandViewStore.getState().returnToFilm()}
-            disabled={exporting}
-            aria-label={t('stage.filmView')}
-          >
-            <Icon name="clapperboard" />
-          </Button>
-        </Tip>
-      )}
+      <div className={FLOAT_COLUMN}>
+        {hasTracks && !full && (
+          <Tip text={withShortcut(t('stage.fit'), 'fit')} side="left">
+            <Button variant="icon" className="btn-float" onClick={() => useAppStore.getState().requestFit()} disabled={exporting} aria-label={t('stage.fit')}>
+              <Icon name="crosshair" />
+            </Button>
+          </Tip>
+        )}
+        {aspect !== null && !full && (
+          <Tip text={t('stage.tools')} side="left">
+            <Button
+              variant="icon"
+              className="btn-float hidden phone:inline-flex"
+              onClick={() => setToolsOpen((open) => !open)}
+              aria-pressed={toolsOpen}
+              aria-label={t('stage.tools')}
+            >
+              <Icon name="sliders-horizontal" />
+            </Button>
+          </Tip>
+        )}
+        {aspect !== null && !full && (
+          <Tip text={withShortcut(t('stage.safeZonesTip'), 'safe-zones')} side="left">
+            <Button
+              variant="icon"
+              className={`btn-float ${toolsOpen ? '' : 'phone:hidden'}`}
+              onClick={() => useSafeZonesStore.getState().toggle()}
+              aria-pressed={safeZones}
+              aria-label={t('stage.safeZones')}
+            >
+              <Icon name="square-dashed" />
+            </Button>
+          </Tip>
+        )}
+        {aspect !== null && !full && (
+          <Tip text={t('stage.capture')} side="left">
+            {/* none in « Libre »: its view is not the picture of the film. The view as it is now, once moved by hand. */}
+            <Button
+              variant="icon"
+              className={`btn-float ${toolsOpen ? '' : 'phone:hidden'}`}
+              onClick={() => void import('../poster/export').then((m) => m.startStill(away))}
+              disabled={exporting}
+              aria-label={t('stage.capture')}
+            >
+              <Icon name="image" />
+            </Button>
+          </Tip>
+        )}
+        {hasTracks && away && !full && (
+          <Tip text={t('stage.filmView')} side="left">
+            <Button
+              variant="icon"
+              className="btn-float"
+              onClick={() => useHandViewStore.getState().returnToFilm()}
+              disabled={exporting}
+              aria-label={t('stage.filmView')}
+            >
+              <Icon name="clapperboard" />
+            </Button>
+          </Tip>
+        )}
+        {/* a phone: the view over the whole screen */}
+        {hasTracks && !full && (
+          <Tip text={t('stage.full')} side="left">
+            <Button
+              variant="icon"
+              className="btn-float hidden phone-any:inline-flex"
+              onClick={() => useViewFull.setState({ full: true, auto: false })}
+              aria-label={t('stage.full')}
+            >
+              <Icon name="maximize" />
+            </Button>
+          </Tip>
+        )}
+      </div>
       {children}
     </div>
   )
