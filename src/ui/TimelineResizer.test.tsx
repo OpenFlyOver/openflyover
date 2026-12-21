@@ -33,8 +33,11 @@ async function mount(disabled = false) {
 
 const key = (el: HTMLElement, k: string, init: KeyboardEventInit = {}) =>
   act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init })))
-const pointer = (el: HTMLElement, type: string, clientY: number) =>
-  act(async () => void el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientY })))
+const pointer = (el: HTMLElement, type: string, clientY: number) => {
+  // a synthetic event has no live pointer: the capture, which jsdom implements since 31.3, would refuse it
+  el.setPointerCapture = () => {}
+  return act(async () => void el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientY })))
+}
 const now = (el: HTMLElement) => Number(el.getAttribute('aria-valuenow'))
 const stored = () => getPlatform().storage.get(TIMELINE_HEIGHT_KEY)
 
