@@ -33,7 +33,7 @@ application). Your files stay on your machine: the app only downloads
 terrain, imagery, weather and landmarks from open services. The same code runs as a static website and as a desktop
 application (Tauri). The interface and the texts of the films come in French, English, Spanish, Italian and German.
 
-OpenFlyover is an open source alternative to Relive. It is inspired by [MapDirector](https://mapdirector.com), with open data sources only:
+OpenFlyover is an open source alternative to Relive. It is inspired by [MapDirector](https://www.mapdirector.com), with open data sources only:
 terrain, imagery, weather and landmarks all come from services that need no key.
 
 ## What you can do
