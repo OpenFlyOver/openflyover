@@ -323,7 +323,7 @@ function defaultSleep(ms: number, signal?: AbortSignal): Promise<void> {
   })
 }
 
-const defaultDeps = (): OverpassDeps => ({
+export const defaultOverpassDeps = (): OverpassDeps => ({
   fetch: (...args) => globalThis.fetch(...args),
   sleep: defaultSleep,
   storage: getPlatform().storage,
@@ -348,7 +348,7 @@ function retryAfterMs(response: Response): number {
 export async function runOverpassQuery<T = OsmFeature[]>(
   query: string,
   signal?: AbortSignal,
-  deps: OverpassDeps = defaultDeps(),
+  deps: OverpassDeps = defaultOverpassDeps(),
   endpoints: readonly string[] = OVERPASS_ENDPOINTS,
   parse: (json: unknown) => T = parseOverpass as unknown as (json: unknown) => T,
 ): Promise<T> {
@@ -451,7 +451,8 @@ function remember(key: string, promise: Promise<unknown[]>): void {
   }
 }
 
-function readCache<T>(storage: OverpassDeps['storage'], key: string, now: number): T[] | null {
+/** The list stored under `key` in the persistent cache, null when absent, unreadable or older than `CACHE_TTL_MS`. */
+export function readCache<T>(storage: OverpassDeps['storage'], key: string, now: number): T[] | null {
   try {
     const raw = storage?.get(CACHE_PREFIX + key)
     if (!raw) return null
@@ -474,7 +475,8 @@ function ownEntries(storage: KeyValueStore): { key: string; size: number }[] {
     .sort((a, b) => a.t - b.t)
 }
 
-function writeCache(storage: OverpassDeps['storage'], key: string, features: readonly unknown[], now: number): void {
+/** Store `features` under `key` in the persistent cache (shared with Nominatim, `nominatim.ts`), within its size caps. */
+export function writeCache(storage: OverpassDeps['storage'], key: string, features: readonly unknown[], now: number): void {
   if (!storage) return
   const value = JSON.stringify({ t: now, features })
   if (value.length > MAX_CACHE_ENTRY_CHARS) return
@@ -497,7 +499,7 @@ function writeCache(storage: OverpassDeps['storage'], key: string, features: rea
  * Landmarks near `track` (all kinds, `MAX_LANDMARK_DISTANCE_M` corridor), from the memory cache, the
  * persistent cache or one queued Overpass query (always the query with `refresh`). A failed or aborted query is not cached.
  */
-export function fetchTrackFeatures(track: Track, signal?: AbortSignal, deps: OverpassDeps = defaultDeps(), refresh = false): Promise<OsmFeature[]> {
+export function fetchTrackFeatures(track: Track, signal?: AbortSignal, deps: OverpassDeps = defaultOverpassDeps(), refresh = false): Promise<OsmFeature[]> {
   return cachedOverpassQuery(trackQuery(track), parseOverpass, signal, deps, refresh)
 }
 
@@ -512,7 +514,7 @@ export function cachedOverpassQuery<T>(
   query: string,
   parse: (json: unknown) => T[],
   signal?: AbortSignal,
-  deps: OverpassDeps = defaultDeps(),
+  deps: OverpassDeps = defaultOverpassDeps(),
   refresh = false,
   onStart?: () => void,
   urgent = false,

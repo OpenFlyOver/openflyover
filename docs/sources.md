@@ -25,6 +25,7 @@ sources were checked.
 | OpenTopoMap | world topographic map | `tile.opentopomap.org` | "Données : © contributeurs OpenStreetMap, SRTM \| Rendu : © OpenTopoMap (CC BY-SA)" |
 | Open-Meteo | historical weather, forecast for an upcoming outing | `archive-api.open-meteo.com`, `api.open-meteo.com` | "Données météo : Open-Meteo.com (CC BY 4.0)" |
 | OpenStreetMap (Overpass API) | landmarks, water (the sea, lakes, rivers and streams, reflective) | `overpass-api.de`, fallback `maps.mail.ru` | "© contributeurs OpenStreetMap (ODbL)" |
+| OpenStreetMap (Nominatim) | the region highlighted by a « Situation » shot | `nominatim.openstreetmap.org`, fallback Overpass | "© contributeurs OpenStreetMap (ODbL)" |
 | IGN Géoplateforme, route service | route drawn by hand along the paths, walkers in France | `data.geopf.fr/navigation/itineraire` (`bdtopo-pgr`, pedestrian) | "Sentiers : IGN (BD TOPO) en France, OpenStreetMap ailleurs." |
 | OpenStreetMap routing (FOSSGIS OSRM) | route drawn by hand along the paths: bikes, and walkers outside the IGN's coverage | `routing.openstreetmap.de/routed-foot`, `routed-bike` | same line; one request per leg and per click, sent one at a time and at least one second apart (`pacedFetchJson`; the policy asks for at most one per second); a 429 leaves the leg straight, the other service is not asked in its place |
 
@@ -111,7 +112,7 @@ data is the user's own, kept on their device and shown only to them, as with a G
 | Esri | Esri terms (ArcGIS Online terms of use) | "Powered by Esri" and the data credits are mandatory; **no offline copy** (tiles cannot be harvested outside Esri Content Packages); keyless use in a distributed application is not covered by what Esri publishes: it was the default outside France and Switzerland from 15 October to 10 December 2026, and is now only a manual choice with a caution (§ Esri) |
 | OpenTopoMap | CC BY-SA | volunteer-run server: moderate use; a video made with this base map must stay under the same license |
 | Open-Meteo | CC BY 4.0 | free **non-commercial** API, 10,000 requests per day max |
-| OpenStreetMap | ODbL | public Overpass server: moderate use |
+| OpenStreetMap | ODbL | public Overpass and Nominatim servers: moderate use |
 
 OpenFlyover is a personal, non-commercial project: all sources can go into an offline pack, with a lower daily limit for those that discourage bulk downloads, except Esri, whose terms forbid it:
 
@@ -618,6 +619,31 @@ non-commercial). Same parameters as the archive (`start_date` / `end_date`, seve
 `timeformat=unixtime`), same 13 hourly variables and same response shape (24 hours per day from 0:00 UTC). Range: from
 92 days back to today + 15 days (on 8 October: `2026-10-23` → 200, `2026-10-24` → 400 "out of allowed range from
 2026-07-07 to 2026-10-23"). Kept 3 h at most, in memory only (the forecast changes several times a day).
+
+## OpenStreetMap region — Nominatim (2026-12-21)
+
+The region highlighted by a « Situation » shot is asked to the public Nominatim server
+`https://nominatim.openstreetmap.org` (no key): `reverse` at zoom 8 (a county: département, district), then at zoom 5
+(a state: région, canton) when the first area does not fit, or `lookup` for a place picked in « Lieu »; each with
+`polygon_geojson=1&polygon_threshold=0.001`, so the server sends the outline already simplified. **ODbL** data, same
+attribution as the landmarks. Code: `src/osm/nominatim.ts`, `src/osm/region.ts`.
+
+**Why not Overpass**, which did it before: the region needed an `is_in` query, then the full geometry of the boundary
+(megabytes for a département), both behind the single Overpass queue; on a busy server the shot waited minutes for
+its region, or never got it. Overpass stays the fallback when Nominatim fails, and still lists the places of « Lieu ».
+
+**Terms of use** (operations.osmfoundation.org/policies/nominatim): one request per second at most, no repeated
+request, an identified application (the browser sends the `Referer`), results cached. Hence, here: one or two
+requests per track, sent one after the other, the centre of the track rounded to 0.001° (~100 m, so nearby tracks
+share an answer), cached 30 days with the Overpass answers, 8 s timeout.
+
+| Item checked | Result |
+|---|---|
+| `reverse`, zoom 8, four places (Pyrenees, Alps FR and CH, California) | 200 in 0.15 to 0.8 s, 7 to 20 kB, a `boundary=administrative` relation with its box and outline |
+| `reverse`, zoom 5 (Occitanie) | 200 in 0.8 s, 80 kB |
+| `reverse` at sea | 200, `{"error":"Unable to geocode"}`: no region |
+| `lookup` of a relation | 200 in 0.5 s, 33 kB |
+| Overpass, same day, from the same network | `overpass-api.de` closed the connection, `maps.mail.ru` answered 504 in 1 s |
 
 ## OpenStreetMap landmarks — Overpass API (2026-10-07)
 
