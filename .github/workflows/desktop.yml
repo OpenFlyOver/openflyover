@@ -44,7 +44,9 @@ jobs:
         include:
           - platform: windows-latest # .exe (NSIS) and .msi
             args: ''
-          - platform: macos-latest # one .dmg for Apple Silicon and Intel
+          # macos-15-intel: the Apple Silicon labels (macos-latest, macos-26, macos-15) get no runner for this repository;
+          # the universal build compiles both architectures on either
+          - platform: macos-15-intel # one .dmg for Apple Silicon and Intel
             args: '--target universal-apple-darwin'
           - platform: ubuntu-22.04 # oldest Ubuntu with webkit2gtk-4.1
             args: '--bundles appimage,deb'
@@ -53,7 +55,7 @@ jobs:
     timeout-minutes: 60
     # GitHub's macOS runners often wait or time out: macOS never holds the release back, re-run its job once they answer
     # (it uploads to the same release and adds its entry to latest.json)
-    continue-on-error: ${{ matrix.platform == 'macos-latest' }}
+    continue-on-error: ${{ startsWith(matrix.platform, 'macos') }}
     permissions:
       contents: write # uploads the installers to the release
 

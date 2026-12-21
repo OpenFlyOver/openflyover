@@ -97,11 +97,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # macos-15-intel: the Apple Silicon labels (macos-latest, macos-26, macos-15) get no runner for this repository;
+        # the type check is the same on either architecture
+        os: [windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     # GitHub's macOS runners often wait or time out: a slow macOS does not turn the run red, Windows checks the same casing
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
