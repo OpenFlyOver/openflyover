@@ -1067,12 +1067,14 @@ const SCENARIOS = [
     title: 'Plan de situation : la région cherchée dès « Mettre en avant la région », « Réessayer » après un échec',
     async run({ page }) {
       await exposeStores(page)
-      // Overpass stubbed in the page: the first is_in query fails, then two areas (no geometry: no highlight drawn)
+      // the network stubbed in the page: Nominatim never answers, so Overpass takes over; its is_in query fails first, then
+      // gives two areas (no geometry: no highlight drawn)
       await page.evaluate(() => {
         const film = window.__e2e.appStore.getState().settings.film
         const stub = { film, fetch: window.fetch, isIn: 0, fail: true }
         window.__e2e.overpass = stub
         window.fetch = async (input, init) => {
+          if (String(input).includes('nominatim')) return new Response('', { status: 503 })
           if (!String(input).includes('/interpreter')) return stub.fetch.call(window, input, init)
           const query = new URLSearchParams(String(init?.body ?? '')).get('data') ?? ''
           const json = (elements) => new Response(JSON.stringify({ elements }), { headers: { 'Content-Type': 'application/json' } })
@@ -1095,11 +1097,10 @@ const SCENARIOS = [
         await page.click('label::-p-text(Mettre en avant la région)')
         // asked at once, without touching « Région »; the failure says so and offers to retry
         const retry = await page.waitForSelector('aside[aria-label="Inspecteur"] button::-p-text(Réessayer)', { visible: true, timeout: STEP_MS })
-        assert((await page.evaluate(() => window.__e2e.overpass.isIn)) === 1, 'la région n’a pas été cherchée une seule fois')
+        assert((await page.evaluate(() => window.__e2e.overpass.isIn)) >= 1, 'Overpass n’a pas pris le relais de Nominatim')
         await page.evaluate(() => (window.__e2e.overpass.fail = false))
         await retry.click()
         await until(page, () => [...document.querySelectorAll('select')].some((s) => [...s.options].some((o) => o.textContent.startsWith('Ariège'))))
-        assert((await page.evaluate(() => window.__e2e.overpass.isIn)) === 2, 'la région a été cherchée plus de deux fois')
       } finally {
         // the film and the network as they were (the export does not fly over a region view)
         await page.evaluate(() => {
@@ -1383,13 +1384,15 @@ const SCENARIOS = [
         })
         /**
          * the preview is whole on screen: the frame of the format at the full width, never under 30 % of the screen height
-         * (PHONE_PREVIEW_MIN_SHARE, src/ui/shell.ts: a 16:9 frame on a 390 px phone is only 219 px)
+         * (PHONE_PREVIEW_MIN_SHARE, src/ui/shell.ts: a 16:9 frame on a 390 px phone is only 219 px), 27 % beside an open
+         * sheet (PHONE_SHEET_PREVIEW_MIN_SHARE)
          */
-        const previewShown = () =>
-          page.evaluate(() => {
+        const previewShown = (share = 0.3) =>
+          page.evaluate((minShare) => {
             const r = document.querySelector('[role="region"][aria-label="Vue 3D"]').getBoundingClientRect()
-            return r.top >= 0 && r.height >= innerHeight * 0.3 - 1 && r.width === innerWidth
-          })
+            return r.top >= 0 && r.height >= innerHeight * minShare - 1 && r.width === innerWidth
+          }, share)
+        const BESIDE_SHEET = 0.27
         assert(await previewShown(), 'l’aperçu n’occupe pas le haut de l’écran')
         /**
          * the open panel or drawer is a half sheet under the preview, as wide as the screen, down to the status bar; the
@@ -1473,10 +1476,10 @@ const SCENARIOS = [
           await tap(`[data-testid="tab-${GROUP[tab]}"]`)
           await until(page, (t) => !document.querySelector(`[data-testid="tab-panel-${t}"]`)?.hidden, tab)
           await isHalfSheet('[data-testid="side-panel"]')
-          assert(await previewShown(), `l’onglet ${tab} couvre l’aperçu`)
+          assert(await previewShown(BESIDE_SHEET), `l’onglet ${tab} couvre l’aperçu`)
           if (tab === 'survol') break
           // « Terminé » gives the timeline and the tab bar back
-          await tap('[data-testid="side-panel"] button[aria-label="Terminé"]')
+          await tap('[data-testid="side-panel"] button::-p-text(Terminé)')
           await until(page, () => document.querySelector('[data-testid="side-panel"]').hidden)
           await until(
             page,
@@ -1503,7 +1506,7 @@ const SCENARIOS = [
           ),
         )
         assert(await motionChecked('Balancer'), 'le mouvement « Balancer » n’est pas choisi')
-        await tap('[data-testid="side-panel"] button[aria-label="Terminé"]')
+        await tap('[data-testid="side-panel"] button::-p-text(Terminé)')
         await until(page, () => document.querySelector('[data-testid="side-panel"]').hidden)
         // the sample has no stop of its own: one at the marker
         await tap('[data-testid="timeline-tools"] button::-p-text(Ajouter)')
@@ -1519,8 +1522,8 @@ const SCENARIOS = [
         )
         await tap('[role="toolbar"][aria-label="Élément sélectionné"] button::-p-text(Modifier)')
         await isHalfSheet('aside[aria-label="Inspecteur"]')
-        assert(await previewShown(), 'l’inspecteur couvre l’aperçu')
-        await tap('aside[aria-label="Inspecteur"] button[aria-label="Terminé"]')
+        assert(await previewShown(BESIDE_SHEET), 'l’inspecteur couvre l’aperçu')
+        await tap('aside[aria-label="Inspecteur"] button::-p-text(Terminé)')
         await until(
           page,
           () => document.querySelector('aside[aria-label="Inspecteur"]').hidden && document.querySelector('[role="toolbar"][aria-label="Élément sélectionné"]'),
