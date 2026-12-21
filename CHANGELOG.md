@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## 1.2.1 (December 2026)
+
+- **Dependencies of the app updated**, security fixes included: the list is in the commits since 1.2.0.
+
 ## 1.2.0 (December 2026)
 
 - **"Recaler l'altitude sur le relief" in the track tools**: replaces the recorded elevation with the terrain's under
