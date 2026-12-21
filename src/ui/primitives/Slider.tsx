@@ -42,6 +42,9 @@ function keepScroll(e: SyntheticEvent) {
   if (touch && !(e.target as Element).closest('.slider__thumb')) e.stopPropagation()
 }
 
+/** A finger that moved further than this (px) on the rail was not tapping: the browser itself allows a tap about 15 px. */
+const TAP_SLOP_PX = 6
+
 /**
  * A slider with its value written out: the arrows, Page Up / Down, Home and End move the thumb (a range input is inside,
  * so the keyboard and screen readers behave as before); on a touch screen the thumb is dragged and a vertical swipe
@@ -67,6 +70,8 @@ export function Slider({
   // the library may report the same value again (a pointer move inside one step): a native range input does not, and an
   // update with no change would cut the undo step of a drag in two
   const last = useRef(value)
+  // where the last press on the track began, and whether it moved before its release
+  const press = useRef({ x: 0, y: 0, moved: false })
   const percent = (v: number) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))
   const from = percent(origin ?? min)
   const to = percent(value)
@@ -93,8 +98,18 @@ export function Slider({
     >
       <HeroSlider.Track
         style={{ touchAction: 'pan-y' }}
-        onPointerDownCapture={keepScroll}
+        onPointerDownCapture={(e) => {
+          press.current = { x: e.clientX, y: e.clientY, moved: false }
+          keepScroll(e)
+        }}
+        onPointerUpCapture={(e) => {
+          press.current.moved = Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > TAP_SLOP_PX
+        }}
         onTouchStartCapture={keepScroll}
+        // a short drag beside the thumb still ends with the mouse event of a tap: the value would jump on release
+        onMouseDownCapture={(e) => {
+          if (press.current.moved) e.stopPropagation()
+        }}
         onDoubleClick={
           resetTo === undefined || disabled
             ? undefined

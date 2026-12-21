@@ -34,6 +34,8 @@ export interface LandmarkLabel {
   priority: number
   /** pictogram of a point of interest (kind 'poi') */
   icon?: PoiIcon
+  /** distance along the film track (metres) where the marker reaches it: hidden before (`revealFade`), a record of the outing */
+  revealAtM?: number
 }
 
 /**
@@ -66,7 +68,7 @@ export const LOOP_GAP_M = 100
 /** Kilometre markers give way to every named label. */
 export const KM_PRIORITY = 20
 /** Spacing of the kilometre markers (km) the user can pick; 0 = none. */
-export const KM_MARKER_STEPS = [0, 1, 2, 5, 10] as const
+export const KM_MARKER_STEPS = [0, 1, 2, 5, 10, 20, 25, 50, 100] as const
 /** Points of interest placed by hand come above every other label: the user named them. */
 export const POI_PRIORITY = 200
 /** « Montée 2 · cat. 3 · 1 653 m » (no category below catégorie 4); `index` starts at 0. */
@@ -114,6 +116,14 @@ export function endpointLabels(track: Track, withText = true): LandmarkLabel[] {
 
 /** « Étiquettes dans la vue » (`settings.labels`): waypoints on, the rest off, size ×1, range 70 km (`LABEL_FADE_END_M`). */
 export const DEFAULT_LABELS = { waypoints: true, kmStep: 0, endpoints: false, photos: false, photoPins: true, size: 1, rangeKm: 70 }
+
+/** Label size of a new project on a phone, whose small preview makes ×1 labels hard to read. */
+export const PHONE_LABEL_SIZE = 1.58
+
+/** A new project starts with larger labels on a phone; an older project without a size keeps ×1 (`withLabelDefaults`). */
+export function defaultLabelSize(phone: boolean): number {
+  return phone ? PHONE_LABEL_SIZE : DEFAULT_LABELS.size
+}
 
 /** Labels settings of an older project: the fields added since take their default. */
 export const withLabelDefaults = withDefaults(DEFAULT_LABELS)
@@ -196,6 +206,17 @@ export function portraitLabelBoost(width: number, height: number): number {
 /** Opacity factor of a label at `distanceM` from the camera: opaque up to half of `endM`, gone beyond it. */
 export function distanceFade(distanceM: number, endM = LABEL_FADE_END_M): number {
   return 1 - smoothstep(endM / 2, endM, distanceM)
+}
+
+/** A label with a `revealAtM` fades in over the last metres the marker covers before it. */
+export const REVEAL_LEAD_M = 300
+
+/**
+ * Opacity factor of a label the marker reaches at `revealAtM` (metres along the film track) when it is at `progressM`:
+ * gone until `REVEAL_LEAD_M` before, whole from there on. A function of the progress alone, as the other factors.
+ */
+export function revealFade(progressM: number, revealAtM: number): number {
+  return smoothstep(revealAtM - REVEAL_LEAD_M, revealAtM, progressM)
 }
 
 /**

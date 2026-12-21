@@ -5,6 +5,7 @@
  * consumers can subscribe to them with plain selectors and no memoisation.
  */
 import { create } from 'zustand'
+import { deviceBudget } from '../core/deviceBudget'
 import type { DemCleanOptions, LonLat, LonLatBounds, StatsOverride, TerrainStats, Track } from '../core/types'
 import { DEFAULT_VIDEO_SETTINGS } from '../export/schedule'
 import type { VideoSettings } from '../export/schedule'
@@ -24,7 +25,7 @@ import { centroid } from '../geo/lonLat'
 import { defaultImageryFor, loadCountryOutlines } from '../terrain/sources'
 import type { FileTarget } from '../platform/platform'
 import { DEFAULT_LANDMARK_SETTINGS } from '../osm/landmarks'
-import { DEFAULT_LABELS } from '../scene/labelModel'
+import { DEFAULT_LABELS, defaultLabelSize } from '../scene/labelModel'
 import { DEFAULT_FOREST } from '../osm/forest'
 import type { ForestSettings } from '../osm/forest'
 import { DEFAULT_WATER } from '../osm/water'
@@ -245,7 +246,7 @@ export const DEFAULT_SETTINGS: Settings = {
   flyoverDurationS: DEFAULT_FLYOVER_DURATION_S,
   pacing: DEFAULT_PACING,
   film: DEFAULT_FILM,
-  labels: DEFAULT_LABELS,
+  labels: { ...DEFAULT_LABELS, size: defaultLabelSize(deviceBudget().kind === 'phone') },
   weather: { enabled: true },
   weatherScene: DEFAULT_WEATHER_SCENE,
   clouds: DEFAULT_CLOUDS,

@@ -83,7 +83,7 @@ const messages: Messages['landmarks'] = {
   keepPinned: 'Conservar solo «Siempre»',
   keepPinnedTip: 'Descarta todas las demás referencias, sin proponer otras nuevas',
   hint: 'Un clic en una referencia del mapa la ajusta (Auto, Siempre, Nunca) y le da una «Parada».',
-  labelsWhere: 'Sus etiquetas 3D (tamaño, alcance, colores) se ajustan en Gráficos › Etiquetas 3D.',
+  labelsWhere: 'Sus etiquetas 3D (tamaño, alcance, colores) se ajustan en Mapa › Etiquetas 3D.',
   hintAuto: 'Los puertos y cimas mostrados aquí hacen algunas paradas automáticas (⋯ Opciones de la película). Retocar una las fija.',
   'map.open': 'Elegir en el mapa y el perfil',
   'map.title': 'Referencias a lo largo del track',

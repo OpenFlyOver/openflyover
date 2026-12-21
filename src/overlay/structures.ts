@@ -12,6 +12,7 @@ import {
   PROFILE_MIN_SPAN_M,
   cardFigures,
   cardStats,
+  cardTitle,
   counterText,
   endLine,
   fillText,
@@ -385,8 +386,9 @@ function headerBlock(p: Painter, text: { title: string; subtitle: string }, widt
     draw(x: number, y: number, alpha: number) {
       faded(p, alpha, () => {
         lines.forEach((line, k) => fillText(p, line, x, y + title.sizePx * 0.8 + k * lineH, title))
-        let cy = y + titleH + gap
+        let cy = y + titleH
         if (titleH > 0) {
+          cy += gap
           ctx.fillStyle = theme.textSoft
           ctx.fillRect(x, cy - 0.08 * u, width, Math.max(0.16 * u, 1))
           cy += gap
@@ -412,7 +414,7 @@ function journal(i: StructureInput): Structure {
   const ownTitle = slot('title') && settings.title.enabled
   const ownEnd = slot('end') && settings.end.enabled
   const opening = openingText(frame, settings)
-  const closing = { title: settings.end.title.trim() || frame.track.name, subtitle: '' }
+  const closing = { title: cardTitle(frame, settings.end), subtitle: '' }
   const scale = settings.title.size
   const headers = [ownTitle ? headerBlock(of('title'), opening, innerW, scale) : null, ownEnd ? headerBlock(of('end'), closing, innerW, scale) : null]
   const headerH = Math.max(0, ...headers.map((h) => h?.height ?? 0))
@@ -468,7 +470,8 @@ function journal(i: StructureInput): Structure {
   /** The closing card in the sheet: the totals in the same list form, then the weather of the day. */
   const closingBody = () => {
     const pe = of('end')
-    let y = bodyTop
+    // without a title the list starts at the top of the sheet
+    let y = headers[1]?.height ? bodyTop : pad + 0.6 * u
     for (const { label, text } of cardStats(frame.track.stats, cardFigures('end', settings.end, frame.track.stats.outings !== undefined)))
       y += drawRow(pe, { label, value: `${text.value} ${text.unit}`.trim() }, x0, y, innerW, settings.end.size)
     const weather = endLine(settings.end, frame.track.stats.weather)
@@ -626,12 +629,13 @@ function tableau(i: StructureInput): Structure {
     const maxW = W * 0.6 - 2 * padX
     const wrapped = wrapLines(pt, text.title, maxW, style)
     const lines = wrapped.length > 2 ? [wrapped[0], truncate(pt, wrapped.slice(1).join(' '), maxW, style)] : wrapped
-    const blockW = Math.max(...lines.map((line) => measure(pt, line, style))) + 2 * padX
+    // no accent block without a title: the date line alone
+    const blockW = Math.max(0, ...lines.map((line) => measure(pt, line, style))) + 2 * padX
     const lineH = style.sizePx * 1.6
     const blockH = lineH * lines.length
     const y = H * p.margin
     ctx.fillStyle = pt.theme.accent
-    ctx.fillRect(0, y, blockW, blockH)
+    if (blockH > 0) ctx.fillRect(0, y, blockW, blockH)
     lines.forEach((line, k) => fillText(pt, line, padX, baselineAt(y + lineH * (k + 0.5), style.sizePx), style))
     if (!text.subtitle) return
     const sub: TextStyle = {

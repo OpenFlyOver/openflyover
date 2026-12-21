@@ -45,6 +45,13 @@ function filmLandmarks(track: Track | undefined, sequence: Sequence | null, byTr
   return track ? byTrack[track.id] : undefined
 }
 
+/** The landmarks along the film track (`alongM` in its metres), undefined while none is loaded. */
+export function useFilmLandmarks(): readonly Landmark[] | undefined {
+  const sequence = useFilmSequence()
+  const track = useFilmTrack()
+  return useLandmarkStore((s) => filmLandmarks(track, sequence, s.landmarks))
+}
+
 /** What the film clock is computed from: film track, film, flyover duration, pacing, landmarks (from the stores). */
 export function useFilmSource(): FilmClockFor {
   const sequence = useFilmSequence()

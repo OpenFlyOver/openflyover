@@ -5,7 +5,7 @@
  *
  * Each label is a Sprite (sizeAttenuation off: constant screen size). Sprites skip the depth test; instead, every frame,
  * a label is hidden when its line of sight passes under the relief and fades out when it is far away, and colliding labels are
- * dropped by priority. Opacity is a pure function of the view, the progress, the film time and the overlay settings
+ * dropped by priority; a record of the outing shows once the marker reaches it. Opacity is a pure function of the view, the progress, the film time and the overlay settings
  * (no temporal smoothing) so any frame renders the same in isolation.
  *
  * Anchors are draped like the track and re-draped (debounced) when the terrain engine reports new tiles.
@@ -36,6 +36,7 @@ import {
   portraitLabelBoost,
   FAINT_OPACITY,
   resolveOverlaps,
+  revealFade,
   spriteScaleForPixels,
   waypointLabels,
   type LandmarkKind,
@@ -47,7 +48,7 @@ import { externalLabels, useLabelSources } from './labelSources'
 import { setShownLabelRects } from './labelRects'
 import { reliefClearance } from './markerSprite'
 import { POI_ICON_PATHS } from './poiIcons'
-import { useFilmTrack } from './usePacing'
+import { useFilmLandmarks, useFilmTrack } from './usePacing'
 import { useTerrainContext } from './terrainContext'
 import { wakeScene } from './renderOnDemand'
 import { REDRAPE_DEBOUNCE_MS, REDRAPE_MAX_WAIT_MS, buildDrapeBuffer, computeDrapedPositions, type DrapeBuffer } from './trackLineSet'
@@ -235,6 +236,8 @@ function updateLabelSet(
   renderScale = 1,
   /** common size and range of the labels (`settings.labels`) */
   look: { size: number; rangeKm: number } = { size: 1, rangeKm: 70 },
+  /** distance of the marker along the film track (metres): a label with a `revealAtM` waits for it */
+  progressM = Infinity,
 ): void {
   if (keyOpacity < MIN_OPACITY) {
     for (const entry of set.entries) entry.sprite.visible = false
@@ -254,6 +257,7 @@ function updateLabelSet(
     const { sprite, tex } = entry
     sprite.visible = false
     let opacity = distanceFade(cameraPosition.distanceTo(sprite.position), look.rangeKm * 1000)
+    if (entry.label.revealAtM !== undefined) opacity *= revealFade(progressM, entry.label.revealAtM)
     if (opacity < MIN_OPACITY) continue
     projected.copy(sprite.position).project(camera)
     if (projected.z > 1 || Math.abs(projected.x) > 1.2 || Math.abs(projected.y) > 1.2) continue
@@ -297,6 +301,9 @@ export function Labels() {
   const media = useAppStore((s) => s.settings.film.media)
   const table = useMediaStore((s) => s.table)
   const sources = useLabelSources((s) => s.sources)
+  // a record of the outing shows once the marker reaches it, unless it is « Toujours »
+  const filmLandmarks = useFilmLandmarks()
+  const pinnedIds = useAppStore((s) => s.settings.landmarks.pinnedIds)
   const { engine, frame } = useTerrainContext()
 
   const groupRef = useRef<Group>(null)
@@ -325,10 +332,11 @@ export function Labels() {
         if (show.photos) out.push(...photoLabels(media, table))
         // a point of interest hidden with its eye (« Repères et points d'intérêt ») gets no label
         out.push(...poiLabels(pois.filter((poi) => !hiddenIds.includes(poi.id))))
-        out.push(...externalLabels(sources))
+        const revealAtM = new Map(filmLandmarks?.filter((l) => l.kind === 'record' && !pinnedIds.includes(l.id)).map((l) => [`osm:${l.id}`, l.alongM]))
+        for (const label of externalLabels(sources)) out.push(revealAtM.has(label.id) ? { ...label, revealAtM: revealAtM.get(label.id) } : label)
         return out
       }),
-    [tracks, filmTrack, bilan, show, pois, hiddenIds, media, table, sources, language],
+    [tracks, filmTrack, bilan, show, pois, hiddenIds, media, table, sources, filmLandmarks, pinnedIds, language],
   )
 
   // Redraw the textures once the web font is available (the first ones may use the fallback font).
@@ -464,8 +472,9 @@ export function Labels() {
     const renderScale = exportRenderScale(size.width, size.height) * portraitLabelBoost(size.width, size.height)
     // the « Étiquettes » keys are anchored in metres along the film track, like the other parameter keys
     const flown = filmTrackOf(tracks, settings.race)
-    const keyOpacity = paramAt(settings.film, 1, 'labels', playback.progress * (flown ? trackPathOf(flown).lengthM : 0))
-    updateLabelSet(setRef.current, camera, size, gl.toneMappingExposure, engine, frame, exaggeration, keyOpacity, renderScale, settings.labels)
+    const progressM = playback.progress * (flown ? trackPathOf(flown).lengthM : 0)
+    const keyOpacity = paramAt(settings.film, 1, 'labels', progressM)
+    updateLabelSet(setRef.current, camera, size, gl.toneMappingExposure, engine, frame, exaggeration, keyOpacity, renderScale, settings.labels, progressM)
   })
 
   return <group ref={groupRef} name="labels" />

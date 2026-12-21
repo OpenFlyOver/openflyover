@@ -6,7 +6,6 @@ import {
   chooseVideoDestination,
   draftRequest,
   warnsInMemory,
-  estimateRemainingS,
   exportRenderScale,
   filmRate,
   flushDrapes,
@@ -48,12 +47,6 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('helpers', () => {
-  it('estimates the remaining time from the average frame time', () => {
-    expect(estimateRemainingS(1000, 0, 10)).toBeNull()
-    expect(estimateRemainingS(2000, 4, 10)).toBeCloseTo(3)
-    expect(estimateRemainingS(2000, 10, 10)).toBe(0)
-  })
-
   it('builds safe file names', () => {
     expect(videoFileName('Tour du Mont-Blanc J1', '.mp4')).toBe('Tour du Mont-Blanc J1.mp4')
     expect(videoFileName('a/b:c*?', '.webm')).toBe('a-b-c-.webm')
@@ -319,6 +312,56 @@ describe('render scale and timings', () => {
     const again = throttledReporter(250)
     for (let frame = 1; frame <= 100; frame++) again(frame, frame * 10, undefined, frame === 100)
     expect(reportFrame.mock.calls.map(([frame]) => frame)).toEqual([1, 26, 51, 76, 100])
+  })
+
+  describe('the remaining time', () => {
+    const FPS = 30
+    /** Exports frames of `costMs(i)` ms (i from 0) and gives, at each report, the estimate and the time really left (s). */
+    const run = (total: number, costMs: (i: number) => number, options: Partial<ExportRequest> = {}, skipped = 0) => {
+      resetExportStore()
+      const store = useExportStore.getState
+      store().start({ ...REQUEST, fps: FPS, holdStartS: 1, holdEndS: 2, ...options })
+      store().begin(store().request!.id, total, 0)
+      useExportStore.setState({ frameCount: total - skipped, skipped })
+      const report = throttledReporter()
+      const seen: { frame: number; etaS: number; now: number }[] = []
+      let now = 0
+      for (let i = skipped; i < total; i++) {
+        now += costMs(i)
+        report(i + 1 - skipped, now, undefined, i === total - 1)
+        if (store().frame === i + 1 - skipped) seen.push({ frame: i + 1, etaS: store().etaS!, now })
+      }
+      return seen.map(({ frame, etaS, now: at }) => ({ frame, etaS, leftS: (now - at) / 1000 }))
+    }
+    // 1 s held on the first image, 60 s of film, 2 s held on the last one: the held frames are not rendered
+    const TOTAL = 63 * FPS
+    const held = (i: number) => (i > 0 && i <= FPS) || i >= 61 * FPS
+    /** in seconds, from the share `from` of the film on */
+    const worstError = (seen: ReturnType<typeof run>, from: number) =>
+      Math.max(...seen.filter((s) => s.frame >= from * TOTAL).map((s) => Math.abs(s.etaS - s.leftS)))
+
+    it('leaves the held frames out', () => {
+      const seen = run(TOTAL, (i) => (held(i) ? 2 : 140))
+      // the plain average over all the frames is 4 s too high halfway, 8 s at the end
+      expect(worstError(seen, 0.25)).toBeLessThan(0.5)
+    })
+
+    it('forgets slow first frames, without jumping on uneven ones', () => {
+      // cold tiles and shaders for 5 s of film, then frames at 140 ms ± 40 %
+      const seen = run(TOTAL, (i) => (i === 0 ? 6000 : held(i) ? 2 : i < 180 ? 600 : 140 * (1 + 0.4 * Math.sin(i * 7.3))))
+      // the plain average is 79 s too high halfway, 32 s at three quarters
+      expect(worstError(seen, 0.5)).toBeLessThan(12)
+      expect(worstError(seen, 0.75)).toBeLessThan(3)
+      const half = seen.filter((s) => s.frame >= TOTAL / 2)
+      for (let k = 1; k < half.length; k++) expect(half[k].etaS).toBeLessThan(half[k - 1].etaS + 0.2)
+    })
+
+    it('counts every frame of the overlay alone, and only the frames a resumed film renders', () => {
+      const overlay = run(TOTAL, () => 20, { overlayOnly: true })
+      expect(worstError(overlay, 0)).toBeLessThan(0.5)
+      const resumed = run(TOTAL, (i) => (held(i) ? 2 : 140), {}, 600)
+      expect(worstError(resumed, 0)).toBeLessThan(0.5)
+    })
   })
 
   it('follows the tiles of a still, and forgets them on the next export', () => {

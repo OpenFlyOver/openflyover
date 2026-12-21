@@ -41,7 +41,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   `paramKeys[]` `{ id, atM, param, value }` (a film-wide setting pinned along the first track in metres,
   like the camera keys, so values hold during stops; `param`: `speed` (×0.25–×4), `exposure` (±4 EV), `sunHour` (0–24 h
   solar), `saturation`, `contrast`, `warmth`, `vignette`, `vibrance`, `tint`, `shadows`, `highlights`, `labels` (0–1 opacity of the 3D labels, 1 without a key: read by `Labels`
-  per frame, set from « Habillage » › « Étiquettes 3D », hidden under 2 %), `weather` (0–1 share of the weather, 1 without a
+  per frame, set from « Carte » › « Étiquettes 3D », hidden under 2 %), `weather` (0–1 share of the weather, 1 without a
   key: multiplies `weatherScene.strength` in `AtmosphereLayer`, the clouds' `densityScale` in `CloudsLayer` when they follow
   the weather (« Météo » mode), and the overlay's weather panel through `OverlayExtras.weatherOpacity`, structures included;
   its ◀ ◇ ▶ group sits in the Météo tab under « Météo de la sortie »; anchored in metres like the others, so the last key holds
@@ -635,7 +635,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
 ## Photos on the terrain (« Photos sur le relief »)
 
 - **Use**: the pictures and clips of the timeline stand on the relief as 3D pins, and the flight camera turns towards the one
-  whose photo is about to appear. Setting `settings.labels.photoPins` (« Habillage › Étiquettes 3D », next to
+  whose photo is about to appear. Setting `settings.labels.photoPins` (« Carte › Étiquettes 3D », next to
   « Photos, là où elles ont été prises », `labels.photos`, which only puts a name at the EXIF position): on for a new project;
   a project saved without it opens with it off (`upgradeLabelSettings`, in `SETTING_UPGRADES`), so its film does not change.
 - **Where** (`film/photoPins.ts`, pure, tested): `photoPins(media, path, clock, table)` gives one `PhotoPin` per medium whose
@@ -825,7 +825,8 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   cards.
   Logo as a PNG data URL of at most 512 px (self-contained projects). Validation: `isValidOverlay` (`SETTING_CHECKS`).
 - **What the cards show** (`CardExtras` on `overlay.title` and `overlay.end`, every key optional and absent in older
-  projects, so no upgrade: the cards are the same): `figures` (ids of `CARD_FIGURES`, drawn in that order; absent =
+  projects, so no upgrade: the cards are the same): `hideTitle` (« Afficher le titre » off: no title and no rule under
+  it, the typed text is kept), `figures` (ids of `CARD_FIGURES`, drawn in that order; absent =
   `cardFigures`: none on the opening card, `END_CARD_FIGURES`, the five it always showed, on the closing one), `line`
   (≤ `CARD_LINE_MAX` characters, a line of its own: after the date and subtitle line on the opening card, before the
   weather line on the closing one; `cardWidget` draws one subtitle line per `\n`), `image` (PNG data URL like

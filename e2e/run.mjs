@@ -1017,9 +1017,9 @@ const SCENARIOS = [
   },
   {
     id: 'cles-etiquettes',
-    title: 'Habillage › Étiquettes 3D : une clé crée la piste « Étiquettes », Suppr la retire',
+    title: 'Carte › Étiquettes 3D : une clé crée la piste « Étiquettes », Suppr la retire',
     async run({ page }) {
-      await showTab(page, 'habillage')
+      await showTab(page, 'carte')
       const lane = '[role="group"][aria-label="Étiquettes"]'
       assert(!(await page.$(lane)), 'la piste Étiquettes existe sans clé')
       await page.click(`button[aria-label="${fr('Étiquettes : ajouter une image clé')}"]`)

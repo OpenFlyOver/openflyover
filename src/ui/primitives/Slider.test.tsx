@@ -95,3 +95,29 @@ describe('Slider: a double click puts the default back', () => {
     act(() => root.unmount())
   })
 })
+
+describe('Slider: a finger on the rail, beside the thumb', () => {
+  /** What the browser sends for a press short enough to be a tap to it: the mouse event comes last, where the finger landed. */
+  const press = async (to: number) => {
+    const seen: number[] = []
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => root.render(<Slider aria-label="Contraste" min={0} max={100} step={1} value={23} onChange={(v) => seen.push(v)} />))
+    const rail = track(host)
+    rail.getBoundingClientRect = () => new DOMRect(0, 0, 100, 44)
+    const touch = { bubbles: true, pointerId: 1, pointerType: 'touch' }
+    await act(async () => {
+      rail.dispatchEvent(new PointerEvent('pointerdown', { ...touch, clientX: 35 }))
+      rail.dispatchEvent(new PointerEvent('pointerup', { ...touch, clientX: to }))
+      rail.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 35 }))
+      rail.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 35 }))
+    })
+    act(() => root.unmount())
+    return seen
+  }
+
+  it('a tap puts the thumb there, a short drag leaves the value shown', async () => {
+    expect(await press(37)).toEqual([35])
+    expect(await press(45)).toEqual([])
+  })
+})

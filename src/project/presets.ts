@@ -71,7 +71,7 @@ export const PRESET_SCOPE_KEYS: Record<Exclude<PresetScope, 'tout'>, readonly (k
     'forest',
   ],
   trace: ['trackColorBy', 'trackLegendAnchor', 'trackLegendShown', 'trackLegendFree', 'trackStyle', 'trackTail', 'trackRibbon', 'marker', 'markerValue'],
-  // the 3D labels are set in Habillage › Étiquettes 3D, their colours in the overlay
+  // the 3D labels are set in Carte › Étiquettes 3D; they stay in this family with their colours, which are in the overlay
   habillage: ['overlay', 'labels'],
   'prise-de-vue': ['camera', 'sunHour', 'sunFromTrack', 'exposureEv'],
 }

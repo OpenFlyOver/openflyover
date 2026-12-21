@@ -16,6 +16,9 @@ import {
   PHOTO_PRIORITY,
   ENDPOINT_PRIORITY,
   DEFAULT_LABELS,
+  LABEL_SIZE_RANGE,
+  PHONE_LABEL_SIZE,
+  defaultLabelSize,
   upgradeLabelSettings,
   withLabelDefaults,
   isValidLabelSettings,
@@ -27,6 +30,8 @@ import {
   POI_PRIORITY,
   poiLabels,
   resolveOverlaps,
+  revealFade,
+  REVEAL_LEAD_M,
   spriteScaleForPixels,
   waypointLabels,
   type LandmarkLabel,
@@ -106,6 +111,7 @@ describe('label texts and sources', () => {
 
   it('older projects get no kilometre markers; size and range stay within their bounds', () => {
     expect(isValidLabelSettings({ kmStep: 5, size: 1.2, rangeKm: 30 })).toBe(true)
+    expect(isValidLabelSettings({ kmStep: 50, size: 1, rangeKm: 70 })).toBe(true)
     expect(isValidLabelSettings({ kmStep: 3, size: 1, rangeKm: 70 })).toBe(false)
     expect(isValidLabelSettings({ kmStep: 0, size: 3.5, rangeKm: 70 })).toBe(false)
     expect(isValidLabelSettings({ kmStep: 0, size: 3, rangeKm: 70 })).toBe(true)
@@ -126,6 +132,15 @@ describe('label texts and sources', () => {
       rangeKm: 70,
     })
     expect(withLabelDefaults({ climbs: true, waypoints: true, kmStep: 5 })).toMatchObject({ kmStep: 5 })
+  })
+
+  it('starts a new project with larger labels on a phone, on a step of the slider; an older project without a size keeps ×1', () => {
+    expect(defaultLabelSize(true)).toBe(1.58)
+    expect(defaultLabelSize(false)).toBe(1)
+    expect(isValidLabelSettings({ ...DEFAULT_LABELS, size: PHONE_LABEL_SIZE })).toBe(true)
+    const steps = (PHONE_LABEL_SIZE - LABEL_SIZE_RANGE.min) / LABEL_SIZE_RANGE.step
+    expect(steps).toBeCloseTo(Math.round(steps), 6)
+    expect(upgradeLabelSettings({ waypoints: true })).toMatchObject({ size: 1 })
   })
 
   it('a project saved before « Photos sur le relief » keeps its film as it was; the setting is kept when it is there', () => {
@@ -297,5 +312,15 @@ describe('screen-space rules', () => {
     ).toEqual([false, true])
     expect(FAINT_OPACITY).toBeGreaterThan(0)
     expect(FAINT_OPACITY).toBeLessThan(1)
+  })
+})
+
+describe('revealFade', () => {
+  it('hides a record until the marker comes to it, then keeps it', () => {
+    expect(revealFade(0, 5000)).toBe(0)
+    expect(revealFade(5000 - REVEAL_LEAD_M, 5000)).toBe(0)
+    expect(revealFade(5000 - REVEAL_LEAD_M / 2, 5000)).toBeCloseTo(0.5)
+    expect(revealFade(5000, 5000)).toBe(1)
+    expect(revealFade(40_000, 5000)).toBe(1)
   })
 })

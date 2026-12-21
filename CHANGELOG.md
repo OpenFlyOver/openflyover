@@ -3,6 +3,24 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## 1.4.0 (December 2026)
+
+- **A record of the outing shows when the marker reaches it**: its label no longer comes and goes at the start of the
+  film, behind the names of the places. A record set to « Toujours » stays shown all along.
+- **A card without its title**: « Afficher le titre » in the settings of the opening and closing cards; off, only the
+  figures and the other elements chosen are drawn.
+- **A slider keeps the value it shows when the finger lifts**: on a phone, a short drag beside the thumb made the value
+  jump on release. A tap on the rail still moves the thumb there.
+- **Kilometre markers further apart**: every 20, 25, 50 or 100 km, besides every 1, 2, 5 or 10 km.
+- **The remaining time of an export is no longer too high**: the frames held on the last image, which cost next to
+  nothing, are not counted, and slow first frames weigh less and less.
+- **The settings of the 3D labels are in « Carte »**: « Étiquettes 3D » leaves « Habillage » and sits under « Repères et
+  points d'intérêt », on a phone and on a computer.
+- **Larger 3D labels by default on a phone**: a new project starts 1.58 times larger; a saved project keeps its own
+  size.
+- **« Taille des étiquettes » shows the size on screen**: in a vertical film it includes the ×1.5 the labels already
+  had there, so a new project on a phone reads about ×2.4. The films themselves do not change.
+
 ## 1.3.1 (December 2026)
 
 - **The thumb of a switch stays inside its track**: it went too far to the right when on, most of all on a phone.

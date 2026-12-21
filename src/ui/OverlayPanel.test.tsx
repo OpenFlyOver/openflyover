@@ -138,23 +138,6 @@ describe('WidgetPosition: free position typed in percent', () => {
   })
 })
 
-describe('« Étiquettes 3D »: every setting of the 3D labels in one section', () => {
-  afterEach(() => {
-    act(() => root?.unmount())
-    root = null
-    document.body.innerHTML = ''
-  })
-
-  it('what shows, size, range, colours and keys, even with the overlay off', async () => {
-    useAppStore.setState({ settings: DEFAULT_SETTINGS })
-    const host = document.body.appendChild(document.createElement('div'))
-    root = createRoot(host)
-    await act(async () => root!.render(<OverlayPanel />))
-    const section = [...host.querySelectorAll('details')].find((d) => d.querySelector('summary')?.textContent?.includes('Étiquettes 3D'))!
-    for (const text of ['Étiquettes dans la vue', 'Bornes kilométriques', 'Couleurs des étiquettes']) expect(section.textContent).toContain(text)
-  })
-})
-
 describe('several logos', () => {
   afterEach(() => {
     act(() => root?.unmount())
@@ -203,7 +186,7 @@ describe('OverlayPanel: the modes of the interface', () => {
     root = createRoot(host)
     await act(async () => root!.render(<OverlayPanel />))
     const sections = () => [...host.querySelectorAll('details[data-panel-section]')].map((d) => d.getAttribute('data-panel-section'))
-    expect(sections()).toEqual(['Habillage', 'Titres', 'Étiquettes 3D', 'Compteurs', 'Profil et mini-carte', 'Météo, logo et texte'])
+    expect(sections()).toEqual(['Habillage', 'Titres', 'Compteurs', 'Profil et mini-carte', 'Météo, logo et texte'])
     await act(async () => usePreferences.setState({ uiMode: 'expert' }))
     expect(sections()).toContain('Crédits des sources')
     // the colours of the style, changed: still in sight in Confirmé

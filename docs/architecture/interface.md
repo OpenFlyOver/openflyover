@@ -140,8 +140,8 @@ pointer (`appearance.css`).
   the desktop installers of the latest release (website only) and GitHub. The user guide (published with the site by
   `pages.yml` under `docs/`) is an entry of the OpenFlyover menu.
 - **Rail and panel**: vertical rail of icon + label tabs, five groups on every device (`TAB_GROUPS`: Trace, Scène (Carte, Météo, Lumière), Caméra (Survol, Objectif), Habillage, Projet (Projet, Réglages); a group opens the tab of it last shown, a `ToggleButtonGroup` at the top of the panel, `data-sheet-fixed`, switches between its tabs; Ctrl+K and the saved tab name a tab, its group follows) (64 px; `Tabs` primitive: `tablist`, one tab stop, arrows (up / down in the rail, left / right in the phone's bar) and Home / End, a press on the open tab folds the panel) and a
-  320 px panel, one tab at a time, nine tabs in montage order (`SHELL_TABS`), one question each: **Trace** (track; track list with "+ Ajouter" (add; a menu: « Fichiers GPX ou FIT… », « Activités Strava… »), waiting message without a track, then the « Trace » line settings, « Marqueur » and « Étiquettes », hidden without a track),
-  **Carte** (map; base map and water, relief, OSM landmarks and points of interest),
+  320 px panel, one tab at a time, nine tabs in montage order (`SHELL_TABS`), one question each: **Trace** (track; track list with "+ Ajouter" (add; a menu: « Fichiers GPX ou FIT… », « Activités Strava… »), waiting message without a track, then the « Trace » line settings and « Marqueur », hidden without a track),
+  **Carte** (map; base map and water, relief, OSM landmarks and points of interest, 3D labels),
   **Météo** (weather; weather of the outing, clouds, weather in the image), **Lumière** (light; atmosphere, shadows,
   exposure, sun, colour grading), **Survol** (flyover; camera, pacing), **Objectif** (lens effects),
   **Habillage** (overlay), **Projet** (project; the open project's actions, « Mes projets », presets, offline packs), **Réglages** (preferences of the app on this
@@ -341,8 +341,9 @@ pointer (`appearance.css`).
   section of its tab (`useLayoutEffect` on mount: the others fold): open / folded
   state remembered by title in the platform storage (`FOLDS_KEY` `openflyover.folds.v1`, `parseFoldPrefs` in `shell.ts`,
   read once on mount, written on `toggle`; without storage or with an unreadable value every section opens; a title no longer used is ignored). Carte: "Fond de carte" (base map)
-  (imagery, water), "Relief" (exaggeration), "Repères et points d'intérêt" (`LandmarkPanel`, absent without a track).
-  Trace: « Style de la trace » (line settings, track colouring included; `TrackStyleSection`), « Marqueur » (`MarkerSection`). The 3D labels are all in « Habillage » › « Étiquettes 3D » (`LabelSettings`, `LabelColors`, the `labels` keys). Réglages: « Apparence », « Barre d'état », « Timeline » (`PreferencesPanel`).
+  (imagery, water), "Relief" (exaggeration), "Repères et points d'intérêt" (`LandmarkPanel`, absent without a track), « Étiquettes 3D »
+  (`LabelSection`: every setting of the 3D labels, `LabelSettings`, `LabelColors`, the `labels` keys).
+  Trace: « Style de la trace » (line settings, track colouring included; `TrackStyleSection`), « Marqueur » (`MarkerSection`). Réglages: « Apparence », « Barre d'état », « Timeline » (`PreferencesPanel`).
   Météo: "Météo de la sortie" (`WeatherPanel`), "Nuages" (clouds), "Pluie et brume" (weather in the scene and its intensity;
   `WeatherSettings`). Lumière: "Atmosphère" (atmosphere, shadows, exposure), "Soleil" (sun time and date; `LightSettings`), « Jours et nuits » (`NightSettings`: « Montrer les nuits », « Pause à chaque nuit », « Crépuscule » / « Nuit » / « Aube » in seconds, « Cartes de jour »: switch, informations, titre, position (and « Position libre », `film.dayCards.free`, the `FreePosition` block of the overlay widgets), taille, couleurs et polices, durée, « Vue haute pendant la nuit »; `film.dayCards`),
   "Couleurs" (`GradingPanel`). Survol: "Caméra" (camera: « Mouvement », the six styles as a `ToggleButtonGroup` in a 3 × 2 grid, then « Hauteur », one slider of six stops; the fine rows below; north up),
@@ -375,8 +376,8 @@ pointer (`appearance.css`).
   moves off an open tab that goes away). A section of an editor tab found with Ctrl+K in « Débutant » needs « Confirmé » (`searchSections`). `PanelKeys`
   (keyframes) show from Expert, or once the film has keys. Ctrl+K lists hidden sections too: `searchSections(query, tabs, mode)` gives
   `needs`, `SettingsSearch` writes « Disponible en mode … » unless the section is on the screen anyway (`isSectionShown`: a modified section
-  is), and `App` turns that mode on (with a toast) when it is picked. A hint that names a section of another tab (« se règlent dans
-  Habillage › Étiquettes 3D ») ends with a `SectionLink` (`PanelSection.tsx`): named after the section, it goes through the same `openSection`
+  is), and `App` turns that mode on (with a toast) when it is picked. A hint that names a section of another tab (« se règle dans
+  Habillage › Compteurs ») ends with a `SectionLink` (`PanelSection.tsx`): named after the section, it goes through the same `openSection`
   of `App` (given to the panels by the `SectionOpener` context), so the tab, the mode and the phone's sheet follow as for the search; none in
   « Débutant » for a section of the editor. `ModeHint` ends a panel with what its mode leaves out (`shell.mode.hint.*`).
   Choice: a section of « Réglages » (`PreferencesPanel`; the top bar has no switch, a choice made once does not take its room), and

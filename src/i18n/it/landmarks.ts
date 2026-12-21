@@ -83,7 +83,7 @@ const messages: Messages['landmarks'] = {
   keepPinned: 'Tieni solo «Sempre»',
   keepPinnedTip: 'Scarta tutti gli altri riferimenti, senza proporne di nuovi',
   hint: 'Un clic su un riferimento della mappa lo imposta (Auto, Sempre, Mai) e gli dà una «Sosta».',
-  labelsWhere: 'Le loro etichette 3D (dimensione, portata, colori) si regolano in Overlay › Etichette 3D.',
+  labelsWhere: 'Le loro etichette 3D (dimensione, portata, colori) si regolano in Mappa › Etichette 3D.',
   hintAuto: 'I passi e le vette mostrati qui fanno alcune soste automatiche (⋯ Opzioni del film). Ritoccarne una le fissa.',
   'map.open': 'Scegli sulla mappa e sul profilo',
   'map.title': 'Riferimenti lungo la traccia',

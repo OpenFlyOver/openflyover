@@ -83,7 +83,7 @@ const messages: Messages['landmarks'] = {
   keepPinned: 'Nur „Immer“ behalten',
   keepPinnedTip: 'Verwirft alle anderen Landmarken, ohne neue vorzuschlagen',
   hint: 'Ein Klick auf eine Landmarke auf der Karte stellt sie ein (Auto, Immer, Nie) und gibt ihr einen „Stopp“.',
-  labelsWhere: 'Ihre 3D-Beschriftungen (Größe, Reichweite, Farben) werden unter Overlay › 3D-Beschriftungen eingestellt.',
+  labelsWhere: 'Ihre 3D-Beschriftungen (Größe, Reichweite, Farben) werden unter Karte › 3D-Beschriftungen eingestellt.',
   hintAuto: 'Die hier angezeigten Pässe und Gipfel ergeben einige automatische Stopps (⋯ Filmoptionen). Eine zu bearbeiten friert sie ein.',
   'map.open': 'Auf Karte und Profil wählen',
   'map.title': 'Landmarken entlang des Tracks',

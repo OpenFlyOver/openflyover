@@ -211,7 +211,7 @@ exports) gets it from the terrain source of the settings.
   `setLabelSource(id, LandmarkLabel[])` (e.g. `'osm'`). Height = terrain (or recorded elevation) × exaggeration, re-draped on
   `engine.onChange` (same debounce as the track). Hidden when the line of sight goes below the terrain (24 samples, the 2 lowest dips within 60 m refined by a golden-section search between their neighbours, so the cut does not flicker as samples slide over a ridge; the result of each label is kept from one frame to the next by `createClearanceMemo` while the camera position, the engine, the frame, the exaggeration, the terrain version (`terrainVersion(engine)` of `scene/filmView.ts`, bumped by `engine.onChange`) and the label's own position are unchanged, so a paused film samples the relief 0 times, and a moving one gets the same opacity as without the memo, which the export relies on; `PhotoPins` does the same) and
   between half the range and the range (`labels.rangeKm`, 70 km by default: `distanceFade`); shared size
-  `labels.size` (×0.6 to ×1.6); on overlap, the highest priority wins. Opacity is a function of the view alone (no
+  `labels.size` (×0.6 to ×1.6); on overlap, the highest priority wins. A record of the outing (`revealAtM`, set in `Labels.tsx` from the landmarks of the film track) shows once the marker comes to it (`revealFade`, over the 300 m before), unless it is « Toujours ». Opacity is a function of the view alone (no
   temporal smoothing): each export frame is rendered in isolation. The opening and closing cards do not hide them (the cards are drawn over the 3D view, labels
   included). Start and finish (`endpointLabels`, priority 150): a flag pin at both ends of every track (one when
   both ends are less than 100 m apart: a loop), always shown; with `labels.endpoints` ("Départ et arrivée") the pins of the
@@ -219,7 +219,7 @@ exports) gets it from the terrain source of the settings.
   `labels.photos`, priority 190, `MediaAsset.lon` / `lat` read from EXIF when the photo is added) use the pictogram
   panel of the points of interest. Setting `settings.labels { waypoints, kmStep, endpoints, photos, size, rangeKm }` (old projects completed by
   `withLabelDefaults`, values checked by `isValidLabelSettings`), section
-  « Habillage » › « Étiquettes 3D » (`LabelSettings`, with the colours and the keys).
+  « Carte » › « Étiquettes 3D » (`LabelSection`, with the colours and the keys). A new project starts at size ×1, ×1.58 on a phone (`defaultLabelSize`). The panel shows `labels.size` × `portraitLabelBoost` of the film's shape (`useLabelBoost`), the size on screen, with one decimal in a tall film: ×2.4 for ×1.58 in 9:16.
 
 ## Figure above the marker (« Donnée au-dessus du marqueur »)
 

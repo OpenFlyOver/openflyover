@@ -25,6 +25,7 @@ import { SectionOpener, isSectionShown, revealSection } from './ui/searchSection
 import type { SectionMatch } from './ui/searchSections'
 import { Icon } from './ui/icons'
 import type { IconName } from './ui/icons'
+import { LabelSection } from './ui/LabelSettings'
 import { LandmarkPanel } from './ui/LandmarkPanel'
 import { LensPanel } from './ui/LensPanel'
 import { OverlayPanel } from './ui/OverlayPanel'
@@ -230,6 +231,7 @@ export default function App() {
         <>
           <MapSettings />
           <LandmarkPanel />
+          <LabelSection />
           <ModeHint panel="carte" />
         </>
       ),

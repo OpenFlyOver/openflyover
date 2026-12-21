@@ -232,7 +232,8 @@ The video export (encoders, render queue, quality) and the poster.
   known, and render time = frames × megapixels × `secondsPerMegapixel`, the speed of the last film exported in the
   session (`filmRate`, measured by the store at the end of a film; nothing before the first).
 - **Main thread**: once per frame the loop yields (`yieldToEventLoop`: `scheduler.yield()`, else a message port); the
-  progress reaches the store at most every 250 ms (`throttledReporter`, last frame forced); the overlay preview
+  progress reaches the store at most every 250 ms (`throttledReporter`, last frame forced), and the remaining time leaves out
+  the frames held at both ends and weighs the latest frames most (`framePace`); the overlay preview
   (`OverlayCanvas`) is emptied while an export or a batch runs (the view shows its frames, a frozen overlay beside
   it would confuse) and drawn again at its end; the timeline is frozen and redrawn at its end.
 - **Encoding pipeline**: the encoder takes the canvas synchronously in `addFrame` (`VideoSampleSource` +

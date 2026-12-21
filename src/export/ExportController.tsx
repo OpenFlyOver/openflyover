@@ -860,7 +860,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     await within(whenMarkerModelsLoaded(), STEP_LIMIT_MS.assets, () => t('export.controller.stalledModels'), isCanceled)
     // the remaining time counts from the first frame: the soundtrack, the encoder and the tiles are made once, before it
     // a resumed film counts its remaining frames: progress, time left and history are those of this run
-    useExportStore.setState({ startedAt: performance.now(), frameCount: schedule.length - startFrame })
+    useExportStore.setState({ reportedAt: performance.now(), frameCount: schedule.length - startFrame, skipped: startFrame })
 
     for (let i = startFrame; i < schedule.length; i++) {
       if (isCanceled()) throw new ExportCanceledError()

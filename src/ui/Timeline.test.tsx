@@ -786,6 +786,8 @@ describe('Timeline', () => {
         )!
       await act(async () => box('Dénivelé −').click())
       expect(useAppStore.getState().settings.overlay.end.figures).toEqual(['distance', 'ascent', 'descent', 'maxAltitude', 'time', 'maxSpeed'])
+      await act(async () => box('Afficher le titre').click())
+      expect(useAppStore.getState().settings.overlay.end.hideTitle).toBe(true)
       await act(async () => box('Profil d’altitude').click())
       expect(useAppStore.getState().settings.overlay.end.showProfile).toBe(true)
 

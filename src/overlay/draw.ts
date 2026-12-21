@@ -1716,6 +1716,8 @@ function cardWidget(p: Painter, content: CardContent, anchor: OverlayAnchor, sca
   const innerW = Math.max(titleW, subW, gridW, ruleW, imageW, belowW)
   const titleH = lines.length ? (lines.length - 1) * lineH + title.sizePx * 0.78 : 0
   const parts = [imageH, titleH, subH, gridH, belowH].filter((h) => h > 0)
+  // nothing to show (title hidden, no figures): no empty panel
+  if (parts.length === 0) return { anchor, width: 0, height: 0, opacity, draw: () => {} }
   const innerH = parts.reduce((a, b) => a + b, 0) + (parts.length - 1) * (ruleW ? 2 * ruleGap : ruleGap * 1.4)
 
   return {
@@ -1765,12 +1767,16 @@ function cardWidget(p: Painter, content: CardContent, anchor: OverlayAnchor, sca
   }
 }
 
-/** Text of the opening card: its title (the track's name by default) and the date and subtitle line. */
+/** Title of a card: the track's name until one is typed, '' when it is hidden. */
+export const cardTitle = (frame: OverlayFrame, card: TitleCardSettings | EndCardSettings): string =>
+  card.hideTitle ? '' : card.title.trim() || frame.track.name
+
+/** Text of the opening card: its title (`cardTitle`) and the date and subtitle line. */
 export function openingText(frame: OverlayFrame, settings: OverlaySettings): { title: string; subtitle: string } {
   const card = settings.title
   const start = frame.track.stats.startTime
   const date = card.showDate && start !== undefined ? formatLongDate(start) : ''
-  return { title: card.title.trim() || frame.track.name, subtitle: [date, card.subtitle.trim()].filter(Boolean).join(' · ') }
+  return { title: cardTitle(frame, card), subtitle: [date, card.subtitle.trim()].filter(Boolean).join(' · ') }
 }
 
 function titleWidget(p: Painter, frame: OverlayFrame, settings: OverlaySettings, opacity: number, assets: OverlayAssets): Widget {
@@ -1940,7 +1946,7 @@ function endWidget(p: Painter, frame: OverlayFrame, settings: OverlaySettings, o
   const image = e.image ? assets.cardImage?.(e.image) : undefined
   const below = cardGraphics(p, frame, settings, e, figuresWidth(p, m, cells, e.size))
   const subtitle = [e.line?.trim() ?? '', e.showWeather ? weatherSummaryLine(s.weather) : ''].filter(Boolean).join('\n')
-  return cardWidget(p, { title: e.title.trim() || frame.track.name, subtitle, titleScale: 0.6, cells, image, below }, e.anchor, e.size, opacity, m)
+  return cardWidget(p, { title: cardTitle(frame, e), subtitle, titleScale: 0.6, cells, image, below }, e.anchor, e.size, opacity, m)
 }
 
 /**
