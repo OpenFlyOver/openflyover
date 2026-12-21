@@ -120,11 +120,10 @@ const modalClosed = (page) => until(page, (selector) => !document.querySelector(
 
 /** Clicks the first visible button whose text contains `text`. */
 /**
- * The first track of a project gets the « Standard » film and plays (`runImport`). The scenarios are written for the raw
- * track at rest: the film is paused, then « Annuler » in its message takes it back.
+ * The first track of a project gets the « Standard » film, paused (`runImport`). The scenarios are written for the raw
+ * track: « Annuler » in its message takes the film back.
  */
 async function rawTrack(page, act = (button) => button.click()) {
-  await press(page, 'button[aria-label="Mettre en pause"]', act)
   await press(page, '[data-testid="toast"] button::-p-text(Annuler)', act)
   await page.waitForSelector('[data-testid="toast"] button::-p-text(Annuler)', { hidden: true, timeout: STEP_MS })
 }

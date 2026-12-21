@@ -16,7 +16,7 @@ const messages: Messages['home'] = {
   'empty.openProject': 'Abrir un proyecto…',
   'empty.recent': 'Recientes',
   'empty.github': 'Código abierto en GitHub',
-  'empty.autoFilm': 'Tras importar, la película está lista: empieza sola y todo se puede modificar.',
+  'empty.autoFilm': 'Tras importar, la película está lista: iníciala cuando quieras y todo se puede modificar.',
 }
 
 export default messages

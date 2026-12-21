@@ -67,12 +67,12 @@ describe('the first track of a project', () => {
   const importRando = (activityType?: string) => runImport([{ label: 'rando.gpx', run: async () => [{ ...rando(), activityType }] }])
   const applied = () => useToastStore.getState().toasts.find((toast) => toast.text.includes('Standard 1 min'))
 
-  it('gets the « Standard » film and the marker of its activity, and the preview plays', async () => {
+  it('gets the « Standard » film and the marker of its activity, and the preview stays paused', async () => {
     await importRando('cycling')
     const { settings, playback } = useAppStore.getState()
     expect(settings.flyoverDurationS + settings.film.opening.durationS + settings.film.closing.durationS).toBe(60)
     expect(settings.marker).toMatchObject({ kind: 'figurine', figure: figureOfActivity('cycling') })
-    expect(playback.playing).toBe(true)
+    expect(playback.playing).toBe(false)
   })
 
   it('in « Débutant », the clouds of the weather are exported at their fastest quality', async () => {

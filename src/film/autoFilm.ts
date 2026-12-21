@@ -10,6 +10,7 @@ import { withPlatformPreset } from '../export/schedule'
 import type { PlatformPresetId } from '../export/schedule'
 import { CAMERA_PRESETS } from '../flyover/cameraSettings'
 import { CARD_FADE_OUT, END_START_MAX, END_START_MIN, TITLE_END_MAX, TITLE_END_MIN, withStyleLayout } from '../overlay/settings'
+import type { CardWindow } from '../overlay/settings'
 import type { CardFigure, OverlayStyleId } from '../overlay/settings'
 import type { Settings } from '../state/store'
 import { t } from '../i18n'
@@ -109,6 +110,11 @@ export function autoFilmFacts(tpl: AutoFilmTemplate): { key: AutoFilmFact; value
 
 /** How long the cards stay fully readable after the opening and closing shots (seconds), the fade of the opening card coming on top of it. */
 const CARD_TAIL_S = 3
+/** The opening title of an automatic film is shown for this share of the opening shot, from the first frame, unless the user placed it. */
+export const AUTO_TITLE_SHARE = 0.6
+const autoTitleEndS = (tpl: AutoFilmTemplate) => round3(tpl.openingS * AUTO_TITLE_SHARE)
+/** The window is one a gabarit gave the title (the next gabarit replaces it), not one the user placed. */
+const isAutoTitleWindow = (w: CardWindow) => w.startS === 0 && !w.toEnd && AUTO_FILM_IDS.some((id) => w.endS === autoTitleEndS(AUTO_FILM_TEMPLATES[id]))
 const round3 = (v: number) => Math.round(v * 1000) / 1000
 
 /** What the gabarit needs to know of the track: its days (a multi-day track) and whether the stages play « À la suite ». */
@@ -147,7 +153,13 @@ export function autoFilmSettings(settings: Settings, id: AutoFilmId, context: Au
   const overlay = {
     ...styled,
     enabled: true,
-    title: { ...styled.title, enabled: true, showDate: true, end: round3(clamp(CARD_TAIL_S / durationS + CARD_FADE_OUT, TITLE_END_MIN, TITLE_END_MAX)) },
+    title: {
+      ...styled.title,
+      enabled: true,
+      showDate: true,
+      window: styled.title.window && !isAutoTitleWindow(styled.title.window) ? styled.title.window : { startS: 0, endS: autoTitleEndS(tpl) },
+      end: round3(clamp(CARD_TAIL_S / durationS + CARD_FADE_OUT, TITLE_END_MIN, TITLE_END_MAX)),
+    },
     end: { ...styled.end, enabled: true, figures: [...tpl.figures], start: round3(clamp(1 - CARD_TAIL_S / durationS, END_START_MIN, END_START_MAX)) },
     counters: { ...styled.counters, enabled: tpl.counters },
   }
