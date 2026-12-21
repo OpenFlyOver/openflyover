@@ -27,6 +27,8 @@ import {
   POI_PRIORITY,
   poiLabels,
   resolveOverlaps,
+  revealFade,
+  REVEAL_LEAD_M,
   spriteScaleForPixels,
   waypointLabels,
   type LandmarkLabel,
@@ -297,5 +299,15 @@ describe('screen-space rules', () => {
     ).toEqual([false, true])
     expect(FAINT_OPACITY).toBeGreaterThan(0)
     expect(FAINT_OPACITY).toBeLessThan(1)
+  })
+})
+
+describe('revealFade', () => {
+  it('hides a record until the marker comes to it, then keeps it', () => {
+    expect(revealFade(0, 5000)).toBe(0)
+    expect(revealFade(5000 - REVEAL_LEAD_M, 5000)).toBe(0)
+    expect(revealFade(5000 - REVEAL_LEAD_M / 2, 5000)).toBeCloseTo(0.5)
+    expect(revealFade(5000, 5000)).toBe(1)
+    expect(revealFade(40_000, 5000)).toBe(1)
   })
 })

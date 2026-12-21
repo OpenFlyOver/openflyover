@@ -34,6 +34,8 @@ export interface LandmarkLabel {
   priority: number
   /** pictogram of a point of interest (kind 'poi') */
   icon?: PoiIcon
+  /** distance along the film track (metres) where the marker reaches it: hidden before (`revealFade`), a record of the outing */
+  revealAtM?: number
 }
 
 /**
@@ -196,6 +198,17 @@ export function portraitLabelBoost(width: number, height: number): number {
 /** Opacity factor of a label at `distanceM` from the camera: opaque up to half of `endM`, gone beyond it. */
 export function distanceFade(distanceM: number, endM = LABEL_FADE_END_M): number {
   return 1 - smoothstep(endM / 2, endM, distanceM)
+}
+
+/** A label with a `revealAtM` fades in over the last metres the marker covers before it. */
+export const REVEAL_LEAD_M = 300
+
+/**
+ * Opacity factor of a label the marker reaches at `revealAtM` (metres along the film track) when it is at `progressM`:
+ * gone until `REVEAL_LEAD_M` before, whole from there on. A function of the progress alone, as the other factors.
+ */
+export function revealFade(progressM: number, revealAtM: number): number {
+  return smoothstep(revealAtM - REVEAL_LEAD_M, revealAtM, progressM)
 }
 
 /**
