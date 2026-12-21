@@ -3,6 +3,23 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## 1.3.0 (December 2026)
+
+- **A clearer interface on a phone**: dark panels, « Exporter » as a word, taller timeline lanes with an icon each,
+  « Ajouter » as five tiles (Arrêt, Vitesse, Texte, Photo, Musique), « Terminé / Modifier / Supprimer » for a selected
+  block, a panel that leaves the preview in sight, buttons of 44 px and texts of 12 px at least.
+- **A faster first map on a phone**: fewer tiles asked at once on a mobile network, a lighter first download (5.7 MB
+  instead of 10.7 MB, the rest cached a minute later), lighter 3D models.
+- **The region of the opening and closing shots is found in under a second**: its name and outline come from
+  Nominatim, and Overpass takes over when Nominatim does not answer.
+- **A setting changed on its key changes the key**: with the playhead on a camera key or a marker key, the panel shows
+  the values of that key and writes to it.
+- **A shorter opening title**: in an automatic film, the title lasts 60 % of the opening shot.
+- **A film no longer plays by itself after an import.**
+- **A vertical 9:16 film by default on a phone held upright.**
+- **The keys button of the timeline is a diamond with a plus.**
+- **The macOS installer is built on a runner that answers**: one universal `.dmg` for Apple Silicon and Intel.
+
 ## 1.2.1 (December 2026)
 
 - **Dependencies of the app updated**, security fixes included: the list is in the commits since 1.2.0.
