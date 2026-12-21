@@ -1429,7 +1429,7 @@ const SCENARIOS = [
           `noms des boutons de la barre de la timeline : ${tools.map((t) => t.name).join()}`,
         )
         // « Images clés » opens a sheet with the previous / add / next buttons of the camera keys, on screen and at least 36 px wide
-        await tap('[data-testid="timeline-tools"] button::-p-text(Images clés)')
+        await tap('[data-testid="timeline-tools"] button[aria-label="Images clés"]')
         // the group of the desktop row stays in the DOM with no width: only the one that shows counts
         await until(page, () => [...document.querySelectorAll('[role="group"][aria-label="Images clés"]')].some((g) => g.getBoundingClientRect().width > 0))
         const keyNav = await page.evaluate(() =>

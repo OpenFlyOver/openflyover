@@ -413,6 +413,14 @@ const PATHS = {
   ),
   square: <rect width="18" height="18" x="3" y="3" rx="2" />,
   diamond: <path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z" />,
+  // Lucide « diamond-plus »: the keys of a phone's bar, where a word would not fit
+  'diamond-plus': (
+    <>
+      <path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z" />
+      <path d="M12 8v8" />
+      <path d="M8 12h8" />
+    </>
+  ),
   'keyframe-prev': (
     <>
       <path d="m9 6-6 6 6 6" />
