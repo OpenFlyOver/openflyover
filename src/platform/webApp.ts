@@ -19,6 +19,8 @@ export const UPDATE_CHECK_MS = 60 * 60 * 1000
 export const UPDATE_MIN_GAP_MS = 10 * 60 * 1000
 /** the worker is registered once the page has loaded and the browser is idle, at the latest after this */
 export const REGISTER_IDLE_MS = 3000
+/** the worker caches the files left out of its precache this long after it is registered: the first map loads before */
+export const CACHE_DEFERRED_MS = 60_000
 
 /** The service worker runs on the built website over HTTPS (or localhost), never inside Tauri nor in development. */
 export function shouldRegisterServiceWorker(scope: object, production: boolean): boolean {
@@ -118,6 +120,7 @@ async function register(): Promise<void> {
   const base = import.meta.env.BASE_URL
   const registration = await navigator.serviceWorker.register(`${base}sw.js`, { scope: base })
   void offerUpdate(registration)
+  setTimeout(() => registration.active?.postMessage({ type: 'CACHE_DEFERRED' }), CACHE_DEFERRED_MS)
   registration.addEventListener('updatefound', () => {
     const worker = registration.installing
     worker?.addEventListener('statechange', () => {

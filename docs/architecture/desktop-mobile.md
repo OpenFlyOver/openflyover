@@ -271,9 +271,17 @@ bug 300782, October 2025): the device budget below is conservative, to be measur
   `webApp.test.ts`). `index.html` links it with `theme-color` and `apple-touch-icon` (Vite adds the base).
 - **Service worker** (`src/platform/serviceWorker.js`, plain JS, emitted as `sw.js` by the `serviceWorker()` plugin of
   `vite.config.ts`, which writes in the precache list and two hashes; scope = the base):
-  - precached at install, in `openflyover-shell-<hash of the build>`: the page (`./`), every build file (JS, CSS) and
-    every public file except `oauth-callback.html` (fonts, sample, icons, manifest): ~3.7 MB, 50-odd files. The whole
-    app works offline, the 3D scene and the export included;
+  - precached at install, in `openflyover-shell-<hash of the build>`: the page (`./`), the build files (JS, CSS) and the
+    public files (fonts, sample, icons, manifest) except `oauth-callback.html` and the deferred files below:
+    ~5.7 MB raw, ~2.1 MB gzip, 89 files (10.7 MB, 118 files when everything was precached: that download competed
+    with the first map on a phone's network). The app starts offline after one visit;
+  - deferred, in the same cache (`DEFERRED` in `serviceWorker.js`, so dropped with the build): the 3D models
+    (`models/`, ~1.1 MB) and the chunks nobody needs to start (`ON_DEMAND_CHUNK` in `vite.config.ts`, found from the
+    modules of each chunk, whatever their hashed names): the video encoder (mediabunny), the export panel, the desktop
+    app's (`@tauri-apps`, `nativeEncoder`) and the catalogues of the languages other than French. Each is cached on
+    its first use, and all of them a minute after the worker is registered (`CACHE_DEFERRED_MS` in `webApp.ts`, message
+    `CACHE_DEFERRED`), one at a time; a file that failed is asked again at the next start. The whole app is therefore
+    available offline about a minute after the first visit;
   - registered once the page has loaded and the browser is idle (`afterLoadAndIdle` in `webApp.ts`: `load`, then
     `requestIdleCallback`, 3 s at the latest, a timeout where it is missing), so the download of the build does not compete
     with the first screen; a fingerprinted file (`assets/<name>-<8-character hash>.<ext>`, `FINGERPRINTED`) is fetched
@@ -300,6 +308,10 @@ bug 300782, October 2025): the device budget below is conservative, to be measur
     (`webApp.ts`: `SKIP_WAITING`, reload on `controllerchange`); on
     activation the worker deletes the older `openflyover-shell-` / `openflyover-sky-` caches only, never the offline
     packs (`openflyover-tiles-v1:`) nor « Mes projets » (`openflyover-projects-v1`).
+  **3D models** (`public/models/*.glb`, loaded by `markerGlbKit.ts` with `GLTFLoader` and `MeshoptDecoder`): the three big
+  ones (`adventurer`, `adventurer-f`, `horse`: 2.8 MB then 0.59 MB) were meshopt-compressed, clips, skins, node and material
+  names unchanged: `gltf-transform resample in.glb tmp.glb && gltf-transform meshopt tmp.glb out.glb --level high`
+  (`@gltf-transform/cli`, not a dependency of the repository).
   Verified in headless Chromium (Pixel 5 emulation, `vite preview` under `/openflyover/` and at `/`): manifest without
   errors, no installability error (`Page.getInstallabilityErrors`), worker active, second load with the server stopped
   served from the cache. Update while open (Pixel 5 emulation, `sw.js` changed on the server): no request
