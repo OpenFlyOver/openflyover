@@ -131,7 +131,8 @@ async function rawTrack(page, act = (button) => button.click()) {
 
 /**
  * Clicks the middle of `selector` with the pointer already on it: the lanes can move up a row when the pointer comes
- * over the timeline, so the place is read again once it is there.
+ * over the timeline, and a panel that opens or closes resizes them, so the place is read again until it stays (two
+ * readings 300 ms apart agree; a slow runner once clicked beside the block, which then stayed unselected).
  */
 async function clickInPlace(page, selector) {
   const middle = () =>
@@ -139,11 +140,16 @@ async function clickInPlace(page, selector) {
       const box = el.getBoundingClientRect()
       return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
     })
-  const first = await middle()
-  await page.mouse.move(first.x, first.y)
-  await new Promise((done) => setTimeout(done, 300))
-  const { x, y } = await middle()
-  await page.mouse.click(x, y)
+  let at = await middle()
+  for (let reading = 0; reading < 10; reading++) {
+    await page.mouse.move(at.x, at.y)
+    await new Promise((done) => setTimeout(done, 300))
+    const now = await middle()
+    const still = Math.abs(now.x - at.x) < 1 && Math.abs(now.y - at.y) < 1
+    at = now
+    if (still) break
+  }
+  await page.mouse.click(at.x, at.y)
 }
 
 async function clickButton(page, text, timeout = STEP_MS) {
