@@ -12,7 +12,6 @@ export default {
   layersFailed: 'Échec du chargement : {layers}',
   failedRetry: { one: '{count} échec · Réessayer', other: '{count} échecs · Réessayer' },
   creditSources: 'Sources {name}',
-  credits: 'Crédits des sources',
   about: 'À propos et mises à jour',
   sourcesTitle: 'Sources et licences',
   version: 'Version : {version}',

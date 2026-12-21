@@ -14,7 +14,6 @@ const messages: Messages['status'] = {
   layersFailed: 'Caricamento non riuscito: {layers}',
   failedRetry: { one: '{count} errore · Riprova', other: '{count} errori · Riprova' },
   creditSources: 'Fonti {name}',
-  credits: 'Crediti delle fonti',
   about: 'Informazioni e aggiornamenti',
   sourcesTitle: 'Fonti e licenze',
   version: 'Versione: {version}',
