@@ -200,12 +200,13 @@ const seconds = (s: number) => `${formatNumber(s, s % 1 === 0 ? 0 : 1)} s`
 
 /** The panel of a mode in the dock: its fields in a column under a sticky header (the dock scrolls). */
 const PANEL = 'flex flex-col gap-3 px-4 pb-4 *:shrink-0'
-/** « Format », « Encodage », « Rendu »: a small caps heading over a hairline, the fields of the group under it. */
-/** What the « Encodage » group sets: shown from « Expert » on, or while one of them is not at its default. */
+/**
+ * What the « Encodage » group sets: shown from « Expert » on, or while one of them is not at its default. The codec is judged
+ * apart (`codecMatters`): the platform presets, and so the automatic film, set H.264, which is no choice made by hand.
+ */
 const ENCODING_PATHS: SettingPath[] = [
   'video.manualBitrate',
   'video.bitrateMbps',
-  'video.codec',
   'video.nameTemplate',
   'video.keyframeIntervalS',
   'video.audioKbps',
@@ -213,6 +214,7 @@ const ENCODING_PATHS: SettingPath[] = [
   'video.loudnessLufs',
 ]
 
+/** « Format », « Encodage », « Rendu »: a small caps heading over a hairline, the fields of the group under it. */
 const GROUP = 'panel-subtitle mt-3 border-t border-edge pt-2'
 /** The buttons of the panel, one per line. */
 const ACTIONS = 'flex flex-col gap-2 *:min-w-0'
@@ -390,6 +392,8 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
     }
   }, [probeKey, width, height, video, overlayOnly])
   const codec = probe?.key === probeKey ? probe.codec : undefined
+  // the codec brings « Encodage » into the lower modes when it was chosen, or when the device cannot encode it (the alert then sends to it)
+  const codecMatters = video.codec !== 'auto' && (video.codec !== 'avc' || (codec === null && !overlayOnly))
   // the codecs « Encodage » offers: those this device encodes at this size
   const codecsKey = `${width}x${height}@${video.fps}/${video.quality}/${encoding.bitrateMbps ?? ''}`
   const [codecs, setCodecs] = useState<{ key: string; list: VideoCodecChoice[] } | null>(null)
@@ -609,7 +613,7 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
       </ModeGate>
 
       {(encodes || pngSequence) && (
-        <ModeGate min="expert" paths={ENCODING_PATHS} also={pngSequence}>
+        <ModeGate min="expert" paths={ENCODING_PATHS} also={pngSequence || codecMatters}>
           <h3 className={GROUP}>{t('export.panel.encodingGroup')}</h3>
           {pngSequence && <p className="type-hint">{t('export.panel.sequenceNoEncoding')}</p>}
           {!pngSequence && (

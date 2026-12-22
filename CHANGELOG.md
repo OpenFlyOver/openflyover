@@ -14,6 +14,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Every keyframe has an interpolation**: « Interpolation », in the panel of a camera or setting keyframe, offers easy
   ease (as before), linear (no pause at the keyframe), ease out, ease in, or hold (a square on the timeline);
   « Transition », in the panel of a marker keyframe, a cross dissolve (as before) or a hard cut.
+- **« Débutant » and « Confirmé » no longer show « Encodage » after an automatic film**: the H.264 set by a platform format
+  counted as a setting changed by hand.
 
 ## 1.5.0 (December 2026)
 

@@ -3,13 +3,29 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { VideoEncoderKind } from '../platform/platform'
+import type { CodecCandidate } from '../export/encoder'
+import { withPlatformPreset } from '../export/schedule'
 import { useExportStore } from '../export/store'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { ExportPanel } from './ExportPanel'
 import { setPreferences } from './preferences'
 
 // the video encoder and the folder picker of the device, as each test sets them
-const device = vi.hoisted(() => ({ videoEncoder: 'webcodecs' as VideoEncoderKind, folders: true, share: null as ((file: File) => Promise<void>) | null }))
+const device = vi.hoisted(() => ({
+  videoEncoder: 'webcodecs' as VideoEncoderKind,
+  folders: true,
+  share: null as ((file: File) => Promise<void>) | null,
+  codec: undefined as CodecCandidate | null | undefined,
+}))
+// no encoder here: what the device answers, unless a test leaves the question to the real one
+vi.mock('../export/nativeEncoder', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../export/nativeEncoder')>()
+  return {
+    ...original,
+    exportCodec: (...args: Parameters<typeof original.exportCodec>) =>
+      device.codec === undefined ? original.exportCodec(...args) : Promise.resolve(device.codec),
+  }
+})
 vi.mock('../platform', async (importOriginal) => {
   const original = await importOriginal<typeof import('../platform')>()
   return {
@@ -38,6 +54,7 @@ afterEach(() => {
   device.videoEncoder = 'webcodecs'
   device.folders = true
   device.share = null
+  device.codec = undefined
   useExportStore.getState().reset()
   document.body.innerHTML = ''
 })
@@ -137,6 +154,20 @@ describe('ExportPanel, « Vidéo »: what each output sets', () => {
     expect(primary()).toBe(true)
     expect(video().textContent).toContain('Brouillon rapide : l’extrait')
     await act(async () => useAppStore.getState().setWorkArea(null))
+  })
+
+  it('below « Expert », the H.264 of a platform preset does not bring « Encodage », unless the device cannot encode it', async () => {
+    setPreferences({ uiMode: 'confirme' })
+    device.codec = { container: 'mp4', codec: 'avc' }
+    const { video } = await mount()
+    const encoding = () => [...video().querySelectorAll('h3')].some((h) => h.textContent === 'Encodage')
+    await setVideo(withPlatformPreset(DEFAULT_SETTINGS.video, 'youtube'))
+    expect(encoding()).toBe(false)
+    await setVideo({ codec: 'hevc' })
+    expect(encoding()).toBe(true)
+    device.codec = null
+    await setVideo({ codec: 'avc' })
+    expect(encoding()).toBe(true)
   })
 
   it('without any video encoder, hides « Encodage » and keeps the alert', async () => {
