@@ -45,7 +45,6 @@ import {
   type TileFailureCause,
 } from './quadtree'
 import { applySnow } from './snowShader'
-import { applyGroundZones } from './groundZonesShader'
 import { applyImageryGrading } from './imageryGradingShader'
 import { buildTileUrl, hostOf } from './sources'
 import type { MeshJob, TileJob, TileResult } from './tileJob'
@@ -326,7 +325,6 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
     })
     applySnow(material)
     applyImageryGrading(material)
-    applyGroundZones(material)
     return material
   }
 

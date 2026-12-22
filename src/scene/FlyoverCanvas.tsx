@@ -44,7 +44,6 @@ import { SnowLayer } from './SnowLayer'
 import { ForestLayer } from './ForestLayer'
 import { WaterLayer } from './WaterLayer'
 import { GlacierLayer } from './GlacierLayer'
-import { GroundLayer } from './GroundLayer'
 import { TrackMenu, TrackPicker } from './TrackPicker'
 import { t } from '../i18n'
 
@@ -191,7 +190,6 @@ export function FlyoverCanvas({ className, style }: FlyoverCanvasProps) {
             <GlacierLayer />
             <WaterLayer />
             <SnowLayer />
-            <GroundLayer />
             <ForestLayer />
             <RegionHighlight />
             <FlyoverRig />
