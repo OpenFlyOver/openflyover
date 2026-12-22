@@ -215,10 +215,6 @@ const ENCODING_PATHS: SettingPath[] = [
 ]
 
 const GROUP = 'panel-subtitle mt-3 border-t border-edge pt-2'
-/** The buttons of the panel, one per line. */
-const ACTIONS = 'flex flex-col gap-2 *:min-w-0'
-/** The buttons that start an export: on a portrait phone they stay at the bottom of the sheet while its settings scroll (the sheet is short). */
-const START_ACTIONS = `${ACTIONS} phone:sticky phone:-bottom-4 phone:z-2 phone:-mx-4 phone:border-t phone:border-edge phone:bg-surface-panel phone:px-4 phone:py-3`
 /** Duration, images, codec and size on one tinted line. */
 const SUMMARY = 'rounded-sm bg-surface-card px-3 py-2 text-body font-semibold text-text-1 tabular-nums'
 /** The export stopped (encoder, tiles): kept in view with its report, not only in a toast. */
@@ -233,13 +229,13 @@ const TILE_LABEL =
 
 /**
  * Header of a mode panel (title, « modifié » marker of `modified` if given, close): the one bar of the drawer that stays
- * in sight. The close button gives way to the sheet handle's « Terminé » on a phone.
+ * in sight. On a portrait phone the sheet handle has the title and « Terminé »: the bar shows only the marker, when there is one.
  */
 function DockHead({ id, modified, busy, onClose }: { id: string; modified?: (keyof Settings)[]; busy: boolean; onClose?: () => void }) {
   const t = useT()
   return (
-    <div className="panel-head">
-      <h2 id={id} className="panel-title flex-1">
+    <div className="panel-head phone:min-h-0 phone:justify-end phone:py-0">
+      <h2 id={id} className="panel-title flex-1 phone:sr-only">
         {t('export.panel.title')}
       </h2>
       {modified && <ModifiedMarker keys={modified} label={t('export.panel.title')} disabled={busy} />}
@@ -905,7 +901,7 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
       )}
 
       {!busy && (
-        <div className={START_ACTIONS}>
+        <div className="start-actions">
           <Button variant="primary" onClick={() => start()} disabled={!trackName || (!codec && !(sequence && !overlayOnly))}>
             <Icon name="download" size={18} />
             {overlayOnly
@@ -1356,7 +1352,7 @@ function BatchExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
       )}
 
       {!busy && (
-        <div className={START_ACTIONS}>
+        <div className="start-actions">
           <Button variant="primary" onClick={perTrack ? startPerTrack : start} disabled={jobs.length === 0 || (perTrack ? sources.length === 0 : !track)}>
             <Icon name="download" size={18} />
             {t(extract && !perTrack ? 'export.panel.exportAllExtract' : 'export.panel.exportAll')}
