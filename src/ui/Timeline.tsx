@@ -75,7 +75,7 @@ import { pickFiles } from './projectActions'
 import { COMPACT_QUERY, matchesQuery } from './shell'
 import { spacePlays, withShortcut } from './shortcuts'
 import { showToast } from './toast'
-import { Menu } from './primitives'
+import { Menu, isModalOpen } from './primitives'
 import type { MenuItem } from './primitives'
 import {
   ROOT,
@@ -285,13 +285,19 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   useEffect(() => {
     // Space plays / pauses, except in a control that uses it (`spacePlays`)
     let played = false
-    // whether the keyboard moved the focus (Tab, arrows) since the last click: `:focus-visible` cannot tell, a browser
-    // turns it on for a control focused by a click as soon as a key is pressed
+    // whether the focus came to its control by the keyboard (Tab, arrows of a group, a dialog opened by a shortcut) or
+    // by a click: `:focus-visible` cannot tell, a browser turns it on for a clicked control as soon as a key is pressed.
+    // Noted when the focus moves, from the last input: an arrow that only seeks the film leaves a clicked button clicked
+    let lastInputWasKey = false
     let byKeyboard = false
-    const onPointerDown = () => void (byKeyboard = false)
+    const onPointerDown = () => void (lastInputWasKey = false)
+    const onFocusIn = () => void (byKeyboard = lastInputWasKey)
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Tab' || e.key.startsWith('Arrow')) byKeyboard = true
-      if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !spacePlays(e.target, () => byKeyboard)) return
+      const focusByKeyboard = byKeyboard
+      lastInputWasKey = true
+      // a dialog keeps its keys: Space presses its focused button
+      if (isModalOpen()) return
+      if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !spacePlays(e.target, () => focusByKeyboard)) return
       const store = useAppStore.getState()
       if (store.tracks.length === 0) return
       e.preventDefault()
@@ -311,7 +317,9 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     window.addEventListener('keydown', onKeyDown, true)
     window.addEventListener('keyup', onKeyUp, true)
     window.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('focusin', onFocusIn, true)
     return () => {
+      window.removeEventListener('focusin', onFocusIn, true)
       window.removeEventListener('pointerdown', onPointerDown, true)
       window.removeEventListener('keydown', onKeyDown, true)
       window.removeEventListener('keyup', onKeyUp, true)

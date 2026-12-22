@@ -88,10 +88,13 @@ export function Slider({
   // the written value is clicked to type one (null: not being typed)
   const [typed, setTyped] = useState<string | null>(null)
   const scale = format && !disabled ? writtenScale(format, min, max, value) : null
+  /** the written value as the field first shows it */
+  const written = () => (format ? format(value).replace(/[^\d.,−-]/g, '') : '')
   const commitTyped = () => {
     const number = numberIn(typed ?? '')
     setTyped(null)
-    if (!Number.isFinite(number) || scale === null) return
+    // left as it was: the value stays, even one that is between two steps (a key of the film, an older project)
+    if (!Number.isFinite(number) || scale === null || typed === written()) return
     // on a step of the slider, inside its range
     const next = Math.min(max, Math.max(min, Number((Math.round(number / scale / step) * step).toFixed(6))))
     if (next === last.current) return
@@ -162,7 +165,7 @@ export function Slider({
         (typed === null ? (
           <HeroSlider.Output
             className={`${wide ? 'range-value-wide' : 'range-value'}${scale === null ? '' : ' cursor-text'}`}
-            onClick={scale === null ? undefined : () => setTyped(format(value).replace(/[^\d.,−-]/g, ''))}
+            onClick={scale === null ? undefined : () => setTyped(written())}
           >
             {() => format(value)}
           </HeroSlider.Output>

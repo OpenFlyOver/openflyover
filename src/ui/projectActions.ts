@@ -38,6 +38,7 @@ import {
 import { usePreferences } from './preferences'
 import { askOpenChoice, askUnsavedChanges, dismissOpenQuestions } from './openChoice'
 import { effectiveProjectName, openedTracksAction, routeOpenedFiles } from './shell'
+import { isModalOpen } from './primitives'
 import { dismissToast, showToast } from './toast'
 import type { ToastInput } from './toast'
 import { t } from '../i18n'
@@ -414,7 +415,7 @@ export function showUntilTracksChange(toast: ToastInput, undoKey = false): void 
   const tracks = useAppStore.getState().tracks
   const id = showToast(toast)
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || isTextEntry(e.target)) return
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || isTextEntry(e.target) || isModalOpen()) return
     e.preventDefault()
     // not also a step of the settings history
     e.stopImmediatePropagation()

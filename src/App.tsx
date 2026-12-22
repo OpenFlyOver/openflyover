@@ -62,8 +62,7 @@ import { Tab, TabList, TabPanel, Tabs, Tip, ToggleButton, ToggleButtonGroup } fr
 
 /**
  * A component in its own chunk, drawn once the chunk is there (`Loading` meanwhile). Not `lazy` + Suspense: React draws
- * a suspended tree again at its lowest priority, and that turn never came while the map loads (the shell is drawn again
- * at every frame), so the export drawer stayed on « Chargement… » and the inspector empty.
+ * a suspended tree again at its lowest priority, and that turn never came while the map loads (seen in the browser, not explained), so the export drawer stayed on « Chargement… » and the inspector empty.
  */
 function deferred<P extends object>(load: () => Promise<ComponentType<P>>, Loading?: ComponentType): ComponentType<P> {
   let loaded: ComponentType<P> | null = null
@@ -72,7 +71,6 @@ function deferred<P extends object>(load: () => Promise<ComponentType<P>>, Loadi
   return function Deferred(props: P) {
     const [, redraw] = useState(0)
     useEffect(() => {
-      if (loaded) return
       let mounted = true
       pending ??= load().then(
         (component) => void (loaded = component),
@@ -227,7 +225,8 @@ export default function App() {
   ].filter((layer) => layer !== false)
   useBackCloses(phone && backLayers.length > 0, () => {
     backLayers[0]?.()
-    return backLayers.length > 1 || (shell.dockOpen && exporting)
+    // the panel the drawer or the inspector folded comes back when they close (`collapsedByDock`): still one layer
+    return backLayers.length > 1 || (shell.dockOpen && exporting) || shell.collapsedByDock
   })
   const dragging = useFileDrop()
 

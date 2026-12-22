@@ -89,7 +89,8 @@ export function sectionMatch(title: MessageKey, mode: UiMode): SectionMatch | un
 }
 
 /**
- * The sections of the `tabs` that match `query`: every word of the query must be in the title or in the name of the tab; best
+ * The sections of the `tabs` that match `query`: every word of the query must be in the title, in the name of the tab or in
+ * the name of one of the settings; best
  * matches first, then the order of the panels. An empty query lists every section, the ones the `mode` hides too.
  * `settingsOf` gives the names of the settings of a section (`sectionSettings`): « halo » finds « Style de la trace ».
  */

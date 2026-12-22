@@ -121,8 +121,8 @@ export function FlyoverRig() {
   const appliedRegionRef = useRef(useRegionStore.getState().frame)
   const camera = useThree((s) => s.camera)
   const canvas = useThree((s) => s.gl.domElement)
-  // The view is dragged to look around: the cursor says so, and a drag during the playback pauses it (it did nothing,
-  // the controls being disabled while the film drives the camera).
+  // The view is dragged to look around: the cursor says so, and a press on it during the playback pauses the film (a
+  // drag did nothing, the controls being disabled while the film drives the camera).
   useEffect(() => {
     canvas.classList.add('cursor-grab', 'active:cursor-grabbing')
     const onPointerDown = () => {

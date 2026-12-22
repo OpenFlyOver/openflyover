@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo } from 'react'
+import { useEffect, useId, useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { t, useT } from '../i18n'
 import { formatDate } from '../i18n/format'
@@ -436,16 +436,19 @@ export function FilmInspector() {
   const cameraStyle = useAppStore((s) => s.settings.camera.style)
   const overlay = useAppStore((s) => s.settings.overlay)
   const tracks = useAppStore((s) => s.tracks)
-  // a text just added still reads « Nouveau texte »: its field takes the focus with the words selected, so that typing
-  // replaces them instead of running the shortcuts of the timeline
-  const isNewText = film.texts.find((text) => text.id === item)?.text === t('film.defaultText')
+  // a text just added (selected, and not in the film at the last draw): its field takes the focus with the words
+  // selected, so that typing replaces « Nouveau texte » instead of running the shortcuts of the timeline. Once: a text
+  // selected later keeps the keys for the timeline (Suppr deletes the block, not its words)
+  const knownTexts = useRef<ReadonlySet<string> | null>(null)
   useEffect(() => {
-    if (!isNewText) return
+    const known = knownTexts.current
+    knownTexts.current = new Set(film.texts.map((text) => text.id))
+    if (!known || !item || known.has(item) || !knownTexts.current.has(item)) return
     const field = document.getElementById(`${id}-text`)
     const input = field instanceof HTMLInputElement ? field : field?.querySelector('input')
     input?.focus()
     input?.select()
-  }, [item, id, isNewText])
+  }, [item, id, film.texts])
   if (!item || !track || !path) return null
   const lengthM = track.stats.distanceM
   const change = (fn: (f: Film) => Film, stops: boolean) => editFilm((f) => ({ film: fn(f) }), { stops, step: false })

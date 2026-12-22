@@ -494,6 +494,8 @@ describe('removeTrackOrCloseProject', () => {
       removeEventListener: (_: string, fn: (e: KeyboardEvent) => void) => listeners.delete(fn),
     })
     vi.stubGlobal('HTMLElement', class {})
+    // no dialog is open
+    vi.stubGlobal('document', { querySelector: () => null })
     await savedFile()
     const before = useAppStore.getState()
     await removeTrackOrCloseProject(before.tracks[0].id, answering('close'))
