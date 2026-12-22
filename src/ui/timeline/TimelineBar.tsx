@@ -427,10 +427,9 @@ export function TimelineBar({
           )}
           {workSpan && (
             <BarButton
-              icon="rotate-cw"
+              icon="x"
               name={t('timeline.workArea.clear')}
               tip={t('timeline.workArea.clearTip', { from: formatFilmTime(workSpan.inS), to: formatFilmTime(workSpan.outS) })}
-              on
               onClick={() => setWorkArea(null)}
             />
           )}

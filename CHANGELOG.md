@@ -25,6 +25,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   group of the export panel that also holds the size and the frame rate is now « Image ».
 - **« Remettre tout le film à zéro »** replaces the bare ↺ of « Options du film », which read as the reset of the two boxes
   above it.
+- **The button that removes the play area is a ✕**, where it was a filled circular arrow.
 
 ## 1.5.0 (December 2026)
 
