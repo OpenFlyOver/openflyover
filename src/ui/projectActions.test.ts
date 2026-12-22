@@ -487,6 +487,25 @@ describe('removeTrackOrCloseProject', () => {
     expect(platform.saveDocument).not.toHaveBeenCalled()
   })
 
+  it('Ctrl+Z puts the closed project back too, once: the message itself is gone after a few seconds', async () => {
+    const listeners = new Set<(e: KeyboardEvent) => void>()
+    vi.stubGlobal('window', {
+      addEventListener: (_: string, fn: (e: KeyboardEvent) => void) => listeners.add(fn),
+      removeEventListener: (_: string, fn: (e: KeyboardEvent) => void) => listeners.delete(fn),
+    })
+    vi.stubGlobal('HTMLElement', class {})
+    await savedFile()
+    const before = useAppStore.getState()
+    await removeTrackOrCloseProject(before.tracks[0].id, answering('close'))
+    useToastStore.setState({ toasts: [] })
+    const key = { ctrlKey: true, key: 'z', target: null, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() }
+    for (const fn of listeners) fn(key as unknown as KeyboardEvent)
+    expect(useAppStore.getState().tracks).toBe(before.tracks)
+    expect(key.stopImmediatePropagation).toHaveBeenCalled()
+    expect(listeners.size).toBe(0)
+    vi.unstubAllGlobals()
+  })
+
   it('« Annuler » in the message puts the track and the project back as they were', async () => {
     await savedFile()
     useAppStore.getState().setProjectFile({ fileName: 'Rando.opnflvr' })

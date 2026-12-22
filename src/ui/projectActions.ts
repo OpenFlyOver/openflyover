@@ -17,7 +17,7 @@ import type { OpenFilesOptions, ProjectEntry, ProjectVersion } from '../platform
 import { applyEmptyProject, applyProject } from '../project/apply'
 import { parseProject, projectFileName, serializeProject } from '../project/document'
 import { PROJECT_EXTENSION, decodeProjectFile, encodeProjectFile } from '../project/file'
-import { getSettingsHistory } from '../project/history'
+import { getSettingsHistory, isTextEntry } from '../project/history'
 import { useAppStore } from '../state/store'
 import { figureOfActivity } from '../scene/markerSettings'
 import { FIRST_AUTO_FILM } from '../film/autoFilm'
@@ -280,7 +280,7 @@ export async function removeTrackOrCloseProject(id: string, ask: () => Promise<C
   } finally {
     closingLastTrack = false
   }
-  showUntilTracksChange({ kind: 'success', text: t('project.actions.closed', { name }), action: { label: t('common.undo'), run: () => putBack() } })
+  showUntilTracksChange({ kind: 'success', text: t('project.actions.closed', { name }), action: { label: t('common.undo'), run: () => putBack() } }, true)
 }
 
 let reopening: Promise<void> | null = null
@@ -404,14 +404,28 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
   }
 }
 
-/** Show `toast` until the tracks change: its action is meant for the tracks it was shown with. */
-export function showUntilTracksChange(toast: ToastInput): void {
+/**
+ * Show `toast` until the tracks change: its action is meant for the tracks it was shown with. With `undoKey`, Ctrl/Cmd+Z
+ * runs that action for as long, the message itself being gone after a few seconds (a closed project has no other step to undo).
+ */
+export function showUntilTracksChange(toast: ToastInput, undoKey = false): void {
   const tracks = useAppStore.getState().tracks
   const id = showToast(toast)
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || isTextEntry(e.target)) return
+    e.preventDefault()
+    // not also a step of the settings history
+    e.stopImmediatePropagation()
+    toast.action?.run()
+  }
+  // no window in a unit test
+  const keys = undoKey ? globalThis.window : undefined
+  keys?.addEventListener('keydown', onKeyDown, true)
   const stop = useAppStore.subscribe((state) => {
     if (state.tracks === tracks) return
     stop()
     dismissToast(id)
+    keys?.removeEventListener('keydown', onKeyDown, true)
   })
 }
 
