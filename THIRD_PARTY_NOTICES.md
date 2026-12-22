@@ -3865,7 +3865,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Rust crates (469)
+## Rust crates (471)
 
 Every registry crate of `src-tauri/Cargo.lock`, including those used only on one operating system or at build time. License as declared on crates.io; the copyright notice of each crate is in its source, <https://crates.io/crates/NAME/VERSION>.
 
@@ -3890,6 +3890,7 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - autocfg 1.5.1: Apache-2.0 OR MIT
 - base64 0.21.7: MIT OR Apache-2.0
 - base64 0.23.1: MIT OR Apache-2.0
+- bincode 1.3.3: MIT
 - bit-set 0.11.1: Apache-2.0 OR MIT
 - bit-vec 0.10.2: Apache-2.0 OR MIT
 - bitflags 2.13.2: MIT OR Apache-2.0
@@ -4207,6 +4208,7 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - tauri-plugin-fs 2.8.0: Apache-2.0 OR MIT
 - tauri-plugin-oauth 2.1.0: MIT OR Apache-2.0
 - tauri-plugin-opener 2.7.3: Apache-2.0 OR MIT
+- tauri-plugin-persisted-scope 2.5.0: Apache-2.0 OR MIT
 - tauri-plugin-process 2.4.0: Apache-2.0 OR MIT
 - tauri-plugin-updater 2.14.1: Apache-2.0 OR MIT
 - tauri-runtime 2.13.1: Apache-2.0 OR MIT

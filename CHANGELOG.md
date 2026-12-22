@@ -3,7 +3,7 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
-## Unreleased
+## 1.5.0 (December 2026)
 
 - **A KMZ file that lies about its size is refused early**: the KML inside is read up to 64 MB and no further, where a
   small archive could fill the memory of the device before it was refused.
@@ -28,7 +28,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **The 3D view shows that it can be dragged, and a press pauses the film**: the cursor is a hand over the view; a press on it during the playback pauses the film, and a drag then turns the view, where it did nothing.
 - **The back button of a phone closes what is open** (a panel, the export drawer, the inspector, a selection) instead of leaving the app; during an export it does nothing.
 - **A larger preview while a panel is open on a phone**: a panel takes 42 % of the screen instead of half.
-- **A calmer first film on a phone**: in « Débutant » the message « Film automatique… » no longer shows over the preview, « Mon film » and the tour being there already.
+- **A calmer first film in « Débutant »**: the message « Film automatique… » no longer shows over the preview, « Mon film » and the tour being there already.
 - **« Rechercher un réglage » finds the settings**: « halo » leads to « Style de la trace », « vignettage » to « Couleurs ». The search knew the titles of the sections only.
 - **The value of a slider can be typed**: a click on the written value (« 4 px », « 30 % ») turns it into a field; Enter applies it, Escape leaves it. For the values written as a plain number: not a factor (« ×2 »), a colour or a value with thousands in English and German (« 4,000 m »).
 - **Messages on a phone**: a message is one compact line with its icon, text and close button centred, instead of a close button on a line of its own; at most two messages show at once, so they no longer cover the view.
