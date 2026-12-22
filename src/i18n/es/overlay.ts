@@ -197,6 +197,7 @@ const messages: Messages['overlay'] = {
   'draw.credits.layer.water': 'agua',
   'draw.credits.layer.forests': 'bosques',
   'draw.credits.layer.glaciers': 'glaciares',
+  'draw.credits.layer.boundaries': 'límites',
   'draw.credits.title': 'Fuentes',
   'panel.creditsMode': 'En la película',
   'panel.creditsMode.short': 'Discretos',

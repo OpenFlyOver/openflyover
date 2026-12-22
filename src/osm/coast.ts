@@ -138,7 +138,7 @@ export function seaCells(boxes: readonly LonLatBounds[]): Rect[] {
 }
 
 /** Part [t0, t1] of segment ab inside the rectangle (Liang–Barsky), null when it misses it. */
-function clipSegment(a: Pt, b: Pt, [x0, y0, x1, y1]: Rect): [number, number] | null {
+export function clipSegment(a: Pt, b: Pt, [x0, y0, x1, y1]: Rect): [number, number] | null {
   const dx = b[0] - a[0]
   const dy = b[1] - a[1]
   let t0 = 0

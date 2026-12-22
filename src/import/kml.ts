@@ -108,7 +108,8 @@ function placemarkOf(element: Element): Element | null {
   return null
 }
 
-export function parseKml(text: string, fileName: string): Track[] {
+/** The tracks of a KML; with `outlines`, the outlines of its polygons too (a boundary is often drawn as an area). */
+export function parseKml(text: string, fileName: string, outlines = false): Track[] {
   const doc = parseXml(text)
   const root = doc.documentElement
   if (!root || root.localName !== 'kml') throw invalid(t('imports.kml.notKml'))
@@ -120,7 +121,7 @@ export function parseKml(text: string, fileName: string): Track[] {
   // every track geometry, in document order, grouped by Placemark
   const byPlacemark = new Map<Element | null, Candidate>()
   for (const element of root.getElementsByTagNameNS('*', '*')) {
-    if (element.localName !== 'Track' && element.localName !== 'LineString') continue
+    if (element.localName !== 'Track' && element.localName !== 'LineString' && !(outlines && element.localName === 'LinearRing')) continue
     const mode = textOf(childNamed(element, 'altitudeMode'))
     const points = withAltitudes(element.localName === 'Track' ? trackPoints(element) : lineStringPoints(element), mode)
     if (points.length === 0) continue

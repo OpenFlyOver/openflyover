@@ -194,6 +194,7 @@ export default {
   'draw.credits.layer.water': 'eau',
   'draw.credits.layer.forests': 'forêts',
   'draw.credits.layer.glaciers': 'glaciers',
+  'draw.credits.layer.boundaries': 'limites',
   'draw.credits.title': 'Sources',
   'panel.creditsMode': 'Dans le film',
   'panel.creditsMode.short': 'Discrets',

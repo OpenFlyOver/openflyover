@@ -123,21 +123,28 @@ const isClosed = (r: Ring) => r.length >= 4 && same(r[0], r[r.length - 1])
 
 /**
  * Closed rings from the member ways of a multipolygon: ways joined end to end (either direction) until the ring
- * closes; what cannot be closed is dropped (incomplete relation).
+ * closes; what cannot be closed is dropped (incomplete relation), or kept as an open line with `keepOpen`.
  */
-export function stitchRings(parts: readonly Ring[]): Ring[] {
+export function stitchRings(parts: readonly Ring[], keepOpen = false): Ring[] {
   const open = parts.filter((p) => p.length >= 2).map((p) => p.slice())
   const rings: Ring[] = []
   while (open.length > 0) {
     let ring = open.pop()!
+    let turned = false
     while (!isClosed(ring)) {
       const end = ring[ring.length - 1]
       const i = open.findIndex((p) => same(p[0], end) || same(p[p.length - 1], end))
-      if (i < 0) break
+      if (i < 0) {
+        if (!keepOpen || turned) break
+        // an open line goes on from its other end
+        ring.reverse()
+        turned = true
+        continue
+      }
       const next = open.splice(i, 1)[0]
       ring = ring.concat((same(next[0], end) ? next : next.reverse()).slice(1))
     }
-    if (isClosed(ring)) rings.push(ring)
+    if (keepOpen || isClosed(ring)) rings.push(ring)
   }
   return rings
 }

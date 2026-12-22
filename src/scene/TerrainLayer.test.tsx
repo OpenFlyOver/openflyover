@@ -157,6 +157,7 @@ describe('engine options from settings', () => {
     overlay: DEFAULT_OVERLAY,
     video: { ...DEFAULT_VIDEO_SETTINGS, aspect: '16:9' as const, resolution: '1080p' as const, fps: 30 as const, quality: 'high' as const },
     poster: DEFAULT_POSTER,
+    boundaries: [],
     landmarks: {
       enabled: true,
       records: true,
