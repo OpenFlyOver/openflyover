@@ -3,6 +3,12 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **Boundaries drawn on the relief**: countries, regions, departments, parks and protected areas around the track, chosen
+  on a map in Carte › Repères et points d'intérêt › « Limites sur le relief », found by their name or read from a GeoJSON,
+  GPX or KML file. Each has its name in 3D, its colour and its style (dashes or solid).
+
 ## 1.5.0 (December 2026)
 
 - **A KMZ file that lies about its size is refused early**: the KML inside is read up to 64 MB and no further, where a

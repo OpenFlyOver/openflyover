@@ -72,6 +72,7 @@ adding a setting needs no new version. The blocks, with their units:
 | `trackColorBy`, `trackLegendAnchor`, `trackLegendShown`, `trackLegendFree`, `trackStyle`, `marker`, `markerValue`, `trackTail`, `trackRibbon` | how the tracks and the progress marker are drawn |
 | `camera`, `flyoverDurationS`, `pacing`, `film` | the flight: camera style (distances as a multiplier, angles in degrees, smoothing in seconds); the duration at x1 in seconds; the transitions (`pacing`, seconds); the film on the timeline |
 | `labels`, `landmarks`, `race` | 3D labels (`kmStep` in km, `rangeKm` in km from the camera), OpenStreetMap landmarks (`maxDistanceM` in metres), ghost race and stages |
+| `boundaries` | boundaries drawn on the relief, at most 8: `id` (OpenStreetMap `relation/…` or `way/…`, or `file/…`), `name`, `color`, `dash` (`tirets` or `plein`), `lines` (parts of `[lon, lat]` points, at most 1,000 points per boundary) |
 | `weather`, `weatherScene`, `clouds`, `water`, `snow`, `forest` | weather and its scene (strengths from 0 to 1), clouds, water, snow line, trees |
 | `overlay`, `video`, `poster` | the film's overlay and its widgets (free positions as a share of the safe area, sizes as a multiplier), the export (aspect, resolution, frame rate, quality), the poster |
 

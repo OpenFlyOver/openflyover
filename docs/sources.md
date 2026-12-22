@@ -24,8 +24,8 @@ sources were checked.
 | USGS The National Map | aerial photos of the United States | `basemap.nationalmap.gov` | "USDA, USGS The National Map: Orthoimagery" |
 | OpenTopoMap | world topographic map | `tile.opentopomap.org` | "Données : © contributeurs OpenStreetMap, SRTM \| Rendu : © OpenTopoMap (CC BY-SA)" |
 | Open-Meteo | historical weather, forecast for an upcoming outing | `archive-api.open-meteo.com`, `api.open-meteo.com` | "Données météo : Open-Meteo.com (CC BY 4.0)" |
-| OpenStreetMap (Overpass API) | landmarks, water (the sea, lakes, rivers and streams, reflective) | `overpass-api.de`, fallback `maps.mail.ru` | "© contributeurs OpenStreetMap (ODbL)" |
-| OpenStreetMap (Nominatim) | the region highlighted by a « Situation » shot | `nominatim.openstreetmap.org`, fallback Overpass | "© contributeurs OpenStreetMap (ODbL)" |
+| OpenStreetMap (Overpass API) | landmarks, water (the sea, lakes, rivers and streams, reflective), boundaries of the « Limites » tab | `overpass-api.de`, fallback `maps.mail.ru` | "© contributeurs OpenStreetMap (ODbL)" |
+| OpenStreetMap (Nominatim) | the region highlighted by a « Situation » shot, a boundary searched by its name | `nominatim.openstreetmap.org`, fallback Overpass | "© contributeurs OpenStreetMap (ODbL)" |
 | IGN Géoplateforme, route service | route drawn by hand along the paths, walkers in France | `data.geopf.fr/navigation/itineraire` (`bdtopo-pgr`, pedestrian) | "Sentiers : IGN (BD TOPO) en France, OpenStreetMap ailleurs." |
 | OpenStreetMap routing (FOSSGIS OSRM) | route drawn by hand along the paths: bikes, and walkers outside the IGN's coverage | `routing.openstreetmap.de/routed-foot`, `routed-bike` | same line; one request per leg and per click, sent one at a time and at least one second apart (`pacedFetchJson`; the policy asks for at most one per second); a 429 leaves the leg straight, the other service is not asked in its place |
 
@@ -644,6 +644,21 @@ share an answer), cached 30 days with the Overpass answers, 8 s timeout.
 | `reverse` at sea | 200, `{"error":"Unable to geocode"}`: no region |
 | `lookup` of a relation | 200 in 0.5 s, 33 kB |
 | Overpass, same day, from the same network | `overpass-api.de` closed the connection, `maps.mail.ru` answered 504 in 1 s |
+
+## OpenStreetMap boundaries — Overpass and Nominatim (2026-12-22)
+
+The « Limites » tab sends one Overpass query when it opens (`out geom` cut to the box of the track widened by 20 km), and
+one Nominatim `search` per name searched (`polygon_geojson=1&polygon_threshold=0.0002&namedetails=1&limit=10`, the box as
+`viewbox`), on the button or Enter, never while typing. When Overpass fails or is late by 10 s, three Nominatim `reverse` requests, a second
+apart. **ODbL** data, cached 30 days, credited « limites » with the other OpenStreetMap layers while one is in the film; a
+boundary from a file adds no credit. Code: `src/osm/boundarySearch.ts`.
+
+| Item checked (Pyrenees, on the borders of France, Spain and Andorra) | Result |
+|---|---|
+| `overpass-api.de` | connection closed, three times out of three |
+| `maps.mail.ru`, the query above | 504 in 1 to 23 s, then 200 in 13 to 17 s; 0.4 to 2.3 MB depending on the box, 16 boundaries |
+| Nominatim `reverse`, zooms 3, 5 and 8 | 200 in 0.5 to 1.2 s, 856, 272 and 58 kB |
+| Nominatim `search` « Andorre », « parc naturel régional des Pyrénées ariégeoises » | 200 in 0.5 s, 32 and 41 kB |
 
 ## OpenStreetMap landmarks — Overpass API (2026-10-07)
 

@@ -201,6 +201,13 @@ exports) gets it from the terrain source of the settings.
 - **UTC offset**: `Track.utcOffsetMin?` (optional addition to the contract, minutes by which the local clock is ahead of UTC) comes
   from the `localTimestamp` of a FIT `activity` message (to the quarter hour, `readUtcOffset`) or from the first `<time>` of a GPX
   written with an offset (`gpxUtcOffset`; "Z" and "+00:00" say nothing); the project document saves it.
+- **Boundaries** (`scene/BoundaryLayer.tsx`, « Limites », `settings.boundaries`): draped like the tracks (`buildDrapeBuffer`,
+  `computeDrapedPositions`, same lift, same debounced re-drape and `registerDrapeFlush`), a point every 20 m (wider beyond
+  120 km of line). One geometry per boundary, whatever its number of parts (`LineSegments2`), drawn twice: a dark casing,
+  then the line, dashed or solid, under the tracks (`renderOrder` 0.5 and 0.6). Depth-tested: the relief hides what is
+  behind it, in the preview, the film, the still image and the poster alike. The dashes are measured on the flat, once. The names
+  are labels (`boundaryLabels`, `setLabelSource('boundaries')`) where the boundary passes nearest to the middle of the
+  tracks, 2 km apart. Nothing is mounted without a boundary. Where they come from: `docs/architecture/data.md`.
 - **`Labels`** (in `TerrainLayer`): WebGL sprites with a canvas texture (a constant share of the image: 13 px of text per
   1080 px of the short side, `exportRenderScale` of the canvas, in the export and in the preview alike, so a small preview shows
   them as small as the film will; ink panel, white text,
