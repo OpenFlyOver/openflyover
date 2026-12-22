@@ -47,7 +47,7 @@ differs goes through `src/platform/`.
   already saved remains): interface preferences (`ui/useShell.ts`, `openflyover.shell.v1`), presets
   (`presets.ts`, `openflyover.presets.v1`), weather cache (`openMeteo.ts`, `openflyover.weather.v1`); the last two
   through a `getItem` / `setItem` adapter to the `KeyValueStore`, and Overpass cache (`overpass.ts`,
-  `openflyover.osm.v1.<fingerprint>`): when `set` returns false, it deletes its own entries (`keys(CACHE_PREFIX)`,
+  `openflyover.osm.v1.<fingerprint>`; the preferred server is in `openflyover.osm.server`): when `set` returns false, it deletes its own entries (`keys(CACHE_PREFIX)`,
   never the other keys) and retries once; otherwise the memory cache avoids repeated requests within the session.
 - **Tauri** (`src-tauri/`): `lib.rs` registers the dialog, fs, oauth and opener plugins (the last two for the Strava
   import, and for the links of the app that open in a new tab), the six native encoder commands

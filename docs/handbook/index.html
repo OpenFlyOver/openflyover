@@ -1742,7 +1742,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   </ul>
   <h4 class="mini">Landmarks (<code>osm/</code>)</h4>
   <ul>
-    <li><code>overpass.ts</code>: one bounded query per track (a bounding box, not <code>around:</code>), one request at a time, one retry then the next endpoint, form-encoded POST, cached for 30 days (<code>CACHE_TTL_MS</code>).</li>
+    <li><code>overpass.ts</code>: one bounded query per track (a bounding box, not <code>around:</code>), one request at a time, the next endpoint when one fails (the one that works is remembered), form-encoded POST, cached for 30 days (<code>CACHE_TTL_MS</code>).</li>
     <li><code>landmarks.ts</code>: distance to the track is computed locally. Changing the kinds or the distance sends no request.</li>
     <li>Each landmark is « Auto », « Toujours » or « Jamais » (<code>landmarkMode</code>, <code>withMode</code>). The density caps the Auto ones.</li>
     <li><code>ui/LandmarkMap.tsx</code>: the window with the map and the profile to pick them.</li>
