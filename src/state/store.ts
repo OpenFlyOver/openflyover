@@ -45,6 +45,7 @@ import { DEFAULT_CLOUDS } from '../weather/sceneClouds'
 import type { CloudSettings } from '../weather/sceneClouds'
 import { DEFAULT_WEATHER_SCENE } from '../weather/sceneWeather'
 import { DEFAULT_DEM_CLEAN } from '../terrain/demClean'
+import { DEFAULT_GROUND, type GroundSettings } from '../terrain/groundZones'
 import { IGN_IMAGERY_GRADING, imageryGradingForSource, type ImageryGrading } from '../terrain/imageryGrading'
 import type { WeatherSceneSettings } from '../weather/sceneWeather'
 
@@ -120,6 +121,8 @@ export interface Settings {
   water: WaterSettings
   /** snow on the terrain above a snow line: from the weather of the day, set by hand or none (see weather/snowLine.ts) */
   snow: SnowSettings
+  /** infographics drawn on the relief (trial): coloured zones, by slope or by altitude, and a named boundary line */
+  ground: GroundSettings
   /** trees drawn where OpenStreetMap has forests (Overpass API, network), density in trees per hectare */
   forest: ForestSettings
   /** film overlay (« habillage »): style and widgets, drawn by src/overlay/compose.ts */
@@ -252,6 +255,7 @@ export const DEFAULT_SETTINGS: Settings = {
   clouds: DEFAULT_CLOUDS,
   water: DEFAULT_WATER,
   snow: DEFAULT_SNOW,
+  ground: DEFAULT_GROUND,
   forest: DEFAULT_FOREST,
   overlay: DEFAULT_OVERLAY,
   video: DEFAULT_VIDEO_SETTINGS,

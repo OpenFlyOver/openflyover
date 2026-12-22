@@ -291,6 +291,7 @@ describe('settings and misc', () => {
       demClean: { enabled: false, seaToZero: false },
       water: { enabled: true, strength: 1 },
       snow: { mode: 'meteo', lineM: 2000 },
+      ground: { zones: 'aucune', line: false },
       trackRibbon: { enabled: false, metric: 'speed', heightM: 250 },
       markerValue: 'aucune',
       forest: { enabled: false, density: 60 },

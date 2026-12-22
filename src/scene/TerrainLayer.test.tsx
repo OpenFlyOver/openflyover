@@ -151,6 +151,7 @@ describe('engine options from settings', () => {
     demClean: { enabled: false, seaToZero: false },
     water: { enabled: true, strength: 1 },
     snow: { mode: 'meteo' as const, lineM: 2000 },
+    ground: { zones: 'aucune' as const, line: false },
     trackRibbon: { enabled: false, metric: 'speed' as const, heightM: 250 },
     markerValue: 'aucune' as const,
     forest: { enabled: true, density: 60 },

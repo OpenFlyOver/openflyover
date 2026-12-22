@@ -48,6 +48,7 @@ import { isImageryDate } from '../terrain/imageryDates'
 import { isValidClouds, withCloudDefaults } from '../weather/sceneClouds'
 import { isValidMarkerValue } from '../scene/markerValue'
 import { isValidDemClean, withDemCleanDefaults } from '../terrain/demClean'
+import { isValidGround } from '../terrain/groundZones'
 import { IGN_IMAGERY_GRADING, isValidImageryGrading } from '../terrain/imageryGrading'
 import { isValidSnow } from '../weather/snowLine'
 import { PROJECT_EXTENSION } from './file'
@@ -155,6 +156,7 @@ export const SETTING_CHECKS: { [K in keyof Settings]?: (value: Settings[K]) => b
   clouds: isValidClouds,
   water: (v) => v.strength >= 0 && v.strength <= 1,
   snow: isValidSnow,
+  ground: isValidGround,
   forest: isValidForest,
   trackColorBy: (v) => (TRACK_COLOR_MODES as readonly string[]).includes(v),
   trackLegendAnchor: (v) => (OVERLAY_ANCHORS as readonly string[]).includes(v),
