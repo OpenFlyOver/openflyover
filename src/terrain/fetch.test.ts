@@ -13,6 +13,7 @@ import {
   downloadTile,
   fetchTileBlob,
   hedgeDelayMs,
+  onMobileNetwork,
   resetAnswerTimes,
   setStoredTileReader,
 } from './fetch'
@@ -663,5 +664,50 @@ describe('downloadTile', () => {
     pending[2].d.resolve(httpResponse(404))
     await expect(missing).rejects.toMatchObject({ status: 404 })
     expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('fetchBlob', () => {
+  it('gives the bytes without decoding them, and keeps no bitmap', async () => {
+    const fetcher = createTileFetcher()
+    const promise = fetcher.fetchBlob('https://tiles.test/a.png')
+    pending[0].d.resolve(okResponse())
+    await expect(promise).resolves.toBeInstanceOf(Blob)
+    expect(bitmaps).toHaveLength(0)
+    expect(fetcher.stats).toMatchObject({ cached: 0, inflight: 0 })
+  })
+
+  it('shares one download with a bitmap asked for the same tile', async () => {
+    const fetcher = createTileFetcher()
+    const blob = fetcher.fetchBlob('https://tiles.test/a.png', { priority: BACKGROUND_PRIORITY })
+    const bitmap = fetcher.fetchBitmap('https://tiles.test/a.png')
+    expect(pending).toHaveLength(1)
+    pending[0].d.resolve(okResponse())
+    await expect(blob).resolves.toBeInstanceOf(Blob)
+    await expect(bitmap).resolves.toBe(bitmaps[0])
+    expect(fetcher.stats.cached).toBe(1)
+  })
+
+  it('counts in the limit of its server with the bitmaps', async () => {
+    const fetcher = createTileFetcher({ concurrency: 2 })
+    void fetcher.fetchBlob('https://tiles.test/a.png').catch(() => {})
+    void fetcher.fetchBitmap('https://tiles.test/b.png').catch(() => {})
+    void fetcher.fetchBlob('https://tiles.test/c.png').catch(() => {})
+    expect(pending.map((p) => p.url)).toEqual(['https://tiles.test/a.png', 'https://tiles.test/b.png'])
+    fetcher.clear()
+  })
+})
+
+describe('onMobileNetwork', () => {
+  it('follows the network the browser reports, whatever the device', () => {
+    expect(onMobileNetwork({ navigator: { connection: { type: 'cellular' } } })).toBe(true)
+    expect(onMobileNetwork({ navigator: { connection: { type: 'wifi' } } })).toBe(false)
+    expect(onMobileNetwork({ navigator: { connection: { type: 'ethernet' } } })).toBe(false)
+  })
+
+  it('falls back to the kind of device when the browser does not tell', () => {
+    // the tests run as a desktop
+    expect(onMobileNetwork({ navigator: {} })).toBe(false)
+    expect(onMobileNetwork({ navigator: { connection: { type: 'unknown' } } })).toBe(false)
   })
 })

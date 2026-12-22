@@ -16,7 +16,7 @@ import { errorMessage } from '../core/errors'
 import { useEffect, useRef } from 'react'
 import { useThree, type RootState } from '@react-three/fiber'
 import { PerspectiveCamera, Vector3 } from 'three'
-import type { WebGLRenderer } from 'three'
+import type { Camera, WebGLRenderer } from 'three'
 import { EffectComposer } from 'postprocessing'
 import type { LocalFrame, TerrainEngine } from '../core/types'
 import { filmSoundtrack } from './soundtrack'
@@ -42,8 +42,9 @@ import { useFilmClock } from '../scene/usePacing'
 import { holdRegion } from '../osm/region'
 import { useWaterStore } from '../osm/store'
 import { useAppStore } from '../state/store'
+import type { Settings } from '../state/store'
 import { hostOf, viewTileFailures } from '../terrain/engine'
-import { fetchTileBlob, getStoredTileReader, setStoredTileReader } from '../terrain/fetch'
+import { BACKGROUND_PRIORITY, getStoredTileReader, sessionTileFetcher, setStoredTileReader } from '../terrain/fetch'
 import type { StoredTileReader } from '../terrain/fetch'
 import { FILM_STORE_KEEP_S, FILM_STORE_MAX_BYTES, FILM_STORE_REUSE_S, createFilmTileStore, withFilmTiles } from './filmTileStore'
 import type { FilmTileStore } from './filmTileStore'
@@ -318,28 +319,36 @@ function noEncodingSession(rendered: () => number, probe: boolean): VideoEncodeS
   }
 }
 
-// oxlint-disable-next-line react/only-export-components -- exported for its tests
-export async function runExport(request: ExportRequest, deps: RunDeps): Promise<void> {
-  const exportStore = useExportStore.getState
-  // « Export de test sans encodage » (Projet › Diagnostic): is the encoder or the render what a phone dies of?
-  const noEncoding = noEncodingTest()
-  let schedule: number[]
-  try {
-    // the rig only places the camera when the progress changes: a still starts a hair away from the current one
-    const still = request.still?.progress
-    schedule = still === undefined ? buildFrameSchedule(request) : [still < 1 ? still + REPLACE_EPSILON : still - REPLACE_EPSILON]
-  } catch (error) {
-    await request.destination?.discard().catch(() => undefined)
-    if (exportStore().begin(request.id, 0, performance.now())) exportStore().fail(errorMessage(error))
-    return
-  }
-  if (!exportStore().begin(request.id, schedule.length, performance.now())) return
-  // film time of every frame: the shots, the orbiting stops and the time-based styles move while the progress holds
-  const times = request.still ? [] : buildFrameTimes(request)
-  if (request.overlayOnly) return runOverlayOnly(request, deps, schedule, times)
-  const drawView = request.still?.drawView
-  if (request.still && drawView) return runDrawnStill(request, request.still, drawView, deps.signal)
+/** The encoding of a run, filled as it is set up, so that a failure of a later step knows what to keep or drop. */
+interface EncoderState {
+  session: VideoEncodeSession | null
+  /** the encoded frames kept on the device, to resume the export after an interruption (export/resume) */
+  resumeRun: ResumeRun | null
+  /** first frame to render: 0, or where the stored export stops */
+  startFrame: number
+  /** the frame being encoded while the next one renders (`addFrame` reads the canvas before it awaits anything) */
+  encoding: Promise<void> | null
+}
 
+/** The tiles of the film fetched ahead of its frames (`startTilePreload`), filled as the fetch is set up. */
+interface FilmTiles {
+  /** the tiles of the film fetched alongside the frames (`preloadTiles`), stopped once the film is rendered (`done`) */
+  run: Promise<void> | null
+  done: boolean
+  /** the tiles fetched ahead, kept until the last frame that uses them (`filmTileStore.ts`); the reader it took the place of */
+  store: FilmTileStore | null
+  packs: StoredTileReader | null
+}
+
+type RunEnv = ReturnType<typeof prepareRun>
+type FixedView = ReturnType<typeof createFixedView>
+type FrameDriver = ReturnType<typeof createFrameDriver>
+
+/**
+ * What a run reads all along: the request and its frames, the scene as it was found (`saved`, put back by `restoreScene`)
+ * and the counters of the run. `noEncoding`: « Export de test sans encodage ».
+ */
+function prepareRun(request: ExportRequest, deps: RunDeps, schedule: number[], times: number[], noEncoding: boolean) {
   const { width, height, fps } = request
   const { kind, exportTileKeepFrames, exportPrefetchAhead } = deps.budget ?? deviceBudget()
   // A computer queues the composition behind the render: the GPU keeps the order of its commands, so the frame is complete
@@ -361,7 +370,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     pointerEvents: canvas.style.pointerEvents,
     objectFit: canvas.style.objectFit,
   }
-  const isCanceled = () => deps.signal.aborted || exportStore().cancelRequested
+  const isCanceled = () => deps.signal.aborted || useExportStore.getState().cancelRequested
   const {
     tracks,
     settings: { race },
@@ -376,23 +385,46 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
   const gl = three.gl as { getContext?: () => unknown }
   const glContext = typeof gl.getContext === 'function' ? gl.getContext() : null
   const gpuTimer = createGpuTimer(glContext)
-  const gpu = watchContextLoss(canvas, glContext as WebGLRenderingContext | null, {
-    isCanceled,
-    // the tiles redraw their imagery from the sources on a new context (engine `restoreImagery`): the frame waits for it
-    imageryBack: () => {
-      frameDeps.advance(false)
-      return frameDeps.missingTiles() === 0 && frameDeps.pendingTiles() === 0
-    },
-  })
   const readGpuTimer = () => {
     if (!gpuTimer) return
     gpuTimer.poll()
     timings.gpuMs = gpuTimer.totalMs
     timings.gpuRenders = gpuTimer.measured
   }
+  return {
+    request,
+    deps,
+    schedule,
+    times,
+    noEncoding,
+    width,
+    height,
+    fps,
+    exportTileKeepFrames,
+    exportPrefetchAhead,
+    waitsForGpu,
+    lodHeight,
+    filmClock,
+    three,
+    canvas,
+    saved,
+    isCanceled,
+    path,
+    timings,
+    startedAt,
+    report,
+    glContext,
+    gpuTimer,
+    readGpuTimer,
+  }
+}
 
-  // Stills of a fixed view: the overview (poster) or the camera as it is now. The progress, hence the rig, stays put;
-  // the camera is placed here before every render and put back afterwards, the progress marker hidden meanwhile.
+/**
+ * Stills of a fixed view: the overview (poster) or the camera as it is now (`on`). The progress, hence the rig, stays put;
+ * the camera is placed before every render (`place`) and put back afterwards (`restore`), the progress marker hidden
+ * meanwhile (`hideMarker`).
+ */
+function createFixedView({ request, deps, three, path, width, height }: RunEnv) {
   const overview = request.still?.overview === true
   const fixedView = overview || request.still?.camera === true
   const controlsTarget = () => (deps.get().controls as unknown as { target?: Vector3 } | null)?.target
@@ -421,7 +453,42 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     lookAtView(camera, view)
     controlsTarget()?.copy(view.target)
   }
+  return {
+    on: fixedView,
+    overview,
+    framing,
+    place: placeFixedView,
+    hideMarker: () => marker?.layers.set(HIDDEN_LAYER),
+    restore: (camera: Camera) => {
+      if (marker && markerLayers !== undefined) marker.layers.mask = markerLayers
+      if (savedView) {
+        camera.position.copy(savedView.position)
+        camera.quaternion.copy(savedView.quaternion)
+        if (savedView.target) controlsTarget()?.copy(savedView.target)
+      }
+    },
+  }
+}
 
+/**
+ * What renders one frame: the video size kept on the canvas, the clock of the scene, the wait for the tiles and the
+ * look-ahead of the frames to come (`frameDeps`, read by `renderSettledFrame`). `live` is what the stages of the run
+ * read and write as the frames go.
+ */
+function createFrameDriver(env: RunEnv, fixed: FixedView) {
+  const { request, deps, schedule, times, width, height, fps, exportPrefetchAhead, lodHeight, filmClock, canvas, saved, isCanceled, path, timings } = env
+  const { gpuTimer, readGpuTimer } = env
+  const exportStore = useExportStore.getState
+  const live = {
+    /** film time set with every progress (a still keeps the current one) */
+    frameTimeS: saved.timeS,
+    /** frame whose tiles are waited for: the prefetches of its waits look ahead of it */
+    waitingFrame: 0,
+    /** a still reports its tiles: the most pending seen, and how many of them came */
+    peakPending: 0,
+    /** re-drapes that ran since the last breadcrumb */
+    drapes: 0,
+  }
   // Video size, re-applied before every render: a window resize or a re-render of <Canvas> resets them.
   const applyVideoSize = () => {
     const state = deps.get()
@@ -441,7 +508,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     if (app.playback.playing) app.setPlaying(false)
     applyVideoSize()
     clock += 1 / fps
-    if (fixedView) placeFixedView()
+    if (fixed.on) fixed.place()
     if (!final) {
       // the layers update and the terrain selects its tiles; the frame is drawn once they are in (capture.ts)
       withoutDrawing(deps.get().gl, () => deps.get().advance(clock))
@@ -464,23 +531,19 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     timings.renderMs += performance.now() - t0
   }
 
-  /** a still reports its tiles: the most pending seen, and how many of them came */
-  let peakPending = 0
   let tilesReportedAt = -Infinity
-  /** frame whose tiles are waited for: the prefetches of its waits look ahead of it */
-  let waitingFrame = 0
   let prefetchedAt = -Infinity
   const timedWait = async (ms: number) => {
     const t0 = performance.now()
     if (t0 - prefetchedAt >= PREFETCH_WAIT_MS) {
       prefetchedAt = t0
-      prefetchAhead(waitingFrame)
+      prefetchAhead(live.waitingFrame)
     }
     if (request.still && t0 - tilesReportedAt >= REPORT_INTERVAL_MS) {
       tilesReportedAt = t0
       const pending = frameDeps.pendingTiles()
-      peakPending = Math.max(peakPending, pending)
-      exportStore().reportTiles(peakPending - pending, peakPending)
+      live.peakPending = Math.max(live.peakPending, pending)
+      exportStore().reportTiles(live.peakPending - pending, live.peakPending)
     }
     await wait(ms)
     timings.waitMs += performance.now() - t0
@@ -489,7 +552,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
   // Distance between the camera in use and the placement the rig would compute with the terrain loaded now.
   const cameraDrift = () => {
     // a fixed view is placed again before every render
-    if (fixedView) return 0
+    if (fixed.on) return 0
     const frame = deps.frame()
     if (!path || path.count === 0 || !frame) return 0
     const camera = deps.get().camera
@@ -533,16 +596,6 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     }
   }
 
-  /** film time set with every progress (a still keeps the current one) */
-  let frameTimeS = saved.timeS
-  /** the tiles of the film fetched alongside the frames (`preloadTiles`), stopped once the film is rendered (`filmDone`) */
-  let preloadRun: Promise<void> | null = null
-  let filmDone = false
-  /** the tiles fetched ahead, kept until the last frame that uses them (`filmTileStore.ts`); the reader it took the place of */
-  let filmStore: FilmTileStore | null = null
-  let packs: StoredTileReader | null = null
-  /** re-drapes that ran since the last breadcrumb */
-  let drapes = 0
   const frameDeps = {
     advance,
     // what TerrainLayer does in a render (the only data requested per view), for the camera of the last render
@@ -557,14 +610,14 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     missingTiles: () => deps.engine()?.stats.missingVisibleTiles ?? 0,
     flushDrapes: () => {
       const ran = flushDrapes()
-      if (ran) drapes++
+      if (ran) live.drapes++
       return ran
     },
     now: () => performance.now(),
     wait: timedWait,
     isCanceled,
     setProgress: (p: number) => {
-      if (!fixedView) useAppStore.getState().setProgress(p, frameTimeS)
+      if (!fixed.on) useAppStore.getState().setProgress(p, live.frameTimeS)
     },
     cameraDrift,
   }
@@ -579,27 +632,579 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     writeBreadcrumb(`export : tuiles ${outcome === 'timeout' ? 'en retard' : 'abandonnées'} à l'image ${frame}`)
     return new Error(message)
   }
+  return { live, applyVideoSize, prefetchAhead, frameDeps, tilesFailed }
+}
 
-  let session: VideoEncodeSession | null = null
-  /** the encoded frames kept on the device, to resume the export after an interruption (export/resume) */
-  let resumeRun: ResumeRun | null = null
-  /** first frame to render: 0, or where the stored export stops */
-  let startFrame = 0
-  /** the frame being encoded while the next one renders (`addFrame` reads the canvas before it awaits anything) */
-  let encoding: Promise<void> | null = null
+/** One still image: its media, the frame once its tiles are in, then the file. */
+async function renderStill(env: RunEnv, driver: FrameDriver, still: Still, compositor: OffscreenCanvas, ctx: OffscreenCanvasRenderingContext2D) {
+  const { request, deps, schedule, width, height, filmClock, canvas, saved, isCanceled } = env
+  const { live, frameDeps, tilesFailed } = driver
+  const exportStore = useExportStore.getState
+  const { progress, compose } = still
+  const time = overlayTime(filmClock, progress, saved.timeS)
+  // pictures and video frames decoded before the render: composing must follow it in the same task
+  if (!compose) await within(loadFrameMedia(time.timeS, progress), STEP_LIMIT_MS.assets, () => t('export.controller.stalledMedia', { frame: 1 }), isCanceled)
+  const outcome = await renderSettledFrame(schedule[0], frameDeps)
+  if (outcome !== 'complete') throw tilesFailed(outcome, 1)
+  // a composed still (poster) draws its own text instead of the film overlay
+  composeFrame(ctx, canvas, { progress, time }, width, height, compose ? undefined : deps.overlay())
+  exportStore().reportTiles(live.peakPending, live.peakPending)
+  exportStore().reportFrame(1, performance.now())
+  await finishStill(request, still, compositor)
+}
+
+/**
+ * What the film is encoded with: its soundtrack, the frames kept on the device to resume it (`enc.resumeRun`), the
+ * encoder (`enc.session`) and the way the frames are handed to it.
+ */
+async function openEncoder(
+  env: RunEnv,
+  driver: FrameDriver,
+  enc: EncoderState,
+  settings: Settings,
+  compositor: OffscreenCanvas,
+  ctx: OffscreenCanvasRenderingContext2D,
+) {
+  const { request, deps, schedule, noEncoding, width, height, fps, isCanceled, timings } = env
+  const { live } = driver
+  // the soundtrack from the first frame: film time 0 comes after the frames held at the start
+  // an image sequence has no sound
+  const audio =
+    request.sequence || request.probe
+      ? null
+      : await within(
+          filmSoundtrack(settings.film, Math.round(request.holdStartS * fps) / fps, schedule.length / fps, request.encoding?.loudnessLufs ?? null),
+          STEP_LIMIT_MS.soundtrack,
+          () => t('export.controller.stalledSound'),
+          isCanceled,
+        )
+  if (isCanceled()) throw new ExportCanceledError()
+  // the web video export keeps its packets on the device; where the browser has no storage for it, nothing is kept
+  // a draft keeps nothing: it would replace the final film's frames kept to resume
+  if (!noEncoding && !request.sequence && !request.probe && !request.draft && getPlatform().capabilities.videoEncoder === 'webcodecs') {
+    // storage that does not answer: the export goes on, without being resumable
+    const begin = async (): Promise<ResumeRun | null> => {
+      const storage = await openStorage()
+      if (!storage) return null
+      const job = { key: projectKey(), width, height, fps, frameCount: schedule.length, name: request.baseName }
+      const run = await beginRun(storage, job, request.resumeStored === true)
+      // a continued export keeps the codec it was begun with (VP8, the fallback, cannot be asked for: start over)
+      return run.codec && !VIDEO_CODEC_CHOICES.includes(run.codec as VideoCodecChoice) ? beginRun(storage, job, false) : run
+    }
+    enc.resumeRun = await within(begin(), STEP_LIMIT_MS.storage, () => '', isCanceled).catch((error: unknown) => {
+      if (error instanceof ExportCanceledError) throw error
+      writeBreadcrumb('export : stockage de reprise indisponible')
+      return null
+    })
+    if (enc.resumeRun) {
+      enc.startFrame = enc.resumeRun.startFrame
+      if (enc.startFrame > 0) writeBreadcrumb(`export : reprise à l'image ${enc.startFrame + 1} / ${schedule.length}`)
+    }
+  }
+  // WebCodecs, else the system's ffmpeg (desktop app on Linux); the test without encoding ends on its message
+  const session = noEncoding
+    ? noEncodingSession(() => timings.rendered, request.probe === true)
+    : request.sequence
+      ? createSequenceEncoder(compositor, request.sequence.folder, request.baseName)
+      : await within(
+          createExportEncoder(compositor, {
+            ...request,
+            audio,
+            resume: enc.resumeRun?.hooks,
+            ...(enc.resumeRun?.codec && { encoding: { ...(request.encoding ?? DEFAULT_ENCODING), codec: enc.resumeRun.codec as VideoCodecChoice } }),
+          }),
+          STEP_LIMIT_MS.encoder,
+          () => t('export.controller.stalledEncoder'),
+          isCanceled,
+        )
+  enc.session = session
+  enc.resumeRun?.recorder.setCodec(session.codec.container, session.codec.codec)
+  writeBreadcrumb(
+    noEncoding
+      ? 'export : test sans encodage'
+      : `export : encodeur prêt (${session.codec.container}/${session.codec.codec}${session.codec.hardware ? ' matériel' : ''}, ${(session.bitrate / 1e6).toFixed(1)} Mbit/s)`,
+  )
+  // WebCodecs reads any canvas: the way the frames reach it is measured on the first frames (handover.ts)
+  const handover = createFrameHandover({
+    compositor,
+    ctx,
+    width,
+    height,
+    measure: session.acceptsSource === true,
+    onChosen: (method, medians) => {
+      timings.handover = method
+      // a breadcrumb keeps 80 characters: « export : image vidéo canvas ; offscreen 12.3 canvas 4.1 bitmap 8.0 ms »
+      writeBreadcrumb(`export : image vidéo ${method} ; ${medians.map(([name, ms]) => `${name} ${ms.toFixed(1)}`).join(' ')} ms`)
+    },
+  })
+  // the counters of the breadcrumbs written while it runs (pagehide included)
+  const encoder = session
+  setExportProbe(() => {
+    const engine = deps.engine()
+    const caches = engine?.caches?.()
+    const counters = encoder.counters?.()
+    const counts = {
+      ...(engine && { tiles: engine.stats.loadedTiles, pending: engine.stats.pendingTiles, lod: engine.stats.lodFactor }),
+      ...(caches && { bitmaps: caches.bitmaps, grids: caches.heightGrids }),
+      ...(caches?.bitmapBytes !== undefined && { bitmapMb: Math.round(caches.bitmapBytes / 1e6) }),
+      ...(counters && { inFlight: counters.inFlight }),
+      ...(counters?.queue !== undefined && { queue: counters.queue }),
+      drapes: live.drapes,
+    }
+    live.drapes = 0
+    return counts
+  })
+  return { audio, session, handover }
+}
+
+/**
+ * The tiles of the whole film fetched alongside its frames, a little ahead of them, into the app's own store: the
+ * frames then wait for the GPU, not the network; the time of the plan is counted apart (`timings.preloadMs`).
+ */
+function startTilePreload(env: RunEnv, driver: FrameDriver, fixed: FixedView, tiles: FilmTiles, settings: Settings, localFrame: LocalFrame | null) {
+  const { request, deps, schedule, times, width, height, lodHeight, filmClock, isCanceled, path, timings } = env
+  const { live } = driver
+  const { overview, framing } = fixed
+  const aspect = width / height
+  const dataSaver = dataSaverOn()
+  if (dataSaver) writeBreadcrumb('export : préchargement ignoré (économiseur de données)')
+  if (deps.engine() && !dataSaver && !request.probe) {
+    const p0 = performance.now()
+    const app = useAppStore.getState()
+    // what the engine asks for (terrainLayerSetup.ts): the photos of the date chosen, the area of the opening and
+    // closing views, the imagery detail; the latest photos would fill the cache with tiles no frame asks for
+    const engineOptions = engineOptionsFromSettings(settings)
+    const { imagery } = engineOptions
+    const regionView = usesRegionView(settings.film) || playsBilan(settings.race, app.tracks.length)
+    const exportCamera = deps.get().camera as PerspectiveCamera
+    const filmPosesToPreload = (frame: LocalFrame, camera: PerspectiveCamera): FilmPose[] => {
+      if (fixed.on) {
+        // a still of the view as it is, or of the overview
+        const view = overview && framing && framing.count > 0 ? overviewView(framing, frame, null, settings.exaggeration, aspect, FROM_SOUTH) : null
+        const position = view?.position ?? camera.position.clone()
+        const target = view?.target ?? position.clone().add(camera.getWorldDirection(new Vector3()).multiplyScalar(1000))
+        return [{ timeS: 0, position, target }]
+      }
+      if (!path || path.count === 0) return []
+      // the camera of the film without terrain, as the shutter samples it (`adaptiveShutterSamples` below)
+      const filmTimes = request.still ? [filmClock.timeAtProgress(schedule[0])] : times
+      return sampleFilmPoses(
+        filmTimes,
+        schedule,
+        (progress, timeS) => filmViewAt(path, filmClock, progress, timeS, frame, null, aspect),
+        (x, y) => sameShot(filmClock, x, y),
+      )
+    }
+    const poses = app.bounds && localFrame && exportCamera.isPerspectiveCamera ? filmPosesToPreload(localFrame, exportCamera) : []
+    const elevations = app.tracks
+      .flatMap((tr) => tr.segments.flatMap((sg) => sg.points.map((pt) => pt.ele)))
+      .filter((e): e is number => e !== undefined && Number.isFinite(e))
+    const preload =
+      app.bounds && localFrame && poses.length > 0
+        ? planFilmTiles({
+            poses,
+            frame: localFrame,
+            ...engineAreaFor(app.bounds, regionView),
+            terrain: engineOptions.terrain,
+            imagery,
+            imageryZoomOffset: engineOptions.imageryZoomOffset,
+            exaggeration: engineOptions.exaggeration,
+            camera: exportCamera,
+            aspect,
+            viewportHeightPx: lodHeight,
+            errorTargetPx: ERROR_TARGET_PX,
+            // the relief the preview already loaded (the coarse tiles cover the area): tiles as tight as the engine's
+            heightAt: (lon, lat) => deps.engine()?.sampleHeight(lon, lat),
+            trackMinM: elevations.length > 0 ? elevations.reduce((a, b) => Math.min(a, b)) : undefined,
+            trackMaxM: elevations.length > 0 ? elevations.reduce((a, b) => Math.max(a, b)) : undefined,
+            maxBytes: PRELOAD_MAX_BYTES[deviceBudget().kind],
+          })
+        : null
+    timings.preloadMs = performance.now() - p0
+    if (preload && preload.urls.length > 0) {
+      writeBreadcrumb(`export : plan de ${preload.poses} vues en ${Math.round(preload.planMs)} ms`)
+      writeBreadcrumb(`export : préchargement de ${preload.urls.length} tuiles sur ${preload.planned}`)
+      // fetched while the frames render, a little ahead of them in film time, at a low network priority and with half of
+      // each server's connections: the render's own requests go first. Measured on the sample (1080×1920, 12 s, cold
+      // cache, GTX 1060): fetched before the first frame, 157 s of waiting for a render of 119 s; alongside it, no wait
+      const neededAt = new Map(preload.urls.map((url, k) => [url, preload.times[k]]))
+      // place of each tile in the film's order, and the first one the render has not reached yet
+      const placeOf = new Map(preload.urls.map((url, k) => [url, k]))
+      let reached = 0
+      // the tiles wait in the app's own store, read by the engine before the network, until their last frame
+      const lastUseOf = (url: string) => preload.tiles.get(url)?.lastS
+      const store = createFilmTileStore(lastUseOf, FILM_STORE_MAX_BYTES[deviceBudget().kind])
+      tiles.packs = getStoredTileReader()
+      tiles.store = store
+      setStoredTileReader(withFilmTiles(store, tiles.packs))
+      tiles.run = preloadTiles(preload.urls, {
+        // through the view's own fetcher: a tile the render asks for meanwhile joins this request instead of being
+        // downloaded twice, and both together stay within each server's limit. One try: `preloadTiles` asks again
+        download:
+          deps.preloadTile ??
+          (async (url) => store.put(url, await sessionTileFetcher().fetchBlob(url, { priority: BACKGROUND_PRIORITY, retryNetworkErrors: false }))),
+        maxRequestsOf: (url) => Math.max(1, Math.floor(maxRequestsFor(url, [imagery]) / 2)),
+        concurrency: PRELOAD_ALONGSIDE_CONCURRENCY,
+        fallbackOf: (url) => preload.fallbacks.get(url),
+        stored: tiles.packs,
+        isCanceled: () => isCanceled() || tiles.done,
+        // the render is past it: the engine has asked for it already. Unless the film comes back to it later: it is
+        // then fetched for the store (from the HTTP cache, the engine has just downloaded it)
+        skip: (url) =>
+          live.frameTimeS !== null && (neededAt.get(url) ?? Infinity) < live.frameTimeS && (lastUseOf(url) ?? -Infinity) < live.frameTimeS + FILM_STORE_REUSE_S,
+        // not too far ahead of the frame being rendered: the HTTP cache would drop the tile before its frame
+        hold: (url) => {
+          if (live.frameTimeS !== null) while (reached < preload.times.length && preload.times[reached] < live.frameTimeS) reached++
+          return (placeOf.get(url) ?? 0) - reached > PRELOAD_AHEAD_TILES
+        },
+      }).then(({ done, failed, failedUrls, retried, recovered }) => {
+        writeBreadcrumb(
+          `export : préchargement ${done} / ${preload.urls.length} en ${((performance.now() - p0) / 1000).toFixed(1)} s (${failed} échecs), ${Math.round(store.peakBytes / 1e6)} Mo gardés au plus`,
+        )
+        if (retried > 0) writeBreadcrumb(`export : ${retried} tuiles reprises, ${recovered} reçues`)
+        const byHost = new Map<string, number>()
+        for (const url of failedUrls) byHost.set(hostOf(url), (byHost.get(hostOf(url)) ?? 0) + 1)
+        for (const [host, count] of [...byHost].sort((x, y) => y[1] - x[1]).slice(0, 3)) writeBreadcrumb(`export : échecs ${host} ×${count}`)
+      })
+    }
+  }
+}
+
+/**
+ * The frames of the film, one after the other: each is rendered once its tiles are in (or composed again over the view
+ * kept at the start of a hold), then handed to the encoder while the next one renders.
+ */
+async function renderFilm(
+  env: RunEnv,
+  driver: FrameDriver,
+  enc: EncoderState,
+  tiles: FilmTiles,
+  film: {
+    settings: Settings
+    session: VideoEncodeSession
+    handover: ReturnType<typeof createFrameHandover>
+    gpu: ReturnType<typeof watchContextLoss>
+    localFrame: LocalFrame | null
+    sceneMovesWithTime: boolean
+  },
+) {
+  const { request, deps, schedule, times, width, height, exportTileKeepFrames, exportPrefetchAhead, waitsForGpu, filmClock, canvas, isCanceled } = env
+  const { path, timings, report, glContext } = env
+  const { live, prefetchAhead, frameDeps, tilesFailed } = driver
+  const { settings, session, handover, gpu, localFrame, sceneMovesWithTime } = film
+  const { startFrame } = enc
+  const aspect = width / height
   /** wait for the frame being encoded: the encoder's back-pressure, counted apart */
   const encoded = async () => {
-    if (!encoding) return
+    if (!enc.encoding) return
     const t0 = performance.now()
     try {
-      await within(encoding, STEP_LIMIT_MS.encoder, () => t('export.controller.stalledEncoder'), isCanceled)
+      await within(enc.encoding, STEP_LIMIT_MS.encoder, () => t('export.controller.stalledEncoder'), isCanceled)
     } finally {
-      encoding = null
+      enc.encoding = null
       const spent = performance.now() - t0
       timings.encodeWaitMs += spent
       timings.encodeMs += spent
     }
   }
+  /** opacities of the timed overlay (cards, timeline texts, photos and clips, dips, stage card) at a frame, '' without overlay */
+  const overlayKey = (progress: number, timeS: number) => {
+    if (!deps.overlay()) return ''
+    const time = overlayTime(filmClock, progress, timeS)
+    const { dip, stage, texts } = overlayExtras(time, progress)
+    const card = stage ? filmTextOpacity(stage, timeS) : 0
+    return [...overlayTimedState(settings.overlay, texts ?? settings.film.texts, time, settings.film.media, dip?.alpha), card].join()
+  }
+  /** progress of the renders of the last rendered frame (one, or one per sub-frame of the open shutter) */
+  let previous = ''
+  const shutter = settings.lens.shutter
+  // most renders per frame: lowered by the quality (qualityTier.ts), one for a draft (its motion blur is not looked at)
+  const maxSubFrames = request.draft ? 1 : effectiveRender(request.quality, settings.clouds).maxSubFrames
+  /** the view of the last rendered frame moved with time */
+  let previousTimed = false
+  let previousOverlay = ''
+  /**
+   * The last view rendered at the start of a hold, sky included: while it holds, a frame whose overlay alone changes
+   * (a text fading in, the opening card) is composed over this copy instead of rendering the same view again.
+   */
+  let sceneCopy: { canvas: OffscreenCanvas; ctx: OffscreenCanvasRenderingContext2D } | null = null
+  let sceneCopyValid = false
+  // tiles are kept for a number of film frames, not seconds (a phone also has them capped by the engine, deviceBudget.ts)
+  const retention = {
+    frame: 0,
+    keepFrames: exportTileKeepFrames,
+    prefetchKeepFrames: Math.max(0, ...exportPrefetchAhead) + 2 * PREFETCH_EVERY,
+  }
+
+  for (let i = startFrame; i < schedule.length; i++) {
+    if (isCanceled()) throw new ExportCanceledError()
+    // once per frame the page handles its input and paints (the export never waits otherwise when tiles are cached)
+    await yieldToEventLoop()
+    if (exportTileKeepFrames > 0) {
+      retention.frame = i
+      deps.engine()?.setRetention?.(retention)
+    }
+    const progress = schedule[i]
+    // the renders of an open shutter stay in the shot of the frame: no blend across a cut
+    const keep = (t: number) => sameShot(filmClock, t, times[i])
+    // fewer renders when the view barely moves over the shutter (docs/architecture/flyover-camera.md, « Objectif »); the placements are
+    // computed without the terrain (null) so that the count is the same on every run
+    const renders =
+      path && path.count > 0 && localFrame
+        ? adaptiveShutterSamples(
+            times,
+            schedule,
+            i,
+            shutter,
+            (r) => filmViewAt(path, filmClock, r.progress, r.timeS, localFrame, null, aspect),
+            { heightPx: height, aspect, fovDeg: CAMERA_FOV_DEG },
+            keep,
+            maxSubFrames,
+          )
+        : shutterSamples(times, schedule, i, shutter, maxSubFrames, keep)
+    const rendered = renders.map((r) => r.progress).join()
+    // held frames (holds, stops) repeat the composed image as is, unless the view, the scene (animated figurine,
+    // drifting clouds, rippling water), the sun (a night pause, the light blending across a fade between stages) or the overlay moves with time
+    const timed =
+      sceneMovesWithTime ||
+      viewMovesWithTime(filmClock, times[i], settings.camera) ||
+      nightAt(filmClock, times[i]) !== null ||
+      junctionBlendAt(filmClock, times[i]) !== null
+    const overlayNow = overlayKey(progress, times[i])
+    /** time spent composing this frame (ms), null when it repeats the previous one */
+    let composed: number | null = null
+    const sceneChanged = rendered !== previous || ((timed || previousTimed) && times[i] !== live.frameTimeS)
+    if (sceneChanged || overlayNow !== previousOverlay) {
+      live.frameTimeS = times[i]
+      tiles.store?.advance(live.frameTimeS - FILM_STORE_KEEP_S)
+      previousTimed = timed
+      previousOverlay = overlayNow
+      // a tab killed for memory leaves no page event: the last step tells where
+      if (isExportStep(timings.rendered)) writeBreadcrumb(`export : image ${i + 1} / ${schedule.length}`)
+      // pictures and video frames decoded before the render: composing must follow it in the same task
+      await within(loadFrameMedia(live.frameTimeS, progress), STEP_LIMIT_MS.assets, () => t('export.controller.stalledMedia', { frame: i + 1 }), isCanceled)
+      const at = { progress, time: overlayTime(filmClock, progress, live.frameTimeS) }
+      const overlay = deps.overlay()
+      // a full-screen photo or clip covers the whole frame: the view under it is not rendered (the image is the same)
+      const hidden = overlay !== undefined && sceneHiddenAt(at.time.timeS, progress)
+      // the same view as the last one, only the overlay changed: composed over the copy kept at the start of the hold
+      const reused = !hidden && !sceneChanged && sceneCopyValid && sceneCopy !== null
+      if (hidden || reused) {
+        const t0 = performance.now()
+        composeFrame(handover.begin(), reused ? sceneCopy!.canvas : canvas, at, width, height, overlay)
+        composed = performance.now() - t0
+        timings.composeMs += composed
+        timings.encodeMs += composed
+        if (hidden) {
+          // the drawing buffer no longer holds a view: the next frame renders again
+          previous = ''
+          sceneCopyValid = false
+          if (i % PREFETCH_EVERY === 0) prefetchAhead(i)
+        }
+      } else {
+        live.waitingFrame = i
+        // a graphics card reset during the renders leaves a blank frame: the frame is rendered again once it is back
+        for (let attempt = 0; ; attempt++) {
+          const lossesBefore = gpu.losses
+          for (let j = 0; j < renders.length; j++) {
+            setShutterSubFrame(j, renders.length)
+            live.frameTimeS = renders[j].timeS
+            const outcome = await renderSettledFrame(renders[j].progress, frameDeps, DEFAULT_SETTLE)
+            if (outcome !== 'complete') throw tilesFailed(outcome, i + 1)
+          }
+          if (gpu.losses === lossesBefore && !gpu.lost()) break
+          if (attempt >= GPU_RECOVERY_ATTEMPTS) throw new ExportStalledError(t('export.controller.gpuLost', { frame: i + 1 }))
+          writeBreadcrumb(`export : carte graphique réinitialisée à l'image ${i + 1}`)
+          await gpu.recovered()
+          previous = ''
+          sceneCopyValid = false
+        }
+        live.frameTimeS = times[i]
+        // the next frame's tiles load while the GPU draws this one (the wait below blocks the page, not the network nor
+        // the tile workers): on a phone that wait is a fifth of a second per image
+        prefetchAhead(i, NEXT_FRAME)
+        // same task as the last render: the drawing buffer still holds the frame. Where the render is waited for apart, so
+        // that composing and the video frame are not charged for it, that wait is counted as `gpuWaitMs`
+        if (waitsForGpu) {
+          const g0 = performance.now()
+          waitForGpu(glContext)
+          const waited = performance.now() - g0
+          timings.gpuWaitMs += waited
+          timings.encodeMs += waited
+        }
+        const t0 = performance.now()
+        composeFrame(handover.begin(), canvas, at, width, height, overlay)
+        // a hold starts and its view stays (it does not move with time, or the film time stands still): kept aside for the
+        // frames where only the overlay changes
+        sceneCopyValid = overlay !== undefined && schedule[i + 1] === progress && (!timed || times[i + 1] === times[i])
+        if (sceneCopyValid) {
+          if (!sceneCopy) {
+            const copy = new OffscreenCanvas(width, height)
+            const copyCtx = copy.getContext('2d', { alpha: false })
+            sceneCopy = copyCtx ? { canvas: copy, ctx: copyCtx } : null
+          }
+          if (sceneCopy) {
+            fillSky(sceneCopy.ctx, 0, 0, width, height)
+            sceneCopy.ctx.drawImage(canvas, 0, 0, width, height)
+          } else sceneCopyValid = false
+        }
+        composed = performance.now() - t0
+        timings.composeMs += composed
+        timings.encodeMs += composed
+        timings.rendered++
+        if ((timings.rendered - 1) % PREFETCH_EVERY === 0) prefetchAhead(i)
+        previous = rendered
+      }
+    }
+    // the previous frame out of the way, this one handed over: its canvas is read now, its encoding goes on while
+    // the next frame renders
+    await encoded()
+    const t0 = performance.now()
+    const frame = await within(Promise.resolve(handover.take()), STEP_LIMIT_MS.encoder, () => t('export.controller.stalledEncoder'), isCanceled)
+    // a held frame of an image sequence: the PNG already written is written again, not encoded again
+    enc.encoding = composed === null && i > startFrame && session.repeatFrame ? session.repeatFrame(i) : session.addFrame(i, frame)
+    handover.release(frame)
+    const taken = performance.now() - t0
+    timings.frameMs += taken
+    timings.encodeMs += taken
+    // a composed image, not a hold: what composing it and handing it over cost, for the choice of the method
+    if (composed !== null) handover.record(composed + taken)
+    report(i + 1 - startFrame, performance.now(), timings, i === schedule.length - 1)
+  }
+  await encoded()
+}
+
+/** The end of the film: the file closed, what was kept to resume it dropped, the result and its timings said. */
+async function finishFilm(env: RunEnv, enc: EncoderState, session: VideoEncodeSession, audio: Awaited<ReturnType<typeof openEncoder>>['audio']) {
+  const { request, schedule, isCanceled, timings, startedAt, report, gpuTimer, readGpuTimer } = env
+  const exportStore = useExportStore.getState
+  exportStore().finalizing()
+  const { blob, sizeBytes } = await within(session.finish(), STEP_LIMIT_MS.finish, () => t('export.controller.stalledFinish'), isCanceled)
+  // the film is whole: what was kept to resume it is no longer needed
+  await enc.resumeRun?.recorder.discard()
+  const { container, codec, hardware } = session.codec
+  for (let k = 0; gpuTimer && gpuTimer.pending > 0 && k < GPU_TIMER_FLUSH_POLLS; k++) {
+    await wait(16)
+    readGpuTimer()
+  }
+  report(schedule.length - enc.startFrame, performance.now(), timings, true)
+  const s = (ms: number) => (ms / 1000).toFixed(1)
+  console.info(
+    `[export] ${schedule.length} images (${timings.rendered} rendues) en ${s(performance.now() - startedAt)} s : ${timingsSummary(timings, performance.now() - startedAt)}` +
+      `${shadowSummary(timings) ? ` ; ${shadowSummary(timings)}` : ''}` +
+      `${timings.gpuRenders === 0 ? " (GPU non mesuré : voir l'attente de la carte graphique)" : ''} ; ` +
+      `encodeur ${container}/${codec}${hardware ? ' matériel' : ''} ; ` +
+      `${timings.timeouts} image(s) au délai, ${timings.givenUp} image(s) aux tuiles abandonnées`,
+  )
+  exportStore().complete({
+    // null: already written to the chosen file
+    url: blob && URL.createObjectURL(blob),
+    fileName: request.sequence ? sequencePattern(request.baseName) : (request.destination?.fileName ?? videoFileName(request.baseName, session.extension)),
+    path: request.destination?.path,
+    file: request.destination?.file,
+    mimeType: session.mimeType,
+    sizeBytes,
+    codec: `${container}/${codec}`,
+    hardware,
+    incompleteFrames: timings.timeouts + timings.givenUp,
+    note: request.sequence
+      ? t('export.controller.noteSequence', { count: schedule.length, folder: request.sequence.folder.name })
+      : audio
+        ? session.audioCodec
+          ? t('export.controller.noteSound', { codec: session.audioCodec === 'aac' ? 'AAC' : 'Opus' })
+          : t('export.controller.noteNoSound')
+        : undefined,
+  })
+}
+
+/** A run that did not end: its timings reported, what was encoded kept to resume it or dropped, and the reason said. */
+async function failRun(error: unknown, env: RunEnv, enc: EncoderState) {
+  const { request, isCanceled, timings, report, readGpuTimer } = env
+  const exportStore = useExportStore.getState
+  // the frame in flight is dropped with the session; the history reads the timings of the store
+  enc.encoding?.catch(() => undefined)
+  readGpuTimer()
+  report(exportStore().frame, performance.now(), timings, true)
+  // stopped by the person, or a stored export that cannot be continued: nothing is kept; else (a failure) what was encoded stays
+  const kept = !isCanceled() && !(error instanceof ExportCanceledError) && !(enc.resumeRun?.prior && !enc.session)
+  await (kept ? enc.resumeRun?.recorder.settle() : enc.resumeRun?.recorder.discard())
+  const resumeFrom = kept && enc.resumeRun ? await storedResumeFrame().catch(() => null) : null
+  await abandon(error, request, enc.session, isCanceled(), resumeFrom)
+}
+
+/** The end of every run, whatever its outcome: the fetches stopped, the engine and the scene back as they were found. */
+function restoreScene(env: RunEnv, fixed: FixedView, tiles: FilmTiles, gpu: ReturnType<typeof watchContextLoss>) {
+  const { deps, canvas, saved, gpuTimer } = env
+  // the tiles still being fetched ahead are no longer needed (their requests in flight end by themselves)
+  tiles.done = true
+  void tiles.run?.catch(() => undefined)
+  if (tiles.store) {
+    setStoredTileReader(tiles.packs)
+    tiles.store.clear()
+  }
+  gpu.dispose()
+  gpuTimer?.dispose()
+  setExportProbe(null)
+  deps.engine()?.setRetention?.(null)
+  deps.engine()?.setExporting?.(false)
+  holdDrapes(false)
+  // what was held is draped now: the preview is back
+  flushDrapes()
+  releaseFrameMedia()
+  setShutterSubFrame(0, 1)
+  holdRegion(false)
+  // the layout size may have changed meanwhile: measure the canvas container again
+  const box = canvas.parentElement?.getBoundingClientRect()
+  const restoreWidth = box && box.width > 0 ? box.width : saved.size.width
+  const restoreHeight = box && box.height > 0 ? box.height : saved.size.height
+  const state = deps.get()
+  state.setDpr(saved.dpr)
+  state.setSize(restoreWidth, restoreHeight, saved.size.top, saved.size.left)
+  canvas.style.width = `${restoreWidth}px`
+  canvas.style.height = `${restoreHeight}px`
+  canvas.style.objectFit = saved.objectFit
+  canvas.style.pointerEvents = saved.pointerEvents
+  state.setFrameloop(saved.frameloop)
+  useAppStore.getState().setProgress(saved.progress, saved.timeS)
+  fixed.restore(state.camera)
+}
+
+// oxlint-disable-next-line react/only-export-components -- exported for its tests
+export async function runExport(request: ExportRequest, deps: RunDeps): Promise<void> {
+  const exportStore = useExportStore.getState
+  // « Export de test sans encodage » (Projet › Diagnostic): is the encoder or the render what a phone dies of?
+  const noEncoding = noEncodingTest()
+  let schedule: number[]
+  try {
+    // the rig only places the camera when the progress changes: a still starts a hair away from the current one
+    const still = request.still?.progress
+    schedule = still === undefined ? buildFrameSchedule(request) : [still < 1 ? still + REPLACE_EPSILON : still - REPLACE_EPSILON]
+  } catch (error) {
+    await request.destination?.discard().catch(() => undefined)
+    if (exportStore().begin(request.id, 0, performance.now())) exportStore().fail(errorMessage(error))
+    return
+  }
+  if (!exportStore().begin(request.id, schedule.length, performance.now())) return
+  // film time of every frame: the shots, the orbiting stops and the time-based styles move while the progress holds
+  const times = request.still ? [] : buildFrameTimes(request)
+  if (request.overlayOnly) return runOverlayOnly(request, deps, schedule, times)
+  const drawView = request.still?.drawView
+  if (request.still && drawView) return runDrawnStill(request, request.still, drawView, deps.signal)
+
+  const env = prepareRun(request, deps, schedule, times, noEncoding)
+  const fixed = createFixedView(env)
+  const driver = createFrameDriver(env, fixed)
+  const { width, height, canvas, three, isCanceled } = env
+  const gpu = watchContextLoss(canvas, env.glContext as WebGLRenderingContext | null, {
+    isCanceled,
+    // the tiles redraw their imagery from the sources on a new context (engine `restoreImagery`): the frame waits for it
+    imageryBack: () => {
+      driver.frameDeps.advance(false)
+      return driver.frameDeps.missingTiles() === 0 && driver.frameDeps.pendingTiles() === 0
+    },
+  })
+  const enc: EncoderState = { session: null, resumeRun: null, startFrame: 0, encoding: null }
+  const tiles: FilmTiles = { run: null, done: false, store: null, packs: null }
   try {
     useAppStore.getState().setPlaying(false)
     // a region arriving now would change the framing mid-film (camera and highlight): it waits for the end
@@ -609,9 +1214,9 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     deps.engine()?.setExporting?.(true)
     holdDrapes(true)
     canvas.style.pointerEvents = 'none'
-    applyVideoSize()
+    driver.applyVideoSize()
     writeBreadcrumb(`export : taille ${width}×${height} appliquée`)
-    marker?.layers.set(HIDDEN_LAYER)
+    fixed.hideMarker()
 
     const compositor = new OffscreenCanvas(width, height)
     const ctx = compositor.getContext('2d', { alpha: false, ...compositorAttributes() })
@@ -620,470 +1225,32 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     if (deps.overlay()) await within(loadOverlayFonts(), STEP_LIMIT_MS.assets, () => t('export.controller.stalledFonts'), isCanceled)
 
     if (request.still) {
-      const { progress, compose } = request.still
-      const time = overlayTime(filmClock, progress, saved.timeS)
-      // pictures and video frames decoded before the render: composing must follow it in the same task
-      if (!compose)
-        await within(loadFrameMedia(time.timeS, progress), STEP_LIMIT_MS.assets, () => t('export.controller.stalledMedia', { frame: 1 }), isCanceled)
-      const outcome = await renderSettledFrame(schedule[0], frameDeps)
-      if (outcome !== 'complete') throw tilesFailed(outcome, 1)
-      // a composed still (poster) draws its own text instead of the film overlay
-      composeFrame(ctx, canvas, { progress, time }, width, height, compose ? undefined : deps.overlay())
-      exportStore().reportTiles(peakPending, peakPending)
-      exportStore().reportFrame(1, performance.now())
-      await finishStill(request, request.still, compositor)
+      await renderStill(env, driver, request.still, compositor, ctx)
       return
     }
 
     const settings = useAppStore.getState().settings
-    // the soundtrack from the first frame: film time 0 comes after the frames held at the start
-    // an image sequence has no sound
-    const audio =
-      request.sequence || request.probe
-        ? null
-        : await within(
-            filmSoundtrack(settings.film, Math.round(request.holdStartS * fps) / fps, schedule.length / fps, request.encoding?.loudnessLufs ?? null),
-            STEP_LIMIT_MS.soundtrack,
-            () => t('export.controller.stalledSound'),
-            isCanceled,
-          )
-    if (isCanceled()) throw new ExportCanceledError()
-    // the web video export keeps its packets on the device; where the browser has no storage for it, nothing is kept
-    // a draft keeps nothing: it would replace the final film's frames kept to resume
-    if (!noEncoding && !request.sequence && !request.probe && !request.draft && getPlatform().capabilities.videoEncoder === 'webcodecs') {
-      // storage that does not answer: the export goes on, without being resumable
-      const begin = async (): Promise<ResumeRun | null> => {
-        const storage = await openStorage()
-        if (!storage) return null
-        const job = { key: projectKey(), width, height, fps, frameCount: schedule.length, name: request.baseName }
-        const run = await beginRun(storage, job, request.resumeStored === true)
-        // a continued export keeps the codec it was begun with (VP8, the fallback, cannot be asked for: start over)
-        return run.codec && !VIDEO_CODEC_CHOICES.includes(run.codec as VideoCodecChoice) ? beginRun(storage, job, false) : run
-      }
-      resumeRun = await within(begin(), STEP_LIMIT_MS.storage, () => '', isCanceled).catch((error: unknown) => {
-        if (error instanceof ExportCanceledError) throw error
-        writeBreadcrumb('export : stockage de reprise indisponible')
-        return null
-      })
-      if (resumeRun) {
-        startFrame = resumeRun.startFrame
-        if (startFrame > 0) writeBreadcrumb(`export : reprise à l'image ${startFrame + 1} / ${schedule.length}`)
-      }
-    }
-    // WebCodecs, else the system's ffmpeg (desktop app on Linux); the test without encoding ends on its message
-    session = noEncoding
-      ? noEncodingSession(() => timings.rendered, request.probe === true)
-      : request.sequence
-        ? createSequenceEncoder(compositor, request.sequence.folder, request.baseName)
-        : await within(
-            createExportEncoder(compositor, {
-              ...request,
-              audio,
-              resume: resumeRun?.hooks,
-              ...(resumeRun?.codec && { encoding: { ...(request.encoding ?? DEFAULT_ENCODING), codec: resumeRun.codec as VideoCodecChoice } }),
-            }),
-            STEP_LIMIT_MS.encoder,
-            () => t('export.controller.stalledEncoder'),
-            isCanceled,
-          )
-    resumeRun?.recorder.setCodec(session.codec.container, session.codec.codec)
-    writeBreadcrumb(
-      noEncoding
-        ? 'export : test sans encodage'
-        : `export : encodeur prêt (${session.codec.container}/${session.codec.codec}${session.codec.hardware ? ' matériel' : ''}, ${(session.bitrate / 1e6).toFixed(1)} Mbit/s)`,
-    )
-    // WebCodecs reads any canvas: the way the frames reach it is measured on the first frames (handover.ts)
-    const handover = createFrameHandover({
-      compositor,
-      ctx,
-      width,
-      height,
-      measure: session.acceptsSource === true,
-      onChosen: (method, medians) => {
-        timings.handover = method
-        // a breadcrumb keeps 80 characters: « export : image vidéo canvas ; offscreen 12.3 canvas 4.1 bitmap 8.0 ms »
-        writeBreadcrumb(`export : image vidéo ${method} ; ${medians.map(([name, ms]) => `${name} ${ms.toFixed(1)}`).join(' ')} ms`)
-      },
-    })
-    // the counters of the breadcrumbs written while it runs (pagehide included)
-    const encoder = session
-    setExportProbe(() => {
-      const engine = deps.engine()
-      const caches = engine?.caches?.()
-      const counters = encoder.counters?.()
-      const counts = {
-        ...(engine && { tiles: engine.stats.loadedTiles, pending: engine.stats.pendingTiles, lod: engine.stats.lodFactor }),
-        ...(caches && { bitmaps: caches.bitmaps, grids: caches.heightGrids }),
-        ...(caches?.bitmapBytes !== undefined && { bitmapMb: Math.round(caches.bitmapBytes / 1e6) }),
-        ...(counters && { inFlight: counters.inFlight }),
-        ...(counters?.queue !== undefined && { queue: counters.queue }),
-        drapes,
-      }
-      drapes = 0
-      return counts
-    })
-    /** opacities of the timed overlay (cards, timeline texts, photos and clips, dips, stage card) at a frame, '' without overlay */
-    const overlayKey = (progress: number, timeS: number) => {
-      if (!deps.overlay()) return ''
-      const time = overlayTime(filmClock, progress, timeS)
-      const { dip, stage, texts } = overlayExtras(time, progress)
-      const card = stage ? filmTextOpacity(stage, timeS) : 0
-      return [...overlayTimedState(settings.overlay, texts ?? settings.film.texts, time, settings.film.media, dip?.alpha), card].join()
-    }
-    /** progress of the renders of the last rendered frame (one, or one per sub-frame of the open shutter) */
-    let previous = ''
-    const shutter = settings.lens.shutter
+    const { audio, session, handover } = await openEncoder(env, driver, enc, settings, compositor, ctx)
+    // read before the wait for the marker models, as the film is about to start
     const sceneMovesWithTime =
       markerKeysMoveWithTime(settings.film, settings.marker) ||
       pinsMoveWithTime(settings.labels, settings.film) ||
       (settings.atmosphere && settings.clouds.mode !== 'aucun') ||
       (settings.water.enabled && useWaterStore.getState().polygons > 0)
     const localFrame = deps.frame()
-    const aspect = width / height
-    // most renders per frame: lowered by the quality (qualityTier.ts), one for a draft (its motion blur is not looked at)
-    const maxSubFrames = request.draft ? 1 : effectiveRender(request.quality, settings.clouds).maxSubFrames
-    /** the view of the last rendered frame moved with time */
-    let previousTimed = false
-    let previousOverlay = ''
-    /**
-     * The last view rendered at the start of a hold, sky included: while it holds, a frame whose overlay alone changes
-     * (a text fading in, the opening card) is composed over this copy instead of rendering the same view again.
-     */
-    let sceneCopy: { canvas: OffscreenCanvas; ctx: OffscreenCanvasRenderingContext2D } | null = null
-    let sceneCopyValid = false
-    // tiles are kept for a number of film frames, not seconds (a phone also has them capped by the engine, deviceBudget.ts)
-    const retention = {
-      frame: 0,
-      keepFrames: exportTileKeepFrames,
-      prefetchKeepFrames: Math.max(0, ...exportPrefetchAhead) + 2 * PREFETCH_EVERY,
-    }
-    // the tiles of the whole film first, at full speed, into the HTTP cache: the frames then wait for the GPU, not
-    // the network; its time is counted apart
-    const dataSaver = dataSaverOn()
-    if (dataSaver) writeBreadcrumb('export : préchargement ignoré (économiseur de données)')
-    if (deps.engine() && !dataSaver && !request.probe) {
-      const p0 = performance.now()
-      const app = useAppStore.getState()
-      // what the engine asks for (terrainLayerSetup.ts): the photos of the date chosen, the area of the opening and
-      // closing views, the imagery detail; the latest photos would fill the cache with tiles no frame asks for
-      const engineOptions = engineOptionsFromSettings(settings)
-      const { imagery } = engineOptions
-      const regionView = usesRegionView(settings.film) || playsBilan(settings.race, app.tracks.length)
-      const exportCamera = deps.get().camera as PerspectiveCamera
-      const filmPosesToPreload = (frame: LocalFrame, camera: PerspectiveCamera): FilmPose[] => {
-        if (fixedView) {
-          // a still of the view as it is, or of the overview
-          const view = overview && framing && framing.count > 0 ? overviewView(framing, frame, null, settings.exaggeration, aspect, FROM_SOUTH) : null
-          const position = view?.position ?? camera.position.clone()
-          const target = view?.target ?? position.clone().add(camera.getWorldDirection(new Vector3()).multiplyScalar(1000))
-          return [{ timeS: 0, position, target }]
-        }
-        if (!path || path.count === 0) return []
-        // the camera of the film without terrain, as the shutter samples it (`adaptiveShutterSamples` below)
-        const filmTimes = request.still ? [filmClock.timeAtProgress(schedule[0])] : times
-        return sampleFilmPoses(
-          filmTimes,
-          schedule,
-          (progress, timeS) => filmViewAt(path, filmClock, progress, timeS, frame, null, aspect),
-          (x, y) => sameShot(filmClock, x, y),
-        )
-      }
-      const poses = app.bounds && localFrame && exportCamera.isPerspectiveCamera ? filmPosesToPreload(localFrame, exportCamera) : []
-      const elevations = app.tracks
-        .flatMap((tr) => tr.segments.flatMap((sg) => sg.points.map((pt) => pt.ele)))
-        .filter((e): e is number => e !== undefined && Number.isFinite(e))
-      const preload =
-        app.bounds && localFrame && poses.length > 0
-          ? planFilmTiles({
-              poses,
-              frame: localFrame,
-              ...engineAreaFor(app.bounds, regionView),
-              terrain: engineOptions.terrain,
-              imagery,
-              imageryZoomOffset: engineOptions.imageryZoomOffset,
-              exaggeration: engineOptions.exaggeration,
-              camera: exportCamera,
-              aspect,
-              viewportHeightPx: lodHeight,
-              errorTargetPx: ERROR_TARGET_PX,
-              // the relief the preview already loaded (the coarse tiles cover the area): tiles as tight as the engine's
-              heightAt: (lon, lat) => deps.engine()?.sampleHeight(lon, lat),
-              trackMinM: elevations.length > 0 ? elevations.reduce((a, b) => Math.min(a, b)) : undefined,
-              trackMaxM: elevations.length > 0 ? elevations.reduce((a, b) => Math.max(a, b)) : undefined,
-              maxBytes: PRELOAD_MAX_BYTES[deviceBudget().kind],
-            })
-          : null
-      timings.preloadMs = performance.now() - p0
-      if (preload && preload.urls.length > 0) {
-        writeBreadcrumb(`export : plan de ${preload.poses} vues en ${Math.round(preload.planMs)} ms`)
-        writeBreadcrumb(`export : préchargement de ${preload.urls.length} tuiles sur ${preload.planned}`)
-        // fetched while the frames render, a little ahead of them in film time, at a low network priority and with half of
-        // each server's connections: the render's own requests go first. Measured on the sample (1080×1920, 12 s, cold
-        // cache, GTX 1060): fetched before the first frame, 157 s of waiting for a render of 119 s; alongside it, no wait
-        const neededAt = new Map(preload.urls.map((url, k) => [url, preload.times[k]]))
-        // place of each tile in the film's order, and the first one the render has not reached yet
-        const placeOf = new Map(preload.urls.map((url, k) => [url, k]))
-        let reached = 0
-        // the tiles wait in the app's own store, read by the engine before the network, until their last frame
-        const lastUseOf = (url: string) => preload.tiles.get(url)?.lastS
-        const store = createFilmTileStore(lastUseOf, FILM_STORE_MAX_BYTES[deviceBudget().kind])
-        packs = getStoredTileReader()
-        filmStore = store
-        setStoredTileReader(withFilmTiles(store, packs))
-        preloadRun = preloadTiles(preload.urls, {
-          download: deps.preloadTile ?? (async (url) => store.put(url, await fetchTileBlob(url, undefined, false, 'low'))),
-          maxRequestsOf: (url) => Math.max(1, Math.floor(maxRequestsFor(url, [imagery]) / 2)),
-          concurrency: PRELOAD_ALONGSIDE_CONCURRENCY,
-          fallbackOf: (url) => preload.fallbacks.get(url),
-          stored: packs,
-          isCanceled: () => isCanceled() || filmDone,
-          // the render is past it: the engine has asked for it already. Unless the film comes back to it later: it is
-          // then fetched for the store (from the HTTP cache, the engine has just downloaded it)
-          skip: (url) => frameTimeS !== null && (neededAt.get(url) ?? Infinity) < frameTimeS && (lastUseOf(url) ?? -Infinity) < frameTimeS + FILM_STORE_REUSE_S,
-          // not too far ahead of the frame being rendered: the HTTP cache would drop the tile before its frame
-          hold: (url) => {
-            if (frameTimeS !== null) while (reached < preload.times.length && preload.times[reached] < frameTimeS) reached++
-            return (placeOf.get(url) ?? 0) - reached > PRELOAD_AHEAD_TILES
-          },
-        }).then(({ done, failed, failedUrls, retried, recovered }) => {
-          writeBreadcrumb(
-            `export : préchargement ${done} / ${preload.urls.length} en ${((performance.now() - p0) / 1000).toFixed(1)} s (${failed} échecs), ${Math.round(store.peakBytes / 1e6)} Mo gardés au plus`,
-          )
-          if (retried > 0) writeBreadcrumb(`export : ${retried} tuiles reprises, ${recovered} reçues`)
-          const byHost = new Map<string, number>()
-          for (const url of failedUrls) byHost.set(hostOf(url), (byHost.get(hostOf(url)) ?? 0) + 1)
-          for (const [host, count] of [...byHost].sort((x, y) => y[1] - x[1]).slice(0, 3)) writeBreadcrumb(`export : échecs ${host} ×${count}`)
-        })
-      }
-    }
+    startTilePreload(env, driver, fixed, tiles, settings, localFrame)
     // the 3D models of the markers are there before the first frame (not their stand-ins)
     await within(whenMarkerModelsLoaded(), STEP_LIMIT_MS.assets, () => t('export.controller.stalledModels'), isCanceled)
     // the remaining time counts from the first frame: the soundtrack, the encoder and the tiles are made once, before it
     // a resumed film counts its remaining frames: progress, time left and history are those of this run
-    useExportStore.setState({ reportedAt: performance.now(), frameCount: schedule.length - startFrame, skipped: startFrame })
+    useExportStore.setState({ reportedAt: performance.now(), frameCount: schedule.length - enc.startFrame, skipped: enc.startFrame })
 
-    for (let i = startFrame; i < schedule.length; i++) {
-      if (isCanceled()) throw new ExportCanceledError()
-      // once per frame the page handles its input and paints (the export never waits otherwise when tiles are cached)
-      await yieldToEventLoop()
-      if (exportTileKeepFrames > 0) {
-        retention.frame = i
-        deps.engine()?.setRetention?.(retention)
-      }
-      const progress = schedule[i]
-      // the renders of an open shutter stay in the shot of the frame: no blend across a cut
-      const keep = (t: number) => sameShot(filmClock, t, times[i])
-      // fewer renders when the view barely moves over the shutter (docs/architecture/flyover-camera.md, « Objectif »); the placements are
-      // computed without the terrain (null) so that the count is the same on every run
-      const renders =
-        path && path.count > 0 && localFrame
-          ? adaptiveShutterSamples(
-              times,
-              schedule,
-              i,
-              shutter,
-              (r) => filmViewAt(path, filmClock, r.progress, r.timeS, localFrame, null, aspect),
-              { heightPx: height, aspect, fovDeg: CAMERA_FOV_DEG },
-              keep,
-              maxSubFrames,
-            )
-          : shutterSamples(times, schedule, i, shutter, maxSubFrames, keep)
-      const rendered = renders.map((r) => r.progress).join()
-      // held frames (holds, stops) repeat the composed image as is, unless the view, the scene (animated figurine,
-      // drifting clouds, rippling water), the sun (a night pause, the light blending across a fade between stages) or the overlay moves with time
-      const timed =
-        sceneMovesWithTime ||
-        viewMovesWithTime(filmClock, times[i], settings.camera) ||
-        nightAt(filmClock, times[i]) !== null ||
-        junctionBlendAt(filmClock, times[i]) !== null
-      const overlayNow = overlayKey(progress, times[i])
-      /** time spent composing this frame (ms), null when it repeats the previous one */
-      let composed: number | null = null
-      const sceneChanged = rendered !== previous || ((timed || previousTimed) && times[i] !== frameTimeS)
-      if (sceneChanged || overlayNow !== previousOverlay) {
-        frameTimeS = times[i]
-        filmStore?.advance(frameTimeS - FILM_STORE_KEEP_S)
-        previousTimed = timed
-        previousOverlay = overlayNow
-        // a tab killed for memory leaves no page event: the last step tells where
-        if (isExportStep(timings.rendered)) writeBreadcrumb(`export : image ${i + 1} / ${schedule.length}`)
-        // pictures and video frames decoded before the render: composing must follow it in the same task
-        await within(loadFrameMedia(frameTimeS, progress), STEP_LIMIT_MS.assets, () => t('export.controller.stalledMedia', { frame: i + 1 }), isCanceled)
-        const at = { progress, time: overlayTime(filmClock, progress, frameTimeS) }
-        const overlay = deps.overlay()
-        // a full-screen photo or clip covers the whole frame: the view under it is not rendered (the image is the same)
-        const hidden = overlay !== undefined && sceneHiddenAt(at.time.timeS, progress)
-        // the same view as the last one, only the overlay changed: composed over the copy kept at the start of the hold
-        const reused = !hidden && !sceneChanged && sceneCopyValid && sceneCopy !== null
-        if (hidden || reused) {
-          const t0 = performance.now()
-          composeFrame(handover.begin(), reused ? sceneCopy!.canvas : canvas, at, width, height, overlay)
-          composed = performance.now() - t0
-          timings.composeMs += composed
-          timings.encodeMs += composed
-          if (hidden) {
-            // the drawing buffer no longer holds a view: the next frame renders again
-            previous = ''
-            sceneCopyValid = false
-            if (i % PREFETCH_EVERY === 0) prefetchAhead(i)
-          }
-        } else {
-          waitingFrame = i
-          // a graphics card reset during the renders leaves a blank frame: the frame is rendered again once it is back
-          for (let attempt = 0; ; attempt++) {
-            const lossesBefore = gpu.losses
-            for (let j = 0; j < renders.length; j++) {
-              setShutterSubFrame(j, renders.length)
-              frameTimeS = renders[j].timeS
-              const outcome = await renderSettledFrame(renders[j].progress, frameDeps, DEFAULT_SETTLE)
-              if (outcome !== 'complete') throw tilesFailed(outcome, i + 1)
-            }
-            if (gpu.losses === lossesBefore && !gpu.lost()) break
-            if (attempt >= GPU_RECOVERY_ATTEMPTS) throw new ExportStalledError(t('export.controller.gpuLost', { frame: i + 1 }))
-            writeBreadcrumb(`export : carte graphique réinitialisée à l'image ${i + 1}`)
-            await gpu.recovered()
-            previous = ''
-            sceneCopyValid = false
-          }
-          frameTimeS = times[i]
-          // the next frame's tiles load while the GPU draws this one (the wait below blocks the page, not the network nor
-          // the tile workers): on a phone that wait is a fifth of a second per image
-          prefetchAhead(i, NEXT_FRAME)
-          // same task as the last render: the drawing buffer still holds the frame. Where the render is waited for apart, so
-          // that composing and the video frame are not charged for it, that wait is counted as `gpuWaitMs`
-          if (waitsForGpu) {
-            const g0 = performance.now()
-            waitForGpu(glContext)
-            const waited = performance.now() - g0
-            timings.gpuWaitMs += waited
-            timings.encodeMs += waited
-          }
-          const t0 = performance.now()
-          composeFrame(handover.begin(), canvas, at, width, height, overlay)
-          // a hold starts and its view stays (it does not move with time, or the film time stands still): kept aside for the
-          // frames where only the overlay changes
-          sceneCopyValid = overlay !== undefined && schedule[i + 1] === progress && (!timed || times[i + 1] === times[i])
-          if (sceneCopyValid) {
-            if (!sceneCopy) {
-              const copy = new OffscreenCanvas(width, height)
-              const copyCtx = copy.getContext('2d', { alpha: false })
-              sceneCopy = copyCtx ? { canvas: copy, ctx: copyCtx } : null
-            }
-            if (sceneCopy) {
-              fillSky(sceneCopy.ctx, 0, 0, width, height)
-              sceneCopy.ctx.drawImage(canvas, 0, 0, width, height)
-            } else sceneCopyValid = false
-          }
-          composed = performance.now() - t0
-          timings.composeMs += composed
-          timings.encodeMs += composed
-          timings.rendered++
-          if ((timings.rendered - 1) % PREFETCH_EVERY === 0) prefetchAhead(i)
-          previous = rendered
-        }
-      }
-      // the previous frame out of the way, this one handed over: its canvas is read now, its encoding goes on while
-      // the next frame renders
-      await encoded()
-      const t0 = performance.now()
-      const frame = await within(Promise.resolve(handover.take()), STEP_LIMIT_MS.encoder, () => t('export.controller.stalledEncoder'), isCanceled)
-      // a held frame of an image sequence: the PNG already written is written again, not encoded again
-      encoding = composed === null && i > startFrame && session.repeatFrame ? session.repeatFrame(i) : session.addFrame(i, frame)
-      handover.release(frame)
-      const taken = performance.now() - t0
-      timings.frameMs += taken
-      timings.encodeMs += taken
-      // a composed image, not a hold: what composing it and handing it over cost, for the choice of the method
-      if (composed !== null) handover.record(composed + taken)
-      report(i + 1 - startFrame, performance.now(), timings, i === schedule.length - 1)
-    }
-    await encoded()
-
-    exportStore().finalizing()
-    const { blob, sizeBytes } = await within(session.finish(), STEP_LIMIT_MS.finish, () => t('export.controller.stalledFinish'), isCanceled)
-    // the film is whole: what was kept to resume it is no longer needed
-    await resumeRun?.recorder.discard()
-    const { container, codec, hardware } = session.codec
-    for (let k = 0; gpuTimer && gpuTimer.pending > 0 && k < GPU_TIMER_FLUSH_POLLS; k++) {
-      await wait(16)
-      readGpuTimer()
-    }
-    report(schedule.length - startFrame, performance.now(), timings, true)
-    const s = (ms: number) => (ms / 1000).toFixed(1)
-    console.info(
-      `[export] ${schedule.length} images (${timings.rendered} rendues) en ${s(performance.now() - startedAt)} s : ${timingsSummary(timings, performance.now() - startedAt)}` +
-        `${shadowSummary(timings) ? ` ; ${shadowSummary(timings)}` : ''}` +
-        `${timings.gpuRenders === 0 ? " (GPU non mesuré : voir l'attente de la carte graphique)" : ''} ; ` +
-        `encodeur ${container}/${codec}${hardware ? ' matériel' : ''} ; ` +
-        `${timings.timeouts} image(s) au délai, ${timings.givenUp} image(s) aux tuiles abandonnées`,
-    )
-    exportStore().complete({
-      // null: already written to the chosen file
-      url: blob && URL.createObjectURL(blob),
-      fileName: request.sequence ? sequencePattern(request.baseName) : (request.destination?.fileName ?? videoFileName(request.baseName, session.extension)),
-      path: request.destination?.path,
-      file: request.destination?.file,
-      mimeType: session.mimeType,
-      sizeBytes,
-      codec: `${container}/${codec}`,
-      hardware,
-      incompleteFrames: timings.timeouts + timings.givenUp,
-      note: request.sequence
-        ? t('export.controller.noteSequence', { count: schedule.length, folder: request.sequence.folder.name })
-        : audio
-          ? session.audioCodec
-            ? t('export.controller.noteSound', { codec: session.audioCodec === 'aac' ? 'AAC' : 'Opus' })
-            : t('export.controller.noteNoSound')
-          : undefined,
-    })
+    await renderFilm(env, driver, enc, tiles, { settings, session, handover, gpu, localFrame, sceneMovesWithTime })
+    await finishFilm(env, enc, session, audio)
   } catch (error) {
-    // the frame in flight is dropped with the session; the history reads the timings of the store
-    encoding?.catch(() => undefined)
-    readGpuTimer()
-    report(exportStore().frame, performance.now(), timings, true)
-    // stopped by the person, or a stored export that cannot be continued: nothing is kept; else (a failure) what was encoded stays
-    const kept = !isCanceled() && !(error instanceof ExportCanceledError) && !(resumeRun?.prior && !session)
-    await (kept ? resumeRun?.recorder.settle() : resumeRun?.recorder.discard())
-    const resumeFrom = kept && resumeRun ? await storedResumeFrame().catch(() => null) : null
-    await abandon(error, request, session, isCanceled(), resumeFrom)
+    await failRun(error, env, enc)
   } finally {
-    // the tiles still being fetched ahead are no longer needed (their requests in flight end by themselves)
-    filmDone = true
-    void preloadRun?.catch(() => undefined)
-    if (filmStore) {
-      setStoredTileReader(packs)
-      filmStore.clear()
-    }
-    gpu.dispose()
-    gpuTimer?.dispose()
-    setExportProbe(null)
-    deps.engine()?.setRetention?.(null)
-    deps.engine()?.setExporting?.(false)
-    holdDrapes(false)
-    // what was held is draped now: the preview is back
-    flushDrapes()
-    releaseFrameMedia()
-    setShutterSubFrame(0, 1)
-    holdRegion(false)
-    // the layout size may have changed meanwhile: measure the canvas container again
-    const box = canvas.parentElement?.getBoundingClientRect()
-    const restoreWidth = box && box.width > 0 ? box.width : saved.size.width
-    const restoreHeight = box && box.height > 0 ? box.height : saved.size.height
-    const state = deps.get()
-    state.setDpr(saved.dpr)
-    state.setSize(restoreWidth, restoreHeight, saved.size.top, saved.size.left)
-    canvas.style.width = `${restoreWidth}px`
-    canvas.style.height = `${restoreHeight}px`
-    canvas.style.objectFit = saved.objectFit
-    canvas.style.pointerEvents = saved.pointerEvents
-    state.setFrameloop(saved.frameloop)
-    useAppStore.getState().setProgress(saved.progress, saved.timeS)
-    if (marker && markerLayers !== undefined) marker.layers.mask = markerLayers
-    if (savedView) {
-      state.camera.position.copy(savedView.position)
-      state.camera.quaternion.copy(savedView.quaternion)
-      if (savedView.target) controlsTarget()?.copy(savedView.target)
-    }
+    restoreScene(env, fixed, tiles, gpu)
   }
 }
 

@@ -34,6 +34,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Messages on a phone**: a message is one compact line with its icon, text and close button centred, instead of a close button on a line of its own; at most two messages show at once, so they no longer cover the view.
 - **Import errors are shorter and do not linger**: the formats the app reads are listed once for the batch, not after every file, and the errors of an import go away when a later import succeeds.
 - **A message is swiped away** sideways, on a touch screen or with the mouse.
+- **OpenTopoMap and the offline packs ask their servers for less at once.** OpenTopoMap, a volunteer server, gets at most 6 requests at a time instead of 36, and a pack download no longer sends a second request when an answer is late.
+- **A film export downloads fewer tiles twice and asks each map server for less.** The tiles fetched ahead of the frames and those the frames ask for now go through one queue: a tile wanted by both is downloaded once.
+- **A phone on Wi-Fi loads its tiles as fast as a computer.** On Android, the app now reads the kind of network: the longer waits of a mobile network apply only on a mobile network.
 
 ## 1.4.0 (December 2026)
 
