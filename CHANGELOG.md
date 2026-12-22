@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The export drawer and the inspector open while the map loads**: they stayed on « Chargement… », or empty, until the map was complete, which is long on a slow device.
+
 ## 1.4.0 (December 2026)
 
 - **A record of the outing shows when the marker reaches it**: its label no longer comes and goes at the start of the

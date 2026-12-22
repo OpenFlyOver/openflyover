@@ -3,8 +3,8 @@
  * drawing them is in hooks of src/ui, called here in the order their effects must run: `useStartup`, `useShell`,
  * `useSessionGuards`, `useInspectSelection`, `useShellShortcuts`, `useFileDrop`.
  */
-import { Suspense, lazy, useCallback, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import { createElement, useCallback, useEffect, useMemo, useState } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { useBatchStore } from './export/batch'
 import { isExportBusy, useExportStore } from './export/store'
 import { useAppStore } from './state/store'
@@ -60,14 +60,42 @@ import { useStartup } from './ui/useStartup'
 import { WeatherSection } from './ui/WeatherPanel'
 import { Tab, TabList, TabPanel, Tabs, Tip, ToggleButton, ToggleButtonGroup } from './ui/primitives'
 
+/**
+ * A component in its own chunk, drawn once the chunk is there (`Loading` meanwhile). Not `lazy` + Suspense: React draws
+ * a suspended tree again at its lowest priority, and that turn never came while the map loads (the shell is drawn again
+ * at every frame), so the export drawer stayed on « Chargement… » and the inspector empty.
+ */
+function deferred<P extends object>(load: () => Promise<ComponentType<P>>, Loading?: ComponentType): ComponentType<P> {
+  let loaded: ComponentType<P> | null = null
+  let failure: unknown
+  let pending: Promise<void> | null = null
+  return function Deferred(props: P) {
+    const [, redraw] = useState(0)
+    useEffect(() => {
+      if (loaded) return
+      let mounted = true
+      pending ??= load().then(
+        (component) => void (loaded = component),
+        (error: unknown) => void (failure = error ?? new Error('chunk')),
+      )
+      void pending.then(() => mounted && redraw((n) => n + 1))
+      return () => void (mounted = false)
+    }, [])
+    // a chunk that did not load is an error of this zone (`ErrorBoundary`), as with `lazy`
+    if (failure) throw failure
+    return loaded ? createElement(loaded, props) : Loading ? <Loading /> : null
+  }
+}
+const Loading = () => <p className="type-hint px-4">{useT()('shell.loading')}</p>
+
 // Loaded in their own chunks: the offline packs right after the first paint, the export drawer (video, batch,
 // poster) when it is first opened, as its codec check pulls mediabunny (~700 kB). They stay mounted once loaded
 // (side effects, see the side panel).
-const ExportPanel = lazy(() => import('./ui/ExportPanel').then((m) => ({ default: m.ExportPanel })))
-const OfflinePanel = lazy(() => import('./ui/OfflinePanel').then((m) => ({ default: m.OfflinePanel })))
+const ExportPanel = deferred(() => import('./ui/ExportPanel').then((m) => m.ExportPanel), Loading)
+const OfflinePanel = deferred(() => import('./ui/OfflinePanel').then((m) => m.OfflinePanel))
+const RenderWindowBar = deferred(() => import('./ui/RenderWindowBar').then((m) => m.RenderWindowBar))
 // the film inspector only opens on a selected timeline block
-const RenderWindowBar = lazy(() => import('./ui/RenderWindowBar').then((m) => ({ default: m.RenderWindowBar })))
-const FilmInspector = lazy(() => import('./ui/FilmInspector').then((m) => ({ default: m.FilmInspector })))
+const FilmInspector = deferred(() => import('./ui/FilmInspector').then((m) => m.FilmInspector), Loading)
 
 const TAB_LABELS: Record<ShellTab, { label: string; icon: IconName }> = {
   film: {
@@ -266,9 +294,7 @@ export default function App() {
         <>
           <ProjectPanel />
           <PanelSection title={t('shell.section.offline')} hidden={!hasTracks}>
-            <Suspense>
-              <OfflinePanel />
-            </Suspense>
+            <OfflinePanel />
           </PanelSection>
         </>
       ),
@@ -309,9 +335,7 @@ export default function App() {
   return (
     <div className="shell-frame">
       {renderWindow ? (
-        <Suspense>
-          <RenderWindowBar />
-        </Suspense>
+        <RenderWindowBar />
       ) : (
         <TopBar
           onOpen={() => void chooseFilesToOpen()}
@@ -417,11 +441,7 @@ export default function App() {
 
         <aside id="export-dock" data-testid="export-dock" className="dock-frame" aria-label={t('shell.dock.export')} hidden={!shell.dockOpen || renderWindow}>
           <SheetHandle title={t('shell.dock.export')} onClose={() => !exporting && dispatch({ type: 'close-dock' })} />
-          <ErrorBoundary zone>
-            <Suspense fallback={<p className="type-hint px-4">{t('shell.loading')}</p>}>
-              {dockMounted && <ExportPanel onClose={exporting ? undefined : () => dispatch({ type: 'close-dock' })} />}
-            </Suspense>
-          </ErrorBoundary>
+          <ErrorBoundary zone>{dockMounted && <ExportPanel onClose={exporting ? undefined : () => dispatch({ type: 'close-dock' })} />}</ErrorBoundary>
         </aside>
         {phone && shell.inspecting && <BlockTools disabled={exporting} onEdit={() => dispatch({ type: 'edit', open: true })} />}
         {/* the export drawer goes first; on a portrait phone the inspector waits for « Modifier » */}
@@ -434,9 +454,7 @@ export default function App() {
           <SheetHandle title={t('shell.dock.inspector')} onClose={() => dispatch({ type: 'edit', open: false })} />
           {shell.inspecting && !shell.dockOpen && (!phone || shell.editing) && (
             <ErrorBoundary zone>
-              <Suspense>
-                <FilmInspector />
-              </Suspense>
+              <FilmInspector />
             </ErrorBoundary>
           )}
         </aside>

@@ -158,12 +158,14 @@ reference, the fallback of a missing message) is in the first screen; English, S
 The rest arrives through dynamic `import()` calls, each in its own file:
 
 - right after the first paint: the 3D scene (`FlyoverCanvas`, three.js + fiber, `React.lazy` in `Stage`) and the
-  "Hors ligne" (offline) panel (`React.lazy` in `App`). They stay mounted;
+  "Hors ligne" (offline) panel (`deferred` in `App`). They stay mounted;
 - with the first track: the atmosphere (Takram, clouds, post-processing, geoid grid: `AtmosphereLayer`, `React.lazy`
   in `FlyoverCanvas`, with its own `Suspense` so the terrain shows in the meantime);
 - when the export drawer is first opened: the drawer (video, batch, poster: `ExportPanel`, kept mounted afterwards)
   and, through its codec check, mediabunny (~700 kB, 175 kB gzip). Mounting it at startup used to download both
-  before the user had done anything;
+  before the user had done anything. The chunks of `App` (this drawer, the film inspector, the offline panel) are drawn by
+  `deferred`, not `React.lazy`: React draws a suspended tree again at its lowest priority, which never came while the map
+  loads, so the drawer stayed on « Chargement… »;
 - on demand: the FIT decoder (`import/fit.ts`, on the first .fit, `import/index.ts`), the IGC parser (`import/igc.ts`, on the first .igc), the KML parser and the KMZ reader (`import/kml.ts`, `import/kmz.ts`, on the first .kml / .kmz), mediabunny (reading a video,
   export: `film/video.ts`, `export/encoder.ts`), the segments and calendar of the day and time fields (`DateFieldPicker`,
   `TimeFieldSegments`: ~66 kB, 19 kB gzip, `lazy` in `DateField` / `TimeField`, when first shown with a mouse; the browser's own
