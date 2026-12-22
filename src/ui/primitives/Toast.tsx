@@ -120,7 +120,12 @@ export function Toast({ toasts, onClose, max, label, closeLabel, closeTip }: Toa
                   data-kind={message.kind}
                   // a message is swiped away sideways, as on a phone
                   onPointerDown={(e) => (swipeFrom.current = e.clientX)}
-                  onPointerUp={(e) => Math.abs(e.clientX - (swipeFrom.current ?? e.clientX)) > SWIPE_PX && queue.close(toast.key)}
+                  onPointerUp={(e) => {
+                    const moved = Math.abs(e.clientX - (swipeFrom.current ?? e.clientX))
+                    swipeFrom.current = null
+                    if (moved > SWIPE_PX) queue.close(toast.key)
+                  }}
+                  onPointerCancel={() => (swipeFrom.current = null)}
                 >
                   {/* the tooltip of the close button goes to the page, not into the region */}
                   <UNSAFE_PortalProvider getContainer={null}>

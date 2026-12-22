@@ -389,8 +389,11 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
     },
     // one message for the first track, the one of its film: two of them hide the preview of a phone
     notify: (kind, text) => {
-      if (kind === 'error') importError = showToast({ kind, text })
-      else {
+      if (kind === 'error') {
+        // one at a time: a newer failure takes the place of the older one
+        if (importError !== null) dismissToast(importError)
+        importError = showToast({ kind, text })
+      } else {
         // the failures of an earlier import no longer hold once tracks come in
         if (importError !== null) dismissToast(importError)
         importError = null
