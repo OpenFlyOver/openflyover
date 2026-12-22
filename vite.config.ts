@@ -108,8 +108,8 @@ function serviceWorker(): Plugin {
  * Strava application's secret and tokens). Only with `SITE_CSP=1` (pages.yml): a `<meta>` would block the inline
  * scripts of `npm run dev`, the desktop app has its own policy (Tauri adds to it), and a self-hosted site may use
  * other map servers (docs/deploying.md). The hosts are those of the desktop policy (`src-tauri/tauri.conf.json`, the
- * one list to keep up to date) without its `ipc:` entries; `script-src` also gets the hash of each inline script of
- * the page and `'wasm-unsafe-eval'` (the decoder of the 3D models is WebAssembly).
+ * one list to keep up to date, `'wasm-unsafe-eval'` for the decoder of the 3D models included) without its `ipc:`
+ * entries; `script-src` also gets the hash of each inline script of the page.
  */
 function siteCsp(): Plugin {
   return {
@@ -124,7 +124,7 @@ function siteCsp(): Plugin {
         const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`)
         const policy = Object.entries(tauri.app.security.csp)
           .map(([directive, sources]) => {
-            if (directive === 'script-src') return `${directive} ${sources} 'wasm-unsafe-eval' ${hashes.join(' ')}`
+            if (directive === 'script-src') return `${directive} ${sources} ${hashes.join(' ')}`
             if (directive === 'connect-src') return `${directive} ${sources.replace(/ (ipc:|http:\/\/ipc\.localhost)(?= )/g, '')}`
             return `${directive} ${sources}`
           })
