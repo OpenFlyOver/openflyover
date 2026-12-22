@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { isExportBusy, useExportStore } from '../export/store'
 import { useT } from '../i18n'
 import { retryRegion, useRegionStore } from '../osm/region'
+import { hasOsmBoundaries } from '../osm/boundaries'
 import { hasOsmLandmarks, useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { useForestStatusStore } from '../scene/forestStatus'
 import { useGlacierStatusStore } from '../scene/glacierStatus'
@@ -171,12 +172,14 @@ export function useCreditSources() {
   const imagerySourceId = useAppStore((s) => s.settings.imagerySourceId)
   const weather = useWeatherStore(weatherShown)
   const landmarks = useLandmarkStore((s) => hasOsmLandmarks(s.landmarks))
-  // OpenStreetMap is credited for the water, the forests and the highlighted region as well as for the landmarks
+  // OpenStreetMap is credited for the water, the forests, the boundaries and the highlighted region as well as for the landmarks
   const water = useWaterStore((s) => s.polygons > 0)
   const forests = useForestStore((s) => s.polygons > 0)
   const glaciers = useGlacierStore((s) => s.polygons > 0)
+  const boundaries = useAppStore((s) => hasOsmBoundaries(s.settings.boundaries))
   const region = useRegionStore((s) => s.region !== null)
-  return { terrainSourceId, imagerySourceId, weather, landmarks, water, forests, glaciers, osm: landmarks || water || forests || glaciers || region }
+  const osm = landmarks || water || forests || glaciers || boundaries || region
+  return { terrainSourceId, imagerySourceId, weather, landmarks, water, forests, glaciers, boundaries, osm }
 }
 
 /**

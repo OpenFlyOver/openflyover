@@ -341,7 +341,7 @@ pointer (`appearance.css`).
   section of its tab (`useLayoutEffect` on mount: the others fold): open / folded
   state remembered by title in the platform storage (`FOLDS_KEY` `openflyover.folds.v1`, `parseFoldPrefs` in `shell.ts`,
   read once on mount, written on `toggle`; without storage or with an unreadable value every section opens; a title no longer used is ignored). Carte: "Fond de carte" (base map)
-  (imagery, water), "Relief" (exaggeration), "Repères et points d'intérêt" (`LandmarkPanel`, absent without a track), « Étiquettes 3D »
+  (imagery, water), "Relief" (exaggeration), "Repères et points d'intérêt" (`LandmarkPanel`, absent without a track; its window of the map holds « Étiquettes » and « Limites »), « Étiquettes 3D »
   (`LabelSection`: every setting of the 3D labels, `LabelSettings`, `LabelColors`, the `labels` keys).
   Trace: « Style de la trace » (line settings, track colouring included; `TrackStyleSection`), « Marqueur » (`MarkerSection`). Réglages: « Langue », « Mode de l’interface », « Apparence », « Timeline », « Aperçu 3D » (`PreferencesPanel`).
   Météo: "Météo de la sortie" (`WeatherPanel`), "Nuages" (clouds), "Pluie et brume" (weather in the scene and its intensity;

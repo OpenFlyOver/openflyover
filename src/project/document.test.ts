@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Track } from '../core/types'
 import { MEDIA_DEFAULTS } from '../film/model'
 import { buildTrack } from '../import/stats'
+import { MAX_BOUNDARIES, MAX_BOUNDARY_POINTS } from '../osm/boundaries'
 import { DEFAULT_PLAYBACK, DEFAULT_SETTINGS } from '../state/store'
 import type { Settings } from '../state/store'
 import { DEFAULT_IMAGERY_GRADING, IGN_IMAGERY_GRADING } from '../terrain/imageryGradingShader'
@@ -388,6 +389,25 @@ describe('serializeProject / parseProject', () => {
     for (const bad of [{ density: 'lots' }, { density: 40 }, { pinnedIds: [1] }, { pinnedIds: 'x' }]) {
       expect(sanitizeSettings({ landmarks: { ...DEFAULT_SETTINGS.landmarks, ...bad } }).invalid).toEqual(['landmarks'])
     }
+  })
+
+  it('loads older projects without boundaries, and refuses a list with an invalid one or too many points', () => {
+    const line: [number, number][] = [
+      [1, 42],
+      [1.1, 42.1],
+    ]
+    const boundary = { id: 'relation/1', name: 'Andorre', color: '#FFFFFF', dash: 'tirets' as const, lines: [line] }
+    expect(sanitizeSettings({}).settings.boundaries).toEqual([])
+    expect(sanitizeSettings({ boundaries: [boundary] })).toMatchObject({ settings: { boundaries: [boundary] }, invalid: [] })
+    const wrong = [
+      [boundary, boundary],
+      [{ ...boundary, color: 'red' }],
+      [{ ...boundary, dash: 'points' }],
+      [{ ...boundary, lines: [[['1', '42'], [1, 42]]] }], // prettier-ignore
+      [{ ...boundary, lines: [Array.from({ length: MAX_BOUNDARY_POINTS + 1 }, () => [1, 42])] }],
+      Array.from({ length: MAX_BOUNDARIES + 1 }, (_, i) => ({ ...boundary, id: `way/${i}` })),
+    ]
+    for (const boundaries of wrong) expect(sanitizeSettings({ boundaries })).toMatchObject({ settings: { boundaries: [] }, invalid: ['boundaries'] })
   })
 
   it('loads older projects with the manual haze setting, since removed, without a warning', () => {

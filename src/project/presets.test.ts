@@ -165,18 +165,27 @@ describe('presetSettings', () => {
     expect(presetSettings(preset, base)).toEqual({ ...base, exaggeration: 2 })
   })
 
-  it('keeps the sun date and the landmarks hidden or pinned of the project: they are about one outing', () => {
-    const base = { ...DEFAULT_SETTINGS, sunDate: '2026-07-01', landmarks: { ...DEFAULT_SETTINGS.landmarks, hiddenIds: ['a'], pinnedIds: ['b'] } }
+  it('keeps the sun date, the landmarks hidden or pinned and the boundaries of the project: they are about one outing', () => {
+    const boundary = (id: string) => ({ id, name: id, color: '#FFFFFF', dash: 'plein' as const, lines: [] })
+    const base = {
+      ...DEFAULT_SETTINGS,
+      sunDate: '2026-07-01',
+      landmarks: { ...DEFAULT_SETTINGS.landmarks, hiddenIds: ['a'], pinnedIds: ['b'] },
+      boundaries: [boundary('way/1')],
+    }
     const saved = {
       ...DEFAULT_SETTINGS,
       sunDate: '2025-01-01',
       landmarks: { ...DEFAULT_SETTINGS.landmarks, maxDistanceM: 900, hiddenIds: ['x'], pinnedIds: ['y'] },
+      boundaries: [boundary('way/2')],
     }
     const store = createPresetStore(memoryStorage())
     store.save('tout', saved)
     const applied = presetSettings(store.list()[0], base)
     expect(applied.sunDate).toBe('2026-07-01')
     expect(applied.landmarks).toMatchObject({ maxDistanceM: 900, hiddenIds: ['a'], pinnedIds: ['b'] })
+    expect(applied.boundaries).toEqual(base.boundaries)
+    expect(store.list()[0].settings.boundaries).toEqual([])
   })
 
   it('puts a replaced or deleted preset back as it was', () => {

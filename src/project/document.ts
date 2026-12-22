@@ -22,6 +22,7 @@ import { TRACK_COLORS } from '../import'
 import { buildTrack, isUtcOffsetMin, statsOverrideOf } from '../import/stats'
 import { isValidVideoSettings, videoSize, withVideoDefaults } from '../export/schedule'
 import type { VideoAspect, VideoResolution } from '../export/schedule'
+import { isValidBoundaries } from '../osm/boundaries'
 import { isValidForest } from '../osm/forest'
 import { LANDMARK_DENSITIES, LANDMARK_DISTANCE_RANGE, withLandmarkDefaults } from '../osm/landmarks'
 import { OVERLAY_ANCHORS, isValidOffset, isValidOverlay, withFreePositions, withKnownStyle, withOverlayDefaults } from '../overlay/settings'
@@ -168,6 +169,7 @@ export const SETTING_CHECKS: { [K in keyof Settings]?: (value: Settings[K]) => b
     (LANDMARK_DENSITIES as readonly string[]).includes(v.density) &&
     v.hiddenIds.every((id) => typeof id === 'string') &&
     v.pinnedIds.every((id) => typeof id === 'string'),
+  boundaries: isValidBoundaries,
   race: isValidRace,
   trackStyle: isValidTrackStyle,
   trackTail: isValidTrackTail,
@@ -319,6 +321,7 @@ const SETTING_SECTIONS: Partial<Record<keyof Settings, MessageKey>> = {
   water: 'shell.tab.carte',
   forest: 'shell.tab.carte',
   landmarks: 'shell.tab.carte',
+  boundaries: 'shell.tab.carte',
   labels: 'shell.tab.carte',
   weather: 'shell.tab.meteo',
   weatherScene: 'shell.tab.meteo',

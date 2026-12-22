@@ -3,8 +3,8 @@
  * drawing them is in hooks of src/ui, called here in the order their effects must run: `useStartup`, `useShell`,
  * `useSessionGuards`, `useInspectSelection`, `useShellShortcuts`, `useFileDrop`.
  */
-import { createElement, useCallback, useEffect, useMemo, useState } from 'react'
-import type { ComponentType, ReactNode } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useBatchStore } from './export/batch'
 import { isExportBusy, useExportStore } from './export/store'
 import { useAppStore } from './state/store'
@@ -58,32 +58,9 @@ import { useBackCloses, useShell } from './ui/useShell'
 import { useShellShortcuts } from './ui/useShellShortcuts'
 import { useStartup } from './ui/useStartup'
 import { WeatherSection } from './ui/WeatherPanel'
+import { deferred } from './ui/deferred'
 import { Tab, TabList, TabPanel, Tabs, Tip, ToggleButton, ToggleButtonGroup } from './ui/primitives'
 
-/**
- * A component in its own chunk, drawn once the chunk is there (`Loading` meanwhile). Not `lazy` + Suspense: React draws
- * a suspended tree again at its lowest priority, and that turn never came while the map loads (seen in the browser, not explained), so the export drawer stayed on « Chargement… » and the inspector empty.
- */
-function deferred<P extends object>(load: () => Promise<ComponentType<P>>, Loading?: ComponentType): ComponentType<P> {
-  let loaded: ComponentType<P> | null = null
-  let failure: unknown
-  let pending: Promise<void> | null = null
-  return function Deferred(props: P) {
-    const [, redraw] = useState(0)
-    useEffect(() => {
-      let mounted = true
-      pending ??= load().then(
-        (component) => void (loaded = component),
-        (error: unknown) => void (failure = error ?? new Error('chunk')),
-      )
-      void pending.then(() => mounted && redraw((n) => n + 1))
-      return () => void (mounted = false)
-    }, [])
-    // a chunk that did not load is an error of this zone (`ErrorBoundary`), as with `lazy`
-    if (failure) throw failure
-    return loaded ? createElement(loaded, props) : Loading ? <Loading /> : null
-  }
-}
 const Loading = () => <p className="type-hint px-4">{useT()('shell.loading')}</p>
 
 // Loaded in their own chunks: the offline packs right after the first paint, the export drawer (video, batch,

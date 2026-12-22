@@ -321,6 +321,7 @@ describe('settings and misc', () => {
         view: 'overview',
         type: 'image/png',
       },
+      boundaries: [],
       landmarks: {
         enabled: true,
         records: true,

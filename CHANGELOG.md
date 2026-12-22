@@ -47,6 +47,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   « Aucun ».
 - **« Rechercher un réglage » finds more**: the language, the mode of the interface, the versions, the presets, « Film
   automatique », « Plusieurs traces » and the settings of the export panel, which it opens.
+- **Boundaries drawn on the relief**: countries, regions, departments, parks and protected areas around the track, chosen
+  on a map in Carte › Repères et points d'intérêt › « Limites sur le relief », found by their name or read from a GeoJSON,
+  GPX or KML file. Each has its name in 3D, its colour and its style (dashes or solid).
 
 ## 1.5.0 (December 2026)
 

@@ -28,7 +28,7 @@ const SECTIONS: readonly SectionEntry[] = [
   { tab: 'trace', title: 'marker.section.title' },
   { tab: 'carte', title: 'light.map.background', also: ['light.map.imageryColours', 'light.map.greenery'] },
   { tab: 'carte', title: 'light.map.terrain' },
-  { tab: 'carte', title: 'landmarks.title' },
+  { tab: 'carte', title: 'landmarks.title', also: ['landmarks.boundary.open'] },
   { tab: 'carte', title: 'overlay.panel.labels3d' },
   { tab: 'meteo', title: 'shell.section.weather' },
   { tab: 'meteo', title: 'light.weather.clouds' },

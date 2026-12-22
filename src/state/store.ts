@@ -26,6 +26,7 @@ import { defaultImageryFor, loadCountryOutlines } from '../terrain/sources'
 import type { FileTarget } from '../platform/platform'
 import { DEFAULT_LANDMARK_SETTINGS } from '../osm/landmarks'
 import { DEFAULT_LABELS, defaultLabelSize } from '../scene/labelModel'
+import type { Boundary } from '../osm/boundaries'
 import { DEFAULT_FOREST } from '../osm/forest'
 import type { ForestSettings } from '../osm/forest'
 import { DEFAULT_WATER } from '../osm/water'
@@ -130,6 +131,8 @@ export interface Settings {
   poster: PosterSettings
   /** OpenStreetMap landmarks along the tracks (Overpass API, network): kinds shown and corridor width */
   landmarks: LandmarkSettings
+  /** « Limites »: the boundaries drawn on the relief, their geometry included (see osm/boundaries.ts) */
+  boundaries: Boundary[]
   /** ghost race: markers on the other tracks, synchronised with the first one (see flyover/race.ts) */
   race: RaceSettings
 }
@@ -264,6 +267,7 @@ export const DEFAULT_SETTINGS: Settings = {
   video: DEFAULT_VIDEO_SETTINGS,
   poster: DEFAULT_POSTER,
   landmarks: DEFAULT_LANDMARK_SETTINGS,
+  boundaries: [],
   race: DEFAULT_RACE,
 }
 

@@ -28,6 +28,7 @@ import {
   occlusionFade,
   FAINT_OPACITY,
   POI_PRIORITY,
+  boundaryLabels,
   poiLabels,
   resolveOverlaps,
   revealFade,
@@ -178,6 +179,26 @@ describe('label texts and sources', () => {
       { id: 'poi-2', lon: 6.9, lat: 45.9, name: '  ' },
     ])
     expect(labels).toEqual([{ id: 'poi:poi-1', lon: 6.8, lat: 45.9, text: 'Pique-nique', kind: 'poi', priority: POI_PRIORITY, icon: 'repas' }])
+  })
+})
+
+describe('boundaryLabels', () => {
+  const boundary = (id: string, name: string, lines: [number, number][][]) => ({ id, name, color: '#FFFFFF', dash: 'plein' as const, lines })
+
+  it('names each boundary where it passes nearest to the tracks, away from the others, and none without a name', () => {
+    const shared: [number, number][] = [
+      [6.7, 45.9],
+      [6.8, 45.9],
+      [6.9, 45.9],
+    ]
+    const labels = boundaryLabels([boundary('way/1', 'Pays', [shared]), boundary('way/2', ' ', [shared]), boundary('way/3', 'Région', [shared])], {
+      lon: 6.81,
+      lat: 45.9,
+    })
+    expect(labels.map((l) => [l.id, l.text, l.lon])).toEqual([
+      ['boundary:way/1', 'Pays', 6.8],
+      ['boundary:way/3', 'Région', 6.9],
+    ])
   })
 })
 

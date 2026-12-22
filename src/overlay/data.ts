@@ -562,7 +562,7 @@ export interface CreditSources {
   imagerySourceId: string
   /** the weather of the outing is loaded (Open-Meteo) */
   weather: boolean
-  /** OpenStreetMap data is shown (landmarks, water, forests, glaciers or region) */
+  /** OpenStreetMap data is shown (landmarks, water, forests, glaciers, boundaries or region) */
   landmarks: boolean
   /** OpenStreetMap water (sea, lakes, rivers) is drawn: the credit then names it too */
   water?: boolean
@@ -570,6 +570,8 @@ export interface CreditSources {
   forests?: boolean
   /** OpenStreetMap glaciers are drawn */
   glaciers?: boolean
+  /** boundaries of OpenStreetMap are drawn */
+  boundaries?: boolean
   /** the film starts or ends far enough to see the round Earth, drawn with EOX's mosaic (scene/GlobeSurface.tsx) */
   globe?: boolean
   /** the glTF models of the figurines in the film (`scene/modelCredits.ts`); `required`: the licence asks for the credit (CC BY), the others are cited in the end credits and the description only */
@@ -607,12 +609,13 @@ const OSM_PAGE = 'https://www.openstreetmap.org/copyright'
 const OPEN_METEO_PAGE = 'https://open-meteo.com/en/licence'
 
 /** The OpenStreetMap credit, naming the layers drawn: « Repères, eau, forêts et glaciers : © contributeurs OpenStreetMap (ODbL) ». */
-function osmCreditLine({ water, forests, glaciers }: CreditSources): string {
+function osmCreditLine({ water, forests, glaciers, boundaries }: CreditSources): string {
   const layers = [
     t('overlay.draw.credits.layer.landmarks'),
     ...(water ? [t('overlay.draw.credits.layer.water')] : []),
     ...(forests ? [t('overlay.draw.credits.layer.forests')] : []),
     ...(glaciers ? [t('overlay.draw.credits.layer.glaciers')] : []),
+    ...(boundaries ? [t('overlay.draw.credits.layer.boundaries')] : []),
   ]
   return t('overlay.draw.credits.osm', { layers: formatList(layers), source: osmAttribution() })
 }

@@ -35,13 +35,17 @@ import { useRetryStore } from '../state/retry'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { usePlayheadStep } from './playhead'
 import { Icon } from './icons'
-import { LandmarkMap } from './LandmarkMap'
-import type { MapTool } from './LandmarkMap'
+import { deferred } from './deferred'
+import type { MapTab, MapTool } from './LandmarkMap'
 import { InfoTip, PanelSection, SectionLink, SettingRow } from './PanelSection'
 import { formatDistance, formatNumber } from './format'
 import { showToast } from './toast'
 import { Button, Checkbox, Chip, NumberField, Radio, RadioGroup, Select, Slider, Switch, TextField, Tip } from './primitives'
 import { useCoarsePointer } from './primitives/coarse'
+
+// the window of the map, loaded when it first opens
+const LandmarkMap = deferred(() => import('./LandmarkMap').then((m) => m.LandmarkMap))
+const BoundaryTab = deferred(() => import('./BoundaryTab').then((m) => m.BoundaryTab))
 
 /** Type chips shown, in a few words: « Tous », « 7 sur 11 », « Aucun » (places count as their three sizes). */
 function kindsLabel({ kinds, places }: Pick<LandmarkSettings, 'kinds' | 'places'>): string {
@@ -342,6 +346,7 @@ function SelectedLandmark({
  * eye, stop. « Garder les « Toujours » » dismisses all the other landmarks (`dismissedIds`) until « Relancer la recherche »
  * asks OpenStreetMap again; « Tout remettre en auto » / « Tout masquer » for every label; landmarks found later (wider
  * distance, another type) are shown, marked « nouveau » until the user sets a mode again.
+ * The second tab of the window, « Limites », chooses the boundaries drawn on the relief (`BoundaryTab`).
  * Also drives the landmark store, and keeps what is attached to a stop in step when the landmarks of the first track are
  * published again (`followLandmarks`).
  */
@@ -365,6 +370,9 @@ export function LandmarkPanel() {
   const [added, setAdded] = useState<string | null>(null)
   /** the window of the profile and the map, and the landmark selected in it */
   const [mapOpen, setMapOpen] = useState(false)
+  /** the tab of that window, null until it first opens (nothing of it is loaded before) */
+  const [mapTab, setMapTab] = useState<MapTab | null>(null)
+  const boundaries = useAppStore((s) => s.settings.boundaries.length)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // the map's tool and the zone drawn with « Zone » (kept for the session)
   const [tool, setTool] = useState<MapTool>('choose')
@@ -411,6 +419,10 @@ export function LandmarkPanel() {
   const mapItems = ordered.map((r) => ({ landmark: r.landmark, mode: landmarkMode(settings, r.id), fresh: fresh.has(r.id) }))
   const selected = ranked.find((r) => r.id === selectedId)
 
+  const openMap = (tab: MapTab) => {
+    setMapTab(tab)
+    setMapOpen(true)
+  }
   const seek = (atM: number) => setProgress(lengthM > 0 ? atM / lengthM : 0)
   const toggleStop = (row: PlaceRow, name: string, on: boolean) =>
     editFilm(
@@ -450,7 +462,7 @@ export function LandmarkPanel() {
     })
 
   return (
-    <PanelSection title={t('landmarks.title')} summary={on ? t('common.on') : t('common.off')} keys={['landmarks']}>
+    <PanelSection title={t('landmarks.title')} summary={on ? t('common.on') : t('common.off')} keys={['landmarks', 'boundaries']}>
       <Switch id={`${id}-enabled`} checked={on} disabled={bilan} onChange={(next) => setSetting('landmarks', { ...settings, enabled: next })}>
         {t('landmarks.enable')}
       </Switch>
@@ -623,16 +635,24 @@ export function LandmarkPanel() {
       )}
 
       {ranked.length > 0 && (
-        <Button block onClick={() => setMapOpen(true)}>
+        <Button block onClick={() => openMap('labels')}>
           <Icon name="map" size={16} />
           {t('landmarks.map.open')}
         </Button>
       )}
 
-      {ranked.length > 0 && first && (
+      <Button block onClick={() => openMap('boundaries')}>
+        <Icon name="map" size={16} />
+        {boundaries > 0 ? t('landmarks.boundary.openCount', { count: boundaries }) : t('landmarks.boundary.open')}
+      </Button>
+
+      {mapTab && (
         <LandmarkMap
           open={mapOpen}
           onClose={() => setMapOpen(false)}
+          tab={mapTab}
+          onTab={setMapTab}
+          boundaries={<BoundaryTab track={first} progress={progress} />}
           track={first}
           items={mapItems}
           maxDistanceM={settings.maxDistanceM}

@@ -217,8 +217,8 @@ it, know at what time you will pass each point, where the sun will be and what t
 - **Rows** (`LandmarkPanel`, Carte tab): the panel lists the points of interest (`film.pois`, by position, `poiStopAtM`);
   the OSM landmarks of the film track (shown and hidden, climbs are not listed or labelled) are chosen in a window, never in
   a narrow scrolling list (long names stay whole).
-- **Window of the map** (« Choisir sur la carte et le profil », `LandmarkMap` in `src/ui/LandmarkMap.tsx`, a `Modal`):
-  the altitude profile of the film track (`elevationProfile`; a click seeks the flyover, `setProgress`) and a map of the
+- **Window of the map** (`LandmarkMap` in `src/ui/LandmarkMap.tsx`, a `Modal` in its own chunk) has two tabs: « Étiquettes »
+  (« Choisir sur la carte et le profil ») and « Limites » (see "Boundaries"). « Étiquettes » shows the altitude profile of the film track (`elevationProfile`; a click seeks the flyover, `setProgress`) and a map of the
   track with a marker per landmark listed (`mapItems`, along the track). A marker is a button on both (profile: at the
   elevation of the track under it; map: at its lon/lat); its look is its mode (filled accent « Toujours », filled « Auto »,
   dashed ring « Jamais »); a click on one in either selects it (`selectedId`, local state of the panel), and `SelectedLandmark`
@@ -325,6 +325,22 @@ it, know at what time you will pass each point, where the sun will be and what t
   water) when it has no name, and named `natural=spring`), off by default for the film and the labels; an old project
   receives the type through `withLandmarkDefaults`.
 
+
+## Boundaries
+
+- **Model** (`src/osm/boundaries.ts`): `settings.boundaries`, at most 8 (`MAX_BOUNDARIES`) of at most 1,000 points
+  (`MAX_BOUNDARY_POINTS`), geometry included: the film plays and exports the same offline. They belong to the outing: a
+  preset neither saves nor changes them. A ninth is refused with a message.
+- **Sources** (`src/osm/boundarySearch.ts`, loaded with the tab): one Overpass query for every boundary that crosses the box
+  of the track widened by 20 km (`admin_level` 2, 4 and 6, national parks, protected areas; `out geom` cut to that box);
+  when Overpass fails, or is late by 10 s (the full list replaces it), Nominatim `reverse` at zooms 3, 5 and 8 (country, region, department at the middle of the track: no
+  parks, no neighbours, and the tab says so); « Chercher une limite » is one Nominatim `search` per click; a file is GeoJSON,
+  or GPX and KML through the parsers of `src/import/` (`parseKml` with `outlines` reads the polygons too). Same clients,
+  queue and 30-day cache as the landmarks.
+- **What is kept** (`fitLines`): the ways joined end to end (`stitchRings`), cut at the edge of the box, simplified to 5 m
+  then twice as much until the points fit; when even that is too many (hundreds of islands), the smallest parts go.
+- **Tab** (`src/ui/BoundaryTab.tsx`): the same `TileMap` as the landmarks, with lines. A click takes the nearest line within
+  10 px, and where several run together the widest kind (`lineAt`); the list tells them apart. Drawing: `docs/architecture/track.md`.
 
 ## OpenStreetMap landmarks
 
