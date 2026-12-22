@@ -4,12 +4,12 @@ import sampleGpx from '../import/__fixtures__/tour-du-mont-blanc-j1.gpx?raw'
 import { parseGpx } from '../import/gpx'
 import { trackLegend } from '../flyover/trackColor'
 import { OPEN_METEO_SHORT, overlayFrameAt, prepareOverlayTrack, recordedAtProgress } from './data'
+import { drawOverlay } from './compose'
 import {
   SAFE_MARGIN,
   cardOpacityAt,
   cardStats,
   counterText,
-  drawOverlay,
   drawValueTag,
   endCardOpacity,
   endCardOpacityOf,
