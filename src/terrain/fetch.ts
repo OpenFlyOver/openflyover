@@ -175,7 +175,7 @@ export const TILE_HEDGE_MIN_MS = 500
 const HEDGE_FACTOR = 4
 export const TILE_HEDGE_MAX_MS = 2_000
 /**
- * On a mobile network (`DeviceBudget.mobileNetwork`) answers take longer and a second request adds load to a thin link:
+ * On a mobile network (`onMobileNetwork`) answers take longer and a second request adds load to a thin link:
  * a higher floor and ceiling, and the ceiling for a server that has not answered yet (nothing says what is late).
  */
 export const MOBILE_HEDGE_MIN_MS = 1_500
@@ -185,8 +185,22 @@ const ANSWERS_KEPT = 31
 /** last answer times of each server (ms), oldest first */
 const answerTimes = new Map<string, number[]>()
 
+type ConnectionScope = { navigator?: { connection?: { type?: string } } }
+
+/**
+ * Whether the device is on a mobile network now. Android Chrome tells (`navigator.connection.type`): a phone on Wi-Fi
+ * then gets the short waits of a desktop. Elsewhere (Safari, desktop browsers) nothing tells, and a phone is taken to be
+ * on a mobile network (`DeviceBudget.mobileNetwork`).
+ */
+export function onMobileNetwork(scope: ConnectionScope = globalThis as ConnectionScope): boolean {
+  const type = scope.navigator?.connection?.type
+  if (type === 'cellular') return true
+  if (type === 'wifi' || type === 'ethernet') return false
+  return deviceBudget().mobileNetwork
+}
+
 /** How long a request to `url` waits for its answer before it is asked a second time. */
-export function hedgeDelayMs(url: string, mobile = deviceBudget().mobileNetwork): number {
+export function hedgeDelayMs(url: string, mobile = onMobileNetwork()): number {
   const min = mobile ? MOBILE_HEDGE_MIN_MS : TILE_HEDGE_MIN_MS
   const max = mobile ? MOBILE_HEDGE_MAX_MS : TILE_HEDGE_MAX_MS
   const times = answerTimes.get(hostOf(url))

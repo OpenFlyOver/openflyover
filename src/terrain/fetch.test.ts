@@ -13,6 +13,7 @@ import {
   downloadTile,
   fetchTileBlob,
   hedgeDelayMs,
+  onMobileNetwork,
   resetAnswerTimes,
   setStoredTileReader,
 } from './fetch'
@@ -694,5 +695,19 @@ describe('fetchBlob', () => {
     void fetcher.fetchBlob('https://tiles.test/c.png').catch(() => {})
     expect(pending.map((p) => p.url)).toEqual(['https://tiles.test/a.png', 'https://tiles.test/b.png'])
     fetcher.clear()
+  })
+})
+
+describe('onMobileNetwork', () => {
+  it('follows the network the browser reports, whatever the device', () => {
+    expect(onMobileNetwork({ navigator: { connection: { type: 'cellular' } } })).toBe(true)
+    expect(onMobileNetwork({ navigator: { connection: { type: 'wifi' } } })).toBe(false)
+    expect(onMobileNetwork({ navigator: { connection: { type: 'ethernet' } } })).toBe(false)
+  })
+
+  it('falls back to the kind of device when the browser does not tell', () => {
+    // the tests run as a desktop
+    expect(onMobileNetwork({ navigator: {} })).toBe(false)
+    expect(onMobileNetwork({ navigator: { connection: { type: 'unknown' } } })).toBe(false)
   })
 })
