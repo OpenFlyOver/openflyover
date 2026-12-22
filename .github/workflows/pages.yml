@@ -25,6 +25,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # master can hold a merge that was green on a branch behind it, or a direct push: the site is not published
+      # with a failing test (the build below checks the types)
+      - run: npm test
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
