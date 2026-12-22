@@ -103,6 +103,39 @@ function serviceWorker(): Plugin {
 }
 
 /**
+ * Content-Security-Policy of the official website, as a `<meta>` of the built page: GitHub Pages sends no header of
+ * ours, and without a policy any script that got into the page could read what the app keeps in `localStorage` (the
+ * Strava application's secret and tokens). Only with `SITE_CSP=1` (pages.yml): a `<meta>` would block the inline
+ * scripts of `npm run dev`, the desktop app has its own policy (Tauri adds to it), and a self-hosted site may use
+ * other map servers (docs/deploying.md). The hosts are those of the desktop policy (`src-tauri/tauri.conf.json`, the
+ * one list to keep up to date) without its `ipc:` entries; `script-src` also gets the hash of each inline script of
+ * the page and `'wasm-unsafe-eval'` (the decoder of the 3D models is WebAssembly).
+ */
+function siteCsp(): Plugin {
+  return {
+    name: 'openflyover-site-csp',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const tauri = JSON.parse(readFileSync(new URL('./src-tauri/tauri.conf.json', import.meta.url), 'utf8')) as {
+          app: { security: { csp: Record<string, string> } }
+        }
+        const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`)
+        const policy = Object.entries(tauri.app.security.csp)
+          .map(([directive, sources]) => {
+            if (directive === 'script-src') return `${directive} ${sources} 'wasm-unsafe-eval' ${hashes.join(' ')}`
+            if (directive === 'connect-src') return `${directive} ${sources.replace(/ (ipc:|http:\/\/ipc\.localhost)(?= )/g, '')}`
+            return `${directive} ${sources}`
+          })
+          .join('; ')
+        return { html, tags: [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head' }] }
+      },
+    },
+  }
+}
+
+/**
  * Dev proxy for tile sources that do not send CORS headers.
  * A source whose `urlTemplate` starts with `/tiles/<id>/` is rewritten to the upstream below.
  * Keep this list in sync with src/terrain/sources.ts.
@@ -133,7 +166,7 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
   // GitHub Pages serves the site under /openflyover/ (pages.yml); '/' everywhere else, desktop app included
   base: process.env.BASE_PATH ?? '/',
-  plugins: [react(), tailwindcss(), atmosphereAssets(), serviceWorker()],
+  plugins: [react(), tailwindcss(), atmosphereAssets(), serviceWorker(), ...(process.env.SITE_CSP === '1' ? [siteCsp()] : [])],
   // src-tauri/target (Rust build of the desktop app) is not watched
   server: { port: 5173, proxy, watch: { ignored: ['**/src-tauri/**'] } },
   // the terrain workers are module workers (`type: 'module'`, terrain/tileWorker.ts)
