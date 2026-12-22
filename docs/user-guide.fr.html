@@ -1191,7 +1191,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
-    <li>La zone de lecture n’est pas enregistrée dans le projet et ne change pas l’export. Glissez ses extrémités pour la déplacer.</li>
+    <li>La zone de lecture n’est pas enregistrée dans le projet. Elle ne change l’export que si vous cochez « Seulement la zone de lecture » dans le panneau d’export. Glissez ses extrémités pour la déplacer.</li>
     <li>Les textes, photos et vidéos non attachés gardent leur place sur l’itinéraire quand la vitesse, un arrêt ou la durée changent.</li>
   </ul>
   <h3 class="sub">Faire varier un réglage pendant le film</h3>
@@ -1423,6 +1423,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
           <tr><td>« Normaliser le volume »</td><td>Règle le volume à −14 LUFS (web), −16 ou −23 LUFS (télévision), sans dépasser −1 dB en crête.</td></tr>
           <tr><td>« Modèle du nom de fichier »</td><td>Par exemple <code>{project}-{format}-{resolution}</code>. Variables : <code>{project}</code>, <code>{track}</code>, <code>{format}</code>, <code>{resolution}</code>, <code>{fps}</code>, <code>{date}</code>.</td></tr>
           <tr><td>« Copier les crédits »</td><td>Copie les crédits et leurs liens, à coller dans la description de la vidéo.</td></tr>
+          <tr><td>« Seulement la zone de lecture »</td><td>Visible quand une zone de lecture est posée (<kbd>I</kbd> et <kbd>O</kbd>). Cochée, l’export ne contient que cet extrait, avec le son qui lui correspond, sans les images fixes du début et de la fin. Fichier « … extrait ».</td></tr>
           <tr><td>« Brouillon rapide »</td><td>Le film entier en 360p, 15 images par seconde et qualité « Standard », vite prêt, pour vérifier le cadrage, le rythme et les textes. Fichier « … brouillon », vos réglages ne changent pas.</td></tr>
         </tbody>
       </table>

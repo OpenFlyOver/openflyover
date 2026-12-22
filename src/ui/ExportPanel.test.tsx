@@ -108,6 +108,18 @@ describe('ExportPanel, « Vidéo »: what each output sets', () => {
     expect(video().textContent).not.toContain('pour vérifier le cadrage')
   })
 
+  it('« Seulement la zone de lecture » is offered only while the timeline has a work area', async () => {
+    const box = (host: HTMLElement) => [...host.querySelectorAll('label')].find((l) => l.textContent?.startsWith('Seulement la zone de lecture'))
+    const { host } = await mount()
+    expect(box(host)).toBeUndefined()
+    // an area shorter than the minimum is no area (`clampWorkArea`)
+    await act(async () => useAppStore.getState().setWorkArea({ inS: 2, outS: 2.1 }))
+    expect(box(host)).toBeUndefined()
+    await act(async () => useAppStore.getState().setWorkArea({ inS: 2, outS: 6 }))
+    expect(box(host)?.textContent).toBe('Seulement la zone de lecture (0:02 – 0:06)')
+    await act(async () => useAppStore.getState().setWorkArea(null))
+  })
+
   it('without any video encoder, hides « Encodage » and keeps the alert', async () => {
     device.videoEncoder = null
     const { video } = await mount()

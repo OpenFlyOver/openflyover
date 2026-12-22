@@ -62,6 +62,7 @@ import {
   chooseVideoDestination,
   draftRequest,
   isExportBusy,
+  extractBaseName,
   overlayBaseName,
   useExportStore,
   videoFileName,
@@ -76,6 +77,8 @@ import { creditsDescription } from '../overlay/data'
 import { currentCreditSources } from '../overlay/exportOverlay'
 import { startPoster } from '../poster/export'
 import { PosterPanel } from '../poster/PosterPanel'
+import { formatFilmTime } from '../film/timeline'
+import { clampWorkArea } from '../film/workArea'
 import { useFilmClock } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
@@ -334,6 +337,17 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
   const id = useId()
   /** « Habillage seul »: the overlay alone, transparent WebM to lay over one's own footage */
   const [overlayOnly, setOverlayOnly] = useState(false)
+  /**
+   * « Seulement la zone de lecture »: the film between the in and out points of the timeline (I and O), without the
+   * frames held at its ends. Offered while a work area is set; never on by itself, the area being first a way to watch
+   * one stretch in a loop.
+   */
+  const workArea = clampWorkArea(
+    useAppStore((s) => s.workArea),
+    durationS,
+  )
+  const [extractOnly, setExtractOnly] = useState(false)
+  const extract = extractOnly && workArea ? { fromS: workArea.inS, toS: workArea.outS } : undefined
   /** « Séquence d'images PNG »: one PNG per frame in a folder, no sound, instead of a video */
   const [sequence, setSequence] = useState(false)
   // what the output ignores: a PNG sequence is not encoded, neither it nor the overlay alone has sound
@@ -356,9 +370,10 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
   const totalFrames = buildFrameSchedule({
     durationS,
     fps: video.fps,
-    // a PNG sequence holds no frame at the ends (`start`)
-    holdStartS: pngSequence ? 0 : EXPORT_HOLD_START_S,
-    holdEndS: pngSequence ? 0 : EXPORT_HOLD_END_S,
+    // a PNG sequence or an extract holds no frame at the ends (`start`)
+    holdStartS: pngSequence || extract ? 0 : EXPORT_HOLD_START_S,
+    holdEndS: pngSequence || extract ? 0 : EXPORT_HOLD_END_S,
+    window: extract,
   }).length
   // the time of the film at the speed of the last one rendered (this session's, else the history's): known before the first film of a session
   const measuredRate = useExportStore((s) => s.secondsPerMegapixel)
@@ -462,7 +477,8 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       },
       trackName,
     )
-    const baseName = overlayOnly ? overlayBaseName(named) : named
+    const whole = overlayOnly ? overlayBaseName(named) : named
+    const baseName = extract ? extractBaseName(whole) : whole
     if (asSequence) {
       // the folder is asked now (the browser's picker needs this click); the frames go straight into it, without the holds
       void pickFolder(getPlatform().capabilities).then((folder) => {
@@ -477,7 +493,8 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
           progressAt: pacing.progressAtTime,
           holdStartS: 0,
           holdEndS: 0,
-          baseName: named,
+          window: extract,
+          baseName: extract ? extractBaseName(named) : named,
           sequence: { folder },
         })
       })
@@ -491,11 +508,13 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       encoding,
       durationS,
       progressAt: pacing.progressAtTime,
-      holdStartS: EXPORT_HOLD_START_S,
-      holdEndS: EXPORT_HOLD_END_S,
+      holdStartS: extract ? 0 : EXPORT_HOLD_START_S,
+      holdEndS: extract ? 0 : EXPORT_HOLD_END_S,
+      window: extract,
       baseName,
       overlayOnly,
-      resumeStored: options?.resume === true,
+      // an extract keeps no frame to resume, and never takes up the stored frames of the whole film
+      resumeStored: options?.resume === true && !extract,
     }
     // « Réessayer » after a failed draft makes a draft again
     lastDraft.current = options?.draft === true
@@ -895,6 +914,12 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
               })
             : t('export.panel.noCodecChosen', { codec: CODEC_CHOICE_LABELS[video.codec], width: formatNumber(width), height: formatNumber(height) })}
         </p>
+      )}
+
+      {workArea && (
+        <Checkbox checked={extractOnly} disabled={busy} onChange={setExtractOnly}>
+          {t('export.panel.extractOnly', { from: formatFilmTime(workArea.inS), to: formatFilmTime(workArea.outS) })}
+        </Checkbox>
       )}
 
       {!busy && (

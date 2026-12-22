@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **Export an extract of the film**: with a play area set on the timeline (keys I and O), the export panel offers
+  « Seulement la zone de lecture ». The film is made between the two points only, with the sound that goes with it.
+
 ## 1.5.0 (December 2026)
 
 - **A KMZ file that lies about its size is refused early**: the KML inside is read up to 64 MB and no further, where a

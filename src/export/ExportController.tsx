@@ -667,21 +667,28 @@ async function openEncoder(
 ) {
   const { request, deps, schedule, noEncoding, width, height, fps, isCanceled, timings } = env
   const { live } = driver
-  // the soundtrack from the first frame: film time 0 comes after the frames held at the start
+  // the soundtrack from the first frame: film time 0 comes after the frames held at the start; an extract
+  // (`request.window`) starts at the film time of its first frame instead
   // an image sequence has no sound
   const audio =
     request.sequence || request.probe
       ? null
       : await within(
-          filmSoundtrack(settings.film, Math.round(request.holdStartS * fps) / fps, schedule.length / fps, request.encoding?.loudnessLufs ?? null),
+          filmSoundtrack(
+            settings.film,
+            Math.round(request.holdStartS * fps) / fps,
+            schedule.length / fps,
+            request.encoding?.loudnessLufs ?? null,
+            request.window ? (env.times[0] ?? 0) : 0,
+          ),
           STEP_LIMIT_MS.soundtrack,
           () => t('export.controller.stalledSound'),
           isCanceled,
         )
   if (isCanceled()) throw new ExportCanceledError()
   // the web video export keeps its packets on the device; where the browser has no storage for it, nothing is kept
-  // a draft keeps nothing: it would replace the final film's frames kept to resume
-  if (!noEncoding && !request.sequence && !request.probe && !request.draft && getPlatform().capabilities.videoEncoder === 'webcodecs') {
+  // a draft or an extract keeps nothing: it would replace the final film's frames kept to resume
+  if (!noEncoding && !request.sequence && !request.probe && !request.draft && !request.window && getPlatform().capabilities.videoEncoder === 'webcodecs') {
     // storage that does not answer: the export goes on, without being resumable
     const begin = async (): Promise<ResumeRun | null> => {
       const storage = await openStorage()

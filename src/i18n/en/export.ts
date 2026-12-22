@@ -233,6 +233,7 @@ const messages: Messages['export'] = {
   'panel.exportOverlay': 'Export the overlay',
   'panel.exportVideo': 'Export the video',
   'panel.draft': 'Quick draft',
+  'panel.extractOnly': 'Only the work area ({from} – {to})',
   'panel.draftHint': 'Quick draft: the whole film in a small, rough image, to check the framing, the pacing and the texts.',
   'panel.progressAria': 'Export progress',
   'panel.preparing': 'Preparing…',

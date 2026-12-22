@@ -237,6 +237,7 @@ const messages: Messages['export'] = {
   'panel.exportOverlay': 'Overlay exportieren',
   'panel.exportVideo': 'Video exportieren',
   'panel.draft': 'Schneller Entwurf',
+  'panel.extractOnly': 'Nur den Wiedergabebereich ({from} – {to})',
   'panel.draftHint': 'Schneller Entwurf: der ganze Film in kleinem, grobem Bild, um Bildausschnitt, Rhythmus und Texte zu prüfen.',
   'panel.progressAria': 'Exportfortschritt',
   'panel.preparing': 'Vorbereitung…',

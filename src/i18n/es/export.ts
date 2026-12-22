@@ -238,6 +238,7 @@ const messages: Messages['export'] = {
   'panel.exportOverlay': 'Exportar los gráficos',
   'panel.exportVideo': 'Exportar el vídeo',
   'panel.draft': 'Borrador rápido',
+  'panel.extractOnly': 'Solo la zona de reproducción ({from} – {to})',
   'panel.draftHint': 'Borrador rápido: la película entera en imagen pequeña y tosca, para comprobar el encuadre, el ritmo y los textos.',
   'panel.progressAria': 'Progreso de la exportación',
   'panel.preparing': 'Preparando…',

@@ -231,6 +231,7 @@ export default {
   'panel.exportOverlay': "Exporter l'habillage",
   'panel.exportVideo': 'Exporter la vidéo',
   'panel.draft': 'Brouillon rapide',
+  'panel.extractOnly': 'Seulement la zone de lecture ({from} – {to})',
   'panel.draftHint': 'Brouillon rapide : le film entier en petite image au rendu grossier, pour vérifier le cadrage, le rythme et les textes.',
   'panel.progressAria': "Progression de l'export",
   'panel.preparing': 'Préparation…',
