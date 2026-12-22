@@ -355,8 +355,15 @@ it, know at what time you will pass each point, where the sun will be and what t
   `OsmFeature.area`, with the raw `population` tag). The `around:` form on a
   polyline exceeds the public server's timeout; the distance to the track is computed locally, so changing the types or the
   distance never triggers a new request. Queue (one request at a time, kept at one on purpose: `docs/sources.md`; first come first served, except `urgent` queries (the region's) which go before the ones still waiting; `onStart` tells a caller when its request is really sent), memory cache (the 32 most recently used, `MEMORY_CACHE_ENTRIES`) +
-  `getPlatform().storage` for 30 days per request fingerprint, one retry on 429 / 502 / 503 / 504 (`Retry-After`, otherwise 15 s) then the other instance; a 200 response carrying an
-  error `remark` (timeout exceeded) is read as a 504 (`overpassElements`): same retry, then the next endpoint. Each fetch, body included, is aborted after `QUERY_TIMEOUT_S` + 10 s (a server that never answers, or a stalled body, no longer holds the queue; the next endpoint is tried). The persistent cache keeps under `MAX_CACHE_TOTAL_CHARS` (oldest entries dropped first), and `keyValueStore` drops the `openflyover.osm.` entries when a write of another key is refused (`EVICTABLE_KEY_PREFIX`).
+  `getPlatform().storage` for 30 days per request fingerprint, at most two requests to a server for one query. Each fetch, body included, is aborted after `QUERY_TIMEOUT_S` + 10 s (a server that never answers, or a stalled body, no longer holds the queue). The persistent cache keeps under `MAX_CACHE_TOTAL_CHARS` (oldest entries dropped first), and `keyValueStore` drops the `openflyover.osm.` entries when a write of another key is refused (`EVICTABLE_KEY_PREFIX`).
+- **When a server fails** (`runOverpassQuery`): the next one of `OVERPASS_ENDPOINTS` is asked at once.
+  - Busy (429 / 502 / 503 / 504, or a 200 whose `remark` reports a runtime error, read as a 504 by `overpassElements`): asked once more after
+    the others, not before its `Retry-After` (otherwise 15 s). For 5 minutes (`SERVER_REST_MS`) the following queries ask it last.
+  - No answer (network error, time limit), an answer that is not JSON (a server whose database is down sends a web page with a 200), or another
+    HTTP error: not asked again by this query, and left out of the following ones for 5 minutes, unless no server answers.
+  - 400: final, the query itself is refused.
+  - The backup server that answered goes first for an hour (`PREFERRED_SERVER_TTL_MS`), in the next sessions too (`openflyover.osm.server` in
+    the storage); then the order of the list again.
 - **Pure post-processing** (`src/osm/landmarks.ts`): projection onto the path → distance and offset, filter by type and distance
   (`settings.landmarks`, default summits + passes + huts + lakes + places (cities, villages, hamlets) within 1.5 km;
   `settings.landmarks.places { city, village, hamlet }` filters the places, « Villes » = city + town), elevation from `ele`

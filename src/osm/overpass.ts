@@ -7,8 +7,8 @@
  *
  * Usage policy: one request at a time (the public server grants two slots per address and answers 429 beyond: running
  * two of ours would take both, and the retry logic would then fail more often than the queue costs; docs/sources.md),
- * cached in memory and in the platform storage (at most `MAX_CACHE_TOTAL_CHARS` in all, oldest dropped first), one retry on a
- * busy answer (429 / 502 / 503 / 504, or a 200 whose `remark` says the query failed) then the next of `OVERPASS_ENDPOINTS`.
+ * cached in memory and in the platform storage (at most `MAX_CACHE_TOTAL_CHARS` in all, oldest dropped first), at most
+ * two requests to a server for one query, the servers of `OVERPASS_ENDPOINTS` in turn (`runOverpassQuery`).
  * The POST body is form-encoded so the browser sends a "simple" CORS request: overpass-api.de answers the OPTIONS preflight with 406.
  */
 import { cyrb53 } from '../core/math'
@@ -31,9 +31,13 @@ export const MAX_BOX_SPAN_M = 40_000
 const SIMPLIFY_TOLERANCE_M = 200
 /** Server-side time limit of the query (seconds). */
 export const QUERY_TIMEOUT_S = 60
-/** Wait before retrying a busy server when it sends no Retry-After (milliseconds). */
+/** How long a failure counts: the server is not asked (no answer), or asked after the others (busy) (milliseconds). */
+export const SERVER_REST_MS = 5 * 60_000
+/** The backup server that answered goes first this long; then the order of `OVERPASS_ENDPOINTS` again (milliseconds). */
+export const PREFERRED_SERVER_TTL_MS = 3600 * 1000
+/** Wait before asking a busy server again when it sends no Retry-After (milliseconds). */
 export const BUSY_RETRY_DELAY_MS = 15_000
-/** HTTP statuses of a busy server: retried, then the next endpoint (a full overpass-api.de answers 502). */
+/** HTTP statuses of a busy server: asked once more, after the others (a full overpass-api.de answers 502). */
 export const BUSY_STATUSES: readonly number[] = [429, 502, 503, 504]
 /** A result serialised beyond this many characters is not written to the persistent cache (it would evict the others). */
 export const MAX_CACHE_ENTRY_CHARS = 1_500_000
@@ -43,6 +47,8 @@ export const MAX_CACHE_TOTAL_CHARS = 3_000_000
 export const CACHE_TTL_MS = 30 * 24 * 3600 * 1000
 
 const CACHE_PREFIX = 'openflyover.osm.v1.'
+/** Where the preferred server is kept (`{ url, t }`): not under `CACHE_PREFIX`, it is no cached answer. */
+const PREFERRED_KEY = 'openflyover.osm.server'
 
 export type OsmKind = 'peak' | 'pass' | 'hut' | 'lake' | 'waterfall' | 'place' | 'viewpoint' | 'glacier' | 'waterPoint'
 
@@ -340,10 +346,77 @@ function retryAfterMs(response: Response): number {
   return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 120) * 1000 : BUSY_RETRY_DELAY_MS
 }
 
+/** The servers that failed lately: until when it counts, and whether they were only busy. */
+const failures = new Map<string, { until: number; busy: boolean }>()
+/** The backup server that answered last, and since when it goes first; undefined: not read from the storage yet. */
+let preferred: { url: string; t: number } | null | undefined
+
+/** The server to ask first if the storage or this session knows one that works, null for the usual order. */
+function preferredUrl(deps: OverpassDeps): string | null {
+  if (preferred === undefined) {
+    try {
+      preferred = JSON.parse(deps.storage?.get(PREFERRED_KEY) ?? 'null') as typeof preferred
+    } catch {
+      preferred = null
+    }
+  }
+  return preferred && deps.now() - preferred.t < PREFERRED_SERVER_TTL_MS ? preferred.url : null
+}
+
 /**
- * POST `query` to the endpoints in turn: a busy answer (429, 502, 503, 504: a full server answers 502 too) is
- * retried once on the same endpoint after the Retry-After delay (else `BUSY_RETRY_DELAY_MS`), then the next
- * endpoint is tried; a network error moves to the next endpoint at once. Other HTTP errors are final.
+ * The endpoints to ask, in order: the one that works first, the busy ones last, those that did not answer left out
+ * (unless none did: all are asked then).
+ */
+function endpointOrder(endpoints: readonly string[], deps: OverpassDeps): string[] {
+  const first = preferredUrl(deps)
+  const rank = (url: string) => {
+    const failure = failures.get(url)
+    return !failure || failure.until <= deps.now() ? 0 : failure.busy ? 1 : 2
+  }
+  const order = [...endpoints].sort((a, b) => rank(a) - rank(b) || Number(b === first) - Number(a === first))
+  const answering = order.filter((url) => rank(url) < 2)
+  return answering.length > 0 ? answering : order
+}
+
+/** `url` answered: it goes first from now on (nothing to keep when it is the first of the list anyway). */
+function preferEndpoint(url: string, endpoints: readonly string[], deps: OverpassDeps): void {
+  failures.delete(url)
+  if (url === preferredUrl(deps)) return
+  if (url !== endpoints[0]) {
+    preferred = { url, t: deps.now() }
+    deps.storage?.set(PREFERRED_KEY, JSON.stringify(preferred))
+  } else if (preferred) {
+    preferred = null
+    deps.storage?.remove(PREFERRED_KEY)
+  }
+}
+
+/**
+ * One POST of `query`. A server that never answers must not hold the queue for ever: it is cut a little after the
+ * server's own time limit, over the body as well (a stalled body would freeze the queue).
+ */
+async function post(url: string, query: string, signal: AbortSignal | undefined, deps: OverpassDeps): Promise<{ response: Response; body: unknown }> {
+  const hung = new AbortController()
+  const timer = setTimeout(() => hung.abort(), QUERY_TIMEOUT_S * 1000 + 10_000)
+  const onAbort = () => hung.abort()
+  signal?.addEventListener('abort', onAbort, { once: true })
+  try {
+    const response = await deps.fetch(url, { method: 'POST', body: new URLSearchParams({ data: query }), signal: hung.signal })
+    return { response, body: response.ok ? await response.json() : null }
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', onAbort)
+  }
+}
+
+const isBusy = (e: unknown): boolean => e instanceof OverpassError && BUSY_STATUSES.includes(e.status)
+
+/**
+ * POST `query` to the endpoints in turn (`endpointOrder`), one at a time, until one answers. When a server fails
+ * (network error, no answer in time, not JSON, HTTP error) the next one is asked at once, and the following queries leave
+ * it out for `SERVER_REST_MS`; the busy ones (`BUSY_STATUSES`, or a 200 whose `remark` says the query failed) are asked
+ * once more after the others, not before their Retry-After (else `BUSY_RETRY_DELAY_MS`). A 400 is final: the query is
+ * refused, the server is not at fault.
  */
 export async function runOverpassQuery<T = OsmFeature[]>(
   query: string,
@@ -353,43 +426,35 @@ export async function runOverpassQuery<T = OsmFeature[]>(
   parse: (json: unknown) => T = parseOverpass as unknown as (json: unknown) => T,
 ): Promise<T> {
   let lastError: unknown = new OverpassError(t('landmarks.overpass.noServer'), 0)
-  for (const endpoint of endpoints) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+  // the loop also goes through the second turns added on the way
+  const turns = endpointOrder(endpoints, deps).map((url) => ({ url, notBefore: 0, again: false }))
+  for (const { url, notBefore, again } of turns) {
+    const wait = notBefore - deps.now()
+    if (wait > 0) await deps.sleep(wait, signal)
+    if (signal?.aborted) throw abortError()
+    let answer: Awaited<ReturnType<typeof post>> | undefined
+    try {
+      answer = await post(url, query, signal, deps)
+    } catch (e) {
       if (signal?.aborted) throw abortError()
-      let response: Response
-      let body: unknown
-      // a server that never answers must not hold the queue for ever: a little longer than the server's own timeout,
-      // over the body as well (a stalled body would freeze the queue)
-      const hung = new AbortController()
-      const timer = setTimeout(() => hung.abort(), QUERY_TIMEOUT_S * 1000 + 10_000)
-      const onAbort = () => hung.abort()
-      signal?.addEventListener('abort', onAbort, { once: true })
-      try {
-        response = await deps.fetch(endpoint, { method: 'POST', body: new URLSearchParams({ data: query }), signal: hung.signal })
-        if (response.ok) body = await response.json()
-      } catch (e) {
-        if (signal?.aborted) throw abortError()
-        lastError = e
-        break
-      } finally {
-        clearTimeout(timer)
-        signal?.removeEventListener('abort', onAbort)
-      }
-      if (response.ok) {
-        try {
-          return parse(body)
-        } catch (e) {
-          // « 200 + remark: runtime error »: like a busy server (retry, then the next endpoint)
-          if (!(e instanceof OverpassError) || !BUSY_STATUSES.includes(e.status)) throw e
-          lastError = e
-          if (attempt === 0) await deps.sleep(BUSY_RETRY_DELAY_MS, signal)
-          continue
-        }
-      }
-      lastError = new OverpassError(`HTTP ${response.status}`, response.status)
-      if (!BUSY_STATUSES.includes(response.status)) throw lastError
-      if (attempt === 0) await deps.sleep(retryAfterMs(response), signal)
+      lastError = e
     }
+    if (answer?.response.ok) {
+      try {
+        const result = parse(answer.body)
+        preferEndpoint(url, endpoints, deps)
+        return result
+      } catch (e) {
+        if (!isBusy(e)) throw e
+        lastError = e
+      }
+    } else if (answer) {
+      lastError = new OverpassError(`HTTP ${answer.response.status}`, answer.response.status)
+      if (answer.response.status === 400) throw lastError
+    }
+    const busy = isBusy(lastError)
+    failures.set(url, { until: deps.now() + SERVER_REST_MS, busy })
+    if (answer && busy && !again) turns.push({ url, notBefore: deps.now() + retryAfterMs(answer.response), again: true })
   }
   throw lastError
 }
@@ -610,8 +675,10 @@ export function sharedOverpassQuery<T>(
   })
 }
 
-/** Forget the memory cache and the queue (tests). */
+/** Forget the memory cache, the queue and what is known of the servers (tests). */
 export function clearOverpassMemoryCache(): void {
+  failures.clear()
+  preferred = undefined
   shared.clear()
   memoryCache.clear()
   pending.clear()
