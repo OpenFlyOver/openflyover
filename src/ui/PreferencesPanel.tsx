@@ -9,6 +9,7 @@ import { PanelSection } from './PanelSection'
 import { setPreferences, usePreferences } from './preferences'
 import { PREVIEW_QUALITIES, UI_MODES } from './shell'
 import type { PreviewQuality } from './shell'
+import { usePhone, usePhoneAny } from './shellEnv'
 import { usePreviewMeasure } from '../scene/previewQuality'
 import { Button, Chip, ColorField, Radio, RadioGroup, Switch } from './primitives'
 
@@ -154,6 +155,8 @@ function Chips<K extends string>({
  */
 export function PreferencesPanel() {
   const t = useT()
+  const phone = usePhone()
+  const phoneAny = usePhoneAny()
   const prefs = usePreferences()
   const measuredSlow = usePreviewMeasure((s) => s.rung > 0)
 
@@ -186,14 +189,17 @@ export function PreferencesPanel() {
         <p className="type-hint">{t(`shell.mode.${prefs.uiMode}.hint`)}</p>
         <p className="type-hint">{t('shell.mode.settingsHint')}</p>
       </PanelSection>
-      <PanelSection title={t('settings.preferences.appearance.title')} summary={THEME_LABELS[appearance.theme]}>
-        <Choice
-          legend={t('settings.preferences.appearance.theme')}
-          labels={THEME_LABELS}
-          keys={THEMES}
-          value={appearance.theme}
-          onChange={(theme) => setAppearance({ theme })}
-        />
+      <PanelSection title={t('settings.preferences.appearance.title')} summary={phoneAny ? undefined : THEME_LABELS[appearance.theme]}>
+        {/* a phone is dark in both themes (`dark-roles` in theme.css) */}
+        {!phoneAny && (
+          <Choice
+            legend={t('settings.preferences.appearance.theme')}
+            labels={THEME_LABELS}
+            keys={THEMES}
+            value={appearance.theme}
+            onChange={(theme) => setAppearance({ theme })}
+          />
+        )}
         <AppearanceColor
           label={t('settings.preferences.appearance.accent')}
           presets={ACCENT_PRESETS}
@@ -215,10 +221,15 @@ export function PreferencesPanel() {
         </Button>
       </PanelSection>
       <PanelSection title={t('settings.preferences.timeline.title')}>
-        <Switch checked={prefs.timelineClock} onChange={(on) => setPreferences({ timelineClock: on })}>
-          {t('settings.preferences.timeline.clock')}
-        </Switch>
-        <p className="type-hint">{t('settings.preferences.timeline.clockHint')}</p>
+        {/* the transport row of a portrait phone has no room for the recorded time */}
+        {!phone && (
+          <>
+            <Switch checked={prefs.timelineClock} onChange={(on) => setPreferences({ timelineClock: on })}>
+              {t('settings.preferences.timeline.clock')}
+            </Switch>
+            <p className="type-hint">{t('settings.preferences.timeline.clockHint')}</p>
+          </>
+        )}
         <Switch checked={prefs.timelineFrames} onChange={(on) => setPreferences({ timelineFrames: on })}>
           {t('settings.preferences.timeline.frames')}
         </Switch>
