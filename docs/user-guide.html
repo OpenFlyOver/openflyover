@@ -426,7 +426,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Find a setting</h3>
   <ol class="steps">
-    <li><div>Click the magnifying glass at the bottom of the tab column, or press <kbd>Ctrl+K</kbd>.</div></li>
+    <li><div>Click the magnifying glass at the bottom of the tab column, or press <kbd>Ctrl+K</kbd>. On a phone: "Plus d'actions" (⋯), "Rechercher un réglage".</div></li>
     <li><div>Type the name of the setting or of the section.</div></li>
     <li><div>Choose a result: the section opens. If the mode was hiding it, the mode that shows it is turned on and a message says so.</div></li>
   </ol>
@@ -1161,7 +1161,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </details>
   <ul>
     <li>Automatic stops are chosen among the <a href="#landmarks">landmarks displayed</a>. Two close landmarks make a single stop.</li>
-    <li>Turning them on replaces the stops you made by hand. A message says how many, and <kbd>Ctrl+Z</kbd> brings them back.</li>
+    <li>Turning them on replaces the stops you made by hand. A message says how many, and its "Annuler" (undo) button brings them back.</li>
     <li>Your first change to an automatic stop freezes them. An automatic film does not touch these two boxes.</li>
   </ul>
   <h3 class="sub">Speed up or slow down a stretch</h3>
@@ -1382,7 +1382,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>Safe zones never appear in the export.</li>
     <li>"Marges de sécurité" is ticked for you when you choose a platform. In vertical formats, the credits of the sources move to the edge.</li>
-    <li>On a phone, the format is chosen with the button placed after the project name, or in the export drawer.</li>
+    <li>On a phone held upright, the format is chosen in "Plus d'actions" (⋯), at the top of the screen, or in the export drawer.</li>
   </ul>
 </section>
 
@@ -1605,25 +1605,28 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Layout</h3>
   <details class="fold">
-    <summary>Show the details (6 rows)</summary>
+    <summary>Show the details (8 rows)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Area</th><th>On a phone held upright</th></tr></thead>
         <tbody>
-          <tr><td>3D view</td><td>Always at the top. The button at its bottom left makes it full screen, "✕" leaves. Turning the phone during playback does the same.</td></tr>
-          <tr><td>Playback row</td><td>Play, time, "Images clés", "Ajouter" and "⋯" ("Options du film": playback speed, sound, snapping, work area).</td></tr>
+          <tr><td>3D view</td><td>Always at the top. In the column of buttons on the right, "Plein écran" shows it on the whole screen, "✕" leaves. "Outils de la vue" (view tools) holds "Zones de sécurité" (safe zones) and "Capturer cette image" (capture this image). Turning the phone during playback does the same.</td></tr>
+          <tr><td>Playback row</td><td>Play, time, "Images clés", "Ajouter" and "⋯" ("Options du film").</td></tr>
+          <tr><td>"Options du film"</td><td>Playback speed, sound (when there is some), snapping, "Zone de lecture" (work area: "Début ici", "Fin ici", "Exporter l'extrait", "Retirer") and "Arrêts automatiques" (automatic stops).</td></tr>
           <tr><td>Timeline</td><td>The playhead stays in the middle. Drag the tracks under it. Pinch to zoom.</td></tr>
           <tr><td>Tapped block</td><td>The tab bar offers "Modifier" (edit), "Couper" (split), "Dupliquer", "Supprimer" and "Terminé" (done).</td></tr>
-          <tr><td>Tabs</td><td>Settings open in a half-height panel, over the timeline. "✓" or a swipe down closes it.</td></tr>
-          <tr><td>Top bar</td><td>Project name, "Annuler", "Rétablir", format, "Plus d'actions" (⋯) with "Ouvrir…" and "Enregistrer", "Exporter".</td></tr>
+          <tr><td>Tabs</td><td>Settings open in a half-height panel, over the timeline. "Terminé" (done) or a swipe down closes it, "Agrandir" (the arrow) gives it the whole height.</td></tr>
+          <tr><td>Top bar</td><td>Project name, "Annuler", "Rétablir", "Plus d'actions" (⋯) and "Exporter".</td></tr>
+          <tr><td>"Plus d'actions"</td><td>The entries of the OpenFlyover menu, then "Format de sortie" (output format), "Rechercher un réglage" (search settings), "Ouvrir…" and "Enregistrer".</td></tr>
         </tbody>
       </table>
     </div>
   </details>
   <ul>
-    <li>The logo is not in the bar: the entries of the OpenFlyover menu are at the top of "Plus d'actions".</li>
+    <li>The logo is not in the bar: the entries of the OpenFlyover menu are at the top of "Plus d'actions", without "Raccourcis clavier".</li>
+    <li>The panels are always dark: the choice of the theme is not offered there.</li>
     <li>The language is chosen in "Réglages".</li>
-    <li>Phone held sideways: tabs stay on the left, the panel opens beside them, and "Déplier les pistes" opens the timeline over the view.</li>
+    <li>Phone held sideways: tabs stay on the left, the panel opens beside them, the format has its button in the top bar, and "Déplier les pistes" opens the timeline over the view.</li>
     <li>Tablet: tabs on the left, panel and export drawer over the view, timeline open below.</li>
   </ul>
   <h3 class="sub">Gestures in the 3D view</h3>
@@ -1698,10 +1701,10 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <table class="wide">
         <thead><tr><th>Section</th><th>Settings</th></tr></thead>
         <tbody>
-          <tr><td>"Apparence"</td><td>"Thème": "Clair" (light), "Sombre" (dark) or "Système". Accent colour. Colour of the bar and the rail. "Rétablir l'apparence par défaut".</td></tr>
+          <tr><td>"Apparence"</td><td>"Thème": "Clair" (light), "Sombre" (dark) or "Système" (except on a phone, always dark). Accent colour. Colour of the bar and the rail. "Rétablir l'apparence par défaut".</td></tr>
           <tr><td>"Langue"</td><td>The language of the interface and of the texts drawn into films.</td></tr>
           <tr><td>"Mode de l'interface"</td><td>"Débutant", "Confirmé" or "Expert": see <a href="#modes">The three modes</a>.</td></tr>
-          <tr><td>"Timeline"</td><td>"Afficher l'heure enregistrée" (recorded time), "Timecode à l'image" (frame timecode), and what the snapping catches.</td></tr>
+          <tr><td>"Timeline"</td><td>"Afficher l'heure enregistrée" (recorded time, except on a phone held upright), "Timecode à l'image" (frame timecode), and what the snapping catches.</td></tr>
           <tr><td>"Aperçu 3D"</td><td>"Qualité de l'aperçu" (preview quality): "Auto", "Légère" (light) or "Complète" (full).</td></tr>
           <tr><td>"Diagnostic"</td><td>"Afficher le rapport", "Mesurer le coût des couches", "Export de test sans encodage".</td></tr>
         </tbody>

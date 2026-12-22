@@ -14,6 +14,14 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Every keyframe has an interpolation**: « Interpolation », in the panel of a camera or setting keyframe, offers easy
   ease (as before), linear (no pause at the keyframe), ease out, ease in, or hold (a square on the timeline);
   « Transition », in the panel of a marker keyframe, a cross dissolve (as before) or a hard cut.
+- **Phone: messages show above the open panel**, and the one about the holds replaced by the automatic ones has « Annuler ».
+- **Phone: « Rechercher un réglage » is in the « ⋯ » menu** of the top bar.
+- **Phone: only what works there is offered**: no theme choice (the panels are always dark), no recorded time upright, no
+  keyboard shortcuts, and the hints name the touch gesture instead of the mouse or a key.
+- **Phone: larger touch targets** for the ◀ ◇ ▶ buttons of the panels, the colour of a track and « Réessayer ».
+- **Phone: a clearer screen**: the buttons of « Affiche » stay in sight as those of the other exports, one title on the
+  export sheet, « Outils de la vue » no longer moves the buttons next to it, no tab is lit once its panel is closed, and
+  the timeline folds when the phone is turned on its side.
 
 ## 1.5.0 (December 2026)
 

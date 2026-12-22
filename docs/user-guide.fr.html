@@ -426,7 +426,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Trouver un réglage</h3>
   <ol class="steps">
-    <li><div>Cliquez sur la loupe en bas de la colonne d’onglets, ou appuyez sur <kbd>Ctrl+K</kbd>.</div></li>
+    <li><div>Cliquez sur la loupe en bas de la colonne d’onglets, ou appuyez sur <kbd>Ctrl+K</kbd>. Sur téléphone : « Plus d’actions » (⋯), « Rechercher un réglage ».</div></li>
     <li><div>Tapez le nom du réglage ou de la section.</div></li>
     <li><div>Choisissez un résultat : la section s’ouvre. Si le mode la cachait, le mode qui la montre est activé et un message le dit.</div></li>
   </ol>
@@ -1161,7 +1161,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </details>
   <ul>
     <li>Les arrêts automatiques se choisissent parmi les <a href="#landmarks">repères affichés</a>. Deux repères proches font un seul arrêt.</li>
-    <li>Les activer remplace vos arrêts faits à la main. Un message dit combien, et <kbd>Ctrl+Z</kbd> les fait revenir.</li>
+    <li>Les activer remplace vos arrêts faits à la main. Un message dit combien, et son bouton « Annuler » les fait revenir.</li>
     <li>Votre première modification d’un arrêt automatique les fige. Un film automatique ne touche pas à ces deux cases.</li>
   </ul>
   <h3 class="sub">Accélérer ou ralentir un passage</h3>
@@ -1382,7 +1382,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>Les zones de sécurité n’apparaissent jamais dans l’export.</li>
     <li>« Marges de sécurité » se coche d’office quand vous choisissez une plateforme. En vertical, les crédits des sources passent sur le bord.</li>
-    <li>Sur téléphone, le format se choisit avec le bouton placé après le nom du projet, ou dans le tiroir d’export.</li>
+    <li>Sur téléphone tenu droit, le format se choisit dans « Plus d’actions » (⋯), en haut de l’écran, ou dans le tiroir d’export.</li>
   </ul>
 </section>
 
@@ -1605,25 +1605,28 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Disposition</h3>
   <details class="fold">
-    <summary>Voir le détail (6 lignes)</summary>
+    <summary>Voir le détail (8 lignes)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Zone</th><th>Sur téléphone tenu droit</th></tr></thead>
         <tbody>
-          <tr><td>Vue 3D</td><td>Toujours en haut. Le bouton en bas à gauche la met en plein écran, « ✕ » en sort. Tourner le téléphone pendant la lecture fait de même.</td></tr>
-          <tr><td>Rangée de lecture</td><td>Lecture, temps, « Images clés », « Ajouter » et « ⋯ » (« Options du film » : vitesse de lecture, son, aimantation, zone de lecture).</td></tr>
+          <tr><td>Vue 3D</td><td>Toujours en haut. Dans la colonne de boutons à droite, « Plein écran » la montre sur tout l’écran, « ✕ » en sort. « Outils de la vue » contient « Zones de sécurité » et « Capturer cette image ». Tourner le téléphone pendant la lecture fait de même.</td></tr>
+          <tr><td>Rangée de lecture</td><td>Lecture, temps, « Images clés », « Ajouter » et « ⋯ » (« Options du film »).</td></tr>
+          <tr><td>« Options du film »</td><td>Vitesse de lecture, son (s’il y en a), aimantation, « Zone de lecture » (« Début ici », « Fin ici », « Exporter l’extrait », « Retirer ») et « Arrêts automatiques ».</td></tr>
           <tr><td>Timeline</td><td>La tête de lecture reste au milieu. Glissez les pistes sous elle. Pincez pour zoomer.</td></tr>
           <tr><td>Bloc touché</td><td>La barre d’onglets propose « Modifier », « Couper », « Dupliquer », « Supprimer » et « Terminé ».</td></tr>
-          <tr><td>Onglets</td><td>Les réglages s’ouvrent dans un panneau à mi-hauteur, par-dessus la timeline. « ✓ » ou un glissement vers le bas le ferme.</td></tr>
-          <tr><td>Barre du haut</td><td>Nom du projet, « Annuler », « Rétablir », format, « Plus d’actions » (⋯) avec « Ouvrir… » et « Enregistrer », « Exporter ».</td></tr>
+          <tr><td>Onglets</td><td>Les réglages s’ouvrent dans un panneau à mi-hauteur, par-dessus la timeline. « Terminé » ou un glissement vers le bas le ferme, « Agrandir » (la flèche) lui donne toute la hauteur.</td></tr>
+          <tr><td>Barre du haut</td><td>Nom du projet, « Annuler », « Rétablir », « Plus d’actions » (⋯) et « Exporter ».</td></tr>
+          <tr><td>« Plus d’actions »</td><td>Les entrées du menu OpenFlyover, puis « Format de sortie », « Rechercher un réglage », « Ouvrir… » et « Enregistrer ».</td></tr>
         </tbody>
       </table>
     </div>
   </details>
   <ul>
-    <li>Le logo n’est pas dans la barre : les entrées du menu OpenFlyover sont en tête de « Plus d’actions ».</li>
+    <li>Le logo n’est pas dans la barre : les entrées du menu OpenFlyover sont en tête de « Plus d’actions », sans « Raccourcis clavier ».</li>
+    <li>Les panneaux sont toujours sombres : le choix du thème n’y est pas proposé.</li>
     <li>La langue se choisit dans « Réglages ».</li>
-    <li>Téléphone en largeur : les onglets restent à gauche, le panneau s’ouvre à côté, et « Déplier les pistes » ouvre la timeline par-dessus la vue.</li>
+    <li>Téléphone en largeur : les onglets restent à gauche, le panneau s’ouvre à côté, le format a son bouton dans la barre du haut, et « Déplier les pistes » ouvre la timeline par-dessus la vue.</li>
     <li>Tablette : onglets à gauche, panneau et tiroir d’export par-dessus la vue, timeline ouverte en dessous.</li>
   </ul>
   <h3 class="sub">Gestes dans la vue 3D</h3>
@@ -1698,10 +1701,10 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <table class="wide">
         <thead><tr><th>Section</th><th>Réglages</th></tr></thead>
         <tbody>
-          <tr><td>« Apparence »</td><td>« Thème » : « Clair », « Sombre » ou « Système ». Couleur d’accentuation. Couleur de la barre et du rail. « Rétablir l’apparence par défaut ».</td></tr>
+          <tr><td>« Apparence »</td><td>« Thème » : « Clair », « Sombre » ou « Système » (sauf sur téléphone, toujours sombre). Couleur d’accentuation. Couleur de la barre et du rail. « Rétablir l’apparence par défaut ».</td></tr>
           <tr><td>« Langue »</td><td>La langue de l’interface et des textes dessinés dans les films.</td></tr>
           <tr><td>« Mode de l’interface »</td><td>« Débutant », « Confirmé » ou « Expert » : voir <a href="#modes">Les trois modes</a>.</td></tr>
-          <tr><td>« Timeline »</td><td>« Afficher l’heure enregistrée », « Timecode à l’image », et ce à quoi l’aimantation s’accroche.</td></tr>
+          <tr><td>« Timeline »</td><td>« Afficher l’heure enregistrée » (sauf sur téléphone tenu droit), « Timecode à l’image », et ce à quoi l’aimantation s’accroche.</td></tr>
           <tr><td>« Aperçu 3D »</td><td>« Qualité de l’aperçu » : « Auto », « Légère » ou « Complète ».</td></tr>
           <tr><td>« Diagnostic »</td><td>« Afficher le rapport », « Mesurer le coût des couches », « Export de test sans encodage ».</td></tr>
         </tbody>

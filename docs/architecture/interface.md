@@ -122,7 +122,7 @@ pointer (`appearance.css`).
   the waiting change written first, disabled without a track or while a film renders), « Nouveautés » (`WhatsNewDialog`: what changed, in the words of
   the users and by version, newest first; `ui/whatsNew.ts`: `WHATS_NEW`, an icon, a title and a sentence per item, the texts in the `news` domain of
   the five languages; a minor version stands for its patches), « Guide d'utilisation » (in a new tab, `guideUrl`: the French guide for the French interface, the English one for the other languages),
-  « Revoir la visite guidée » (`startTour`, also in the help, disabled while a film renders), « Raccourcis clavier » (`HelpDialog`, also opened by `?`) and « À propos et mises à jour » (`AboutDialog.tsx`: version, « Rechercher une mise à jour » on
+  « Revoir la visite guidée » (`startTour`, also in the help, disabled while a film renders), « Raccourcis clavier » (`HelpDialog`, also opened by `?`; not on a phone, `usePhoneAny`) and « À propos et mises à jour » (`AboutDialog.tsx`: version, « Rechercher une mise à jour » on
   the desktop, then the sources and licences). A dot on the logo button shows until the newest version was opened (`Preferences.whatsNewSeen`,
   compared with `LATEST_NEWS`): adding a version means its items first in `WHATS_NEW` and its keys in the five `news.ts` files. On a portrait phone the logo is hidden
   (`usePortraitPhone`) and the same entries head « Plus d'actions », above a line (`separator` of `MenuItem`). The button is not a drag region of the
@@ -284,15 +284,15 @@ pointer (`appearance.css`).
   - *Compact* (`max-width: 699px` or `max-height: 499px`, a phone either way up): top bar reduced to the logo (its menu), the
     project name, undo and redo (always in the bar), the format button (`FormatMenu` in `TopBar.tsx`, in the place of the
     `FormatSwitcher` row: the icon of the chosen format, a bottom sheet of the formats; both call `pickFormat`), « Plus
-    d'actions » (⋯, `MoreMenu` in `TopBar.tsx`: open, save; on a portrait phone the entries of the OpenFlyover menu come first) and « Exporter » with its label. A portrait phone has
-    no logo and no language flag: the language is a section of « Réglages » (`PreferencesPanel`), as everywhere; in landscape the timeline starts folded (`Timeline`: strip
+    d'actions » (⋯, `MoreMenu` in `TopBar.tsx`: « Rechercher un réglage », open, save; on a portrait phone the entries of the OpenFlyover menu and the format come first, and the bar has no format button) and « Exporter » with its label. A portrait phone has
+    no logo and no language flag: the language is a section of « Réglages » (`PreferencesPanel`), as everywhere; in landscape the timeline starts folded, also when the phone is turned (`Timeline`: strip
     with play and time) and unfolds as a sheet over the view; panel and drawer sheets fold it (`sheetOpen`), its
     unfolding folds them (`onUnfold` → shell event `fold`): one sheet at a time. Dialogs (`Modal`) are full screen. Safe areas
     (`viewport-fit=cover` in `index.html`, `env(safe-area-inset-*)` on the shell rows and sides), `100dvh`, no page
     overscroll. A touch tablet in portrait (`max-width: 1023px` and `pointer: coarse`) also takes the « Plus d'actions »
     menu.
   - *Portrait phone* (`max-width: 699px`, after CapCut; `App` reads it with `usePhone`): from top to bottom the top
-    bar, the 3D preview (`--phone-preview-h` 42dvh, `Stage.tsx`, only with a track; « Plein écran » at its bottom left,
+    bar, the 3D preview (`--phone-preview-h` 42dvh, `Stage.tsx`, only with a track; « Plein écran » in its right-hand column, « Outils de la vue » last,
     `useViewFull`: the stage `fixed` over the screen with its own play and ✕, as Safari on an iPhone has no full screen for
     a page; a turn to landscape while playing takes it, the turn back leaves it, Escape too), the timeline's bar as a
     slim transport row (play and time, then three named buttons, `data-testid="timeline-tools"`: « Clés » (a sheet with the ◀ ◇ ▶
@@ -304,8 +304,8 @@ pointer (`appearance.css`).
     a landscape phone and of a computer),
     the status bar. Panel, export drawer and inspector are half sheets from under the transport row, over the timeline,
     never over the preview; the panel stops above the tab bar (`bottom-14`: another tab is one touch away), the export
-    drawer and the inspector go down to the status bar (sliding in, not under `prefers-reduced-motion`). Their
-    head (`SheetHandle.tsx`: grip, « Agrandir », « Terminé » ✓; no title on the panel's sheet, the tab bar under it shows the open tab) closes them on ✓ or when dragged down past a third of
+    drawer and the inspector go down to the status bar (sliding in, not under `prefers-reduced-motion`); the drawer keeps its start buttons at the bottom (`start-actions`, `utilities.css`). Their
+    head (`SheetHandle.tsx`: grip, « Agrandir », the title of the sheet, « Terminé »; the export panels hide their own title) closes them on « Terminé » or when dragged down past a third of
     their height, a flick included (`dismissSheet`); the ✕ of the drawer and the inspector is hidden. Sheet content
     scrolls inside (`overscroll-behavior: contain`); a press on the view does not close a sheet (it does on a tablet
     side sheet). A selected block (`inspecting`) replaces the tab bar with its actions (`ui/BlockTools.tsx`, drawn by `App`:
