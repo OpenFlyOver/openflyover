@@ -207,7 +207,6 @@ const PANEL = 'flex flex-col gap-3 px-4 pb-4 *:shrink-0'
 const ENCODING_PATHS: SettingPath[] = [
   'video.manualBitrate',
   'video.bitrateMbps',
-  'video.nameTemplate',
   'video.keyframeIntervalS',
   'video.audioKbps',
   'video.normalizeLoudness',
@@ -702,21 +701,6 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
               </div>
             </SettingRow>
           )}
-          <SettingRow
-            label={t('export.panel.nameTemplate')}
-            value={video.nameTemplate === '' ? t('export.panel.nameTemplatePlaceholder') : video.nameTemplate}
-            paths={['video.nameTemplate']}
-          >
-            <TextField
-              label={t('export.panel.nameTemplate')}
-              value={video.nameTemplate}
-              placeholder={t('export.panel.nameTemplatePlaceholder')}
-              maxLength={NAME_TEMPLATE_MAX}
-              disabled={busy}
-              onChange={(nameTemplate) => update({ nameTemplate })}
-            />
-            <p className="type-hint">{t('export.panel.nameTemplateHint')}</p>
-          </SettingRow>
           {!pngSequence && (
             <SettingRow
               label={t('export.panel.keyframes')}
@@ -825,6 +809,23 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
           </fieldset>
         )}
       </ModeGate>
+
+      <SettingRow
+        min="expert"
+        label={t('export.panel.nameTemplate')}
+        value={video.nameTemplate === '' ? t('export.panel.nameTemplatePlaceholder') : video.nameTemplate}
+        paths={['video.nameTemplate']}
+      >
+        <TextField
+          label={t('export.panel.nameTemplate')}
+          value={video.nameTemplate}
+          placeholder={t('export.panel.nameTemplatePlaceholder')}
+          maxLength={NAME_TEMPLATE_MAX}
+          disabled={busy}
+          onChange={(nameTemplate) => update({ nameTemplate })}
+        />
+        <p className="type-hint">{t('export.panel.nameTemplateHint')}</p>
+      </SettingRow>
 
       <p className={SUMMARY} title={renderS === null ? t('export.panel.summaryTip') : `${t('export.panel.summaryTip')} ${t('export.panel.renderTimeTip')}`}>
         {[

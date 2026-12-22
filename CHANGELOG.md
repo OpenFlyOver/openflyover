@@ -19,6 +19,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **« Sortie » (video, PNG images, overlay alone) is at the top of the export panel**, under « Étendue »: it decides what the
   groups below it show.
 - **The export button says « Exporter les images » for a PNG sequence**, where it said « Exporter la vidéo ».
+- **« Intervalle d’images clés (codec) »** is the new name of « Images clés » in « Encodage », which could be taken for the
+  keyframes of the film; « Modèle du nom de fichier » is now near the export button.
 
 ## 1.5.0 (December 2026)
 

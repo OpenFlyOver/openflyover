@@ -186,7 +186,7 @@ const messages: Messages['export'] = {
   'panel.codecContainer': 'Códec y contenedor',
   'panel.codecHint':
     'Solo se ofrecen los códecs que este dispositivo puede codificar con este tamaño. Automático: H.264 primero, se reproduce en todas partes.',
-  'panel.keyframes': 'Fotogramas clave',
+  'panel.keyframes': 'Intervalo de fotogramas clave (códec)',
   'panel.keyframesValue': 'cada {value}',
   'panel.keyframesLabel': 'Un fotograma clave cada',
   'panel.keyframesHint': 'Más próximos: navegación más precisa al editar, archivo algo más pesado.',
@@ -197,7 +197,7 @@ const messages: Messages['export'] = {
   'panel.overlayQualityBitrate': '«Solo gráficos» no renderiza la vista 3D: la calidad solo fija el bitrate de vídeo.',
   'panel.sequenceNoSound': 'Una secuencia de imágenes PNG no tiene sonido.',
   'panel.overlayNoSound': '«Solo gráficos» no tiene sonido.',
-  'panel.sequenceNoEncoding': '«Secuencia de imágenes PNG»: imágenes sin codificación de vídeo; la tasa de bits, el códec y los fotogramas clave no cuentan.',
+  'panel.sequenceNoEncoding': '«Secuencia de imágenes PNG»: imágenes sin codificación de vídeo; la tasa de bits y el códec no cuentan.',
   'panel.loudness': 'Volumen',
   'panel.loudnessOff': 'tal como se mezcla',
   'panel.loudnessNormalize': 'Normalizar el volumen',
