@@ -7,6 +7,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 - **Messages on a phone**: a message is one compact line with its icon, text and close button centred, instead of a close button on a line of its own; at most two messages show at once, so they no longer cover the view.
 - **Import errors are shorter and do not linger**: the formats the app reads are listed once for the batch, not after every file, and the errors of an import go away when a later import succeeds.
+- **A message is swiped away** sideways, on a touch screen or with the mouse.
 
 ## 1.4.0 (December 2026)
 
