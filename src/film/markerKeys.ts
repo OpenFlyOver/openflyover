@@ -32,7 +32,7 @@ export interface FilmMarkerKey {
   ballStyle?: MarkerBallStyle
   shape?: MarkerShape
   animated?: boolean
-  /** the look changes at once at the key, without the cross-fade (« Apparition » › « Coupe »); none: the cross-fade */
+  /** the look changes at once at the key, without the cross-fade (« Transition » › « Coupe franche »); none: the cross-fade */
   cut?: true
 }
 

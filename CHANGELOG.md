@@ -5,9 +5,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
-- **Every keyframe has a type**: « Vers l’image clé suivante », in the panel of a camera or setting keyframe, offers smooth
-  (as before), even (no pause at the keyframe), soft start, soft landing, or held then cut (a square on the timeline);
-  « Apparition », in the panel of a marker keyframe, a fade (as before) or a cut.
+- **Every keyframe has an interpolation**: « Interpolation », in the panel of a camera or setting keyframe, offers easy
+  ease (as before), linear (no pause at the keyframe), ease out, ease in, or hold (a square on the timeline);
+  « Transition », in the panel of a marker keyframe, a cross dissolve (as before) or a hard cut.
 
 ## 1.5.0 (December 2026)
 
