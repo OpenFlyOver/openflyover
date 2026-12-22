@@ -174,7 +174,8 @@ const messages: Messages['landmarks'] = {
   'boundary.fileEmpty': '«{name}»: ninguna línea que leer.',
   'boundary.fileFar': '«{name}» no pasa cerca del track.',
   'boundary.map': 'Mapa del track y de los límites',
-  'boundary.mapHint': 'Haz clic en un límite para trazarlo sobre el relieve o quitarlo. Donde varios coinciden, la lista los distingue.',
+  'boundary.mapHint':
+    'Haz clic en un límite para trazarlo sobre el relieve o quitarlo. Donde varios coinciden, la lista los distingue. La zona clara es el relieve de la película: un límite solo se traza dentro de ella.',
   'boundary.inFilm': 'En la película',
   'boundary.around': 'Alrededor del track',
   'boundary.loading': 'Buscando límites…',

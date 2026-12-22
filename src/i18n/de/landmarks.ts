@@ -176,7 +176,8 @@ const messages: Messages['landmarks'] = {
   'boundary.fileEmpty': '„{name}“: keine lesbare Linie.',
   'boundary.fileFar': '„{name}“ verläuft nicht in der Nähe des Tracks.',
   'boundary.map': 'Karte des Tracks und der Grenzen',
-  'boundary.mapHint': 'Auf eine Grenze klicken, um sie auf dem Relief zu zeichnen oder zu entfernen. Wo mehrere zusammenfallen, unterscheidet sie die Liste.',
+  'boundary.mapHint':
+    'Auf eine Grenze klicken, um sie auf dem Relief zu zeichnen oder zu entfernen. Wo mehrere zusammenfallen, unterscheidet sie die Liste. Der helle Bereich ist das Relief des Films: Eine Grenze wird nur darin gezeichnet.',
   'boundary.inFilm': 'Im Film',
   'boundary.around': 'Rund um den Track',
   'boundary.loading': 'Grenzen werden gesucht…',

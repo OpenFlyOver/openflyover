@@ -174,7 +174,8 @@ const messages: Messages['landmarks'] = {
   'boundary.fileEmpty': '«{name}»: nessuna linea da leggere.',
   'boundary.fileFar': '«{name}» non passa vicino alla traccia.',
   'boundary.map': 'Mappa della traccia e dei confini',
-  'boundary.mapHint': 'Fai clic su un confine per tracciarlo sul rilievo o per toglierlo. Dove più confini coincidono, l’elenco li distingue.',
+  'boundary.mapHint':
+    'Fai clic su un confine per tracciarlo sul rilievo o per toglierlo. Dove più confini coincidono, l’elenco li distingue. La zona chiara è il rilievo del film: un confine è tracciato solo al suo interno.',
   'boundary.inFilm': 'Nel film',
   'boundary.around': 'Intorno alla traccia',
   'boundary.loading': 'Ricerca dei confini…',
