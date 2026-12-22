@@ -46,7 +46,8 @@ import {
 } from './data'
 import { modelCreditsInUse, needsAttribution } from '../scene/modelCredits'
 import type { CreditSources, LeaderboardRow, OverlayFilm } from './data'
-import { bilanStampAt, drawOverlay, mediaCoversFrame } from './draw'
+import { drawOverlay } from './compose'
+import { bilanStampAt, mediaCoversFrame } from './draw'
 import type { OverlayAssets, OverlayExtras, OverlayTime, OverlayTrackLegend } from './draw'
 
 /** Leaderboard of the ghost race at `progress`, while the race and its widget are on (2+ tracks). */

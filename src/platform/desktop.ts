@@ -9,7 +9,7 @@
  * no system title bar (the top bar is it, `windowControls`). « Rechercher
  * une mise à jour » goes through the updater and process plugins, when the build has them (src-tauri/updater.conf.json).
  */
-import { droppedFiles, fileNameOf, keyValueStore, mimeTypeOf, rememberFileTarget, saveFilters } from './platform'
+import { droppedFiles, fileNameOf, joinPath, keyValueStore, mimeTypeOf, rememberFileTarget, saveFilters } from './platform'
 import type {
   Capabilities,
   DocumentOutcome,
@@ -24,7 +24,6 @@ import type {
   WindowControls,
   WritableFile,
 } from './platform'
-import { joinPath } from './folder'
 import { createDesktopLibraryFiles, createProjectLibrary } from './projectLibrary'
 import { createDesktopTileCache } from './tileCache'
 import { checkOutcome, downloadProgress, failedCheck } from './updater'

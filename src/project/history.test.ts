@@ -9,7 +9,8 @@ import { resetLandmarkStore, useLandmarkStore } from '../osm/store'
 import { filmSequenceOf } from '../flyover/sequence'
 import { followLandmarks, getFilmSource, orderTracksByDate, reorderTracks, setStageOrder } from '../scene/usePacing'
 import { DEFAULT_SETTINGS, resetAppStore, useAppStore } from '../state/store'
-import { createHistory, getSettingsHistory, installHistoryShortcuts, installSliderGestures, resetSettings } from './history'
+import { createHistory, getSettingsHistory, installHistoryShortcuts, installSliderGestures } from './history'
+import { resetSettings } from '../scene/usePacing'
 import type { History } from './history'
 
 interface Value {

@@ -122,7 +122,7 @@ export interface Settings {
   snow: SnowSettings
   /** trees drawn where OpenStreetMap has forests (Overpass API, network), density in trees per hectare */
   forest: ForestSettings
-  /** film overlay (« habillage »): style and widgets, drawn by src/overlay/draw.ts */
+  /** film overlay (« habillage »): style and widgets, drawn by src/overlay/compose.ts */
   overlay: OverlaySettings
   /** exported film: size, frame rate, encoding quality */
   video: VideoSettings

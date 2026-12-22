@@ -3,15 +3,15 @@ import type { TrackPoint } from '../core/types'
 import { buildTrack } from '../import/stats'
 import { resetAppStore, useAppStore } from '../state/store'
 
-vi.mock('./draw', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./draw')>()
+vi.mock('./compose', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./compose')>()
   return { ...actual, drawOverlay: vi.fn() }
 })
 const decodedLogos = [{ image: {} as CanvasImageSource, width: 1, height: 1 }, null]
 const syncLogos = vi.fn()
 vi.mock('./assets', () => ({ createCardImages: () => () => undefined, createLogos: () => ({ sync: syncLogos, logos: () => decodedLogos, dispose: vi.fn() }) }))
 
-const { drawOverlay } = await import('./draw')
+const { drawOverlay } = await import('./compose')
 const { createOverlayDrawer } = await import('./exportOverlay')
 
 const points: TrackPoint[] = [
