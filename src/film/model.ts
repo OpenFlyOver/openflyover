@@ -399,7 +399,8 @@ export const KEY_EASES = ['douce', 'reguliere', 'depart-doux', 'arrivee-douce', 
  * How the camera or a parameter goes from a keyframe to the next one (`keyEase`, flyover/cameraKeys.ts). 'douce': it leaves and
  * arrives still (the default); 'reguliere': at a constant pace, so a move goes through a key without a pause;
  * 'depart-doux': it leaves still and arrives moving; 'arrivee-douce': the reverse; 'fixe': it holds the key's view
- * or value, then cuts to the next one.
+ * or value, then cuts to the next one. Shown with the words of the editing tools (« Interpolation »): easy ease,
+ * linear, ease out, ease in, hold.
  */
 export type KeyEase = (typeof KEY_EASES)[number]
 export const KEY_EASE_LABELS: Record<KeyEase, string> = {

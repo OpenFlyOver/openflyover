@@ -511,7 +511,7 @@ export function FilmInspector() {
     </div>
   )
 
-  /** « Vers l'image clé suivante » of a camera or parameter key; off on the `last` one, which leads to no other */
+  /** « Interpolation » of a camera or parameter key (how it goes to the next one); off on the `last` one, which leads to no other */
   const easeSelect = (ease: KeyEase | undefined, last: boolean, set: (ease: KeyEase | undefined) => void) => (
     <div className={FIELD}>
       <label className="type-label" htmlFor={`${id}-ease`}>
