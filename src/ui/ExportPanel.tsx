@@ -1258,8 +1258,6 @@ function BatchExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
     <section className={PANEL} aria-labelledby={`${id}-title`} aria-busy={busy} hidden={hidden}>
       <DockHead id={`${id}-title`} busy={busy} onClose={onClose} />
       {modes}
-      {/* « Un film par trace »: every track has its own length, so always its whole film */}
-      {!perTrack && extent}
 
       <fieldset className="field min-w-0" disabled={busy}>
         <legend className="type-label">{t('export.panel.source')}</legend>
@@ -1271,6 +1269,8 @@ function BatchExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
         </RadioGroup>
         {!toFolder && <p className="type-hint">{t('export.panel.perTrackNeedsFolder')}</p>}
       </fieldset>
+      {/* which part of « Ce film »; « Un film par trace »: every track has its own length, so always its whole film */}
+      {!perTrack && extent}
       {perTrack && (
         <div className="field">
           <Button block onClick={chooseTrackFolder} disabled={busy}>
