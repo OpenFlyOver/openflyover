@@ -107,6 +107,12 @@ describe('parseKmz', () => {
     await expect(parseKmz(new TextEncoder().encode(KML).buffer, 'x.kmz')).rejects.toThrow(/KMZ invalide : ce n'est pas une archive zip/)
     await expect(parseKmz(zip([stored('notes.txt', 'hello')]), 'x.kmz')).rejects.toThrow(/aucun fichier \.kml/)
     await expect(parseKmz(zip([{ ...stored('doc.kml', KML), method: 8 as const, size: 100 * 1024 * 1024 }]), 'x.kmz')).rejects.toThrow(/trop gros/)
+    // an archive that announces a small KML and inflates past the limit is stopped at the limit, not read whole
+    const bomb = await deflated('doc.kml', ' '.repeat(65 * 1024 * 1024))
+    const cancel = vi.spyOn(ReadableStreamDefaultReader.prototype, 'cancel')
+    await expect(parseKmz(zip([{ ...bomb, size: 100 }]), 'x.kmz')).rejects.toThrow(/trop gros/)
+    expect(cancel).toHaveBeenCalled()
+    cancel.mockRestore()
     const odd = { ...stored('doc.kml', KML), method: 0 as const }
     const bytes = new Uint8Array(zip([odd]))
     // method 99 in the central directory entry
