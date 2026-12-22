@@ -206,7 +206,7 @@ function KeyButtons({
     </Tip>
   )
   return (
-    <span className="inline-flex items-center gap-0.5" role="group" aria-label={texts.group}>
+    <span className="inline-flex items-center gap-0.5" role="group" aria-label={texts.group} data-has-keys={keys.length > 0 || undefined}>
       {button('prev', texts.prev, () => seekKeyframe(clock, -1, keys), !state.prev)}
       {button('add', texts.add, add, disabled, state.on)}
       {button('next', texts.next, () => seekKeyframe(clock, 1, keys), !state.next)}

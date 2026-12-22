@@ -262,6 +262,9 @@ describe('Timeline', () => {
     // a speed key stays on the « Vitesse » lane, which then has its keys group
     await act(async () => addParamKeyHere('speed'))
     expect(groups()).toEqual(['Images clés', 'Images clés : Vitesse'])
+    // ◀ and ▶ of a lane with keys stay in sight with a mouse (`lane-keys`); a lane without any shows them on hover
+    const marked = (label: string) => host.querySelector(`[data-testid="timeline-heads"] [role="group"][aria-label="${label}"]`)!.hasAttribute('data-has-keys')
+    expect([marked('Images clés'), marked('Images clés : Vitesse')]).toEqual([false, true])
     expect(useAppStore.getState().settings.film.paramKeys).toMatchObject([{ param: 'speed', value: 1 }])
     expect(lanes()).toEqual(['Plans', 'Vitesse', 'Textes', 'Médias', 'Musique'])
     expect(host.querySelectorAll('[role="group"][aria-label="Vitesse"]  [data-testid="timeline-key"]')).toHaveLength(1)
