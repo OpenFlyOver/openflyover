@@ -8,6 +8,7 @@ import type { FilmMedia } from '../film/model'
 import { clipRateAt } from '../film/timeline'
 import { getPreviewVideos } from '../film/video'
 import { useRegionStore } from '../osm/region'
+import { useSkylineStore } from '../osm/skyline'
 import { getSettingsHistory } from '../project/history'
 import { editFilm } from '../scene/usePacing'
 import type { Settings } from '../state/store'
@@ -383,6 +384,7 @@ function OverlayPreview() {
     const unsubscribeRegion = useRegionStore.subscribe((state, prev) => {
       if (state.region !== prev.region) schedule()
     })
+    const unsubscribeSkyline = useSkylineStore.subscribe(schedule)
     const unsubscribeExport = useExportStore.subscribe(syncHidden)
     // the export store is idle for a moment between two films of a batch: the batch keeps the preview hidden
     const unsubscribeBatch = useBatchStore.subscribe(syncHidden)
@@ -421,6 +423,7 @@ function OverlayPreview() {
       unsubscribeForest()
       unsubscribeGlacier()
       unsubscribeRegion()
+      unsubscribeSkyline()
       unsubscribeExport()
       unsubscribeBatch()
       unsubscribeSound()

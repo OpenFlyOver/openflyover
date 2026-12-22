@@ -33,6 +33,7 @@ import {
 import { FIGURE_TURN_S, figureStride } from './markerSettings'
 import { createMarkerModel, disposeMarkerModel, hasMarkerModel, standModel } from './markerModels'
 import type { MarkerModel } from './markerModels'
+import { summitShown } from './filmView'
 import { useTerrainContext } from './terrainContext'
 import { LINE_LIFT_M } from './trackLineSet'
 import { useFilmClock } from './usePacing'
@@ -76,6 +77,9 @@ export function RaceMarkers() {
     const group = groupRef.current
     if (!group) return
     group.visible = enabled && race !== null && frame !== null
+    // gone during the view from a summit, like the lead marker
+    const { markerOpacity } = summitShown
+    if (markerOpacity <= 0) group.visible = false
     if (!group.visible || !race || !frame) return
     const { playback, settings } = useAppStore.getState()
     const markers = markersRef.current
@@ -134,6 +138,7 @@ export function RaceMarkers() {
       }
       placeMarker(marker, position, camera, look, racerMarkerColors(track.color), heading?.facing ?? 1, gain, timeS, heading?.lean)
       pullMarkerForward(marker, camera)
+      marker.material.opacity = markerOpacity
       marker.visible = true
     }
   })

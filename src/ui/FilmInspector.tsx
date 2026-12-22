@@ -58,6 +58,9 @@ import {
   START_HEIGHT_LABELS,
   PANORAMA_STOP_S,
   STOP_CAMERAS,
+  SUMMIT_STOP_S,
+  SUMMIT_TURNS,
+  SUMMIT_TURN_LABELS,
   STOP_CAMERA_LABELS,
   STOP_DURATION_RANGE,
   STOP_TILT_RANGE,
@@ -416,6 +419,9 @@ const STOP_CAMERA_HINTS: Record<StopCamera, string> = {
   },
   get panorama() {
     return t('inspector.holdCamera.panorama')
+  },
+  get sommet() {
+    return t('inspector.holdCamera.sommet')
   },
 }
 const LAYOUT_LABELS: Record<MediaLayout, string> = {
@@ -817,15 +823,40 @@ export function FilmInspector() {
                     value: camera,
                     label: STOP_CAMERA_LABELS[camera],
                   }))}
-                  // a full turn needs time: a shorter stop is lengthened to `PANORAMA_STOP_S`
-                  onChange={(camera) => set(camera === 'panorama' && stop.durationS < PANORAMA_STOP_S ? { camera, durationS: PANORAMA_STOP_S } : { camera })}
+                  // a full turn needs time: a shorter stop is lengthened to `PANORAMA_STOP_S` or `SUMMIT_STOP_S`
+                  onChange={(camera) => {
+                    const neededS = camera === 'panorama' ? PANORAMA_STOP_S : camera === 'sommet' ? SUMMIT_STOP_S : 0
+                    set(stop.durationS < neededS ? { camera, durationS: neededS } : { camera })
+                  }}
                 />
                 <p id={`${id}-camera-hint`} className={HINT}>
                   {STOP_CAMERA_HINTS[stop.camera]}
                 </p>
               </div>
-              {range('tilt', t('inspector.hold.tilt'), stop.tiltDeg ?? 0, STOP_TILT_RANGE, formatDegrees, (tiltDeg) => set({ tiltDeg }))}
-              <p className={HINT}>{t('inspector.hold.tiltTip')}</p>
+              {/* the view from the summit looks at the horizon: how far around, not how low */}
+              {stop.camera === 'sommet' ? (
+                <div className={FIELD}>
+                  <span id={`${id}-turn-label`} className="type-label">
+                    {t('inspector.hold.turn')}
+                  </span>
+                  <RadioGroup
+                    aria-labelledby={`${id}-turn-label`}
+                    value={stop.turnDeg ?? 360}
+                    onChange={(turnDeg) => set({ turnDeg: turnDeg === 360 ? undefined : turnDeg })}
+                  >
+                    {SUMMIT_TURNS.map((turn) => (
+                      <Radio key={turn} value={turn}>
+                        {SUMMIT_TURN_LABELS[turn]}
+                      </Radio>
+                    ))}
+                  </RadioGroup>
+                </div>
+              ) : (
+                <>
+                  {range('tilt', t('inspector.hold.tilt'), stop.tiltDeg ?? 0, STOP_TILT_RANGE, formatDegrees, (tiltDeg) => set({ tiltDeg }))}
+                  <p className={HINT}>{t('inspector.hold.tiltTip')}</p>
+                </>
+              )}
             </>
           )}
           <p className={HINT}>

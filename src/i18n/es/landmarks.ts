@@ -42,6 +42,7 @@ const messages: Messages['landmarks'] = {
   'regionKind.massif': 'macizo',
   'store.overloaded': 'Servidor de OpenStreetMap saturado: inténtalo de nuevo en unos instantes.',
   'store.failed': 'No se han podido cargar las referencias de OpenStreetMap.',
+  'store.skylineFailed': 'No se han podido cargar todas las cumbres lejanas de la «Vista desde la cumbre».',
   kindsAll: 'Todos',
   kindsNone: 'Ninguno',
   kindsSome: '{on} de {total}',

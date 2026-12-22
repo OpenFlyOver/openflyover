@@ -183,8 +183,9 @@ itself while they use the app; knowing them is also useful to decide whether you
 |---|---|---|---|
 | Terrain tiles (`tiles.mapterhorn.com`, or AWS open data) | the relief | the tile numbers of the area looked at, and the visitor's IP address | yes, for the 3D view |
 | Imagery (IGN, swisstopo, Esri, basemap.at, GSI, USGS, OpenTopoMap) | the map draped on the relief | the same | yes (the visitor picks one, a default is chosen by country) |
-| Overpass (`overpass-api.de`, then `maps.mail.ru`) | landmarks, water, the places of « Lieu », the boundaries of « Limites » | a box around the track (no track points) | no: without it there are no labels |
-| Nominatim (`nominatim.openstreetmap.org`) | the region of a « Situation » shot, a boundary searched by its name | the centre of the track, rounded to ~100 m; for a search, the name typed and a box around the track | no: Overpass is asked instead |
+| Overpass (`overpass-api.de`, then `maps.mail.ru`) | landmarks, water, the places of « Lieu », the boundaries of « Limites », the summits seen from a « Vue du sommet » stop | a box around the track, or around the stop rounded to ~1 km (no track points) | no: without it there are no labels |
+| Nominatim (`nominatim.openstreetmap.org`) | the region of a « Situation » shot, a boundary searched by its name, the summits seen from a « Vue du sommet » stop | the centre of the track, rounded to ~100 m; for a search, the name typed and a box around the track; a box around the stop, rounded to ~1 km | no: Overpass is asked instead |
+| IGN names (`data.geopf.fr/wfs`) | the summits seen from a « Vue du sommet » stop, in France | a box around the stop, rounded to ~1 km | no: OpenStreetMap names them |
 | Open-Meteo | the weather of the outing | about ten places along the track, rounded to ~1 km, and the dates | no: without it there is no weather |
 | Routing (`data.geopf.fr/navigation`, `routing.openstreetmap.de`) | « Tracer sur la carte »: the line between two clicked points along the paths | the two points of each leg (IGN for walkers in France, OpenStreetMap elsewhere and for bikes) | no: without it the legs stay straight |
 | Strava | the import | the visitor's own credentials, to Strava only | no |

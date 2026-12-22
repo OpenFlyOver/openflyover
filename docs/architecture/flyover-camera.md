@@ -280,6 +280,26 @@ The flyover camera (styles, smoothing, pacing) and the « Objectif » lens effec
   SVG area, played part in light red. Vertical range of at least 100 m so GPS noise is not magnified; profile hidden
   if the track has no elevation.
 
+## View from the summit (« Vue du sommet »)
+
+The stop camera `sommet` (`summitView` in `src/flyover/filmCamera.ts`), a pure function of the film time like the others:
+
+- **Path**: `SUMMIT_MOVE_S` (5 s, a quarter of a short stop at most) along the line of sight down to the eyes, the turn at an
+  even pace (`summitTurnShare`), the same time back. The flight's own motions (orbit, cinema) are held meanwhile, as for
+  « Fixe ». « Tour d'horizon »: a full turn starts from the heading of the flight; a half turn (`turnDeg` 180) is centred on
+  the direction of travel (`keyReferenceAt`). « Inclinaison » is hidden and ignored; the free camera ignores the stop.
+- **Eyes** `SUMMIT_EYE_M` = 30 m above the ground, looking level. At the height of a person the slope hides half of the
+  horizon, since the highest point of a track is often some metres below the ridge, and the aerial photo is a blur so
+  close. 30 m is also what the orbit controls keep above the ground (`FREE_CAMERA_CLEARANCE_M`), so the paused view is the
+  film's; `FlyoverRig` lifts their 85° limit during this stop for the same reason.
+- **Markers** (lead marker, racers) fade out on the way in. The view carries this with the opacity of the names
+  (`markerOpacity`, `skylineOf`, `skylineOpacity`); `FlyoverRig` hands them to `RaceMarkers` and `Labels` through
+  `summitShown` (`src/scene/filmView.ts`).
+- **Names**: the labels of the flight, plus the distant summits of this stop alone (`LandmarkLabel.skylineOf`), which ignore
+  « Portée ». The relief hides them as the others, with more samples (`SKYLINE_SAMPLES`), denser towards the camera; the
+  eyes being still during the turn, each line of sight is computed once (`createClearanceMemo`). Where the names come
+  from: `data.md`, "Summits on the horizon".
+
 ## Lens (« Objectif »)
 
 - **Setting** `settings.lens` (`src/scene/lens.ts`, pure and tested): `shutter`, `bloom`, `bloomRadius`, `flare`,

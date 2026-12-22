@@ -50,6 +50,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Boundaries drawn on the relief**: countries, regions, departments, parks and protected areas around the track, chosen
   on a map in Carte › Repères et points d'intérêt › « Limites sur le relief », found by their name or read from a GeoJSON,
   GPX or KML file. Each has its name in 3D, its colour and its style (dashes or solid).
+- **A stop can show the view from the summit**: with the stop camera « Vue du sommet », the camera comes down above the
+  point, looks around the horizon, all of it or half, with the names of the summits up to 40 km away, then resumes the flight.
 
 ## 1.5.0 (December 2026)
 

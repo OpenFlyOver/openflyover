@@ -36,6 +36,7 @@ const messages: Messages['overlay'] = {
   'draw.weatherRow.wind': 'Viento',
   'draw.credits.relief': 'Relieve: {source}',
   'draw.credits.imagery': 'Imágenes: {source}',
+  'draw.credits.ignSummits': 'Cumbres lejanas: © IGN (BD TOPO, licencia abierta Etalab 2.0)',
   'draw.credits.model': 'Modelo 3D: «{title}», {author} ({license}), modificado',
   'draw.race.finished': 'Llegada',
   'draw.race.lead': 'Cabeza',

@@ -1,7 +1,7 @@
 /**
  * Camera of the film: the flight camera (`computeCameraView`) during the flight, with the framing of the camera
  * keys (`keyedCamera`), an overview of the whole track for the opening and closing shots, the camera of each stop
- * ('orbite', 'large', 'fixe', 'panorama'). A pure function of the film time, the progress, the settings and the terrain sampler,
+ * ('orbite', 'large', 'fixe', 'panorama', 'sommet'). A pure function of the film time, the progress, the settings and the terrain sampler,
  * like the flight camera: the export renders any frame alone. Shots and transitions: docs/architecture/film.md "Film and timeline".
  *
  * Overview: target = centre of the track's box, distance = OVERVIEW_DISTANCE_FACTOR x box diagonal (more for a frame
@@ -212,6 +212,65 @@ export function stopHoldWeight(localS: number, lengthS: number): number {
   return smootherstep(clamp(Math.min(localS, lengthS - localS) / (lengthS * 0.2), 0, 1))
 }
 
+/**
+ * 'sommet' stop: height of the eyes over the ground (metres), pitch of the look around (degrees), length of the way there and
+ * of the way back (seconds). Not a person's height: the highest point of a track is often a few metres below the ridge, whose
+ * slope then hides half the horizon, and the aerial photo is a blur within some ten metres.
+ */
+export const SUMMIT_EYE_M = 30
+export const SUMMIT_PITCH_DEG = 0
+export const SUMMIT_MOVE_S = 5
+/** Share of the way at which the markers, about to fill the frame, are gone. */
+const SUMMIT_MARKER_FADE = 0.35
+/** Share of the way from which the names of the distant summits fade in: the camera is at its place, to a metre or so. */
+const SUMMIT_NAMES_FROM = 0.97
+/** Share of the turn spent getting up to its pace, and as much slowing down: the pace is even between, so the names can be read. */
+const SUMMIT_TURN_EASE = 0.12
+
+/** Share of the turn around the horizon done at `u` (0..1) of its time: an even pace, still at both ends. */
+function summitTurnShare(u: number): number {
+  const e = SUMMIT_TURN_EASE
+  const side = Math.min(u, 1 - u)
+  const half = (side < e ? side ** 2 / (2 * e) : side - e / 2) / (1 - e)
+  return u < 0.5 ? half : 1 - half
+}
+
+/**
+ * View of a 'sommet' stop, written over `flight`: along the line of sight down to the eyes, over the marker, the turn around the horizon, and back the same way. The distance shrinks by a constant share (like a zoom), so
+ * the arrival slows down near the ground; the look rises to the horizon on the way. The aim keeps the flight's distance.
+ * The whole turn starts from the flight's heading; a half one is centred on `travel`, the direction of travel (radians).
+ */
+function summitView(flight: FilmView, stop: ClockStop, localS: number, lengthS: number, travel: number, liftM: number): FilmView {
+  const { position, target, marker } = flight
+  const moveS = Math.min(SUMMIT_MOVE_S, lengthS / 4)
+  const k = smootherstep(clamp(Math.min(localS, lengthS - localS) / moveS, 0, 1))
+  const aimM = position.distanceTo(target)
+  const from = Math.atan2(target.x - position.x, position.z - target.z)
+  const turn = (stop.turnDeg ?? 360) * DEG
+  const whole = turn > Math.PI
+  // where the turn starts, from the flight's heading: the way there and the way back take the short side
+  const start = whole ? 0 : Math.atan2(Math.sin(travel - from), Math.cos(travel - from)) - turn / 2
+  const turned = start + turn * summitTurnShare(clamp((localS - moveS) / (lengthS - 2 * moveS), 0, 1))
+  // a whole turn ends where it started: nothing to take back
+  const heading = from + (whole ? turned : turned * k)
+  const pitch = Math.asin(clamp((target.y - position.y) / Math.max(1e-3, aimM), -1, 1)) * (1 - k) + SUMMIT_PITCH_DEG * DEG * k
+  // the eyes: over the marker, which stands `liftM` above the ground
+  const eyeY = marker.y - liftM + SUMMIT_EYE_M
+  const awayM = Math.hypot(position.x - marker.x, position.y - eyeY, position.z - marker.z)
+  const left = ((awayM + 1) ** (1 - k) - 1) / Math.max(1e-3, awayM)
+  position.set(marker.x + (position.x - marker.x) * left, eyeY + (position.y - eyeY) * left, marker.z + (position.z - marker.z) * left)
+  target
+    .set(Math.sin(heading) * Math.cos(pitch), Math.sin(pitch), -Math.cos(heading) * Math.cos(pitch))
+    .multiplyScalar(aimM)
+    .add(position)
+  flight.rollRad = (flight.rollRad ?? 0) * (1 - k)
+  flight.markerOpacity = 1 - smootherstep(clamp(k / SUMMIT_MARKER_FADE, 0, 1))
+  flight.summitShare = k
+  flight.skylineOf = stop.id
+  flight.skylineOpacity = smootherstep(clamp((k - SUMMIT_NAMES_FROM) / (1 - SUMMIT_NAMES_FROM), 0, 1))
+  return flight
+}
+
 /** Camera of a 'large' stop: farther and higher by `k` (0 = the flight camera, 1 = the widest). */
 export function widenedCamera<T extends Pick<CameraSettings, 'distance' | 'pitchDeg'>>(camera: T, k: number): T {
   return {
@@ -243,7 +302,11 @@ export function filmViewMovesWithTime(state: FilmState, camera: CameraSettings):
   if (state.phase === 'opening' || state.phase === 'closing' || camera.style === 'free') return true
   if (
     state.phase === 'stop' &&
-    (state.stop?.camera === 'orbite' || state.stop?.camera === 'large' || state.stop?.camera === 'panorama' || smoothsInTime(camera))
+    (state.stop?.camera === 'orbite' ||
+      state.stop?.camera === 'large' ||
+      state.stop?.camera === 'panorama' ||
+      state.stop?.camera === 'sommet' ||
+      smoothsInTime(camera))
   )
     return true
   return movesWithTime(camera.style)
@@ -705,6 +768,13 @@ export interface FilmView extends CameraView {
    * shots, the high views and the camera keys take away as they take the view over (`lookAtView` applies it)
    */
   rollRad?: number
+  /** 'sommet' stop: how far the view has left the flight for the eyes of the summit (0..1) */
+  summitShare?: number
+  /** opacity of the markers (1 when absent): they fade away before the camera of a 'sommet' stop comes to its place */
+  markerOpacity?: number
+  /** the 'sommet' stop playing, whose distant summits are named (`LandmarkLabel.skylineOf`), and the opacity of their names */
+  skylineOf?: string
+  skylineOpacity?: number
 }
 
 const _sight = new Vector3()
@@ -942,8 +1012,8 @@ function flownAt(
   const settings = options.camera ?? DEFAULT_CAMERA
   const wide = stop?.camera === 'large' ? stopBump(state.localS, state.lengthS) : 0
   const widened = wide > 0 ? widenedCamera(settings, wide) : settings
-  // « Inclinaison » of a stop: held through the hold, eased in and out
-  const tilt = stop?.tiltDeg ? stop.tiltDeg * stopHoldWeight(state.localS, state.lengthS) : 0
+  // « Inclinaison » of a stop: held through the hold, eased in and out; the view from the summit looks at the horizon
+  const tilt = stop?.tiltDeg && stop.camera !== 'sommet' ? stop.tiltDeg * stopHoldWeight(state.localS, state.lengthS) : 0
   const camera = tilt ? { ...widened, pitchDeg: widened.pitchDeg + tilt } : widened
   const orbitRad =
     stop?.camera === 'orbite'
@@ -951,7 +1021,8 @@ function flownAt(
       : stop?.camera === 'panorama'
         ? stopPanoramaRad(state.localS, state.lengthS)
         : 0
-  const motionS = stop?.camera === 'fixe' ? heldMotionTimeS(stop, state.timeS) - clock.openingS : state.flightTimeS
+  // the view from the summit leaves the flight and comes back to it: it waits there
+  const motionS = stop?.camera === 'fixe' || stop?.camera === 'sommet' ? heldMotionTimeS(stop, state.timeS) - clock.openingS : state.flightTimeS
   const smoothing = timeSmoothing(clock, state.timeS, motionS, camera)
   const followed = follow?.(progress) ?? null
   const flightPath = followed?.path ?? path
@@ -1121,7 +1192,8 @@ export function computeFilmView(
   const view = computeFlownView(path, clock, timeS, progress, frame, sample, options, held)
   if (held?.overview) return view
   // the turn is the flight's: it fades with the flight's share of the view (the opening and closing shots and the high views
-  // of the nights blend it in and out, so the aim never jumps at their edges), and the camera keys take it away as they take
+  // of the nights blend it in and out, so the aim never jumps at their edges), and the camera keys
+  // and the view from a summit take it away as they take
   // the view over
   const state = clock.stateAt(timeS)
   let flight = 1
@@ -1135,10 +1207,20 @@ export function computeFilmView(
   }
   const easeM = cameraKeyEaseM(path.lengthM, options.durationS ?? DEFAULT_FLYOVER_DURATION_S)
   const keyed = keyPoseAt(clock.cameraKeys, progress * path.lengthM, easeM)
-  return aimTowardsPins(view, pins, timeS, frame, sample, options.exaggeration, options.liftM, flight * (1 - (keyed?.weight ?? 0)), {
-    aspect: options.aspect,
-    fovDeg: CAMERA_FOV_DEG,
-  })
+  return aimTowardsPins(
+    view,
+    pins,
+    timeS,
+    frame,
+    sample,
+    options.exaggeration,
+    options.liftM,
+    flight * (1 - (keyed?.weight ?? 0)) * (1 - (view.summitShare ?? 0)),
+    {
+      aspect: options.aspect,
+      fovDeg: CAMERA_FOV_DEG,
+    },
+  )
 }
 
 function computeFlownView(
@@ -1178,7 +1260,12 @@ function computeFlownView(
   const withRoll = (view: CameraView, share: number): FilmView => ({ ...view, marker: flight.marker, rollRad: (flight.rollRad ?? 0) * share })
   if (state.phase !== 'opening' && state.phase !== 'closing') {
     const view = highViewAt(clock, timeS)
-    if (!view) return flight
+    if (!view) {
+      // the free camera follows its keyframes alone: a stop does not move it
+      if (state.stop?.camera !== 'sommet' || options.camera?.style === 'free') return flight
+      const travel = keyReferenceAt(path, progress * path.lengthM, frame)
+      return summitView(flight, state.stop, state.localS, state.lengthS, Math.atan2(travel.x, -travel.z), options.liftM)
+    }
     // the night before a day (or after a stage): up to a high view of its route, held, and back down to the marker at dawn
     const high = overviewView(path, frame, sample, options.exaggeration, aspect, flight, { fromM: view.fromM, toM: view.toM })
     return withRoll(liftedBlend(flight, high, view.k, flight, frame, sample, options.exaggeration), 1 - view.k)

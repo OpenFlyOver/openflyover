@@ -310,6 +310,12 @@ describe('film model', () => {
     for (const camera of ['film', 'orbite', 'large', 'fixe'] as const) expect(isValidFilm(film({ stops: [stop('stop-1', { camera })] }))).toBe(true)
   })
 
+  it('view from the summit: a full turn when nothing is said, or a half one', () => {
+    const valid = (turnDeg: unknown) => isValidFilm(film({ stops: [stop('stop-1', { camera: 'sommet', turnDeg: turnDeg as FilmStop['turnDeg'] })] }))
+    for (const turnDeg of [undefined, 360, 180]) expect(valid(turnDeg)).toBe(true)
+    for (const turnDeg of [90, '180', null]) expect(valid(turnDeg)).toBe(false)
+  })
+
   it('tilt of a stop: optional, within its range', () => {
     const valid = (tiltDeg: number | undefined) => isValidFilm(film({ stops: [stop('stop-1', { camera: 'panorama', tiltDeg })] }))
     for (const tiltDeg of [undefined, 0, -40, 40, -12]) expect(valid(tiltDeg)).toBe(true)

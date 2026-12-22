@@ -36,6 +36,7 @@ const messages: Messages['overlay'] = {
   'draw.weatherRow.wind': 'Wind',
   'draw.credits.relief': 'Gelände: {source}',
   'draw.credits.imagery': 'Luftbilder: {source}',
+  'draw.credits.ignSummits': 'Ferne Gipfel: © IGN (BD TOPO, offene Lizenz Etalab 2.0)',
   'draw.credits.model': '3D-Modell: „{title}“, {author} ({license}), bearbeitet',
   'draw.race.finished': 'Ziel',
   'draw.race.lead': 'Spitze',

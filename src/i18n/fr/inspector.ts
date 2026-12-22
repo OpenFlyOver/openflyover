@@ -88,6 +88,8 @@ export default {
   'holdCamera.large': 'La caméra recule et monte pour une vue large, puis revient.',
   'holdCamera.fixe': 'Le cadrage reste immobile pendant l’arrêt.',
   'holdCamera.panorama': 'La caméra fait un tour complet autour du point, avec les étiquettes choisies. Prévoir 10 s ou plus.',
+  'holdCamera.sommet':
+    'La caméra descend au-dessus du point, parcourt l’horizon avec les noms des sommets en vue, puis reprend le survol. Prévoir 20 s ou plus.',
   'layout.plein-ecran': 'Plein écran',
   'layout.carte': 'Carte',
   'field.start': 'Début (s)',
@@ -129,6 +131,7 @@ export default {
   'hold.label': 'Libellé',
   'hold.duration': 'Durée',
   'hold.camera': 'Caméra pendant l’arrêt',
+  'hold.turn': 'Tour d’horizon',
   'hold.tilt': 'Inclinaison',
   'hold.tiltTip': 'Négative : vers l’horizon, les sommets se voient mieux. Positive : vue plus plongeante. 0 : celle du film.',
   'hold.info': 'À {at} sur {length}, de {start} à {end}',

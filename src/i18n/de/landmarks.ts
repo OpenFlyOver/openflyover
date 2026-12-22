@@ -42,6 +42,7 @@ const messages: Messages['landmarks'] = {
   'regionKind.massif': 'Gebirge',
   'store.overloaded': 'OpenStreetMap-Server überlastet: in einigen Augenblicken erneut versuchen.',
   'store.failed': 'Die OpenStreetMap-Landmarken konnten nicht geladen werden.',
+  'store.skylineFailed': 'Nicht alle fernen Gipfel des „Blicks vom Gipfel“ konnten geladen werden.',
   kindsAll: 'Alle',
   kindsNone: 'Keine',
   kindsSome: '{on} von {total}',

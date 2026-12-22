@@ -40,6 +40,7 @@ export default {
   'regionKind.massif': 'massif',
   'store.overloaded': 'Serveur OpenStreetMap saturé : réessayez dans quelques instants.',
   'store.failed': 'Impossible de charger les repères OpenStreetMap.',
+  'store.skylineFailed': 'Impossible de charger tous les sommets lointains de la « Vue du sommet ».',
   kindsAll: 'Tous',
   kindsNone: 'Aucun',
   kindsSome: '{on} sur {total}',

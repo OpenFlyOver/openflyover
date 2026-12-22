@@ -210,6 +210,8 @@ describe('overlayCredits', () => {
       `Imagerie : ${getImagerySource('opentopomap').attribution}`,
     ])
     expect(overlayCredits({ ...sources, weather: true, landmarks: true }).slice(2)).toEqual([openMeteoAttribution(), `Repères : ${osmAttribution()}`])
+    expect(overlayCredits({ ...sources, ignSummits: true })[2]).toBe('Sommets lointains : © IGN (BD TOPO, licence ouverte Etalab 2.0)')
+    expect(overlayShortCredits({ ...sources, ignSummits: true })).toContain('© IGN')
     // each OpenStreetMap layer drawn is named in the credit, and only those
     expect(overlayCredits({ ...sources, landmarks: true, water: true })[2]).toBe(`Repères et eau : ${osmAttribution()}`)
     expect(overlayCredits({ ...sources, landmarks: true, water: true, forests: true, glaciers: true, boundaries: true })[2]).toBe(

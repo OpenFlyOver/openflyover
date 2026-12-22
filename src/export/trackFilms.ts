@@ -9,8 +9,10 @@
 import { filmClockFor } from '../film/clock'
 import type { Film } from '../film/model'
 import { importFile } from '../import'
+import { syncSkylines, useSkylineStore } from '../osm/skyline'
 import { syncLandmarks, useLandmarkStore } from '../osm/store'
 import { getSettingsHistory } from '../project/history'
+import { skylineStops } from '../scene/labelModel'
 import { getFilmSource } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { syncWeather, useWeatherStore } from '../weather/store'
@@ -46,14 +48,16 @@ export function shownFilm(extract?: FilmWindow): BatchContext['film'] {
 }
 
 /**
- * Fetch the landmarks and the weather of the track shown (as their panels do on a change of track), wait for them
+ * Fetch the landmarks, the distant summits of the stops that look at them and the weather of the track shown (as their
+ * panels and the labels do on a change of track), wait for them
  * (at most `TRACK_DATA_WAIT_MS`, or until canceled).
  */
 export async function loadTrackData(canceled: () => boolean): Promise<void> {
   const { tracks, settings } = useAppStore.getState()
   syncLandmarks(tracks, settings.landmarks)
+  syncSkylines(skylineStops(settings.film, getFilmSource().track, settings))
   syncWeather(tracks[0], settings.weather.enabled)
-  const loading = () => useLandmarkStore.getState().status === 'loading' || useWeatherStore.getState().status === 'loading'
+  const loading = () => [useLandmarkStore, useSkylineStore, useWeatherStore].some((store) => store.getState().status === 'loading')
   const end = Date.now() + TRACK_DATA_WAIT_MS
   while (loading() && !canceled() && Date.now() < end) await wait(POLL_MS)
 }
