@@ -6,7 +6,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 ## Unreleased
 
 - **Export an extract of the film**: « Étendue », at the top of the export panel, offers « Zone de lecture » once a
-  play area is set on the timeline (keys I and O, or the « ⋯ » menu). The film, several formats or the render queue are
+  play area is set on the timeline (keys I and O, or the « ⋯ » menu). The film, several formats or the export queue are
   then made between the two points only, with the sound that goes with it. « Exporter la zone », in the bar of the
   timeline, opens the panel on it.
 - **Keyframes choose how the film goes to the next one**: « Vers l’image clé suivante », in the panel of a camera or setting
