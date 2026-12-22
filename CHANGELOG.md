@@ -11,6 +11,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   on the dark timeline.
 - **The window of the Strava connection speaks the language of the app**: Spanish, Italian and German besides French
   and English.
+- **The two links at the foot of the home screen are easier to tap on a phone**: 24 px tall at least, where they were 21.
 
 ## 1.4.0 (December 2026)
 
