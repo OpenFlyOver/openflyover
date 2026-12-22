@@ -9,6 +9,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **A text just added is ready to be typed**: its field has the focus with « Nouveau texte » selected; typing no longer ran the shortcuts of the timeline (a stop, a second text).
 - **Space plays after a click on a tab of the rail**: it folded the side panel instead.
 - **Ctrl+Z brings back a project closed by removing its last track**, also once the message and its « Annuler » are gone.
+- **A top bar that shows what can be used**: no undo, redo, save or format before the first track; no list of formats in « Débutant », where « Mon film » already offers « Paysage » and « Vertical »; and the browser tab is named after the project.
 
 ## 1.4.0 (December 2026)
 

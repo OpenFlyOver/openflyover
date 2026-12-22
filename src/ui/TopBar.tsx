@@ -10,6 +10,7 @@ import { useAppStore } from '../state/store'
 import { LogoMenu, NewsDot, useAppMenu, usePortraitPhone } from './AppMenu'
 import { AspectIcon, Icon } from './icons'
 import { LanguageMenu } from './LanguageMenu'
+import { usePreferences } from './preferences'
 import { saveProject } from './projectActions'
 import { effectiveProjectName, isProjectDirty } from './shell'
 import { withShortcut } from './shortcuts'
@@ -260,8 +261,15 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
   const busy = isExportBusy(phase) || batchRunning
   const [formatOpen, setFormatOpen] = useState(false)
   const format = useFormatChoices()
-  // a portrait phone with no track: the name and « Plus d'actions » only (nothing to undo, no format to set yet)
-  const toolsHidden = hasTracks ? '' : 'phone:hidden'
+  // no track: the name, « Ouvrir » and the menus only (nothing to undo or to save, no format to set yet)
+  const toolsHidden = hasTracks ? '' : 'hidden'
+  // « Débutant » chooses « Paysage » or « Vertical » in « Mon film »: a second list of formats here would contradict it
+  const showFormat = usePreferences((s) => s.uiMode !== 'debutant') && hasTracks
+  // the tab or the window is named after the project
+  const title = hasTracks ? effectiveProjectName(name, placeholder) : ''
+  useEffect(() => {
+    document.title = title ? `${title} — OpenFlyover` : 'OpenFlyover'
+  }, [title])
   // the save icon: a dot while changes are not saved, the accent colour for a few seconds once they are
   const unsaved = hasTracks && dirty
   const [justSaved, setJustSaved] = useState(false)
@@ -313,7 +321,7 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
         </Tip>
         <Tip text={withShortcut(unsaved ? t('topbar.saveUnsavedTip') : t('topbar.saveTip'), 'save')}>
           <BarButton
-            className={`${SAVE_STATE} bar-condensed:hidden`}
+            className={`${SAVE_STATE} bar-condensed:hidden ${toolsHidden}`}
             data-testid="topbar-save"
             data-save-state={unsaved ? 'unsaved' : justSaved ? 'saved' : undefined}
             onClick={saveProject}
@@ -325,11 +333,11 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
         </Tip>
       </div>
 
-      <FormatSwitcher disabled={busy} />
-      <FormatMenu disabled={busy} />
+      {showFormat && <FormatSwitcher disabled={busy} />}
+      {showFormat && <FormatMenu disabled={busy} />}
       {formatOpen && <FormatSheet onClose={() => setFormatOpen(false)} />}
 
-      <div data-tauri-drag-region className="flex items-center justify-self-end gap-2">
+      <div data-tauri-drag-region className="col-start-3 flex items-center justify-self-end gap-2">
         {/* a phone chooses its language in « Réglages »: the bar keeps undo and redo instead */}
         <div className="contents phone:hidden">
           <LanguageMenu />
@@ -339,7 +347,7 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
           news={phone && appMenu.newsUnseen}
           items={[
             // the format has no button in the bar of a portrait phone
-            ...(phone && hasTracks
+            ...(phone && showFormat
               ? [
                   {
                     id: 'format',
