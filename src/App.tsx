@@ -54,7 +54,7 @@ import { MarkerSection, TrackStyleSection } from './ui/TrackMarkerSection'
 import { useFileDrop } from './ui/useFileDrop'
 import { useInspectSelection } from './ui/useInspectSelection'
 import { useSessionGuards } from './ui/useSessionGuards'
-import { useShell } from './ui/useShell'
+import { useBackCloses, useShell } from './ui/useShell'
 import { useShellShortcuts } from './ui/useShellShortcuts'
 import { useStartup } from './ui/useStartup'
 import { WeatherSection } from './ui/WeatherPanel'
@@ -217,6 +217,18 @@ export default function App() {
   useSessionGuards()
   useInspectSelection(dispatch, shell.inspecting)
   useShellShortcuts(dispatch, dockOpen, collapsedRef, setHelpOpen, setSearchOpen)
+  // portrait phone: what the back button closes, topmost first (`useBackCloses`)
+  const backLayers = [
+    // an export keeps its drawer: back then does nothing rather than leave the app with a film half made
+    shell.dockOpen && (() => exporting || dispatch({ type: 'close-dock' })),
+    shell.editing && (() => dispatch({ type: 'edit', open: false })),
+    shell.inspecting && (() => useAppStore.getState().setFilmSelection(null)),
+    !shell.collapsed && !shell.home && (() => dispatch({ type: 'toggle-panel', narrow: true })),
+  ].filter((layer) => layer !== false)
+  useBackCloses(phone && backLayers.length > 0, () => {
+    backLayers[0]?.()
+    return backLayers.length > 1 || (shell.dockOpen && exporting)
+  })
   const dragging = useFileDrop()
 
   /** shows the section found by the search, or asked by a panel's `SectionLink` */

@@ -11,6 +11,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Ctrl+Z brings back a project closed by removing its last track**, also once the message and its « Annuler » are gone.
 - **A top bar that shows what can be used**: no undo, redo, save or format before the first track; no list of formats in « Débutant », where « Mon film » already offers « Paysage » and « Vertical »; and the browser tab is named after the project.
 - **The 3D view shows that it can be dragged, and a drag pauses the film**: the cursor is a hand over the view; dragging during the playback pauses it and turns the view, where it did nothing.
+- **The back button of a phone closes what is open** (a panel, the export drawer, the inspector, a selection) instead of leaving the app; during an export it does nothing.
 
 ## 1.4.0 (December 2026)
 
