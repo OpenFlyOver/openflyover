@@ -27,7 +27,7 @@ const LINK =
 
 /** A link of the foot of the home screen (opens a new tab, the system browser on the desktop). */
 const FOOT_LINK =
-  'inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-hint text-text-2 phone-any:text-[12px] no-underline underline-offset-[3px] transition-ui hover:text-text-1 hover:underline'
+  'inline-flex items-center gap-1.5 rounded-sm min-h-[24px] px-2 py-1 text-hint text-text-2 phone-any:text-[12px] no-underline underline-offset-[3px] transition-ui hover:text-text-1 hover:underline'
 
 /** Projects of « Mes projets » offered on the home screen, most recent first. */
 const RECENT_COUNT = 3
