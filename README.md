@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/apercu.webp" alt="Animated preview: the climb to the summit of the Pic du Midi d'Ossau above a sea of clouds, rendered by OpenFlyover" width="720">
+  <img src="docs/images/apercu.webp" alt="Animated preview: the climb to the Pic de l'Homme, in the Pyrenees, with the names of the summits around and clouds in the valley, rendered by OpenFlyover" width="720">
 </p>
 
 <p align="center">
