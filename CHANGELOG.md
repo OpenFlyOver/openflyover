@@ -3,6 +3,12 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The website has a Content-Security-Policy**: the page of openflyover.github.io only runs its own scripts and only
+  talks to the map, weather, landmark and Strava servers it uses, which protects the Strava login kept in the browser.
+  A self-hosted site gets the same with `SITE_CSP=1` at build time (`docs/deploying.md`).
+
 ## 1.4.0 (December 2026)
 
 - **A record of the outing shows when the marker reaches it**: its label no longer comes and goes at the start of the
