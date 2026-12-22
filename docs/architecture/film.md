@@ -52,7 +52,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   `SpeedCurve` of `flightPacing`, multiplying the speed portions; with « Garder la durée » they only
   redistribute time; speed portions are not migrated). A function of the progress only, so the export stays
   deterministic and held frames need no change. Speed keys (◆) are on the « Vitesse » lane with a ◀ ◇ ▶ group in its
-  header; every other parameter gets a lane of its own once keyed (`paramLanes`, labels `PARAM_LANE_LABELS`: « Exposition »,
+  header (◇ alone while the lane is empty and thin); every other parameter gets a lane of its own once keyed (`paramLanes`, labels `PARAM_LANE_LABELS`: « Exposition »,
   « Soleil », « Saturation », « Contraste », « Température », « Vignettage », « Étiquettes » (the opacity of the 3D labels, `labels`), « Météo » (`weather`); the lane disappears with its last key; ◆:
   click selects and goes there, drag moves, Delete removes). Their ◀ ◇ ▶ group (`PanelKeys`, `src/ui/KeyControls.tsx`) is
   under the slider in the left panels: exposure and sun hour in the Lumière tab (`SettingsPanel`), saturation, contrast,
