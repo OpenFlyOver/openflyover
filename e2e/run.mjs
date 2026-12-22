@@ -1114,7 +1114,7 @@ const SCENARIOS = [
   },
   {
     id: 'projet',
-    title: 'Projet gardé tout seul et rouvert au rechargement, puis enregistré et ouvert depuis son fichier',
+    title: 'Projet gardé tout seul et rouvert depuis l’accueil après un rechargement, puis enregistré et ouvert depuis son fichier',
     async run({ page }) {
       const before = { texts: await laneCount(page, 'Textes'), stops: await stopCount(page) }
       const since = Date.now() - 1000
@@ -1160,15 +1160,18 @@ const SCENARIOS = [
       assert(changed.startsWith('+0,05'), `exposition après le changement : ${changed}`)
       await blur(page)
 
-      // the page reloaded (a phone discarding the tab in the background): the project comes back with the change
+      // the page reloaded (a phone discarding the tab in the background): the home screen, the project first in its
+      // list; one click brings it back with the change
       await page.reload({ waitUntil: 'domcontentloaded', timeout: STEP_MS })
-      await page.waitForSelector('[data-testid="toast"]::-p-text(rouvert)', { visible: true, timeout: STEP_MS })
+      await page.waitForSelector('[data-testid="empty-state"] section[aria-labelledby="empty-recent"] button', { visible: true, timeout: STEP_MS })
+      await page.click('[data-testid="empty-state"] section[aria-labelledby="empty-recent"] button')
+      await page.waitForSelector('[data-testid="toast"]::-p-text(» ouvert)', { visible: true, timeout: STEP_MS })
       // the message closes on its button, inside the one live region
       assert(await page.$('[aria-live] [data-testid="toast"]'), 'message hors de la région live')
       await page.click('[data-testid="toast"] button[aria-label="Fermer le message"]')
       await until(
         page,
-        () => ![...document.querySelectorAll('[data-testid="toast"]')].some((el) => el.textContent.includes('rouvert') && el.dataset.exiting !== 'true'),
+        () => ![...document.querySelectorAll('[data-testid="toast"]')].some((el) => el.textContent.includes('» ouvert') && el.dataset.exiting !== 'true'),
       )
       await until(page, () => (document.querySelector('[role="group"][aria-label="Plans"]')?.textContent ?? '').includes('Survol'))
       const reopened = { exposure: await exposure(), texts: await laneCount(page, 'Textes'), stops: await stopCount(page) }

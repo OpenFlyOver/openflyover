@@ -412,7 +412,7 @@ included. Not measured: memory and frame time on a real phone.
 #### Mobile memory budget (iPhone 12, 4 GB: the tab is killed by iOS, not reloaded by the app)
 
 No code reloads the page: iOS ends a WebContent process that uses too much memory (Jetsam) and the browser reloads the
-tab; the automatic reopening of the last project (see "Library") hides it. The figures are estimates, not measured.
+tab, which starts on the home screen again: the project is first in its list (see "Library"). The figures are estimates, not measured.
 
 | What | Without the limit | On a phone |
 |---|---|---|
