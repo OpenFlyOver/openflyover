@@ -13,6 +13,7 @@ import { Icon } from './icons'
 import { ModifiedMarker } from './ModifiedMarker'
 import { COMPACT_QUERY, FOLDS_KEY, matchesQuery, parseFoldPrefs } from './shell'
 import type { UiMode } from './shell'
+import { usePhoneAny } from './shellEnv'
 import { usePreferences } from './preferences'
 import { SectionOpener, sectionMatch } from './searchSections'
 import { useModeShows } from './uiMode'
@@ -249,14 +250,15 @@ const HINTS: Record<HintPanel, Partial<Record<UiMode, MessageKey>>> = {
   export: { debutant: 'shell.mode.hint.export.debutant', confirme: 'shell.mode.hint.export.confirme' },
 }
 
-/** The note at the bottom of a panel: what the current mode leaves out of it, and that Ctrl+K still finds it. */
+/** The note at the bottom of a panel: what the current mode leaves out of it, and that the search still finds it. */
 export function ModeHint({ panel }: { panel: HintPanel }) {
   const t = useT()
   const mode = usePreferences((s) => s.uiMode)
+  const phone = usePhoneAny()
   const key = HINTS[panel][mode]
   return key ? (
     <p className="type-hint pb-3" data-testid="mode-hint">
-      {t(key)} {t('shell.mode.hint.search')}
+      {t(key)} {t(phone ? 'shell.mode.hint.searchPhone' : 'shell.mode.hint.search')}
     </p>
   ) : null
 }

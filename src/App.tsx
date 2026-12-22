@@ -353,6 +353,7 @@ export default function App() {
           exportOpen={shell.dockOpen}
           onToggleExport={() => dispatch({ type: 'toggle-dock', narrow: isNarrow() })}
           onHelp={() => setHelpOpen(true)}
+          onSearch={express ? undefined : () => setSearchOpen(true)}
         />
       )}
 

@@ -15,12 +15,20 @@ export interface TourStep {
   selector?: string
   title: MessageKey
   body: MessageKey
+  /** the text on a phone, where the same thing is elsewhere */
+  bodyPhone?: MessageKey
 }
 
 export const TOUR_STEPS: readonly TourStep[] = [
   { id: 'welcome', title: 'shell.tour.welcome.title', body: 'shell.tour.welcome.body' },
   { id: 'import', selector: '.home-actions', title: 'shell.tour.import.title', body: 'shell.tour.import.body' },
-  { id: 'tabs', selector: '[data-testid="tab-trace"]', title: 'shell.tour.tabs.title', body: 'shell.tour.tabs.body' },
+  {
+    id: 'tabs',
+    selector: '[data-testid="tab-trace"]',
+    title: 'shell.tour.tabs.title',
+    body: 'shell.tour.tabs.body',
+    bodyPhone: 'shell.tour.tabs.bodyPhone',
+  },
   { id: 'panel', selector: '#side-panel:not([hidden])', title: 'shell.tour.panel.title', body: 'shell.tour.panel.body' },
   { id: 'timeline', selector: '[data-testid="timeline"]', title: 'shell.tour.timeline.title', body: 'shell.tour.timeline.body' },
   { id: 'export', selector: '[data-testid="topbar-export"]', title: 'shell.tour.export.title', body: 'shell.tour.export.body' },

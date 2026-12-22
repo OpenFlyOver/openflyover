@@ -182,10 +182,10 @@ describe('TopBar: the window buttons of the desktop app', () => {
 describe('TopBar: the OpenFlyover menu', () => {
   const ENTRIES = ['Mes projets', 'Nouveautés', "Guide d'utilisation", 'Revoir la visite guidée', 'Raccourcis clavier', 'À propos et mises à jour']
   const rows = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-  const mount = async (onHelp = () => {}) => {
+  const mount = async (onHelp = () => {}, onSearch?: () => void) => {
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
-    await act(async () => root.render(<TopBar onOpen={() => {}} exportOpen={false} onToggleExport={() => {}} onHelp={onHelp} />))
+    await act(async () => root.render(<TopBar onOpen={() => {}} exportOpen={false} onToggleExport={() => {}} onHelp={onHelp} onSearch={onSearch} />))
     return { host, root, logo: host.querySelector<HTMLButtonElement>('[data-testid="logo-menu"]')! }
   }
 
@@ -260,16 +260,20 @@ describe('TopBar: the OpenFlyover menu', () => {
     const query = { matches: true, addEventListener: () => {}, removeEventListener: () => {} }
     vi.stubGlobal('matchMedia', () => query)
     setPreferences({ whatsNewSeen: '' })
-    const { host, root } = await mount()
+    const onSearch = vi.fn()
+    const { host, root } = await mount(undefined, onSearch)
     // the logo is not there: the dot of the news is on the button of the menu that holds the entries
     const more = host.querySelector<HTMLButtonElement>('button[aria-label^="Plus d\'actions"]')!
     expect(more.querySelector('[data-testid="news-dot"]')).not.toBeNull()
     await act(async () => more.click())
     // the dot is explained in the menu: the row of the news says « Nouveau »
     const entries = ENTRIES.map((e) => (e === 'Nouveautés' ? 'Nouveautés · Nouveau' : e))
-    expect(rows().map((r) => r.textContent)).toEqual([...entries, 'Ouvrir…', 'Enregistrer'])
+    expect(rows().map((r) => r.textContent)).toEqual([...entries, 'Rechercher un réglage', 'Ouvrir…', 'Enregistrer'])
     expect(document.querySelectorAll('[role="separator"]')).toHaveLength(1)
     expect(rows()[ENTRIES.length - 1].nextElementSibling?.getAttribute('role')).toBe('separator')
+    // the rail of a phone has no button for the search
+    await act(async () => rows().find((r) => r.textContent === 'Rechercher un réglage')!.click())
+    expect(onSearch).toHaveBeenCalledOnce()
     act(() => root.unmount())
     vi.unstubAllGlobals()
   })

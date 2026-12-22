@@ -163,7 +163,7 @@
   @apply text-caption font-medium whitespace-nowrap;
 }
 
-/* « Replier / Déplier le panneau » under the tabs; a tap on the open tab does it on a phone. */
+/* « Rechercher un réglage » and « Replier / Déplier le panneau » under the tabs; a phone has the first in « Plus d'actions », a tap on the open tab does the second. */
 @utility rail-toggle {
   @apply rail-button size-10 self-center;
 

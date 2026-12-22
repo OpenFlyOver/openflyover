@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
 import { useAppStore } from '../state/store'
 import { Button, isModalOpen } from './primitives'
+import { usePhoneAny } from './shellEnv'
 import { placeBubble, startTour, stopTour, tourSeen, useTour } from './tourSteps'
 import type { Box, TourStep } from './tourSteps'
 
@@ -26,6 +27,7 @@ function boxOf(step: TourStep | undefined): Box | null {
 export function Tour() {
   const t = useT()
   const { open, step, steps } = useTour()
+  const phone = usePhoneAny()
   const [box, setBox] = useState<Box | null>(null)
   const [spot, setSpot] = useState<{ left: number; top: number }>({ left: 0, top: 0 })
   const bubble = useRef<HTMLDivElement>(null)
@@ -90,7 +92,7 @@ export function Tour() {
       >
         <p className="type-hint">{t('shell.tour.step', { n: step + 1, total: steps.length })}</p>
         <h2 className="mt-1 font-heading text-title font-semibold">{t(current.title)}</h2>
-        <p className="mt-2 text-body">{t(current.body)}</p>
+        <p className="mt-2 text-body">{t((phone && current.bodyPhone) || current.body)}</p>
         <div className="mt-4 flex items-center justify-between gap-2">
           <Button variant="icon" size="sm" onClick={stopTour}>
             {t('shell.tour.stop')}

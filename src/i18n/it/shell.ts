@@ -36,6 +36,7 @@ const messages: Messages['shell'] = {
   'mode.continue': 'Continua',
   'mode.switched': 'Modalità {mode} attivata.',
   'mode.hint.search': 'Ctrl+K trova anche un’impostazione nascosta.',
+  'mode.hint.searchPhone': '«Cerca un’impostazione», nel menu «⋯» in alto sullo schermo, trova anche un’impostazione nascosta.',
   'mode.hint.trace.confirme': 'Opzioni avanzate e keyframe del marcatore: in modalità Esperto.',
   'mode.hint.carte.confirme': 'Data e dettaglio delle immagini, sorgente del rilievo, pulizia del DEM, keyframe delle etichette: in modalità Esperto.',
   'mode.hint.meteo.confirme': 'Pioggia e foschia: in modalità Esperto.',
@@ -71,6 +72,8 @@ const messages: Messages['shell'] = {
   'tour.tabs.title': 'Le impostazioni sono in cinque gruppi',
   'tour.tabs.body':
     'Ogni gruppo regola un aspetto del film: traccia, scena, camera, overlay, progetto. Un selettore in cima al pannello passa da una scheda all’altra. Ctrl+K trova un’impostazione dal nome.',
+  'tour.tabs.bodyPhone':
+    'Ogni gruppo regola un aspetto del film: traccia, scena, camera, overlay, progetto. Un selettore in cima al pannello passa da una scheda all’altra. «Cerca un’impostazione», nel menu «⋯», trova un’impostazione dal nome.',
   'tour.panel.title': 'Il pannello delle impostazioni',
   'tour.panel.body': 'Le sezioni si aprono e si chiudono. L’anteprima cambia appena modifichi un valore.',
   'tour.timeline.title': 'La timeline',

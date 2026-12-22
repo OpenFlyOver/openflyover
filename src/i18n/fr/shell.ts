@@ -34,6 +34,7 @@ export default {
   'mode.continue': 'Continuer',
   'mode.switched': 'Mode {mode} activé.',
   'mode.hint.search': 'Ctrl+K trouve aussi un réglage caché.',
+  'mode.hint.searchPhone': '« Rechercher un réglage », dans le menu « ⋯ » en haut de l’écran, trouve aussi un réglage caché.',
   'mode.hint.trace.confirme': 'Options avancées et images clés du marqueur : en mode Expert.',
   'mode.hint.carte.confirme': 'Date et détail des images, source du relief, nettoyage du MNT, images clés des étiquettes : en mode Expert.',
   'mode.hint.meteo.confirme': 'Pluie et brume : en mode Expert.',
@@ -69,6 +70,8 @@ export default {
   'tour.tabs.title': 'Les réglages sont rangés en cinq familles',
   'tour.tabs.body':
     'Chaque famille règle un aspect du film : trace, scène, caméra, habillage, projet. Un sélecteur en haut du panneau passe d’un onglet à l’autre. Ctrl+K trouve un réglage par son nom.',
+  'tour.tabs.bodyPhone':
+    'Chaque famille règle un aspect du film : trace, scène, caméra, habillage, projet. Un sélecteur en haut du panneau passe d’un onglet à l’autre. « Rechercher un réglage », dans le menu « ⋯ », trouve un réglage par son nom.',
   'tour.panel.title': 'Le panneau des réglages',
   'tour.panel.body': 'Les sections s’ouvrent et se ferment. L’aperçu change dès que vous modifiez une valeur.',
   'tour.timeline.title': 'La timeline',

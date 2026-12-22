@@ -36,6 +36,7 @@ const messages: Messages['shell'] = {
   'mode.continue': 'Weiter',
   'mode.switched': 'Modus {mode} aktiviert.',
   'mode.hint.search': 'Ctrl+K findet auch eine ausgeblendete Einstellung.',
+  'mode.hint.searchPhone': '„Einstellung suchen“ im Menü „⋯“ oben auf dem Bildschirm findet auch eine ausgeblendete Einstellung.',
   'mode.hint.trace.confirme': 'Erweiterte Optionen und Keyframes des Markers: im Modus Experte.',
   'mode.hint.carte.confirme': 'Datum und Detail der Bilder, Reliefquelle, DGM-Bereinigung, Keyframes der Beschriftungen: im Modus Experte.',
   'mode.hint.meteo.confirme': 'Regen und Dunst: im Modus Experte.',
@@ -71,6 +72,8 @@ const messages: Messages['shell'] = {
   'tour.tabs.title': 'Die Einstellungen sind in fünf Gruppen geordnet',
   'tour.tabs.body':
     'Jede Gruppe steuert einen Aspekt des Films: Track, Szene, Kamera, Overlay, Projekt. Ein Umschalter oben im Bereich wechselt zwischen ihren Reitern. Mit Strg+K finden Sie eine Einstellung über ihren Namen.',
+  'tour.tabs.bodyPhone':
+    'Jede Gruppe steuert einen Aspekt des Films: Track, Szene, Kamera, Overlay, Projekt. Ein Umschalter oben im Bereich wechselt zwischen ihren Reitern. Mit „Einstellung suchen“ im Menü „⋯“ finden Sie eine Einstellung über ihren Namen.',
   'tour.panel.title': 'Das Einstellungsfeld',
   'tour.panel.body': 'Die Abschnitte lassen sich öffnen und schließen. Die Vorschau ändert sich, sobald Sie einen Wert ändern.',
   'tour.timeline.title': 'Die Zeitleiste',
