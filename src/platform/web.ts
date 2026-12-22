@@ -10,6 +10,7 @@ import type {
   FileTarget,
   OpenFilesOptions,
   Platform,
+  ProjectFiles,
   SaveDocumentOptions,
   SaveFileOptions,
   SaveOutcome,
@@ -101,6 +102,43 @@ export async function saveWithHandles(picker: SaveFilePicker, produce: () => Pro
     await writeToHandle(handle, data)
   }
   return { saved: true, fileName: handle.name, target: webTarget(handle) }
+}
+
+/**
+ * `projectFiles`: the handles, in IndexedDB (the one storage that keeps a handle). A handle read back has lost its
+ * permission: `saveWithHandles` asks for it again at the first save of the session (`canWrite`).
+ */
+function projectFiles(): ProjectFiles {
+  const open = () =>
+    new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('openflyover-project-files', 1)
+      request.onupgradeneeded = () => request.result.createObjectStore('handles')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error ?? new Error('indexedDB'))
+    })
+  /** one request on the store, the database closed afterwards */
+  const run = async (mode: IDBTransactionMode, ask: (store: IDBObjectStore) => IDBRequest): Promise<unknown> => {
+    const db = await open()
+    try {
+      return await new Promise((resolve, reject) => {
+        const request = ask(db.transaction('handles', mode).objectStore('handles'))
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error ?? new Error('indexedDB'))
+      })
+    } finally {
+      db.close()
+    }
+  }
+  return {
+    async keep(id, target) {
+      const handle = (target as WebFileTarget | null)?.handle
+      await run('readwrite', (store) => (handle ? store.put(handle, id) : store.delete(id))).catch(() => undefined)
+    },
+    async of(id) {
+      const handle = (await run('readonly', (store) => store.get(id)).catch(() => undefined)) as FileSystemFileHandle | undefined
+      return handle ? webTarget(handle) : null
+    },
+  }
 }
 
 /** Open picker that keeps the handles of the files (see `OpenFilesOptions.rewritable`); an empty list when it is closed. */
@@ -237,6 +275,8 @@ export function createWebPlatform(capabilities: Capabilities): Platform {
       clickDownload(url, fileName)
       return { saved: true, fileName }
     },
+    // only where a file can be written again: with the pickers that give handles
+    ...('showSaveFilePicker' in globalThis && 'indexedDB' in globalThis && { projectFiles: projectFiles() }),
     async saveDocument(produce, options) {
       const picker = (globalThis as { showSaveFilePicker?: SaveFilePicker }).showSaveFilePicker
       // called before any await: the picker needs the user's click

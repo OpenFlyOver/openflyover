@@ -15,7 +15,9 @@ import type {
   DocumentOutcome,
   FileFilter,
   FileTarget,
+  KeyValueStore,
   Platform,
+  ProjectFiles,
   SaveDocumentOptions,
   SaveFileOptions,
   SaveOutcome,
@@ -86,6 +88,25 @@ async function saveDocument(produce: () => Promise<Blob>, options: SaveDocumentO
     await writeFile(path, bytes)
   }
   return { saved: true, fileName: fileNameOf(path), target: desktopTarget(path) }
+}
+
+/**
+ * `projectFiles`: the path, in the storage of the app. The path itself is writable again in a later session because the
+ * app keeps the files picked in its dialogs in its scope (`tauri-plugin-persisted-scope`, lib.rs).
+ */
+const PROJECT_FILE_KEY = 'openflyover.projectFile.'
+function projectFiles(storage: KeyValueStore): ProjectFiles {
+  return {
+    async keep(id, target) {
+      const path = (target as DesktopFileTarget | null)?.path
+      if (path) storage.set(PROJECT_FILE_KEY + id, path)
+      else storage.remove(PROJECT_FILE_KEY + id)
+    },
+    async of(id) {
+      const path = storage.get(PROJECT_FILE_KEY + id)
+      return path ? desktopTarget(path) : null
+    },
+  }
 }
 
 /** Where the last film was saved (its folder), to open the dialog there next time. */
@@ -214,6 +235,7 @@ export function createDesktopPlatform(capabilities: Capabilities): Platform {
       return saveBlob(await (await fetch(url)).blob(), options)
     },
     saveDocument,
+    projectFiles: projectFiles(keyValueStore(globalThis.localStorage ?? null)),
     createWritableFile,
     revealFile,
     droppedFiles,

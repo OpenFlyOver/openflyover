@@ -270,6 +270,7 @@ export async function deleteEntry(entry: ProjectEntry): Promise<void> {
       await flushAutosave()
     }
     await library.remove(entry.id)
+    void getPlatform().projectFiles?.keep(entry.id, null)
     useLibraryStore.setState({ entries: useLibraryStore.getState().entries.filter((e) => e.id !== entry.id) })
     showToast({ kind: 'success', text: t('project.library.removed', { name: entry.name }) })
   } catch (err) {
@@ -316,9 +317,19 @@ export function installLibraryAutosave(canSave: () => boolean): () => void {
   })
   projectLocks.hold(useLibraryStore.getState().currentId)
   const unhold = useLibraryStore.subscribe((state) => projectLocks.hold(state.currentId))
+  // the file of the open project is kept with its entry: « Enregistrer » writes it again in a later session too
+  const keepFile = () => {
+    const id = useLibraryStore.getState().currentId
+    const file = useAppStore.getState().projectFile
+    if (id !== null && file !== null) void getPlatform().projectFiles?.keep(id, file)
+  }
+  const unkeepEntry = useLibraryStore.subscribe((state, previous) => state.currentId !== previous.currentId && keepFile())
+  const unkeepFile = useAppStore.subscribe((state, previous) => state.projectFile !== previous.projectFile && keepFile())
   return () => {
     unsubscribe()
     unhold()
+    unkeepEntry()
+    unkeepFile()
     projectLocks.hold(null)
     saver.cancel()
     if (autosave === saver) autosave = null

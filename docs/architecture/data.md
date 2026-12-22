@@ -14,7 +14,10 @@ The format of the file (document fields, units, what each version introduced, th
   `FileSystemFileHandle` (Chromium, `showSaveFilePicker` / `showOpenFilePicker` with `rewritable`; write permission is requested
   when needed, a refused permission or a vanished file falls back to the picker, other errors throw); on the desktop the path (in the
   fs scope: dialog plugin, or added in Rust for files opened by the OS); Firefox, Safari and iOS download or share, with no
-  target (nothing is overwritten). The target lives in `useAppStore.projectFile` (session only, not in the file); it is set by a
+  target (nothing is overwritten). The target lives in `useAppStore.projectFile` (not in the file); for a project of « Mes projets » it is also kept
+  between sessions with its entry (`Platform.projectFiles`: the handle in IndexedDB on the website, where the browser asks for the
+  permission again at the first save; the path on the desktop, where `tauri-plugin-persisted-scope` keeps the picked files in the fs scope),
+  so « Enregistrer » writes the same file again after the app was closed, instead of opening « Enregistrer sous »; it is set by a
   save, « Enregistrer sous… » or « Ouvrir » and forgotten by `closeProject` / `newProject`. « Enregistrer » (the save icon of the top bar,
   Ctrl+S) = `saveProject`, « Enregistrer sous… » (Projet tab, Ctrl+Maj+S) = `saveProjectAs`; a failed write keeps the project
   « Modifié »; the autosave to « Mes projets » is unchanged (plain JSON).

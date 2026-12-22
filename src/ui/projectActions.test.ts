@@ -3,7 +3,7 @@ import { useMediaStore } from '../film/media'
 import type { MediaAsset } from '../film/media'
 import { buildTrack } from '../import/stats'
 import { rememberFileTarget } from '../platform'
-import type { DocumentOutcome, FileTarget, OpenFilesOptions, ProjectLibrary, SaveDocumentOptions } from '../platform'
+import type { DocumentOutcome, FileTarget, OpenFilesOptions, ProjectFiles, ProjectLibrary, SaveDocumentOptions } from '../platform'
 import { createProjectLibrary } from '../platform/projectLibrary'
 import type { LibraryFiles } from '../platform/projectLibrary'
 import { decodeProjectFile } from '../project/file'
@@ -20,6 +20,7 @@ const platform = vi.hoisted(() => ({
   saveDocument: vi.fn<(produce: () => Promise<Blob>, options: SaveDocumentOptions) => Promise<DocumentOutcome>>(),
   openFiles: vi.fn<(options: OpenFilesOptions) => Promise<File[]>>(),
   projectLibrary: null as ProjectLibrary | null,
+  projectFiles: undefined as ProjectFiles | undefined,
 }))
 vi.mock('../platform', async (original) => ({ ...(await original<object>()), getPlatform: () => platform }))
 
@@ -241,6 +242,21 @@ describe('openProject', () => {
     await openProject(file, { id: 'p-1', name: 'Mon tour', summary: '', updatedAt: 0, sizeBytes: 0 })
     expect(useAppStore.getState().projectName).toBe('Mon tour')
     expect(useLibraryStore.getState().currentId).toBe('p-1')
+  })
+
+  it('from « Mes projets »: « Enregistrer » writes the file the entry was saved to in an earlier session, without a dialog', async () => {
+    const file = await savedFile()
+    const kept = { fileName: 'Mon tour.opnflvr' }
+    platform.projectFiles = { keep: vi.fn(async () => undefined), of: vi.fn(async (id) => (id === 'p-1' ? kept : null)) }
+    await openProject(file, { id: 'p-1', name: 'Mon tour', summary: '', updatedAt: 0, sizeBytes: 0 })
+    expect(useAppStore.getState().projectFile).toBe(kept)
+    platform.saveDocument.mockResolvedValueOnce({ saved: true, fileName: kept.fileName, target: kept })
+    await saveProject()
+    expect(platform.saveDocument.mock.lastCall![1]).toMatchObject({ target: kept, ask: false })
+    // an entry that was never saved to a file has none
+    await openProject(file, { id: 'p-2', name: 'Autre', summary: '', updatedAt: 0, sizeBytes: 0 })
+    expect(useAppStore.getState().projectFile).toBeNull()
+    platform.projectFiles = undefined
   })
 
   it('opens a compressed project and an older plain JSON one', async () => {

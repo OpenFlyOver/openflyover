@@ -8,6 +8,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Two tabs no longer overwrite each other's project**: the app starts on the home screen, with your latest projects
   to choose from, instead of opening the last one by itself; and a project of « Mes projets » already open in another
   tab or window says so instead of opening a second time.
+- **« Enregistrer » writes the known file again after the app was closed**: a project opened from « Mes projets » had forgotten its file, so « Enregistrer » opened « Enregistrer sous ». Its place is now kept with the project (Chrome and Edge ask once per session for the permission to write; the desktop app keeps the files picked in its dialogs writable).
 
 ## 1.4.0 (December 2026)
 

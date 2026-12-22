@@ -96,8 +96,9 @@ export async function openProject(file: File, entry: ProjectEntry | null = null,
     const name = entry?.name ?? project.name
     store.setProjectName(name)
     store.markProjectSaved()
-    // a file opened from disk is written again by « Enregistrer » where the platform kept its place
-    store.setProjectFile(entry ? null : fileTargetOf(file))
+    // a file opened from disk is written again by « Enregistrer » where the platform kept its place, and so is a project
+    // of « Mes projets » that was saved to a file in an earlier session (`projectFiles`)
+    store.setProjectFile(entry ? ((await getPlatform().projectFiles?.of(entry.id)) ?? null) : fileTargetOf(file))
     setOpenEntry(entry?.id ?? null)
     const opened =
       restored !== undefined
