@@ -31,6 +31,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **A calmer first film on a phone**: in « Débutant » the message « Film automatique… » no longer shows over the preview, « Mon film » and the tour being there already.
 - **« Rechercher un réglage » finds the settings**: « halo » leads to « Style de la trace », « vignettage » to « Couleurs ». The search knew the titles of the sections only.
 - **The value of a slider can be typed**: a click on the written value (« 4 px », « 30 % ») turns it into a field; Enter applies it, Escape leaves it. For the values written as a plain number: not a factor (« ×2 »), a colour or a value with thousands in English and German (« 4,000 m »).
+- **Messages on a phone**: a message is one compact line with its icon, text and close button centred, instead of a close button on a line of its own; at most two messages show at once, so they no longer cover the view.
+- **Import errors are shorter and do not linger**: the formats the app reads are listed once for the batch, not after every file, and the errors of an import go away when a later import succeeds.
+- **A message is swiped away** sideways, on a touch screen or with the mouse.
 
 ## 1.4.0 (December 2026)
 

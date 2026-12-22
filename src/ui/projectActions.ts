@@ -380,6 +380,9 @@ export async function chooseFilesToOpen(): Promise<void> {
 const SAMPLE_URL = `${import.meta.env.BASE_URL}samples/etang-ayguelongue-pic-de-l-homme.gpx`
 const SAMPLE_NAME = 'etang-ayguelongue-pic-de-l-homme.gpx'
 
+/** the message of the last failed import, until an import succeeds (errors stay until closed) */
+let importError: number | null = null
+
 /** `importFiles` bound to the app store and the toasts (files, the sample, Strava activities). */
 export async function runImport(jobs: ImportJob[]): Promise<void> {
   const { setLoading, addTracks } = useAppStore.getState()
@@ -394,7 +397,16 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
     },
     // one message for the first track, the one of its film: two of them hide the preview of a phone
     notify: (kind, text) => {
-      if (kind === 'error' || !first) showToast({ kind, text })
+      if (kind === 'error') {
+        // one at a time: a newer failure takes the place of the older one
+        if (importError !== null) dismissToast(importError)
+        importError = showToast({ kind, text })
+      } else {
+        // the failures of an earlier import no longer hold once tracks come in
+        if (importError !== null) dismissToast(importError)
+        importError = null
+        if (!first) showToast({ kind, text })
+      }
     },
   })
   const imported = outcome.tracks

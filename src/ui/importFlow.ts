@@ -7,6 +7,7 @@
 import { errorMessage } from '../core/errors'
 import type { Track } from '../core/types'
 import { t } from '../i18n'
+import { UnsupportedFormatError } from '../import'
 import { useAppStore } from '../state/store'
 import { completeImportedElevations } from '../terrain/elevation'
 import { getTerrainSource } from '../terrain/sources'
@@ -23,6 +24,8 @@ export interface ImportOutcome {
   tracks: Track[]
   /** One entry per failed job: "<label> : <message>". */
   failures: string[]
+  /** a failed job was a file of a format the app does not read */
+  unsupported: boolean
 }
 
 /**
@@ -33,14 +36,16 @@ export interface ImportOutcome {
 export async function runImportJobs(jobs: readonly ImportJob[], trackCount: () => number): Promise<ImportOutcome> {
   const tracks: Track[] = []
   const failures: string[] = []
+  let unsupported = false
   for (const job of jobs) {
     try {
       tracks.push(...(await job.run(trackCount() + tracks.length)))
     } catch (error) {
       failures.push(t('imports.failure', { label: job.label, message: errorMessage(error) }))
+      unsupported ||= error instanceof UnsupportedFormatError
     }
   }
-  return { tracks, failures }
+  return { tracks, failures, unsupported }
 }
 
 /** Banner text for the failures of a batch, or null when everything succeeded. */
@@ -90,7 +95,8 @@ export async function importFiles(jobs: readonly ImportJob[], sink: ImportSink):
       sink.notify('success', importedMessage(outcome.tracks))
     }
     const error = formatImportError(outcome.failures)
-    if (error) sink.notify('error', error)
+    // the formats the app reads, once for the batch and not after every file
+    if (error) sink.notify('error', outcome.unsupported ? `${error}\n${t('imports.accepted')}` : error)
     return outcome
   } finally {
     sink.setLoading(false)
