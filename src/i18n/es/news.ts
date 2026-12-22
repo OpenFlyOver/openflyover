@@ -5,6 +5,29 @@ const messages: Messages['news'] = {
   badge: 'Nuevo',
   hint: 'Lo que ha cambiado en OpenFlyover, versión tras versión.',
   version: 'Versión {version}',
+  'v16.extract.title': 'Exportar un extracto',
+  'v16.extract.text':
+    'Marque una zona de reproducción en la línea de tiempo con I y O, o desde el menú «⋯». La exportación ofrece entonces «Zona de reproducción» y solo genera ese tramo.',
+  'v16.boundaries.title': 'Límites sobre el relieve',
+  'v16.boundaries.text':
+    'Países, regiones, provincias y parques se eligen en el mapa, en la pestaña Límites de la ventana del mapa. Cada límite tiene su nombre, su color y su trazo.',
+  'v16.summit.title': 'La vista desde la cumbre',
+  'v16.summit.text':
+    'Una parada puede usar la cámara «Vista desde la cumbre»: baja sobre el punto y recorre el horizonte, con el nombre de las cumbres lejanas.',
+  'v16.keys.title': 'Fotogramas clave como en un editor',
+  'v16.keys.text':
+    'Cada fotograma clave elige su interpolación: suavizado, lineal, salida gradual, entrada gradual o mantener. Las flechas ◀ ▶ siguen visibles.',
+  'v16.ui.title': 'Una interfaz revisada de principio a fin',
+  'v16.ui.text':
+    'La exportación nombra lo que produce, la búsqueda encuentra más ajustes y el teléfono tiene botones más grandes y su búsqueda en el menú «⋯».',
+  'v15.projects.title': 'Proyectos mejor protegidos',
+  'v15.projects.text':
+    'El inicio muestra sus últimos proyectos, y un proyecto abierto en otra pestaña lo indica. Guardar vuelve a escribir el archivo conocido, incluso después de cerrar.',
+  'v15.ui.title': 'Gestos más naturales',
+  'v15.ui.text':
+    'El valor de un control deslizante se escribe con el teclado, la búsqueda encuentra cada ajuste y, en el teléfono, el botón atrás cierra lo que está abierto.',
+  'v15.map.title': 'Un mapa que ya no bloquea',
+  'v15.map.text': 'Los paneles se abren mientras se carga el mapa, y una tesela ya no se pide dos veces.',
   'v12.altitude.title': 'La altitud ajustada al relieve',
   'v12.altitude.text': 'Un track grabado con una altitud errónea toma la del relieve, sin escribir nada. La herramienta está en Track, Herramientas del track.',
   'v11.film.title': 'Su primera película, sola',

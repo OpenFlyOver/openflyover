@@ -55,6 +55,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   « Aucun ».
 - **« Rechercher un réglage » finds more**: the language, the mode of the interface, the versions, the presets, « Film
   automatique », « Plusieurs traces » and the settings of the export panel, which it opens.
+- **« Nouveautés » lists the versions 1.5 and 1.6**, in the five languages: the window still ended at 1.2.
 
 ## 1.5.0 (December 2026)
 
