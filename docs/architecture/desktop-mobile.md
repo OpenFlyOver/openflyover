@@ -66,7 +66,8 @@ differs goes through `src/platform/`.
   scopes, `$APPDATA/tiles` and `$APPDATA/projects` with their contents (`fs:scope`), in addition to the paths the dialog plugin adds for each
   chosen file and the two folders of a command-line render: nothing else is readable. CSP: `connect-src` /
   `img-src` list the tile hosts (`src/terrain/sources.ts`), Open-Meteo (archive and forecast), the two Overpass servers,
-  plus `https://www.strava.com` (`connect-src` only, Strava import), `ipc:` and `blob:`; `style-src 'unsafe-inline'` with `dangerousDisableAssetCspModification:
+  plus `https://www.strava.com` (`connect-src` only, Strava import), `ipc:` and `blob:`; `script-src 'wasm-unsafe-eval'`
+  for the WebAssembly decoder of the compressed 3D models (`markerGlbKit.ts`), which `'self'` alone refuses; `style-src 'unsafe-inline'` with `dangerousDisableAssetCspModification:
   ["style-src"]` (Tauri would otherwise add a nonce that cancels `unsafe-inline`). **Any new source must also be added
   to the CSP in `tauri.conf.json`.**
 - **Title bar** (desktop only): the `main` window has no system title bar (`decorations: false` in `tauri.conf.json`; Tauri's `shadow` is on by

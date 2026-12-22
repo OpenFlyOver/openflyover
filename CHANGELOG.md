@@ -15,6 +15,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **The website has a Content-Security-Policy**: the page of openflyover.github.io only runs its own scripts and only
   talks to the map, weather, landmark and Strava servers it uses, which protects the Strava login kept in the browser.
   A self-hosted site gets the same with `SITE_CSP=1` at build time (`docs/deploying.md`).
+- **Desktop app: the 3D figures of the marker load**: the security policy of the app refused the WebAssembly decoder of the compressed models, so the marker stayed on its stand-in.
 
 ## 1.4.0 (December 2026)
 
