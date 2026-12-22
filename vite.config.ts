@@ -122,7 +122,7 @@ function siteCsp(): Plugin {
           app: { security: { csp: Record<string, string> } }
         }
         // every script written in the page itself (no `src`), whatever its case or attributes
-        const hashes = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+        const hashes = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)]
           .filter(([, attributes]) => !/\bsrc\s*=/i.test(attributes))
           .map(([, , code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`)
         const policy = Object.entries(tauri.app.security.csp)
