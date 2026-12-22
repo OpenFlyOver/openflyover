@@ -1,6 +1,7 @@
 /**
- * Film overlay drawing: one pure, synchronous function of (frame values, settings, frame size) onto a 2D canvas
- * context. The preview and the video export call the same `drawOverlay`, so the film shows what the preview shows.
+ * Film overlay drawing: the widgets, pure and synchronous functions of (frame values, settings, frame size) onto a 2D
+ * canvas context. `drawOverlay` (`compose.ts`) lays them out for a frame; the preview and the video export call that
+ * same function, so the film shows what the preview shows.
  *
  * Every dimension derives from the frame size: 1 u = 1 % of its shorter side, safe margins = 5 % of each side.
  * No DOM access: fonts and the logo image are loaded beforehand (`assets.ts`). What is timed in film seconds reads

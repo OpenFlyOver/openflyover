@@ -1,6 +1,7 @@
 /**
  * One frame of the overlay: `drawOverlay` picks the widgets of the settings (`draw.ts`), the structure of the style
- * (`structures.ts`) and lays them out. Apart from `draw.ts`, which the structures also draw with.
+ * (`structures.ts`) and lays them out. In its own file because `structures.ts` imports `draw.ts`: in `draw.ts` it would
+ * make the two import each other.
  */
 import { clipTimeS } from '../film/model'
 import type { FilmText, TransitionDip } from '../film/model'

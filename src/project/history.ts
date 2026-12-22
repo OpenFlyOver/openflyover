@@ -5,7 +5,8 @@
  *
  * Rapid changes of the same keys (a slider drag) are coalesced into one step; `transaction` groups several changes (a
  * preset); `beginGesture` keeps one step open however slow the changes. `getSettingsHistory` binds one instance to
- * `useAppStore`; `resetSettings` puts a group of settings back to their defaults as one step.
+ * `useAppStore`. (`resetSettings`, which puts a group of settings back to their defaults as one step, is in
+ * `scene/usePacing.ts`: it needs the pacing of the film.)
  */
 import { useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
