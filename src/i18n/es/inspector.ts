@@ -137,7 +137,7 @@ const messages: Messages['inspector'] = {
   'hold.tiltTip': 'Negativa: hacia el horizonte, las cimas se ven mejor. Positiva: vista más picada. 0: la inclinación de la película.',
   'hold.info': 'En {at} de {length}, de {start} a {end}',
   'hold.auto': ' · parada automática: al retocarla se congelan las paradas',
-  'hold.shortened': ' Dura {s} en la película: con «Mantener la duración del sobrevuelo», las paradas ocupan la mitad del sobrevuelo como máximo.',
+  'hold.shortened': '. Dura {s} en la película: con «Mantener la duración del sobrevuelo», las paradas ocupan la mitad del sobrevuelo como máximo.',
   'speed.label': 'Ajuste fino',
   'speed.title': 'Tramo de velocidad',
   'speed.hintFast': 'Sobrevuelo acelerado ({factor}) de {from} a {to}, de {start} a {end} en la película. La velocidad cambia suavemente en los bordes.',

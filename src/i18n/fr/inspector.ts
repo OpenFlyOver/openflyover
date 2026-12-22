@@ -136,7 +136,7 @@ export default {
   'hold.tiltTip': 'Négative : vers l’horizon, les sommets se voient mieux. Positive : vue plus plongeante. 0 : celle du film.',
   'hold.info': 'À {at} sur {length}, de {start} à {end}',
   'hold.auto': ' · arrêt automatique : le retoucher fige les arrêts',
-  'hold.shortened': ' Il dure {s} dans le film : avec « Garder la durée du survol », les arrêts prennent la moitié du survol au plus.',
+  'hold.shortened': '. Il dure {s} dans le film : avec « Garder la durée du survol », les arrêts prennent la moitié du survol au plus.',
   'speed.label': 'Réglage fin',
   'speed.title': 'Portion de vitesse',
   'speed.hintFast': 'Survol accéléré ({factor}) de {from} à {to}, de {start} à {end} dans le film. La vitesse change en douceur aux bords.',

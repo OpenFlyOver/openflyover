@@ -138,7 +138,7 @@ const messages: Messages['inspector'] = {
   'hold.tiltTip': 'Negative: toward the horizon, summits show better. Positive: a more downward view. 0: the film’s tilt.',
   'hold.info': 'At {at} of {length}, from {start} to {end}',
   'hold.auto': ' · automatic hold: editing it freezes the holds',
-  'hold.shortened': ' It lasts {s} in the film: with “Keep the flyover duration”, the holds take half of the flyover at most.',
+  'hold.shortened': '. It lasts {s} in the film: with “Keep the flyover duration”, the holds take half of the flyover at most.',
   'speed.label': 'Fine adjustment',
   'speed.title': 'Speed section',
   'speed.hintFast': 'Flyover sped up ({factor}) from {from} to {to}, from {start} to {end} in the film. The speed changes smoothly at the edges.',

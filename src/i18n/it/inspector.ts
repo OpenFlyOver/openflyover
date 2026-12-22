@@ -137,7 +137,7 @@ const messages: Messages['inspector'] = {
   'hold.tiltTip': 'Negativa: verso l’orizzonte, le vette si vedono meglio. Positiva: vista più dall’alto. 0: l’inclinazione del film.',
   'hold.info': 'A {at} su {length}, da {start} a {end}',
   'hold.auto': ' · sosta automatica: modificarla blocca le soste',
-  'hold.shortened': ' Dura {s} nel film: con «Mantieni la durata del sorvolo», le soste occupano al massimo metà del sorvolo.',
+  'hold.shortened': '. Dura {s} nel film: con «Mantieni la durata del sorvolo», le soste occupano al massimo metà del sorvolo.',
   'speed.label': 'Regolazione fine',
   'speed.title': 'Tratto di velocità',
   'speed.hintFast': 'Sorvolo accelerato ({factor}) da {from} a {to}, da {start} a {end} nel film. La velocità cambia gradualmente ai bordi.',

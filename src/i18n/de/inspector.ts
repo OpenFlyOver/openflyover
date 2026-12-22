@@ -138,7 +138,7 @@ const messages: Messages['inspector'] = {
   'hold.tiltTip': 'Negativ: zum Horizont hin, Gipfel sind besser zu sehen. Positiv: steilerer Blick nach unten. 0: die Neigung des Films.',
   'hold.info': 'Bei {at} von {length}, von {start} bis {end}',
   'hold.auto': ' · automatischer Stopp: Bearbeiten fixiert die Stopps',
-  'hold.shortened': ' Er dauert {s} im Film: mit „Überflugdauer beibehalten“ nehmen die Stopps höchstens die Hälfte des Überflugs ein.',
+  'hold.shortened': '. Er dauert {s} im Film: mit „Überflugdauer beibehalten“ nehmen die Stopps höchstens die Hälfte des Überflugs ein.',
   'speed.label': 'Feineinstellung',
   'speed.title': 'Tempoabschnitt',
   'speed.hintFast': 'Beschleunigter Überflug ({factor}) von {from} bis {to}, von {start} bis {end} im Film. Das Tempo ändert sich an den Rändern sanft.',
