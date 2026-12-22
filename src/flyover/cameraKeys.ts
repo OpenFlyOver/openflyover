@@ -14,6 +14,12 @@ export const CAMERA_KEY_EASE_S = 3
  * of the first of the two (`KeyEase`): camera keys and parameter keys (`film/paramKeys.ts`). Every curve is 0 at 0 and
  * 1 at 1, so the film shows each key's exact view or value.
  */
+/**
+ * A held key ('fixe') gives way this close to the next one (share of the way): the playhead put on a key is a rounding
+ * error short of it, and must show that key, not the one held before.
+ */
+const HELD_END = 1e-9
+
 export function keyEase(ease: KeyEase | undefined, u: number): number {
   const t = Math.min(1, Math.max(0, u))
   switch (ease) {
@@ -24,7 +30,7 @@ export function keyEase(ease: KeyEase | undefined, u: number): number {
     case 'arrivee-douce':
       return t * (2 - t)
     case 'fixe':
-      return t < 1 ? 0 : 1
+      return t < 1 - HELD_END ? 0 : 1
     default:
       return smootherstep(t)
   }
