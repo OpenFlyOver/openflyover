@@ -5,6 +5,27 @@ const messages: Messages['news'] = {
   badge: 'Nuovo',
   hint: 'Cosa è cambiato in OpenFlyover, versione dopo versione.',
   version: 'Versione {version}',
+  'v16.extract.title': 'Esportare un estratto',
+  'v16.extract.text':
+    'Imposta un’area di riproduzione sulla timeline con I e O, o dal menu «⋯». L’esportazione propone allora «Area di riproduzione» e produce solo quel tratto.',
+  'v16.boundaries.title': 'Confini sul rilievo',
+  'v16.boundaries.text':
+    'Paesi, regioni, province e parchi si scelgono sulla mappa, nella scheda Confini della finestra della mappa. Ogni confine ha il suo nome, il suo colore e il suo tratto.',
+  'v16.summit.title': 'La vista dalla cima',
+  'v16.summit.text': 'Una sosta può usare la camera «Vista dalla cima»: scende sul punto e fa il giro dell’orizzonte, con il nome delle cime lontane.',
+  'v16.keys.title': 'Keyframe come in un programma di montaggio',
+  'v16.keys.text':
+    'Ogni keyframe sceglie la sua interpolazione: graduale, lineare, uscita graduale, entrata graduale o blocco. Le frecce ◀ ▶ restano visibili.',
+  'v16.ui.title': 'Un’interfaccia rivista da cima a fondo',
+  'v16.ui.text': 'L’esportazione nomina ciò che produce, la ricerca trova più impostazioni e il telefono ha pulsanti più grandi e la sua ricerca nel menu «⋯».',
+  'v15.projects.title': 'Progetti più protetti',
+  'v15.projects.text':
+    'La schermata iniziale elenca gli ultimi progetti, e un progetto aperto in un’altra scheda lo segnala. Salva riscrive il file noto, anche dopo una chiusura.',
+  'v15.ui.title': 'Gesti più naturali',
+  'v15.ui.text':
+    'Il valore di un cursore si scrive da tastiera, la ricerca trova ogni impostazione e, sul telefono, il tasto indietro chiude ciò che è aperto.',
+  'v15.map.title': 'Una mappa che non blocca più',
+  'v15.map.text': 'I pannelli si aprono durante il caricamento della mappa, e una tessera non viene più richiesta due volte.',
   'v12.altitude.title': 'L’altitudine riallineata al rilievo',
   'v12.altitude.text':
     'Una traccia registrata con un’altitudine sbagliata prende quella del rilievo, senza digitare nulla. Lo strumento è in Traccia, Strumenti della traccia.',

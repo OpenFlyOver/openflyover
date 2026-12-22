@@ -21,6 +21,88 @@ export interface NewsVersion {
 
 export const WHATS_NEW: readonly NewsVersion[] = [
   {
+    version: '1.6',
+    items: [
+      {
+        icon: 'scissors',
+        get title() {
+          return t('news.v16.extract.title')
+        },
+        get text() {
+          return t('news.v16.extract.text')
+        },
+      },
+      {
+        icon: 'map',
+        get title() {
+          return t('news.v16.boundaries.title')
+        },
+        get text() {
+          return t('news.v16.boundaries.text')
+        },
+      },
+      {
+        icon: 'mountain',
+        get title() {
+          return t('news.v16.summit.title')
+        },
+        get text() {
+          return t('news.v16.summit.text')
+        },
+      },
+      {
+        icon: 'spline',
+        get title() {
+          return t('news.v16.keys.title')
+        },
+        get text() {
+          return t('news.v16.keys.text')
+        },
+      },
+      {
+        icon: 'search',
+        get title() {
+          return t('news.v16.ui.title')
+        },
+        get text() {
+          return t('news.v16.ui.text')
+        },
+      },
+    ],
+  },
+  {
+    version: '1.5',
+    items: [
+      {
+        icon: 'save',
+        get title() {
+          return t('news.v15.projects.title')
+        },
+        get text() {
+          return t('news.v15.projects.text')
+        },
+      },
+      {
+        icon: 'sliders-horizontal',
+        get title() {
+          return t('news.v15.ui.title')
+        },
+        get text() {
+          return t('news.v15.ui.text')
+        },
+      },
+      {
+        icon: 'gauge',
+        get title() {
+          return t('news.v15.map.title')
+        },
+        get text() {
+          return t('news.v15.map.text')
+        },
+      },
+    ],
+  },
+  {
     version: '1.2',
     items: [
       {

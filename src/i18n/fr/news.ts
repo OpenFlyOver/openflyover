@@ -3,6 +3,28 @@ export default {
   badge: 'Nouveau',
   hint: 'Ce qui a changé dans OpenFlyover, version après version.',
   version: 'Version {version}',
+  'v16.extract.title': 'Exporter un extrait',
+  'v16.extract.text':
+    'Posez une zone de lecture sur la timeline avec I et O, ou depuis le menu « ⋯ ». L’export propose alors « Zone de lecture » et ne rend que ce passage.',
+  'v16.boundaries.title': 'Des limites sur le relief',
+  'v16.boundaries.text':
+    'Pays, régions, départements et parcs se choisissent sur la carte, dans l’onglet Limites de Scène, Carte. Chaque limite a son nom, sa couleur et son trait.',
+  'v16.summit.title': 'La vue du sommet',
+  'v16.summit.text':
+    'Un arrêt peut prendre la caméra « Vue du sommet » : elle descend sur le point et fait le tour de l’horizon, avec le nom des sommets lointains.',
+  'v16.keys.title': 'Des images clés comme au montage',
+  'v16.keys.text':
+    'Chaque image clé choisit son interpolation : Lissage, Linéaire, Lissage à l’éloignement, Lissage à l’approche ou Maintien. Les flèches ◀ ▶ restent visibles.',
+  'v16.ui.title': 'Une interface relue de bout en bout',
+  'v16.ui.text':
+    'L’export nomme ce qu’il produit, la recherche trouve plus de réglages, et le téléphone a des boutons plus grands et sa recherche dans le menu « ⋯ ».',
+  'v15.projects.title': 'Des projets mieux protégés',
+  'v15.projects.text':
+    'L’accueil liste vos derniers projets, et un projet ouvert dans un autre onglet le signale. Enregistrer réécrit le fichier connu, même après une fermeture.',
+  'v15.ui.title': 'Des gestes plus naturels',
+  'v15.ui.text': 'La valeur d’un curseur se tape au clavier, la recherche trouve chaque réglage, et sur téléphone le bouton retour ferme ce qui est ouvert.',
+  'v15.map.title': 'Une carte qui ne bloque plus',
+  'v15.map.text': 'Les panneaux s’ouvrent pendant le chargement de la carte, et une tuile n’est plus demandée deux fois.',
   'v12.altitude.title': 'L’altitude recalée sur le relief',
   'v12.altitude.text': 'Une trace enregistrée avec une altitude fausse reprend celle du relief, sans rien saisir. L’outil est dans Trace, Outils de la trace.',
   'v11.film.title': 'Votre premier film, tout seul',
