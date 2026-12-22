@@ -1231,7 +1231,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
 
     const settings = useAppStore.getState().settings
     const { audio, session, handover } = await openEncoder(env, driver, enc, settings, compositor, ctx)
-    // read before the tiles and the marker models are waited for, as the film is about to start
+    // read before the wait for the marker models, as the film is about to start
     const sceneMovesWithTime =
       markerKeysMoveWithTime(settings.film, settings.marker) ||
       pinsMoveWithTime(settings.labels, settings.film) ||
