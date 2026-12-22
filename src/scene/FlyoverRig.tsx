@@ -120,6 +120,25 @@ export function FlyoverRig() {
   const returnsRef = useRef(useHandViewStore.getState().returns)
   const appliedRegionRef = useRef(useRegionStore.getState().frame)
   const camera = useThree((s) => s.camera)
+  const canvas = useThree((s) => s.gl.domElement)
+  // The view is dragged to look around: the cursor says so, and a drag during the playback pauses it (it did nothing,
+  // the controls being disabled while the film drives the camera).
+  useEffect(() => {
+    canvas.classList.add('cursor-grab', 'active:cursor-grabbing')
+    const onPointerDown = () => {
+      const store = useAppStore.getState()
+      if (!store.playback.playing) return
+      store.setPlaying(false)
+      // the controls take this very gesture: the next frame would enable them too late
+      if (controls) controls.enabled = true
+    }
+    // capture: before the listener of the controls, on the same element
+    canvas.addEventListener('pointerdown', onPointerDown, true)
+    return () => {
+      canvas.removeEventListener('pointerdown', onPointerDown, true)
+      canvas.classList.remove('cursor-grab', 'active:cursor-grabbing')
+    }
+  }, [canvas, controls])
 
   useEffect(() => {
     const sprites = [markerRef.current, fadeRef.current]
