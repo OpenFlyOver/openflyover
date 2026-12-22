@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TOAST_MIN_MS, dismissToast, pushToast, showToast, toastDuration, useToastStore } from './toast'
 import type { Toast } from './toast'
 
@@ -47,5 +47,12 @@ describe('toast store', () => {
     const before = useToastStore.getState()
     dismissToast(a)
     expect(useToastStore.getState()).toBe(before)
+  })
+
+  it('keeps two messages on a phone, where the view is small', () => {
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) })
+    for (const text of ['a', 'b', 'c']) showToast({ kind: 'success', text })
+    expect(useToastStore.getState().toasts.map((x) => x.text)).toEqual(['b', 'c'])
+    vi.unstubAllGlobals()
   })
 })

@@ -45,12 +45,13 @@ const REGION = 'absolute inset-x-0 bottom-0 w-full min-w-0 translate-none'
  * A message: the ink chrome in both themes like the tooltips and menus; an error has a bar of its colour on the left.
  * `translate-none`: on iOS HeroUI shifts each message by half its width (`-translate-x-1/2`) to centre it on a region
  * of no width; ours is as wide as the live region, so the message went off the left edge.
+ * `flex`: below 640 px HeroUI lays a message out as a two-column grid, which sent the close button to a line of its own. The icon, the text and the buttons are centred on one another.
  */
 const MESSAGE =
-  'group chrome-focus inset-x-0 mx-auto w-fit max-w-full translate-none items-start gap-2 rounded-md border border-ink-soft bg-chrome-raised py-1 pr-1 pl-3 text-body text-white shadow-pop ' +
+  'group chrome-focus inset-x-0 mx-auto flex w-fit max-w-full translate-none items-center gap-2 rounded-md border border-ink-soft bg-chrome-raised py-1 pr-1 pl-3 text-body text-white shadow-pop ' +
   'data-[kind=error]:border-l-4 data-[kind=error]:border-l-(--status-error-on-dark) ' +
   'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-light focus-visible:shadow-none'
-const INDICATOR = 'mt-1.5 p-0 text-glacier group-data-[kind=error]:text-(--status-error-on-dark)'
+const INDICATOR = 'p-0 text-glacier group-data-[kind=error]:text-(--status-error-on-dark)'
 const TITLE = 'block py-1.5 text-body font-normal [overflow-wrap:anywhere] whitespace-pre-line text-white'
 
 interface Payload {
@@ -112,7 +113,7 @@ export function Toast({ toasts, onClose, max, label, closeLabel, closeTip }: Toa
                     <HeroToast.Indicator className={INDICATOR}>
                       <Icon name={ICONS[message.kind]} size={18} />
                     </HeroToast.Indicator>
-                    <HeroToast.Content className="min-w-0 flex-auto self-start" role={message.kind === 'error' ? 'alert' : 'status'}>
+                    <HeroToast.Content className="min-w-0 flex-auto" role={message.kind === 'error' ? 'alert' : 'status'}>
                       <HeroToast.Title className={TITLE}>{message.text}</HeroToast.Title>
                     </HeroToast.Content>
                     {message.action && (

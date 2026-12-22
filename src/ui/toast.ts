@@ -4,6 +4,7 @@
  * closed. The list logic is pure (`pushToast`); `Toaster.tsx` draws the store.
  */
 import { create } from 'zustand'
+import { BOTTOM_SHEET_QUERY, matchesQuery } from './shell'
 
 export type ToastKind = 'success' | 'info' | 'error'
 
@@ -23,6 +24,8 @@ export type ToastInput = Omit<Toast, 'id'>
 
 /** Messages shown at once; the oldest that is not an error goes first. */
 export const MAX_TOASTS = 4
+/** On a phone the view is a third of the screen: two messages, so that they do not cover it. */
+const MAX_TOASTS_PHONE = 2
 export const TOAST_MIN_MS = 5000
 const TOAST_MAX_MS = 12000
 /** reading time per character beyond the minimum */
@@ -54,7 +57,7 @@ let nextId = 1
 /** Show a message; returns its id (for `dismissToast`). */
 export function showToast(toast: ToastInput): number {
   const id = nextId++
-  useToastStore.setState((s) => ({ toasts: pushToast(s.toasts, { ...toast, id }) }))
+  useToastStore.setState((s) => ({ toasts: pushToast(s.toasts, { ...toast, id }, matchesQuery(BOTTOM_SHEET_QUERY) ? MAX_TOASTS_PHONE : MAX_TOASTS) }))
   return id
 }
 
