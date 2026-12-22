@@ -6,13 +6,14 @@
  */
 import { inRange, withDefaults } from '../core/guards'
 import { smoothstep } from '../core/math'
-import type { Track } from '../core/types'
+import type { LonLat, Track } from '../core/types'
 import type { MediaTable } from '../film/media'
 import type { FilmMedia, FilmPoi, PoiIcon } from '../film/model'
 import type { Climb } from '../flyover/climbs'
 import { samplePath, trackPathOf } from '../flyover/path'
 import { haversineM } from '../geo/lonLat'
 import { formatNumber } from '../ui/format'
+import type { Boundary } from '../osm/boundaries'
 import { t } from '../i18n'
 
 /**
@@ -180,6 +181,26 @@ export function poiLabels(pois: readonly FilmPoi[]): LandmarkLabel[] {
   return pois
     .filter((poi) => poi.name.trim() !== '')
     .map((poi) => ({ id: `poi:${poi.id}`, lon: poi.lon, lat: poi.lat, text: poi.name.trim(), kind: 'poi', priority: POI_PRIORITY, icon: poi.icon }))
+}
+
+/** Priority of the boundary names: above the waypoints, below the start and the finish. */
+export const BOUNDARY_PRIORITY = 120
+/** Boundaries often share a stretch (a country, its region and its department): their names keep this distance (metres). */
+const BOUNDARY_LABEL_GAP_M = 2000
+
+/** The name of each boundary at its point nearest to `middle` (the middle of the tracks), away from the names already placed. */
+export function boundaryLabels(boundaries: readonly Boundary[], middle: LonLat): LandmarkLabel[] {
+  const placed: LandmarkLabel[] = []
+  for (const { id, name, lines } of boundaries) {
+    if (name.trim() === '') continue
+    const points = lines.flat().map(([lon, lat]) => ({ lon, lat }))
+    const free = points.filter((p) => placed.every((label) => haversineM(p, label) > BOUNDARY_LABEL_GAP_M))
+    const candidates = free.length > 0 ? free : points
+    if (candidates.length === 0) continue
+    const at = candidates.reduce((best, p) => (haversineM(p, middle) < haversineM(best, middle) ? p : best))
+    placed.push({ id: `boundary:${id}`, ...at, text: name.trim(), kind: 'place', priority: BOUNDARY_PRIORITY })
+  }
+  return placed
 }
 
 // ---------------------------------------------------------------------------

@@ -11,6 +11,7 @@ import { videoSize } from '../export/schedule'
 import { stillBaseName, useExportStore } from '../export/store'
 import { climbsOf } from '../flyover/climbs'
 import { trackPathOf } from '../flyover/path'
+import { hasOsmBoundaries } from '../osm/boundaries'
 import { hasOsmLandmarks, useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { loadOverlayFonts } from '../overlay/assets'
 import { overlayCredits } from '../overlay/data'
@@ -64,6 +65,8 @@ export function currentPosterContent(): PosterContent | null {
   if (!track) return null
   const weatherState = useWeatherStore.getState()
   const series = weatherState.status === 'ready' && weatherState.trackId === track.id ? weatherState.series : null
+  // the flat map does not draw them
+  const boundaries = !settings.poster.flat && hasOsmBoundaries(settings.boundaries)
   // rebuilt on every preview redraw (each keystroke in the title): built once for the profile and the weather
   const path = trackPathOf(track)
   return posterContent({
@@ -78,12 +81,14 @@ export function currentPosterContent(): PosterContent | null {
       terrainSourceId: settings.terrainSourceId,
       imagerySourceId: settings.imagerySourceId,
       weather: series !== null,
-      // OpenStreetMap credited for its landmarks and, on the 3D view, its lakes, rivers, forests and glaciers
+      // OpenStreetMap credited for its landmarks and, on the 3D view, its lakes, rivers, forests, glaciers and boundaries
       landmarks:
         hasOsmLandmarks(useLandmarkStore.getState().landmarks) ||
+        boundaries ||
         (!settings.poster.flat && (useWaterStore.getState().polygons > 0 || useForestStore.getState().polygons > 0 || useGlacierStore.getState().polygons > 0)),
       water: !settings.poster.flat && useWaterStore.getState().polygons > 0,
       forests: !settings.poster.flat && useForestStore.getState().polygons > 0,
+      boundaries,
       glaciers: !settings.poster.flat && useGlacierStore.getState().polygons > 0,
     }),
   })

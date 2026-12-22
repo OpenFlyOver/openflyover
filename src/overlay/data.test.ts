@@ -212,8 +212,8 @@ describe('overlayCredits', () => {
     expect(overlayCredits({ ...sources, weather: true, landmarks: true }).slice(2)).toEqual([openMeteoAttribution(), `Repères : ${osmAttribution()}`])
     // each OpenStreetMap layer drawn is named in the credit, and only those
     expect(overlayCredits({ ...sources, landmarks: true, water: true })[2]).toBe(`Repères et eau : ${osmAttribution()}`)
-    expect(overlayCredits({ ...sources, landmarks: true, water: true, forests: true, glaciers: true })[2]).toBe(
-      `Repères, eau, forêts et glaciers : ${osmAttribution()}`,
+    expect(overlayCredits({ ...sources, landmarks: true, water: true, forests: true, glaciers: true, boundaries: true })[2]).toBe(
+      `Repères, eau, forêts, glaciers et limites : ${osmAttribution()}`,
     )
     expect(overlayCredits({ ...sources, landmarks: true, forests: true })[2]).toBe(`Repères et forêts : ${osmAttribution()}`)
     // a 3D model that asks for a credit is named with its author and licence, in the film and in the description
