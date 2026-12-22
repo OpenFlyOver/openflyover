@@ -7,6 +7,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 - **A KMZ file that lies about its size is refused early**: the KML inside is read up to 64 MB and no further, where a
   small archive could fill the memory of the device before it was refused.
+- **« Survol · 12,6 km » can be read on the timeline in the light theme**: the label of the flight bar was nearly black
+  on the dark timeline.
 
 ## 1.4.0 (December 2026)
 
