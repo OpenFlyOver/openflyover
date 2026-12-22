@@ -582,17 +582,18 @@
 }
 
 /*
- * The ◀ ◇ ▶ under a lane name (Plans, Vitesse) with a mouse: ◀ and ▶ show while the pointer is over the lane head or the
- * focus is in it, like its fold and lock buttons; ◇ stays, it says whether a key is at the playhead. A finger sees all three.
+ * The ◀ ◇ ▶ under a lane name (Plans, Vitesse) with a mouse. A lane with keys (`data-has-keys`) shows all three, so the
+ * way from key to key can be seen; a lane without any shows ◀ and ▶ only while the pointer is over the lane head or the
+ * focus is in it, like its fold and lock buttons. ◇ always stays. A finger sees all three.
  */
 @utility lane-keys {
   @media (pointer: fine) {
-    & [role='group'] > :is(:first-child, :last-child) {
+    & [role='group']:not([data-has-keys]) > :is(:first-child, :last-child) {
       opacity: 0;
       transition: opacity 120ms ease-out;
     }
 
-    :where(.group:hover, .group:focus-within) & [role='group'] > :is(:first-child, :last-child) {
+    :where(.group:hover, .group:focus-within) & [role='group']:not([data-has-keys]) > :is(:first-child, :last-child) {
       opacity: 1;
     }
   }
