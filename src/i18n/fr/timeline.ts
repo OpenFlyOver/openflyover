@@ -9,8 +9,8 @@ export default {
   'options.autoStopsPlaces': 'Aussi aux lieux traversés',
   'options.autoStopsHint': 'Aux cols, sommets et records les plus marquants, au plus un arrêt toutes les 15 s de film : des repères proches n’en font qu’un.',
   'options.autoStopsReplaced': {
-    one: '{count} arrêt fait à la main remplacé par les arrêts automatiques (Ctrl+Z pour le retrouver).',
-    other: '{count} arrêts faits à la main remplacés par les arrêts automatiques (Ctrl+Z pour les retrouver).',
+    one: '{count} arrêt fait à la main remplacé par les arrêts automatiques.',
+    other: '{count} arrêts faits à la main remplacés par les arrêts automatiques.',
   },
   noRoom: 'Pas de place ici : le marqueur est dans une portion de vitesse ou trop près d’une autre.',
   unsupported: {

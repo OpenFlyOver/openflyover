@@ -37,8 +37,11 @@ export interface ToastProps {
 const ICONS: Record<ToastKind, IconName> = { success: 'circle-check', info: 'info', error: 'circle-alert' }
 const VARIANTS = { success: 'success', info: 'accent', error: 'danger' } as const
 
-/** The live region: at the foot of the view above the timeline; the pointer goes through it (the messages take it back). */
-const TOASTER = 'pointer-events-none absolute bottom-4 left-1/2 z-6 w-[min(460px,calc(100%_-_32px))] -translate-x-1/2'
+/**
+ * The live region: at the foot of the view above the timeline; the pointer goes through it (the messages take it back). On a phone
+ * it is over the bottom sheets, menus and popovers included (React Aria gives those the z-index 100000): what they do is told there.
+ */
+const TOASTER = 'pointer-events-none absolute bottom-4 left-1/2 z-6 phone-any:z-[100001] w-[min(460px,calc(100%_-_32px))] -translate-x-1/2'
 /** HeroUI's region sits at the foot of the live region instead of the window. */
 const REGION = 'absolute inset-x-0 bottom-0 w-full min-w-0 translate-none'
 /**
@@ -96,7 +99,8 @@ export function Toast({ toasts, onClose, max, label, closeLabel, closeTip }: Toa
   }, [toasts, queue, onClose])
 
   return (
-    <div className={TOASTER} aria-live="polite" ref={setHost}>
+    // `data-react-aria-top-layer`: React Aria leaves it alone when an open overlay makes the page behind it inert, and a press on it does not close the overlay
+    <div className={TOASTER} aria-live="polite" ref={setHost} data-react-aria-top-layer="">
       {host && (
         <UNSAFE_PortalProvider getContainer={() => host}>
           <HeroToast.Provider<Payload>

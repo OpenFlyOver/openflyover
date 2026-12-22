@@ -199,7 +199,7 @@ pointer (`appearance.css`).
 - **Messages** (`toast.ts`, `Toaster.tsx`, `primitives/Toast.tsx`): small zustand store (`showToast`, `dismissToast`, pure
   `pushToast`: the same message replaces the old one, 4 at most, the oldest error leaves last), the list of which the
   `Toast` primitive (HeroUI Toast, its queue kept in step with the list) shows at the bottom center of the view,
-  above the timeline, in a single always-mounted `aria-live` region. Success and info disappear after
+  above the timeline (on a phone over the bottom sheets too, which would hide it), in a single always-mounted `aria-live` region. Success and info disappear after
   `toastDuration` (5 s, up to 12 s for a long text), timers paused while the pointer or the focus is on the messages;
   errors as `role="alert"`, until closed; optional action button. Sources: import (`importFiles` from `importFlow.ts`, bound
   to the store by `projectActions.ts`: "Trace « … » importée", failures), project opened / saved / file

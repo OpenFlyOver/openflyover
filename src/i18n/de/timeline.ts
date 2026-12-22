@@ -11,8 +11,8 @@ const messages: Messages['timeline'] = {
   'options.autoStopsPlaces': 'Auch an durchquerten Orten',
   'options.autoStopsHint': 'An den markantesten Pässen, Gipfeln und Rekorden, höchstens ein Stopp je 15 s Film: nahe Landmarken ergeben nur einen.',
   'options.autoStopsReplaced': {
-    one: '{count} von Hand gesetzter Stopp durch die automatischen Stopps ersetzt (Strg+Z, um ihn zurückzuholen).',
-    other: '{count} von Hand gesetzte Stopps durch die automatischen Stopps ersetzt (Strg+Z, um sie zurückzuholen).',
+    one: '{count} von Hand gesetzter Stopp durch die automatischen Stopps ersetzt.',
+    other: '{count} von Hand gesetzte Stopps durch die automatischen Stopps ersetzt.',
   },
   noRoom: 'Kein Platz hier: Der Marker liegt in einem Tempoabschnitt oder zu nah an einem anderen.',
   unsupported: {

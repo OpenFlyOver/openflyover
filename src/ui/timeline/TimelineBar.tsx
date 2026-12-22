@@ -15,6 +15,7 @@ import { openExportDock } from '../shell'
 import { buildTrackPath } from '../../flyover/path'
 import type { ElevationProfile } from '../../flyover/path'
 import { modifiedSettings } from '../../project/apply'
+import { getSettingsHistory } from '../../project/history'
 import { editFilm, setAutoStops, setAutoStopsPlaces } from '../../scene/usePacing'
 import { useAppStore } from '../../state/store'
 import type { Playback } from '../../state/store'
@@ -133,11 +134,23 @@ function FilmOptions({
   )
 }
 
-/** « Arrêts automatiques »: switched on, the stops made by hand go (one undo step), and the message says so. */
+/** « Arrêts automatiques »: switched on, the stops made by hand go (one undo step), and the message says so, with « Annuler ». */
 function switchAutoStops(on: boolean): void {
   const own = on ? useAppStore.getState().settings.film.stops.length : 0
   setAutoStops(on)
-  if (own > 0) showToast({ kind: 'info', text: translate('timeline.options.autoStopsReplaced', { count: own }) })
+  if (own === 0) return
+  const after = useAppStore.getState().settings
+  showToast({
+    kind: 'info',
+    text: translate('timeline.options.autoStopsReplaced', { count: own }),
+    // only while nothing else has changed since: it never undoes a later step
+    action: {
+      label: translate('common.undo'),
+      run: () => {
+        if (useAppStore.getState().settings === after) getSettingsHistory().undo()
+      },
+    },
+  })
 }
 
 /** `seek`, `zoomBy`, `zoomToSelection`, `fitZoom`: the timeline's; `addTiles`, `addStops`: what « Ajouter » lists; `lanesId`: the element the fold button controls. */

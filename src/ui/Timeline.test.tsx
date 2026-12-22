@@ -447,6 +447,23 @@ describe('Timeline', () => {
       act(() => root.unmount())
     })
 
+    it('« Arrêts automatiques » replaces the stops made by hand and says so, with « Annuler » while nothing else has changed', async () => {
+      const { host, root } = await setup()
+      const film = { ...DEFAULT_FILM, autoStops: false, stops: [{ id: 's', atM: 500, durationS: 4, camera: 'fixe' as const }] }
+      await act(async () => useAppStore.getState().setSetting('film', film))
+      getSettingsHistory().clear()
+      await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Options du film"]')!.click())
+      const box = [...document.querySelectorAll('label')].find((l) => l.textContent?.trim() === 'Arrêts automatiques')!.querySelector('input')!
+      await act(async () => box.click())
+      expect(useAppStore.getState().settings.film.stops).toEqual([])
+      const toast = useToastStore.getState().toasts.at(-1)!
+      expect(toast.text).toBe('1 arrêt fait à la main remplacé par les arrêts automatiques.')
+      expect(toast.action?.label).toBe('Annuler')
+      await act(async () => toast.action!.run())
+      expect(useAppStore.getState().settings.film).toEqual(film)
+      act(() => root.unmount())
+    })
+
     it('are blocks of the « Textes » lane while their card is on, overlay on or off, and keep the « Plans » shots', async () => {
       const { host, root, setOverlay, cards } = await setup()
       expect(cards()).toEqual([])

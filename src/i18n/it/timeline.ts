@@ -11,8 +11,8 @@ const messages: Messages['timeline'] = {
   'options.autoStopsPlaces': 'Anche nei luoghi attraversati',
   'options.autoStopsHint': 'Ai passi, alle vette e ai record più notevoli, al massimo una sosta ogni 15 s di film: i riferimenti vicini ne fanno una sola.',
   'options.autoStopsReplaced': {
-    one: '{count} sosta fatta a mano sostituita dalle soste automatiche (Ctrl+Z per ritrovarla).',
-    other: '{count} soste fatte a mano sostituite dalle soste automatiche (Ctrl+Z per ritrovarle).',
+    one: '{count} sosta fatta a mano sostituita dalle soste automatiche.',
+    other: '{count} soste fatte a mano sostituite dalle soste automatiche.',
   },
   noRoom: 'Nessuno spazio qui: il marcatore è in un tratto di velocità o troppo vicino a un altro.',
   unsupported: { one: '{count} file ignorato: sono supportati solo foto e video.', other: '{count} file ignorati: sono supportati solo foto e video.' },

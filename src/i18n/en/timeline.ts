@@ -12,8 +12,8 @@ const messages: Messages['timeline'] = {
   'options.autoStopsHint':
     'At the most notable passes, summits and records, one hold per 15 s of film at most: landmarks close to each other make a single one.',
   'options.autoStopsReplaced': {
-    one: '{count} hold made by hand replaced by the automatic holds (Ctrl+Z to get it back).',
-    other: '{count} holds made by hand replaced by the automatic holds (Ctrl+Z to get them back).',
+    one: '{count} hold made by hand replaced by the automatic holds.',
+    other: '{count} holds made by hand replaced by the automatic holds.',
   },
   noRoom: 'No room here: the marker is in a speed section or too close to another one.',
   unsupported: { one: '{count} file ignored: only photos and videos are supported.', other: '{count} files ignored: only photos and videos are supported.' },

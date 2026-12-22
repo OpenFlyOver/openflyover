@@ -12,8 +12,8 @@ const messages: Messages['timeline'] = {
   'options.autoStopsHint':
     'En los puertos, cimas y récords más destacados, como mucho una parada cada 15 s de película: las referencias cercanas hacen una sola.',
   'options.autoStopsReplaced': {
-    one: '{count} parada hecha a mano sustituida por las paradas automáticas (Ctrl+Z para recuperarla).',
-    other: '{count} paradas hechas a mano sustituidas por las paradas automáticas (Ctrl+Z para recuperarlas).',
+    one: '{count} parada hecha a mano sustituida por las paradas automáticas.',
+    other: '{count} paradas hechas a mano sustituidas por las paradas automáticas.',
   },
   noRoom: 'No hay sitio aquí: el marcador está en un tramo de velocidad o demasiado cerca de otro.',
   unsupported: { one: '{count} archivo ignorado: solo se admiten fotos y vídeos.', other: '{count} archivos ignorados: solo se admiten fotos y vídeos.' },
