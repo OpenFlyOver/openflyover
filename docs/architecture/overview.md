@@ -137,7 +137,7 @@ broke the rule when it came are listed there with their reason, each allowed onl
   (with the first-screen size budget), `types-os` (`tsc -b` on Windows and macOS, whose file systems ignore casing),
   `rust` only when `src-tauri/` or the workflow changed, `badge` on master for the README coverage badge),
   `security.yml` (CodeQL for TypeScript and the workflows, `cargo audit`, Dependency Review on pull requests),
-  `e2e.yml` (the end-to-end scenarios, on pull requests from a `release/` branch and by hand), `links.yml` (dead links of the documentation every week), `pages.yml` (website on GitHub
+  `e2e.yml` (the end-to-end scenarios: on every pull request without the export, with it on pull requests from a `release/` branch and by hand), `links.yml` (dead links of the documentation every week), `pages.yml` (website on GitHub
   Pages), `desktop.yml` (installers; a `v*` tag also publishes a release, see "Desktop application"), `release-pr.yml`
   (a shipped dependency changed on master: opens the patch release pull request `release/X.Y.Z`), `release-tag.yml`
   (a `release/*` pull request merged: tags it and starts `desktop.yml`).
