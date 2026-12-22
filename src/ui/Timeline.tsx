@@ -783,7 +783,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
               <div data-testid="timeline-lane" data-lane="camera" {...laneProps('shots', true)} role="group" aria-label={t('timeline.lane.shots')}>
                 {cameraLane.out.open}
                 <div
-                  className="absolute inset-y-0.5 box-border flex cursor-pointer items-center overflow-hidden rounded-[4px] bg-white/10 px-1.5 text-caption font-semibold"
+                  className="absolute inset-y-0.5 box-border flex cursor-pointer items-center overflow-hidden rounded-[4px] bg-white/10 px-1.5 text-caption font-semibold text-glacier"
                   style={{ left: xOf(flightStart), width: (flightEnd - flightStart) * pxPerS }}
                   aria-hidden="true"
                 >
