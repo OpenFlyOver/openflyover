@@ -26,7 +26,7 @@
     "security": {
       "csp": {
         "default-src": "'self'",
-        "script-src": "'self'",
+        "script-src": "'self' 'wasm-unsafe-eval'",
         "style-src": "'self' 'unsafe-inline'",
         "font-src": "'self' data:",
         "img-src": "'self' data: blob: https://tiles.mapterhorn.com https://s3.amazonaws.com/elevation-tiles-prod/ https://data.geopf.fr https://wmts.geo.admin.ch https://services.arcgisonline.com https://wayback.maptiles.arcgis.com https://mapsneu.wien.gv.at https://tiles.maps.eox.at https://www.ign.es https://www.wmts.nrw.de https://wmtsod1.bayernwolke.de https://ags.cuzk.gov.cz https://service.pdok.nl https://wmts.geoportail.lu https://cyberjapandata.gsi.go.jp https://basemap.nationalmap.gov https://*.tile.opentopomap.org",

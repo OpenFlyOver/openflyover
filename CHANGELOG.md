@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **Desktop app: the 3D figures of the marker load**: the security policy of the app refused the WebAssembly decoder of the compressed models, so the marker stayed on its stand-in.
+
 ## 1.4.0 (December 2026)
 
 - **A record of the outing shows when the marker reaches it**: its label no longer comes and goes at the start of the
