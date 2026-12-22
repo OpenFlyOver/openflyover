@@ -256,7 +256,7 @@ function RacePanel({ tracks }: { tracks: readonly Track[] }) {
   const camera = settings.camera ?? 'premiere'
 
   return (
-    <div className="mt-3 flex flex-col gap-3 border-t border-edge pt-3" role="group" aria-labelledby={`${id}-title`}>
+    <div className="mt-3 flex flex-col gap-3 border-t border-edge pt-3" role="group" aria-labelledby={`${id}-title`} data-panel-section={t('track.race.title')}>
       <h3 id={`${id}-title`} className="panel-title">
         {t('track.race.title')}
       </h3>

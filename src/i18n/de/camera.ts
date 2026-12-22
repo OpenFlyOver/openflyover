@@ -53,7 +53,6 @@ const messages: Messages['camera'] = {
   'heightHint.satellite': 'Am höchsten, fast senkrecht: der Marker gleitet über die Karte.',
   'heightHint.custom': 'Abstand und Neigung entsprechen keiner benannten Höhe. Bewegen Sie den Regler, um eine zu wählen.',
   'panel.style': 'Stil',
-  'panel.preset': 'Voreinstellung',
   'panel.camera': 'Kamera',
   'panel.durationSection': 'Dauer und Tempo',
   'panel.keyed': {

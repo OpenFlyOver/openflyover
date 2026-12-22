@@ -34,7 +34,7 @@ import { PreferencesPanel } from './ui/PreferencesPanel'
 import { chooseFilesToOpen } from './ui/projectActions'
 import { ProjectPanel } from './ui/ProjectPanel'
 import { LightSettings, MapSettings, WeatherSettings } from './ui/SettingsPanel'
-import { COMPACT_QUERY, SHELL_TABS, TAB_GROUPS, TAB_GROUP_IDS, groupOf, matchesQuery } from './ui/shell'
+import { COMPACT_QUERY, SHELL_TABS, TAB_GROUPS, TAB_GROUP_IDS, groupOf, matchesQuery, openExportDock } from './ui/shell'
 import type { ShellTab, TabGroup } from './ui/shell'
 import { isExporting, isNarrow, renderWindow, usePhone } from './ui/shellEnv'
 import { SheetHandle } from './ui/SheetHandle'
@@ -234,10 +234,11 @@ export default function App() {
   const openSection = useCallback(
     ({ tab, title, needs }: SectionMatch) => {
       // a section the mode hides: the mode that has it comes on, and says so
-      if (needs && (!isSectionShown(title) || !railTabs.includes(tab))) {
+      if (needs && (tab === 'export' || !isSectionShown(title) || !railTabs.includes(tab))) {
         setPreferences({ uiMode: needs })
         showToast({ kind: 'info', text: translate('shell.mode.switched', { mode: translate(`shell.mode.${needs}`) }) })
       }
+      if (tab === 'export') return openExportDock()
       dispatch({ type: 'select-tab', tab, narrow: isNarrow() })
       // the tab is drawn (the event is discrete: React has committed it) before the next frame: then the section opens
       requestAnimationFrame(() => revealSection(title))

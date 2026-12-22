@@ -373,7 +373,7 @@ pointer (`appearance.css`).
   figurine) and « Personnaliser » (`uiMode: 'confirme'`). It owns no setting: the editor shows the same values. On a phone the panel opens by
   itself once there is a film (the timeline leaves its room). The other modes never show the `film` tab; `useModeTabs` takes « Objectif »
   (Expert) out of their rail unless one of its settings is modified (`HIDDEN_TABS`; `SHELL_TABS` and the search keep every tab, and `App`
-  moves off an open tab that goes away). A section of an editor tab found with Ctrl+K in « Débutant » needs « Confirmé » (`searchSections`). `PanelKeys`
+  moves off an open tab that goes away). A section of an editor tab found with Ctrl+K in « Débutant » needs « Confirmé » (`searchSections`); a match of the tab `'export'` opens the export drawer instead of a section. `PanelKeys`
   (keyframes) show from Expert, or once the film has keys. Ctrl+K lists hidden sections too: `searchSections(query, tabs, mode)` gives
   `needs`, `SettingsSearch` writes « Disponible en mode … » unless the section is on the screen anyway (`isSectionShown`: a modified section
   is), and `App` turns that mode on (with a toast) when it is picked. A hint that names a section of another tab (« se règle dans

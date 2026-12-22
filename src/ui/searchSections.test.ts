@@ -14,7 +14,7 @@ describe('searchSections', () => {
     const all = searchSections('', SHELL_TABS)
     expect(all[0].tab).toBe('trace')
     expect(all.at(-1)?.tab).toBe('reglages')
-    expect(searchSections('  ', ['projet']).map((m) => m.title)).toEqual(['Hors ligne'])
+    expect(searchSections('  ', ['projet']).map((m) => m.title)).toEqual(['Versions', 'Préréglages', 'Hors ligne'])
   })
 
   it('finds a section without the accents or the case, best match first', () => {
@@ -42,11 +42,29 @@ describe('searchSections', () => {
   })
 
   it('finds « Caméra » by « mouvement » and « hauteur », and by the older words', () => {
-    for (const word of ['mouvement', 'hauteur', 'préréglage', 'distance', 'inclinaison']) {
+    for (const word of ['mouvement', 'hauteur', 'distance', 'inclinaison']) {
       expect(searchSections(word, SHELL_TABS)[0], word).toMatchObject({ tab: 'survol', title: 'Caméra' })
     }
     // « style » also names « Style de la trace », found first by its title: « Caméra » is among the answers
     expect(searchSections('style', SHELL_TABS)).toContainEqual(expect.objectContaining({ tab: 'survol', title: 'Caméra' }))
+  })
+
+  it('finds the preferences, the versions, the presets, the automatic film and several tracks by their usual names', () => {
+    const first = (query: string) => searchSections(query, SHELL_TABS)[0]
+    expect(first('langue')).toMatchObject({ tab: 'reglages', title: 'Langue' })
+    for (const word of ['débutant', 'mode']) expect(first(word), word).toMatchObject({ tab: 'reglages', title: 'Mode de l’interface' })
+    expect(first('version')).toMatchObject({ tab: 'projet', title: 'Versions' })
+    expect(first('préréglage')).toMatchObject({ tab: 'projet', title: 'Préréglages' })
+    expect(first('plusieurs traces')).toMatchObject({ tab: 'trace' })
+    expect(first('film automatique')).toMatchObject({ tab: 'survol', title: 'Film automatique' })
+    expect(first('image clé')).toMatchObject({ tab: 'survol', title: 'Caméra' })
+  })
+
+  it('finds the settings of the export drawer, which the home screen does not have', () => {
+    expect(searchSections('étendue', SHELL_TABS)[0]).toMatchObject({ tab: 'export', title: 'Étendue', tabLabel: 'Exporter' })
+    expect(searchSections('résolution', SHELL_TABS)[0]).toMatchObject({ tab: 'export', title: 'Image' })
+    expect(searchSections('codec', SHELL_TABS, 'confirme')[0]).toMatchObject({ tab: 'export', needs: 'expert' })
+    expect(searchSections('étendue', ['projet'])).toEqual([])
   })
 
   it('skips the tabs that are not shown', () => {

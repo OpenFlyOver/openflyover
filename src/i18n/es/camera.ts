@@ -52,7 +52,6 @@ const messages: Messages['camera'] = {
   'heightHint.satellite': 'La más alta, casi vertical: el marcador se desliza sobre el mapa.',
   'heightHint.custom': 'La distancia y la inclinación no corresponden a ninguna altura con nombre. Mueva el control para elegir una.',
   'panel.style': 'Estilo',
-  'panel.preset': 'Preajuste',
   'panel.camera': 'Cámara',
   'panel.durationSection': 'Duración y ritmo',
   'panel.keyed': {

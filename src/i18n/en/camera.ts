@@ -52,7 +52,6 @@ const messages: Messages['camera'] = {
   'heightHint.satellite': 'The highest, almost straight down: the marker glides over the map.',
   'heightHint.custom': 'The distance and tilt match no named height. Move the slider to pick one.',
   'panel.style': 'Style',
-  'panel.preset': 'Preset',
   'panel.camera': 'Camera',
   'panel.durationSection': 'Duration and pacing',
   'panel.keyed': {

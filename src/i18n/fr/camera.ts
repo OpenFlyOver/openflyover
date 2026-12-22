@@ -50,7 +50,6 @@ export default {
   'heightHint.satellite': 'Le plus haut, presque à la verticale : le marqueur glisse sur la carte.',
   'heightHint.custom': 'Distance et inclinaison ne correspondent à aucune hauteur nommée. Bougez le curseur pour en choisir une.',
   'panel.style': 'Style',
-  'panel.preset': 'Préréglage',
   'panel.camera': 'Caméra',
   'panel.durationSection': 'Durée et rythme',
   'panel.keyed': {

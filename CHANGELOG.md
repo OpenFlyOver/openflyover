@@ -37,6 +37,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Shorter hints**: the name of a section in a hint is the link to it, instead of being written twice; « Couleurs » says
   what an « Étalonnage » replaces; « Modifier » opens the panel of a shot everywhere; « Texte sous le marqueur » offers
   « Aucun ».
+- **« Rechercher un réglage » finds more**: the language, the mode of the interface, the versions, the presets, « Film
+  automatique », « Plusieurs traces » and the settings of the export panel, which it opens.
 
 ## 1.5.0 (December 2026)
 
