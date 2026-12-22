@@ -26,6 +26,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **« Remettre tout le film à zéro »** replaces the bare ↺ of « Options du film », which read as the reset of the two boxes
   above it.
 - **The button that removes the play area is a ✕**, where it was a filled circular arrow.
+- **Escape closes « Rechercher un réglage »** while its field has the focus.
 
 ## 1.5.0 (December 2026)
 
