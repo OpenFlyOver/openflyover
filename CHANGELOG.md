@@ -32,6 +32,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **« Ouverture » and « Clôture » lose their greyed « Supprimer »** (each part has its own remove button), and « Transition »
   is no longer under the « Soleil » heading.
 - **« Badge » is next to the colours of the badge** in « Marqueur », out of « Plus d’options ».
+- **« Détail de l’imagerie » is under « Date des photos »** in « Fond de carte », and « Reflets sur les lacs et rivières » and
+  « Forêts » are switches, as the other whole features.
 
 ## 1.5.0 (December 2026)
 

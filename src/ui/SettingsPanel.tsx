@@ -607,9 +607,9 @@ function WaterControl() {
   return (
     <>
       <div className="flex items-center gap-1">
-        <Checkbox id={`${id}-water`} checked={water.enabled && !bilan} disabled={bilan} onChange={(on) => setSetting('water', { ...water, enabled: on })}>
+        <Switch id={`${id}-water`} checked={water.enabled && !bilan} disabled={bilan} onChange={(on) => setSetting('water', { ...water, enabled: on })}>
           {t('light.water.enable')}
-        </Checkbox>
+        </Switch>
         <InfoTip text={t('light.water.tip')} />
       </div>
       {bilan && <p className="type-hint">{t('track.bilan.fixed')}</p>}
@@ -642,9 +642,9 @@ function ForestControl() {
   return (
     <>
       <div className="flex items-center gap-1">
-        <Checkbox id={`${id}-forest`} checked={forest.enabled && !bilan} disabled={bilan} onChange={(on) => setSetting('forest', { ...forest, enabled: on })}>
+        <Switch id={`${id}-forest`} checked={forest.enabled && !bilan} disabled={bilan} onChange={(on) => setSetting('forest', { ...forest, enabled: on })}>
           {t('light.forest.enable')}
-        </Checkbox>
+        </Switch>
         <InfoTip text={t('light.forest.tip')} />
       </div>
       {bilan && <p className="type-hint">{t('track.bilan.fixed')}</p>}
@@ -784,12 +784,6 @@ export function MapSettings() {
 
         <ImageryDateControl />
 
-        <ImageryColours />
-
-        <WaterControl />
-
-        <ForestControl />
-
         <SettingRow label={t('light.map.imageryDetail')} value={zoomLabel} paths={['imageryZoomOffset']} min="expert">
           <fieldset className="field min-w-0">
             <legend className="type-label mb-1">{t('light.map.imageryDetail')}</legend>
@@ -809,6 +803,12 @@ export function MapSettings() {
             <p className="type-hint">{t('light.map.imageryDetailHint')}</p>
           </fieldset>
         </SettingRow>
+
+        <ImageryColours />
+
+        <WaterControl />
+
+        <ForestControl />
       </PanelSection>
 
       <PanelSection
