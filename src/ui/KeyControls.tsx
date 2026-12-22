@@ -20,7 +20,8 @@ import { Tip } from './primitives'
 
 /**
  * Where the group is, which sizes its buttons and gives them their colours: `lane` in the header of a timeline lane (light
- * on the dark chrome, small), `bar` in the tool row of the centred timeline (44 px targets), `panel` under a slider.
+ * on the dark chrome, small), `bar` in the tool row of the centred timeline (44 px targets), `panel` under a slider (44 px on a
+ * touch screen, in px: a rem is smaller on a phone).
  */
 export type KeyLook = 'lane' | 'bar' | 'panel'
 
@@ -36,8 +37,8 @@ const KEY_LOOKS: Record<KeyLook, { resting: string; on: string }> = {
     on: `${KEY_BUTTON} size-11 text-accent-light hover:enabled:bg-white/10 [&_svg]:fill-current`,
   },
   panel: {
-    resting: `${KEY_BUTTON} size-7 text-text-2 hover:enabled:bg-surface-card`,
-    on: `${KEY_BUTTON} size-7 text-brand hover:enabled:bg-surface-card [&_svg]:fill-current`,
+    resting: `${KEY_BUTTON} size-7 text-text-2 touch:size-[44px] hover:enabled:bg-surface-card`,
+    on: `${KEY_BUTTON} size-7 text-brand touch:size-[44px] hover:enabled:bg-surface-card [&_svg]:fill-current`,
   },
 }
 
