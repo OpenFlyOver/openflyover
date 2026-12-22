@@ -1581,6 +1581,9 @@ async function main() {
         '--window-size=1440,900',
       ],
       defaultViewport: { width: 1440, height: 900 },
+      // without a system locale (a bare container) Chrome saves a file whose name has an accent as « download »: the
+      // still image, named after the sample track, was then never found
+      env: { ...process.env, LANG: process.env.LANG || 'C.UTF-8' },
       protocolTimeout: EXPORT_MS,
       // a busy CI runner once took more than the default 30 s to start Chrome
       timeout: 120_000,
