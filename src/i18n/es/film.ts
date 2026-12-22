@@ -32,6 +32,8 @@ const messages: Messages['film'] = {
   'stopCamera.fixe': 'Fija',
   'stopCamera.panorama': 'Panorama 360°',
   'stopCamera.sommet': 'Vista desde la cumbre',
+  'summitTurn.full': 'Vuelta completa',
+  'summitTurn.half': 'Media vuelta',
   'junctionKind.coupe': 'Corte',
   'junctionKind.fondu-noir': 'Fundido a negro',
   'junctionKind.fondu-blanc': 'Fundido a blanco',

@@ -26,7 +26,8 @@ import { smoothedTrackPath, appliedSmoothingM } from '../flyover/smooth'
 import { registerFramingCapture, useRegionStore } from '../osm/region'
 import { getSettingsHistory } from '../project/history'
 import { useAppStore } from '../state/store'
-import { filmFollow, filmViewAt, keyFramingOfView } from './filmView'
+import { MAX_POLAR_ANGLE_RAD } from './CameraRig'
+import { filmFollow, filmViewAt, keyFramingOfView, showSummit } from './filmView'
 import { useTerrainContext } from './terrainContext'
 import { useHandViewStore } from './handView'
 import { frameDelta, wakeScene } from './renderOnDemand'
@@ -66,6 +67,7 @@ import type { HeightSampler } from '../flyover/flights'
 interface DefaultControls {
   target: Vector3
   enabled: boolean
+  maxPolarAngle: number
   /** `start` / `end` of a drag, wheel or pinch, `change` at each move of the camera */
   addEventListener?(type: 'start' | 'end' | 'change', listener: () => void): void
   removeEventListener?(type: 'start' | 'end' | 'change', listener: () => void): void
@@ -248,6 +250,7 @@ export function FlyoverRig() {
     if (!path || path.count === 0 || !frame) {
       marker.visible = false
       leaving.visible = false
+      showSummit(null)
       return
     }
 
@@ -258,6 +261,9 @@ export function FlyoverRig() {
     const view = filmViewAt(path, clock, progress, timeS, frame, engine, aspect, follow)
     marker.visible = true
     const markerOpacity = view.markerOpacity ?? 1
+    showSummit(view)
+    // the look around the horizon is lower than the free camera may go: its limit would move the paused view off the film's
+    if (orbitControls) orbitControls.maxPolarAngle = view.skylineOf ? Math.PI : MAX_POLAR_ANGLE_RAD
 
     const applied = appliedSettingsRef.current
     const cameraChanged =

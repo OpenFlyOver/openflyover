@@ -37,6 +37,19 @@ export function terrainVersion(engine: TerrainEngine): number {
   return terrainOf(engine).version
 }
 
+/**
+ * What a 'sommet' stop changes besides the camera, this frame: the opacity of the markers, and the stop whose distant
+ * summits are named with the opacity of their names. Set by FlyoverRig for RaceMarkers and Labels, mounted after it.
+ */
+export const summitShown = { markerOpacity: 1, skylineOf: '', skylineOpacity: 0 }
+
+/** The film shows `view` (null: no film). */
+export function showSummit(view: Pick<FilmView, 'markerOpacity' | 'skylineOf' | 'skylineOpacity'> | null): void {
+  summitShown.markerOpacity = view?.markerOpacity ?? 1
+  summitShown.skylineOf = view?.skylineOf ?? ''
+  summitShown.skylineOpacity = view?.skylineOpacity ?? 0
+}
+
 /** What the flight camera follows, the same function while the tracks and the race settings stay the same (as above). */
 let followed: { inputs: readonly unknown[]; follow: FollowFlight | null } | undefined
 

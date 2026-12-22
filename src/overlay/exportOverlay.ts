@@ -17,6 +17,7 @@ import { getMediaBitmaps, mediaToLoad, useMediaStore } from '../film/media'
 import { createExportVideos } from '../film/video'
 import type { ExportVideos } from '../film/video'
 import { useRegionStore } from '../osm/region'
+import { useSkylineStore } from '../osm/skyline'
 import { leadMarkerColors } from '../scene/markerSprite'
 import { hasOsmLandmarks, useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { useAppStore } from '../state/store'
@@ -113,7 +114,14 @@ export function currentCreditSources(): CreditSources {
     terrainSourceId: settings.terrainSourceId,
     imagerySourceId: settings.imagerySourceId,
     weather: weatherShown(useWeatherStore.getState()),
-    landmarks: hasOsmLandmarks(useLandmarkStore.getState().landmarks) || water || forests || glaciers || useRegionStore.getState().region !== null,
+    landmarks:
+      hasOsmLandmarks(useLandmarkStore.getState().landmarks) ||
+      water ||
+      forests ||
+      glaciers ||
+      useRegionStore.getState().region !== null ||
+      useSkylineStore.getState().osm,
+    ignSummits: useSkylineStore.getState().ign,
     water,
     forests,
     glaciers,

@@ -8,10 +8,13 @@ import { inRange, withDefaults } from '../core/guards'
 import { smoothstep } from '../core/math'
 import type { Track } from '../core/types'
 import type { MediaTable } from '../film/media'
-import type { FilmMedia, FilmPoi, PoiIcon } from '../film/model'
+import type { Film, FilmMedia, FilmPoi, PoiIcon } from '../film/model'
 import type { Climb } from '../flyover/climbs'
 import { samplePath, trackPathOf } from '../flyover/path'
 import { haversineM } from '../geo/lonLat'
+import { landmarkText } from '../osm/landmarks'
+import { planarDistanceM } from '../osm/overpass'
+import { SAME_SUMMIT_M, type SkylineStop, type Summit } from '../osm/skyline'
 import { formatNumber } from '../ui/format'
 import { t } from '../i18n'
 
@@ -36,6 +39,8 @@ export interface LandmarkLabel {
   icon?: PoiIcon
   /** distance along the film track (metres) where the marker reaches it: hidden before (`revealFade`), a record of the outing */
   revealAtM?: number
+  /** the 'sommet' stop a distant summit is named for: shown during the look around of this stop alone (osm/skyline.ts) */
+  skylineOf?: string
 }
 
 /**
@@ -182,6 +187,53 @@ export function poiLabels(pois: readonly FilmPoi[]): LandmarkLabel[] {
     .map((poi) => ({ id: `poi:${poi.id}`, lon: poi.lon, lat: poi.lat, text: poi.name.trim(), kind: 'poi', priority: POI_PRIORITY, icon: poi.icon }))
 }
 
+/**
+ * The stops of `film` along `track` whose distant summits are named (osm/skyline.ts): those with the 'sommet' camera, none
+ * while « Repères » is off, with the free camera (a stop does not move it) or with the generated stops (never of that camera).
+ */
+export function skylineStops(
+  film: Pick<Film, 'stops' | 'autoStops'>,
+  track: Track | undefined,
+  { landmarks, camera }: { landmarks: { enabled: boolean }; camera: { style: string } },
+): SkylineStop[] {
+  if (!track || film.autoStops || !landmarks.enabled || camera.style === 'free') return []
+  return film.stops
+    .filter((stop) => stop.camera === 'sommet')
+    .map(({ id, atM }) => {
+      const { lon, lat, ele = 0 } = samplePath(trackPathOf(track), atM)
+      return { id, lon, lat, ele }
+    })
+}
+
+/** Priority of the most important distant summit, among the nearby ones; the others follow, down to the villages (`landmarkPriority`). */
+const SKYLINE_PRIORITY = 36
+
+/**
+ * The labels of the distant summits of each stop (`skylineOf`), but those that `labels` name already (the flight's) and those
+ * the user hid (« Jamais »).
+ */
+export function skylineLabels(
+  byStop: Readonly<Record<string, readonly Summit[]>>,
+  labels: readonly LandmarkLabel[],
+  hiddenIds: readonly string[],
+): LandmarkLabel[] {
+  const named = labels.filter((l) => l.kind === 'peak')
+  return Object.entries(byStop).flatMap(([stopId, summits]) =>
+    summits
+      .map((s, i): LandmarkLabel => ({
+        id: `skyline:${stopId}:${s.id}`,
+        lon: s.lon,
+        lat: s.lat,
+        ele: s.ele,
+        text: landmarkText('peak', s.name, s.ele),
+        kind: 'peak',
+        priority: SKYLINE_PRIORITY * (1 - i / summits.length),
+        skylineOf: stopId,
+      }))
+      .filter((_, i) => !hiddenIds.includes(summits[i].id) && !named.some((l) => planarDistanceM(l, summits[i]) < SAME_SUMMIT_M)),
+  )
+}
+
 // ---------------------------------------------------------------------------
 // Screen-space rules
 // ---------------------------------------------------------------------------
@@ -242,6 +294,12 @@ export type ClearanceAt = (x: number, y: number, z: number) => number | undefine
 export const LINE_OF_SIGHT_SAMPLES = 24
 export const LINE_OF_SIGHT_SKIP_END_M = 150
 /**
+ * The same towards a summit tens of kilometres away: more samples, denser towards the camera, since the slope next to the
+ * eyes hides as much as a far crest. Computed once while the eyes stay there.
+ */
+export const SKYLINE_SAMPLES = 96
+export const SKYLINE_SPREAD = 2
+/**
  * The lowest dips of the sampled line closer than LINE_OF_SIGHT_REFINE_BAND_M to the relief (at most
  * LINE_OF_SIGHT_REFINED_DIPS of them) are searched between their two neighbouring samples (golden section,
  * LINE_OF_SIGHT_REFINE_STEPS evaluations): the clearance is then the crest's, not the nearest sample's, so it does not
@@ -255,14 +313,15 @@ const GOLDEN = (Math.sqrt(5) - 1) / 2
 
 /**
  * Smallest clearance above the relief of the segment camera → anchor (Infinity when nothing is known),
- * ignoring the last `LINE_OF_SIGHT_SKIP_END_M` so the slope under the label does not hide it. `samples` evenly
- * spaced, then the dips near the relief refined (LINE_OF_SIGHT_REFINE_BAND_M). A function of the two points alone.
+ * ignoring the last `LINE_OF_SIGHT_SKIP_END_M` so the slope under the label does not hide it. `samples` points,
+ * evenly spaced (denser towards the camera with a `spread` above 1), then the dips near the relief refined (LINE_OF_SIGHT_REFINE_BAND_M). A function of the two points alone.
  */
 export function lineOfSightClearance(
   from: { x: number; y: number; z: number },
   to: { x: number; y: number; z: number },
   clearanceAt: ClearanceAt,
   samples = LINE_OF_SIGHT_SAMPLES,
+  spread = 1,
 ): number {
   const dx = to.x - from.x
   const dy = to.y - from.y
@@ -270,13 +329,14 @@ export function lineOfSightClearance(
   const length = Math.hypot(dx, dy, dz)
   if (length === 0) return Infinity
   const tMax = 1 - Math.min(0.5, LINE_OF_SIGHT_SKIP_END_M / length)
+  const tOf = (i: number) => (i / samples) ** spread * tMax
   const at = (t: number) => clearanceAt(from.x + dx * t, from.y + dy * t, from.z + dz * t) ?? Infinity
   // values[0] stands for the camera end: a bracket edge only, never a dip
   const values = new Float64Array(samples + 1)
   values[0] = Infinity
   let min = Infinity
   for (let i = 1; i <= samples; i++) {
-    values[i] = at((i / samples) * tMax)
+    values[i] = at(tOf(i))
     min = Math.min(min, values[i])
   }
   if (!(min < LINE_OF_SIGHT_REFINE_BAND_M)) return min
@@ -287,8 +347,8 @@ export function lineOfSightClearance(
   dips.sort((a, b) => values[a] - values[b])
   for (const i of dips.slice(0, LINE_OF_SIGHT_REFINED_DIPS)) {
     // golden-section search for the lowest point between the neighbouring samples
-    let a = ((i - 1) / samples) * tMax
-    let b = (Math.min(samples, i + 1) / samples) * tMax
+    let a = tOf(i - 1)
+    let b = tOf(Math.min(samples, i + 1))
     let c = b - GOLDEN * (b - a)
     let d = a + GOLDEN * (b - a)
     let fc = at(c)
@@ -329,10 +389,10 @@ export function createClearanceMemo() {
       stamp = next
       values.length = 0
     },
-    clearance(i: number, from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }, clearanceAt: ClearanceAt): number {
+    clearance(i: number, from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }, clearanceAt: ClearanceAt, far = false): number {
       const known = values[i]
       if (known !== undefined && anchors[3 * i] === to.x && anchors[3 * i + 1] === to.y && anchors[3 * i + 2] === to.z) return known
-      const value = lineOfSightClearance(from, to, clearanceAt)
+      const value = far ? lineOfSightClearance(from, to, clearanceAt, SKYLINE_SAMPLES, SKYLINE_SPREAD) : lineOfSightClearance(from, to, clearanceAt)
       anchors[3 * i] = to.x
       anchors[3 * i + 1] = to.y
       anchors[3 * i + 2] = to.z

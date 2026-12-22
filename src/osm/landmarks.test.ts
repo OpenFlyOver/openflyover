@@ -4,6 +4,17 @@ import { buildSequence, sequenceLandmarks } from '../flyover/sequence'
 import { buildTrack } from '../import/stats'
 import { buildTrackPath } from '../flyover/path'
 import {
+  fetchSkyline,
+  MAX_SKYLINE_SUMMITS,
+  parseIgnSummits,
+  parseNominatimPeaks,
+  parsePeaks,
+  selectSummits,
+  syncSkylines,
+  useSkylineStore,
+  type Summit,
+} from './skyline'
+import {
   DEFAULT_LANDMARK_SETTINGS,
   buildLandmarks,
   landmarkLabels,
@@ -552,5 +563,109 @@ describe('recordLandmarks', () => {
     const placed = sequenceLandmarks(sequence, { [hilly.id]: [steep] })![0]
     expect(placed.alongM).toBe(steep.alongM)
     expect(withLanguage('en', () => placed.name)).toMatch(/^Steepest climb · /)
+  })
+})
+
+describe('summits on the horizon (skyline.ts)', () => {
+  const eye = { lon: 2, lat: 42.6, ele: 2400 }
+  /** about 82 m per 0.001° of longitude */
+  const summit = (id: string, lon: number, patch: Partial<Summit> = {}): Summit => ({ id, name: `Pic ${id}`, lon, lat: 42.6, ele: 2500, ...patch })
+  const ids = (list: Summit[]) => list.map((s) => s.id)
+
+  it('sorts by elevation, prominence and IGN rank, and lets the distance count', () => {
+    const list = [
+      summit('node/low', 2.05, { ele: 1500 }),
+      summit('node/high', 2.1, { ele: 2900 }),
+      summit('node/prominent', 2.15, { ele: 2700, prominence: 600 }),
+      summit('node/far', 2.45, { ele: 2900 }),
+    ]
+    const ign = [summit('ign/famous', 2.2, { ele: undefined, rank: 1 })]
+    expect(ids(selectSummits(eye, [list, ign]))).toEqual(['ign/famous', 'node/prominent', 'node/high', 'node/far', 'node/low'])
+  })
+
+  it('names a summit of both sources once, with the elevation of one and the rank of the other', () => {
+    const osm = [summit('node/1', 2.1, { name: 'Pic Carlit' }), summit('node/2', 2.2, { name: "Puig de Coma d'Or" })]
+    // 500 m away under the same name; 160 m away under another
+    const ign = [
+      summit('ign/1', 2.106, { name: 'pic carlit', ele: undefined, rank: 1 }),
+      summit('ign/2', 2.202, { name: 'Coma d’Or', ele: undefined, rank: 2 }),
+    ]
+    const kept = selectSummits(eye, [osm, ign])
+    expect(kept).toMatchObject([
+      { id: 'node/1', ele: 2500, rank: 1 },
+      { id: 'node/2', ele: 2500, rank: 2 },
+    ])
+  })
+
+  it('leaves out the summit of the stop, what is beyond reach and the shoulders, and stops at the cap', () => {
+    const list = [summit('node/here', 2.001), summit('node/beyond', 2.6), summit('node/top', 2.1, { ele: 2600 }), summit('node/shoulder', 2.102)]
+    expect(ids(selectSummits(eye, [list]))).toEqual(['node/top'])
+    const many = Array.from({ length: 200 }, (_, i) => summit(`node/${i}`, 2.01 + (i % 80) * 0.005, { lat: 42.5 + Math.floor(i / 80) * 0.02 }))
+    expect(selectSummits(eye, [many])).toHaveLength(MAX_SKYLINE_SUMMITS)
+    expect(ids(selectSummits(eye, [many]))).toEqual(ids(selectSummits(eye, [[...many].reverse()])))
+  })
+
+  it('reads the three sources, without the peaks named by their elevation', () => {
+    const tags = { natural: 'peak', name: 'Pic Carlit', ele: '2921', prominence: '1014' }
+    expect(parsePeaks({ elements: [{ type: 'node', id: 7, lon: 1.93, lat: 42.57, tags }] })).toEqual([
+      { id: 'node/7', name: 'Pic Carlit', lon: 1.93, lat: 42.57, ele: 2921, prominence: 1014 },
+    ])
+    const place = { osm_type: 'node', osm_id: 7, lon: '1.93', lat: '42.57', extratags: { ele: '2921' }, namedetails: { name: 'Pic Carlit' } }
+    expect(parseNominatimPeaks([place, { ...place, osm_id: 8, namedetails: { name: '1238' } }, { ...place, osm_type: 'way' }])).toEqual([
+      { id: 'node/7', name: 'Pic Carlit', lon: 1.93, lat: 42.57, ele: 2921 },
+    ])
+    const feature = { id: 'detail_orographique.1', geometry: { coordinates: [1.8, 42.8] }, properties: { toponyme: 'le Picou', importance: '3' } }
+    expect(parseIgnSummits({ features: [feature] })).toEqual([{ id: 'ign/detail_orographique.1', name: 'Le Picou', lon: 1.8, lat: 42.8, rank: 3 }])
+    expect(() => parseIgnSummits({})).toThrow()
+  })
+
+  it('asks each source once; Nominatim stands in for Overpass, and only a source with nothing in its place is a failure', async () => {
+    const asked: string[] = []
+    const place = { osm_type: 'node', osm_id: 7, lon: '1.93', lat: '42.57', namedetails: { name: 'Pic Carlit' } }
+    const deps = (nominatimOk: boolean) => ({
+      fetch: (async (input: RequestInfo | URL) => {
+        const { host } = new URL(String(input))
+        asked.push(host)
+        if (host.includes('geopf')) return Response.json({ features: [] })
+        if (host.includes('nominatim') && nominatimOk) return Response.json([place])
+        return new Response('', { status: 400 })
+      }) as typeof fetch,
+      sleep: async () => {},
+      storage: null,
+      now: () => 0,
+    })
+    let last: Summit[][] = []
+    // two places, so that the second does not read the cache of the first
+    await fetchSkyline({ lon: 1.89, lat: 42.64 }, (answers) => (last = answers), undefined, deps(true))
+    expect(last.flat().map((s) => s.name)).toEqual(['Pic Carlit'])
+    expect(asked.filter((h) => h.includes('geopf'))).toHaveLength(1)
+    expect(asked.filter((h) => h.includes('nominatim'))).toHaveLength(1)
+    await expect(fetchSkyline({ lon: 1.7, lat: 42.7 }, () => {}, undefined, deps(false))).rejects.toThrow()
+  })
+
+  it('keeps one request per place, asks again at the next try, and forgets a stop that is gone', async () => {
+    const asked: number[] = []
+    let fail = true
+    const fetch: typeof fetchSkyline = async (place, onAnswer) => {
+      asked.push(place.lon)
+      onAnswer([[summit('node/1', 2.1)]])
+      if (fail) throw new Error('down')
+    }
+    const stop = { id: 'stop-1', ...eye }
+    syncSkylines([stop], 0, fetch)
+    syncSkylines([stop, { ...stop, id: 'stop-2', lon: 2.001 }], 0, fetch)
+    await Promise.resolve()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(asked).toHaveLength(1)
+    // the names that came stay with the error
+    expect(useSkylineStore.getState()).toMatchObject({ status: 'error', osm: true, ign: false })
+    expect(ids([...useSkylineStore.getState().summits['stop-2']])).toEqual(['node/1'])
+    fail = false
+    syncSkylines([stop], 1, fetch)
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(asked).toHaveLength(2)
+    expect(useSkylineStore.getState().status).toBe('ready')
+    syncSkylines([], 1, fetch)
+    expect(useSkylineStore.getState()).toMatchObject({ status: 'idle', summits: {}, osm: false })
   })
 })

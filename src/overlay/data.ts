@@ -564,6 +564,8 @@ export interface CreditSources {
   weather: boolean
   /** OpenStreetMap data is shown (landmarks, water, forests, glaciers or region) */
   landmarks: boolean
+  /** summits of the IGN (BD TOPO) are named on the horizon of a stop */
+  ignSummits?: boolean
   /** OpenStreetMap water (sea, lakes, rivers) is drawn: the credit then names it too */
   water?: boolean
   /** OpenStreetMap forests are drawn */
@@ -632,6 +634,7 @@ export function creditEntries(sources: CreditSources): CreditEntry[] {
       : []),
     ...(sources.weather ? [{ line: openMeteoAttribution(), url: OPEN_METEO_PAGE }] : []),
     ...(sources.landmarks ? [{ line: osmCreditLine(sources), url: OSM_PAGE }] : []),
+    ...(sources.ignSummits ? [{ line: t('overlay.draw.credits.ignSummits'), url: SOURCE_PAGES['ign-ortho'] }] : []),
     ...(sources.models ?? []).map((model) => ({
       line: t('overlay.draw.credits.model', { title: model.title, author: model.author, license: model.license }),
       url: model.sourceUrl,
@@ -681,6 +684,7 @@ export function overlayShortCredits(sources: CreditSources): string[] {
     SHORT_CREDITS[terrain.id] ?? terrain.attribution,
     ...(globeCredited(sources) ? [getImagerySource(GLOBE_SOURCE_ID).attribution] : []),
     ...(sources.landmarks ? [OSM_SHORT] : []),
+    ...(sources.ignSummits ? [SHORT_CREDITS['ign-ortho']] : []),
     ...(sources.weather ? [OPEN_METEO_SHORT] : []),
     ...(sources.models ?? [])
       .filter((model) => model.required)

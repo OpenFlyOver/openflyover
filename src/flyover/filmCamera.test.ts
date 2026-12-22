@@ -54,6 +54,9 @@ import {
   stopHoldWeight,
   stopPanoramaRad,
   STOP_WIDE_DISTANCE_FACTOR,
+  SUMMIT_EYE_M,
+  SUMMIT_MOVE_S,
+  SUMMIT_PITCH_DEG,
   SWEEP_DEG,
   SWEEP_SHARE,
   sweepRad,
@@ -1058,6 +1061,85 @@ describe('stop cameras', () => {
     }
     expect(heldMotionTimeS(window, 12)).toBe(13)
     expect(heldMotionTimeS(window, 16)).toBe(16)
+  })
+})
+
+describe("stop camera 'sommet' (« Vue du sommet »)", () => {
+  const none = { style: 'aucune', durationS: 1 } as const
+  const clockWith = (patch: Partial<FilmStop> = {}) => clockOf(none, none, [{ id: 's', atM: 2000, durationS: 30, camera: 'sommet', ...patch }])
+  const viewOf = (clock: ReturnType<typeof clockWith>, t: number, camera: Partial<typeof CAMERA> = {}) =>
+    computeFilmView(path, clock, t, clock.progressAtTime(t), frame, flat, { ...options, camera: { ...CAMERA, ...camera } })
+  const headingDeg = ({ position, target }: { position: Vector3; target: Vector3 }) =>
+    (Math.atan2(target.x - position.x, position.z - target.z) * 180) / Math.PI
+  const pitchDeg = ({ position, target }: { position: Vector3; target: Vector3 }) =>
+    (Math.asin((target.y - position.y) / target.distanceTo(position)) * 180) / Math.PI
+
+  it('starts and ends on the flight, with no jump on the way', () => {
+    for (const turnDeg of [undefined, 180] as const) {
+      const clock = clockWith({ turnDeg })
+      const plain = clockWith({ camera: 'film' })
+      const [s] = clock.stops
+      for (const t of [s.startS, s.endS]) expectSameView(viewOf(clock, t), viewOf(plain, t), 1e-3)
+      let before = viewOf(clock, s.startS)
+      for (let t = s.startS + 0.05; t <= s.endS; t += 0.05) {
+        const view = viewOf(clock, t)
+        expect(view.position.distanceTo(before.position)).toBeLessThan(150)
+        const a = view.target.clone().sub(view.position)
+        const b = before.target.clone().sub(before.position)
+        expect((a.angleTo(b) * 180) / Math.PI).toBeLessThan(3)
+        before = view
+      }
+    }
+  })
+
+  it('stands still over the marker, looks level and goes all the way round', () => {
+    const clock = clockWith()
+    const [s] = clock.stops
+    const middle = (s.startS + s.endS) / 2
+    const eyes = viewOf(clock, middle)
+    expect(eyes.position.x).toBeCloseTo(eyes.marker.x, 6)
+    expect(eyes.position.z).toBeCloseTo(eyes.marker.z, 6)
+    expect(eyes.position.y).toBeCloseTo(eyes.marker.y - options.liftM + SUMMIT_EYE_M, 6)
+    let turned = 0
+    let last = headingDeg(viewOf(clock, s.startS + SUMMIT_MOVE_S))
+    for (let t = s.startS + SUMMIT_MOVE_S; t <= s.endS - SUMMIT_MOVE_S; t += 0.25) {
+      const view = viewOf(clock, t)
+      expect(view.position.distanceTo(eyes.position)).toBeLessThan(1e-6)
+      expect(pitchDeg(view)).toBeCloseTo(SUMMIT_PITCH_DEG, 6)
+      const heading = headingDeg(view)
+      turned += ((heading - last + 540) % 360) - 180
+      last = heading
+    }
+    expect(turned).toBeGreaterThan(355)
+    expect(turned).toBeLessThan(361)
+  })
+
+  it('looks at the half of the horizon ahead with a half turn', () => {
+    const clock = clockWith({ turnDeg: 180 })
+    const [s] = clock.stops
+    // the track runs straight north
+    expect(headingDeg(viewOf(clock, s.startS + SUMMIT_MOVE_S))).toBeCloseTo(-90, 0)
+    expect(headingDeg(viewOf(clock, (s.startS + s.endS) / 2))).toBeCloseTo(0, 0)
+    expect(headingDeg(viewOf(clock, s.endS - SUMMIT_MOVE_S))).toBeCloseTo(90, 0)
+  })
+
+  it('fades the markers out and names the summits of this stop only once there', () => {
+    const clock = clockWith()
+    const [s] = clock.stops
+    expect(viewOf(clock, s.startS)).toMatchObject({ markerOpacity: 1, skylineOf: 's', skylineOpacity: 0 })
+    expect(viewOf(clock, (s.startS + s.endS) / 2)).toMatchObject({ markerOpacity: 0, skylineOf: 's', skylineOpacity: 1 })
+    expect(viewOf(clock, s.startS - 1).skylineOf).toBeUndefined()
+    expect(viewOf(clockWith({ camera: 'panorama' }), (s.startS + s.endS) / 2).markerOpacity).toBeUndefined()
+  })
+
+  it('is a function of the film time alone, without the tilt of the stop, and leaves the free camera to its keyframes', () => {
+    const clock = clockWith()
+    const middle = (clock.stops[0].startS + clock.stops[0].endS) / 2
+    const alone = viewOf(clock, middle)
+    viewOf(clock, middle - 7)
+    expectSameView(viewOf(clock, middle), alone, 1e-9)
+    expectSameView(viewOf(clockWith({ tiltDeg: 30 }), middle), alone, 1e-9)
+    expect(viewOf(clock, middle, { style: 'free' }).skylineOf).toBeUndefined()
   })
 })
 

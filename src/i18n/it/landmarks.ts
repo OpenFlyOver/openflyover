@@ -42,6 +42,7 @@ const messages: Messages['landmarks'] = {
   'regionKind.massif': 'massiccio',
   'store.overloaded': 'Server OpenStreetMap sovraccarico: riprova tra qualche istante.',
   'store.failed': 'Impossibile caricare i riferimenti OpenStreetMap.',
+  'store.skylineFailed': 'Impossibile caricare tutte le cime lontane della «Vista dalla cima».',
   kindsAll: 'Tutti',
   kindsNone: 'Nessuno',
   kindsSome: '{on} su {total}',

@@ -42,6 +42,7 @@ const messages: Messages['landmarks'] = {
   'regionKind.massif': 'mountain range',
   'store.overloaded': 'OpenStreetMap server overloaded: try again in a few moments.',
   'store.failed': 'Could not load the OpenStreetMap landmarks.',
+  'store.skylineFailed': 'Could not load all the distant summits of the “View from the summit”.',
   kindsAll: 'All',
   kindsNone: 'None',
   kindsSome: '{on} of {total}',

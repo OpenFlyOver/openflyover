@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { isExportBusy, useExportStore } from '../export/store'
 import { useT } from '../i18n'
 import { retryRegion, useRegionStore } from '../osm/region'
+import { skylineError, useSkylineStore } from '../osm/skyline'
 import { hasOsmLandmarks, useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { useForestStatusStore } from '../scene/forestStatus'
 import { useGlacierStatusStore } from '../scene/glacierStatus'
@@ -96,7 +97,12 @@ function FetchChips() {
   const waterStatus = useWaterStatusStore((s) => s.status)
   const glacierStatus = useGlacierStatusStore((s) => s.status)
   const weather = fetchChip('weather', weatherStatus, weatherMessage)
-  const landmarks = fetchChip('landmarks', landmarksStatus, landmarksMessage)
+  // the distant summits of a « Vue du sommet » are landmarks too: the chip says what is left to load or failed of either
+  const skylineStatus = useSkylineStore((s) => s.status)
+  const landmarks =
+    landmarksStatus !== 'loading' && landmarksStatus !== 'error' && (skylineStatus === 'loading' || skylineStatus === 'error')
+      ? fetchChip('landmarks', skylineStatus, skylineError())
+      : fetchChip('landmarks', landmarksStatus, landmarksMessage)
   const region = fetchChip('region', regionStatus)
   const forestStatus = useForestStatusStore((s) => s.status)
   const water = fetchChip('water', waterStatus)
@@ -176,7 +182,19 @@ export function useCreditSources() {
   const forests = useForestStore((s) => s.polygons > 0)
   const glaciers = useGlacierStore((s) => s.polygons > 0)
   const region = useRegionStore((s) => s.region !== null)
-  return { terrainSourceId, imagerySourceId, weather, landmarks, water, forests, glaciers, osm: landmarks || water || forests || glaciers || region }
+  const skyline = useSkylineStore((s) => s.osm)
+  const ignSummits = useSkylineStore((s) => s.ign)
+  return {
+    terrainSourceId,
+    imagerySourceId,
+    weather,
+    landmarks,
+    water,
+    forests,
+    glaciers,
+    ignSummits,
+    osm: landmarks || water || forests || glaciers || region || skyline,
+  }
 }
 
 /**
@@ -191,8 +209,8 @@ export function StatusBar() {
   const t = useT()
   const map = useMapStatus()
   const loading = useAppStore((s) => s.loading)
-  const { terrainSourceId, imagerySourceId, weather, osm } = useCreditSources()
-  const short = compactCredits({ terrainSourceId, imagerySourceId, weather, osm })
+  const { terrainSourceId, imagerySourceId, weather, osm, ignSummits } = useCreditSources()
+  const short = compactCredits({ terrainSourceId, imagerySourceId, weather, osm, ignSummits })
 
   return (
     <footer className={BAR}>

@@ -200,14 +200,26 @@ export const DIP_DEFAULT_S = 1
 export const STOP_CAMERAS = ['film', 'orbite', 'large', 'fixe', 'panorama', 'sommet'] as const
 /** Length given to a stop switched to 'panorama' while it was shorter (seconds): a full turn needs time to be read. */
 export const PANORAMA_STOP_S = 12
-/** The same for a stop switched to 'sommet': the way down to the eyes, the full turn and the way back (seconds). */
+/** The same for a stop switched to 'sommet': the way down, the full turn and the way back (seconds). */
 export const SUMMIT_STOP_S = 30
+/** How far a 'sommet' stop looks around (degrees): the whole horizon, or its half centred on the direction of travel. */
+export const SUMMIT_TURNS = [360, 180] as const
+export type SummitTurn = (typeof SUMMIT_TURNS)[number]
+export const SUMMIT_TURN_LABELS: Record<SummitTurn, string> = {
+  get 360() {
+    return t('film.summitTurn.full')
+  },
+  get 180() {
+    return t('film.summitTurn.half')
+  },
+}
 /**
  * Camera during a stop. 'film': the flight camera goes on (the marker holds, so does the camera, but the orbit and
  * cinema styles keep moving); 'orbite': the camera turns around the stop and comes back; 'large': it pulls back and
  * up and comes back; 'fixe': the framing holds, the motion of the orbit and cinema styles too; 'panorama': the camera
  * makes one full turn around the stop (the names of the peaks in sight are those of the labels); 'sommet': it comes down
- * to the eyes of someone standing at the stop, looks all around the horizon and goes back to the flight.
+ * low above the stop, looks around the horizon (`turnDeg`), where the distant summits are named (osm/skyline.ts), and goes
+ * back to the flight.
  */
 export type StopCamera = (typeof STOP_CAMERAS)[number]
 export const STOP_CAMERA_LABELS: Record<StopCamera, string> = {
@@ -243,6 +255,8 @@ export interface FilmStop {
   camera: StopCamera
   /** degrees added to the camera's pitch during the stop (negative: nearer the horizon, to see the summits), 0 = the flight camera's */
   tiltDeg?: number
+  /** 'sommet' camera only: how far it looks around, 360 when absent */
+  turnDeg?: SummitTurn
   label?: string
   /** what the stop was made for: climb index, OSM id, waypoint index */
   source?: { kind: StopSourceKind; ref?: string }
@@ -853,6 +867,7 @@ export function isValidStop(stop: unknown): stop is FilmStop {
     oneOf(STOP_CAMERAS, stop.camera) &&
     optionalString(stop.label) &&
     (stop.tiltDeg === undefined || within(stop.tiltDeg, STOP_TILT_RANGE.min, STOP_TILT_RANGE.max)) &&
+    (stop.turnDeg === undefined || SUMMIT_TURNS.some((turn) => turn === stop.turnDeg)) &&
     (source === undefined || (isRecord(source) && oneOf(STOP_SOURCES, source.kind) && optionalString(source.ref)))
   )
 }

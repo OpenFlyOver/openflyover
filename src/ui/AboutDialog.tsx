@@ -99,7 +99,13 @@ function AboutBody() {
   const dateNote = updateDateNote(imagery.urlTemplate, sourceDates)
   const { osm, ...credited } = sources
   const credits = overlayCredits({ ...credited, landmarks: osm })
-  const short = compactCredits({ terrainSourceId: sources.terrainSourceId, imagerySourceId: sources.imagerySourceId, weather: sources.weather, osm })
+  const short = compactCredits({
+    terrainSourceId: sources.terrainSourceId,
+    imagerySourceId: sources.imagerySourceId,
+    weather: sources.weather,
+    osm,
+    ignSummits: sources.ignSummits,
+  })
   // the measures of « À propos »
   const perfShown = DEFAULT_PREFERENCES.performance
   const perf = usePerformance(perfShown, true)
