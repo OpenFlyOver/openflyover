@@ -23,6 +23,16 @@ export interface TileFetcherOptions {
   storedTiles?: StoredTileReader | null
 }
 
+/** A `TileFetcher` that also gives the tiles as downloaded. */
+export interface BlobTileFetcher extends TileFetcher {
+  /**
+   * The tile as downloaded, not decoded and not cached: for a caller that keeps the bytes (the export's preload). It
+   * takes the same queues as `fetchBitmap` and joins a request already made for the URL, so a tile is never downloaded
+   * twice at once and a server never gets more than its share of requests.
+   */
+  fetchBlob(url: string, options?: { priority?: number; signal?: AbortSignal; retryNetworkErrors?: boolean }): Promise<Blob>
+}
+
 /** Tiles kept on this device (offline packs). `covers` is synchronous and cheap: it gates the asynchronous lookup. */
 export interface StoredTileReader {
   /** true when a stored pack may hold this URL (its source is in a pack) */
@@ -420,7 +430,9 @@ class BinaryHeap<T> {
 // ---------------------------------------------------------------------------
 
 interface Waiter {
-  resolve: (bitmap: ImageBitmap) => void
+  /** what the caller asked for: the decoded bitmap (`fetchBitmap`) or the bytes as downloaded (`fetchBlob`) */
+  wants: 'bitmap' | 'blob'
+  resolve: (tile: never) => void
   reject: (error: unknown) => void
   signal?: AbortSignal
   onAbort?: () => void
@@ -444,7 +456,7 @@ interface HeapEntry {
   request: PendingRequest
 }
 
-export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher {
+export function createTileFetcher(options: TileFetcherOptions = {}): BlobTileFetcher {
   const concurrency = Math.max(1, Math.floor(options.concurrency ?? 12))
   const maxEntries = Math.max(1, Math.floor(options.maxEntries ?? deviceBudget().tileBitmaps))
   const retryDelayMs = Math.max(0, options.retryDelayMs ?? 250)
@@ -496,12 +508,14 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
     }
   }
 
-  function settle(request: PendingRequest, outcome: (waiter: Waiter) => void): void {
+  /** Answers the waiters of a request, all of them or only those that asked for `wants`, and lets them go. */
+  function settle(request: PendingRequest, outcome: (waiter: Waiter) => void, wants?: Waiter['wants']): void {
     for (const waiter of request.waiters) {
+      if (wants && waiter.wants !== wants) continue
       if (waiter.signal && waiter.onAbort) waiter.signal.removeEventListener('abort', waiter.onAbort)
+      request.waiters.delete(waiter)
       outcome(waiter)
     }
-    request.waiters.clear()
   }
 
   /**
@@ -520,7 +534,12 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
     }
   }
 
-  async function loadWithRetry(request: PendingRequest): Promise<ImageBitmap> {
+  /**
+   * The bytes of the tile: from the stored tiles when they hold it, else from the network. A stored copy is decoded here
+   * when a bitmap is wanted (`bitmap`), so that one that cannot be decoded falls back to the network like one that
+   * cannot be read.
+   */
+  async function loadWithRetry(request: PendingRequest): Promise<{ blob: Blob; bitmap?: ImageBitmap }> {
     const signal = request.controller.signal
     // no await before the network when no pack covers the URL (same timing as without packs)
     const stored = options.storedTiles === undefined ? storedTileReader : options.storedTiles
@@ -528,14 +547,17 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
       try {
         const blob = await stored.get(request.url)
         if (signal.aborted) throw createAbortError()
-        if (blob) return await decodeBlob(blob)
+        if (blob) {
+          const wantsBitmap = [...request.waiters].some((waiter) => waiter.wants === 'bitmap')
+          return wantsBitmap ? { blob, bitmap: await decodeBlob(blob) } : { blob }
+        }
       } catch (error) {
         if (signal.aborted) throw error
         // unreadable stored copy: the network below
       }
     }
     const priority = request.priority >= BACKGROUND_PRIORITY ? 'low' : 'auto'
-    return decodeBlob(await downloadTile(request.url, signal, retryDelayMs, priority, request.retryNetworkErrors))
+    return { blob: await downloadTile(request.url, signal, retryDelayMs, priority, request.retryNetworkErrors) }
   }
 
   async function run(request: PendingRequest): Promise<void> {
@@ -545,14 +567,21 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
     const host = serverOf(request.url)
     inflightByHost.set(host, (inflightByHost.get(host) ?? 0) + 1)
     try {
-      const bitmap = await loadWithRetry(request)
+      const loaded = await loadWithRetry(request)
+      settle(request, (waiter) => waiter.resolve(loaded.blob as never), 'blob')
+      if (request.waiters.size === 0) {
+        // only the bytes were wanted (or the others went away): nothing to keep, the request ends here (`finally`)
+        if (loaded.bitmap) closeBitmap(loaded.bitmap)
+        return
+      }
+      const bitmap = loaded.bitmap ?? (await decodeBlob(loaded.blob))
       if (request.controller.signal.aborted) {
         // Cancelled while decoding (last waiter gone or clear()): nobody wants it, release it now.
         closeBitmap(bitmap)
         throw createAbortError()
       }
       store(request.url, bitmap)
-      settle(request, (waiter) => waiter.resolve(bitmap))
+      settle(request, (waiter) => waiter.resolve(bitmap as never))
     } catch (error) {
       if (!request.controller.signal.aborted) failed++
       settle(request, (waiter) => waiter.reject(error))
@@ -585,19 +614,27 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
     }
   }
 
-  function fetchBitmap(
-    url: string,
-    { priority = 0, signal, retryNetworkErrors = true }: { priority?: number; signal?: AbortSignal; retryNetworkErrors?: boolean } = {},
-  ): Promise<ImageBitmap> {
-    if (signal?.aborted) return Promise.reject(createAbortError())
+  type AskOptions = { priority?: number; signal?: AbortSignal; retryNetworkErrors?: boolean }
+
+  function fetchBitmap(url: string, options: AskOptions = {}): Promise<ImageBitmap> {
+    if (options.signal?.aborted) return Promise.reject(createAbortError())
 
     const hit = cache.get(url)
     if (hit) {
       touch(url, hit)
       return Promise.resolve(hit)
     }
+    return ask<ImageBitmap>(url, 'bitmap', options)
+  }
 
-    return new Promise<ImageBitmap>((resolve, reject) => {
+  function fetchBlob(url: string, options: AskOptions = {}): Promise<Blob> {
+    if (options.signal?.aborted) return Promise.reject(createAbortError())
+    return ask<Blob>(url, 'blob', options)
+  }
+
+  /** Queue a request for `url`, or join the one already made for it. */
+  function ask<T extends ImageBitmap | Blob>(url: string, wants: Waiter['wants'], { priority = 0, signal, retryNetworkErrors = true }: AskOptions): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
       let request = requests.get(url)
       if (!request) {
         request = {
@@ -619,7 +656,7 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
         heapOf(serverOf(url)).push({ priority, seq: request.seq, request })
       }
 
-      const waiter: Waiter = { resolve, reject }
+      const waiter: Waiter = { wants, resolve, reject }
       request.waiters.add(waiter)
       if (signal) {
         const owner = request
@@ -651,6 +688,7 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
 
   return {
     fetchBitmap,
+    fetchBlob,
     get stats(): TileFetcherStats {
       return { inflight, queued, cached: cache.size, failed }
     },
@@ -662,4 +700,14 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
     },
     clear,
   }
+}
+
+let sessionFetcher: BlobTileFetcher | undefined
+
+/**
+ * The fetcher of the 3D view, one for the session: every engine and the export's preload ask through it, so they share
+ * its decoded tiles, its requests in flight and each server's limit.
+ */
+export function sessionTileFetcher(): BlobTileFetcher {
+  return (sessionFetcher ??= createTileFetcher())
 }

@@ -6,6 +6,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 ## Unreleased
 
 - **OpenTopoMap and the offline packs ask their servers for less at once.** OpenTopoMap, a volunteer server, gets at most 6 requests at a time instead of 36, and a pack download no longer sends a second request when an answer is late.
+- **A film export downloads fewer tiles twice and asks each map server for less.** The tiles fetched ahead of the frames and those the frames ask for now go through one queue: a tile wanted by both is downloaded once.
 
 ## 1.4.0 (December 2026)
 

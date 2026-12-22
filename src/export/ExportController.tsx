@@ -44,7 +44,7 @@ import { useWaterStore } from '../osm/store'
 import { useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
 import { hostOf, viewTileFailures } from '../terrain/engine'
-import { fetchTileBlob, getStoredTileReader, setStoredTileReader } from '../terrain/fetch'
+import { BACKGROUND_PRIORITY, getStoredTileReader, sessionTileFetcher, setStoredTileReader } from '../terrain/fetch'
 import type { StoredTileReader } from '../terrain/fetch'
 import { FILM_STORE_KEEP_S, FILM_STORE_MAX_BYTES, FILM_STORE_REUSE_S, createFilmTileStore, withFilmTiles } from './filmTileStore'
 import type { FilmTileStore } from './filmTileStore'
@@ -838,7 +838,11 @@ function startTilePreload(env: RunEnv, driver: FrameDriver, fixed: FixedView, ti
       tiles.store = store
       setStoredTileReader(withFilmTiles(store, tiles.packs))
       tiles.run = preloadTiles(preload.urls, {
-        download: deps.preloadTile ?? (async (url) => store.put(url, await fetchTileBlob(url, undefined, false, 'low'))),
+        // through the view's own fetcher: a tile the render asks for meanwhile joins this request instead of being
+        // downloaded twice, and both together stay within each server's limit. One try: `preloadTiles` asks again
+        download:
+          deps.preloadTile ??
+          (async (url) => store.put(url, await sessionTileFetcher().fetchBlob(url, { priority: BACKGROUND_PRIORITY, retryNetworkErrors: false }))),
         maxRequestsOf: (url) => Math.max(1, Math.floor(maxRequestsFor(url, [imagery]) / 2)),
         concurrency: PRELOAD_ALONGSIDE_CONCURRENCY,
         fallbackOf: (url) => preload.fallbacks.get(url),
