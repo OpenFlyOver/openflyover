@@ -102,7 +102,9 @@ const messages: Messages['landmarks'] = {
   'map.zoneCount': { one: '{count} referencia en la zona', other: '{count} referencias en la zona' },
   'map.toolHint.zone': 'Trace un rectángulo en el mapa, o arrastre sobre un tramo del perfil, y elija qué hacer con las referencias que contiene.',
   'map.toolHint.hide': 'Cada clic oculta la referencia («Nunca»); una oculta vuelve a «Auto». Ctrl+Z deshace.',
+  'map.toolHint.hideTouch': 'Cada toque oculta la referencia («Nunca»); una oculta vuelve a «Auto».',
   'map.toolHint.choose': 'Haga clic en una referencia para ajustarla abajo. La tecla M la oculta y pasa a la siguiente.',
+  'map.toolHint.chooseTouch': 'Toque una referencia para ajustarla abajo.',
   'map.tool.zone': 'Elegir una zona',
   'map.tool.hide': 'Ocultar',
   'map.tool.choose': 'Ajustar',
@@ -126,6 +128,7 @@ const messages: Messages['landmarks'] = {
   poiDefaultName: 'Punto de interés',
   poiAdd: 'Punto de interés en el marcador',
   poiHint: 'Tus puntos de interés, también con un clic derecho en el relieve.',
+  poiHintTouch: 'Tus puntos de interés, también con una pulsación larga en el relieve.',
   // --- records of the outing ---
   'badge.record': 'Récord',
   'poiIcon.trophee': 'Trofeo',

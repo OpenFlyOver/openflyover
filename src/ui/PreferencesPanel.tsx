@@ -12,6 +12,7 @@ import type { PreviewQuality } from './shell'
 import { usePhone, usePhoneAny } from './shellEnv'
 import { usePreviewMeasure } from '../scene/previewQuality'
 import { Button, Chip, ColorField, Radio, RadioGroup, Switch } from './primitives'
+import { useCoarsePointer } from './primitives/coarse'
 
 const SNAP_LABELS: Record<SnapGroup, string> = {
   get playhead() {
@@ -157,6 +158,7 @@ export function PreferencesPanel() {
   const t = useT()
   const phone = usePhone()
   const phoneAny = usePhoneAny()
+  const touch = useCoarsePointer()
   const prefs = usePreferences()
   const measuredSlow = usePreviewMeasure((s) => s.rung > 0)
 
@@ -241,7 +243,7 @@ export function PreferencesPanel() {
           value={prefs.timelineSnap}
           onChange={(timelineSnap) => setPreferences({ timelineSnap })}
         />
-        <p className="type-hint">{t('settings.preferences.timeline.snapHint')}</p>
+        {!touch && <p className="type-hint">{t('settings.preferences.timeline.snapHint')}</p>}
       </PanelSection>
       <PanelSection title={t('settings.preferences.preview.title')} summary={PREVIEW_LABELS[prefs.previewQuality]}>
         <Choice

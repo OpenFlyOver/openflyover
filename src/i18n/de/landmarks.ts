@@ -103,7 +103,9 @@ const messages: Messages['landmarks'] = {
   'map.toolHint.zone':
     'Ziehen Sie ein Rechteck auf der Karte oder über einen Abschnitt des Profils und wählen Sie dann, was mit den Landmarken darin geschieht.',
   'map.toolHint.hide': 'Jeder Klick blendet die Landmarke aus („Nie“); eine ausgeblendete kehrt zu „Auto“ zurück. Strg+Z macht es rückgängig.',
+  'map.toolHint.hideTouch': 'Jedes Antippen blendet die Landmarke aus („Nie“); eine ausgeblendete kehrt zu „Auto“ zurück.',
   'map.toolHint.choose': 'Klicken Sie auf eine Landmarke, um sie unten einzustellen. Die Taste M blendet sie aus und geht zur nächsten.',
+  'map.toolHint.chooseTouch': 'Tippen Sie auf eine Landmarke, um sie unten einzustellen.',
   'map.tool.zone': 'Bereich wählen',
   'map.tool.hide': 'Ausblenden',
   'map.tool.choose': 'Einstellen',
@@ -127,6 +129,7 @@ const messages: Messages['landmarks'] = {
   poiDefaultName: 'POI',
   poiAdd: 'POI am Marker',
   poiHint: 'Eigene POI, auch per Rechtsklick auf das Gelände.',
+  poiHintTouch: 'Eigene POI, auch per langem Druck auf das Gelände.',
   // --- records of the outing ---
   'badge.record': 'Rekord',
   'poiIcon.trophee': 'Pokal',

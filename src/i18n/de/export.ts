@@ -243,6 +243,7 @@ const messages: Messages['export'] = {
   'panel.extentZoneNone': 'Wiedergabebereich',
   'panel.extentHint': 'Der Wiedergabebereich ergibt einen Ausschnitt, ohne die Standbilder am Anfang und am Ende. Datei „… extrait“.',
   'panel.extentNoZone': 'Für einen Ausschnitt einen Wiedergabebereich setzen: Menü „⋯“ der Timeline oder Tasten I und O.',
+  'panel.extentNoZoneTouch': 'Für einen Ausschnitt einen Wiedergabebereich setzen: Menü „⋯“ der Timeline.',
   'panel.draftHintExtract': 'Schneller Entwurf: der Ausschnitt als kleines, grob gerendertes Bild, um Bildausschnitt, Tempo und Texte zu prüfen.',
   'panel.exportOverlayExtract': 'Overlay exportieren (Ausschnitt)',
   'panel.exportAllExtract': 'Ausschnitte exportieren',

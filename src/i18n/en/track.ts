@@ -56,6 +56,7 @@ const messages: Messages['track'] = {
   'stages.resetTransitions': 'Bring every transition back to the common setting',
   'stages.ownTransitions': { one: '{count} transition has its own setting.', other: '{count} transitions have their own setting.' },
   stageHint: 'Drag a track by its handle (or Alt + ↑ ↓), or “Order by date”. What is tied to a stage follows it.',
+  stageHintTouch: 'Drag a track by its handle, or “Order by date”. What is tied to a stage follows it.',
   'race.title': 'Several tracks',
   'race.sync': 'Synchronisation',
   'race.untimed': 'A track has no timestamps: only “same distance” is possible.',

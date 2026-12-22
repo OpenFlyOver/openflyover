@@ -242,6 +242,7 @@ const messages: Messages['export'] = {
   'panel.extentZoneNone': 'Area di riproduzione',
   'panel.extentHint': 'L’area di riproduzione dà un estratto, senza le immagini fisse di inizio e di fine. File «… extrait».',
   'panel.extentNoZone': 'Per esportare un estratto, imposta un’area di riproduzione: menu «⋯» della timeline, o tasti I e O.',
+  'panel.extentNoZoneTouch': 'Per esportare un estratto, imposta un’area di riproduzione: menu «⋯» della timeline.',
   'panel.draftHintExtract': 'Bozza rapida: l’estratto in immagine piccola e resa grezza, per verificare inquadratura, ritmo e testi.',
   'panel.exportOverlayExtract': 'Esporta la grafica (estratto)',
   'panel.exportAllExtract': 'Esporta gli estratti',

@@ -9,9 +9,11 @@ import { FLAT_MAP_MARGIN, planFlatMap } from '../poster/view'
 import { createTileFetcher, isAbortError } from '../terrain/fetch'
 import { buildTileUrl, getImagerySource } from '../terrain/sources'
 import { t, useT } from '../i18n'
+import type { MessageKey } from '../i18n'
 import { Icon } from './icons'
 import { formatDistance, formatNumber } from './format'
 import { Button, Modal, Radio, RadioGroup, Tip } from './primitives'
+import { useCoarsePointer } from './primitives/coarse'
 
 /** A landmark of the track as the map and the profile show it: where it is, and what the user decided for it. */
 export interface MapLandmark {
@@ -524,16 +526,11 @@ const TOOL_LABELS: Record<MapTool, string> = {
     return t('landmarks.map.tool.zone')
   },
 }
-const TOOL_HINTS: Record<MapTool, string> = {
-  get choose() {
-    return t('landmarks.map.toolHint.choose')
-  },
-  get hide() {
-    return t('landmarks.map.toolHint.hide')
-  },
-  get zone() {
-    return t('landmarks.map.toolHint.zone')
-  },
+/** What each tool does; on a touch screen without the keys, which it has not. */
+const TOOL_HINTS: Record<MapTool, { mouse: MessageKey; touch: MessageKey }> = {
+  choose: { mouse: 'landmarks.map.toolHint.choose', touch: 'landmarks.map.toolHint.chooseTouch' },
+  hide: { mouse: 'landmarks.map.toolHint.hide', touch: 'landmarks.map.toolHint.hideTouch' },
+  zone: { mouse: 'landmarks.map.toolHint.zone', touch: 'landmarks.map.toolHint.zone' },
 }
 
 /**
@@ -560,6 +557,7 @@ export function LandmarkMap({
   children,
 }: LandmarkMapProps) {
   const t = useT()
+  const touch = useCoarsePointer()
   const path = trackPathOf(track)
   const views = { items, progress, selectedId, onSelect, tool, onToggle, zoneIds, onZone }
   return (
@@ -587,7 +585,7 @@ export function LandmarkMap({
               </Radio>
             ))}
           </RadioGroup>
-          <p className="type-hint">{TOOL_HINTS[tool]}</p>
+          <p className="type-hint">{t(TOOL_HINTS[tool][touch ? 'touch' : 'mouse'])}</p>
         </div>
         <Profile path={path} onSeek={onSeek} {...views} />
         <TileMap track={track} path={path} maxDistanceM={maxDistanceM} {...views} />

@@ -54,6 +54,7 @@ export default {
   'stages.resetTransitions': 'Remettre toutes les transitions au réglage commun',
   'stages.ownTransitions': { one: '{count} transition a son propre réglage.', other: '{count} transitions ont leur propre réglage.' },
   stageHint: 'Glissez une trace par sa poignée (ou Alt + ↑ ↓), ou « Ordonner par date ». Ce qui est calé sur une étape la suit.',
+  stageHintTouch: 'Glissez une trace par sa poignée, ou « Ordonner par date ». Ce qui est calé sur une étape la suit.',
   'race.title': 'Plusieurs traces',
   'race.sync': 'Synchronisation',
   'race.untimed': 'Une trace n’est pas horodatée : seule « même distance » est possible.',

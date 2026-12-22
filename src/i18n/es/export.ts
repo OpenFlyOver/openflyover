@@ -244,6 +244,7 @@ const messages: Messages['export'] = {
   'panel.extentZoneNone': 'Zona de reproducción',
   'panel.extentHint': 'La zona de reproducción da un extracto, sin las imágenes fijas del inicio y del final. Archivo «… extrait».',
   'panel.extentNoZone': 'Para exportar un extracto, marque una zona de reproducción: menú «⋯» de la línea de tiempo, o teclas I y O.',
+  'panel.extentNoZoneTouch': 'Para exportar un extracto, marque una zona de reproducción: menú «⋯» de la línea de tiempo.',
   'panel.draftHintExtract': 'Borrador rápido: el extracto en imagen pequeña y render básico, para comprobar el encuadre, el ritmo y los textos.',
   'panel.exportOverlayExtract': 'Exportar la superposición (extracto)',
   'panel.exportAllExtract': 'Exportar los extractos',

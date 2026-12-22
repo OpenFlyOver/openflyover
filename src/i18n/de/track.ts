@@ -57,6 +57,7 @@ const messages: Messages['track'] = {
   'stages.resetTransitions': 'Alle Übergänge auf die gemeinsame Einstellung zurücksetzen',
   'stages.ownTransitions': { one: '{count} Übergang hat eine eigene Einstellung.', other: '{count} Übergänge haben eine eigene Einstellung.' },
   stageHint: 'Einen Track am Griff ziehen (oder Alt + ↑ ↓) oder „Nach Datum ordnen“. Was an einer Etappe ausgerichtet ist, folgt ihr.',
+  stageHintTouch: 'Einen Track am Griff ziehen oder „Nach Datum ordnen“. Was an einer Etappe ausgerichtet ist, folgt ihr.',
   'race.title': 'Mehrere Tracks',
   'race.sync': 'Synchronisierung',
   'race.untimed': 'Ein Track hat keine Zeitstempel: Nur „Gleiche Distanz“ ist möglich.',

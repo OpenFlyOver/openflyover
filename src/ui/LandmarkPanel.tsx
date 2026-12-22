@@ -40,6 +40,7 @@ import { InfoTip, PanelSection, SectionLink, SettingRow } from './PanelSection'
 import { formatDistance, formatNumber } from './format'
 import { showToast } from './toast'
 import { Button, Checkbox, Chip, NumberField, Radio, RadioGroup, Select, Slider, Switch, TextField, Tip } from './primitives'
+import { useCoarsePointer } from './primitives/coarse'
 
 /** Type chips shown, in a few words: « Tous », « 7 sur 11 », « Aucun » (places count as their three sizes). */
 function kindsLabel({ kinds, places }: Pick<LandmarkSettings, 'kinds' | 'places'>): string {
@@ -345,6 +346,7 @@ function SelectedLandmark({
  */
 export function LandmarkPanel() {
   const t = useT()
+  const touch = useCoarsePointer()
   const id = useId()
   const tracks = useAppStore((s) => s.tracks)
   const settings = useAppStore((s) => s.settings.landmarks)
@@ -740,7 +742,7 @@ export function LandmarkPanel() {
         <Icon name="plus" size={16} />
         {t('landmarks.poiAdd')}
       </Button>
-      <p className="type-hint">{t('landmarks.poiHint')}</p>
+      <p className="type-hint">{t(touch ? 'landmarks.poiHintTouch' : 'landmarks.poiHint')}</p>
 
       {settings.enabled && status !== 'idle' && (
         <p className="type-hint">

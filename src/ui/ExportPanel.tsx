@@ -95,6 +95,7 @@ import { AspectIcon, Icon } from './icons'
 import { withShortcut } from './shortcuts'
 import { showToast } from './toast'
 import { Button, Checkbox, Chip, Modal, Radio, RadioGroup, Select, TextField, Tip } from './primitives'
+import { useCoarsePointer } from './primitives/coarse'
 
 const QUALITIES: { value: VideoQuality; label: string }[] = [
   {
@@ -1456,6 +1457,7 @@ interface ModePanelProps {
 
 export function ExportPanel({ onClose }: { onClose?: () => void }) {
   const t = useT()
+  const touch = useCoarsePointer()
   const [mode, setMode] = useState<ExportMode>('video')
   /**
    * « Étendue »: the whole film, or only the work area of the timeline (keys I and O), without the frames held at the
@@ -1510,7 +1512,7 @@ export function ExportPanel({ onClose }: { onClose?: () => void }) {
             : t('export.panel.extentZoneNone')}
         </Radio>
       </RadioGroup>
-      <p className="type-hint">{workArea ? t('export.panel.extentHint') : t('export.panel.extentNoZone')}</p>
+      <p className="type-hint">{t(workArea ? 'export.panel.extentHint' : touch ? 'export.panel.extentNoZoneTouch' : 'export.panel.extentNoZone')}</p>
     </fieldset>
   )
   const shown = more ? mode : 'video'

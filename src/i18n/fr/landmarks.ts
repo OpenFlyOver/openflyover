@@ -100,7 +100,9 @@ export default {
   'map.zoneCount': { one: '{count} repère dans la zone', other: '{count} repères dans la zone' },
   'map.toolHint.zone': 'Tracez un rectangle sur la carte, ou glissez sur une portion du profil, puis choisissez quoi faire des repères qu’il contient.',
   'map.toolHint.hide': 'Chaque clic masque le repère (« Jamais ») ; un repère masqué revient en « Auto ». Ctrl+Z annule.',
+  'map.toolHint.hideTouch': 'Chaque appui masque le repère (« Jamais ») ; un repère masqué revient en « Auto ».',
   'map.toolHint.choose': 'Cliquez un repère pour le régler ci-dessous. La touche M le masque et passe au suivant.',
+  'map.toolHint.chooseTouch': 'Touchez un repère pour le régler ci-dessous.',
   'map.tool.zone': 'Choisir une zone',
   'map.tool.hide': 'Masquer',
   'map.tool.choose': 'Régler',
@@ -124,6 +126,7 @@ export default {
   poiDefaultName: "Point d'intérêt",
   poiAdd: "Point d'intérêt au marqueur",
   poiHint: 'Vos points d’intérêt, aussi par un clic droit sur le relief.',
+  poiHintTouch: 'Vos points d’intérêt, aussi par un appui long sur le relief.',
   // --- records of the outing ---
   'badge.record': 'Record',
   'poiIcon.trophee': 'Trophée',

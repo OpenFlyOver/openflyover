@@ -56,6 +56,7 @@ const messages: Messages['track'] = {
   'stages.resetTransitions': 'Volver a poner todas las transiciones en el ajuste común',
   'stages.ownTransitions': { one: '{count} transición tiene su propio ajuste.', other: '{count} transiciones tienen su propio ajuste.' },
   stageHint: 'Arrastre un track por su asa (o Alt + ↑ ↓), o «Ordenar por fecha». Lo anclado a una etapa la sigue.',
+  stageHintTouch: 'Arrastre un track por su asa, o «Ordenar por fecha». Lo anclado a una etapa la sigue.',
   'race.title': 'Varios tracks',
   'race.sync': 'Sincronización',
   'race.untimed': 'Un track no tiene marcas de tiempo: solo es posible «Misma distancia».',

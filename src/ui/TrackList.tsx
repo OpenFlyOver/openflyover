@@ -56,6 +56,7 @@ import { DrawRouteDialog } from './DrawRouteDialog'
 import { StravaDialog } from './StravaImport'
 import { TrackToolsButton } from './TrackTools'
 import { Button, ColorField, DateField, Menu, Radio, RadioGroup, Select, Slider, Switch, TextField, TimeField, Tip } from './primitives'
+import { useCoarsePointer } from './primitives/coarse'
 
 /** Progress steps the leaderboard follows: a few renders per second of its own rows, not one per frame. */
 const PROGRESS_STEPS = 1000
@@ -161,6 +162,7 @@ function withMultiMode(race: RaceSettings, mode: MultiMode): RaceSettings {
  */
 function StageDefaults() {
   const t = useT()
+  const touch = useCoarsePointer()
   const film = useAppStore((s) => s.settings.film)
   const sequence = useFilmSequence()
   const { kind, holdS, night, recap, card } = junctionDefaultOf(film)
@@ -204,7 +206,7 @@ function StageDefaults() {
           <Button onClick={() => editFilm((f) => ({ film: withAllCardsCommon(f) }))}>{t('track.stages.resetCards')}</Button>
         </>
       )}
-      <p className="type-hint">{t('track.stageHint')}</p>
+      <p className="type-hint">{t(touch ? 'track.stageHintTouch' : 'track.stageHint')}</p>
     </>
   )
 }

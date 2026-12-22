@@ -56,6 +56,7 @@ const messages: Messages['track'] = {
   'stages.resetTransitions': 'Riporta tutte le transizioni all’impostazione comune',
   'stages.ownTransitions': { one: '{count} transizione ha una propria impostazione.', other: '{count} transizioni hanno una propria impostazione.' },
   stageHint: 'Trascina una traccia dalla maniglia (o Alt + ↑ ↓), oppure «Ordina per data». Ciò che è agganciato a una tappa la segue.',
+  stageHintTouch: 'Trascina una traccia dalla maniglia, oppure «Ordina per data». Ciò che è agganciato a una tappa la segue.',
   'race.title': 'Più tracce',
   'race.sync': 'Sincronizzazione',
   'race.untimed': 'Una traccia non ha data e ora: è possibile solo «Stessa distanza».',

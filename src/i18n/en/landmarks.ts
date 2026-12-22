@@ -102,7 +102,9 @@ const messages: Messages['landmarks'] = {
   'map.zoneCount': { one: '{count} landmark in the zone', other: '{count} landmarks in the zone' },
   'map.toolHint.zone': 'Draw a rectangle on the map, or drag over a stretch of the profile, then choose what to do with the landmarks inside.',
   'map.toolHint.hide': 'Each click hides the landmark (“Never”); a hidden one goes back to “Auto”. Ctrl+Z undoes.',
+  'map.toolHint.hideTouch': 'Each tap hides the landmark (“Never”); a hidden one goes back to “Auto”.',
   'map.toolHint.choose': 'Click a landmark to set it below. The M key hides it and moves to the next one.',
+  'map.toolHint.chooseTouch': 'Tap a landmark to set it below.',
   'map.tool.zone': 'Choose a zone',
   'map.tool.hide': 'Hide',
   'map.tool.choose': 'Set',
@@ -126,6 +128,7 @@ const messages: Messages['landmarks'] = {
   poiDefaultName: 'Point of interest',
   poiAdd: 'Point of interest at the marker',
   poiHint: 'Your points of interest, also by right-clicking the terrain.',
+  poiHintTouch: 'Your points of interest, also by a long press on the terrain.',
   // --- records of the outing ---
   'badge.record': 'Record',
   'poiIcon.trophee': 'Trophy',

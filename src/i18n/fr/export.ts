@@ -237,6 +237,7 @@ export default {
   'panel.extentZoneNone': 'Zone de lecture',
   'panel.extentHint': 'La zone de lecture donne un extrait, sans les images fixes de début et de fin. Fichier « … extrait ».',
   'panel.extentNoZone': 'Pour exporter un extrait, posez une zone de lecture : menu « ⋯ » de la timeline, ou touches I et O.',
+  'panel.extentNoZoneTouch': 'Pour exporter un extrait, posez une zone de lecture : menu « ⋯ » de la timeline.',
   'panel.draftHintExtract': 'Brouillon rapide : l’extrait en petite image au rendu grossier, pour vérifier le cadrage, le rythme et les textes.',
   'panel.exportOverlayExtract': 'Exporter l’habillage (extrait)',
   'panel.exportAllExtract': 'Exporter les extraits',

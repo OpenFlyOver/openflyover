@@ -267,12 +267,17 @@ describe('TopBar: the OpenFlyover menu', () => {
     expect(more.querySelector('[data-testid="news-dot"]')).not.toBeNull()
     await act(async () => more.click())
     // the dot is explained in the menu: the row of the news says « Nouveau »
-    const entries = ENTRIES.map((e) => (e === 'Nouveautés' ? 'Nouveautés · Nouveau' : e))
+    // and the keyboard shortcuts are not there: a phone has no keyboard
+    const entries = ENTRIES.filter((e) => e !== 'Raccourcis clavier').map((e) => (e === 'Nouveautés' ? 'Nouveautés · Nouveau' : e))
     expect(rows().map((r) => r.textContent)).toEqual([...entries, 'Rechercher un réglage', 'Ouvrir…', 'Enregistrer'])
     expect(document.querySelectorAll('[role="separator"]')).toHaveLength(1)
-    expect(rows()[ENTRIES.length - 1].nextElementSibling?.getAttribute('role')).toBe('separator')
+    expect(rows()[entries.length - 1].nextElementSibling?.getAttribute('role')).toBe('separator')
     // the rail of a phone has no button for the search
-    await act(async () => rows().find((r) => r.textContent === 'Rechercher un réglage')!.click())
+    await act(async () =>
+      rows()
+        .find((r) => r.textContent === 'Rechercher un réglage')!
+        .click(),
+    )
     expect(onSearch).toHaveBeenCalledOnce()
     act(() => root.unmount())
     vi.unstubAllGlobals()

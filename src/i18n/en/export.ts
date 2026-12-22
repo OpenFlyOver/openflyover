@@ -239,6 +239,7 @@ const messages: Messages['export'] = {
   'panel.extentZoneNone': 'Work area',
   'panel.extentHint': 'The work area gives an extract, without the still frames at the start and at the end. File “… extrait”.',
   'panel.extentNoZone': 'To export an extract, set a work area: “⋯” menu of the timeline, or keys I and O.',
+  'panel.extentNoZoneTouch': 'To export an extract, set a work area: “⋯” menu of the timeline.',
   'panel.draftHintExtract': 'Quick draft: the extract as a small, coarsely rendered picture, to check the framing, the pacing and the texts.',
   'panel.exportOverlayExtract': 'Export the overlay (extract)',
   'panel.exportAllExtract': 'Export the extracts',
