@@ -383,7 +383,7 @@ The video export (encoders, render queue, quality) and the poster.
   loading `index.html?file-de-rendus` (`openRenderWindow`; an open one is brought to the front). That page
   (`isRenderWindow`, read once in `ui/shellEnv.ts`) mounts the whole app as usual, so the export is exactly the one of the main window (same
   `ExportController`, same speed), but shows only the 3D view under `RenderWindowBar` (project, film n / N, %, « Annuler »);
-  it skips what belongs to the edited project: reopening the last entry, the command-line batch, files opened by the
+  it skips what belongs to the edited project: the command-line batch, files opened by the
   system, the autosave to « Mes projets », the close guard, the tour, the remembered tab. `runInRenderWindow` reuses the
   folder kept under `openflyover.renderQueue.folder`, runs `runRenderQueue({ sharesProgress: true })` (the projects of the
   queue never replace the one edited in the main window, so no `confirmClose`), then closes the window after

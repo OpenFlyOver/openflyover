@@ -3,6 +3,12 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **Two tabs no longer overwrite each other's project**: the app starts on the home screen, with your latest projects
+  to choose from, instead of opening the last one by itself; and a project of « Mes projets » already open in another
+  tab or window says so instead of opening a second time.
+
 ## 1.4.0 (December 2026)
 
 - **A record of the outing shows when the marker reaches it**: its label no longer comes and goes at the start of the

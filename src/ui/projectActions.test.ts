@@ -9,7 +9,7 @@ import type { LibraryFiles } from '../platform/projectLibrary'
 import { decodeProjectFile } from '../project/file'
 import { getSettingsHistory } from '../project/history'
 import { DEFAULT_SETTINGS, resetAppStore, useAppStore } from '../state/store'
-import { keepOpenProject, saveOpenVersion, useLibraryStore } from './library'
+import { keepOpenProject, libraryFile, saveOpenVersion, useLibraryStore } from './library'
 import { resetExportStore, useExportStore } from '../export/store'
 import { useOpenChoiceStore } from './openChoice'
 import type { CloseAnswer } from './projectActions'
@@ -52,7 +52,7 @@ const {
   openFiles,
   openProject,
   removeTrackOrCloseProject,
-  reopenLastProject,
+  openStartupFiles,
   restoreVersion,
   saveProject,
   saveProjectAs,
@@ -559,14 +559,28 @@ describe('removeTrackOrCloseProject', () => {
   })
 })
 
-describe('reopenLastProject', () => {
+describe('openStartupFiles', () => {
   it('opens the files the system started the app with', async () => {
     const file = await savedFile()
     resetAppStore()
     const opened = vi.fn(async () => [file])
-    await reopenLastProject(Promise.resolve(false), opened)
+    await openStartupFiles(Promise.resolve(false), opened)
     expect(useAppStore.getState().projectName).toBe('Rando')
     expect(opened).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('libraryFile', () => {
+  it('refuses an entry another tab or window has open, with a message, and reads nothing', async () => {
+    const load = vi.fn(async () => new Blob(['{}']))
+    platform.projectLibrary = { load } as unknown as ProjectLibrary
+    const entry = { id: 'p-1', name: 'Mon tour', summary: '', updatedAt: 0, sizeBytes: 0 }
+    expect(await libraryFile(entry, { openElsewhere: async () => true })).toBeNull()
+    expect(load).not.toHaveBeenCalled()
+    expect(useToastStore.getState().toasts.at(-1)).toMatchObject({ kind: 'info', text: expect.stringContaining('est déjà ouvert dans un autre onglet') })
+    // free again: its document is read
+    expect(await libraryFile(entry, { openElsewhere: async () => false })).toBeInstanceOf(File)
+    expect(load).toHaveBeenCalledWith('p-1')
   })
 })
 

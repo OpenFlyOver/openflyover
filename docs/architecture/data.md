@@ -35,8 +35,8 @@ The format of the file (document fields, units, what each version introduced, th
 - **Desktop opening** (`src-tauri/src/opened.rs`, `src/platform/openedFiles.ts`): a `.opnflvr`, `.json` or track (`.gpx`, `.fit`,
   `.igc`, `.kml`, `.kmz`: `OPENED_EXTENSIONS`, opened by `openFiles` as a dropped file) argv path (Windows and
   Linux), or a macOS `RunEvent::Opened`, is added to the fs scope and queued; the command `opened_files` hands the queue over once,
-  the event `openflyover://opened-files` (macOS, app running) makes the frontend take it again; `reopenLastProject` takes the
-  OS files first. The `--rendu` arguments of `cli.rs` are ignored by the parser. Windows and Linux have no single-instance plugin: a
+  the event `openflyover://opened-files` (macOS, app running) makes the frontend take it again; `openStartupFiles` opens the
+  OS files at start-up. The `--rendu` arguments of `cli.rs` are ignored by the parser. Windows and Linux have no single-instance plugin: a
   double-click while the app runs opens a second instance. `bundle.fileAssociations` declares the type (UTI
   `io.github.openflyover.openflyover.project`) and the track formats (role Viewer, rank Alternate; on Linux only those with a
   `mimeType`: GPX, KML, KMZ). The document icon: NSIS uses the exe's (`exe,0`); MSI, macOS (no
@@ -93,7 +93,7 @@ The format of the file (document fields, units, what each version introduced, th
   path coming from elsewhere): the document `<id>.openflyover.json` (plain JSON, media included) then the entry
   `<id>.entry.json` (`ProjectEntry { id, name, updatedAt, summary, sizeBytes, thumbnail? }`, the only one read for the list; an unreadable
   entry is discarded). `ProjectLibrary.load` returns the document as a `Blob` (`LibraryFiles.read`: `Response.blob()` over the cache entry on the
-  web, one `Blob` over the bytes on the desktop); only the small entry files are read as text. `lastOpenProject` / `libraryFile` wrap it in a
+  web, one `Blob` over the bytes on the desktop); only the small entry files are read as text. `libraryFile` wraps it in a
   `File` and `openProject` reads the text once and parses it, so the raw string never lives beside the document's other copies. Desktop: `<app data>/projects/` (plugin-fs, `readFile` / `writeFile` in UTF-8, same permissions as
   the packs). Website: cache `openflyover-projects-v1` (keys `/openflyover-projects/<file>`, `persist()` requested
   once). **Thumbnail**: each write takes the 3D view (`scene/thumbnail.ts`, loaded with the scene: the canvas has no
@@ -106,11 +106,15 @@ The format of the file (document fields, units, what each version introduced, th
   entry creates it (imported tracks, the sample on opening, a project opened from a file); no entry while it has no
   track; "Garder dans Mes projets" (keep in my projects) is left for a project whose entry was deleted while open (it
   then gets no new one by itself until another project is opened) and goes through the same queue (never two entries).
-  The id of the open entry is remembered in `getPlatform().storage` (`openflyover.lastProject.v1`,
-  `rememberOpenEntry`); at start-up `reopenLastProject` (once, from `App`, after `runCliRenderIfAsked` said no batch
-  render was asked on the desktop) opens it with « Projet … rouvert », unless a track or project came first (Android
-  share target, a quick click); an entry gone is forgotten and the app starts on the home screen. iOS discards a
-  background tab and reloads it on return: this is what brings the work back. Then **automatic save**
+  **The app starts on the home screen**, which lists the three latest entries (`EmptyState`): the last project is not
+  opened by itself, so that a second tab or window never works on the project of the first (each would write the whole
+  project at its autosave, the last write replacing the other's work). For the same reason **an entry opens in one
+  window at a time** (`createProjectLocks` in `platform/projectLibrary.ts`): the window that has it open holds a Web
+  Lock named after it, given back when it opens another project, closes or crashes; `libraryFile` refuses an entry
+  held elsewhere with « … est déjà ouvert dans un autre onglet ou une autre fenêtre ». No Web Locks: nothing is held.
+  Two instances of the desktop app share the locks only where their web views share a process (not on Linux). iOS
+  discards a background tab and reloads it on return: the project is then one tap away on the home screen, written
+  by the autosave. Then **automatic save**
   (`installLibraryAutosave`, installed by `App`) 3 s after the last change to the settings, the tracks or the name
   (`createAutosave`: restarted on each change, retried later during an export or a batch render, never two
   writes at once, a single toast per series of failures); each write marks the project as saved ("Enregistré"

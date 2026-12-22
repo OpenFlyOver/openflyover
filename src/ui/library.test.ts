@@ -1,21 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Track } from '../core/types'
 import { DEFAULT_SETTINGS } from '../state/store'
-import { keyValueStore } from '../platform'
-import { createDesktopLibraryFiles, createProjectLibrary, createWebLibraryFiles } from '../platform/projectLibrary'
+import { createDesktopLibraryFiles, createProjectLibrary, createProjectLocks, createWebLibraryFiles } from '../platform/projectLibrary'
 import type { LibraryFiles } from '../platform/projectLibrary'
-import {
-  LAST_PROJECT_KEY,
-  autosaveWrites,
-  closeLoss,
-  confirmClose,
-  createAutosave,
-  formatProjectSize,
-  lastOpenProject,
-  projectSummary,
-  rememberOpenEntry,
-  settleWithin,
-} from './library'
+import { autosaveWrites, closeLoss, confirmClose, createAutosave, formatProjectSize, projectSummary, settleWithin } from './library'
 import type { CloseLoss, CloseSteps } from './library'
 
 const track = (name: string, distanceM: number) => ({ name, stats: { distanceM } }) as Track
@@ -184,7 +172,7 @@ describe('closing the window or tab', () => {
   })
 })
 
-describe('« Mes projets »: kept by itself, reopened at start', () => {
+describe('« Mes projets »: kept by itself, open in one window at a time', () => {
   const project = (tracks: Track[], name = '') => ({ settings: DEFAULT_SETTINGS, tracks, name })
   const one = [track('Jour 1', 850)]
 
@@ -253,25 +241,7 @@ describe('« Mes projets »: kept by itself, reopened at start', () => {
     expect(new TextDecoder().decode(written.get('projects/a.openflyover.json'))).toBe('{"é":1}')
   })
 
-  it('reopens the remembered entry with its document', async () => {
-    const storage = keyValueStore(null)
-    const projectLibrary = createProjectLibrary(
-      memoryFiles(),
-      () => 1,
-      () => 'p1',
-    )
-    await projectLibrary.save(null, { name: 'Tour', summary: '', text: '{"version":2}' })
-    expect(await lastOpenProject({ storage, projectLibrary })).toBeNull()
-    rememberOpenEntry(storage, 'p1')
-    const last = await lastOpenProject({ storage, projectLibrary })
-    expect(last?.entry.name).toBe('Tour')
-    expect(await last?.file.text()).toBe('{"version":2}')
-    rememberOpenEntry(storage, null)
-    expect(storage.get(LAST_PROJECT_KEY)).toBeNull()
-  })
-
-  it('load returns a Blob and a project with a big clip is restored at start-up from it', async () => {
-    const storage = keyValueStore(null)
+  it('load returns a Blob: a project with a big clip is opened from it', async () => {
     const projectLibrary = createProjectLibrary(
       memoryFiles(),
       () => 1,
@@ -283,19 +253,48 @@ describe('« Mes projets »: kept by itself, reopened at start', () => {
     const document = await projectLibrary.load('p1')
     expect(document).toBeInstanceOf(Blob)
     expect(document.size).toBe(text.length)
-    rememberOpenEntry(storage, 'p1')
-    const last = await lastOpenProject({ storage, projectLibrary })
-    expect(last?.file.size).toBe(text.length)
-    expect(JSON.parse(await last!.file.text()).media.m1).toBe(clip)
+    expect(JSON.parse(await document.text()).media.m1).toBe(clip)
   })
 
-  it('starts on the home screen when the entry is gone, and forgets it', async () => {
-    const storage = keyValueStore(null)
-    rememberOpenEntry(storage, 'gone')
-    const projectLibrary = createProjectLibrary(memoryFiles())
-    expect(await lastOpenProject({ storage, projectLibrary })).toBeNull()
-    expect(storage.get(LAST_PROJECT_KEY)).toBeNull()
-    // no library (page without Cache Storage): nothing to reopen
-    expect(await lastOpenProject({ storage, projectLibrary: null })).toBeNull()
+  describe('one window at a time on an entry', () => {
+    /** The Web Locks of two windows of one browser: a name is granted to one holder at a time (`ifAvailable` only). */
+    function fakeLocks(): Pick<LockManager, 'request'> {
+      const taken = new Set<string>()
+      return {
+        async request(name: string, _options: unknown, callback: (lock: object | null) => unknown) {
+          if (taken.has(name)) return callback(null)
+          taken.add(name)
+          try {
+            return await callback({ name })
+          } finally {
+            taken.delete(name)
+          }
+        },
+      } as Pick<LockManager, 'request'>
+    }
+
+    it('an entry held by a window is open elsewhere for the others, until it is let go', async () => {
+      const locks = fakeLocks()
+      const first = createProjectLocks(locks)
+      const second = createProjectLocks(locks)
+      expect(await second.openElsewhere('p1')).toBe(false)
+      first.hold('p1')
+      expect(await second.openElsewhere('p1')).toBe(true)
+      // its own entry is not « elsewhere », and another entry is free
+      expect(await first.openElsewhere('p1')).toBe(false)
+      expect(await second.openElsewhere('p2')).toBe(false)
+      // another entry opened, or the project closed: the first one is free again
+      first.hold('p2')
+      await vi.waitFor(async () => expect(await second.openElsewhere('p1')).toBe(false))
+      expect(await second.openElsewhere('p2')).toBe(true)
+      first.hold(null)
+      await vi.waitFor(async () => expect(await second.openElsewhere('p2')).toBe(false))
+    })
+
+    it('without Web Locks nothing is held', async () => {
+      const locks = createProjectLocks(null)
+      locks.hold('p1')
+      expect(await createProjectLocks(null).openElsewhere('p1')).toBe(false)
+    })
   })
 })

@@ -24,17 +24,7 @@ import { FIRST_AUTO_FILM } from '../film/autoFilm'
 import { applyAutoFilm } from './autoFilm'
 import { importFiles } from './importFlow'
 import type { ImportJob } from './importFlow'
-import {
-  confirmClose,
-  flushAutosave,
-  lastOpenProject,
-  projectCloseLoss,
-  saveOpenVersion,
-  setOpenEntry,
-  unsavedChangesText,
-  useLibraryStore,
-  writeOpenEntry,
-} from './library'
+import { confirmClose, flushAutosave, projectCloseLoss, saveOpenVersion, setOpenEntry, unsavedChangesText, useLibraryStore, writeOpenEntry } from './library'
 import { usePreferences } from './preferences'
 import { askOpenChoice, askUnsavedChanges, dismissOpenQuestions } from './openChoice'
 import { effectiveProjectName, openedTracksAction, routeOpenedFiles } from './shell'
@@ -92,10 +82,10 @@ export async function saveExportedFile(url: string, fileName: string): Promise<v
 
 /**
  * Replace everything by the project in `file`; says so, with the warnings of the file, or why it failed. `entry`: the
- * « Mes projets » entry it comes from (its name wins, it is saved automatically from now on); `reopened` at start-up;
- * `restored`: the name of the version of `entry` it is.
+ * « Mes projets » entry it comes from (its name wins, it is saved automatically from now on); `restored`: the name of
+ * the version of `entry` it is.
  */
-export async function openProject(file: File, entry: ProjectEntry | null = null, reopened = false, restored?: string): Promise<boolean> {
+export async function openProject(file: File, entry: ProjectEntry | null = null, restored?: string): Promise<boolean> {
   // a change of the project being replaced, still waiting for its autosave
   await flushAutosave()
   try {
@@ -112,7 +102,7 @@ export async function openProject(file: File, entry: ProjectEntry | null = null,
     const opened =
       restored !== undefined
         ? t('project.versions.restored', { name: restored })
-        : t(reopened ? 'project.actions.reopened' : 'project.actions.opened', { name: effectiveProjectName(name, store.tracks[0]?.name) })
+        : t('project.actions.opened', { name: effectiveProjectName(name, store.tracks[0]?.name) })
     if (project.warnings.length > 0) showToast({ kind: 'info', text: t('project.actions.openedWarnings', { opened, warnings: project.warnings.join('\n') }) })
     else showToast({ kind: 'success', text: opened })
     return true
@@ -139,7 +129,7 @@ export async function restoreVersion(version: ProjectVersion): Promise<boolean> 
     showToast({ kind: 'error', text: t('project.versions.restoreFailed', { name: version.name, error: errorMessage(err) }) })
     return false
   }
-  if (!(await openProject(file, entry, false, version.name))) return false
+  if (!(await openProject(file, entry, version.name))) return false
   try {
     await writeOpenEntry()
   } catch (err) {
@@ -283,25 +273,20 @@ export async function removeTrackOrCloseProject(id: string, ask: () => Promise<C
   showUntilTracksChange({ kind: 'success', text: t('project.actions.closed', { name }), action: { label: t('common.undo'), run: () => putBack() } })
 }
 
-let reopening: Promise<void> | null = null
+let startupFiles: Promise<void> | null = null
 
 /**
- * At start-up, once: the files the system started the app with (`openedByOs`: double-click on a project, desktop), else
- * the « Mes projets » entry open when the app was last left (a phone may have discarded the page), unless the desktop
- * app was started for a batch render (`rendering`) or a track or project came first.
+ * At start-up, once: the files the system started the app with (`openedByOs`: double-click on a project, desktop),
+ * unless the desktop app was started for a batch render (`rendering`). With no file the app stays on the home screen,
+ * which lists the latest projects of « Mes projets »: the last one is not opened by itself, so that a second tab or
+ * window never works on the project of the first.
  */
-export function reopenLastProject(rendering: Promise<boolean>, openedByOs: () => Promise<File[]> = async () => []): Promise<void> {
-  reopening ??= rendering.then(async (busy) => {
+export function openStartupFiles(rendering: Promise<boolean>, openedByOs: () => Promise<File[]> = async () => []): Promise<void> {
+  startupFiles ??= rendering.then(async (busy) => {
     const given = busy ? [] : await openedByOs().catch(() => [])
-    if (given.length > 0) {
-      await openFiles(given)
-      return
-    }
-    const last = busy ? null : await lastOpenProject()
-    const { tracks, loading } = useAppStore.getState()
-    if (last && tracks.length === 0 && !loading) await openProject(last.file, last.entry, true)
+    if (given.length > 0) await openFiles(given)
   })
-  return reopening
+  return startupFiles
 }
 
 /**
