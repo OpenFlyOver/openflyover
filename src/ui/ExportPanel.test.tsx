@@ -77,8 +77,11 @@ const setVideo = (patch: Partial<typeof DEFAULT_SETTINGS.video>) =>
 
 describe('ExportPanel, « Vidéo »: what each output sets', () => {
   it('one radio group « Vidéo » / « Séquence d’images PNG » / « Habillage seul », one choice at a time', async () => {
-    const { output } = await mount()
+    const { output, video } = await mount()
     expect(output('Vidéo')!.checked).toBe(true)
+    // above « Encodage », whose fields it changes
+    const text = video().textContent!
+    expect(text.indexOf('Sortie')).toBeLessThan(text.indexOf('Encodage'))
     await act(async () => output('Séquence d’images PNG')!.click())
     expect(output('Séquence d’images PNG')!.checked).toBe(true)
     await act(async () => output('Habillage seul (fond transparent)')!.click())

@@ -536,6 +536,31 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
       {modes}
       {extent}
 
+      {/* a PNG sequence or the overlay alone, once chosen, stays in sight; above the groups it changes */}
+      <ModeGate min="expert" also={sequence || overlayOnly}>
+        <fieldset className="field min-w-0" disabled={busy}>
+          <legend className="type-label">{t('export.history.row.output')}</legend>
+          <RadioGroup
+            wrap
+            aria-label={t('export.history.row.output')}
+            value={overlayOnly ? 'overlay' : pngSequence ? 'sequence' : 'video'}
+            onChange={(output) => {
+              setSequence(output === 'sequence')
+              setOverlayOnly(output === 'overlay')
+            }}
+          >
+            <Radio value="video">{t('export.panel.modeVideo')}</Radio>
+            <Radio value="sequence" disabled={!canPickFolder(getPlatform().capabilities)}>
+              {t('export.panel.sequence')}
+            </Radio>
+            <Radio value="overlay">{t('export.panel.overlayOnly')}</Radio>
+          </RadioGroup>
+          {!canPickFolder(getPlatform().capabilities) && <p className="type-hint">{t('export.panel.sequenceNeedsFolder')}</p>}
+          {pngSequence && <p className="type-hint">{t('export.panel.sequenceHint')}</p>}
+          {overlayOnly && <p className="type-hint">{t('export.panel.overlayOnlyHint')}</p>}
+        </fieldset>
+      </ModeGate>
+
       <h3 className={GROUP}>{t('export.panel.formatGroup')}</h3>
       <fieldset className="field min-w-0" disabled={busy}>
         <legend className="type-label flex items-center gap-1">
@@ -799,31 +824,6 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
             {custom && <Button onClick={() => setSetting('clouds', { ...clouds, quality: 'auto' })}>{t('light.clouds.backToPreset')}</Button>}
           </fieldset>
         )}
-      </ModeGate>
-
-      {/* a PNG sequence or the overlay alone, once chosen, stays in sight */}
-      <ModeGate min="expert" also={sequence || overlayOnly}>
-        <fieldset className="field min-w-0" disabled={busy}>
-          <legend className="type-label">{t('export.history.row.output')}</legend>
-          <RadioGroup
-            wrap
-            aria-label={t('export.history.row.output')}
-            value={overlayOnly ? 'overlay' : pngSequence ? 'sequence' : 'video'}
-            onChange={(output) => {
-              setSequence(output === 'sequence')
-              setOverlayOnly(output === 'overlay')
-            }}
-          >
-            <Radio value="video">{t('export.panel.modeVideo')}</Radio>
-            <Radio value="sequence" disabled={!canPickFolder(getPlatform().capabilities)}>
-              {t('export.panel.sequence')}
-            </Radio>
-            <Radio value="overlay">{t('export.panel.overlayOnly')}</Radio>
-          </RadioGroup>
-          {!canPickFolder(getPlatform().capabilities) && <p className="type-hint">{t('export.panel.sequenceNeedsFolder')}</p>}
-          {pngSequence && <p className="type-hint">{t('export.panel.sequenceHint')}</p>}
-          {overlayOnly && <p className="type-hint">{t('export.panel.overlayOnlyHint')}</p>}
-        </fieldset>
       </ModeGate>
 
       <p className={SUMMARY} title={renderS === null ? t('export.panel.summaryTip') : `${t('export.panel.summaryTip')} ${t('export.panel.renderTimeTip')}`}>

@@ -16,6 +16,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   « Transition », in the panel of a marker keyframe, a cross dissolve (as before) or a hard cut.
 - **« Débutant » and « Confirmé » no longer show « Encodage » after an automatic film**: the H.264 set by a platform format
   counted as a setting changed by hand.
+- **« Sortie » (video, PNG images, overlay alone) is at the top of the export panel**, under « Étendue »: it decides what the
+  groups below it show.
 
 ## 1.5.0 (December 2026)
 
