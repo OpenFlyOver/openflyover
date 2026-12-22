@@ -352,6 +352,12 @@ export function pickerTypes(filters: readonly FileFilter[]): { description: stri
   })
 }
 
+/** `dir` + `name` with the separator `dir` already uses (Windows dialogs return backslashes). */
+export function joinPath(dir: string, name: string): string {
+  const separator = dir.includes('\\') && !dir.includes('/') ? '\\' : '/'
+  return /[\\/]$/.test(dir) ? `${dir}${name}` : `${dir}${separator}${name}`
+}
+
 /** Files of a drop, the same on both targets. */
 export function droppedFiles(dataTransfer: DataTransfer | null | undefined): File[] {
   return Array.from(dataTransfer?.files ?? [])

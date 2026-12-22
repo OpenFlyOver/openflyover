@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { canPickFolder, joinPath, pickFolder, pickReadableFolder, reuseFolder } from './folder'
+import { canPickFolder, pickFolder, pickReadableFolder, reuseFolder } from './folder'
+import { joinPath } from './platform'
 
 const dialog = vi.hoisted(() => ({ open: vi.fn(), save: vi.fn() }))
 const fs = vi.hoisted(() => ({
