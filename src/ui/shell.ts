@@ -420,3 +420,9 @@ const SHEET_DISMISS = 0.3
 export function dismissSheet(dragPx: number, heightPx: number, velocity: number): boolean {
   return dragPx + velocity * SHEET_FLICK_S > heightPx * SHEET_DISMISS
 }
+
+/** Opens the export drawer through its button of the top bar (nothing when it is open already). */
+export function openExportDock(): void {
+  const button = document.querySelector<HTMLElement>('[aria-controls="export-dock"]')
+  if (button?.getAttribute('aria-expanded') === 'false') button.click()
+}

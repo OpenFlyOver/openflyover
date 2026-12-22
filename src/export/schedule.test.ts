@@ -20,6 +20,9 @@ import {
   withPlatformPreset,
   withVideoDefaults,
   type VideoSettings,
+  filmExtent,
+  EXPORT_HOLD_START_S,
+  EXPORT_HOLD_END_S,
 } from './schedule'
 
 describe('video formats', () => {
@@ -180,6 +183,17 @@ describe('video formats', () => {
     expect(videoEncoding(upgraded).bitrateMbps).toBeNull()
     // a value saved by hand is kept
     expect(withVideoDefaults({ ...old, manualBitrate: true, bitrateMbps: 30 })).toMatchObject({ manualBitrate: true, bitrateMbps: 30 })
+  })
+})
+
+describe('filmExtent: the whole film or an extract', () => {
+  it('the whole film holds its ends; an extract is its window alone, without holds', () => {
+    expect(filmExtent()).toEqual({ holdStartS: EXPORT_HOLD_START_S, holdEndS: EXPORT_HOLD_END_S })
+    const extract = { fromS: 4, toS: 5.5 }
+    expect(filmExtent(extract)).toEqual({ holdStartS: 0, holdEndS: 0, window: extract })
+    const times = buildFrameTimes({ durationS: 10, fps: 2, ...filmExtent(extract) })
+    expect(times.length).toBeGreaterThanOrEqual(2)
+    expect(times.every((t) => t >= 4 && t <= 5.5)).toBe(true)
   })
 })
 

@@ -10,7 +10,8 @@ import { clipHasSound } from '../../film/model'
 import { PARAM_LANE_LABELS } from '../../film/paramKeys'
 import type { Film } from '../../film/model'
 import { ZOOM_RANGE, formatFilmTime } from '../../film/timeline'
-import { clampWorkArea } from '../../film/workArea'
+import { clampWorkArea, markIn, markOut } from '../../film/workArea'
+import { openExportDock } from '../shell'
 import { buildTrackPath } from '../../flyover/path'
 import type { ElevationProfile } from '../../flyover/path'
 import { modifiedSettings } from '../../project/apply'
@@ -192,6 +193,18 @@ export function TimelineBar({
   const setSpeed = useAppStore((s) => s.setSpeed)
   const muted = useMusicPreview((s) => s.muted)
   const setWorkArea = useAppStore((s) => s.setWorkArea)
+  /** the in or the out point of the work area at the playhead, as the keys I and O do */
+  const mark = (end: 'in' | 'out') => {
+    const { playback } = useAppStore.getState()
+    const total = clock.totalTime()
+    const playhead = Math.min(playback.timeS ?? clock.timeAtProgress(playback.progress), total)
+    setWorkArea((end === 'in' ? markIn : markOut)(workSpan, playhead, total))
+  }
+  /** « Exporter la zone »: the export drawer, its « Étendue » on the work area */
+  const exportZone = () => {
+    useAppStore.getState().setExportWorkArea(true)
+    openExportDock()
+  }
   const lengthM = track.stats.distanceM
   return (
     <div
@@ -293,11 +306,26 @@ export function TimelineBar({
                 <Checkbox className={CHECKBOX_ON_DARK} checked={magnet} onChange={(on) => setPreferences({ timelineMagnet: on })}>
                   {t('timeline.magnet.label')}
                 </Checkbox>
-                {workSpan && (
-                  <Button size="sm" onClick={() => setWorkArea(null)}>
-                    <Icon name="rotate-cw" size={16} />
-                    {t('timeline.workArea.clear')}
+                {/* the work area without a keyboard: its two ends, then what it is for besides the loop */}
+                <div className="flex w-full flex-wrap items-center gap-2">
+                  <Button size="sm" onClick={() => mark('in')}>
+                    {t('timeline.workArea.markIn')}
                   </Button>
+                  <Button size="sm" onClick={() => mark('out')}>
+                    {t('timeline.workArea.markOut')}
+                  </Button>
+                </div>
+                {workSpan && (
+                  <div className="flex w-full flex-wrap items-center gap-2">
+                    <Button size="sm" onClick={exportZone}>
+                      <Icon name="download" size={16} />
+                      {t('timeline.workArea.export')}
+                    </Button>
+                    <Button size="sm" onClick={() => setWorkArea(null)}>
+                      <Icon name="rotate-cw" size={16} />
+                      {t('timeline.workArea.clear')}
+                    </Button>
+                  </div>
                 )}
                 <span className="h-px w-full bg-white/10" aria-hidden="true" />
               </>
@@ -362,6 +390,7 @@ export function TimelineBar({
               disabled={zoom <= ZOOM_RANGE.min}
             />
           </div>
+          {workSpan && <BarButton icon="download" name={t('timeline.workArea.export')} tip={t('timeline.workArea.exportTip')} onClick={exportZone} />}
           {workSpan && (
             <BarButton
               icon="rotate-cw"

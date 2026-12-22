@@ -125,7 +125,12 @@ const messages: Messages['timeline'] = {
   'workArea.in': 'Einstiegspunkt des Wiedergabebereichs: zum Verschieben ziehen',
   'workArea.out': 'Ausstiegspunkt des Wiedergabebereichs: zum Verschieben ziehen',
   'workArea.clear': 'Wiedergabebereich entfernen',
-  'workArea.clearTip': 'Wiedergabebereich {from} – {to}: die Wiedergabe läuft darin in einer Schleife. Klicken zum Entfernen (Umschalt+X).',
+  'workArea.clearTip':
+    'Wiedergabebereich {from} – {to}: die Wiedergabe läuft darin in einer Schleife, und der Export kann sich darauf beschränken. Klicken zum Entfernen (Umschalt+X).',
+  'workArea.markIn': 'Bereichsanfang hier (I)',
+  'workArea.markOut': 'Bereichsende hier (O)',
+  'workArea.export': 'Bereich exportieren',
+  'workArea.exportTip': 'Nur den Wiedergabebereich exportieren: öffnet das Exportfenster auf diesem Ausschnitt.',
   'zoom.fitTip': 'Ganzen Film sehen',
   'magnet.off': 'Einrasten deaktivieren',
   'magnet.on': 'Einrasten aktivieren',

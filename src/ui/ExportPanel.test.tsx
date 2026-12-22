@@ -108,15 +108,30 @@ describe('ExportPanel, « Vidéo »: what each output sets', () => {
     expect(video().textContent).not.toContain('pour vérifier le cadrage')
   })
 
-  it('« Seulement la zone de lecture » is offered only while the timeline has a work area', async () => {
-    const box = (host: HTMLElement) => [...host.querySelectorAll('label')].find((l) => l.textContent?.startsWith('Seulement la zone de lecture'))
-    const { host } = await mount()
-    expect(box(host)).toBeUndefined()
+  it('« Étendue »: the work area can be picked only while the timeline has one, and the button says what it exports', async () => {
+    const { host, video } = await mount()
+    const zone = () =>
+      [...host.querySelectorAll<HTMLInputElement>('section:not([hidden]) input[type="radio"]')].find((i) =>
+        i.labels?.[0]?.textContent?.startsWith('Zone de lecture'),
+      )!
+    const primary = () => [...video().querySelectorAll('button')].some((b) => b.textContent === 'Exporter l’extrait')
+    // no area: the choice is there, disabled, with the way to get one
+    expect(zone().disabled).toBe(true)
+    expect(video().textContent).toContain('touche I au début, touche O à la fin')
     // an area shorter than the minimum is no area (`clampWorkArea`)
     await act(async () => useAppStore.getState().setWorkArea({ inS: 2, outS: 2.1 }))
-    expect(box(host)).toBeUndefined()
+    expect(zone().disabled).toBe(true)
     await act(async () => useAppStore.getState().setWorkArea({ inS: 2, outS: 6 }))
-    expect(box(host)?.textContent).toBe('Seulement la zone de lecture (0:02 – 0:06)')
+    expect(zone().labels?.[0]?.textContent).toBe('Zone de lecture · 0:02 – 0:06')
+    expect(primary()).toBe(false)
+    await act(async () => zone().click())
+    expect(useAppStore.getState().exportWorkArea).toBe(true)
+    expect(primary()).toBe(true)
+    // the area removed on the timeline: the export is the whole film again, also for the next area
+    await act(async () => useAppStore.getState().setWorkArea(null))
+    expect(primary()).toBe(false)
+    await act(async () => useAppStore.getState().setWorkArea({ inS: 1, outS: 9 }))
+    expect(useAppStore.getState().exportWorkArea).toBe(false)
     await act(async () => useAppStore.getState().setWorkArea(null))
   })
 

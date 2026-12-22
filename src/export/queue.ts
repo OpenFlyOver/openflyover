@@ -36,7 +36,7 @@ import { showToast } from '../ui/toast'
 import { buildBatchJobs, exportJob, runBatch, trackOutcome, useBatchStore } from './batch'
 import type { BatchSelection } from './batch'
 import { containerFor } from './nativeEncoder'
-import { videoEncoding } from './schedule'
+import { videoEncoding, type FilmWindow } from './schedule'
 import { isExportBusy, useExportStore } from './store'
 import type { ExportResult } from './store'
 import { loadTrackData, shownFilm } from './trackFilms'
@@ -62,6 +62,8 @@ export interface QueueItem {
   still?: boolean
   /** the poster is queued too */
   poster?: boolean
+  /** only this part of the films (film seconds): « Zone de lecture » was chosen when the project was added */
+  extract?: FilmWindow
   /** playback position when the project was added (not part of the project): where the still image and the poster look */
   progress?: number
   status: QueueStatus
@@ -94,22 +96,25 @@ export function serialiseQueue(items: readonly QueueItem[]): string {
   let room = MAX_STORED_CHARS
   const list = items
     .slice(0, MAX_LISTED_ITEMS)
-    .map(({ id, name, formats, still, poster, progress, status, error, snapshot, interrupted, files, stored, step, percent }) => {
+    .map(({ id, name, formats, still, poster, extract, progress, status, error, snapshot, interrupted, files, stored, step, percent }) => {
       const waiting = status === 'pending' || status === 'running'
       // a snapshot in a file is not copied into the storage
       const keep = waiting && !stored && snapshot !== null && snapshot.length <= Math.min(MAX_SNAPSHOT_CHARS, room)
       if (keep) room -= snapshot.length
       const running = status === 'running' ? { step, percent } : {}
-      return { id, name, formats, still, poster, progress, status, error, interrupted, files, stored, ...running, snapshot: keep ? snapshot : null }
+      return { id, name, formats, still, poster, extract, progress, status, error, interrupted, files, stored, ...running, snapshot: keep ? snapshot : null }
     })
   return JSON.stringify({ v: QUEUE_VERSION, items: list })
 }
 
 const isStrings = (value: unknown): value is string[] => Array.isArray(value) && value.every((v) => typeof v === 'string')
 
+const isFilmWindow = (value: unknown): value is FilmWindow =>
+  isRecord(value) && typeof value.fromS === 'number' && typeof value.toS === 'number' && value.fromS >= 0 && value.toS > value.fromS
+
 function parseItem(raw: unknown, live: boolean): QueueItem | null {
   if (!isRecord(raw)) return null
-  const { id, name, formats, still, poster, progress, status, error, snapshot, interrupted, files, stored, step, percent } = raw
+  const { id, name, formats, still, poster, extract, progress, status, error, snapshot, interrupted, files, stored, step, percent } = raw
   if (typeof id !== 'string' || typeof name !== 'string' || !isStrings(formats)) return null
   if (status !== 'pending' && status !== 'running' && status !== 'done' && status !== 'error') return null
   const head = {
@@ -119,6 +124,7 @@ function parseItem(raw: unknown, live: boolean): QueueItem | null {
     snapshot: typeof snapshot === 'string' ? snapshot : null,
     ...(still === true ? { still } : {}),
     ...(poster === true ? { poster } : {}),
+    ...(isFilmWindow(extract) ? { extract: { fromS: extract.fromS, toS: extract.toS } } : {}),
     ...(typeof progress === 'number' && progress >= 0 && progress <= 1 ? { progress } : {}),
     ...(stored === true ? { stored } : {}),
   }
@@ -384,8 +390,11 @@ export function cancelRenderWindow(): void {
 /** « 16:9@1080p » -> « 16:9 1080p » */
 export const formatLabel = (key: string): string => key.replace('@', ' ')
 
-/** The open project, as it is now, added to the queue with the films, still image and poster of `selection`; its name, or null when the queue is full. */
-export function addOpenProject(selection: BatchSelection): string | null {
+/**
+ * The open project, as it is now, added to the queue with the films, still image and poster of `selection`, the films
+ * cut to `extract` when given; its name, or null when the queue is full.
+ */
+export function addOpenProject(selection: BatchSelection, extract?: FilmWindow): string | null {
   const state = useAppStore.getState()
   const name = effectiveProjectName(state.projectName, state.tracks[0]?.name)
   const id = crypto.randomUUID()
@@ -397,6 +406,7 @@ export function addOpenProject(selection: BatchSelection): string | null {
     formats: [...selection.formats],
     ...(selection.still ? { still: true } : {}),
     ...(selection.poster ? { poster: true } : {}),
+    ...(extract && selection.formats.length > 0 ? { extract } : {}),
     ...(selection.still || selection.poster ? { progress: state.playback.progress } : {}),
     status: 'pending',
     snapshot,
@@ -503,7 +513,7 @@ async function renderItem(item: QueueItem, { folder, save }: QueueRunOptions, ca
   if (jobs.length === 0) return { status: 'error', error: t('export.queue.noFilm') }
   const ctx = {
     projectName: item.name,
-    film: shownFilm(),
+    film: shownFilm(item.extract),
     still: { progress: item.progress ?? 0, type: 'image/png' as const },
     folder,
     containerOf: containerFor({ ...video, encoding: videoEncoding(video) }),

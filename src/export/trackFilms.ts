@@ -16,7 +16,7 @@ import { useAppStore } from '../state/store'
 import { syncWeather, useWeatherStore } from '../weather/store'
 import type { BatchContext } from './batch'
 import { wait } from './capture'
-import { EXPORT_HOLD_END_S, EXPORT_HOLD_START_S, videoEncoding } from './schedule'
+import { filmExtent, videoEncoding, type FilmWindow } from './schedule'
 import { t } from '../i18n'
 
 /** Longest wait for the landmarks and the weather of a track (ms): past it, its film is rendered without them. */
@@ -28,8 +28,11 @@ export function trackFilm(film: Film): Film {
   return { ...film, stops: [], speeds: [], cameraKeys: [], paramKeys: [], markerKeys: [], texts: [], media: [], pois: [] }
 }
 
-/** Request fields of the film shown (its clock: the track shown, its landmarks), frame rate, quality and encoding of « Vidéo ». */
-export function shownFilm(): BatchContext['film'] {
+/**
+ * Request fields of the film shown (its clock: the track shown, its landmarks), frame rate, quality and encoding of
+ * « Vidéo »; only `extract` of it when given.
+ */
+export function shownFilm(extract?: FilmWindow): BatchContext['film'] {
   const clock = filmClockFor(getFilmSource())
   const { video } = useAppStore.getState().settings
   return {
@@ -38,8 +41,7 @@ export function shownFilm(): BatchContext['film'] {
     encoding: videoEncoding(video),
     durationS: clock.totalTime(),
     progressAt: clock.progressAtTime,
-    holdStartS: EXPORT_HOLD_START_S,
-    holdEndS: EXPORT_HOLD_END_S,
+    ...filmExtent(extract),
   }
 }
 

@@ -352,8 +352,20 @@ export interface ScheduleOptions {
   holdStartS?: number
   /** extra frames on progress 1 after the flyover ends, seconds */
   holdEndS?: number
-  /** only the frames whose film time is in `[fromS, toS]` (the measure of the cost of the layers, `layerCost.ts`) */
+  /** only the frames whose film time is in `[fromS, toS]` (an extract, `filmExtent`; the measure of the cost of the layers, `layerCost.ts`) */
   window?: { fromS: number; toS: number }
+}
+
+/** A part of the film, in film seconds (`ScheduleOptions.window`). */
+export type FilmWindow = NonNullable<ScheduleOptions['window']>
+
+/**
+ * The frames of a film request: the whole film with the frames held at its ends, or only `extract` (« Zone de
+ * lecture » of the export drawer), which holds none. Every export of the film (one video, several formats, the render
+ * queue) builds its request with it, so they all cut the same extract.
+ */
+export function filmExtent(extract?: FilmWindow): Required<Pick<ScheduleOptions, 'holdStartS' | 'holdEndS'>> & Pick<ScheduleOptions, 'window'> {
+  return extract ? { holdStartS: 0, holdEndS: 0, window: extract } : { holdStartS: EXPORT_HOLD_START_S, holdEndS: EXPORT_HOLD_END_S }
 }
 
 /**

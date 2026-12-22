@@ -179,7 +179,10 @@ export interface AppState {
   fitRequest: number
   /** the stretch the preview loops over (`film/workArea.ts`): not saved, not an undo step */
   workArea: WorkArea | null
+  /** « Étendue » of the export drawer is the work area, not the whole film; never true without a work area */
+  exportWorkArea: boolean
   setWorkArea(area: WorkArea | null): void
+  setExportWorkArea(on: boolean): void
   requestFit(): void
   loading: boolean
   setLoading(v: boolean): void
@@ -300,6 +303,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   terrainStats: { ...EMPTY_STATS },
   fitRequest: 0,
   workArea: null,
+  exportWorkArea: false,
   loading: false,
   playback: { ...DEFAULT_PLAYBACK },
 
@@ -343,6 +347,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       frameOrigin: tracks.length === 0 ? null : state.frameOrigin,
       playback: { ...state.playback, playing: false, progress: 0, timeS: null },
       workArea: null,
+      exportWorkArea: false,
     })
   },
 
@@ -383,7 +388,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   clearTracks() {
     const playback = { ...get().playback, playing: false, progress: 0, timeS: null }
-    set({ tracks: [], bounds: null, frameOrigin: null, playback, workArea: null })
+    set({ tracks: [], bounds: null, frameOrigin: null, playback, workArea: null, exportWorkArea: false })
   },
 
   setSetting(key, value) {
@@ -424,7 +429,12 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   setWorkArea(workArea) {
-    set({ workArea })
+    // the export goes back to the whole film with the area it was cut to
+    set(workArea ? { workArea } : { workArea: null, exportWorkArea: false })
+  },
+
+  setExportWorkArea(on) {
+    set({ exportWorkArea: on && get().workArea !== null })
   },
 
   projectName: '',
@@ -466,6 +476,7 @@ export function resetAppStore(): void {
     terrainStats: { ...EMPTY_STATS },
     fitRequest: 0,
     workArea: null,
+    exportWorkArea: false,
     loading: false,
     playback: { ...DEFAULT_PLAYBACK },
     projectName: '',

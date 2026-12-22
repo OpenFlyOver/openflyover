@@ -297,7 +297,7 @@ pointer (`appearance.css`).
     a page; a turn to landscape while playing takes it, the turn back leaves it, Escape too), the timeline's bar as a
     slim transport row (play and time, then three named buttons, `data-testid="timeline-tools"`: « Clés » (a sheet with the ◀ ◇ ▶
     of « Plans » and « Vitesse »), « Ajouter » (a `Menu`: hold, hold at each free highlight, speed portion, text, media, music) and
-    « ⋯ » (`FilmOptions` with an `extra` part: playback speed, mute when there is sound, snapping, clear the work area); no ■,
+    « ⋯ » (`FilmOptions` with an `extra` part: playback speed, mute when there is sound, snapping, the ends of the work area at the playhead, export it, clear it); no ■,
     readout, zoom nor fold), the timeline (`Timeline` `centred`, below; its empty lanes are not drawn, `emptyLanes`, and a dashed
     « Texte, photo, musique » row under them, sticky to the left, opens the same menu), the bottom tab bar (five groups of tabs,
     `TAB_GROUPS` in `shell.ts`, a fifth of the width each; the same groups, with the same switch at the top of the panel, in the rail of

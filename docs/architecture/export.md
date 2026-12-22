@@ -198,12 +198,16 @@ The video export (encoders, render queue, quality) and the poster.
   from the quality, nothing kept to resume, name `<trace> brouillon`. The `draft` flag also makes the clouds take the
   tier's quality even when chosen by hand (`CloudsLayer`) and one render per frame (`ExportController`); a draft is not
   in the render history nor in `secondsPerMegapixel`, and the user's settings are never changed.
-- **Extract** ("Seulement la zone de lecture" checkbox of the drawer, shown while the timeline has a work area,
-  `film/workArea.ts`): the request carries `window` (the in and out points, film seconds) and no hold, so
-  `buildFrameTimes` keeps only the frames inside. The soundtrack is mixed from the start of the film and its part before
-  the first frame is dropped (`filmSoundtrack`, `skipS`), so music, fades and ducking fall where they do in the whole
-  film. Nothing is kept to resume; name `<trace> extrait`. Works with the video, the overlay alone, the PNG sequence and
-  the quick draft; "Plusieurs formats" and the render queue always make the whole film.
+- **Extract** (« Étendue » at the top of the drawer, shared by "Vidéo" and "Plusieurs formats": "Film entier" or "Zone
+  de lecture", the work area of the timeline, `film/workArea.ts`). The choice is `exportWorkArea` in the app store,
+  false again as soon as the area is removed; "Exporter la zone" of the timeline bar sets it and opens the drawer.
+  `filmExtent(extract)` (`schedule.ts`) gives the request its `window` (the in and out points, film seconds) and no
+  hold, so `buildFrameTimes` keeps only the frames inside; the one video, the batch (`BatchContext.film`) and the render
+  queue (`QueueItem.extract`, kept with the item since the work area is not in the project) all go through it. The
+  soundtrack is mixed from the start of the film and its part before the first frame is dropped (`filmSoundtrack`,
+  `skipS`), so music, fades and ducking fall where they do in the whole film. Nothing is kept to resume; name
+  `<trace> extrait`. "Un film par trace" always makes whole films (each track has its own length); the still image and
+  the poster are not concerned.
 - **Batch rendering** (`src/export/batch.ts`, "Plusieurs formats" mode of the drawer): `buildBatchJobs(selection, still
   image format)` gives the checked films (format × resolution, in the order of `VIDEO_ASPECTS` then `VIDEO_RESOLUTIONS`,
   keys `16:9@1080p`), then the still image (playback position, PNG, in the "Vidéo" mode format) and the poster (its

@@ -5,8 +5,10 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
-- **Export an extract of the film**: with a play area set on the timeline (keys I and O), the export panel offers
-  « Seulement la zone de lecture ». The film is made between the two points only, with the sound that goes with it.
+- **Export an extract of the film**: « Étendue », at the top of the export panel, offers « Zone de lecture » once a
+  play area is set on the timeline (keys I and O, or the « ⋯ » menu). The film, several formats or the render queue are
+  then made between the two points only, with the sound that goes with it. « Exporter la zone », in the bar of the
+  timeline, opens the panel on it.
 
 ## 1.5.0 (December 2026)
 
