@@ -94,7 +94,7 @@ const messages: Messages['camera'] = {
   'pacing.keep': 'Mantener la duración del sobrevuelo',
   'pacing.keepHint': 'Marcado, el sobrevuelo dura exactamente la duración ajustada: se acelera para absorber paradas y ralentizaciones.',
   'shot.hint': 'El estilo, la duración y el encuadre de un plano se ajustan en su panel, o desde su bloque en la pista «Planos».',
-  'shot.edit': 'Ajustar',
+  'shot.edit': 'Editar',
   'shot.closing': 'Cierre: {style}',
   'shot.opening': 'Apertura: {style}',
   'pacing.transitions': 'Duración de los cambios de velocidad',

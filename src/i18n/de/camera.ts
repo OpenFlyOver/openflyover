@@ -95,7 +95,7 @@ const messages: Messages['camera'] = {
   'pacing.keep': 'Überflugdauer beibehalten',
   'pacing.keepHint': 'Angehakt dauert der Überflug genau so lange wie eingestellt: Er wird schneller, um Stopps und Verlangsamungen aufzufangen.',
   'shot.hint': 'Stil, Dauer und Bildausschnitt einer Einstellung stellen Sie in ihrem Bereich ein, oder über ihren Block in der Spur „Einstellungen“.',
-  'shot.edit': 'Einstellen',
+  'shot.edit': 'Bearbeiten',
   'shot.closing': 'Abschluss: {style}',
   'shot.opening': 'Eröffnung: {style}',
   'pacing.transitions': 'Dauer der Tempowechsel',

@@ -93,7 +93,7 @@ const messages: Messages['camera'] = {
   'pacing.keep': 'Keep the flyover duration',
   'pacing.keepHint': 'Ticked, the flyover lasts exactly the set duration: it speeds up to absorb holds and slow-downs.',
   'shot.hint': 'A shot’s style, duration and framing are set in its panel, or from its block on the “Shots” lane.',
-  'shot.edit': 'Set',
+  'shot.edit': 'Edit',
   'shot.closing': 'Closing: {style}',
   'shot.opening': 'Opening: {style}',
   'pacing.transitions': 'Length of the speed changes',

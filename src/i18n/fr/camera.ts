@@ -91,7 +91,7 @@ export default {
   'pacing.keep': 'Garder la durée du survol',
   'pacing.keepHint': 'Coché, le survol dure exactement la durée réglée : il accélère pour absorber arrêts et ralentis.',
   'shot.hint': 'Style, durée et cadrage d’un plan se règlent dans son panneau, ou depuis son bloc sur la piste « Plans ».',
-  'shot.edit': 'Régler',
+  'shot.edit': 'Modifier',
   'shot.closing': 'Clôture : {style}',
   'shot.opening': 'Ouverture : {style}',
   'pacing.transitions': 'Durée des changements de vitesse',

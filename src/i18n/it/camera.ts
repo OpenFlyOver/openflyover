@@ -94,7 +94,7 @@ const messages: Messages['camera'] = {
   'pacing.keep': 'Mantieni la durata del sorvolo',
   'pacing.keepHint': 'Selezionato, il sorvolo dura esattamente la durata impostata: accelera per assorbire soste e rallentamenti.',
   'shot.hint': 'Stile, durata e taglio di ogni inquadratura si impostano nel suo pannello, o dal suo blocco sulla corsia «Inquadrature».',
-  'shot.edit': 'Regola',
+  'shot.edit': 'Modifica',
   'shot.closing': 'Chiusura: {style}',
   'shot.opening': 'Apertura: {style}',
   'pacing.transitions': 'Durata dei cambi di velocità',
