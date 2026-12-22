@@ -39,6 +39,8 @@ import {
   SHOT_DURATION_RANGE,
   SHOT_STYLES,
   SHOT_TRANSITIONS,
+  KEY_EASES,
+  KEY_EASE_LABELS,
   SHOT_TRANSITION_LABELS,
   SITUATION_BEARING_RANGE,
   DISTANCE_SLIDER_STEPS,
@@ -64,8 +66,8 @@ import {
   situationTiming,
   shotSunOf,
 } from '../film/model'
-import type { Film, FilmShot, MediaLayout, MediaSync, ShotStyle, ShotSun, ShotTransition, StopCamera } from '../film/model'
-import { FILM_PARAMS, PARAM_SPECS, paramAt, paramBase } from '../film/paramKeys'
+import type { Film, FilmShot, KeyEase, MediaLayout, MediaSync, ShotStyle, ShotSun, ShotTransition, StopCamera } from '../film/model'
+import { FILM_PARAMS, PARAM_SPECS, keysOfParam, paramAt, paramBase } from '../film/paramKeys'
 import { getPlatform } from '../platform'
 import { AVATAR_SIZE_PX, fileToAvatarDataUrl } from '../scene/markerBadge'
 import {
@@ -492,6 +494,26 @@ export function FilmInspector() {
     </div>
   )
 
+  /** « Vers l'image clé suivante » of a camera or parameter key */
+  const easeSelect = (ease: KeyEase | undefined, set: (ease: KeyEase | undefined) => void) => (
+    <div className={FIELD}>
+      <label className="type-label" htmlFor={`${id}-ease`}>
+        {t('inspector.field.ease')}
+      </label>
+      <Select
+        id={`${id}-ease`}
+        value={ease ?? 'douce'}
+        aria-describedby={`${id}-ease-hint`}
+        options={KEY_EASES.map((value) => ({ value, label: KEY_EASE_LABELS[value] }))}
+        // the default is not written: a film without the choice stays as it was saved
+        onChange={(next) => set(next === 'douce' ? undefined : next)}
+      />
+      <p id={`${id}-ease-hint`} className={HINT}>
+        {t('inspector.field.easeHint')}
+      </p>
+    </div>
+  )
+
   /** « Attaché à » a stop of the film (generated stops are written out first), or to none */
   const attachSelect = (stopId: string | undefined) => (
     <div className={FIELD}>
@@ -872,6 +894,8 @@ export function FilmInspector() {
             set({ headingOffsetDeg }),
           )}
           {number('at', t('inspector.field.kmAt'), km(cameraKey.atM), 0, km(lengthM), (v) => set({ atM: Math.min(v * 1000, lengthM) }))}
+          {/* the way to the next key: the last one has none */}
+          {clock.cameraKeys[clock.cameraKeys.length - 1] !== cameraKey && easeSelect(cameraKey.ease, (ease) => set({ ease }))}
           <p className={HINT}>{t('inspector.camKey.hint', { distance: formatDistance(cameraKey.atM), time: formatFilmTime(cameraKey.timeS) })}</p>
         </>
       )
@@ -899,6 +923,8 @@ export function FilmInspector() {
           </div>
           {range('value', t('inspector.paramKey.value'), paramKey.value, spec, spec.format, (value) => set({ value }))}
           {number('at', t('inspector.field.kmAt'), km(paramKey.atM), 0, km(lengthM), (v) => set({ atM: Math.min(v * 1000, lengthM) }))}
+          {/* the last key of this parameter leads to no other one */}
+          {keysOfParam(clock.paramKeys, paramKey.param).at(-1) !== paramKey && easeSelect(paramKey.ease, (ease) => set({ ease }))}
           <p className={HINT}>
             {t('inspector.paramKey.hint', {
               distance: formatDistance(paramKey.atM),

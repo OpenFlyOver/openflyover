@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { smootherstep } from '../core/math'
 import { DEFAULT_PACING } from '../flyover/pacing'
 import { gradingOfPreset } from '../scene/grading'
 import { buildFilmClock } from './clock'
 import type { FilmClockInput } from './clock'
-import { DEFAULT_FILM, SPEED_FACTOR_RANGE, isValidFilm, isValidParamKey, nextFilmId, withFilmDefaults } from './model'
-import type { Film } from './model'
+import { DEFAULT_FILM, KEY_EASES, SPEED_FACTOR_RANGE, isValidFilm, isValidParamKey, nextFilmId, withFilmDefaults } from './model'
+import type { Film, KeyEase } from './model'
 import {
   FILM_PARAMS,
   PARAM_LANE_LABELS,
@@ -53,6 +54,19 @@ describe('paramAt', () => {
   it('speed is eased geometrically: x0.5 to x2 passes x1 halfway', () => {
     const s = film([key('a', 0, 'speed', 0.5), key('b', 100, 'speed', 2)])
     expect(paramAt(s, 1, 'speed', 50)).toBeCloseTo(1, 9)
+  })
+
+  it('the first of two keys chooses the way to the next one; smootherstep when it says nothing', () => {
+    const at = (ease: KeyEase | undefined, m: number, param: FilmParam = 'exposure') =>
+      paramAt(film([{ ...key('a', 0, param, 1), ease }, key('b', 100, param, 4)]), 0, param, m)
+    for (const m of [0, 13, 50, 87, 100]) expect(at(undefined, m)).toBe(1 + 3 * smootherstep(m / 100))
+    expect(at('douce', 30)).toBe(at(undefined, 30))
+    expect(at('reguliere', 25)).toBe(1.75)
+    expect(at('reguliere', 50, 'speed')).toBeCloseTo(2, 9)
+    expect(at('depart-doux', 50)).toBe(1.75)
+    expect(at('arrivee-douce', 50)).toBe(3.25)
+    expect(at('fixe', 99.9)).toBe(1)
+    for (const ease of KEY_EASES) expect([at(ease, 0), at(ease, 100)]).toEqual([1, 4])
   })
 
   it('two keys at the same place do not divide by zero', () => {
@@ -141,6 +155,11 @@ describe('speed keys in the clock', () => {
     expect(clock.flightS).toBeCloseTo(30, 6)
     expect(clock.paramKeys.map((k) => k.id)).toEqual(['a', 'c', 'b'])
     expect(clock.paramKeys[1].timeS).toBeCloseTo(15, 6)
+  })
+
+  it('a speed held then cut flies the whole way to the next key at the speed of the first one', () => {
+    const clock = buildFilmClock({ ...input, paramKeys: [{ ...key('a', 0, 'speed', 2), ease: 'fixe' }, key('b', 5000, 'speed', 1)] })
+    expect(clock.flightS).toBeCloseTo(15 + 30, 6)
   })
 
   it('keeping the duration, the keys only share the time out along the track', () => {

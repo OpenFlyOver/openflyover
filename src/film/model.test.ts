@@ -66,6 +66,13 @@ describe('film model', () => {
     expect(DEFAULT_FILM.opening.style).toBe('descente')
     expect(DEFAULT_FILM.autoStops).toBe(false)
     expect(isValidFilm(DEFAULT_FILM)).toBe(true)
+    // a keyframe: its way to the next one is optional, and one of KEY_EASES
+    const key = { id: 'camera-1', atM: 100, distance: 1, pitchDeg: 30, headingOffsetDeg: 0 }
+    expect(isValidFilm({ ...DEFAULT_FILM, cameraKeys: [key, { ...key, id: 'camera-2', ease: 'reguliere' }] })).toBe(true)
+    expect(isValidFilm({ ...DEFAULT_FILM, cameraKeys: [{ ...key, ease: 'rapide' }] } as unknown as typeof DEFAULT_FILM)).toBe(false)
+    const paramKey = { id: 'param-1', atM: 100, param: 'exposure' as const, value: 1 }
+    expect(isValidFilm({ ...DEFAULT_FILM, paramKeys: [paramKey, { ...paramKey, id: 'param-2', ease: 'fixe' }] })).toBe(true)
+    expect(isValidFilm({ ...DEFAULT_FILM, paramKeys: [{ ...paramKey, ease: 'rapide' }] } as unknown as typeof DEFAULT_FILM)).toBe(false)
     expect(isValidSetting('film', DEFAULT_FILM)).toBe(true)
   })
 

@@ -38,7 +38,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   `markerKeysMoveWithTime` feeds the held-frame test. Picture of a key: `imageId` in the project media table (128 px
   PNG, kept by `usedMedia`); no id = the picture of the Trace panel. `withFilmDefaults` gives `[]` (no version bump); not
   kept by « Un film par trace »;
-  `paramKeys[]` `{ id, atM, param, value }` (a film-wide setting pinned along the first track in metres,
+  `paramKeys[]` `{ id, atM, param, value, ease? }` (a film-wide setting pinned along the first track in metres,
   like the camera keys, so values hold during stops; `param`: `speed` (×0.25–×4), `exposure` (±4 EV), `sunHour` (0–24 h
   solar), `saturation`, `contrast`, `warmth`, `vignette`, `vibrance`, `tint`, `shadows`, `highlights`, `labels` (0–1 opacity of the 3D labels, 1 without a key: read by `Labels`
   per frame, set from « Carte » › « Étiquettes 3D », hidden under 2 %), `weather` (0–1 share of the weather, 1 without a
@@ -46,7 +46,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   the weather (« Météo » mode), and the overlay's weather panel through `OverlayExtras.weatherOpacity`, structures included;
   its ◀ ◇ ▶ group sits in the Météo tab under « Météo de la sortie »; anchored in metres like the others, so the last key holds
   through the closing shot); `paramAt(film, base, param, atM)`, pure: base value without a
-  key, first key's value before it, last key's after it, smootherstep between keys (geometric for the speed). Readers:
+  key, first key's value before it, last key's after it, `keyEase` of the first key between two (its `ease`, as for the camera keys; geometric for the speed). Readers:
   `AtmosphereLayer` (exposure; sun hour: sun keys replace `sunFromTrack`, linear, no wrap past midnight),
   `useGradingEffect` (grading per frame; composer mounted when a grading key exists), the clock (speed keys become a
   `SpeedCurve` of `flightPacing`, multiplying the speed portions; with « Garder la durée » they only
@@ -258,9 +258,11 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   like the film's camera. Capture (`keyFramingAt` → `keyFramingFrom`, the inverse): the aim point is taken on the line
   of sight at the height of the film's aim point, so a panned or refitted orbit keeps its look; a stop's widening and
   orbit at that time are taken out. `computeFilmView` blends the flight camera into `keyView` (`blendViews`): between
-  two keys weight 1, the pose from one to the other in smootherstep over distance (linear in distance and pitch, heading
+  two keys weight 1, the pose from one to the other over distance by the curve of the first one (`keyEase` of its
+  `ease`, « Vers l'image clé suivante » in its inspector: `KEY_EASES`, smootherstep when absent; linear in distance and pitch, heading
   the shortest way, aim shift linear: `keyedCamera` gives the same blend of the first three for « Cadrer la caméra
-  pendant cet élément »), raised above the ground (`keepAboveGround`) by a share 4u(1 − u) that is 0 at the keys; before
+  pendant cet élément »), raised above the ground (`keepAboveGround`) by a share 4u(1 − u) that is 0 at the keys and
+  while a 'fixe' key holds its view (`keyFreedom`); before
   the first and after the last, that key's pose with a weight easing in and out over `cameraKeyEaseM` (3 s of flight at
   base speed, `CAMERA_KEY_EASE_S`); elsewhere the film's camera. Field of view: the film's (`CAMERA_FOV_DEG`). At the key's
   film time (`clock.cameraKeys[].timeS`) the view equals the capture (tests: under 1 cm and 0.01° with a cinematic
@@ -268,7 +270,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   précédente », Alt+← / Alt+→ and a click on the ◆, within 5 cm and 0.1°). A function of progress alone between stops. Style `free` (« Libre », `freeView`): no flight camera at all
   (no stops, smoothing or style motion); each key is placed around its own place on the track (`freeKeyBase`: the marker
   and the direction of travel at `atM`, also used by `keyFramingAt`), so its pose is fixed in the scene; the first key's
-  pose up to it, the last one's after it, smootherstep from one to the next over the film time (`timeS` of the keys: it keeps gliding through a stop,
+  pose up to it, the last one's after it, `keyEase` from one to the next over the film time (`timeS` of the keys: it keeps gliding through a stop,
   so `filmViewMovesWithTime` is true for `free`; raised by 4u(1 − u) like above); without
   keys, `overviewView` seen along the start's direction of travel, fixed for the whole film.
   The marker stays on the track (`view.marker`); the target is the flight's aim point (smoothed ground height

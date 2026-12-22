@@ -9,6 +9,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   play area is set on the timeline (keys I and O, or the « ⋯ » menu). The film, several formats or the render queue are
   then made between the two points only, with the sound that goes with it. « Exporter la zone », in the bar of the
   timeline, opens the panel on it.
+- **Keyframes choose how the film goes to the next one**: « Vers l’image clé suivante », in the panel of a camera or setting
+  keyframe, offers smooth (as before), even (no pause at the keyframe), soft start, soft landing, or held then a cut.
 
 ## 1.5.0 (December 2026)
 

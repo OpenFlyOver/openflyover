@@ -394,6 +394,32 @@ export interface FilmPoi {
   icon?: PoiIcon
 }
 
+export const KEY_EASES = ['douce', 'reguliere', 'depart-doux', 'arrivee-douce', 'fixe'] as const
+/**
+ * How the camera or a parameter goes from a keyframe to the next one (`keyEase`, flyover/cameraKeys.ts). 'douce': it leaves and
+ * arrives still (the default); 'reguliere': at a constant pace, so a move goes through a key without a pause;
+ * 'depart-doux': it leaves still and arrives moving; 'arrivee-douce': the reverse; 'fixe': it holds the key's view
+ * or value, then cuts to the next one.
+ */
+export type KeyEase = (typeof KEY_EASES)[number]
+export const KEY_EASE_LABELS: Record<KeyEase, string> = {
+  get douce() {
+    return t('film.keyEase.douce')
+  },
+  get reguliere() {
+    return t('film.keyEase.reguliere')
+  },
+  get 'depart-doux'() {
+    return t('film.keyEase.depart-doux')
+  },
+  get 'arrivee-douce'() {
+    return t('film.keyEase.arrivee-douce')
+  },
+  get fixe() {
+    return t('film.keyEase.fixe')
+  },
+}
+
 /**
  * A keyframe (« Image clé »): the exact pose of the flight camera at a place of the first track, around the film's
  * aim point there. `distance` (× the automatic distance), `pitchDeg` (above the horizon) and `headingOffsetDeg` (from
@@ -410,6 +436,8 @@ export interface FilmCameraKey {
   headingOffsetDeg: number
   aimRightM?: number
   aimAheadM?: number
+  /** how the camera goes from this key to the next one (absent = 'douce'); nothing on the last key */
+  ease?: KeyEase
 }
 
 /** Validity ranges of a keyframe: any view the 3D orbit can take (the inspector sliders keep the camera ranges). */
@@ -884,14 +912,15 @@ export function isValidCameraKey(key: unknown): key is FilmCameraKey {
     within(key.pitchDeg, pitchDeg.min, pitchDeg.max) &&
     within(key.headingOffsetDeg, headingOffsetDeg.min, headingOffsetDeg.max) &&
     (key.aimRightM === undefined || within(key.aimRightM, aimM.min, aimM.max)) &&
-    (key.aimAheadM === undefined || within(key.aimAheadM, aimM.min, aimM.max))
+    (key.aimAheadM === undefined || within(key.aimAheadM, aimM.min, aimM.max)) &&
+    (key.ease === undefined || oneOf(KEY_EASES, key.ease))
   )
 }
 
 export function isValidParamKey(key: unknown): key is FilmParamKey {
   if (!isRecord(key) || !oneOf(FILM_PARAMS, key.param)) return false
   const { min, max } = PARAM_SPECS[key.param as FilmParam]
-  return isId(key.id) && within(key.atM, 0, Number.MAX_VALUE) && within(key.value, min, max)
+  return isId(key.id) && within(key.atM, 0, Number.MAX_VALUE) && within(key.value, min, max) && (key.ease === undefined || oneOf(KEY_EASES, key.ease))
 }
 
 export function isValidMarkerKey(key: unknown): key is FilmMarkerKey {

@@ -44,7 +44,7 @@ import { CAMERA_FOV_DEG, DEFAULT_CAMERA, DEFAULT_FLYOVER_DURATION_S, type Camera
 import { pathHeightM, type HeightSampler } from './flights'
 import { samplePath, type TrackPath } from './path'
 import { nightAt } from './sun'
-import { cameraKeyEaseM, keyFraming, keyPoseAt, type KeyFraming } from './cameraKeys'
+import { cameraKeyEaseM, keyEase, keyFraming, keyFreedom, keyPoseAt, type KeyFraming } from './cameraKeys'
 import { ANTICIPATION_REACH_S, ANTICIPATION_STEP_S, anticipatedRaise, groundSpeedMps, motionShares, smoothsInTime, timeSmoothing } from './timeSmoothing'
 import { aimTowardsPins, type AimPin } from './pinAim'
 
@@ -1010,7 +1010,7 @@ function freeKeyBase(path: TrackPath, atM: number, frame: LocalFrame, sample: He
 /**
  * Camera of the 'free' style at film time `timeS`: it follows nothing but the keyframes. Without any, the overview of
  * the whole track, looking along the start's direction of travel; else the first key's pose up to its time, the last
- * one's after it, eased from one to the next in between by smootherstep over the film time (so it keeps gliding
+ * one's after it, from one to the next in between by `keyEase` over the film time (so it keeps gliding
  * through a stop, while the marker holds; kept above the ground halfway, as `keyPoseAt` does). Stops, smoothing and
  * the flight styles' motions do not move it.
  */
@@ -1040,8 +1040,9 @@ function freeView(
   const a = keys[next - 1]
   const b = keys[next]
   const u = b.timeS > a.timeS ? (timeS - a.timeS) / (b.timeS - a.timeS) : 1
-  const view = blendViews(poseOf(a), poseOf(b), smootherstep(u), frame, null, options.exaggeration)
-  return { target: view.target, position: keyClearance(view.position, 4 * u * (1 - u), frame, sample, options.exaggeration), marker }
+  const k = keyEase(a.ease, u)
+  const view = blendViews(poseOf(a), poseOf(b), k, frame, null, options.exaggeration)
+  return { target: view.target, position: keyClearance(view.position, keyFreedom(k, u), frame, sample, options.exaggeration), marker }
 }
 
 /**
