@@ -117,7 +117,7 @@ describe('ExportPanel, « Vidéo »: what each output sets', () => {
     const primary = () => [...video().querySelectorAll('button')].some((b) => b.textContent === 'Exporter l’extrait')
     // no area: the choice is there, disabled, with the way to get one
     expect(zone().disabled).toBe(true)
-    expect(video().textContent).toContain('touche I au début, touche O à la fin')
+    expect(video().textContent).toContain('menu « ⋯ » de la timeline, ou touches I et O')
     // an area shorter than the minimum is no area (`clampWorkArea`)
     await act(async () => useAppStore.getState().setWorkArea({ inS: 2, outS: 2.1 }))
     expect(zone().disabled).toBe(true)
@@ -132,6 +132,10 @@ describe('ExportPanel, « Vidéo »: what each output sets', () => {
     expect(primary()).toBe(false)
     await act(async () => useAppStore.getState().setWorkArea({ inS: 1, outS: 9 }))
     expect(useAppStore.getState().exportWorkArea).toBe(false)
+    // « Exporter l'extrait » of the timeline: the zone is chosen, and the draft says it is the extract
+    await act(async () => useAppStore.getState().askExportZone())
+    expect(primary()).toBe(true)
+    expect(video().textContent).toContain('Brouillon rapide : l’extrait')
     await act(async () => useAppStore.getState().setWorkArea(null))
   })
 

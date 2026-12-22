@@ -200,7 +200,8 @@ The video export (encoders, render queue, quality) and the poster.
   in the render history nor in `secondsPerMegapixel`, and the user's settings are never changed.
 - **Extract** (« Étendue » at the top of the drawer, shared by "Vidéo" and "Plusieurs formats": "Film entier" or "Zone
   de lecture", the work area of the timeline, `film/workArea.ts`). The choice is `exportWorkArea` in the app store,
-  false again as soon as the area is removed; "Exporter la zone" of the timeline bar sets it and opens the drawer.
+  false again as soon as the area is removed; "Exporter l'extrait" of the timeline (its bar and "Options du film") sets it and opens the drawer on "Vidéo"
+  (`askExportZone`).
   `filmExtent(extract)` (`schedule.ts`) gives the request its `window` (the in and out points, film seconds) and no
   hold, so `buildFrameTimes` keeps only the frames inside; the one video, the batch (`BatchContext.film`) and the render
   queue (`QueueItem.extract`, kept with the item since the work area is not in the project) all go through it. The
