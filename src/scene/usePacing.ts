@@ -17,8 +17,9 @@ import { buildSequence, filmSequenceOf, filmTrackOf, filmTracksOf, orderedTracks
 import type { Sequence } from '../flyover/sequence'
 import type { Landmark } from '../osm/landmarks'
 import { useLandmarkStore } from '../osm/store'
+import { applySettings } from '../project/apply'
 import { getSettingsHistory } from '../project/history'
-import { useAppStore } from '../state/store'
+import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { usePlayheadStep } from '../ui/playhead'
 import type { Settings } from '../state/store'
 
@@ -395,4 +396,25 @@ export function useFilmClock(): FilmClock {
     () => filmClockFor({ track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan }),
     [track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan],
   )
+}
+
+/**
+ * Put `keys` back to their values in `DEFAULT_SETTINGS`, as a single undo step; the texts and media attached to a stop
+ * follow it when the flyover duration or the pacing moves it (`followFlightTiming`). Returns the undo of this reset (the
+ * « Annuler » of its message): it undoes only while the settings are still those the reset left, so it never undoes a
+ * later step, nor an earlier one when the reset changed nothing; true when it undid.
+ */
+export function resetSettings(keys: readonly (keyof Settings)[], history = getSettingsHistory()): () => boolean {
+  const defaults = Object.fromEntries(keys.map((key) => [key, DEFAULT_SETTINGS[key]]))
+  const before = useAppStore.getState().settings
+  history.transaction(() => {
+    applySettings({ ...before, ...defaults })
+    followFlightTiming(before)
+  })
+  const after = useAppStore.getState().settings
+  return () => {
+    if (after === before || useAppStore.getState().settings !== after) return false
+    history.undo()
+    return true
+  }
 }

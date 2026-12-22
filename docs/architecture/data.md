@@ -86,7 +86,7 @@ The format of the file (document fields, units, what each version introduced, th
 - **"modifié" chip + "Par défaut" button** (`ui/ModifiedMarker.tsx`) at the top right of each settings panel: list
   of the panel's `Settings` keys, deep-compared with the values of `DEFAULT_SETTINGS` (`modifiedSettings` /
   `sameValue`, `project/apply.ts`); "Par défaut" resets these keys to default in a single history step (`resetSettings`,
-  `project/history.ts`). The imagery source is not tracked (picked by region on import). A new setting in a
+  `scene/usePacing.ts`). The imagery source is not tracked (picked by region on import). A new setting in a
   panel: add its key to the marker's `keys` list.
 - **Mes projets** (`platform/projectLibrary.ts`, `ui/library.ts`, "Projet" tab): `getPlatform().projectLibrary`
   (null on the website without Cache Storage). Two text files per project, named by a checked id (`[a-z0-9-]`, never a
