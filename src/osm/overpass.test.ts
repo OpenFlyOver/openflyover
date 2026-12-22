@@ -5,7 +5,9 @@ import { keyValueStore, type KeyValueStore } from '../platform'
 import {
   MAX_CACHE_ENTRY_CHARS,
   MAX_CACHE_TOTAL_CHARS,
+  PREFERRED_SERVER_TTL_MS,
   QUERY_TIMEOUT_S,
+  SERVER_REST_MS,
   MAX_LANDMARK_DISTANCE_M,
   MEMORY_CACHE_ENTRIES,
   OverpassError,
@@ -207,7 +209,11 @@ function makeDeps(responses: (Response | Error)[], storage: OverpassDeps['storag
 
 const ENDPOINTS = ['https://a.example/api', 'https://b.example/api']
 
+const askedUrls = (deps: { fetch: ReturnType<typeof vi.fn> }) => deps.fetch.mock.calls.map((c) => c[0] as string)
+
 describe('runOverpassQuery', () => {
+  beforeEach(() => clearOverpassMemoryCache())
+
   it('posts the form-encoded query and parses the answer', async () => {
     const deps = makeDeps([json(RESPONSE)])
     const features = await runOverpassQuery('Q', undefined, deps, ENDPOINTS)
@@ -219,21 +225,28 @@ describe('runOverpassQuery', () => {
     expect((init.body as URLSearchParams).get('data')).toBe('Q')
   })
 
-  it('retries a busy server once after Retry-After, then moves to the next endpoint', async () => {
+  it('asks the next server at once when one is busy, and comes back to it once, after its Retry-After', async () => {
+    const [a, b] = ENDPOINTS
     const deps = makeDeps([new Response('busy', { status: 429, headers: { 'Retry-After': '2' } }), new Response('busy', { status: 502 }), json(RESPONSE)])
     await runOverpassQuery('Q', undefined, deps, ENDPOINTS)
-    expect(deps.fetch).toHaveBeenCalledTimes(3)
-    expect((deps.fetch.mock.calls[2] as [string])[0]).toBe(ENDPOINTS[1])
+    expect(askedUrls(deps)).toEqual([a, b, a])
     expect(deps.sleep).toHaveBeenCalledTimes(1)
     expect((deps.sleep as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe(2000)
+
+    clearOverpassMemoryCache()
+    const free = makeDeps([new Response('busy', { status: 429 }), json(RESPONSE)])
+    await runOverpassQuery('Q', undefined, free, ENDPOINTS)
+    expect(askedUrls(free)).toEqual([a, b])
+    expect(free.sleep).not.toHaveBeenCalled()
   })
 
-  it('treats a 200 with a runtime error remark like a busy server: retry, then the next endpoint', async () => {
+  it('treats a 200 with a runtime error remark like a busy server', async () => {
+    const [a, b] = ENDPOINTS
     const timedOut = () => json({ elements: [], remark: 'runtime error: Query timed out in "query" at line 10 after 60 seconds.' })
     const deps = makeDeps([timedOut(), timedOut(), json(RESPONSE)])
     expect(await runOverpassQuery('Q', undefined, deps, ENDPOINTS)).toHaveLength(6)
-    expect(deps.fetch).toHaveBeenCalledTimes(3)
-    expect((deps.fetch.mock.calls[2] as [string])[0]).toBe(ENDPOINTS[1])
+    expect(askedUrls(deps)).toEqual([a, b, a])
+    clearOverpassMemoryCache()
     const all = makeDeps([timedOut(), timedOut(), timedOut(), timedOut()])
     await expect(runOverpassQuery('Q', undefined, all, ENDPOINTS)).rejects.toMatchObject({ status: 504 })
   })
@@ -260,33 +273,75 @@ describe('runOverpassQuery', () => {
     }
   })
 
-  it('gives up with the last busy status when every endpoint is busy', async () => {
+  it('gives up with the last busy status when every endpoint is busy, after two requests to each', async () => {
     const deps = makeDeps([
       new Response('', { status: 504 }),
-      new Response('', { status: 504 }),
       new Response('', { status: 429 }),
+      new Response('', { status: 504 }),
       new Response('', { status: 429 }),
     ])
     await expect(runOverpassQuery('Q', undefined, deps, ENDPOINTS)).rejects.toMatchObject({ status: 429 })
-    expect(deps.fetch).toHaveBeenCalledTimes(4)
+    expect(askedUrls(deps)).toEqual([...ENDPOINTS, ...ENDPOINTS])
     expect(deps.sleep).toHaveBeenCalledTimes(2)
     expect((deps.sleep as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe(15_000)
   })
 
-  it('does not retry other HTTP errors, skips an unreachable endpoint and honours abort', async () => {
+  it('stops at a refused query, passes a server that is unreachable, broken or closed to us, and honours abort', async () => {
     const bad = makeDeps([new Response('', { status: 400 })])
     await expect(runOverpassQuery('Q', undefined, bad, ENDPOINTS)).rejects.toMatchObject({ status: 400 })
     expect(bad.fetch).toHaveBeenCalledTimes(1)
 
-    const unreachable = makeDeps([new TypeError('Failed to fetch'), json(RESPONSE)])
-    expect(await runOverpassQuery('Q', undefined, unreachable, ENDPOINTS)).toHaveLength(6)
-    expect(unreachable.fetch).toHaveBeenCalledTimes(2)
+    // a server whose database is down answers 200 with a web page
+    for (const failure of [new TypeError('Failed to fetch'), new Response('<html>open64: 2 No such file</html>'), new Response('', { status: 403 })]) {
+      clearOverpassMemoryCache()
+      const deps = makeDeps([failure, json(RESPONSE)])
+      expect(await runOverpassQuery('Q', undefined, deps, ENDPOINTS)).toHaveLength(6)
+      expect(askedUrls(deps)).toEqual(ENDPOINTS)
+      expect(deps.sleep).not.toHaveBeenCalled()
+    }
 
     const ctrl = new AbortController()
     ctrl.abort()
     const aborted = makeDeps([json(RESPONSE)])
     await expect(runOverpassQuery('Q', ctrl.signal, aborted, ENDPOINTS)).rejects.toMatchObject({ name: 'AbortError' })
     expect(aborted.fetch).not.toHaveBeenCalled()
+  })
+
+  /** The servers asked by a query sent at `now`, one per entry of `responses`. */
+  async function asked(now: number, responses: (Response | Error)[], storage: KeyValueStore | null = null): Promise<string[]> {
+    const deps = { ...makeDeps(responses, storage), now: () => now }
+    await runOverpassQuery('Q', undefined, deps, ENDPOINTS).catch(() => undefined)
+    return askedUrls(deps)
+  }
+
+  it('asks the server that answered first, in the next session too, until its hour is over', async () => {
+    const [a, b] = ENDPOINTS
+    const storage = memoryStorage()
+    expect(await asked(0, [new TypeError('reset'), json(RESPONSE)], storage)).toEqual([a, b])
+    clearOverpassMemoryCache() // a new session: only the storage remembers
+    expect(await asked(PREFERRED_SERVER_TTL_MS / 2, [json(RESPONSE)], storage)).toEqual([b])
+    expect(await asked(PREFERRED_SERVER_TTL_MS, [json(RESPONSE)], storage)).toEqual([a])
+    // the first of the list answers again: nothing left to remember
+    expect(storage.map.size).toBe(0)
+  })
+
+  it('leaves out a server that did not answer, for SERVER_REST_MS, even when the other one is busy', async () => {
+    const [a, b] = ENDPOINTS
+    const busy = () => new Response('', { status: 504 })
+    expect(await asked(0, [new TypeError('reset'), json(RESPONSE)])).toEqual([a, b])
+    expect(await asked(1000, [busy(), busy()])).toEqual([b, b])
+    expect(await asked(2000, [busy(), json(RESPONSE)])).toEqual([b, b])
+    // neither answers any more: both are asked
+    expect(await asked(3000, [new TypeError('reset')])).toEqual([b])
+    expect(await asked(4000, [new TypeError('reset'), new TypeError('reset')])).toEqual([b, a])
+    expect(await asked(4000 + SERVER_REST_MS, [json(RESPONSE)])).toEqual([b])
+  })
+
+  it('asks a server that was busy after the others, for SERVER_REST_MS', async () => {
+    const [a, b] = ENDPOINTS
+    expect(await asked(0, [new Response('', { status: 429 }), new TypeError('reset'), json(RESPONSE)])).toEqual([a, b, a])
+    expect(await asked(1000, [new Response('', { status: 429 }), new Response('', { status: 429 })])).toEqual([a, a])
+    expect(await asked(SERVER_REST_MS, [json(RESPONSE)])).toEqual([b])
   })
 })
 

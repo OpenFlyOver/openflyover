@@ -5,6 +5,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **Landmarks, water and forests load sooner when an OpenStreetMap server is down**: the next server is asked at once, the
+  one that works is remembered, and one that does not answer is left alone for a few minutes.
 - **Export an extract of the film**: « Étendue », at the top of the export panel, offers « Zone de lecture » once a
   play area is set on the timeline (keys I and O, or the « ⋯ » menu). The film, several formats or the export queue are
   then made between the two points only, with the sound that goes with it. « Exporter l’extrait », in the bar of the
