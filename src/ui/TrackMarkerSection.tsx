@@ -530,7 +530,7 @@ function AccentColorRow({ value, onChange }: { value: string; onChange(color: st
 
 /**
  * « Marqueur » section of the Trace tab: ball (and its style), figurine or picture, its colours (fill, then edge or
- * outline) and its size; the badge shape, the label and the stick folded under « Plus d'options ».
+ * outline), the shape of its badge and its size; the label and the value folded under « Plus d'options ».
  */
 export function MarkerSection({ hidden }: { hidden: boolean }) {
   const t = useT()
@@ -626,6 +626,17 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
           onChange={(color) => updateMarker({ color })}
         />
       )}
+      {figurine && !model3dAlways && (
+        <ModeGate min="expert" paths={['marker.shape']}>
+          <SegmentedChoice
+            label={t('marker.section.badge')}
+            options={MARKER_SHAPES}
+            value={marker.shape}
+            labels={MARKER_SHAPE_LABELS}
+            onChange={(shape) => updateMarker({ shape })}
+          />
+        </ModeGate>
+      )}
       {/* "Naturelles" ignores it: the colour of a model only counts when it takes the colour of the track */}
       {figurine && !(model3dAlways && marker.modelColors === 'natural') && (
         <MarkerColorRow
@@ -689,22 +700,13 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
           </div>
         )}
       </ModeGate>
-      <ModeGate min="expert" paths={['markerValue', 'marker.shape', 'marker.label', 'marker.labelText']}>
+      <ModeGate min="expert" paths={['markerValue', 'marker.label', 'marker.labelText']}>
         <details>
           <summary className="fold-head">
             {t('marker.section.more')}
             <Icon name="chevron-down" size={16} />
           </summary>
           <div className="mt-1 flex flex-col gap-3">
-            {figurine && !model3dAlways && (
-              <SegmentedChoice
-                label={t('marker.section.badge')}
-                options={MARKER_SHAPES}
-                value={marker.shape}
-                labels={MARKER_SHAPE_LABELS}
-                onChange={(shape) => updateMarker({ shape })}
-              />
-            )}
             {!model3dAlways && (
               <>
                 <SegmentedChoice
