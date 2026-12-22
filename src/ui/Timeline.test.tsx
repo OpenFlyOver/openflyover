@@ -1240,8 +1240,8 @@ describe('Timeline — several keys at once', () => {
   })
 })
 
-describe('Timeline turned from landscape to portrait', () => {
-  it('shows its lanes once centred, even folded to a strip in landscape', async () => {
+describe('Timeline of a phone that is turned', () => {
+  it('shows its lanes once centred, and starts as a strip each time it is on its side', async () => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
     globalThis.ResizeObserver ??= class {
       observe() {}
@@ -1267,6 +1267,13 @@ describe('Timeline turned from landscape to portrait', () => {
     await act(async () => root.render(<Timeline centred />))
     expect(host.querySelector('[data-testid="timeline"]')!.hasAttribute('data-folded')).toBe(false)
     expect(host.querySelector('[data-testid="timeline-scroller"]')).not.toBeNull()
+    // unfolded in landscape, then turned upright and back: a strip again
+    await act(async () => root.render(<Timeline />))
+    await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Déplier les pistes"]')!.click())
+    expect(host.querySelector('[data-testid="timeline"]')!.hasAttribute('data-folded')).toBe(false)
+    await act(async () => root.render(<Timeline centred />))
+    await act(async () => root.render(<Timeline />))
+    expect(host.querySelector('[data-testid="timeline"]')!.hasAttribute('data-folded')).toBe(true)
     window.matchMedia = matchMedia
     act(() => root.unmount())
   })

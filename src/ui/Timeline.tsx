@@ -181,12 +181,18 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   /** the right-click menu: where it opens (in the pixels of the lanes) and what it offers */
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null)
   const [strip, setCollapsed] = useState(() => matchesQuery(COMPACT_QUERY) && !centred)
-  // the portrait timeline never folds: a phone turned from landscape keeps the fold of the landscape strip, not shown
+  // the portrait timeline never folds
   const collapsed = strip && !centred
   const [shownSheet, setShownSheet] = useState(sheetOpen)
   if (sheetOpen !== shownSheet) {
     setShownSheet(sheetOpen)
     if (sheetOpen && matchesQuery(COMPACT_QUERY) && !centred) setCollapsed(true)
+  }
+  // a phone turned on its side starts with the strip too, as one opened that way up
+  const [wasCentred, setWasCentred] = useState(centred)
+  if (centred !== wasCentred) {
+    setWasCentred(centred)
+    if (!centred) setCollapsed(matchesQuery(COMPACT_QUERY))
   }
   const [reading, setReading] = useState(false)
   const headsRef = useRef<HTMLDivElement>(null)
