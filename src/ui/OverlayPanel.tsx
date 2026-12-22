@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { CARD_LABELS, END_CARD_ID, TITLE_CARD_ID } from '../film/cards'
 import { t, useT } from '../i18n'
+import { tRich } from '../i18n/rich'
 import type { CardId } from '../film/cards'
 import { filmTrackOf, playsBilan, playsInSequence } from '../flyover/sequence'
 import { hasMetric } from '../flyover/trackColor'
@@ -887,13 +888,7 @@ export function OverlayPanel() {
               style={hasWeather ? <SizeField value={overlay.weather.size} onChange={(size) => setWidget('weather', { size })} /> : undefined}
             >
               <p className="type-hint">
-                {hasWeather ? (
-                  t('overlay.panel.weatherReady')
-                ) : (
-                  <>
-                    {t('overlay.panel.weatherWaiting')} <SectionLink title="shell.section.weather" />
-                  </>
-                )}
+                {hasWeather ? t('overlay.panel.weatherReady') : tRich('overlay.panel.weatherWaiting', { link: <SectionLink title="shell.section.weather" /> })}
               </p>
             </WidgetGroup>
 

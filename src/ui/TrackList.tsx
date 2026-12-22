@@ -4,6 +4,7 @@ import type { StatsOverride, Track } from '../core/types'
 import { useBatchStore } from '../export/batch'
 import { isExportBusy, useExportStore } from '../export/store'
 import { t, useT } from '../i18n'
+import { tRich } from '../i18n/rich'
 import { RACE_CAMERA_LABELS, RACE_CAMERAS, RACE_SYNC_LABELS, RACE_SYNC_MODES, raceAt, rankRacers, syncNeedsTime } from '../flyover/race'
 import type { Race, RaceCamera, RaceSettings, RaceSync, Racer } from '../flyover/race'
 import { buildTrackPath } from '../flyover/path'
@@ -180,7 +181,7 @@ function StageDefaults() {
       />
       {night && (
         <p className="type-hint">
-          {t('track.stages.nightInfo', { pause: formatSecondsShort(nightPauseS(film.nights)) })} <SectionLink title="light.nights.title" />
+          {tRich('track.stages.nightInfo', { pause: formatSecondsShort(nightPauseS(film.nights)), link: <SectionLink title="light.nights.title" /> })}
         </p>
       )}
       {ownTransitions > 0 && (
@@ -192,11 +193,7 @@ function StageDefaults() {
       <Switch checked={card} onChange={(on) => editFilm((f) => ({ film: withDefaultCard(f, on) }))}>
         {t('track.stageCard')}
       </Switch>
-      {card && titleShown && (
-        <p className="type-hint">
-          {t('track.stages.firstCard')} <SectionLink title="overlay.panel.titles" />
-        </p>
-      )}
+      {card && titleShown && <p className="type-hint">{tRich('track.stages.firstCard', { link: <SectionLink title="overlay.panel.titles" /> })}</p>}
       {card && <StageCardFields card={commonCardOf(film)} onChange={(patch) => editFilm((f) => ({ film: withCardSettings(f, patch) }), { step: false })} />}
       {ownCards > 0 && (
         <>
@@ -319,9 +316,7 @@ function RacePanel({ tracks }: { tracks: readonly Track[] }) {
             <p className="type-hint">{t('track.race.cameraOnHint')}</p>
           </div>
           {/* the leaderboard of the film is set in Habillage › Compteurs, its one place */}
-          <p className="type-hint">
-            {t('track.race.boardWhere')} <SectionLink title="overlay.panel.counters" />
-          </p>
+          <p className="type-hint">{tRich('track.race.boardWhere', { link: <SectionLink title="overlay.panel.counters" /> })}</p>
           <RaceBoard race={race} tracks={tracks} />
           <p className="type-hint">{t('track.race.gap')}</p>
         </>

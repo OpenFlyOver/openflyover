@@ -174,7 +174,7 @@ const messages: Messages['inspector'] = {
   'markerKey.cut': 'Stacco netto',
   'markerKey.cutHint': 'L’aspetto cambia di colpo in questo punto.',
   'markerKey.hint':
-    'A {distance}, {time} nel film: il marcatore assume questo aspetto. Prima del primo keyframe, ha l’aspetto del pannello Traccia. Restano quelli del pannello: etichetta ({label}), asta ({stick}).',
+    'A {distance}, {time} nel film: il marcatore assume questo aspetto. Prima del primo keyframe, ha l’aspetto del pannello Traccia. Restano quelli del pannello: testo ({label}), asta ({stick}).',
   'markerKey.hint3d': 'A {distance}, {time}: il marcatore assume questo aspetto.',
   'text.text': 'Testo',
   'text.subtitle': 'Sottotitolo',

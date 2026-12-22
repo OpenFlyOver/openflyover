@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { alignRecordStops, filmStops, placeStop, withoutPlaceItems } from '../film/assemble'
 import { t, useT } from '../i18n'
+import { tRich } from '../i18n/rich'
 import type { StopPlace } from '../film/assemble'
 import { POI_ICONS, POI_ICON_LABELS, STOP_DURATION_RANGE, nextFilmId } from '../film/model'
 import type { FilmPoi, FilmStop } from '../film/model'
@@ -453,9 +454,7 @@ export function LandmarkPanel() {
       </Switch>
       {/* a « Bilan » loads no landmark (`syncLandmarks([])`): the switch waits, its value kept */}
       {bilan && <p className="type-hint">{t('track.bilan.fixed')}</p>}
-      <p className="type-hint">
-        {t('landmarks.labelsWhere')} <SectionLink title="overlay.panel.labels3d" />
-      </p>
+      <p className="type-hint">{tRich('landmarks.labelsWhere', { link: <SectionLink title="overlay.panel.labels3d" /> })}</p>
 
       {on && (
         <SettingRow label={t('landmarks.types')} value={kindsLabel(settings)} paths={['landmarks.kinds', 'landmarks.places']}>

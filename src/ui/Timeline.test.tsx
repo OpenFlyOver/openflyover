@@ -334,7 +334,7 @@ describe('Timeline', () => {
     expect(keys()[0].color).toBeUndefined()
     expect(keys()[0].size).toBeUndefined()
     expect(await colour()).toBe('#ffffff')
-    expect(host.textContent).toContain('Restent ceux du panneau : étiquette (aucune), tige (non)')
+    expect(host.textContent).toContain('Restent ceux du panneau : texte (aucun), tige (non)')
     expect(button('Reprendre l’aspect de l’onglet Trace').disabled).toBe(true)
 
     // « Celle de la trace » stores '' (the track's colour), the reset goes back to the panel's values

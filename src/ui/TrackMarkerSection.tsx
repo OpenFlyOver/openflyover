@@ -735,7 +735,7 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
                 id={`${id}-value`}
                 value={markerValue}
                 options={[
-                  { value: 'aucune', label: t('marker.labelMode.aucune') },
+                  { value: 'aucune', label: t('marker.section.valueNone') },
                   ...MARKER_VALUE_IDS.map((value) => ({ value, label: t(`overlay.counter.${value}`) })),
                 ]}
                 onChange={(value) => setSetting('markerValue', value)}

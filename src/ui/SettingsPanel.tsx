@@ -2,6 +2,7 @@ import { deviceBudget } from '../core/deviceBudget'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { CLOUD_QUALITY_NAMES, effectiveRender } from '../export/qualityTier'
 import { t, useT } from '../i18n'
+import { tRich } from '../i18n/rich'
 import { formatDate } from '../i18n/format'
 import { hasParamKeys, signedPercentText } from '../film/paramKeys'
 import { trackPathOf } from '../flyover/path'
@@ -474,13 +475,7 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
                 ? t('light.clouds.hintSea')
                 : weatherReady
                   ? t('light.clouds.hintWeather')
-                  : t('light.clouds.hintWaiting')}
-          {clouds.mode === 'meteo' && !weatherReady && (
-            <>
-              {' '}
-              <SectionLink title="shell.section.weather" />
-            </>
-          )}
+                  : tRich('light.clouds.hintWaiting', { link: <SectionLink title="shell.section.weather" /> })}
         </p>
       </fieldset>
 
@@ -859,10 +854,10 @@ function useWeatherReady(): boolean {
 
 /** In place of what needs the atmosphere (sky, clouds, sun) while it is off. */
 function AtmosphereOffHint({ what }: { what: 'clouds' | 'scene' }) {
-  const t = useT()
+  useT()
   return (
     <p className="type-hint">
-      {t(what === 'clouds' ? 'light.weather.offClouds' : 'light.weather.offScene')} <SectionLink title="light.atmosphere.title" />
+      {tRich(what === 'clouds' ? 'light.weather.offClouds' : 'light.weather.offScene', { link: <SectionLink title="light.atmosphere.title" /> })}
     </p>
   )
 }
@@ -986,9 +981,7 @@ export function WeatherSettings() {
         {!atmosphere ? (
           <AtmosphereOffHint what="scene" />
         ) : !weatherReady ? (
-          <p className="type-hint">
-            {t('light.weather.waiting')} <SectionLink title="shell.section.weather" />
-          </p>
+          <p className="type-hint">{tRich('light.weather.waiting', { link: <SectionLink title="shell.section.weather" /> })}</p>
         ) : (
           <>
             <Switch id={`${id}-weather-scene`} checked={weatherScene.enabled} onChange={(on) => setSetting('weatherScene', { ...weatherScene, enabled: on })}>
@@ -1066,15 +1059,9 @@ export function LightSettings() {
             >
               {t('light.atmosphere.cloudShadows')}
             </Checkbox>
-            {noCloudVolume && (
-              <p className="type-hint">
-                {t('light.atmosphere.cloudShadowsNone')} <SectionLink title="light.weather.clouds" />
-              </p>
-            )}
+            {noCloudVolume && <p className="type-hint">{tRich('light.atmosphere.cloudShadowsNone', { link: <SectionLink title="light.weather.clouds" /> })}</p>}
             {waitingWeather && !noCloudVolume && (
-              <p className="type-hint">
-                {t('light.clouds.hintWaiting')} <SectionLink title="shell.section.weather" />
-              </p>
+              <p className="type-hint">{tRich('light.clouds.hintWaiting', { link: <SectionLink title="shell.section.weather" /> })}</p>
             )}
           </>
         )}

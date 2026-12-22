@@ -34,6 +34,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **« Badge » is next to the colours of the badge** in « Marqueur », out of « Plus d’options ».
 - **« Détail de l’imagerie » is under « Date des photos »** in « Fond de carte », and « Reflets sur les lacs et rivières » and
   « Forêts » are switches, as the other whole features.
+- **Shorter hints**: the name of a section in a hint is the link to it, instead of being written twice; « Couleurs » says
+  what an « Étalonnage » replaces; « Modifier » opens the panel of a shot everywhere; « Texte sous le marqueur » offers
+  « Aucun ».
 
 ## 1.5.0 (December 2026)
 
