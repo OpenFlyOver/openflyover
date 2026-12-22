@@ -116,7 +116,10 @@ function DashPicture({ dash }: { dash: TrackDash }) {
   )
 }
 
-/** One choice among `options`, as a rail of tiles (radio buttons), the picture of each above its word; a long list wraps into a grid. */
+/**
+ * One choice among `options`, as a rail of tiles (radio buttons), the picture of each above its word; a long list wraps into a grid,
+ * a short one onto a second row sooner than it cuts a word (« Silhouette » in a narrow panel).
+ */
 function SegmentedChoice<T extends string>({
   label,
   options,
@@ -135,7 +138,13 @@ function SegmentedChoice<T extends string>({
   return (
     <fieldset className="field m-0 min-w-0 border-0 p-0">
       <legend className="type-label mb-1 p-0">{label}</legend>
-      <RadioGroup aria-label={label} className={options.length > 4 ? 'segmented--grid' : undefined} value={value} onChange={onChange}>
+      <RadioGroup
+        aria-label={label}
+        wrap={options.length <= 4}
+        className={options.length > 4 ? 'segmented--grid' : undefined}
+        value={value}
+        onChange={onChange}
+      >
         {options.map((option) => (
           <Radio key={option} value={option}>
             <span className="flex flex-col items-center gap-1">

@@ -42,7 +42,7 @@ function ChosenBoundary({ boundary, onChange, onRemove }: { boundary: Boundary; 
   const name = boundary.name || t('landmarks.boundary.unnamed')
   return (
     <li className="flex flex-wrap items-center gap-x-2 rounded-sm bg-surface-control p-1" data-testid="boundary-chosen">
-      <ColorField dot label={t('landmarks.boundary.color', { name })} value={boundary.color} onChange={(color) => onChange({ color })} />
+      <ColorField label={t('landmarks.boundary.color', { name })} value={boundary.color} onChange={(color) => onChange({ color })} />
       <TextField
         className="min-w-0 flex-1"
         aria-label={t('landmarks.boundary.name')}

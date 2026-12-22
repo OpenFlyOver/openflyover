@@ -35,7 +35,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   above it.
 - **The button that removes the play area is a ✕**, where it was a filled circular arrow.
 - **Escape closes « Rechercher un réglage »** while its field has the focus.
-- **I, O and Shift+X do nothing in « Débutant »**: they set a play area that nothing showed.
+- **I, O and Shift+X do nothing in « Débutant »**: they set a play area that nothing showed. A play area set before is removed
+  on the way to « Débutant ».
 - **◇ is on the « Vitesse » lane before its first keyframe**, next to its « + ».
 - **« Ouverture » and « Clôture » lose their greyed « Supprimer »** (each part has its own remove button), and « Transition »
   is no longer under the « Soleil » heading.

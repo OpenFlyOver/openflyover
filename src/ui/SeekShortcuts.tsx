@@ -29,6 +29,12 @@ export function SeekShortcuts() {
     clockRef.current = clock
   }, [clock])
 
+  // « Débutant » shows no ruler: a play area set before could be neither seen nor removed there
+  const debutant = usePreferences((p) => p.uiMode === 'debutant')
+  useEffect(() => {
+    if (debutant) useAppStore.getState().setWorkArea(null)
+  }, [debutant])
+
   useEffect(() => {
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
       if (e.isComposing || e.defaultPrevented || isModalOpen()) return
