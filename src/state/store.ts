@@ -181,8 +181,12 @@ export interface AppState {
   workArea: WorkArea | null
   /** « Étendue » of the export drawer is the work area, not the whole film; never true without a work area */
   exportWorkArea: boolean
+  /** times « Exporter l'extrait » of the timeline was used: the export drawer comes back to « Vidéo » at each */
+  exportZoneAsked: number
   setWorkArea(area: WorkArea | null): void
   setExportWorkArea(on: boolean): void
+  /** « Exporter l'extrait »: « Étendue » on the work area, and the drawer asked to show it */
+  askExportZone(): void
   requestFit(): void
   loading: boolean
   setLoading(v: boolean): void
@@ -304,6 +308,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   fitRequest: 0,
   workArea: null,
   exportWorkArea: false,
+  exportZoneAsked: 0,
   loading: false,
   playback: { ...DEFAULT_PLAYBACK },
 
@@ -435,6 +440,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   setExportWorkArea(on) {
     set({ exportWorkArea: on && get().workArea !== null })
+  },
+
+  askExportZone() {
+    if (get().workArea) set({ exportWorkArea: true, exportZoneAsked: get().exportZoneAsked + 1 })
   },
 
   projectName: '',

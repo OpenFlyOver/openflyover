@@ -73,6 +73,7 @@ function FilmOptions({
   onAutoStops,
   sheet,
   extra,
+  zone,
 }: {
   autoStops: boolean
   autoStopsPlaces: boolean
@@ -80,6 +81,8 @@ function FilmOptions({
   sheet: boolean
   /** a phone upright: the playback speed, the sound and the snapping, which have no button of their own there */
   extra?: ReactNode
+  /** the work area, in every layout: the only way to it without a keyboard or a right click; `close` shuts the panel */
+  zone(close: () => void): ReactNode
 }) {
   const t = useT()
   const modified = useAppStore((s) => modifiedSettings(s.settings, ['film']).length > 0)
@@ -94,7 +97,7 @@ function FilmOptions({
       sheet={sheet}
       trigger={
         <Tip text={t('timeline.options.title')} side="top" align="end">
-          <Button variant="icon" aria-label={t('timeline.options.title')}>
+          <Button variant="icon" className={sheet ? undefined : 'btn-chrome'} aria-label={t('timeline.options.title')}>
             <Icon name="ellipsis" size={18} />
             {modified && (
               <>
@@ -106,10 +109,11 @@ function FilmOptions({
         </Tip>
       }
     >
-      {() => (
+      {(close) => (
         <div className="flex flex-col items-start gap-2 p-3 text-body">
           <p className="font-heading text-body font-semibold">{t('timeline.options.title')}</p>
           {extra}
+          {zone(close)}
           {duckActs && (
             <Checkbox className={CHECKBOX_ON_DARK} checked={duckMusic} onChange={(on) => editFilm((f) => ({ film: { ...f, duckMusic: on } }))}>
               {t('inspector.music.duck')}
@@ -200,10 +204,45 @@ export function TimelineBar({
     const playhead = Math.min(playback.timeS ?? clock.timeAtProgress(playback.progress), total)
     setWorkArea((end === 'in' ? markIn : markOut)(workSpan, playhead, total))
   }
-  /** « Exporter la zone »: the export drawer, its « Étendue » on the work area */
+  /** « Exporter l'extrait »: the export drawer, its « Étendue » on the work area */
   const exportZone = () => {
-    useAppStore.getState().setExportWorkArea(true)
+    useAppStore.getState().askExportZone()
     openExportDock()
+  }
+  /**
+   * The work area in « Options du film ». Its rows never move (the buttons of a missing area are disabled), and each
+   * action closes the panel: on a phone it covers the ruler, where the result shows.
+   */
+  const zone = (close: () => void) => {
+    const then = (act: () => void) => () => {
+      act()
+      close()
+    }
+    return (
+      <div className="flex w-full flex-col gap-2" role="group" aria-label={t('timeline.workArea.title')}>
+        <span>
+          {workSpan ? t('timeline.workArea.span', { from: formatFilmTime(workSpan.inS), to: formatFilmTime(workSpan.outS) }) : t('timeline.workArea.none')}
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" aria-label={t('timeline.menu.markIn')} onClick={then(() => mark('in'))}>
+            {t('timeline.workArea.markIn')}
+          </Button>
+          <Button size="sm" aria-label={t('timeline.menu.markOut')} onClick={then(() => mark('out'))}>
+            {t('timeline.workArea.markOut')}
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={!workSpan} onClick={then(exportZone)}>
+            <Icon name="download" size={16} />
+            {t('timeline.workArea.export')}
+          </Button>
+          <Button size="sm" disabled={!workSpan} aria-label={t('timeline.workArea.clear')} onClick={then(() => setWorkArea(null))}>
+            {t('timeline.workArea.clearShort')}
+          </Button>
+        </div>
+        <span className="h-px w-full bg-white/10" aria-hidden="true" />
+      </div>
+    )
   }
   const lengthM = track.stats.distanceM
   return (
@@ -286,6 +325,7 @@ export function TimelineBar({
             autoStopsPlaces={film.autoStopsPlaces === true}
             onAutoStops={switchAutoStops}
             sheet
+            zone={zone}
             extra={
               <>
                 <div className="flex w-full items-center justify-between gap-3">
@@ -306,27 +346,6 @@ export function TimelineBar({
                 <Checkbox className={CHECKBOX_ON_DARK} checked={magnet} onChange={(on) => setPreferences({ timelineMagnet: on })}>
                   {t('timeline.magnet.label')}
                 </Checkbox>
-                {/* the work area without a keyboard: its two ends, then what it is for besides the loop */}
-                <div className="flex w-full flex-wrap items-center gap-2">
-                  <Button size="sm" onClick={() => mark('in')}>
-                    {t('timeline.workArea.markIn')}
-                  </Button>
-                  <Button size="sm" onClick={() => mark('out')}>
-                    {t('timeline.workArea.markOut')}
-                  </Button>
-                </div>
-                {workSpan && (
-                  <div className="flex w-full flex-wrap items-center gap-2">
-                    <Button size="sm" onClick={exportZone}>
-                      <Icon name="download" size={16} />
-                      {t('timeline.workArea.export')}
-                    </Button>
-                    <Button size="sm" onClick={() => setWorkArea(null)}>
-                      <Icon name="rotate-cw" size={16} />
-                      {t('timeline.workArea.clear')}
-                    </Button>
-                  </div>
-                )}
                 <span className="h-px w-full bg-white/10" aria-hidden="true" />
               </>
             }
@@ -390,7 +409,15 @@ export function TimelineBar({
               disabled={zoom <= ZOOM_RANGE.min}
             />
           </div>
-          {workSpan && <BarButton icon="download" name={t('timeline.workArea.export')} tip={t('timeline.workArea.exportTip')} onClick={exportZone} />}
+          {workSpan && (
+            <BarButton
+              icon="download"
+              name={t('timeline.workArea.export')}
+              tip={t('timeline.workArea.exportTip')}
+              className="phone-landscape:hidden"
+              onClick={exportZone}
+            />
+          )}
           {workSpan && (
             <BarButton
               icon="rotate-cw"
@@ -407,7 +434,7 @@ export function TimelineBar({
             on={magnet}
             onClick={() => setPreferences({ timelineMagnet: !magnet })}
           />
-          <FilmOptions autoStops={film.autoStops} autoStopsPlaces={film.autoStopsPlaces === true} onAutoStops={switchAutoStops} sheet={false} />
+          <FilmOptions autoStops={film.autoStops} autoStopsPlaces={film.autoStopsPlaces === true} onAutoStops={switchAutoStops} sheet={false} zone={zone} />
         </div>
       )}
       <Tip text={collapsed ? t('timeline.fold.unfold') : t('timeline.fold.fold')} side="top" align="end">

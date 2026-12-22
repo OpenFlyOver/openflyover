@@ -907,7 +907,9 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
         <div className={START_ACTIONS}>
           <Button variant="primary" onClick={() => start()} disabled={!trackName || (!codec && !(sequence && !overlayOnly))}>
             <Icon name="download" size={18} />
-            {extract ? t('export.panel.exportExtract') : overlayOnly ? t('export.panel.exportOverlay') : t('export.panel.exportVideo')}
+            {overlayOnly
+              ? t(extract ? 'export.panel.exportOverlayExtract' : 'export.panel.exportOverlay')
+              : t(extract ? 'export.panel.exportExtract' : 'export.panel.exportVideo')}
           </Button>
           {/* the video only: a draft of the images or of the overlay alone checks nothing more than the video's */}
           {!overlayOnly && !sequence && (
@@ -917,7 +919,7 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
           )}
         </div>
       )}
-      {!busy && !overlayOnly && !sequence && <p className="type-hint">{t('export.panel.draftHint')}</p>}
+      {!busy && !overlayOnly && !sequence && <p className="type-hint">{t(extract ? 'export.panel.draftHintExtract' : 'export.panel.draftHint')}</p>}
 
       {busy && (
         <div className="field">
@@ -1356,7 +1358,7 @@ function BatchExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
         <div className={START_ACTIONS}>
           <Button variant="primary" onClick={perTrack ? startPerTrack : start} disabled={jobs.length === 0 || (perTrack ? sources.length === 0 : !track)}>
             <Icon name="download" size={18} />
-            {t('export.panel.exportAll')}
+            {t(extract && !perTrack ? 'export.panel.exportAllExtract' : 'export.panel.exportAll')}
           </Button>
         </div>
       )}
@@ -1458,7 +1460,7 @@ export function ExportPanel({ onClose }: { onClose?: () => void }) {
   /**
    * « Étendue »: the whole film, or only the work area of the timeline (keys I and O), without the frames held at the
    * ends. Never on by itself: the work area is first a way to watch one stretch in a loop. Kept in the store, so the
-   * timeline can open the drawer on the area (« Exporter la zone »).
+   * timeline can open the drawer on the area (« Exporter l'extrait »).
    */
   const totalS = useFilmClock().totalTime()
   const workArea = clampWorkArea(
@@ -1468,6 +1470,11 @@ export function ExportPanel({ onClose }: { onClose?: () => void }) {
   const zoneOnly = useAppStore((s) => s.exportWorkArea)
   const setZoneOnly = useAppStore((s) => s.setExportWorkArea)
   const extract = zoneOnly && workArea ? { fromS: workArea.inS, toS: workArea.outS } : undefined
+  // « Exporter l'extrait » of the timeline: the poster has no extract, so the drawer shows the film
+  const zoneAsked = useAppStore((s) => s.exportZoneAsked)
+  useEffect(() => {
+    if (zoneAsked > 0) setMode((shown) => (shown === 'poster' ? 'video' : shown))
+  }, [zoneAsked])
   const exporting = useExportStore((s) => isExportBusy(s.phase))
   const batching = useBatchStore((s) => s.phase === 'running')
   const busy = exporting || batching
