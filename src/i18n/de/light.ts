@@ -3,7 +3,7 @@ import type { Messages } from '../messages'
 const messages: Messages['light'] = {
   'grading.title': 'Farben',
   'grading.preset': 'Farbkorrektur',
-  'grading.custom': 'Eine Farbkorrektur zu wählen ersetzt die vier Regler unten.',
+  'grading.custom': 'Eine Farbkorrektur zu wählen ersetzt alle Einstellungen unten außer der Belichtung.',
   'grading.keyed': 'Ein Wert mit Keyframes folgt ihnen: Sein Regler ändert dann den Keyframe am Marker.',
   'grading.contrast': 'Kontrast',
   'grading.saturation': 'Sättigung',

@@ -1,7 +1,7 @@
 export default {
   'grading.title': 'Couleurs',
   'grading.preset': 'Étalonnage',
-  'grading.custom': 'Choisir un étalonnage remplace les quatre curseurs ci-dessous.',
+  'grading.custom': 'Choisir un étalonnage remplace tous les réglages ci-dessous, sauf l’exposition.',
   'grading.keyed': 'Une valeur qui a des images clés les suit : son curseur modifie alors l’image clé au marqueur.',
   'grading.contrast': 'Contraste',
   'grading.saturation': 'Saturation',

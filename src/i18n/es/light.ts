@@ -3,7 +3,7 @@ import type { Messages } from '../messages'
 const messages: Messages['light'] = {
   'grading.title': 'Colores',
   'grading.preset': 'Etalonaje',
-  'grading.custom': 'Elegir un etalonaje sustituye los cuatro controles de abajo.',
+  'grading.custom': 'Elegir un etalonaje sustituye todos los ajustes de abajo, salvo la exposición.',
   'grading.keyed': 'Un valor con fotogramas clave los sigue: su control deslizante modifica entonces el fotograma clave en el marcador.',
   'grading.contrast': 'Contraste',
   'grading.saturation': 'Saturación',

@@ -3,7 +3,7 @@ import type { Messages } from '../messages'
 const messages: Messages['light'] = {
   'grading.title': 'Colours',
   'grading.preset': 'Grade',
-  'grading.custom': 'Choosing a grading replaces the four sliders below.',
+  'grading.custom': 'Choosing a grading replaces all the settings below, except the exposure.',
   'grading.keyed': 'A value with keyframes follows them: its slider then edits the keyframe at the marker.',
   'grading.contrast': 'Contrast',
   'grading.saturation': 'Saturation',
