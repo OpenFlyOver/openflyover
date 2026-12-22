@@ -284,17 +284,38 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
 
   useEffect(() => {
     // Space plays / pauses, except in a control that uses it (`spacePlays`)
+    let played = false
+    // whether the keyboard moved the focus (Tab, arrows) since the last click: `:focus-visible` cannot tell, a browser
+    // turns it on for a control focused by a click as soon as a key is pressed
+    let byKeyboard = false
+    const onPointerDown = () => void (byKeyboard = false)
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !spacePlays(e.target)) return
+      if (e.key === 'Tab' || e.key.startsWith('Arrow')) byKeyboard = true
+      if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !spacePlays(e.target, () => byKeyboard)) return
       const store = useAppStore.getState()
       if (store.tracks.length === 0) return
       e.preventDefault()
+      // the control focused by a click sees neither the key nor its release (a tab of the rail would fold the panel)
+      e.stopPropagation()
+      played = true
       // a button focused by a click would press itself on the key release
       if (e.target instanceof HTMLElement && e.target !== document.body) e.target.blur()
       store.setPlaying(!store.playback.playing)
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    const onKeyUp = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== ' ' || !played) return
+      played = false
+      e.stopPropagation()
+    }
+    // capture: before the control itself
+    window.addEventListener('keydown', onKeyDown, true)
+    window.addEventListener('keyup', onKeyUp, true)
+    window.addEventListener('pointerdown', onPointerDown, true)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('keydown', onKeyDown, true)
+      window.removeEventListener('keyup', onKeyUp, true)
+    }
   }, [])
 
   if (!track || !path) return null

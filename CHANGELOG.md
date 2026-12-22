@@ -7,6 +7,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 - **The export drawer and the inspector open while the map loads**: they stayed on « Chargement… », or empty, until the map was complete, which is long on a slow device.
 - **A text just added is ready to be typed**: its field has the focus with « Nouveau texte » selected; typing no longer ran the shortcuts of the timeline (a stop, a second text).
+- **Space plays after a click on a tab of the rail**: it folded the side panel instead.
 
 ## 1.4.0 (December 2026)
 
