@@ -21,11 +21,11 @@ import { DEFAULT_PREFERENCES } from './shell'
  * into « … »; narrower than 420 px (a phone upright) the progress keeps its figure, the fetches their icon, and the credits fold into « © ».
  */
 const BAR =
-  '@container/status chrome-focus flex min-w-0 items-center gap-3 border-t border-ink-soft bg-chrome pr-2 pl-3 text-caption whitespace-nowrap text-glacier tabular-nums phone-any:pb-[env(safe-area-inset-bottom)] phone-any:text-[12px] phone:has-[p:not([hidden])]:h-[calc(var(--statusbar-h)+env(safe-area-inset-bottom))]'
+  '@container/status chrome-focus flex min-w-0 items-center gap-3 border-t border-ink-soft bg-chrome pr-2 pl-3 text-caption whitespace-nowrap text-glacier tabular-nums phone-any:pb-[env(safe-area-inset-bottom)] phone-any:text-[12px] phone:has-[p:not([hidden])]:h-[calc(var(--statusbar-h)+env(safe-area-inset-bottom))] phone:has-[button]:min-h-[calc(44px+env(safe-area-inset-bottom))]'
 /** The spinner: a ring with its light-accent arc. */
 const SPINNER = 'spin-fast size-2.5 flex-none rounded-full border-2 border-ink-soft border-t-accent-light'
-/** A text-sized control with a 44 px touch area: the strip is 24 px high, the area spills over it (invisible). */
-const TOUCH_AREA = 'relative cursor-pointer before:absolute before:-inset-x-2 before:-inset-y-2.5'
+/** « 1 échec · Réessayer »: a text, 44 px high under a finger; the strip of a phone upright (24 px) grows with it. */
+const RETRY = 'hidden h-[44px] cursor-pointer text-amber-light underline @max-[420px]/status:inline'
 const CREDIT_LINK = 'text-inherit underline hover:text-white'
 
 /** Asks the failed fetches again now. */
@@ -155,7 +155,7 @@ function FetchChips() {
             </span>
           </Tip>
           {/* a phone upright: the count and the way out, one tap */}
-          <button type="button" className={`${TOUCH_AREA} hidden text-amber-light underline @max-[420px]/status:inline`} onClick={retryNow} title={failedTips}>
+          <button type="button" className={RETRY} onClick={retryNow} title={failedTips}>
             {t('status.failedRetry', { count: failed.length })}
             <span className="sr-only">{t('status.chipSr', { tip: failedTips })}</span>
           </button>

@@ -714,9 +714,9 @@ const CARD =
   'data-[lifted]:z-2 data-[lifted]:cursor-grabbing data-[lifted]:shadow-pop ' +
   'data-[drop=after]:after:absolute data-[drop=after]:after:inset-x-0 data-[drop=after]:after:-bottom-1.5 data-[drop=after]:after:h-[3px] data-[drop=after]:after:rounded-[2px] data-[drop=after]:after:bg-brand ' +
   'data-[drop=before]:before:absolute data-[drop=before]:before:inset-x-0 data-[drop=before]:before:-top-1.5 data-[drop=before]:before:h-[3px] data-[drop=before]:before:rounded-[2px] data-[drop=before]:before:bg-brand'
-/** The handle: the only part of a card that does not scroll the panel under a finger. */
+/** The handle: the only part of a card that does not scroll the panel under a finger; above the touch area of the colour dot next to it. */
 const HANDLE =
-  'absolute inset-y-0 left-0 grid w-7 cursor-grab touch-none place-items-center rounded-l-md p-0 text-text-2 select-none [-webkit-touch-callout:none] ' +
+  'absolute inset-y-0 left-0 z-1 grid w-7 cursor-grab touch-none place-items-center rounded-l-md p-0 text-text-2 select-none [-webkit-touch-callout:none] ' +
   'group-data-[lifted]:cursor-grabbing disabled:cursor-not-allowed'
 const CARD_BUTTON = 'row-span-2 row-start-1 size-7 min-w-7 text-text-2 enabled:hover:text-text-1 enabled:[--button-bg-hover:var(--line)] touch:size-11'
 

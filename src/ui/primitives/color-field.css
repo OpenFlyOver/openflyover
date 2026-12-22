@@ -154,5 +154,10 @@
   .color-field__preset {
     padding: 4px;
   }
+
+  /* 12 px of dot and 16 px on each side */
+  .color-field__button--dot::after {
+    inset: -16px;
+  }
 }
 }
