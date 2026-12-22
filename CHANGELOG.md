@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **A KMZ file that lies about its size is refused early**: the KML inside is read up to 64 MB and no further, where a
+  small archive could fill the memory of the device before it was refused.
+
 ## 1.4.0 (December 2026)
 
 - **A record of the outing shows when the marker reaches it**: its label no longer comes and goes at the start of the
