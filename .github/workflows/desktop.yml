@@ -173,10 +173,11 @@ jobs:
           releaseId: ${{ needs.release.outputs.id }}
 
   # tag only: publish the release once Windows and Linux uploaded their installers (a failed build of either leaves it
-  # as a draft; macOS may come later)
+  # as a draft; macOS may come later). `needs.build.result` cannot tell: a macOS job cancelled for want of a runner makes
+  # it 'cancelled' whatever Windows and Linux did, and v1.5.0 and v1.6.0 stayed drafts. The release itself is read.
   publish:
     needs: [release, build]
-    if: ${{ github.ref_type == 'tag' && !cancelled() && needs.build.result == 'success' }}
+    if: ${{ always() && github.ref_type == 'tag' && needs.release.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # publishes the release
@@ -184,4 +185,12 @@ jobs:
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_ID: ${{ needs.release.outputs.id }}
-        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false --silent
+        run: |
+          assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '[.assets[].name] | join(" ")')
+          for installer in .exe .AppImage; do
+            case " $assets " in
+              *"$installer "*) ;;
+              *) echo "::error::No $installer in the release: it stays a draft. Re-run the failed build, then this job."; exit 1 ;;
+            esac
+          done
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false --silent
