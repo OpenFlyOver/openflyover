@@ -129,7 +129,7 @@ function siteCsp(): Plugin {
             return `${directive} ${sources}`
           })
           .join('; ')
-        return { html, tags: [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' }] }
+        return { html, tags: [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head' }] }
       },
     },
   }
