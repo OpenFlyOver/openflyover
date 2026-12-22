@@ -121,7 +121,10 @@ function siteCsp(): Plugin {
         const tauri = JSON.parse(readFileSync(new URL('./src-tauri/tauri.conf.json', import.meta.url), 'utf8')) as {
           app: { security: { csp: Record<string, string> } }
         }
-        const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`)
+        // every script written in the page itself (no `src`), whatever its case or attributes
+        const hashes = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+          .filter(([, attributes]) => !/\bsrc\s*=/i.test(attributes))
+          .map(([, , code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`)
         const policy = Object.entries(tauri.app.security.csp)
           .map(([directive, sources]) => {
             if (directive === 'script-src') return `${directive} ${sources} ${hashes.join(' ')}`

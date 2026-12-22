@@ -168,6 +168,8 @@ async function press(page, selector, act = (element) => element.click(), timeout
     } catch (error) {
       if (attempt === 1 && /detached/.test(error.message)) continue
       if (attempt > 1 && error.name === 'TimeoutError') return
+      // which element: « Node is either not clickable » names none
+      error.message += ` (${selector})`
       throw error
     }
   }
@@ -1339,7 +1341,13 @@ const SCENARIOS = [
         reused.fps === 60 && reused.quality === 'max' && reused.style === 'top' && reused.shutter === 0.5,
         `réglages réutilisés : ${JSON.stringify(reused)}`,
       )
-      await clickButton(page, 'Annuler')
+      // the « Annuler » of this very message: after an export, another one on the page can come first
+      await until(page, () => {
+        const message = [...document.querySelectorAll('[data-testid="toast"]')].find((toast) => toast.textContent.includes('rétablis'))
+        const undo = [...(message?.querySelectorAll('button') ?? [])].find((button) => button.textContent.includes('Annuler'))
+        undo?.click()
+        return !!undo
+      })
       const undone = await page.evaluate(() => {
         const { settings } = window.__e2e.appStore.getState()
         return { fps: settings.video.fps, quality: settings.video.quality, style: settings.camera.style }
