@@ -454,7 +454,7 @@ of a flyover of the loaded tracks; the view and the export then read them withou
   (`fallback`) are not stored and come from the network. A refused imagery source does not prevent the pack: it
   then only contains the terrain, and the imagery stays online. Limit per day and per device: Mapterhorn 20,000,
   IGN 50,000 (all layers), swisstopo 10,000, OpenTopoMap 2,000; AWS unlimited.
-- **Download** (`download.ts`): 4 requests at a time, `downloadTile` retries (the fetcher's), tiles already
+- **Download** (`download.ts`): 4 requests at a time (no second request for a late answer, unlike the view), `downloadTile` retries (the fetcher's), tiles already
   in the pack skipped, 4xx = "pas de donnée ici" (no data here; Mapterhorn beyond z12 outside fine areas), stop after 20 consecutive network
   failures or if the storage refuses a tile, pause (requests in progress finish), resume, cancel
   (new pack deleted). Daily counter per provider in `storage` (`openflyover.offline.quota.v1`).

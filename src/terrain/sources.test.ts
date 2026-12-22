@@ -83,12 +83,14 @@ describe('getters', () => {
 })
 
 describe('maxRequestsFor', () => {
-  it('limits the HTTP/1.1 servers to the 6 connections the browser gives them (Esri, NRW, ČÚZK, PDOK), EOX to 3, not the others', () => {
+  it('limits the HTTP/1.1 servers to the 6 connections the browser gives them (Esri, NRW, ČÚZK, PDOK), EOX to 3, OpenTopoMap to 2 a name, not the others', () => {
     const key = { z: 14, x: 8296, y: 5992 }
     for (const id of ['arcgis-world-imagery', 'nrw-dop', 'cuzk-ortofoto', 'pdok-luchtfoto']) {
       expect(maxRequestsFor(buildTileUrl(getImagerySource(id), key)), id).toBe(6)
     }
     expect(maxRequestsFor(buildTileUrl(getImagerySource('eox-s2cloudless'), key))).toBe(3)
+    // a volunteer server: 2 to each of its three names (a, b, c), whichever one the tile falls on
+    for (const x of [8296, 8297, 8298]) expect(maxRequestsFor(buildTileUrl(getImagerySource('opentopomap'), { ...key, x }))).toBe(2)
     expect(maxRequestsFor(buildTileUrl(getImagerySource('pnoa-es'), key))).toBe(Infinity)
     expect(maxRequestsFor(buildTileUrl(getTerrainSource('mapterhorn'), key))).toBe(Infinity)
     expect(maxRequestsFor(buildTileUrl(getImagerySource('ign-ortho'), key))).toBe(Infinity)

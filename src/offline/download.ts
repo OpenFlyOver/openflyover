@@ -80,7 +80,8 @@ export interface PackDownload {
 }
 
 export function startPackDownload(pack: string, tiles: readonly PlannedTile[], deps: PackDownloadDeps): PackDownload {
-  const download = deps.download ?? ((url: string, signal: AbortSignal) => downloadTile(url, signal))
+  // no second request for a late answer (`hedge`): 4 at a time must stay 4 for the server
+  const download = deps.download ?? ((url: string, signal: AbortSignal) => downloadTile(url, signal, undefined, 'auto', true, false))
   const controller = new AbortController()
   const progress: DownloadProgress = { state: 'running', total: tiles.length, done: 0, bytes: 0, missing: 0, failed: 0 }
   let next = 0

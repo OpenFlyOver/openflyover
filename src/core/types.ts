@@ -173,8 +173,8 @@ export interface TileSourceBase {
   /** outside `coverage`, the coarse tiles it still has the world over, up to this zoom (IGN: z12); finer ones are cropped from them */
   worldwideMaxZoom?: number
   /**
-   * most requests at once to its server (`maxRequestsFor`, looked up by host: a source on the same host as this one
-   * shares the limit); one that only speaks HTTP/1.1 gets 6 connections from the browser, and more requests would only
+   * most requests at once to its server, to each of them with `subdomains` (`maxRequestsFor`, looked up by host: a
+   * source on the same host as this one shares the limit); one that only speaks HTTP/1.1 gets 6 connections from the browser, and more requests would only
    * wait in our queues, ahead of the other sources'; undefined = no limit of ours
    */
   maxRequests?: number

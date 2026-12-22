@@ -231,22 +231,25 @@ function askTile(url: string, parent: AbortSignal, fresh: boolean, priority: Req
 /**
  * The first answer of `url`: a second request goes out when the first one has none after `hedgeDelayMs` (outside the
  * HTTP cache, which may be held by the first). A request that fails before the other is sent, or after the other failed,
- * fails the tile; otherwise the other one may still answer. The request that loses is cancelled.
+ * fails the tile; otherwise the other one may still answer. The request that loses is cancelled. Without `hedge` the
+ * tile is asked once (a pack download, which nothing waits for: a second request would double its load on the server).
  */
-function firstAnswer(url: string, parent: AbortSignal, reload: boolean, priority: RequestPriority): Promise<Response> {
+function firstAnswer(url: string, parent: AbortSignal, reload: boolean, priority: RequestPriority, hedge: boolean): Promise<Response> {
   return new Promise((resolve, reject) => {
     const asked = [askTile(url, parent, reload, priority)]
     let failures = 0
     let done = false
-    const hedge = setTimeout(() => {
-      if (!done) listen(asked[asked.push(askTile(url, parent, true, priority)) - 1])
-    }, hedgeDelayMs(url))
+    const second = hedge
+      ? setTimeout(() => {
+          if (!done) listen(asked[asked.push(askTile(url, parent, true, priority)) - 1])
+        }, hedgeDelayMs(url))
+      : undefined
     const listen = (request: (typeof asked)[number]) => {
       request.answer.then(
         (response) => {
           if (done) return request.abort()
           done = true
-          clearTimeout(hedge)
+          clearTimeout(second)
           for (const other of asked) if (other !== request) other.abort()
           resolve(response)
         },
@@ -255,7 +258,7 @@ function firstAnswer(url: string, parent: AbortSignal, reload: boolean, priority
           failures++
           if (failures < asked.length) return
           done = true
-          clearTimeout(hedge)
+          clearTimeout(second)
           reject(error)
         },
       )
@@ -266,9 +269,10 @@ function firstAnswer(url: string, parent: AbortSignal, reload: boolean, priority
 
 /**
  * Download one tile as a Blob. Rejects with `TileFetchError` on HTTP errors, with the fetch error otherwise.
- * `reload` skips the HTTP cache (a retry must not get a cached error back); `priority` is the network priority hint.
+ * `reload` skips the HTTP cache (a retry must not get a cached error back); `priority` is the network priority hint;
+ * `hedge`: see `firstAnswer`.
  */
-export async function fetchTileBlob(url: string, signal?: AbortSignal, reload = false, priority: RequestPriority = 'auto'): Promise<Blob> {
+export async function fetchTileBlob(url: string, signal?: AbortSignal, reload = false, priority: RequestPriority = 'auto', hedge = true): Promise<Blob> {
   if (signal?.aborted) throw createAbortError()
   // the tile is aborted by the caller's signal or by the timeout of the whole tile, whichever comes first
   const controller = new AbortController()
@@ -280,7 +284,7 @@ export async function fetchTileBlob(url: string, signal?: AbortSignal, reload = 
     controller.abort()
   }, TILE_REQUEST_TIMEOUT_MS)
   try {
-    const response = await firstAnswer(url, controller.signal, reload, priority)
+    const response = await firstAnswer(url, controller.signal, reload, priority, hedge)
     if (!response.ok) throw new TileFetchError(url, response.status)
     // update date of the IGN layers (Etalab licence), shown in « À propos et mises à jour »
     noteTileLastModified(url, response.headers?.get('Last-Modified'))
@@ -304,10 +308,11 @@ export async function downloadTile(
   retryDelayMs = 250,
   priority: RequestPriority = 'auto',
   retryNetworkErrors = true,
+  hedge = true,
 ): Promise<Blob> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await fetchTileBlob(url, signal, attempt > 0, priority)
+      return await fetchTileBlob(url, signal, attempt > 0, priority, hedge)
     } catch (error) {
       if (signal?.aborted || attempt >= MAX_RETRIES || !isRetryable(error) || (!retryNetworkErrors && error instanceof TypeError && attempt >= 1)) throw error
       if (retryDelayMs > 0) await delay(retryDelayMs * 4 ** attempt, signal)
