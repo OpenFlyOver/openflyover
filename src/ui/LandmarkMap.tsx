@@ -267,7 +267,7 @@ function mapBounds(track: Track, items: readonly MapLandmark[]): LonLatBounds {
 interface TileMapProps extends ViewProps {
   label: string
   hint: string
-  /** what the map first shows, instead of the track and its landmarks */
+  /** what the map first shows, instead of the track and its landmarks; the map is dimmed outside it */
   area?: LonLatBounds
   /** width of the band along the track (metres), 0 for none */
   maxDistanceM: number
@@ -357,6 +357,20 @@ export function TileMap({
     ctx.clearRect(0, 0, width, height)
     ctx.lineJoin = 'round'
     ctx.lineCap = 'round'
+    // outside the area (the relief of the film, where the lines are kept) the map is dimmed: a boundary that stops at its
+    // edge is then seen to leave the film, not to be broken
+    if (area) {
+      const a = plan.project(area.west, area.north)
+      const b = plan.project(area.east, area.south)
+      ctx.fillStyle = 'rgb(0 0 0 / 0.45)'
+      ctx.beginPath()
+      ctx.rect(0, 0, width, height)
+      ctx.rect(a.x, a.y, b.x - a.x, b.y - a.y)
+      ctx.fill('evenodd')
+      ctx.strokeStyle = 'rgb(255 255 255 / 0.8)'
+      ctx.lineWidth = 1
+      ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y)
+    }
     // the first of the list last, over the others; a strong one over every other
     for (const line of (lines ?? []).toReversed().sort((a, b) => Number(a.strong) - Number(b.strong))) {
       ctx.beginPath()
@@ -400,7 +414,7 @@ export function TileMap({
     stroke('#FFFFFF', 6, 1)
     stroke(track.color, 3, 1)
     ctx.globalAlpha = 1
-  }, [plan, width, height, track, maxDistanceM, lines])
+  }, [plan, width, height, track, maxDistanceM, lines, area])
 
   const zoom = (factor: number, ax = width / 2, ay = height / 2) => {
     const p = planRef.current

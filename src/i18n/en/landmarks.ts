@@ -174,7 +174,8 @@ const messages: Messages['landmarks'] = {
   'boundary.fileEmpty': '“{name}”: no line to read.',
   'boundary.fileFar': '“{name}” does not pass near the track.',
   'boundary.map': 'Map of the track and the boundaries',
-  'boundary.mapHint': 'Click a boundary to draw it on the relief, or to remove it. Where several run together, the list tells them apart.',
+  'boundary.mapHint':
+    'Click a boundary to draw it on the relief, or to remove it. Where several run together, the list tells them apart. The clear zone is the relief of the film: a boundary is only drawn inside it.',
   'boundary.inFilm': 'In the film',
   'boundary.around': 'Around the track',
   'boundary.loading': 'Looking for boundaries…',

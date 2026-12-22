@@ -172,7 +172,8 @@ export default {
   'boundary.fileEmpty': '« {name} » : aucune ligne à lire.',
   'boundary.fileFar': '« {name} » ne passe pas près de la trace.',
   'boundary.map': 'Carte de la trace et des limites',
-  'boundary.mapHint': 'Cliquez une limite pour la tracer sur le relief, ou la retirer. Là où plusieurs se suivent, la liste les distingue.',
+  'boundary.mapHint':
+    'Cliquez une limite pour la tracer sur le relief, ou la retirer. Là où plusieurs se suivent, la liste les distingue. La zone claire est le relief du film : une limite n’est tracée qu’à l’intérieur.',
   'boundary.inFilm': 'Dans le film',
   'boundary.around': 'Autour de la trace',
   'boundary.loading': 'Recherche des limites…',
