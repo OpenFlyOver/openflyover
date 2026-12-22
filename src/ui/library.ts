@@ -123,6 +123,9 @@ let leftOut = false
 /** the entry this window has open is held, so that no other window opens it too */
 const projectLocks = createProjectLocks()
 
+/** true when another window has entry `id` open; false when that cannot be told. */
+export const openElsewhere = (id: string): Promise<boolean> => projectLocks.openElsewhere(id).catch(() => false)
+
 const projectOf = (state: AppState): SavedProject => ({ settings: state.settings, tracks: state.tracks, name: state.projectName })
 
 function putEntry(entry: ProjectEntry): void {
@@ -233,7 +236,7 @@ export async function keepOpenProject(): Promise<void> {
 export async function libraryFile(entry: ProjectEntry, locks: Pick<typeof projectLocks, 'openElsewhere'> = projectLocks): Promise<File | null> {
   const library = getPlatform().projectLibrary
   if (!library) return null
-  if (await locks.openElsewhere(entry.id)) {
+  if (await locks.openElsewhere(entry.id).catch(() => false)) {
     showToast({ kind: 'info', text: t('project.library.openElsewhere', { name: entry.name }) })
     return null
   }
@@ -317,19 +320,17 @@ export function installLibraryAutosave(canSave: () => boolean): () => void {
   })
   projectLocks.hold(useLibraryStore.getState().currentId)
   const unhold = useLibraryStore.subscribe((state) => projectLocks.hold(state.currentId))
-  // the file of the open project is kept with its entry: « Enregistrer » writes it again in a later session too
-  const keepFile = () => {
-    const id = useLibraryStore.getState().currentId
+  // A project that gets its entry (a file opened from disk, kept at its first autosave) takes its file with it:
+  // « Enregistrer » writes it again in a later session too. A later save keeps its own place (`writeProject`). Whoever
+  // changes the open entry sets `projectFile` to the file of that same project first (`openProject`).
+  const unkeepEntry = useLibraryStore.subscribe((state, previous) => {
     const file = useAppStore.getState().projectFile
-    if (id !== null && file !== null) void getPlatform().projectFiles?.keep(id, file)
-  }
-  const unkeepEntry = useLibraryStore.subscribe((state, previous) => state.currentId !== previous.currentId && keepFile())
-  const unkeepFile = useAppStore.subscribe((state, previous) => state.projectFile !== previous.projectFile && keepFile())
+    if (state.currentId !== null && state.currentId !== previous.currentId && file !== null) void getPlatform().projectFiles?.keep(state.currentId, file)
+  })
   return () => {
     unsubscribe()
     unhold()
     unkeepEntry()
-    unkeepFile()
     projectLocks.hold(null)
     saver.cancel()
     if (autosave === saver) autosave = null

@@ -24,7 +24,17 @@ import { FIRST_AUTO_FILM } from '../film/autoFilm'
 import { applyAutoFilm } from './autoFilm'
 import { importFiles } from './importFlow'
 import type { ImportJob } from './importFlow'
-import { confirmClose, flushAutosave, projectCloseLoss, saveOpenVersion, setOpenEntry, unsavedChangesText, useLibraryStore, writeOpenEntry } from './library'
+import {
+  confirmClose,
+  flushAutosave,
+  openElsewhere,
+  projectCloseLoss,
+  saveOpenVersion,
+  setOpenEntry,
+  unsavedChangesText,
+  useLibraryStore,
+  writeOpenEntry,
+} from './library'
 import { usePreferences } from './preferences'
 import { askOpenChoice, askUnsavedChanges, dismissOpenQuestions } from './openChoice'
 import { effectiveProjectName, openedTracksAction, routeOpenedFiles } from './shell'
@@ -51,6 +61,9 @@ async function writeProject(ask: boolean): Promise<void> {
     })
     if (!outcome.saved) return
     state.setProjectFile(outcome.target ?? null)
+    // kept with its « Mes projets » entry: « Enregistrer » writes this file again in a later session
+    const entry = useLibraryStore.getState().currentId
+    if (entry !== null && outcome.target) void getPlatform().projectFiles?.keep(entry, outcome.target)
     state.markProjectSaved()
     showToast({ kind: 'success', text: t('project.actions.saved', { fileName: outcome.fileName }) })
   } catch (err) {
@@ -90,16 +103,21 @@ export async function openProject(file: File, entry: ProjectEntry | null = null,
   await flushAutosave()
   try {
     const project = parseProject(await decodeProjectFile(file))
+    // a file opened from disk is written again by « Enregistrer » where the platform kept its place, and so is a project
+    // of « Mes projets » that was saved to a file in an earlier session (`projectFiles`). Read before the switch: from
+    // `applyProject` to `setOpenEntry` nothing waits, so no save can see one project with the entry or file of another
+    const place = entry ? ((await getPlatform().projectFiles?.of(entry.id)) ?? null) : fileTargetOf(file)
     applyProject(project)
     getSettingsHistory().clear()
     const store = useAppStore.getState()
     const name = entry?.name ?? project.name
     store.setProjectName(name)
     store.markProjectSaved()
-    // a file opened from disk is written again by « Enregistrer » where the platform kept its place, and so is a project
-    // of « Mes projets » that was saved to a file in an earlier session (`projectFiles`)
-    store.setProjectFile(entry ? ((await getPlatform().projectFiles?.of(entry.id)) ?? null) : fileTargetOf(file))
+    // the file of the project left goes before the entry changes, the new one comes after: `installLibraryAutosave`
+    // keeps the file it finds with an entry that opens
+    store.setProjectFile(null)
     setOpenEntry(entry?.id ?? null)
+    store.setProjectFile(place)
     const opened =
       restored !== undefined
         ? t('project.versions.restored', { name: restored })
@@ -226,7 +244,10 @@ function keepProject(): () => void {
     useMediaStore.getState().replace(media)
     useAppStore.setState(kept)
     // the entry may have been deleted from « Mes projets » meanwhile
-    setOpenEntry(useLibraryStore.getState().entries.some((e) => e.id === entry) ? entry : null)
+    const still = useLibraryStore.getState().entries.some((e) => e.id === entry) ? entry : null
+    setOpenEntry(still)
+    // or opened in another window: the project then lets go of it, and is kept as a new entry
+    if (still !== null) void openElsewhere(still).then((elsewhere) => elsewhere && useLibraryStore.getState().currentId === still && setOpenEntry(null))
     useAppStore.getState().requestFit()
     resume()
   }

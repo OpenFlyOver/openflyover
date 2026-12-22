@@ -80,8 +80,9 @@ async function saveDocument(produce: () => Promise<Blob>, options: SaveDocumentO
   try {
     await writeFile(path, bytes)
   } catch (error) {
-    // the file is still there (or that cannot be told): a real failure (disk full, access), the project stays as it was
-    if (path !== previous || options.ask || (await exists(path).catch(() => true))) throw error
+    // the file is still there: a real failure (disk full, access), the project stays as it was. Gone, or out of reach
+    // (`exists` fails too: the app no longer has the right to this place): the dialog, as for a first save
+    if (path !== previous || options.ask || (await exists(path).catch(() => false))) throw error
     const chosen = await ask()
     if (!chosen) return { saved: false }
     path = chosen

@@ -9,7 +9,7 @@ import type { LibraryFiles } from '../platform/projectLibrary'
 import { decodeProjectFile } from '../project/file'
 import { getSettingsHistory } from '../project/history'
 import { DEFAULT_SETTINGS, resetAppStore, useAppStore } from '../state/store'
-import { keepOpenProject, libraryFile, saveOpenVersion, useLibraryStore } from './library'
+import { installLibraryAutosave, keepOpenProject, libraryFile, saveOpenVersion, useLibraryStore } from './library'
 import { resetExportStore, useExportStore } from '../export/store'
 import { useOpenChoiceStore } from './openChoice'
 import type { CloseAnswer } from './projectActions'
@@ -253,10 +253,34 @@ describe('openProject', () => {
     platform.saveDocument.mockResolvedValueOnce({ saved: true, fileName: kept.fileName, target: kept })
     await saveProject()
     expect(platform.saveDocument.mock.lastCall![1]).toMatchObject({ target: kept, ask: false })
+    expect(platform.projectFiles.keep).toHaveBeenCalledWith('p-1', kept)
     // an entry that was never saved to a file has none
     await openProject(file, { id: 'p-2', name: 'Autre', summary: '', updatedAt: 0, sizeBytes: 0 })
     expect(useAppStore.getState().projectFile).toBeNull()
     platform.projectFiles = undefined
+  })
+
+  it('never keeps the file of one project with the entry of another when the open project changes', async () => {
+    const file = await savedFile()
+    const fileOfY = { fileName: 'Y.opnflvr' }
+    const keep = vi.fn<ProjectFiles['keep']>(async () => undefined)
+    platform.projectFiles = { keep, of: vi.fn(async (id) => (id === 'y' ? fileOfY : null)) }
+    platform.projectLibrary = {} as ProjectLibrary
+    const uninstall = installLibraryAutosave(() => false)
+    const entry = (id: string) => ({ id, name: id, summary: '', updatedAt: 0, sizeBytes: 0 })
+    try {
+      await openProject(file, entry('x'))
+      await openProject(file, entry('y'))
+      // then a file from disk: no entry yet, X and Y keep what they had
+      await openProject(file)
+      await openProject(file, entry('x'))
+      expect(keep.mock.calls.filter(([id]) => id === 'x')).toEqual([])
+      expect(keep.mock.calls.every(([id, kept]) => id === 'y' && kept === fileOfY)).toBe(true)
+      expect(useAppStore.getState().projectFile).toBeNull()
+    } finally {
+      uninstall()
+      platform.projectFiles = undefined
+    }
   })
 
   it('opens a compressed project and an older plain JSON one', async () => {

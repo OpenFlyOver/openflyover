@@ -17,7 +17,10 @@ The format of the file (document fields, units, what each version introduced, th
   target (nothing is overwritten). The target lives in `useAppStore.projectFile` (not in the file); for a project of « Mes projets » it is also kept
   between sessions with its entry (`Platform.projectFiles`: the handle in IndexedDB on the website, where the browser asks for the
   permission again at the first save; the path on the desktop, where `tauri-plugin-persisted-scope` keeps the picked files in the fs scope),
-  so « Enregistrer » writes the same file again after the app was closed, instead of opening « Enregistrer sous »; it is set by a
+  so « Enregistrer » writes the same file again after the app was closed, instead of opening « Enregistrer sous ». Known limits: a
+  file opened twice from disk makes two entries that write the same file, the last « Enregistrer » wins; on the desktop every file
+  picked in a dialog stays in the fs scope for the later sessions (nothing prunes the list), and a kept path the app may no longer
+  write opens « Enregistrer sous ». The target is set by a
   save, « Enregistrer sous… » or « Ouvrir » and forgotten by `closeProject` / `newProject`. « Enregistrer » (the save icon of the top bar,
   Ctrl+S) = `saveProject`, « Enregistrer sous… » (Projet tab, Ctrl+Maj+S) = `saveProjectAs`; a failed write keeps the project
   « Modifié »; the autosave to « Mes projets » is unchanged (plain JSON).

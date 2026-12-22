@@ -202,7 +202,8 @@ export function createProjectLocks(locks: Pick<LockManager, 'request'> | null = 
       const released = new Promise<void>((resolve) => (release = resolve))
       held = { id, release }
       // kept until `release`; not granted (another window took it first): nothing to keep
-      void locks.request(lockName(id), { ifAvailable: true }, (lock) => (lock ? released : undefined))
+      // a browser that refuses the request altogether: as without locks
+      void locks.request(lockName(id), { ifAvailable: true }, (lock) => (lock ? released : undefined)).catch(() => {})
     },
     /** true when another window holds entry `id`. */
     async openElsewhere(id: string): Promise<boolean> {
