@@ -1,5 +1,5 @@
 import { Slider as HeroSlider } from '@heroui/react/slider'
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent, ReactNode, SyntheticEvent } from 'react'
 
 export interface SliderProps {
@@ -42,6 +42,19 @@ function keepScroll(e: SyntheticEvent) {
   if (touch && !(e.target as Element).closest('.slider__thumb')) e.stopPropagation()
 }
 
+/** The number in a text (« 4 px », « 9,9 », « −3 % »), NaN without one. */
+const numberIn = (text: string) => parseFloat(text.replace(/\s/g, '').replace(',', '.').replace('−', '-'))
+
+/**
+ * What the written number is to the value: 1 (« 4 px » for 4) or 100 (« 30 % » for 0.3), null when the text is not the
+ * value (« ×2 », an hour): then the value cannot be typed. Checked at both ends of the range and at the value.
+ */
+function writtenScale(format: (value: number) => string, min: number, max: number, value: number): number | null {
+  // what `format` may round away
+  const near = (v: number, scale: number) => Math.abs(numberIn(format(v)) - v * scale) <= 0.5
+  return [1, 100].find((scale) => [min, max, value].every((v) => near(v, scale))) ?? null
+}
+
 /** A finger that moved further than this (px) on the rail was not tapping: the browser itself allows a tap about 15 px. */
 const TAP_SLOP_PX = 6
 
@@ -72,6 +85,22 @@ export function Slider({
   const last = useRef(value)
   // where the last press on the track began, and whether it moved before its release
   const press = useRef({ x: 0, y: 0, moved: false })
+  // the written value is clicked to type one (null: not being typed)
+  const [typed, setTyped] = useState<string | null>(null)
+  const scale = format && !disabled ? writtenScale(format, min, max, value) : null
+  /** the written value as the field first shows it */
+  const written = () => (format ? format(value).replace(/[^\d.,−-]/g, '') : '')
+  const commitTyped = () => {
+    const number = numberIn(typed ?? '')
+    setTyped(null)
+    // left as it was: the value stays, even one that is between two steps (a key of the film, an older project)
+    if (!Number.isFinite(number) || scale === null || typed === written()) return
+    // on a step of the slider, inside its range
+    const next = Math.min(max, Math.max(min, Number((Math.round(number / scale / step) * step).toFixed(6))))
+    if (next === last.current) return
+    last.current = next
+    onChange(next)
+  }
   const percent = (v: number) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))
   const from = percent(origin ?? min)
   const to = percent(value)
@@ -132,7 +161,32 @@ export function Slider({
         )}
         <HeroSlider.Thumb inputRef={input} />
       </HeroSlider.Track>
-      {format && <HeroSlider.Output className={wide ? 'range-value-wide' : 'range-value'}>{() => format(value)}</HeroSlider.Output>}
+      {format &&
+        (typed === null ? (
+          <HeroSlider.Output
+            className={`${wide ? 'range-value-wide' : 'range-value'}${scale === null ? '' : ' cursor-text'}`}
+            onClick={scale === null ? undefined : () => setTyped(written())}
+          >
+            {() => format(value)}
+          </HeroSlider.Output>
+        ) : (
+          <input
+            className={`${wide ? 'range-value-wide' : 'range-value'} rounded-sm border-0 bg-transparent p-0 outline-1 outline-accent`}
+            aria-label={rest['aria-label']}
+            inputMode="decimal"
+            autoFocus
+            value={typed}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => setTyped(e.target.value)}
+            onBlur={commitTyped}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commitTyped()
+              else if (e.key === 'Escape') setTyped(null)
+              else return
+              e.stopPropagation()
+            }}
+          />
+        ))}
       {below && <div className="slider__below">{below}</div>}
     </HeroSlider>
   )

@@ -100,3 +100,29 @@ export function useShell(hasTracks: boolean, express: boolean, phone: boolean) {
 
   return { shell, dispatch, tabs, railTabs, lastShown, railRef, dockOpen, collapsedRef }
 }
+
+/**
+ * Portrait phone: the back button or gesture of the system closes what is open over the view (the export drawer, the
+ * inspector, a selection, a panel) instead of leaving the app. While something is `open`, the history holds one entry
+ * for it. `close` closes the topmost and says whether something is still open.
+ */
+export function useBackCloses(open: boolean, close: () => boolean): void {
+  const closeRef = useRef(close)
+  useEffect(() => void (closeRef.current = close))
+  useEffect(() => {
+    if (!open) return
+    const entry = () => history.pushState({ ...(history.state as object | null), sheet: true }, '')
+    entry()
+    let left = false
+    const onPopState = () => {
+      if (closeRef.current()) entry()
+      else left = true
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => {
+      window.removeEventListener('popstate', onPopState)
+      // closed by a button of the app: the entry kept for it goes
+      if (!left && (history.state as { sheet?: boolean } | null)?.sheet) history.back()
+    }
+  }, [open])
+}

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SHELL_TABS } from './shell'
-import { foldText, isSectionShown, revealSection, searchSections } from './searchSections'
+import { foldText, isSectionShown, revealSection, searchSections, sectionSettings } from './searchSections'
 
 describe('foldText', () => {
   it('drops the accents and the case', () => {
@@ -27,6 +27,14 @@ describe('searchSections', () => {
     expect(searchSections('pluie brume', SHELL_TABS).map((m) => m.title)).toEqual(['Pluie et brume'])
     expect(searchSections('soleil lumiere', SHELL_TABS).map((m) => m.title)).toContain('Soleil')
     expect(searchSections('nuages zzz', SHELL_TABS)).toEqual([])
+  })
+
+  it('finds a section by the names of the settings it shows on the screen', () => {
+    expect(searchSections('halo', SHELL_TABS)).toEqual([])
+    document.body.innerHTML =
+      '<details data-panel-section="Style de la trace"><label><span>Halo de la trace</span></label><span class="type-label">Intensité du halo</span></details>'
+    expect(searchSections('halo', SHELL_TABS, 'expert', sectionSettings).map((m) => m.title)).toEqual(['Style de la trace'])
+    document.body.innerHTML = ''
   })
 
   it('finds a section by the settings it holds', () => {

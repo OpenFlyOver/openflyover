@@ -17,7 +17,7 @@ import type { OpenFilesOptions, ProjectEntry, ProjectVersion } from '../platform
 import { applyEmptyProject, applyProject } from '../project/apply'
 import { parseProject, projectFileName, serializeProject } from '../project/document'
 import { PROJECT_EXTENSION, decodeProjectFile, encodeProjectFile } from '../project/file'
-import { getSettingsHistory } from '../project/history'
+import { getSettingsHistory, isTextEntry } from '../project/history'
 import { useAppStore } from '../state/store'
 import { figureOfActivity } from '../scene/markerSettings'
 import { FIRST_AUTO_FILM } from '../film/autoFilm'
@@ -38,6 +38,7 @@ import {
 import { usePreferences } from './preferences'
 import { askOpenChoice, askUnsavedChanges, dismissOpenQuestions } from './openChoice'
 import { effectiveProjectName, openedTracksAction, routeOpenedFiles } from './shell'
+import { isModalOpen } from './primitives'
 import { dismissToast, showToast } from './toast'
 import type { ToastInput } from './toast'
 import { t } from '../i18n'
@@ -292,7 +293,7 @@ export async function removeTrackOrCloseProject(id: string, ask: () => Promise<C
   } finally {
     closingLastTrack = false
   }
-  showUntilTracksChange({ kind: 'success', text: t('project.actions.closed', { name }), action: { label: t('common.undo'), run: () => putBack() } })
+  showUntilTracksChange({ kind: 'success', text: t('project.actions.closed', { name }), action: { label: t('common.undo'), run: () => putBack() } }, true)
 }
 
 let startupFiles: Promise<void> | null = null
@@ -398,10 +399,12 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
   })
   const imported = outcome.tracks
   // its film is made at once and stays paused: « Standard », the marker of the activity read from the file, « Annuler » in the message
-  const fastClouds = usePreferences.getState().uiMode === 'debutant'
+  // « Débutant »: no message either, « Mon film » opens with the same choices (the message, the panel and the tour hid the preview of a phone)
+  const beginner = usePreferences.getState().uiMode === 'debutant'
   // a phone held upright starts in 9:16: its first film does not bring the project back to 16:9
   const keepFormat = DEFAULT_VIDEO_SETTINGS.aspect === '9:16'
-  if (first && imported.length > 0) applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), keepFormat, fastClouds })
+  if (first && imported.length > 0)
+    applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), keepFormat, fastClouds: beginner, express: beginner })
   if (followEachOther(imported)) {
     showUntilTracksChange({
       kind: 'info',
@@ -411,14 +414,28 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
   }
 }
 
-/** Show `toast` until the tracks change: its action is meant for the tracks it was shown with. */
-export function showUntilTracksChange(toast: ToastInput): void {
+/**
+ * Show `toast` until the tracks change: its action is meant for the tracks it was shown with. With `undoKey`, Ctrl/Cmd+Z
+ * runs that action for as long, the message itself being gone after a few seconds (a closed project has no other step to undo).
+ */
+export function showUntilTracksChange(toast: ToastInput, undoKey = false): void {
   const tracks = useAppStore.getState().tracks
   const id = showToast(toast)
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || isTextEntry(e.target) || isModalOpen()) return
+    e.preventDefault()
+    // not also a step of the settings history
+    e.stopImmediatePropagation()
+    toast.action?.run()
+  }
+  // no window in a unit test
+  const keys = undoKey ? globalThis.window : undefined
+  keys?.addEventListener('keydown', onKeyDown, true)
   const stop = useAppStore.subscribe((state) => {
     if (state.tracks === tracks) return
     stop()
     dismissToast(id)
+    keys?.removeEventListener('keydown', onKeyDown, true)
   })
 }
 
