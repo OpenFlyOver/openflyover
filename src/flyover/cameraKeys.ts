@@ -10,8 +10,9 @@ import type { CameraSettings } from './cameraSettings'
 export const CAMERA_KEY_EASE_S = 3
 
 /**
- * How far the camera is from a key to the next one (0..1) at the share `u` (0..1) of the way between them, for the
- * `ease` of the first of the two (`KeyEase`). Every curve is 0 at 0 and 1 at 1, so the film shows each key's exact view.
+ * How far the film is from a key to the next one (0..1) at the share `u` (0..1) of the way between them, for the `ease`
+ * of the first of the two (`KeyEase`): camera keys and parameter keys (`film/paramKeys.ts`). Every curve is 0 at 0 and
+ * 1 at 1, so the film shows each key's exact view or value.
  */
 export function keyEase(ease: KeyEase | undefined, u: number): number {
   const t = Math.min(1, Math.max(0, u))

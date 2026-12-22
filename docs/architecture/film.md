@@ -38,7 +38,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   `markerKeysMoveWithTime` feeds the held-frame test. Picture of a key: `imageId` in the project media table (128 px
   PNG, kept by `usedMedia`); no id = the picture of the Trace panel. `withFilmDefaults` gives `[]` (no version bump); not
   kept by « Un film par trace »;
-  `paramKeys[]` `{ id, atM, param, value }` (a film-wide setting pinned along the first track in metres,
+  `paramKeys[]` `{ id, atM, param, value, ease? }` (a film-wide setting pinned along the first track in metres,
   like the camera keys, so values hold during stops; `param`: `speed` (×0.25–×4), `exposure` (±4 EV), `sunHour` (0–24 h
   solar), `saturation`, `contrast`, `warmth`, `vignette`, `vibrance`, `tint`, `shadows`, `highlights`, `labels` (0–1 opacity of the 3D labels, 1 without a key: read by `Labels`
   per frame, set from « Carte » › « Étiquettes 3D », hidden under 2 %), `weather` (0–1 share of the weather, 1 without a
@@ -46,7 +46,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   the weather (« Météo » mode), and the overlay's weather panel through `OverlayExtras.weatherOpacity`, structures included;
   its ◀ ◇ ▶ group sits in the Météo tab under « Météo de la sortie »; anchored in metres like the others, so the last key holds
   through the closing shot); `paramAt(film, base, param, atM)`, pure: base value without a
-  key, first key's value before it, last key's after it, smootherstep between keys (geometric for the speed). Readers:
+  key, first key's value before it, last key's after it, `keyEase` of the first key between two (its `ease`, as for the camera keys; geometric for the speed). Readers:
   `AtmosphereLayer` (exposure; sun hour: sun keys replace `sunFromTrack`, linear, no wrap past midnight),
   `useGradingEffect` (grading per frame; composer mounted when a grading key exists), the clock (speed keys become a
   `SpeedCurve` of `flightPacing`, multiplying the speed portions; with « Garder la durée » they only

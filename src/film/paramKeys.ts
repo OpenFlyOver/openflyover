@@ -4,9 +4,9 @@
  * the camera keys, the distance along the first track: a key holds during a stop. Pure module (no three.js), generic over the parameter so
  * other keyed values can reuse it: add a name to `FILM_PARAMS` and its entry to `PARAM_SPECS`.
  */
-import { smootherstep } from '../core/math'
+import { keyEase } from '../flyover/cameraKeys'
 import { GRADING_RANGES, type GradingValues } from '../scene/grading'
-import type { Film } from './model'
+import type { Film, KeyEase } from './model'
 import { t } from '../i18n'
 import { formatNumberIntl } from '../i18n/format'
 
@@ -34,6 +34,8 @@ export interface FilmParamKey {
   atM: number
   param: FilmParam
   value: number
+  /** how the value goes from this key to the next one of the parameter (absent = 'douce'); nothing on the last key */
+  ease?: KeyEase
 }
 
 export interface ParamSpec {
@@ -194,8 +196,8 @@ export function sortedParamKeys(keys: readonly FilmParamKey[], param: FilmParam)
 
 /**
  * Value at `atM` metres from keys already sorted by position (`sortedParamKeys`): `base` without keys, the first
- * key's value before it, the last one's after it, and between two keys an ease from one to the next by smootherstep
- * (still at each key: no jerk), geometric for a `log` parameter.
+ * key's value before it, the last one's after it, and between two keys from one to the next by the first one's `keyEase`
+ * (by default still at each key: no jerk), geometric for a `log` parameter.
  */
 export function valueAtKeys(keys: readonly FilmParamKey[], base: number, atM: number, log = false): number {
   if (keys.length === 0) return base
@@ -204,7 +206,7 @@ export function valueAtKeys(keys: readonly FilmParamKey[], base: number, atM: nu
   if (next === -1) return keys[keys.length - 1].value
   const a = keys[next - 1]
   const b = keys[next]
-  const k = smootherstep((atM - a.atM) / (b.atM - a.atM))
+  const k = keyEase(a.ease, (atM - a.atM) / (b.atM - a.atM))
   return log ? a.value * (b.value / a.value) ** k : a.value + (b.value - a.value) * k
 }
 

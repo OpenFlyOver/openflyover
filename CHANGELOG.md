@@ -5,7 +5,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
-- **Keyframes choose how the camera moves to the next one**: « Vers l’image clé suivante », in the panel of a camera
+- **Keyframes choose how the film goes to the next one**: « Vers l’image clé suivante », in the panel of a camera or setting
   keyframe, offers smooth (as before), even (no pause at the keyframe), soft start, soft landing, or held then a cut.
 
 ## 1.5.0 (December 2026)

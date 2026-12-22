@@ -396,10 +396,10 @@ export interface FilmPoi {
 
 export const KEY_EASES = ['douce', 'reguliere', 'depart-doux', 'arrivee-douce', 'fixe'] as const
 /**
- * How the camera goes from a keyframe to the next one (`keyEase`, flyover/cameraKeys.ts). 'douce': it leaves and
+ * How the camera or a parameter goes from a keyframe to the next one (`keyEase`, flyover/cameraKeys.ts). 'douce': it leaves and
  * arrives still (the default); 'reguliere': at a constant pace, so a move goes through a key without a pause;
- * 'depart-doux': it leaves still and arrives moving; 'arrivee-douce': the reverse; 'fixe': it holds the key's view,
- * then cuts to the next one.
+ * 'depart-doux': it leaves still and arrives moving; 'arrivee-douce': the reverse; 'fixe': it holds the key's view
+ * or value, then cuts to the next one.
  */
 export type KeyEase = (typeof KEY_EASES)[number]
 export const KEY_EASE_LABELS: Record<KeyEase, string> = {
@@ -920,7 +920,7 @@ export function isValidCameraKey(key: unknown): key is FilmCameraKey {
 export function isValidParamKey(key: unknown): key is FilmParamKey {
   if (!isRecord(key) || !oneOf(FILM_PARAMS, key.param)) return false
   const { min, max } = PARAM_SPECS[key.param as FilmParam]
-  return isId(key.id) && within(key.atM, 0, Number.MAX_VALUE) && within(key.value, min, max)
+  return isId(key.id) && within(key.atM, 0, Number.MAX_VALUE) && within(key.value, min, max) && (key.ease === undefined || oneOf(KEY_EASES, key.ease))
 }
 
 export function isValidMarkerKey(key: unknown): key is FilmMarkerKey {
