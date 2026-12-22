@@ -3,19 +3,24 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
-## Unreleased
+## 1.6.0 (December 2026)
 
-- **Landmarks, water and forests load sooner when an OpenStreetMap server is down**: the next server is asked at once, the
-  one that works is remembered, and one that does not answer is left alone for a few minutes.
 - **Export an extract of the film**: « Étendue », at the top of the export panel, offers « Zone de lecture » once a
   play area is set on the timeline (keys I and O, or the « ⋯ » menu). The film, several formats or the export queue are
   then made between the two points only, with the sound that goes with it. « Exporter l’extrait », in the bar of the
   timeline, opens the panel on it.
-- **◀ and ▶ stay visible on a lane that has keyframes**: with a mouse they only showed while the pointer was over
-  the name of the lane, so the way from one keyframe to the next could not be seen.
+- **Boundaries drawn on the relief**: countries, regions, departments, parks and protected areas around the track, chosen
+  on a map in Carte › Repères et points d'intérêt › « Limites sur le relief », found by their name or read from a GeoJSON,
+  GPX or KML file. Each has its name in 3D, its colour and its style (dashes or solid).
+- **A stop can show the view from the summit**: with the stop camera « Vue du sommet », the camera comes down above the
+  point, looks around the horizon, all of it or half, with the names of the summits up to 40 km away, then resumes the flight.
 - **Every keyframe has an interpolation**: « Interpolation », in the panel of a camera or setting keyframe, offers easy
   ease (as before), linear (no pause at the keyframe), ease out, ease in, or hold (a square on the timeline);
   « Transition », in the panel of a marker keyframe, a cross dissolve (as before) or a hard cut.
+- **◀ and ▶ stay visible on a lane that has keyframes**: with a mouse they only showed while the pointer was over
+  the name of the lane, so the way from one keyframe to the next could not be seen.
+- **Landmarks, water and forests load sooner when an OpenStreetMap server is down**: the next server is asked at once, the
+  one that works is remembered, and one that does not answer is left alone for a few minutes.
 - **Phone: messages show above the open panel**, and the one about the holds replaced by the automatic ones has « Annuler ».
 - **Phone: « Rechercher un réglage » is in the « ⋯ » menu** of the top bar.
 - **Phone: only what works there is offered**: no theme choice (the panels are always dark), no recorded time upright, no
@@ -50,11 +55,6 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   « Aucun ».
 - **« Rechercher un réglage » finds more**: the language, the mode of the interface, the versions, the presets, « Film
   automatique », « Plusieurs traces » and the settings of the export panel, which it opens.
-- **Boundaries drawn on the relief**: countries, regions, departments, parks and protected areas around the track, chosen
-  on a map in Carte › Repères et points d'intérêt › « Limites sur le relief », found by their name or read from a GeoJSON,
-  GPX or KML file. Each has its name in 3D, its colour and its style (dashes or solid).
-- **A stop can show the view from the summit**: with the stop camera « Vue du sommet », the camera comes down above the
-  point, looks around the horizon, all of it or half, with the names of the summits up to 40 km away, then resumes the flight.
 
 ## 1.5.0 (December 2026)
 
