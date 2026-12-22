@@ -1257,6 +1257,40 @@ describe('Inspector of a marker key with a 3D model', () => {
   })
 })
 
+describe('Inspector of a camera keyframe', () => {
+  it('« Vers l’image clé suivante » on every key but the last; the default choice is not written', async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    const segments = [{ points: [6.8, 6.81, 6.82].map((lon, i) => ({ lon, lat: 45.9, ele: 1000 + i * 10 })) }]
+    useAppStore.setState({ tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments })] })
+    const { settings, setSetting, setFilmSelection } = useAppStore.getState()
+    const key = (id: string, atM: number) => ({ id, atM, distance: 1, pitchDeg: 30, headingOffsetDeg: 0 })
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => {
+      setSetting('film', { ...DEFAULT_FILM, cameraKeys: [key('camera-1', 200), key('camera-2', 900)] })
+      setFilmSelection('camera-1')
+    })
+    await act(async () => root.render(<FilmInspector />))
+    const choice = () => host.querySelector<HTMLElement>('[id$="-ease"]')
+    expect(choice()?.textContent).toContain('Douce')
+    const eases = () => useAppStore.getState().settings.film.cameraKeys.map((k) => k.ease)
+    await act(async () => choice()!.click())
+    await act(async () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent?.startsWith('Régulière'))!.click())
+    expect(eases()).toEqual(['reguliere', undefined])
+    await act(async () => choice()!.click())
+    await act(async () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent?.startsWith('Douce'))!.click())
+    expect(eases()).toEqual([undefined, undefined])
+    // the last key leads to no other one
+    await act(async () => setFilmSelection('camera-2'))
+    expect(choice()).toBeNull()
+    act(() => root.unmount())
+    await act(async () => {
+      setFilmSelection(null)
+      setSetting('film', settings.film)
+    })
+  })
+})
+
 describe('Film options of the timeline', () => {
   it('offers « Baisser toutes les musiques sous les vidéos » only with a music and a video with its sound', async () => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true

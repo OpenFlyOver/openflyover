@@ -139,6 +139,8 @@ const messages: Messages['inspector'] = {
   'camKey.distance': 'Abstand',
   'camKey.pitch': 'Neigung',
   'camKey.heading': 'Richtung',
+  'camKey.ease': 'Zum nächsten Keyframe',
+  'camKey.easeHint': 'Die Kamerabewegung zwischen diesem Keyframe und dem nächsten.',
   'camKey.hint': 'Bei {distance}, {time}: in 3D eingerichtete Ansicht. Die Kamera geht sanft von einem Keyframe zum nächsten über.',
   'paramKey.label': 'Einstellung',
   'paramKey.title': 'Schlüssel: {label}',

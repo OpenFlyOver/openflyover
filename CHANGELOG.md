@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **Keyframes choose how the camera moves to the next one**: « Vers l’image clé suivante », in the panel of a camera
+  keyframe, offers smooth (as before), even (no pause at the keyframe), soft start, soft landing, or held then a cut.
+
 ## 1.5.0 (December 2026)
 
 - **A KMZ file that lies about its size is refused early**: the KML inside is read up to 64 MB and no further, where a

@@ -39,6 +39,8 @@ import {
   SHOT_DURATION_RANGE,
   SHOT_STYLES,
   SHOT_TRANSITIONS,
+  KEY_EASES,
+  KEY_EASE_LABELS,
   SHOT_TRANSITION_LABELS,
   SITUATION_BEARING_RANGE,
   DISTANCE_SLIDER_STEPS,
@@ -872,6 +874,25 @@ export function FilmInspector() {
             set({ headingOffsetDeg }),
           )}
           {number('at', t('inspector.field.kmAt'), km(cameraKey.atM), 0, km(lengthM), (v) => set({ atM: Math.min(v * 1000, lengthM) }))}
+          {/* the way to the next key: the last one has none */}
+          {clock.cameraKeys[clock.cameraKeys.length - 1] !== cameraKey && (
+            <div className={FIELD}>
+              <label className="type-label" htmlFor={`${id}-ease`}>
+                {t('inspector.camKey.ease')}
+              </label>
+              <Select
+                id={`${id}-ease`}
+                value={cameraKey.ease ?? 'douce'}
+                aria-describedby={`${id}-ease-hint`}
+                options={KEY_EASES.map((ease) => ({ value: ease, label: KEY_EASE_LABELS[ease] }))}
+                // the default is not written: a film without the choice stays as it was saved
+                onChange={(ease) => set({ ease: ease === 'douce' ? undefined : ease })}
+              />
+              <p id={`${id}-ease-hint`} className={HINT}>
+                {t('inspector.camKey.easeHint')}
+              </p>
+            </div>
+          )}
           <p className={HINT}>{t('inspector.camKey.hint', { distance: formatDistance(cameraKey.atM), time: formatFilmTime(cameraKey.timeS) })}</p>
         </>
       )

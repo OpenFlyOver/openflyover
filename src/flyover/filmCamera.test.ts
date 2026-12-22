@@ -3,8 +3,9 @@ import { PerspectiveCamera, Vector3 } from 'three'
 import { buildFilmClock } from '../film/clock'
 import type { FilmClockInput } from '../film/clock'
 import type { FilmCameraKey, FilmShot, FilmStop, SituationFraming } from '../film/model'
-import { situationTiming } from '../film/model'
+import { KEY_EASES, situationTiming } from '../film/model'
 import { createLocalFrame } from '../geo/ellipsoid'
+import { keyEase, keyPoseAt } from './cameraKeys'
 import { centroid } from '../geo/lonLat'
 import { buildTrack } from '../import/stats'
 import type { HeightSampler } from './flights'
@@ -826,6 +827,36 @@ describe('camera keys', () => {
         expect(Math.abs(slope)).toBeLessThan(1e-4)
       }
     }
+  })
+
+  it('« Vers l’image clé suivante »: each curve shows both keys exactly and differs in between', () => {
+    for (const ease of KEY_EASES) {
+      expect(keyEase(ease, 0)).toBe(0)
+      expect(keyEase(ease, 1)).toBe(1)
+    }
+    // absent = 'douce', the curve of the films saved before the choice existed
+    expect(keyEase(undefined, 0.25)).toBe(keyEase('douce', 0.25))
+    expect(keyEase('reguliere', 0.25)).toBe(0.25)
+    // a soft start is behind the even pace, a soft landing ahead of it
+    expect(keyEase('depart-doux', 0.25)).toBeLessThan(0.25)
+    expect(keyEase('arrivee-douce', 0.25)).toBeGreaterThan(0.25)
+    expect(keyEase('fixe', 0.99)).toBe(0)
+  })
+
+  it('the curve is the one of the key the camera leaves, in the settings and in the pose', () => {
+    const [a, b] = keys
+    const even = [
+      { ...a, ease: 'reguliere' as const },
+      { ...b, ease: 'fixe' as const },
+    ]
+    // a quarter of the way: 2 + 0.25 × (3 − 2); the choice on the last key changes nothing
+    expect(keyedCamera(DEFAULT_CAMERA, even, 1500, 500).distance).toBeCloseTo(2.25, 12)
+    expect(keyPoseAt(even, 1500, 500)!.framing.distance).toBeCloseTo(2.25, 12)
+    // 'fixe': the first key's view up to the next one, without the ground clearance of a move
+    const held = [{ ...a, ease: 'fixe' as const }, b]
+    expect(keyPoseAt(held, 2999, 500)).toMatchObject({ framing: { distance: 2, pitchDeg: 60 }, free: 0 })
+    expect(keyPoseAt(held, 3000, 500)!.framing.distance).toBe(3)
+    expect(keyPoseAt(keys, 2000, 500)!.free).toBe(1)
   })
 
   it('heading: the shorter way round', () => {

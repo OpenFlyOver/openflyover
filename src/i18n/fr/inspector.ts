@@ -137,6 +137,8 @@ export default {
   'camKey.distance': 'Distance',
   'camKey.pitch': 'Inclinaison',
   'camKey.heading': 'Visée',
+  'camKey.ease': 'Vers l’image clé suivante',
+  'camKey.easeHint': 'Le mouvement de la caméra entre cette image clé et la suivante.',
   'camKey.hint': 'À {distance}, {time} : vue cadrée en 3D. La caméra passe en douceur d’une image clé à l’autre.',
   'paramKey.label': 'Réglage',
   'paramKey.title': 'Image clé : {label}',
