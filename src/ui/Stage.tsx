@@ -70,7 +70,7 @@ export function Stage({ sheetOpen = false, children }: { sheetOpen?: boolean; ch
   // the view was moved away from the film's (orbited while paused): the way back
   const away = useHandViewStore((s) => s.away)
   const viewport = useRef<HTMLDivElement>(null)
-  // portrait phone: the capture and the safe zones fold behind one button (four buttons took 176 px of a 219 px view)
+  // portrait phone: the capture and the safe zones fold behind one button (four buttons took 176 px of a 219 px view), at the end of the column: opened, they push no other button
   const [toolsOpen, setToolsOpen] = useState(false)
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
   const full = useViewFull((s) => s.full)
@@ -179,7 +179,7 @@ export function Stage({ sheetOpen = false, children }: { sheetOpen?: boolean; ch
           <Tip text={t('stage.tools')} side="left">
             <Button
               variant="icon"
-              className="btn-float hidden phone:inline-flex"
+              className="btn-float hidden phone:order-1 phone:inline-flex"
               onClick={() => setToolsOpen((open) => !open)}
               aria-pressed={toolsOpen}
               aria-label={t('stage.tools')}
@@ -192,7 +192,7 @@ export function Stage({ sheetOpen = false, children }: { sheetOpen?: boolean; ch
           <Tip text={withShortcut(t('stage.safeZonesTip'), 'safe-zones')} side="left">
             <Button
               variant="icon"
-              className={`btn-float ${toolsOpen ? '' : 'phone:hidden'}`}
+              className={`btn-float phone:order-1 ${toolsOpen ? '' : 'phone:hidden'}`}
               onClick={() => useSafeZonesStore.getState().toggle()}
               aria-pressed={safeZones}
               aria-label={t('stage.safeZones')}
@@ -206,7 +206,7 @@ export function Stage({ sheetOpen = false, children }: { sheetOpen?: boolean; ch
             {/* none in « Libre »: its view is not the picture of the film. The view as it is now, once moved by hand. */}
             <Button
               variant="icon"
-              className={`btn-float ${toolsOpen ? '' : 'phone:hidden'}`}
+              className={`btn-float phone:order-1 ${toolsOpen ? '' : 'phone:hidden'}`}
               onClick={() => void import('../poster/export').then((m) => m.startStill(away))}
               disabled={exporting}
               aria-label={t('stage.capture')}
