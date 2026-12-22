@@ -391,10 +391,12 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
   })
   const imported = outcome.tracks
   // its film is made at once and stays paused: « Standard », the marker of the activity read from the file, « Annuler » in the message
-  const fastClouds = usePreferences.getState().uiMode === 'debutant'
+  // « Débutant »: no message either, « Mon film » opens with the same choices (the message, the panel and the tour hid the preview of a phone)
+  const beginner = usePreferences.getState().uiMode === 'debutant'
   // a phone held upright starts in 9:16: its first film does not bring the project back to 16:9
   const keepFormat = DEFAULT_VIDEO_SETTINGS.aspect === '9:16'
-  if (first && imported.length > 0) applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), keepFormat, fastClouds })
+  if (first && imported.length > 0)
+    applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), keepFormat, fastClouds: beginner, express: beginner })
   if (followEachOther(imported)) {
     showUntilTracksChange({
       kind: 'info',
