@@ -42,6 +42,7 @@ import {
   FLAG,
   STEM,
   KEY_DIAMOND,
+  KEY_SQUARE,
   CENTRED_LANE_H,
   BLOCK_CHAR_PX,
   BLOCK_MIN_PX,
@@ -54,6 +55,7 @@ import {
   FLAG_STEM_PX,
   JUNCTION_MIN_PX,
 } from './constants'
+import { easeSuffix } from './shared'
 
 export interface LaneBlocksInput {
   t: Translate
@@ -416,9 +418,10 @@ export function laneBlocks(input: LaneBlocksInput) {
   const flightText = t('timeline.flight.label', { distance: formatDistance(lengthM) })
   const flightFrom = xOf(flightStart) + BLOCK_PAD_PX / 2
   const flightLabel = !cameraLane.taken.some(([from, to]) => from < flightFrom + flightText.length * BLOCK_CHAR_PX && to > flightFrom - BLOCK_PAD_PX / 2)
-  /** a parameter key ◆ on its lane: click goes to it, drag moves it, Delete removes it */
+  /** a parameter key (◆, ■ when held) on its lane: click goes to it, drag moves it, Delete removes it */
   const paramKeyDot = (k: FilmParamKey & { timeS: number }) => {
     const spec = PARAM_SPECS[k.param]
+    const type = easeSuffix(k.ease)
     const what = `${spec.label} ${spec.format(k.value)}`
     return (
       <div
@@ -427,10 +430,10 @@ export function laneBlocks(input: LaneBlocksInput) {
         tabIndex={0}
         aria-pressed={isPicked(k.id)}
         data-item={k.id}
-        aria-label={t('timeline.key.settingAria', { what, distance: formatDistance(k.atM), time: formatFilmTime(k.timeS) })}
-        title={t('timeline.key.hint', { what })}
+        aria-label={t('timeline.key.settingAria', { what, distance: formatDistance(k.atM), time: formatFilmTime(k.timeS) }) + type}
+        title={t('timeline.key.hint', { what: what + type })}
         data-testid="timeline-key"
-        className={`${KEY_DIAMOND}${centred ? ' aria-pressed:touch-none' : ''}`}
+        className={`${k.ease === 'fixe' ? KEY_SQUARE : KEY_DIAMOND}${centred ? ' aria-pressed:touch-none' : ''}`}
         style={{ left: xOf(k.timeS) }}
         onPointerDown={(e) => startEdit(e, k.id, 'move')}
         onFocus={() => focusKey(k.id)}

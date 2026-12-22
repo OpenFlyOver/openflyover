@@ -95,7 +95,7 @@ The film (`settings.film`) is the one block with its own lists, all positions al
 
 Many things were added between these versions without a new version, because a missing key takes its default and a
 grown block is completed by its `SETTING_UPGRADES` line: the overlay widgets, the camera options, the lens, clouds,
-snow, forest, poster, landmark density, `labels`, `trackStyle`, `marker`, the `ease` of a camera or parameter key. Removed options follow the same
+snow, forest, poster, landmark density, `labels`, `trackStyle`, `marker`, the `ease` of a camera or parameter key, the `cut` of a marker key. Removed options follow the same
 rule (`landmarkTitles`, `contours` and `camera.focalMm` simply go, a file that had a focal length other than 26 mm opens with the message
 `project.doc.focalRemoved`; a removed imagery source opens in its successor).
 

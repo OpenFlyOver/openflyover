@@ -73,6 +73,9 @@ describe('film model', () => {
     const paramKey = { id: 'param-1', atM: 100, param: 'exposure' as const, value: 1 }
     expect(isValidFilm({ ...DEFAULT_FILM, paramKeys: [paramKey, { ...paramKey, id: 'param-2', ease: 'fixe' }] })).toBe(true)
     expect(isValidFilm({ ...DEFAULT_FILM, paramKeys: [{ ...paramKey, ease: 'rapide' }] } as unknown as typeof DEFAULT_FILM)).toBe(false)
+    const markerKey = { id: 'marker-1', atM: 100, kind: 'boule' as const, figure: 'auto' as const }
+    expect(isValidFilm({ ...DEFAULT_FILM, markerKeys: [markerKey, { ...markerKey, id: 'marker-2', cut: true }] })).toBe(true)
+    expect(isValidFilm({ ...DEFAULT_FILM, markerKeys: [{ ...markerKey, cut: 'oui' }] } as unknown as typeof DEFAULT_FILM)).toBe(false)
     expect(isValidSetting('film', DEFAULT_FILM)).toBe(true)
   })
 

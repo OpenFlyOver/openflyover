@@ -24,11 +24,11 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   `autoStops` (generated stops; off in `DEFAULT_FILM`: « Arrêts automatiques » is a choice of the user) and `autoStopsPlaces?` (absent: no; the generated stops also come at places the track goes through, see "Automatic assembly");
   `stops[]` `{ id, atM, durationS (0.5–60 s), camera: 'film' | 'orbite' | 'large' | 'fixe', label?, source?: { kind, ref? } }`
   (`STOP_CAMERA_LABELS`: "Comme le film" (like the film), "Tour lent" (slow orbit), "Vue large" (wide view), "Fixe" (fixed));
-  `markerKeys[]` `{ id, atM, kind, figure, imageId?, color?, figureColor?, size? }` (places along the film track where the marker changes its look:
+  `markerKeys[]` `{ id, atM, kind, figure, imageId?, color?, figureColor?, size?, cut? }` (places along the film track where the marker changes its look:
   ball, figure or picture, with its own colours and size; anchored in metres like the camera keys, round dots on the « Marqueur » lane
   (`data-testid="timeline-key"`); added from the « Marqueur » section of the Trace tab with ◀ ◉ ▶, `addMarkerKeyHere`). `markerAt(film, settings.marker, atM, fadeM, imageOf)`, pure: the marker of the settings
   before the first key; around a key a smootherstep cross-fade of `fadeM = MARKER_FADE_S (0.8 s) × length / flightS`
-  metres centred on the key, from the previous look; a key replaces kind, figure and picture, and `color` / `figureColor` ('' = the track's) / `size`
+  metres centred on the key, from the previous look (`cut`, « Apparition » › « Coupe » in its inspector: no cross-fade, the new look from the key on); a key replaces kind, figure and picture, and `color` / `figureColor` ('' = the track's) / `size`
   where set (`withKey`; unset = the settings', same rules as `isValidMarker`, no version bump), while label, stick and animation stay those of
   the settings; a new key (`markerKeyLook`) copies the stored look of the key before it, else the settings' shape and figure with colours and size unset (they keep following the panel), so adding it changes nothing. The colours and size
   cross-fade through `markerAt` like the rest (`from` / `to` are full settings, two sprites); they enter the texture cache key through `leadMarkerColors`
@@ -259,7 +259,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   of sight at the height of the film's aim point, so a panned or refitted orbit keeps its look; a stop's widening and
   orbit at that time are taken out. `computeFilmView` blends the flight camera into `keyView` (`blendViews`): between
   two keys weight 1, the pose from one to the other over distance by the curve of the first one (`keyEase` of its
-  `ease`, « Vers l'image clé suivante » in its inspector: `KEY_EASES`, smootherstep when absent; linear in distance and pitch, heading
+  `ease`, « Vers l'image clé suivante » in its inspector, disabled on the last key: `KEY_EASES`, smootherstep when absent; linear in distance and pitch, heading
   the shortest way, aim shift linear: `keyedCamera` gives the same blend of the first three for « Cadrer la caméra
   pendant cet élément »), raised above the ground (`keepAboveGround`) by a share 4u(1 − u) that is 0 at the keys and
   while a 'fixe' key holds its view (`keyFreedom`); before
@@ -315,7 +315,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   « Ajouter un changement de marqueur » button. `seekKeyframe` puts the film time exactly on the key
   (`adjacentKey`, one under the playhead skipped) and moves the inspector to it when it showed a keyframe. Lanes "Plans" (shots; opening, flyover with profile, closing;
   "aucune" (none) = selectable dotted stub; the stops (window of each stop, entry and exit included; dotted while they are
-  generated) and the nights are blocks over the flyover bar (`holdBlocks`), each shown once; keyframes are small diamonds (◆) where the marker passes,
+  generated) and the nights are blocks over the flyover bar (`holdBlocks`), each shown once; keyframes are small diamonds (◆; a square, `KEY_SQUARE`, for a 'fixe' one; the name of a key says its type when it is not the default) where the marker passes,
   selectable, focusable and draggable; a click without dragging (a tap on a phone) also seeks to it), "Textes" (texts), "Médias" (media; photos and videos, with their thumbnail; a
   video also carries a small camera icon). "Vitesse" (speed) lane under "Plans": one block per section, from its entry to
   its exit in film time, label "×2" (solid frame if sped up, dotted if slowed down); the « + » of its header

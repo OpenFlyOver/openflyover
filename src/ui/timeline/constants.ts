@@ -123,10 +123,11 @@ export const FLAG =
   'pointer-events-none absolute z-1 rounded-[4px] bg-chrome-raised px-1.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-white shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent-light)_55%,transparent)]'
 /** The stem of a flag, its own element under every flag (`FLAG` is z-1): a higher flag's stem never crosses a lower flag's name. */
 export const STEM = 'pointer-events-none absolute w-0.5 bg-accent-light'
-/** Keys: a diamond on its lane (a dot for the marker keys, in the colour of the marker from there on); a larger target on touch. */
+/** Keys: a diamond on its lane, a square when it is held up to the next key ('fixe'), a dot for the marker keys in the colour of the marker from there on; a larger target on touch. */
 export const KEY =
   "absolute top-1/2 z-1 -mt-1.5 -ml-1.5 size-2.5 cursor-grab border before:absolute before:-inset-2 before:content-[''] touch:-mt-[9px] touch:-ml-[9px] touch:size-4"
-export const KEY_DIAMOND = `${KEY} rotate-45 border-chrome bg-glacier aria-pressed:bg-white`
+export const KEY_SQUARE = `${KEY} border-chrome bg-glacier aria-pressed:bg-white`
+export const KEY_DIAMOND = `${KEY_SQUARE} rotate-45`
 export const KEY_DOT = `${KEY} rounded-full border-white bg-[var(--key-color,var(--color-amber-light))] aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-white`
 /** The playhead: a white line across the lanes, a round cap in the accent (`before:`) on its top edge. */
 export const PLAYHEAD =

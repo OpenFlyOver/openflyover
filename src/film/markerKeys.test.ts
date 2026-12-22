@@ -83,6 +83,21 @@ describe('markerAt', () => {
     expect(markerAt(f, DEFAULT_MARKER, 1000, 0).to.kind).toBe('figurine')
   })
 
+  it('a key with the cut changes the look at once, at the key: no cross-fade before nor after it', () => {
+    const own = film([key('marker-1', 1000, 'figurine'), { ...key('marker-2', 2000, 'image'), cut: true }, key('marker-3', 3000, 'boule')])
+    expect(markerAt(own, DEFAULT_MARKER, 1999.9, FADE)).toMatchObject({ to: { kind: 'figurine' }, mix: 1 })
+    // the playhead put on the key falls short of it by a rounding
+    for (const m of [2000 - 1e-9, 2000, 2050])
+      expect(markerAt(own, DEFAULT_MARKER, m, FADE)).toMatchObject({ from: { kind: 'image' }, to: { kind: 'image' }, mix: 1 })
+    // the key after it keeps its own cross-fade
+    expect(markerAt(own, DEFAULT_MARKER, 3000, FADE)).toMatchObject({ from: { kind: 'image' }, to: { kind: 'boule' } })
+    expect(markerAt(own, DEFAULT_MARKER, 3000, FADE).mix).toBeCloseTo(0.5, 9)
+    // the first key: the settings up to it; at the start, its look from the first frame
+    const first = film([{ ...key('marker-1', 1000, 'figurine'), cut: true }])
+    expect(markerAt(first, DEFAULT_MARKER, 999, FADE).to).toBe(DEFAULT_MARKER)
+    expect(markerAt(film([{ ...key('marker-1', 0, 'figurine'), cut: true }]), DEFAULT_MARKER, 0, FADE)).toMatchObject({ to: { kind: 'figurine' }, mix: 1 })
+  })
+
   it('fade length: MARKER_FADE_S of film at the average pace of the flight', () => {
     expect(markerFadeM(12_000, 60)).toBeCloseTo(12_000 * (MARKER_FADE_S / 60), 9)
     expect(markerFadeM(12_000, 0)).toBe(0)
