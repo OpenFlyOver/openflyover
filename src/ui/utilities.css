@@ -157,6 +157,13 @@
   @variant phone-landscape {
     @apply h-[2.875rem];
   }
+
+  /* a phone: no pill while the sheet of the tab is closed */
+  @variant phone-any {
+    [data-collapsed] &[aria-selected='true'] {
+      @apply bg-transparent text-glacier;
+    }
+  }
 }
 
 @utility rail-label {
