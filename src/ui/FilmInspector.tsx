@@ -188,6 +188,23 @@ const TRANSITION_HINTS: Record<ShotTransition, string> = {
     return t('inspector.shot.transitionHint.fondu-blanc')
   },
 }
+const EASE_HINTS: Record<KeyEase, string> = {
+  get douce() {
+    return t('inspector.field.easeHint.douce')
+  },
+  get reguliere() {
+    return t('inspector.field.easeHint.reguliere')
+  },
+  get 'depart-doux'() {
+    return t('inspector.field.easeHint.depart-doux')
+  },
+  get 'arrivee-douce'() {
+    return t('inspector.field.easeHint.arrivee-douce')
+  },
+  get fixe() {
+    return t('inspector.field.easeHint.fixe')
+  },
+}
 
 /** Titled group of fields of a shot (« Lieu », « Durées », « Cadrage » of a 'situation' shot; « Soleil »). */
 function InspectorGroup({ title, children }: { title: string; children: ReactNode }) {
@@ -494,8 +511,8 @@ export function FilmInspector() {
     </div>
   )
 
-  /** « Vers l'image clé suivante » of a camera or parameter key */
-  const easeSelect = (ease: KeyEase | undefined, set: (ease: KeyEase | undefined) => void) => (
+  /** « Vers l'image clé suivante » of a camera or parameter key; off on the `last` one, which leads to no other */
+  const easeSelect = (ease: KeyEase | undefined, last: boolean, set: (ease: KeyEase | undefined) => void) => (
     <div className={FIELD}>
       <label className="type-label" htmlFor={`${id}-ease`}>
         {t('inspector.field.ease')}
@@ -503,13 +520,14 @@ export function FilmInspector() {
       <Select
         id={`${id}-ease`}
         value={ease ?? 'douce'}
+        disabled={last}
         aria-describedby={`${id}-ease-hint`}
         options={KEY_EASES.map((value) => ({ value, label: KEY_EASE_LABELS[value] }))}
         // the default is not written: a film without the choice stays as it was saved
         onChange={(next) => set(next === 'douce' ? undefined : next)}
       />
       <p id={`${id}-ease-hint`} className={HINT}>
-        {t('inspector.field.easeHint')}
+        {last ? t('inspector.field.easeLast') : EASE_HINTS[ease ?? 'douce']}
       </p>
     </div>
   )
@@ -894,8 +912,7 @@ export function FilmInspector() {
             set({ headingOffsetDeg }),
           )}
           {number('at', t('inspector.field.kmAt'), km(cameraKey.atM), 0, km(lengthM), (v) => set({ atM: Math.min(v * 1000, lengthM) }))}
-          {/* the way to the next key: the last one has none */}
-          {clock.cameraKeys[clock.cameraKeys.length - 1] !== cameraKey && easeSelect(cameraKey.ease, (ease) => set({ ease }))}
+          {easeSelect(cameraKey.ease, clock.cameraKeys.at(-1) === cameraKey, (ease) => set({ ease }))}
           <p className={HINT}>{t('inspector.camKey.hint', { distance: formatDistance(cameraKey.atM), time: formatFilmTime(cameraKey.timeS) })}</p>
         </>
       )
@@ -923,8 +940,7 @@ export function FilmInspector() {
           </div>
           {range('value', t('inspector.paramKey.value'), paramKey.value, spec, spec.format, (value) => set({ value }))}
           {number('at', t('inspector.field.kmAt'), km(paramKey.atM), 0, km(lengthM), (v) => set({ atM: Math.min(v * 1000, lengthM) }))}
-          {/* the last key of this parameter leads to no other one */}
-          {keysOfParam(clock.paramKeys, paramKey.param).at(-1) !== paramKey && easeSelect(paramKey.ease, (ease) => set({ ease }))}
+          {easeSelect(paramKey.ease, keysOfParam(clock.paramKeys, paramKey.param).at(-1) === paramKey, (ease) => set({ ease }))}
           <p className={HINT}>
             {t('inspector.paramKey.hint', {
               distance: formatDistance(paramKey.atM),
@@ -940,7 +956,7 @@ export function FilmInspector() {
         </>
       )
     } else if (markerKey) {
-      title = t('timeline.lane.marker')
+      title = t('inspector.paramKey.title', { label: t('timeline.lane.marker') })
       const set = (patch: Parameters<typeof updateMarkerKey>[2]) => change((f) => updateMarkerKey(f, item, patch), false)
       /** a picture of its own for this look: kept in the project's media table, by id */
       const choosePicture = async () => {
@@ -1087,6 +1103,23 @@ export function FilmInspector() {
             </Button>
           </div>
           {number('at', t('inspector.field.kmAt'), km(markerKey.atM), 0, km(lengthM), (v) => set({ atM: Math.min(v * 1000, lengthM) }))}
+          <div className={FIELD}>
+            <span id={`${id}-marker-entrance`} className="type-label">
+              {t('inspector.markerKey.entrance')}
+            </span>
+            <RadioGroup
+              aria-labelledby={`${id}-marker-entrance`}
+              aria-describedby={`${id}-marker-entrance-hint`}
+              value={markerKey.cut ? 'cut' : 'fade'}
+              onChange={(entrance) => set({ cut: entrance === 'cut' || undefined })}
+            >
+              <Radio value="fade">{t('inspector.markerKey.fade')}</Radio>
+              <Radio value="cut">{t('inspector.markerKey.cut')}</Radio>
+            </RadioGroup>
+            <p id={`${id}-marker-entrance-hint`} className={HINT}>
+              {markerKey.cut ? t('inspector.markerKey.cutHint') : t('inspector.markerKey.fadeHint')}
+            </p>
+          </div>
           <p className={HINT}>
             {markerKey.kind === 'figurine' && marker.model3d
               ? t('inspector.markerKey.hint3d', { distance: formatDistance(markerKey.atM), time: formatFilmTime(markerKey.timeS) })

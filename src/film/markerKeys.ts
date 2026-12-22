@@ -32,6 +32,8 @@ export interface FilmMarkerKey {
   ballStyle?: MarkerBallStyle
   shape?: MarkerShape
   animated?: boolean
+  /** the look changes at once at the key, without the cross-fade (« Apparition » › « Coupe »); none: the cross-fade */
+  cut?: true
 }
 
 /** What a key holds as its look: a key is added with the one in effect, so adding it changes nothing on screen. */
@@ -77,7 +79,7 @@ export function sortedMarkerKeys(keys: readonly FilmMarkerKey[]): FilmMarkerKey[
 
 const isOptionalColor = (color: unknown) => color === undefined || color === '' || isHexColor(color)
 
-/** Shape, figure, picture, colours and size of a loaded key (the id and the place are checked by the film). */
+/** Shape, figure, picture, colours, size and cut of a loaded key (the id and the place are checked by the film). */
 export function isValidMarkerLook(key: Record<string, unknown>): boolean {
   return (
     oneOf(MARKER_KINDS, key.kind) &&
@@ -88,7 +90,8 @@ export function isValidMarkerLook(key: Record<string, unknown>): boolean {
     (key.size === undefined || inRange(key.size, MARKER_SIZE_RANGE)) &&
     (key.ballStyle === undefined || oneOf(MARKER_BALL_STYLES, key.ballStyle)) &&
     (key.shape === undefined || oneOf(MARKER_SHAPES, key.shape)) &&
-    (key.animated === undefined || typeof key.animated === 'boolean')
+    (key.animated === undefined || typeof key.animated === 'boolean') &&
+    (key.cut === undefined || key.cut === true)
   )
 }
 
@@ -118,10 +121,13 @@ export function withKey(base: MarkerSettings, key: FilmMarkerKey, imageOf: (id: 
   }
 }
 
+/** The playhead put on a key may fall short of it by a rounding: a cut shows from this much before the key (metres). */
+const CUT_TOLERANCE_M = 1e-3
+
 /**
  * The marker at `atM` metres: the look of the last key whose cross-fade (`fadeM` metres centred on the key, from the
  * start of the track at the earliest) has begun, fading in from the look before it (the previous key's, or `base`
- * before the first one) by smootherstep. `imageOf` gives the data URL of a media id ('' when unknown). Without a key
+ * before the first one) by smootherstep; a key with `cut` has no cross-fade and shows its look from the key on. `imageOf` gives the data URL of a media id ('' when unknown). Without a key
  * (or before the first), `base` itself.
  */
 export function markerAt(
@@ -132,12 +138,12 @@ export function markerAt(
   imageOf: (id: string) => string = () => '',
 ): MarkerBlend {
   const keys = sortedMarkerKeys(film.markerKeys)
-  const start = (k: FilmMarkerKey) => Math.max(0, k.atM - fadeM / 2)
+  const start = (k: FilmMarkerKey) => (k.cut ? k.atM - CUT_TOLERANCE_M : Math.max(0, k.atM - fadeM / 2))
   let i = keys.length - 1
   while (i >= 0 && start(keys[i]) > atM) i--
   if (i < 0) return { from: base, to: base, mix: 1 }
   const to = withKey(base, keys[i], imageOf)
-  const mix = fadeM > 0 ? smootherstep((atM - start(keys[i])) / fadeM) : 1
+  const mix = fadeM > 0 && !keys[i].cut ? smootherstep((atM - start(keys[i])) / fadeM) : 1
   if (mix >= 1) return { from: to, to, mix: 1 }
   return { from: i > 0 ? withKey(base, keys[i - 1], imageOf) : base, to, mix }
 }

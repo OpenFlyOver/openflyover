@@ -841,6 +841,8 @@ describe('camera keys', () => {
     expect(keyEase('depart-doux', 0.25)).toBeLessThan(0.25)
     expect(keyEase('arrivee-douce', 0.25)).toBeGreaterThan(0.25)
     expect(keyEase('fixe', 0.99)).toBe(0)
+    // the playhead on the next key, a rounding error short of it, shows that key
+    expect(keyEase('fixe', 1 - 1e-12)).toBe(1)
   })
 
   it('the curve is the one of the key the camera leaves, in the settings and in the pose', () => {

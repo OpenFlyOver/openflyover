@@ -6,7 +6,8 @@
 import type { CardId } from '../../film/cards'
 import { buildFilmClock, junctionInputsFor } from '../../film/clock'
 import type { FilmClock, FilmClockFor, FilmClockInput } from '../../film/clock'
-import type { Film } from '../../film/model'
+import { KEY_EASE_LABELS } from '../../film/model'
+import type { Film, KeyEase } from '../../film/model'
 import type { DragContext, Grip, TimelineItem } from '../../film/timeline'
 import type { ElevationProfile } from '../../flyover/path'
 import type { OverlaySettings } from '../../overlay/settings'
@@ -51,6 +52,9 @@ export interface EdgeScroll {
   /** fraction of a pixel not scrolled yet (the browser rounds `scrollLeft`) */
   carry: number
 }
+
+/** What the name of a key on the timeline says of its way to the next one: nothing for the default one. */
+export const easeSuffix = (ease: KeyEase | undefined) => (ease && ease !== 'douce' ? ` · ${KEY_EASE_LABELS[ease]}` : '')
 
 /** Clock of `film`, a retouch of the film of `source` whose clock input is `input` (same track, pacing and landmarks). */
 export const clockOfFilm = (source: FilmClockFor, input: FilmClockInput, film: Film) =>
