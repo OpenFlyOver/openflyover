@@ -91,8 +91,14 @@ export function sectionMatch(title: MessageKey, mode: UiMode): SectionMatch | un
 /**
  * The sections of the `tabs` that match `query`: every word of the query must be in the title or in the name of the tab; best
  * matches first, then the order of the panels. An empty query lists every section, the ones the `mode` hides too.
+ * `settingsOf` gives the names of the settings of a section (`sectionSettings`): « halo » finds « Style de la trace ».
  */
-export function searchSections(query: string, tabs: readonly ShellTab[], mode: UiMode = 'expert'): SectionMatch[] {
+export function searchSections(
+  query: string,
+  tabs: readonly ShellTab[],
+  mode: UiMode = 'expert',
+  settingsOf: (title: string) => string = () => '',
+): SectionMatch[] {
   const words = foldText(query).split(/\s+/).filter(Boolean)
   const found: { match: SectionMatch; score: number; order: number }[] = []
   SECTIONS.forEach((entry, order) => {
@@ -100,7 +106,7 @@ export function searchSections(query: string, tabs: readonly ShellTab[], mode: U
     const match = toMatch(entry, mode)
     const folded = foldText(match.title)
     const foldedTab = foldText(match.tabLabel)
-    const foldedAlso = foldText((entry.also ?? []).map((key) => t(key)).join(' '))
+    const foldedAlso = foldText(`${(entry.also ?? []).map((key) => t(key)).join(' ')} ${settingsOf(match.title)}`.trim())
     let score = 0
     for (const word of words) {
       const own = rank(folded, word)
@@ -115,6 +121,15 @@ export function searchSections(query: string, tabs: readonly ShellTab[], mode: U
     found.push({ match, score, order })
   })
   return found.sort((a, b) => a.score - b.score || a.order - b.order).map((f) => f.match)
+}
+
+/**
+ * The names of the settings that the section titled `title` shows, read from the screen: every panel is mounted, so the
+ * search follows the panels without a list to keep up to date. Empty for a section that the mode hides.
+ */
+export function sectionSettings(title: string): string {
+  const section = Array.from(document.querySelectorAll<HTMLElement>('details[data-panel-section]')).find((d) => d.dataset.panelSection === title)
+  return section ? Array.from(section.querySelectorAll('label, .type-label'), (label) => label.textContent ?? '').join(' ') : ''
 }
 
 /** The section titled `title` is on the screen: a section a mode hides is not drawn (unless one of its settings is modified). */

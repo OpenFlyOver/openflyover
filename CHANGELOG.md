@@ -14,6 +14,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **The back button of a phone closes what is open** (a panel, the export drawer, the inspector, a selection) instead of leaving the app; during an export it does nothing.
 - **A larger preview while a panel is open on a phone**: a panel takes 42 % of the screen instead of half.
 - **A calmer first film on a phone**: in « Débutant » the message « Film automatique… » no longer shows over the preview, « Mon film » and the tour being there already.
+- **« Rechercher un réglage » finds the settings**: « halo » leads to « Style de la trace », « vignettage » to « Couleurs ». The search knew the titles of the sections only.
 
 ## 1.4.0 (December 2026)
 
