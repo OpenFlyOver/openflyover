@@ -27,6 +27,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   above it.
 - **The button that removes the play area is a ✕**, where it was a filled circular arrow.
 - **Escape closes « Rechercher un réglage »** while its field has the focus.
+- **I, O and Shift+X do nothing in « Débutant »**: they set a play area that nothing showed.
 
 ## 1.5.0 (December 2026)
 
