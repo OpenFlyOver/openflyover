@@ -29,6 +29,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Escape closes « Rechercher un réglage »** while its field has the focus.
 - **I, O and Shift+X do nothing in « Débutant »**: they set a play area that nothing showed.
 - **◇ is on the « Vitesse » lane before its first keyframe**, next to its « + ».
+- **« Ouverture » and « Clôture » lose their greyed « Supprimer »** (each part has its own remove button), and « Transition »
+  is no longer under the « Soleil » heading.
 
 ## 1.5.0 (December 2026)
 
