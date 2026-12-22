@@ -23,6 +23,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   keyframes of the film; « Modèle du nom de fichier » is now near the export button.
 - **The format of the film (16:9, 9:16…) has one name, « Format »**, in the top bar, the export panel and « Mon film »; the
   group of the export panel that also holds the size and the frame rate is now « Image ».
+- **« Remettre tout le film à zéro »** replaces the bare ↺ of « Options du film », which read as the reset of the two boxes
+  above it.
 
 ## 1.5.0 (December 2026)
 

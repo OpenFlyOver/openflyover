@@ -11,6 +11,9 @@ const messages: Messages['timeline'] = {
   'options.autoStopsPlaces': 'También en los lugares atravesados',
   'options.autoStopsHint':
     'En los puertos, cimas y récords más destacados, como mucho una parada cada 15 s de película: las referencias cercanas hacen una sola.',
+  'options.reset': 'Restablecer toda la película',
+  'options.resetTip':
+    'Quita las paradas, los textos, los medios, la música y los fotogramas clave, y restablece los ajustes de la película (Ctrl+Z para deshacer).',
   'options.autoStopsReplaced': {
     one: '{count} parada hecha a mano sustituida por las paradas automáticas (Ctrl+Z para recuperarla).',
     other: '{count} paradas hechas a mano sustituidas por las paradas automáticas (Ctrl+Z para recuperarlas).',

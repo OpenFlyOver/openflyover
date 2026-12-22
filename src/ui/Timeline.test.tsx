@@ -444,6 +444,12 @@ describe('Timeline', () => {
       expect(useAppStore.getState().settings.film.autoStopsPlaces).toBeUndefined()
       await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, autoStops: false }))
       expect(box('Aussi aux lieux traversés').disabled).toBe(true)
+      // the reset of the whole film is a named button, only while there is something to reset
+      const reset = () => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Remettre tout le film à zéro')
+      expect(reset()).toBeUndefined()
+      await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, stops: [{ id: 'stop-1', atM: 500, durationS: 3 }] } as never))
+      await act(async () => reset()!.click())
+      expect(useAppStore.getState().settings.film.stops).toEqual([])
       act(() => root.unmount())
     })
 
