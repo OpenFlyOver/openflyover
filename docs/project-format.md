@@ -116,7 +116,11 @@ complete it in its `SETTING_UPGRADES` function (see the recipe "Add a setting, e
 [developer handbook](handbook/index.html)). A new version is for a change that older files cannot answer with a default:
 a key renamed or removed, a unit changed, a meaning changed.
 
-Then, in the same pull request:
+A new choice in an existing list needs none either, since every older file stays valid: the stop camera `sommet` and its
+`turnDeg` were added this way. The other direction is not promised: a version that does not know the choice finds the film
+invalid, and opens the project with the default film and the usual warning.
+
+Then, for a new version, in the same pull request:
 
 1. **Bump** `PROJECT_VERSION` in `src/project/document.ts`.
 2. **Write the migration** `MIGRATIONS[n - 1]` from version n - 1 to n, a pure function of the raw document, with a

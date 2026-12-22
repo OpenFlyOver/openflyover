@@ -115,10 +115,11 @@ All sources are open and keyless; the code declares them in `src/terrain/sources
 | basemap.at, GSI Japan, USGS The National Map | aerial photos of Austria, Japan, the United States | CC BY 4.0 (credit "Datenquelle: basemap.at"), Public Data License 1.0 (credit GSI), public domain (credit USGS) |
 | OpenTopoMap | world topographic map | CC BY-SA |
 | Open-Meteo | historical weather and forecast | CC BY 4.0, **non-commercial** API |
-| OpenStreetMap (Overpass, Nominatim) | landmarks, water bodies, the region | ODbL |
+| IGN BD TOPO | summits on the horizon, in France | Etalab 2.0 open licence, credit IGN |
+| OpenStreetMap (Overpass, Nominatim) | landmarks, summits on the horizon, water bodies, the region | ODbL |
 
 The track itself is never sent: services only receive the tile area, a few points rounded to 1 km for the weather and
-the rectangle around the track for landmarks. Displayed attributions, offline-pack rules, request limits and the
+the rectangle around the track, or a stop, for landmarks. Displayed attributions, offline-pack rules, request limits and the
 verification log: [`docs/sources.md`](docs/sources.md).
 
 **Exported videos contain map data under its own license, so you must credit these sources when you distribute a

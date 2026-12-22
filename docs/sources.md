@@ -24,8 +24,9 @@ sources were checked.
 | USGS The National Map | aerial photos of the United States | `basemap.nationalmap.gov` | "USDA, USGS The National Map: Orthoimagery" |
 | OpenTopoMap | world topographic map | `tile.opentopomap.org` | "Données : © contributeurs OpenStreetMap, SRTM \| Rendu : © OpenTopoMap (CC BY-SA)" |
 | Open-Meteo | historical weather, forecast for an upcoming outing | `archive-api.open-meteo.com`, `api.open-meteo.com` | "Données météo : Open-Meteo.com (CC BY 4.0)" |
-| OpenStreetMap (Overpass API) | landmarks, water (the sea, lakes, rivers and streams, reflective) | `overpass-api.de`, fallback `maps.mail.ru` | "© contributeurs OpenStreetMap (ODbL)" |
-| OpenStreetMap (Nominatim) | the region highlighted by a « Situation » shot | `nominatim.openstreetmap.org`, fallback Overpass | "© contributeurs OpenStreetMap (ODbL)" |
+| OpenStreetMap (Overpass API) | landmarks, summits on the horizon, water (the sea, lakes, rivers and streams, reflective) | `overpass-api.de`, fallback `maps.mail.ru` | "© contributeurs OpenStreetMap (ODbL)" |
+| OpenStreetMap (Nominatim) | the region highlighted by a « Situation » shot; summits on the horizon of a « Vue du sommet » stop | `nominatim.openstreetmap.org`, fallback Overpass | "© contributeurs OpenStreetMap (ODbL)" |
+| IGN Géoplateforme, BD TOPO (WFS) | summits on the horizon of a « Vue du sommet » stop, in France | `data.geopf.fr/wfs/ows` (`BDTOPO_V3:detail_orographique`) | "Sommets lointains : © IGN (BD TOPO, licence ouverte Etalab 2.0)" |
 | IGN Géoplateforme, route service | route drawn by hand along the paths, walkers in France | `data.geopf.fr/navigation/itineraire` (`bdtopo-pgr`, pedestrian) | "Sentiers : IGN (BD TOPO) en France, OpenStreetMap ailleurs." |
 | OpenStreetMap routing (FOSSGIS OSRM) | route drawn by hand along the paths: bikes, and walkers outside the IGN's coverage | `routing.openstreetmap.de/routed-foot`, `routed-bike` | same line; one request per leg and per click, sent one at a time and at least one second apart (`pacedFetchJson`; the policy asks for at most one per second); a 429 leaves the leg straight, the other service is not asked in its place |
 
@@ -619,6 +620,20 @@ non-commercial). Same parameters as the archive (`start_date` / `end_date`, seve
 `timeformat=unixtime`), same 13 hourly variables and same response shape (24 hours per day from 0:00 UTC). Range: from
 92 days back to today + 15 days (on 8 October: `2026-10-23` → 200, `2026-10-24` → 400 "out of allowed range from
 2026-07-07 to 2026-10-23"). Kept 3 h at most, in memory only (the forecast changes several times a day).
+
+## Summits on the horizon — IGN, Overpass, Nominatim (2026-12-22)
+
+One request each per « Vue du sommet » stop, a box of 40 km around it, cached 30 days. Code: `src/osm/skyline.ts`; why three:
+`docs/architecture/data.md`, "Summits on the horizon". Checked around 42.64° N, 1.89° E (Ariège, near Andorra and Spain):
+
+| Item checked | Result |
+|---|---|
+| IGN WFS, importance 1 to 3 | 200 in about 1 s, about 150 names, no elevation; free, no key, Etalab 2.0 |
+| Overpass, `overpass-api.de` | connection reset at each try from the test machine |
+| Overpass, `maps.mail.ru` | 200 in about 10 s (1986 named peaks with an elevation, 120 with a prominence), 504 at several tries |
+| Nominatim, `q=[natural=peak]`, `viewbox`, `bounded=1` | 200 in about 1 s, 50 peaks at most, in no order of importance |
+
+Nominatim's terms (next section) are kept: one request per stop place, one after the other.
 
 ## OpenStreetMap region — Nominatim (2026-12-21)
 

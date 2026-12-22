@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **A stop can show the view from the summit**: with the stop camera « Vue du sommet », the camera comes down above the
+  point, looks around the horizon, all of it or half, with the names of the summits up to 40 km away, then resumes the flight.
+
 ## 1.5.0 (December 2026)
 
 - **A KMZ file that lies about its size is refused early**: the KML inside is read up to 64 MB and no further, where a

@@ -359,6 +359,24 @@ it, know at what time you will pass each point, where the sun will be and what t
   completed on load (`withLandmarkDefaults`); ids that are not strings invalidate the setting.
   Projects saved without `places` get every size (`withLandmarkDefaults`); a saved `kinds.place` is kept.
 
+## Summits on the horizon
+
+The landmarks stop at 3 km from the track. For a « Vue du sommet » stop, `src/osm/skyline.ts` adds the summits within
+`SKYLINE_RADIUS_M` (40 km); a film without such a stop, or with « Repères » off, sends nothing.
+
+- **Three requests per stop place**, in parallel: IGN (`BDTOPO_V3:detail_orographique`, summits and peaks of importance 1 to
+  3; only where `ignCovers`), Overpass (named peaks with an elevation, in the landmarks' queue) and Nominatim (50 peaks at
+  most, in about a second). Each answer shows as it arrives; Nominatim's fill in until Overpass answers, or stand in for it when it fails.
+  The place is rounded to 0.01° (about 1 km) and the answers cached 30 days with the landmarks', so a film replays with
+  the same names. Like the landmarks, they are not stored in the project.
+- **Selection** (`selectSummits`, pure): an IGN summit found in OpenStreetMap (same name within 1 km, or any within 300 m) keeps
+  the latter's position and elevation and gives it its importance; then sorted by elevation + prominence + a bonus for the IGN's importance
+  − 25 m per kilometre away, one per 300 m, `MAX_SKYLINE_SUMMITS` (60) at most. Those behind the relief are hidden by the labels, frame by
+  frame, not here: the relief is not loaded yet when the answers arrive.
+- **State**: `useSkylineStore`, driven by `syncSkylines` from `Labels` (debounced; again at each automatic retry). A failure shows
+  in the « Repères » chip of the status bar; the names already there stay. The export and the render queue wait or hold as they do
+  for the landmarks and the region (`holdSkylines`, `loadTrackData`).
+
 ## Points of interest
 
 - **Use**: name a place that OpenStreetMap does not know or that matters to you ("Pique-nique" (picnic), "Le chalet de
