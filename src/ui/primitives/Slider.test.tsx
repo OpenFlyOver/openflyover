@@ -121,3 +121,45 @@ describe('Slider: a finger on the rail, beside the thumb', () => {
     expect(await press(45)).toEqual([])
   })
 })
+
+describe('Slider: the written value is clicked to type one', () => {
+  const mount = async (props: { min: number; max: number; step: number; value: number; format: (v: number) => string }) => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    const changes: number[] = []
+    await act(async () => root.render(<Slider aria-label="Réglage" {...props} onChange={(v) => changes.push(v)} />))
+    const type = async (text: string) => {
+      await act(async () => host.querySelector('output')!.click())
+      const input = host.querySelector<HTMLInputElement>('input:not([type=range])')
+      if (!input) return false
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, text)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+      await act(async () => void input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+      return true
+    }
+    return { changes, type, unmount: () => act(() => root.unmount()) }
+  }
+
+  it('takes a typed number, on a step and inside the range', async () => {
+    const { changes, type, unmount } = await mount({ min: 1, max: 12, step: 0.5, value: 4, format: (v) => `${v} px` })
+    await type('7,3')
+    await type('99')
+    expect(changes).toEqual([7.5, 12])
+    await unmount()
+  })
+
+  it('reads a share written in %', async () => {
+    const { changes, type, unmount } = await mount({ min: 0, max: 1, step: 0.01, value: 0.3, format: (v) => `${Math.round(v * 100)} %` })
+    await type('45')
+    expect(changes).toEqual([0.45])
+    await unmount()
+  })
+
+  it('leaves a text that is not the value as it is (« ×2 »)', async () => {
+    const { type, unmount } = await mount({ min: -2, max: 2, step: 0.01, value: 1, format: (v) => `×${2 ** v}` })
+    expect(await type('3')).toBe(false)
+    await unmount()
+  })
+})

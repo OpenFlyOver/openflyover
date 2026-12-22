@@ -5,7 +5,7 @@
  * files directly inside it (one film per track, `pickReadableFolder`).
  */
 import { openWritablePath } from './desktop'
-import { fileNameOf } from './platform'
+import { fileNameOf, joinPath } from './platform'
 import type { Capabilities, WritableFile } from './platform'
 import { writableOf } from './web'
 import { t } from '../i18n'
@@ -28,12 +28,6 @@ type DirectoryPicker = (options: {
 /** A folder can be picked here: the desktop app, or a browser with `showDirectoryPicker`. */
 export function canPickFolder(capabilities: Pick<Capabilities, 'isDesktop'>, scope: object = globalThis): boolean {
   return capabilities.isDesktop || typeof (scope as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function'
-}
-
-/** `dir` + `name` with the separator `dir` already uses (Windows dialogs return backslashes). */
-export function joinPath(dir: string, name: string): string {
-  const separator = dir.includes('\\') && !dir.includes('/') ? '\\' : '/'
-  return /[\\/]$/.test(dir) ? `${dir}${name}` : `${dir}${separator}${name}`
 }
 
 /** Desktop: the folder at `dir` (in the fs scope: picked in a dialog, or given on the command line). */

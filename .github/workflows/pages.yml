@@ -25,9 +25,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # master can hold a merge that was green on a branch behind it, or a direct push: the site is not published
+      # with a failing test (the build below checks the types)
+      - run: npm test
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          # the Content-Security-Policy of the page, as a <meta> (siteCsp in vite.config.ts)
+          SITE_CSP: 1
       # the user guide in each language next to the site (« Premiers pas » on the home screen opens the one of the
       # interface): its links to the repository's Markdown point to GitHub
       - name: User guide

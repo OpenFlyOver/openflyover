@@ -323,6 +323,8 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
     // Volunteer server: usage in apps is welcome as long as it is not overloaded (no bulk download).
     urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
     subdomains: ['a', 'b', 'c'],
+    // 2 to each of the three names, 6 in all: without a limit each name took 12 requests at once, 36 to a volunteer server
+    maxRequests: 2,
     minZoom: 0,
     maxZoom: 17,
     tileSize: 256,
@@ -409,7 +411,9 @@ export function hostOf(url: string): string {
  */
 export function maxRequestsFor(url: string, extra: readonly TileSourceBase[] = []): number {
   const host = hostOf(url)
-  const source = [...extra, ...TERRAIN_SOURCES, ...IMAGERY_SOURCES].find((s) => s.maxRequests !== undefined && hostOf(s.urlTemplate) === host)
+  // a source with `subdomains` has one server per name, each with the limit
+  const hostsOf = (s: TileSourceBase) => (s.subdomains ?? ['']).map((name) => hostOf(s.urlTemplate.replace('{s}', name)))
+  const source = [...extra, ...TERRAIN_SOURCES, ...IMAGERY_SOURCES].find((s) => s.maxRequests !== undefined && hostsOf(s).includes(host))
   return source?.maxRequests ?? Infinity
 }
 

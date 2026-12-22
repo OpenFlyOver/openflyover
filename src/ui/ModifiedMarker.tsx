@@ -1,6 +1,6 @@
 import { t, useT } from '../i18n'
 import { modifiedSettings } from '../project/apply'
-import { resetSettings } from '../project/history'
+import { resetSettings } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
 import { Icon } from './icons'

@@ -370,8 +370,8 @@ describe('phonePreviewHeight', () => {
   })
 
   it('leaves the preview what a half sheet over the timeline leaves it, never under 27 % of the screen', () => {
-    expect(phonePreviewHeight(390, 664, true)).toBe(179)
-    expect(phonePreviewHeight(390, 844, true)).toBe(250)
+    expect(phonePreviewHeight(390, 664, true)).toBe(213)
+    expect(phonePreviewHeight(390, 844, true)).toBe(318)
     expect(phonePreviewHeight(390, 500, true)).toBe(135)
   })
 

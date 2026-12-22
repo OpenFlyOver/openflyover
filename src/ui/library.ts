@@ -1,8 +1,9 @@
 /**
  * « Mes projets » on the app side: the list and the entry of the open project (`useLibraryStore`), keeping the open
  * project in the library, and its autosave a few seconds after each change (never during an export): a project with a
- * track gets its entry by itself, and the id of the open entry is remembered to reopen it at the next start. Storage is
- * the platform's `projectLibrary` (src/platform/projectLibrary.ts). Opening an entry goes through `openProject`.
+ * track gets its entry by itself. The app starts on the home screen, which lists the latest entries; an entry opens in
+ * one window at a time (`projectLocks`). Storage is the platform's `projectLibrary` (src/platform/projectLibrary.ts).
+ * Opening an entry goes through `openProject`.
  * Closing the window or tab writes the last change first, and asks when something would be lost (`installCloseGuard`);
  * closing the open project does the same (`projectCloseLoss`, `closeProject` in projectActions.ts).
  */
@@ -12,8 +13,8 @@ import type { Track } from '../core/types'
 import { useMediaStore } from '../film/media'
 import { t } from '../i18n'
 import { getPlatform } from '../platform'
-import type { KeyValueStore, Platform, ProjectEntry, ProjectLibrary, ProjectVersion } from '../platform'
-import { sortProjectEntries } from '../platform/projectLibrary'
+import type { Platform, ProjectEntry, ProjectLibrary, ProjectVersion } from '../platform'
+import { createProjectLocks, sortProjectEntries } from '../platform/projectLibrary'
 import { projectFileName, serializeProjectBlob } from '../project/document'
 import { useAppStore } from '../state/store'
 import type { AppState } from '../state/store'
@@ -24,8 +25,6 @@ import { showToast } from './toast'
 
 /** Wait after the last change before saving the open entry. */
 export const AUTOSAVE_DELAY_MS = 3000
-/** `getPlatform().storage` key of the entry open when the app was last left */
-export const LAST_PROJECT_KEY = 'openflyover.lastProject.v1'
 
 /** "Tour du Mont-Blanc · 42,3 km", "… · 3 traces" when there are several; the track name only when the project has another. */
 export function projectSummary(tracks: readonly Track[], projectName = ''): string {
@@ -121,6 +120,11 @@ let kept: SavedProject | null = null
 let openedCount = 0
 /** the open project's entry was deleted: it gets no new one by itself (« Garder dans Mes projets » still can) */
 let leftOut = false
+/** the entry this window has open is held, so that no other window opens it too */
+const projectLocks = createProjectLocks()
+
+/** true when another window has entry `id` open; false when that cannot be told. */
+export const openElsewhere = (id: string): Promise<boolean> => projectLocks.openElsewhere(id).catch(() => false)
 
 const projectOf = (state: AppState): SavedProject => ({ settings: state.settings, tracks: state.tracks, name: state.projectName })
 
@@ -225,10 +229,17 @@ export async function keepOpenProject(): Promise<void> {
   }
 }
 
-/** The document of `entry` as a file for `openProject`, null (with a toast) when it cannot be read. */
-export async function libraryFile(entry: ProjectEntry): Promise<File | null> {
+/**
+ * The document of `entry` as a file for `openProject`, null (with a toast) when it cannot be read or when another
+ * tab or window has the entry open (`locks`: two windows on one entry would overwrite each other's work).
+ */
+export async function libraryFile(entry: ProjectEntry, locks: Pick<typeof projectLocks, 'openElsewhere'> = projectLocks): Promise<File | null> {
   const library = getPlatform().projectLibrary
   if (!library) return null
+  if (await locks.openElsewhere(entry.id).catch(() => false)) {
+    showToast({ kind: 'info', text: t('project.library.openElsewhere', { name: entry.name }) })
+    return null
+  }
   try {
     return new File([await library.load(entry.id)], projectFileName(entry.name), { type: 'application/json' })
   } catch (err) {
@@ -262,6 +273,7 @@ export async function deleteEntry(entry: ProjectEntry): Promise<void> {
       await flushAutosave()
     }
     await library.remove(entry.id)
+    void getPlatform().projectFiles?.keep(entry.id, null)
     useLibraryStore.setState({ entries: useLibraryStore.getState().entries.filter((e) => e.id !== entry.id) })
     showToast({ kind: 'success', text: t('project.library.removed', { name: entry.name }) })
   } catch (err) {
@@ -285,39 +297,12 @@ export function autosaveWrites(project: SavedProject, id: string | null, written
   return keepNew && project.tracks.length > 0
 }
 
-/** Remember the open entry for the next start (null: none). */
-export function rememberOpenEntry(storage: KeyValueStore, id: string | null): void {
-  if (id === null) storage.remove(LAST_PROJECT_KEY)
-  else storage.set(LAST_PROJECT_KEY, id)
-}
-
-/** The entry open when the app was last left, and its document; null when there is none or it is gone. */
-export async function lastOpenProject(
-  platform: Pick<Platform, 'storage' | 'projectLibrary'> = getPlatform(),
-): Promise<{ entry: ProjectEntry; file: File } | null> {
-  const library = platform.projectLibrary
-  const id = platform.storage.get(LAST_PROJECT_KEY)
-  if (!library || id === null) return null
-  try {
-    const entry = (await library.list()).find((e) => e.id === id)
-    if (!entry) {
-      rememberOpenEntry(platform.storage, null)
-      return null
-    }
-    return { entry, file: new File([await library.load(id)], projectFileName(entry.name), { type: 'application/json' }) }
-  } catch (err) {
-    // unreadable now: kept for the next start
-    console.warn('[projets] dernier projet illisible :', errorMessage(err))
-    return null
-  }
-}
-
 /**
  * Keep the open project in « Mes projets » (its entry made once it has a track), saved a few seconds after each change
- * unless `canSave` says to wait; the open entry is remembered for the next start. Once, by `App`.
+ * unless `canSave` says to wait; the open entry is held for this window (`projectLocks`). Once, by `App`.
  */
 export function installLibraryAutosave(canSave: () => boolean): () => void {
-  const { projectLibrary: library, storage } = getPlatform()
+  const library = getPlatform().projectLibrary
   if (!library) return () => {}
   const saver = createAutosave({
     delayMs: AUTOSAVE_DELAY_MS,
@@ -333,12 +318,20 @@ export function installLibraryAutosave(canSave: () => boolean): () => void {
     const keptOrKeepable = useLibraryStore.getState().currentId !== null || state.tracks.length > 0
     if (keptOrKeepable && isProjectDirty(projectOf(state), projectOf(previous))) saver.changed()
   })
-  const forget = useLibraryStore.subscribe((state, previous) => {
-    if (state.currentId !== previous.currentId) rememberOpenEntry(storage, state.currentId)
+  projectLocks.hold(useLibraryStore.getState().currentId)
+  const unhold = useLibraryStore.subscribe((state) => projectLocks.hold(state.currentId))
+  // A project that gets its entry (a file opened from disk, kept at its first autosave) takes its file with it:
+  // « Enregistrer » writes it again in a later session too. A later save keeps its own place (`writeProject`). Whoever
+  // changes the open entry sets `projectFile` to the file of that same project first (`openProject`).
+  const unkeepEntry = useLibraryStore.subscribe((state, previous) => {
+    const file = useAppStore.getState().projectFile
+    if (state.currentId !== null && state.currentId !== previous.currentId && file !== null) void getPlatform().projectFiles?.keep(state.currentId, file)
   })
   return () => {
     unsubscribe()
-    forget()
+    unhold()
+    unkeepEntry()
+    projectLocks.hold(null)
     saver.cancel()
     if (autosave === saver) autosave = null
   }

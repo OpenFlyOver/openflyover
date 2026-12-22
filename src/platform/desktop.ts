@@ -9,20 +9,21 @@
  * no system title bar (the top bar is it, `windowControls`). « Rechercher
  * une mise à jour » goes through the updater and process plugins, when the build has them (src-tauri/updater.conf.json).
  */
-import { droppedFiles, fileNameOf, keyValueStore, mimeTypeOf, rememberFileTarget, saveFilters } from './platform'
+import { droppedFiles, fileNameOf, joinPath, keyValueStore, mimeTypeOf, rememberFileTarget, saveFilters } from './platform'
 import type {
   Capabilities,
   DocumentOutcome,
   FileFilter,
   FileTarget,
+  KeyValueStore,
   Platform,
+  ProjectFiles,
   SaveDocumentOptions,
   SaveFileOptions,
   SaveOutcome,
   WindowControls,
   WritableFile,
 } from './platform'
-import { joinPath } from './folder'
 import { createDesktopLibraryFiles, createProjectLibrary } from './projectLibrary'
 import { createDesktopTileCache } from './tileCache'
 import { checkOutcome, downloadProgress, failedCheck } from './updater'
@@ -78,14 +79,34 @@ async function saveDocument(produce: () => Promise<Blob>, options: SaveDocumentO
   try {
     await writeFile(path, bytes)
   } catch (error) {
-    // the file is still there (or that cannot be told): a real failure (disk full, access), the project stays as it was
-    if (path !== previous || options.ask || (await exists(path).catch(() => true))) throw error
+    // the file is still there: a real failure (disk full, access), the project stays as it was. Gone, or out of reach
+    // (`exists` fails too: the app no longer has the right to this place): the dialog, as for a first save
+    if (path !== previous || options.ask || (await exists(path).catch(() => false))) throw error
     const chosen = await ask()
     if (!chosen) return { saved: false }
     path = chosen
     await writeFile(path, bytes)
   }
   return { saved: true, fileName: fileNameOf(path), target: desktopTarget(path) }
+}
+
+/**
+ * `projectFiles`: the path, in the storage of the app. The path itself is writable again in a later session because the
+ * app keeps the files picked in its dialogs in its scope (`tauri-plugin-persisted-scope`, lib.rs).
+ */
+const PROJECT_FILE_KEY = 'openflyover.projectFile.'
+function projectFiles(storage: KeyValueStore): ProjectFiles {
+  return {
+    async keep(id, target) {
+      const path = (target as DesktopFileTarget | null)?.path
+      if (path) storage.set(PROJECT_FILE_KEY + id, path)
+      else storage.remove(PROJECT_FILE_KEY + id)
+    },
+    async of(id) {
+      const path = storage.get(PROJECT_FILE_KEY + id)
+      return path ? desktopTarget(path) : null
+    },
+  }
 }
 
 /** Where the last film was saved (its folder), to open the dialog there next time. */
@@ -214,6 +235,7 @@ export function createDesktopPlatform(capabilities: Capabilities): Platform {
       return saveBlob(await (await fetch(url)).blob(), options)
     },
     saveDocument,
+    projectFiles: projectFiles(keyValueStore(globalThis.localStorage ?? null)),
     createWritableFile,
     revealFile,
     droppedFiles,

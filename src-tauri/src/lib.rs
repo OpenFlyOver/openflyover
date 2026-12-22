@@ -17,6 +17,9 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        // after the fs plugin: the files picked in the dialogs stay in its scope from one session to the next, so that
+        // « Enregistrer » writes a project of « Mes projets » to its file again without the dialog (desktop.ts `projectFiles`)
+        .plugin(tauri_plugin_persisted_scope::init())
         .plugin(tauri_plugin_oauth::init())
         .plugin(tauri_plugin_opener::init())
         .manage(video::VideoState::default())

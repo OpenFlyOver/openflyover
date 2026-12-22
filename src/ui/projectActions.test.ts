@@ -3,13 +3,13 @@ import { useMediaStore } from '../film/media'
 import type { MediaAsset } from '../film/media'
 import { buildTrack } from '../import/stats'
 import { rememberFileTarget } from '../platform'
-import type { DocumentOutcome, FileTarget, OpenFilesOptions, ProjectLibrary, SaveDocumentOptions } from '../platform'
+import type { DocumentOutcome, FileTarget, OpenFilesOptions, ProjectFiles, ProjectLibrary, SaveDocumentOptions } from '../platform'
 import { createProjectLibrary } from '../platform/projectLibrary'
 import type { LibraryFiles } from '../platform/projectLibrary'
 import { decodeProjectFile } from '../project/file'
 import { getSettingsHistory } from '../project/history'
 import { DEFAULT_SETTINGS, resetAppStore, useAppStore } from '../state/store'
-import { keepOpenProject, saveOpenVersion, useLibraryStore } from './library'
+import { installLibraryAutosave, keepOpenProject, libraryFile, saveOpenVersion, useLibraryStore } from './library'
 import { resetExportStore, useExportStore } from '../export/store'
 import { useOpenChoiceStore } from './openChoice'
 import type { CloseAnswer } from './projectActions'
@@ -20,6 +20,7 @@ const platform = vi.hoisted(() => ({
   saveDocument: vi.fn<(produce: () => Promise<Blob>, options: SaveDocumentOptions) => Promise<DocumentOutcome>>(),
   openFiles: vi.fn<(options: OpenFilesOptions) => Promise<File[]>>(),
   projectLibrary: null as ProjectLibrary | null,
+  projectFiles: undefined as ProjectFiles | undefined,
 }))
 vi.mock('../platform', async (original) => ({ ...(await original<object>()), getPlatform: () => platform }))
 
@@ -52,7 +53,7 @@ const {
   openFiles,
   openProject,
   removeTrackOrCloseProject,
-  reopenLastProject,
+  openStartupFiles,
   restoreVersion,
   saveProject,
   saveProjectAs,
@@ -241,6 +242,45 @@ describe('openProject', () => {
     await openProject(file, { id: 'p-1', name: 'Mon tour', summary: '', updatedAt: 0, sizeBytes: 0 })
     expect(useAppStore.getState().projectName).toBe('Mon tour')
     expect(useLibraryStore.getState().currentId).toBe('p-1')
+  })
+
+  it('from « Mes projets »: « Enregistrer » writes the file the entry was saved to in an earlier session, without a dialog', async () => {
+    const file = await savedFile()
+    const kept = { fileName: 'Mon tour.opnflvr' }
+    platform.projectFiles = { keep: vi.fn(async () => undefined), of: vi.fn(async (id) => (id === 'p-1' ? kept : null)) }
+    await openProject(file, { id: 'p-1', name: 'Mon tour', summary: '', updatedAt: 0, sizeBytes: 0 })
+    expect(useAppStore.getState().projectFile).toBe(kept)
+    platform.saveDocument.mockResolvedValueOnce({ saved: true, fileName: kept.fileName, target: kept })
+    await saveProject()
+    expect(platform.saveDocument.mock.lastCall![1]).toMatchObject({ target: kept, ask: false })
+    expect(platform.projectFiles.keep).toHaveBeenCalledWith('p-1', kept)
+    // an entry that was never saved to a file has none
+    await openProject(file, { id: 'p-2', name: 'Autre', summary: '', updatedAt: 0, sizeBytes: 0 })
+    expect(useAppStore.getState().projectFile).toBeNull()
+    platform.projectFiles = undefined
+  })
+
+  it('never keeps the file of one project with the entry of another when the open project changes', async () => {
+    const file = await savedFile()
+    const fileOfY = { fileName: 'Y.opnflvr' }
+    const keep = vi.fn<ProjectFiles['keep']>(async () => undefined)
+    platform.projectFiles = { keep, of: vi.fn(async (id) => (id === 'y' ? fileOfY : null)) }
+    platform.projectLibrary = {} as ProjectLibrary
+    const uninstall = installLibraryAutosave(() => false)
+    const entry = (id: string) => ({ id, name: id, summary: '', updatedAt: 0, sizeBytes: 0 })
+    try {
+      await openProject(file, entry('x'))
+      await openProject(file, entry('y'))
+      // then a file from disk: no entry yet, X and Y keep what they had
+      await openProject(file)
+      await openProject(file, entry('x'))
+      expect(keep.mock.calls.filter(([id]) => id === 'x')).toEqual([])
+      expect(keep.mock.calls.every(([id, kept]) => id === 'y' && kept === fileOfY)).toBe(true)
+      expect(useAppStore.getState().projectFile).toBeNull()
+    } finally {
+      uninstall()
+      platform.projectFiles = undefined
+    }
   })
 
   it('opens a compressed project and an older plain JSON one', async () => {
@@ -487,6 +527,27 @@ describe('removeTrackOrCloseProject', () => {
     expect(platform.saveDocument).not.toHaveBeenCalled()
   })
 
+  it('Ctrl+Z puts the closed project back too, once: the message itself is gone after a few seconds', async () => {
+    const listeners = new Set<(e: KeyboardEvent) => void>()
+    vi.stubGlobal('window', {
+      addEventListener: (_: string, fn: (e: KeyboardEvent) => void) => listeners.add(fn),
+      removeEventListener: (_: string, fn: (e: KeyboardEvent) => void) => listeners.delete(fn),
+    })
+    vi.stubGlobal('HTMLElement', class {})
+    // no dialog is open
+    vi.stubGlobal('document', { querySelector: () => null })
+    await savedFile()
+    const before = useAppStore.getState()
+    await removeTrackOrCloseProject(before.tracks[0].id, answering('close'))
+    useToastStore.setState({ toasts: [] })
+    const key = { ctrlKey: true, key: 'z', target: null, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() }
+    for (const fn of listeners) fn(key as unknown as KeyboardEvent)
+    expect(useAppStore.getState().tracks).toBe(before.tracks)
+    expect(key.stopImmediatePropagation).toHaveBeenCalled()
+    expect(listeners.size).toBe(0)
+    vi.unstubAllGlobals()
+  })
+
   it('« Annuler » in the message puts the track and the project back as they were', async () => {
     await savedFile()
     useAppStore.getState().setProjectFile({ fileName: 'Rando.opnflvr' })
@@ -559,14 +620,28 @@ describe('removeTrackOrCloseProject', () => {
   })
 })
 
-describe('reopenLastProject', () => {
+describe('openStartupFiles', () => {
   it('opens the files the system started the app with', async () => {
     const file = await savedFile()
     resetAppStore()
     const opened = vi.fn(async () => [file])
-    await reopenLastProject(Promise.resolve(false), opened)
+    await openStartupFiles(Promise.resolve(false), opened)
     expect(useAppStore.getState().projectName).toBe('Rando')
     expect(opened).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('libraryFile', () => {
+  it('refuses an entry another tab or window has open, with a message, and reads nothing', async () => {
+    const load = vi.fn(async () => new Blob(['{}']))
+    platform.projectLibrary = { load } as unknown as ProjectLibrary
+    const entry = { id: 'p-1', name: 'Mon tour', summary: '', updatedAt: 0, sizeBytes: 0 }
+    expect(await libraryFile(entry, { openElsewhere: async () => true })).toBeNull()
+    expect(load).not.toHaveBeenCalled()
+    expect(useToastStore.getState().toasts.at(-1)).toMatchObject({ kind: 'info', text: expect.stringContaining('est déjà ouvert dans un autre onglet') })
+    // free again: its document is read
+    expect(await libraryFile(entry, { openElsewhere: async () => false })).toBeInstanceOf(File)
+    expect(load).toHaveBeenCalledWith('p-1')
   })
 })
 

@@ -1,11 +1,11 @@
 /**
- * Tiles of the film fetched before its first frame: the terrain and imagery tiles the flyover needs are asked
- * for at full speed, in the order the film needs them, so that the render waits for the graphics card rather than for
- * the network. They only go into the browser's HTTP cache (every source sends `Cache-Control`; Esri may not go into an
- * offline pack, `offline/policy.ts`): nothing is stored apart, and the render still asks the engine for each tile, so a
- * tile the cache dropped is simply fetched again. The list comes from the camera of the film (`filmTilePlan.ts`), cut at
- * a size the device's cache can hold. A dated tile that is missing is asked for from the latest photos, as the engine
- * draws it, and the tiles that failed are asked once more at the end.
+ * Tiles of the film fetched ahead of its frames: the terrain and imagery tiles the flyover needs are asked for in the
+ * order the film needs them, so that the render waits for the graphics card rather than for the network. The export
+ * asks through the view's own fetcher (`sessionTileFetcher`) and keeps the bytes in its own store until their last frame
+ * (`filmTileStore.ts`; Esri may not go into an offline pack, `offline/policy.ts`: the store is in memory only). The
+ * render still asks the engine for each tile, so a tile the store dropped is simply fetched again. The list comes from
+ * the camera of the film (`filmTilePlan.ts`), cut at a size the device can hold. A dated tile that is missing is asked
+ * for from the latest photos, as the engine draws it, and the tiles that failed are asked once more at the end.
  */
 import type { DeviceKind } from '../core/deviceBudget'
 import type { StoredTileReader } from '../terrain/fetch'
@@ -41,7 +41,7 @@ export function dataSaverOn(scope: DataSaverScope = globalThis as DataSaverScope
 }
 
 export interface PreloadDeps {
-  /** fetch a tile (into the HTTP cache); a failure is retried once at the end, then only counted: the render will ask again */
+  /** fetch a tile and keep it; a failure is retried once at the end, then only counted: the render will ask again */
   download(url: string): Promise<unknown>
   /** offline packs: a tile they hold is not fetched */
   stored?: StoredTileReader | null

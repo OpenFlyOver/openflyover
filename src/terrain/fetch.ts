@@ -23,6 +23,16 @@ export interface TileFetcherOptions {
   storedTiles?: StoredTileReader | null
 }
 
+/** A `TileFetcher` that also gives the tiles as downloaded. */
+export interface BlobTileFetcher extends TileFetcher {
+  /**
+   * The tile as downloaded, not decoded and not cached: for a caller that keeps the bytes (the export's preload). It
+   * takes the same queues as `fetchBitmap` and joins a request already made for the URL, so a tile is never downloaded
+   * twice at once and a server never gets more than its share of requests.
+   */
+  fetchBlob(url: string, options?: { priority?: number; signal?: AbortSignal; retryNetworkErrors?: boolean }): Promise<Blob>
+}
+
 /** Tiles kept on this device (offline packs). `covers` is synchronous and cheap: it gates the asynchronous lookup. */
 export interface StoredTileReader {
   /** true when a stored pack may hold this URL (its source is in a pack) */
@@ -165,7 +175,7 @@ export const TILE_HEDGE_MIN_MS = 500
 const HEDGE_FACTOR = 4
 export const TILE_HEDGE_MAX_MS = 2_000
 /**
- * On a mobile network (`DeviceBudget.mobileNetwork`) answers take longer and a second request adds load to a thin link:
+ * On a mobile network (`onMobileNetwork`) answers take longer and a second request adds load to a thin link:
  * a higher floor and ceiling, and the ceiling for a server that has not answered yet (nothing says what is late).
  */
 export const MOBILE_HEDGE_MIN_MS = 1_500
@@ -175,8 +185,22 @@ const ANSWERS_KEPT = 31
 /** last answer times of each server (ms), oldest first */
 const answerTimes = new Map<string, number[]>()
 
+type ConnectionScope = { navigator?: { connection?: { type?: string } } }
+
+/**
+ * Whether the device is on a mobile network now. Android Chrome tells (`navigator.connection.type`): a phone on Wi-Fi
+ * then gets the short waits of a desktop. Elsewhere (Safari, desktop browsers) nothing tells, and a phone is taken to be
+ * on a mobile network (`DeviceBudget.mobileNetwork`).
+ */
+export function onMobileNetwork(scope: ConnectionScope = globalThis as ConnectionScope): boolean {
+  const type = scope.navigator?.connection?.type
+  if (type === 'cellular') return true
+  if (type === 'wifi' || type === 'ethernet') return false
+  return deviceBudget().mobileNetwork
+}
+
 /** How long a request to `url` waits for its answer before it is asked a second time. */
-export function hedgeDelayMs(url: string, mobile = deviceBudget().mobileNetwork): number {
+export function hedgeDelayMs(url: string, mobile = onMobileNetwork()): number {
   const min = mobile ? MOBILE_HEDGE_MIN_MS : TILE_HEDGE_MIN_MS
   const max = mobile ? MOBILE_HEDGE_MAX_MS : TILE_HEDGE_MAX_MS
   const times = answerTimes.get(hostOf(url))
@@ -231,22 +255,25 @@ function askTile(url: string, parent: AbortSignal, fresh: boolean, priority: Req
 /**
  * The first answer of `url`: a second request goes out when the first one has none after `hedgeDelayMs` (outside the
  * HTTP cache, which may be held by the first). A request that fails before the other is sent, or after the other failed,
- * fails the tile; otherwise the other one may still answer. The request that loses is cancelled.
+ * fails the tile; otherwise the other one may still answer. The request that loses is cancelled. Without `hedge` the
+ * tile is asked once (a pack download, which nothing waits for: a second request would double its load on the server).
  */
-function firstAnswer(url: string, parent: AbortSignal, reload: boolean, priority: RequestPriority): Promise<Response> {
+function firstAnswer(url: string, parent: AbortSignal, reload: boolean, priority: RequestPriority, hedge: boolean): Promise<Response> {
   return new Promise((resolve, reject) => {
     const asked = [askTile(url, parent, reload, priority)]
     let failures = 0
     let done = false
-    const hedge = setTimeout(() => {
-      if (!done) listen(asked[asked.push(askTile(url, parent, true, priority)) - 1])
-    }, hedgeDelayMs(url))
+    const second = hedge
+      ? setTimeout(() => {
+          if (!done) listen(asked[asked.push(askTile(url, parent, true, priority)) - 1])
+        }, hedgeDelayMs(url))
+      : undefined
     const listen = (request: (typeof asked)[number]) => {
       request.answer.then(
         (response) => {
           if (done) return request.abort()
           done = true
-          clearTimeout(hedge)
+          clearTimeout(second)
           for (const other of asked) if (other !== request) other.abort()
           resolve(response)
         },
@@ -255,7 +282,7 @@ function firstAnswer(url: string, parent: AbortSignal, reload: boolean, priority
           failures++
           if (failures < asked.length) return
           done = true
-          clearTimeout(hedge)
+          clearTimeout(second)
           reject(error)
         },
       )
@@ -266,9 +293,10 @@ function firstAnswer(url: string, parent: AbortSignal, reload: boolean, priority
 
 /**
  * Download one tile as a Blob. Rejects with `TileFetchError` on HTTP errors, with the fetch error otherwise.
- * `reload` skips the HTTP cache (a retry must not get a cached error back); `priority` is the network priority hint.
+ * `reload` skips the HTTP cache (a retry must not get a cached error back); `priority` is the network priority hint;
+ * `hedge`: see `firstAnswer`.
  */
-export async function fetchTileBlob(url: string, signal?: AbortSignal, reload = false, priority: RequestPriority = 'auto'): Promise<Blob> {
+export async function fetchTileBlob(url: string, signal?: AbortSignal, reload = false, priority: RequestPriority = 'auto', hedge = true): Promise<Blob> {
   if (signal?.aborted) throw createAbortError()
   // the tile is aborted by the caller's signal or by the timeout of the whole tile, whichever comes first
   const controller = new AbortController()
@@ -280,7 +308,7 @@ export async function fetchTileBlob(url: string, signal?: AbortSignal, reload = 
     controller.abort()
   }, TILE_REQUEST_TIMEOUT_MS)
   try {
-    const response = await firstAnswer(url, controller.signal, reload, priority)
+    const response = await firstAnswer(url, controller.signal, reload, priority, hedge)
     if (!response.ok) throw new TileFetchError(url, response.status)
     // update date of the IGN layers (Etalab licence), shown in « À propos et mises à jour »
     noteTileLastModified(url, response.headers?.get('Last-Modified'))
@@ -304,10 +332,11 @@ export async function downloadTile(
   retryDelayMs = 250,
   priority: RequestPriority = 'auto',
   retryNetworkErrors = true,
+  hedge = true,
 ): Promise<Blob> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await fetchTileBlob(url, signal, attempt > 0, priority)
+      return await fetchTileBlob(url, signal, attempt > 0, priority, hedge)
     } catch (error) {
       if (signal?.aborted || attempt >= MAX_RETRIES || !isRetryable(error) || (!retryNetworkErrors && error instanceof TypeError && attempt >= 1)) throw error
       if (retryDelayMs > 0) await delay(retryDelayMs * 4 ** attempt, signal)
@@ -415,7 +444,9 @@ class BinaryHeap<T> {
 // ---------------------------------------------------------------------------
 
 interface Waiter {
-  resolve: (bitmap: ImageBitmap) => void
+  /** what the caller asked for: the decoded bitmap (`fetchBitmap`) or the bytes as downloaded (`fetchBlob`) */
+  wants: 'bitmap' | 'blob'
+  resolve: (tile: never) => void
   reject: (error: unknown) => void
   signal?: AbortSignal
   onAbort?: () => void
@@ -439,7 +470,7 @@ interface HeapEntry {
   request: PendingRequest
 }
 
-export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher {
+export function createTileFetcher(options: TileFetcherOptions = {}): BlobTileFetcher {
   const concurrency = Math.max(1, Math.floor(options.concurrency ?? 12))
   const maxEntries = Math.max(1, Math.floor(options.maxEntries ?? deviceBudget().tileBitmaps))
   const retryDelayMs = Math.max(0, options.retryDelayMs ?? 250)
@@ -491,12 +522,14 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
     }
   }
 
-  function settle(request: PendingRequest, outcome: (waiter: Waiter) => void): void {
+  /** Answers the waiters of a request, all of them or only those that asked for `wants`, and lets them go. */
+  function settle(request: PendingRequest, outcome: (waiter: Waiter) => void, wants?: Waiter['wants']): void {
     for (const waiter of request.waiters) {
+      if (wants && waiter.wants !== wants) continue
       if (waiter.signal && waiter.onAbort) waiter.signal.removeEventListener('abort', waiter.onAbort)
+      request.waiters.delete(waiter)
       outcome(waiter)
     }
-    request.waiters.clear()
   }
 
   /**
@@ -515,7 +548,12 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
     }
   }
 
-  async function loadWithRetry(request: PendingRequest): Promise<ImageBitmap> {
+  /**
+   * The bytes of the tile: from the stored tiles when they hold it, else from the network. A stored copy is decoded here
+   * when a bitmap is wanted (`bitmap`), so that one that cannot be decoded falls back to the network like one that
+   * cannot be read.
+   */
+  async function loadWithRetry(request: PendingRequest): Promise<{ blob: Blob; bitmap?: ImageBitmap }> {
     const signal = request.controller.signal
     // no await before the network when no pack covers the URL (same timing as without packs)
     const stored = options.storedTiles === undefined ? storedTileReader : options.storedTiles
@@ -523,14 +561,17 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
       try {
         const blob = await stored.get(request.url)
         if (signal.aborted) throw createAbortError()
-        if (blob) return await decodeBlob(blob)
+        if (blob) {
+          const wantsBitmap = [...request.waiters].some((waiter) => waiter.wants === 'bitmap')
+          return wantsBitmap ? { blob, bitmap: await decodeBlob(blob) } : { blob }
+        }
       } catch (error) {
         if (signal.aborted) throw error
         // unreadable stored copy: the network below
       }
     }
     const priority = request.priority >= BACKGROUND_PRIORITY ? 'low' : 'auto'
-    return decodeBlob(await downloadTile(request.url, signal, retryDelayMs, priority, request.retryNetworkErrors))
+    return { blob: await downloadTile(request.url, signal, retryDelayMs, priority, request.retryNetworkErrors) }
   }
 
   async function run(request: PendingRequest): Promise<void> {
@@ -540,14 +581,21 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
     const host = serverOf(request.url)
     inflightByHost.set(host, (inflightByHost.get(host) ?? 0) + 1)
     try {
-      const bitmap = await loadWithRetry(request)
+      const loaded = await loadWithRetry(request)
+      settle(request, (waiter) => waiter.resolve(loaded.blob as never), 'blob')
+      if (request.waiters.size === 0) {
+        // only the bytes were wanted (or the others went away): nothing to keep, the request ends here (`finally`)
+        if (loaded.bitmap) closeBitmap(loaded.bitmap)
+        return
+      }
+      const bitmap = loaded.bitmap ?? (await decodeBlob(loaded.blob))
       if (request.controller.signal.aborted) {
         // Cancelled while decoding (last waiter gone or clear()): nobody wants it, release it now.
         closeBitmap(bitmap)
         throw createAbortError()
       }
       store(request.url, bitmap)
-      settle(request, (waiter) => waiter.resolve(bitmap))
+      settle(request, (waiter) => waiter.resolve(bitmap as never))
     } catch (error) {
       if (!request.controller.signal.aborted) failed++
       settle(request, (waiter) => waiter.reject(error))
@@ -580,19 +628,27 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
     }
   }
 
-  function fetchBitmap(
-    url: string,
-    { priority = 0, signal, retryNetworkErrors = true }: { priority?: number; signal?: AbortSignal; retryNetworkErrors?: boolean } = {},
-  ): Promise<ImageBitmap> {
-    if (signal?.aborted) return Promise.reject(createAbortError())
+  type AskOptions = { priority?: number; signal?: AbortSignal; retryNetworkErrors?: boolean }
+
+  function fetchBitmap(url: string, options: AskOptions = {}): Promise<ImageBitmap> {
+    if (options.signal?.aborted) return Promise.reject(createAbortError())
 
     const hit = cache.get(url)
     if (hit) {
       touch(url, hit)
       return Promise.resolve(hit)
     }
+    return ask<ImageBitmap>(url, 'bitmap', options)
+  }
 
-    return new Promise<ImageBitmap>((resolve, reject) => {
+  function fetchBlob(url: string, options: AskOptions = {}): Promise<Blob> {
+    if (options.signal?.aborted) return Promise.reject(createAbortError())
+    return ask<Blob>(url, 'blob', options)
+  }
+
+  /** Queue a request for `url`, or join the one already made for it. */
+  function ask<T extends ImageBitmap | Blob>(url: string, wants: Waiter['wants'], { priority = 0, signal, retryNetworkErrors = true }: AskOptions): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
       let request = requests.get(url)
       if (!request) {
         request = {
@@ -614,7 +670,7 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
         heapOf(serverOf(url)).push({ priority, seq: request.seq, request })
       }
 
-      const waiter: Waiter = { resolve, reject }
+      const waiter: Waiter = { wants, resolve, reject }
       request.waiters.add(waiter)
       if (signal) {
         const owner = request
@@ -646,6 +702,7 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
 
   return {
     fetchBitmap,
+    fetchBlob,
     get stats(): TileFetcherStats {
       return { inflight, queued, cached: cache.size, failed }
     },
@@ -657,4 +714,14 @@ export function createTileFetcher(options: TileFetcherOptions = {}): TileFetcher
     },
     clear,
   }
+}
+
+let sessionFetcher: BlobTileFetcher | undefined
+
+/**
+ * The fetcher of the 3D view, one for the session: every engine and the export's preload ask through it, so they share
+ * its decoded tiles, its requests in flight and each server's limit.
+ */
+export function sessionTileFetcher(): BlobTileFetcher {
+  return (sessionFetcher ??= createTileFetcher())
 }

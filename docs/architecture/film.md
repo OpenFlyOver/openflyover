@@ -726,7 +726,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
 ## Film overlay
 
 - **Principle**: the overlay is not DOM. A pure, synchronous function, `drawOverlay(ctx, frame, settings, size, assets)`
-  (`src/overlay/draw.ts`), draws it on a 2D context, on screen or off screen. The preview (`OverlayCanvas`, a 2D canvas above
+  (`src/overlay/compose.ts`; the widgets it lays out are in `draw.ts`), draws it on a 2D context, on screen or off screen. The preview (`OverlayCanvas`, a 2D canvas above
   the 3D canvas, without mouse events) and the video export (`exportOverlay.ts` → `ExportController`) call
   the same function: the film shows exactly the preview. The preview canvas takes the 3D view's pixel ratio at most
   (`deviceBudget().maxPixelRatio`: 2; an iPhone's 3 would be 4× the pixels of its 3D view at 1.5, 2.25× those of the capped canvas).

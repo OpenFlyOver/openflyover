@@ -45,13 +45,17 @@ const REGION = 'absolute inset-x-0 bottom-0 w-full min-w-0 translate-none'
  * A message: the ink chrome in both themes like the tooltips and menus; an error has a bar of its colour on the left.
  * `translate-none`: on iOS HeroUI shifts each message by half its width (`-translate-x-1/2`) to centre it on a region
  * of no width; ours is as wide as the live region, so the message went off the left edge.
+ * `flex`: below 640 px HeroUI lays a message out as a two-column grid, which sent the close button to a line of its own. The icon, the text and the buttons are centred on one another.
  */
 const MESSAGE =
-  'group chrome-focus inset-x-0 mx-auto w-fit max-w-full translate-none items-start gap-2 rounded-md border border-ink-soft bg-chrome-raised py-1 pr-1 pl-3 text-body text-white shadow-pop ' +
+  'group chrome-focus inset-x-0 mx-auto flex w-fit touch-pan-y max-w-full translate-none items-center gap-2 rounded-md border border-ink-soft bg-chrome-raised py-1 pr-1 pl-3 text-body text-white shadow-pop ' +
   'data-[kind=error]:border-l-4 data-[kind=error]:border-l-(--status-error-on-dark) ' +
   'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-light focus-visible:shadow-none'
-const INDICATOR = 'mt-1.5 p-0 text-glacier group-data-[kind=error]:text-(--status-error-on-dark)'
+const INDICATOR = 'p-0 text-glacier group-data-[kind=error]:text-(--status-error-on-dark)'
 const TITLE = 'block py-1.5 text-body font-normal [overflow-wrap:anywhere] whitespace-pre-line text-white'
+
+/** A message dragged sideways by more than this is closed. */
+const SWIPE_PX = 48
 
 interface Payload {
   message: ToastMessage
@@ -63,6 +67,8 @@ interface Payload {
 export function Toast({ toasts, onClose, max, label, closeLabel, closeTip }: ToastProps) {
   const [host, setHost] = useState<HTMLElement | null>(null)
   const [queue] = useState(() => new ToastQueue<Payload>({ maxVisibleToasts: max }))
+  /** where the pointer went down on a message (px) */
+  const swipeFrom = useRef<number | null>(null)
   // id of a message -> its key in the queue
   const keys = useRef(new Map<number, string>())
 
@@ -106,13 +112,27 @@ export function Toast({ toasts, onClose, max, label, closeLabel, closeTip }: Toa
             {({ toast }) => {
               const { message } = toast.content
               return (
-                <HeroToast toast={toast} variant={VARIANTS[message.kind]} className={MESSAGE} data-testid="toast" data-kind={message.kind}>
+                <HeroToast
+                  toast={toast}
+                  variant={VARIANTS[message.kind]}
+                  className={MESSAGE}
+                  data-testid="toast"
+                  data-kind={message.kind}
+                  // a message is swiped away sideways, as on a phone
+                  onPointerDown={(e) => (swipeFrom.current = e.clientX)}
+                  onPointerUp={(e) => {
+                    const moved = Math.abs(e.clientX - (swipeFrom.current ?? e.clientX))
+                    swipeFrom.current = null
+                    if (moved > SWIPE_PX) queue.close(toast.key)
+                  }}
+                  onPointerCancel={() => (swipeFrom.current = null)}
+                >
                   {/* the tooltip of the close button goes to the page, not into the region */}
                   <UNSAFE_PortalProvider getContainer={null}>
                     <HeroToast.Indicator className={INDICATOR}>
                       <Icon name={ICONS[message.kind]} size={18} />
                     </HeroToast.Indicator>
-                    <HeroToast.Content className="min-w-0 flex-auto self-start" role={message.kind === 'error' ? 'alert' : 'status'}>
+                    <HeroToast.Content className="min-w-0 flex-auto" role={message.kind === 'error' ? 'alert' : 'status'}>
                       <HeroToast.Title className={TITLE}>{message.text}</HeroToast.Title>
                     </HeroToast.Content>
                     {message.action && (

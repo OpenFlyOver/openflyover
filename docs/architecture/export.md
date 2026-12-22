@@ -7,7 +7,9 @@ The video export (encoders, render queue, quality) and the poster.
 - Since the flyover is a pure function of `playback.progress` and the film time, a film is a list of film times
   (`buildFrameTimes`: ramp 0 → duration over `duration × fps` frames, plus 1 s held at the start and 2 s at the end) and the matching
   progress values (`buildFrameSchedule`); each frame sets both (`setProgress(progress, time)`). `ExportController` (in `TerrainLayer`) runs the
-  request placed in the export store (`src/export/store.ts`, separate from the application store): playback paused,
+  request placed in the export store (`src/export/store.ts`, separate from the application store). `runExport` is one
+  function per stage: `prepareRun`, `createFixedView` and `createFrameDriver` set the run up, then `renderStill`, or
+  `openEncoder`, `startTilePreload`, `renderFilm` and `finishFilm`; `failRun` on a failure, `restoreScene` always. During the run: playback paused,
   `frameloop 'never'`, renderer and camera at the video size with a pixel ratio of 1 (reapplied before each render;
   canvas shown letterboxed during the export), pointer disabled.
 - The schedule follows the film clock (see "Film and timeline"): the ramp lasts `clock.totalTime()` (opening and closing
@@ -383,7 +385,7 @@ The video export (encoders, render queue, quality) and the poster.
   loading `index.html?file-de-rendus` (`openRenderWindow`; an open one is brought to the front). That page
   (`isRenderWindow`, read once in `ui/shellEnv.ts`) mounts the whole app as usual, so the export is exactly the one of the main window (same
   `ExportController`, same speed), but shows only the 3D view under `RenderWindowBar` (project, film n / N, %, « Annuler »);
-  it skips what belongs to the edited project: reopening the last entry, the command-line batch, files opened by the
+  it skips what belongs to the edited project: the command-line batch, files opened by the
   system, the autosave to « Mes projets », the close guard, the tour, the remembered tab. `runInRenderWindow` reuses the
   folder kept under `openflyover.renderQueue.folder`, runs `runRenderQueue({ sharesProgress: true })` (the projects of the
   queue never replace the one edited in the main window, so no `confirmClose`), then closes the window after

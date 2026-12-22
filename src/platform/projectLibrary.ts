@@ -181,6 +181,39 @@ export function createProjectLibrary(files: LibraryFiles, now: () => number = Da
   }
 }
 
+/**
+ * One window at a time works on an entry of « Mes projets »: two would each write the whole project at their autosave,
+ * the last write replacing the work of the other without a word. The window that has an entry open holds a Web Lock
+ * named after it (`hold`), given back when it opens another entry, closes or crashes (the browser does it); a window
+ * asks `openElsewhere` before it opens an entry. Where the browser has no Web Locks nothing is held and every entry
+ * opens. Two instances of the desktop app share the locks only where their web views share a process (not on Linux).
+ */
+export function createProjectLocks(locks: Pick<LockManager, 'request'> | null = globalThis.navigator?.locks ?? null) {
+  const lockName = (id: string) => `openflyover-project-${id}`
+  let held: { id: string; release: () => void } | null = null
+  return {
+    /** The entry this window has open now (null: none). */
+    hold(id: string | null): void {
+      if (held?.id === id) return
+      held?.release()
+      held = null
+      if (id === null || !locks) return
+      let release = () => {}
+      const released = new Promise<void>((resolve) => (release = resolve))
+      held = { id, release }
+      // kept until `release`; not granted (another window took it first): nothing to keep
+      // a browser that refuses the request altogether: as without locks
+      void locks.request(lockName(id), { ifAvailable: true }, (lock) => (lock ? released : undefined)).catch(() => {})
+    },
+    /** true when another window holds entry `id`. */
+    async openElsewhere(id: string): Promise<boolean> {
+      if (!locks || held?.id === id) return false
+      // granted at once, and given back at once: no window holds it
+      return locks.request(lockName(id), { ifAvailable: true }, (lock) => lock === null)
+    },
+  }
+}
+
 type DesktopFs = Pick<typeof TauriFs, 'exists' | 'readDir' | 'readFile' | 'writeFile' | 'mkdir' | 'remove' | 'rename' | 'BaseDirectory'>
 
 /** Files under `<app data>/projects/`, the folder made on the first write. */

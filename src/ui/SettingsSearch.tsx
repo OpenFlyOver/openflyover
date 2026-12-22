@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useT } from '../i18n'
-import { isSectionShown, searchSections } from './searchSections'
+import { isSectionShown, searchSections, sectionSettings } from './searchSections'
 import { usePreferences } from './preferences'
 import type { SectionMatch } from './searchSections'
 import type { ShellTab } from './shell'
@@ -30,7 +30,8 @@ export function SettingsSearch({
   const [active, setActive] = useState(0)
   // about thirty sections: worded and filtered at each render, so a change of language shows at once
   const mode = usePreferences((state) => state.uiMode)
-  const results = searchSections(query, tabs, mode)
+  // the settings are read from the screen (`sectionSettings`): only while the dialog is open
+  const results = searchSections(query, tabs, mode, open ? sectionSettings : undefined)
   // the dialog opens empty, on its first result
   const reset = () => {
     setQuery('')

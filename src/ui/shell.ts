@@ -43,8 +43,8 @@ export const PHONE_TIMELINE_PX = 230
 export const PHONE_TRANSPORT_PX = 52
 /** The preview of a portrait phone keeps at least this share of the screen height. */
 export const PHONE_PREVIEW_MIN_SHARE = 0.3
-/** A sheet that is open takes this share of the screen height (4 or 5 settings under its head); the preview gives up the room, down to `PHONE_SHEET_PREVIEW_MIN_SHARE`. */
-export const PHONE_SHEET_SHARE = 0.5
+/** A sheet that is open takes this share of the screen height (3 or 4 settings under its head: at one half the preview of a vertical film was 141 px wide, too small to judge a setting); the preview gives up the room, down to `PHONE_SHEET_PREVIEW_MIN_SHARE`. */
+export const PHONE_SHEET_SHARE = 0.42
 export const PHONE_SHEET_PREVIEW_MIN_SHARE = 0.27
 
 /**

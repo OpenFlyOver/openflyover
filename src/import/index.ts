@@ -38,6 +38,9 @@ export function importText(text: string, fileName: string, colorIndex = 0): Trac
   return assignColors(parseGpx(text, fileName), colorIndex)
 }
 
+/** A file that is not a track format the app reads: the message of the batch then lists those it reads, once (`importFiles`). */
+export class UnsupportedFormatError extends Error {}
+
 /**
  * Parse a dropped / selected file by extension (.gpx, .fit, .igc, .kml, .kmz, case-insensitive).
  * Throws `Error('Format non supporté : …')` for anything else, and refuses a file over `MAX_TRACK_FILE_BYTES` unread.
@@ -72,7 +75,7 @@ export async function importFile(file: File, colorIndex = 0): Promise<Track[]> {
     }
     default: {
       const shown = /\.[^.]+$/.exec(file.name)?.[0] ?? file.name
-      throw new Error(t('imports.unsupported', { shown }))
+      throw new UnsupportedFormatError(t('imports.unsupported', { shown }))
     }
   }
 }

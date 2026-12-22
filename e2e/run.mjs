@@ -168,6 +168,8 @@ async function press(page, selector, act = (element) => element.click(), timeout
     } catch (error) {
       if (attempt === 1 && /detached/.test(error.message)) continue
       if (attempt > 1 && error.name === 'TimeoutError') return
+      // which element: « Node is either not clickable » names none
+      error.message += ` (${selector})`
       throw error
     }
   }
@@ -1114,7 +1116,7 @@ const SCENARIOS = [
   },
   {
     id: 'projet',
-    title: 'Projet gardé tout seul et rouvert au rechargement, puis enregistré et ouvert depuis son fichier',
+    title: 'Projet gardé tout seul et rouvert depuis l’accueil après un rechargement, puis enregistré et ouvert depuis son fichier',
     async run({ page }) {
       const before = { texts: await laneCount(page, 'Textes'), stops: await stopCount(page) }
       const since = Date.now() - 1000
@@ -1160,15 +1162,18 @@ const SCENARIOS = [
       assert(changed.startsWith('+0,05'), `exposition après le changement : ${changed}`)
       await blur(page)
 
-      // the page reloaded (a phone discarding the tab in the background): the project comes back with the change
+      // the page reloaded (a phone discarding the tab in the background): the home screen, the project first in its
+      // list; one click brings it back with the change
       await page.reload({ waitUntil: 'domcontentloaded', timeout: STEP_MS })
-      await page.waitForSelector('[data-testid="toast"]::-p-text(rouvert)', { visible: true, timeout: STEP_MS })
+      await page.waitForSelector('[data-testid="empty-state"] section[aria-labelledby="empty-recent"] button', { visible: true, timeout: STEP_MS })
+      await page.click('[data-testid="empty-state"] section[aria-labelledby="empty-recent"] button')
+      await page.waitForSelector('[data-testid="toast"]::-p-text(» ouvert)', { visible: true, timeout: STEP_MS })
       // the message closes on its button, inside the one live region
       assert(await page.$('[aria-live] [data-testid="toast"]'), 'message hors de la région live')
       await page.click('[data-testid="toast"] button[aria-label="Fermer le message"]')
       await until(
         page,
-        () => ![...document.querySelectorAll('[data-testid="toast"]')].some((el) => el.textContent.includes('rouvert') && el.dataset.exiting !== 'true'),
+        () => ![...document.querySelectorAll('[data-testid="toast"]')].some((el) => el.textContent.includes('» ouvert') && el.dataset.exiting !== 'true'),
       )
       await until(page, () => (document.querySelector('[role="group"][aria-label="Plans"]')?.textContent ?? '').includes('Survol'))
       const reopened = { exposure: await exposure(), texts: await laneCount(page, 'Textes'), stops: await stopCount(page) }
@@ -1336,7 +1341,13 @@ const SCENARIOS = [
         reused.fps === 60 && reused.quality === 'max' && reused.style === 'top' && reused.shutter === 0.5,
         `réglages réutilisés : ${JSON.stringify(reused)}`,
       )
-      await clickButton(page, 'Annuler')
+      // the « Annuler » of this very message: after an export, another one on the page can come first
+      await until(page, () => {
+        const message = [...document.querySelectorAll('[data-testid="toast"]')].find((toast) => toast.textContent.includes('rétablis'))
+        const undo = [...(message?.querySelectorAll('button') ?? [])].find((button) => button.textContent.includes('Annuler'))
+        undo?.click()
+        return !!undo
+      })
       const undone = await page.evaluate(() => {
         const { settings } = window.__e2e.appStore.getState()
         return { fps: settings.video.fps, quality: settings.video.quality, style: settings.camera.style }
@@ -1578,6 +1589,9 @@ async function main() {
         '--window-size=1440,900',
       ],
       defaultViewport: { width: 1440, height: 900 },
+      // without a system locale (a bare container) Chrome saves a file whose name has an accent as « download »: the
+      // still image, named after the sample track, was then never found
+      env: { ...process.env, LANG: process.env.LANG || 'C.UTF-8' },
       protocolTimeout: EXPORT_MS,
       // a busy CI runner once took more than the default 30 s to start Chrome
       timeout: 120_000,

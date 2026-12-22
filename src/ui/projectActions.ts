@@ -17,7 +17,7 @@ import type { OpenFilesOptions, ProjectEntry, ProjectVersion } from '../platform
 import { applyEmptyProject, applyProject } from '../project/apply'
 import { parseProject, projectFileName, serializeProject } from '../project/document'
 import { PROJECT_EXTENSION, decodeProjectFile, encodeProjectFile } from '../project/file'
-import { getSettingsHistory } from '../project/history'
+import { getSettingsHistory, isTextEntry } from '../project/history'
 import { useAppStore } from '../state/store'
 import { figureOfActivity } from '../scene/markerSettings'
 import { FIRST_AUTO_FILM } from '../film/autoFilm'
@@ -27,7 +27,7 @@ import type { ImportJob } from './importFlow'
 import {
   confirmClose,
   flushAutosave,
-  lastOpenProject,
+  openElsewhere,
   projectCloseLoss,
   saveOpenVersion,
   setOpenEntry,
@@ -38,6 +38,7 @@ import {
 import { usePreferences } from './preferences'
 import { askOpenChoice, askUnsavedChanges, dismissOpenQuestions } from './openChoice'
 import { effectiveProjectName, openedTracksAction, routeOpenedFiles } from './shell'
+import { isModalOpen } from './primitives'
 import { dismissToast, showToast } from './toast'
 import type { ToastInput } from './toast'
 import { t } from '../i18n'
@@ -61,6 +62,9 @@ async function writeProject(ask: boolean): Promise<void> {
     })
     if (!outcome.saved) return
     state.setProjectFile(outcome.target ?? null)
+    // kept with its « Mes projets » entry: « Enregistrer » writes this file again in a later session
+    const entry = useLibraryStore.getState().currentId
+    if (entry !== null && outcome.target) void getPlatform().projectFiles?.keep(entry, outcome.target)
     state.markProjectSaved()
     showToast({ kind: 'success', text: t('project.actions.saved', { fileName: outcome.fileName }) })
   } catch (err) {
@@ -92,27 +96,33 @@ export async function saveExportedFile(url: string, fileName: string): Promise<v
 
 /**
  * Replace everything by the project in `file`; says so, with the warnings of the file, or why it failed. `entry`: the
- * « Mes projets » entry it comes from (its name wins, it is saved automatically from now on); `reopened` at start-up;
- * `restored`: the name of the version of `entry` it is.
+ * « Mes projets » entry it comes from (its name wins, it is saved automatically from now on); `restored`: the name of
+ * the version of `entry` it is.
  */
-export async function openProject(file: File, entry: ProjectEntry | null = null, reopened = false, restored?: string): Promise<boolean> {
+export async function openProject(file: File, entry: ProjectEntry | null = null, restored?: string): Promise<boolean> {
   // a change of the project being replaced, still waiting for its autosave
   await flushAutosave()
   try {
     const project = parseProject(await decodeProjectFile(file))
+    // a file opened from disk is written again by « Enregistrer » where the platform kept its place, and so is a project
+    // of « Mes projets » that was saved to a file in an earlier session (`projectFiles`). Read before the switch: from
+    // `applyProject` to `setOpenEntry` nothing waits, so no save can see one project with the entry or file of another
+    const place = entry ? ((await getPlatform().projectFiles?.of(entry.id)) ?? null) : fileTargetOf(file)
     applyProject(project)
     getSettingsHistory().clear()
     const store = useAppStore.getState()
     const name = entry?.name ?? project.name
     store.setProjectName(name)
     store.markProjectSaved()
-    // a file opened from disk is written again by « Enregistrer » where the platform kept its place
-    store.setProjectFile(entry ? null : fileTargetOf(file))
+    // the file of the project left goes before the entry changes, the new one comes after: `installLibraryAutosave`
+    // keeps the file it finds with an entry that opens
+    store.setProjectFile(null)
     setOpenEntry(entry?.id ?? null)
+    store.setProjectFile(place)
     const opened =
       restored !== undefined
         ? t('project.versions.restored', { name: restored })
-        : t(reopened ? 'project.actions.reopened' : 'project.actions.opened', { name: effectiveProjectName(name, store.tracks[0]?.name) })
+        : t('project.actions.opened', { name: effectiveProjectName(name, store.tracks[0]?.name) })
     if (project.warnings.length > 0) showToast({ kind: 'info', text: t('project.actions.openedWarnings', { opened, warnings: project.warnings.join('\n') }) })
     else showToast({ kind: 'success', text: opened })
     return true
@@ -139,7 +149,7 @@ export async function restoreVersion(version: ProjectVersion): Promise<boolean> 
     showToast({ kind: 'error', text: t('project.versions.restoreFailed', { name: version.name, error: errorMessage(err) }) })
     return false
   }
-  if (!(await openProject(file, entry, false, version.name))) return false
+  if (!(await openProject(file, entry, version.name))) return false
   try {
     await writeOpenEntry()
   } catch (err) {
@@ -235,7 +245,10 @@ function keepProject(): () => void {
     useMediaStore.getState().replace(media)
     useAppStore.setState(kept)
     // the entry may have been deleted from « Mes projets » meanwhile
-    setOpenEntry(useLibraryStore.getState().entries.some((e) => e.id === entry) ? entry : null)
+    const still = useLibraryStore.getState().entries.some((e) => e.id === entry) ? entry : null
+    setOpenEntry(still)
+    // or opened in another window: the project then lets go of it, and is kept as a new entry
+    if (still !== null) void openElsewhere(still).then((elsewhere) => elsewhere && useLibraryStore.getState().currentId === still && setOpenEntry(null))
     useAppStore.getState().requestFit()
     resume()
   }
@@ -280,28 +293,23 @@ export async function removeTrackOrCloseProject(id: string, ask: () => Promise<C
   } finally {
     closingLastTrack = false
   }
-  showUntilTracksChange({ kind: 'success', text: t('project.actions.closed', { name }), action: { label: t('common.undo'), run: () => putBack() } })
+  showUntilTracksChange({ kind: 'success', text: t('project.actions.closed', { name }), action: { label: t('common.undo'), run: () => putBack() } }, true)
 }
 
-let reopening: Promise<void> | null = null
+let startupFiles: Promise<void> | null = null
 
 /**
- * At start-up, once: the files the system started the app with (`openedByOs`: double-click on a project, desktop), else
- * the « Mes projets » entry open when the app was last left (a phone may have discarded the page), unless the desktop
- * app was started for a batch render (`rendering`) or a track or project came first.
+ * At start-up, once: the files the system started the app with (`openedByOs`: double-click on a project, desktop),
+ * unless the desktop app was started for a batch render (`rendering`). With no file the app stays on the home screen,
+ * which lists the latest projects of « Mes projets »: the last one is not opened by itself, so that a second tab or
+ * window never works on the project of the first.
  */
-export function reopenLastProject(rendering: Promise<boolean>, openedByOs: () => Promise<File[]> = async () => []): Promise<void> {
-  reopening ??= rendering.then(async (busy) => {
+export function openStartupFiles(rendering: Promise<boolean>, openedByOs: () => Promise<File[]> = async () => []): Promise<void> {
+  startupFiles ??= rendering.then(async (busy) => {
     const given = busy ? [] : await openedByOs().catch(() => [])
-    if (given.length > 0) {
-      await openFiles(given)
-      return
-    }
-    const last = busy ? null : await lastOpenProject()
-    const { tracks, loading } = useAppStore.getState()
-    if (last && tracks.length === 0 && !loading) await openProject(last.file, last.entry, true)
+    if (given.length > 0) await openFiles(given)
   })
-  return reopening
+  return startupFiles
 }
 
 /**
@@ -372,6 +380,9 @@ export async function chooseFilesToOpen(): Promise<void> {
 const SAMPLE_URL = `${import.meta.env.BASE_URL}samples/etang-ayguelongue-pic-de-l-homme.gpx`
 const SAMPLE_NAME = 'etang-ayguelongue-pic-de-l-homme.gpx'
 
+/** the message of the last failed import, until an import succeeds (errors stay until closed) */
+let importError: number | null = null
+
 /** `importFiles` bound to the app store and the toasts (files, the sample, Strava activities). */
 export async function runImport(jobs: ImportJob[]): Promise<void> {
   const { setLoading, addTracks } = useAppStore.getState()
@@ -386,15 +397,26 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
     },
     // one message for the first track, the one of its film: two of them hide the preview of a phone
     notify: (kind, text) => {
-      if (kind === 'error' || !first) showToast({ kind, text })
+      if (kind === 'error') {
+        // one at a time: a newer failure takes the place of the older one
+        if (importError !== null) dismissToast(importError)
+        importError = showToast({ kind, text })
+      } else {
+        // the failures of an earlier import no longer hold once tracks come in
+        if (importError !== null) dismissToast(importError)
+        importError = null
+        if (!first) showToast({ kind, text })
+      }
     },
   })
   const imported = outcome.tracks
   // its film is made at once and stays paused: « Standard », the marker of the activity read from the file, « Annuler » in the message
-  const fastClouds = usePreferences.getState().uiMode === 'debutant'
+  // « Débutant »: no message either, « Mon film » opens with the same choices (the message, the panel and the tour hid the preview of a phone)
+  const beginner = usePreferences.getState().uiMode === 'debutant'
   // a phone held upright starts in 9:16: its first film does not bring the project back to 16:9
   const keepFormat = DEFAULT_VIDEO_SETTINGS.aspect === '9:16'
-  if (first && imported.length > 0) applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), keepFormat, fastClouds })
+  if (first && imported.length > 0)
+    applyAutoFilm(FIRST_AUTO_FILM, { figure: figureOfActivity(imported[0].activityType), keepFormat, fastClouds: beginner, express: beginner })
   if (followEachOther(imported)) {
     showUntilTracksChange({
       kind: 'info',
@@ -404,14 +426,28 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
   }
 }
 
-/** Show `toast` until the tracks change: its action is meant for the tracks it was shown with. */
-export function showUntilTracksChange(toast: ToastInput): void {
+/**
+ * Show `toast` until the tracks change: its action is meant for the tracks it was shown with. With `undoKey`, Ctrl/Cmd+Z
+ * runs that action for as long, the message itself being gone after a few seconds (a closed project has no other step to undo).
+ */
+export function showUntilTracksChange(toast: ToastInput, undoKey = false): void {
   const tracks = useAppStore.getState().tracks
   const id = showToast(toast)
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || isTextEntry(e.target) || isModalOpen()) return
+    e.preventDefault()
+    // not also a step of the settings history
+    e.stopImmediatePropagation()
+    toast.action?.run()
+  }
+  // no window in a unit test
+  const keys = undoKey ? globalThis.window : undefined
+  keys?.addEventListener('keydown', onKeyDown, true)
   const stop = useAppStore.subscribe((state) => {
     if (state.tracks === tracks) return
     stop()
     dismissToast(id)
+    keys?.removeEventListener('keydown', onKeyDown, true)
   })
 }
 

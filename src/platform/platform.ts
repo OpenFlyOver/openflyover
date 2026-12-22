@@ -33,8 +33,8 @@ export type SaveOutcome = { saved: true; fileName: string } | { saved: false }
 
 /**
  * Where a document lives on disk, kept to write it again without a dialog: a `FileSystemFileHandle` on the website
- * (Chrome, Edge), a path on the desktop. Opaque to the app, which only keeps it for the session (never saved in a
- * project) and hands it back to `saveDocument`; each platform makes and reads its own kind.
+ * (Chrome, Edge), a path on the desktop. Opaque to the app, which hands it back to `saveDocument`; each platform makes
+ * and reads its own kind. Never saved in a project; kept between sessions for a project of « Mes projets » (`projectFiles`).
  */
 export interface FileTarget {
   /** name of the file, shown in messages */
@@ -49,6 +49,13 @@ export interface SaveDocumentOptions extends SaveFileOptions {
   target?: FileTarget | null
   /** always open the dialog (« Enregistrer sous… »), on the folder of `target` */
   ask?: boolean
+}
+
+/** See `Platform.projectFiles`. Neither method rejects: a place that cannot be kept or read is no place (the dialog opens). */
+export interface ProjectFiles {
+  /** remember `target` for the entry `id`; null forgets it (the entry was deleted) */
+  keep(id: string, target: FileTarget | null): Promise<void>
+  of(id: string): Promise<FileTarget | null>
 }
 
 /** `target` only where the file can be written again (handles, desktop paths): absent after a download or a share sheet. */
@@ -205,6 +212,12 @@ export interface Platform {
    */
   saveDocument(produce: () => Promise<Blob>, options: SaveDocumentOptions): Promise<DocumentOutcome>
   /**
+   * Where the projects of « Mes projets » live on disk, by entry id, kept between sessions: a project opened again from
+   * the list is still written to its file by « Enregistrer », without a dialog. Absent where no file can be written
+   * again (browsers without file handles).
+   */
+  projectFiles?: ProjectFiles
+  /**
    * Ask where to save, then hand a file open for writing; null when the dialog is closed. Only when
    * `capabilities.canStreamToDisk`; on the web it must be called from the user's click (before any await).
    */
@@ -350,6 +363,12 @@ export function pickerTypes(filters: readonly FileFilter[]): { description: stri
     for (const ext of f.extensions) (accept[mimeTypeOf(`f.${ext}`) || 'application/octet-stream'] ??= []).push(`.${ext.toLowerCase()}`)
     return { description: f.name, accept }
   })
+}
+
+/** `dir` + `name` with the separator `dir` already uses (Windows dialogs return backslashes). */
+export function joinPath(dir: string, name: string): string {
+  const separator = dir.includes('\\') && !dir.includes('/') ? '\\' : '/'
+  return /[\\/]$/.test(dir) ? `${dir}${name}` : `${dir}${separator}${name}`
 }
 
 /** Files of a drop, the same on both targets. */

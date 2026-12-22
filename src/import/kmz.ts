@@ -70,9 +70,27 @@ async function readEntry(bytes: Uint8Array, entry: Entry): Promise<Uint8Array> {
   if (entry.method === 0) return data
   if (entry.method !== 8) throw invalid(t('imports.kmz.method'))
   if (typeof DecompressionStream === 'undefined') throw invalid(t('imports.kmz.noInflate'))
-  const stream = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
-  const inflated = new Uint8Array(await new Response(stream).arrayBuffer())
-  if (inflated.length > MAX_KML_BYTES) throw invalid(t('imports.kmz.tooBig'))
+  // read piece by piece and stopped at the limit: the size the archive announces (checked above) can lie, and a few kB
+  // can inflate to gigabytes
+  const reader = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader()
+  const pieces: Uint8Array[] = []
+  let length = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    length += value.length
+    if (length > MAX_KML_BYTES) {
+      await reader.cancel()
+      throw invalid(t('imports.kmz.tooBig'))
+    }
+    pieces.push(value)
+  }
+  const inflated = new Uint8Array(length)
+  let at = 0
+  for (const piece of pieces) {
+    inflated.set(piece, at)
+    at += piece.length
+  }
   return inflated
 }
 

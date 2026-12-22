@@ -1,7 +1,7 @@
 # Checks on pull requests and on master: lint, unit tests with coverage and production build with its type check (lint,
 # test and build jobs, in parallel), and the Rust tests of the desktop app only when src-tauri or this file changed (rust job: its Linux libraries
 # alone take minutes to install). The Rust tests do not use the site, so they build against a placeholder dist/. The
-# types are also checked on Windows and macOS (types-os job), and the sample is opened once in WebKit (webkit job). The end-to-end tests run on release pull requests and by hand (e2e.yml). On
+# types are also checked on Windows and macOS (types-os job), and the sample is opened once in WebKit (webkit job). The end-to-end tests run on every pull request without the export, with it on release pull requests and by hand (e2e.yml). On
 # master, the line coverage feeds the README badge (badge job, `badges` branch).
 name: CI
 
@@ -135,7 +135,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev build-essential file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
       - if: steps.changed.outputs.rust == 'true'
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: './src-tauri -> target'
       - if: steps.changed.outputs.rust == 'true'

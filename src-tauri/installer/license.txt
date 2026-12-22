@@ -25,12 +25,12 @@ OTHER DEALINGS IN THE SOFTWARE.
 LICENCES DES COMPOSANTS UTILISÉS
 ================================
 
-OpenFlyover redistribue 105 paquets npm et 469 bibliothèques Rust, ainsi que des polices
+OpenFlyover redistribue 105 paquets npm et 471 bibliothèques Rust, ainsi que des polices
 et des icônes, chacun sous sa propre licence. Les composants sont regroupés ci-dessous
 par licence ; une double licence est classée dans le premier des groupes ci-dessous
 qu’elle propose.
 
-MIT (seule, ou au choix avec une autre licence permissive) : 484 composants
+MIT (seule, ou au choix avec une autre licence permissive) : 486 composants
 
 npm : @babel/runtime, @monogrid/gainmap-js, @petamoriken/float16, @react-three/drei,
 @react-three/fiber, @react-three/postprocessing, @takram/three-atmosphere,
@@ -51,10 +51,10 @@ use-sync-external-store, utility-types, webgl-constants, webgl-sdf-generator, zu
 
 Rust : adler2, aho-corasick, anyhow, async-broadcast, async-channel, async-executor,
 async-io, async-lock, async-process, async-recursion, async-signal, async-task,
-async-trait, atk, atk-sys, atomic-waker, autocfg, base64, bit-set, bit-vec, bitflags,
-block-buffer, block2, blocking, brotli-decompressor, bumpalo, byteorder, bytes,
-cairo-rs, cairo-sys-rs, camino, cargo_metadata, cargo_toml, cargo-platform, cc, cesu8,
-cfb, cfg_aliases, cfg-expr, cfg-if, combine, concurrent-queue, const-oid, cookie,
+async-trait, atk, atk-sys, atomic-waker, autocfg, base64, bincode, bit-set, bit-vec,
+bitflags, block-buffer, block2, blocking, brotli-decompressor, bumpalo, byteorder,
+bytes, cairo-rs, cairo-sys-rs, camino, cargo_metadata, cargo_toml, cargo-platform, cc,
+cesu8, cfb, cfg_aliases, cfg-expr, cfg-if, combine, concurrent-queue, const-oid, cookie,
 core-foundation, core-foundation-sys, core-graphics, core-graphics-types, cpufeatures,
 crc32fast, crossbeam-channel, crossbeam-utils, crypto-common, ctor, darling,
 darling_core, darling_macro, dbus, deranged, derive_more, derive_more-impl, digest,
@@ -95,17 +95,17 @@ stable_deref_trait, static_vcruntime, string_cache, string_cache_codegen, strsim
 swift-rs, syn, synstructure, sysinfo, system-configuration, system-configuration-sys,
 system-deps, tao-macros, tar, tauri, tauri-build, tauri-codegen, tauri-macros,
 tauri-plugin, tauri-plugin-dialog, tauri-plugin-fs, tauri-plugin-oauth,
-tauri-plugin-opener, tauri-plugin-process, tauri-plugin-updater, tauri-runtime,
-tauri-runtime-wry, tauri-utils, tauri-winres, tempfile, tendril, thiserror,
-thiserror-impl, time, time-core, time-macros, tokio, tokio-rustls, tokio-util, toml,
-toml_datetime, toml_edit, toml_parser, toml_writer, tower, tower-http, tower-layer,
-tower-service, tracing, tracing-attributes, tracing-core, tray-icon, try-lock,
-typed-path, typeid, typenum, uds_windows, unicode-segmentation, url, urlpattern,
-utf8_iter, uuid, version_check, version-compare, vswhom, vswhom-sys, walkdir, want,
-wasi, wasip2, wasm-bindgen, wasm-bindgen-futures, wasm-bindgen-macro,
-wasm-bindgen-macro-support, wasm-bindgen-shared, wasm-streams, web_atoms, web-sys,
-web-time, webkit2gtk, webkit2gtk-sys, webview2-com, webview2-com-macros,
-webview2-com-sys, winapi, winapi-i686-pc-windows-gnu, winapi-util,
+tauri-plugin-opener, tauri-plugin-persisted-scope, tauri-plugin-process,
+tauri-plugin-updater, tauri-runtime, tauri-runtime-wry, tauri-utils, tauri-winres,
+tempfile, tendril, thiserror, thiserror-impl, time, time-core, time-macros, tokio,
+tokio-rustls, tokio-util, toml, toml_datetime, toml_edit, toml_parser, toml_writer,
+tower, tower-http, tower-layer, tower-service, tracing, tracing-attributes,
+tracing-core, tray-icon, try-lock, typed-path, typeid, typenum, uds_windows,
+unicode-segmentation, url, urlpattern, utf8_iter, uuid, version_check, version-compare,
+vswhom, vswhom-sys, walkdir, want, wasi, wasip2, wasm-bindgen, wasm-bindgen-futures,
+wasm-bindgen-macro, wasm-bindgen-macro-support, wasm-bindgen-shared, wasm-streams,
+web_atoms, web-sys, web-time, webkit2gtk, webkit2gtk-sys, webview2-com,
+webview2-com-macros, webview2-com-sys, winapi, winapi-i686-pc-windows-gnu, winapi-util,
 winapi-x86_64-pc-windows-gnu, window-vibrancy, windows, windows_aarch64_gnullvm,
 windows_aarch64_msvc, windows_i686_gnu, windows_i686_gnullvm, windows_i686_msvc,
 windows_x86_64_gnu, windows_x86_64_gnullvm, windows_x86_64_msvc, windows-collections,
