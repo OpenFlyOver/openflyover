@@ -699,7 +699,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   slow motion on the climbs, counters). **No music.** A gabarit is a row of `AUTO_FILM_TEMPLATES`
   (`src/film/autoFilm.ts`): total length and the length of the opening and closing shots (`settings.flyoverDurationS` = total −
   the two shots, so the length announced is the film's, before the nights and the passages between stages), the platform preset of
-  « Vidéo » › « Format » (`withPlatformPreset`: `vertical` or `youtube`), a camera preset (`CAMERA_PRESETS` id), the overlay style,
+  « Vidéo » › « Image » (`withPlatformPreset`: `vertical` or `youtube`), a camera preset (`CAMERA_PRESETS` id), the overlay style,
   counters, the closing card's figures (four at most: more crowds the card), cards; a gabarit leaves the stops and « Arrêts automatiques » as they are. To judge a gabarit by eye,
   `node e2e/gabarit-shots.mjs <dir> [reel,resume,souvenir]` loads the sample, applies each gabarit and saves frames spread over the
   film (headless Chromium, software GPU; `OPENFLYOVER_CHROME`).

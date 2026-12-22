@@ -42,7 +42,7 @@ const messages: Messages['shell'] = {
   'mode.hint.lumiere.confirme': 'Atmosphäre, Wolkenschatten und Nachthelligkeit: im Modus Experte.',
   'mode.hint.survol.confirme': 'Richtung, Vorlauf und Glättungen: im Modus Experte.',
   'mode.hint.habillage.confirme': 'Vorgegebene Farben und Schriften, Quellenangaben: im Modus Experte.',
-  'mode.hint.export.debutant': 'Seitenverhältnis, Auflösung, Bilder pro Sekunde, Qualität, mehrere Formate und Poster: im Modus Fortgeschritten.',
+  'mode.hint.export.debutant': 'Format, Auflösung, Bilder pro Sekunde, Qualität, mehrere Formate und Poster: im Modus Fortgeschritten.',
   'mode.hint.export.confirme': 'Kodierung, PNG-Sequenz, transparenter Hintergrund und direktes Speichern: im Modus Experte.',
   'rail.aria': 'Bereiche',
   'rail.tablist': 'Einstellungsbereiche',

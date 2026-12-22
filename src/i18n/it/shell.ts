@@ -42,7 +42,7 @@ const messages: Messages['shell'] = {
   'mode.hint.lumiere.confirme': 'Atmosfera, ombre delle nuvole e chiarore delle notti: in modalità Esperto.',
   'mode.hint.survol.confirme': 'Direzione, anticipo e smussature: in modalità Esperto.',
   'mode.hint.habillage.confirme': 'Colori e caratteri imposti, crediti: in modalità Esperto.',
-  'mode.hint.export.debutant': 'Proporzioni, risoluzione, fotogrammi al secondo, qualità, più formati e poster: in modalità Intermedio.',
+  'mode.hint.export.debutant': 'Formato, risoluzione, fotogrammi al secondo, qualità, più formati e poster: in modalità Intermedio.',
   'mode.hint.export.confirme': 'Codifica, sequenza PNG, sfondo trasparente e salvataggio diretto: in modalità Esperto.',
   'rail.aria': 'Pannelli',
   'rail.tablist': 'Pannelli delle impostazioni',

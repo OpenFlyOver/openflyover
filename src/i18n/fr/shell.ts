@@ -40,7 +40,7 @@ export default {
   'mode.hint.lumiere.confirme': 'Atmosphère, ombres des nuages et clarté des nuits : en mode Expert.',
   'mode.hint.survol.confirme': 'Cap, avance et lissages : en mode Expert.',
   'mode.hint.habillage.confirme': 'Couleurs et polices imposées, crédits : en mode Expert.',
-  'mode.hint.export.debutant': 'Proportions, résolution, images par seconde, qualité, formats multiples et affiche : en mode Confirmé.',
+  'mode.hint.export.debutant': 'Format, résolution, images par seconde, qualité, formats multiples et affiche : en mode Confirmé.',
   'mode.hint.export.confirme': 'Encodage, séquence PNG, fond transparent et enregistrement direct : en mode Expert.',
   'rail.aria': 'Panneaux',
   'rail.tablist': 'Panneaux de réglages',

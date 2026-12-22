@@ -213,7 +213,7 @@ const ENCODING_PATHS: SettingPath[] = [
   'video.loudnessLufs',
 ]
 
-/** « Format », « Encodage », « Rendu »: a small caps heading over a hairline, the fields of the group under it. */
+/** « Image », « Encodage », « Rendu »: a small caps heading over a hairline, the fields of the group under it. */
 const GROUP = 'panel-subtitle mt-3 border-t border-edge pt-2'
 /** The buttons of the panel, one per line. */
 const ACTIONS = 'flex flex-col gap-2 *:min-w-0'
@@ -223,7 +223,7 @@ const START_ACTIONS = `${ACTIONS} phone:sticky phone:-bottom-4 phone:z-2 phone:-
 const SUMMARY = 'rounded-sm bg-surface-card px-3 py-2 text-body font-semibold text-text-1 tabular-nums'
 /** The export stopped (encoder, tiles): kept in view with its report, not only in a toast. */
 const ERROR = 'rounded-sm border-l-[3px] border-brand bg-accent-tint px-3 py-2'
-/** A proportion of the picture: a framed icon over its ratio, tinted when chosen. */
+/** A format of the picture: a framed icon over its ratio, tinted when chosen. */
 const TILE = 'group block min-w-0 data-[disabled=true]:opacity-45 in-[fieldset:disabled]:opacity-45'
 const TILE_LABEL =
   'relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-start gap-0.5 rounded-sm border border-edge bg-surface-control px-1 pt-2 pb-1.5 text-text-1 transition-ui ' +

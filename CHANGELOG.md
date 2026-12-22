@@ -21,6 +21,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **The export button says « Exporter les images » for a PNG sequence**, where it said « Exporter la vidéo ».
 - **« Intervalle d’images clés (codec) »** is the new name of « Images clés » in « Encodage », which could be taken for the
   keyframes of the film; « Modèle du nom de fichier » is now near the export button.
+- **The format of the film (16:9, 9:16…) has one name, « Format »**, in the top bar, the export panel and « Mon film »; the
+  group of the export panel that also holds the size and the frame rate is now « Image ».
 
 ## 1.5.0 (December 2026)
 
