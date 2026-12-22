@@ -2,6 +2,7 @@ import { deviceBudget } from '../core/deviceBudget'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { CLOUD_QUALITY_NAMES, effectiveRender } from '../export/qualityTier'
 import { t, useT } from '../i18n'
+import { tRich } from '../i18n/rich'
 import { formatDate } from '../i18n/format'
 import { hasParamKeys, signedPercentText } from '../film/paramKeys'
 import { trackPathOf } from '../flyover/path'
@@ -474,13 +475,7 @@ function CloudsControl({ weatherReady }: { weatherReady: boolean }) {
                 ? t('light.clouds.hintSea')
                 : weatherReady
                   ? t('light.clouds.hintWeather')
-                  : t('light.clouds.hintWaiting')}
-          {clouds.mode === 'meteo' && !weatherReady && (
-            <>
-              {' '}
-              <SectionLink title="shell.section.weather" />
-            </>
-          )}
+                  : tRich('light.clouds.hintWaiting', { link: <SectionLink title="shell.section.weather" /> })}
         </p>
       </fieldset>
 
@@ -607,9 +602,9 @@ function WaterControl() {
   return (
     <>
       <div className="flex items-center gap-1">
-        <Checkbox id={`${id}-water`} checked={water.enabled && !bilan} disabled={bilan} onChange={(on) => setSetting('water', { ...water, enabled: on })}>
+        <Switch id={`${id}-water`} checked={water.enabled && !bilan} disabled={bilan} onChange={(on) => setSetting('water', { ...water, enabled: on })}>
           {t('light.water.enable')}
-        </Checkbox>
+        </Switch>
         <InfoTip text={t('light.water.tip')} />
       </div>
       {bilan && <p className="type-hint">{t('track.bilan.fixed')}</p>}
@@ -642,9 +637,9 @@ function ForestControl() {
   return (
     <>
       <div className="flex items-center gap-1">
-        <Checkbox id={`${id}-forest`} checked={forest.enabled && !bilan} disabled={bilan} onChange={(on) => setSetting('forest', { ...forest, enabled: on })}>
+        <Switch id={`${id}-forest`} checked={forest.enabled && !bilan} disabled={bilan} onChange={(on) => setSetting('forest', { ...forest, enabled: on })}>
           {t('light.forest.enable')}
-        </Checkbox>
+        </Switch>
         <InfoTip text={t('light.forest.tip')} />
       </div>
       {bilan && <p className="type-hint">{t('track.bilan.fixed')}</p>}
@@ -784,12 +779,6 @@ export function MapSettings() {
 
         <ImageryDateControl />
 
-        <ImageryColours />
-
-        <WaterControl />
-
-        <ForestControl />
-
         <SettingRow label={t('light.map.imageryDetail')} value={zoomLabel} paths={['imageryZoomOffset']} min="expert">
           <fieldset className="field min-w-0">
             <legend className="type-label mb-1">{t('light.map.imageryDetail')}</legend>
@@ -809,6 +798,12 @@ export function MapSettings() {
             <p className="type-hint">{t('light.map.imageryDetailHint')}</p>
           </fieldset>
         </SettingRow>
+
+        <ImageryColours />
+
+        <WaterControl />
+
+        <ForestControl />
       </PanelSection>
 
       <PanelSection
@@ -859,10 +854,10 @@ function useWeatherReady(): boolean {
 
 /** In place of what needs the atmosphere (sky, clouds, sun) while it is off. */
 function AtmosphereOffHint({ what }: { what: 'clouds' | 'scene' }) {
-  const t = useT()
+  useT()
   return (
     <p className="type-hint">
-      {t(what === 'clouds' ? 'light.weather.offClouds' : 'light.weather.offScene')} <SectionLink title="light.atmosphere.title" />
+      {tRich(what === 'clouds' ? 'light.weather.offClouds' : 'light.weather.offScene', { link: <SectionLink title="light.atmosphere.title" /> })}
     </p>
   )
 }
@@ -986,9 +981,7 @@ export function WeatherSettings() {
         {!atmosphere ? (
           <AtmosphereOffHint what="scene" />
         ) : !weatherReady ? (
-          <p className="type-hint">
-            {t('light.weather.waiting')} <SectionLink title="shell.section.weather" />
-          </p>
+          <p className="type-hint">{tRich('light.weather.waiting', { link: <SectionLink title="shell.section.weather" /> })}</p>
         ) : (
           <>
             <Switch id={`${id}-weather-scene`} checked={weatherScene.enabled} onChange={(on) => setSetting('weatherScene', { ...weatherScene, enabled: on })}>
@@ -1066,15 +1059,9 @@ export function LightSettings() {
             >
               {t('light.atmosphere.cloudShadows')}
             </Checkbox>
-            {noCloudVolume && (
-              <p className="type-hint">
-                {t('light.atmosphere.cloudShadowsNone')} <SectionLink title="light.weather.clouds" />
-              </p>
-            )}
+            {noCloudVolume && <p className="type-hint">{tRich('light.atmosphere.cloudShadowsNone', { link: <SectionLink title="light.weather.clouds" /> })}</p>}
             {waitingWeather && !noCloudVolume && (
-              <p className="type-hint">
-                {t('light.clouds.hintWaiting')} <SectionLink title="shell.section.weather" />
-              </p>
+              <p className="type-hint">{tRich('light.clouds.hintWaiting', { link: <SectionLink title="shell.section.weather" /> })}</p>
             )}
           </>
         )}

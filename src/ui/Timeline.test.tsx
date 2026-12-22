@@ -252,14 +252,15 @@ describe('Timeline', () => {
     const lanes = () => Array.from(host.querySelectorAll('[data-testid="timeline-lane"]')).map((l) => l.getAttribute('aria-label'))
     const groups = () => Array.from(host.querySelectorAll('[data-testid="timeline-heads"] [role="group"]')).map((g) => g.getAttribute('aria-label'))
     expect(lanes()).toEqual(['Plans', 'Vitesse', 'Textes', 'Médias', 'Musique'])
-    // the camera keys have their ◀ ◇ ▶ in their lane header, with the name they had in the bar; the speed ones once « Vitesse » holds something
-    expect(groups()).toEqual(['Images clés'])
+    // the camera keys have their ◀ ◇ ▶ in their lane header, with the name they had in the bar; the empty « Vitesse » has its ◇ alone
+    expect(groups()).toEqual(['Images clés', 'Images clés : Vitesse'])
     const names = (label: string) => Array.from(host.querySelectorAll(`[role="group"][aria-label="${label}"] button`)).map((b) => b.getAttribute('aria-label'))
     expect(names('Images clés')).toEqual(['Image clé précédente', 'Ajouter une image clé', 'Image clé suivante'])
+    expect(names('Images clés : Vitesse')).toEqual(['Vitesse : ajouter une image clé'])
     expect(host.querySelector('[data-testid="timeline-bar"] [aria-label="Ajouter un réglage"]')).toBeNull()
     expect(host.querySelector('[data-testid="timeline-bar"] [aria-label="Ajouter un changement de marqueur"]')).toBeNull()
 
-    // a speed key stays on the « Vitesse » lane, which then has its keys group
+    // a speed key stays on the « Vitesse » lane, which then has its whole keys group
     await act(async () => addParamKeyHere('speed'))
     expect(groups()).toEqual(['Images clés', 'Images clés : Vitesse'])
     // ◀ and ▶ of a lane with keys stay in sight with a mouse (`lane-keys`); a lane without any shows them on hover
@@ -333,7 +334,7 @@ describe('Timeline', () => {
     expect(keys()[0].color).toBeUndefined()
     expect(keys()[0].size).toBeUndefined()
     expect(await colour()).toBe('#ffffff')
-    expect(host.textContent).toContain('Restent ceux du panneau : étiquette (aucune), tige (non)')
+    expect(host.textContent).toContain('Restent ceux du panneau : texte (aucun), tige (non)')
     expect(button('Reprendre l’aspect de l’onglet Trace').disabled).toBe(true)
 
     // « Celle de la trace » stores '' (the track's colour), the reset goes back to the panel's values
@@ -444,6 +445,12 @@ describe('Timeline', () => {
       expect(useAppStore.getState().settings.film.autoStopsPlaces).toBeUndefined()
       await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, autoStops: false }))
       expect(box('Aussi aux lieux traversés').disabled).toBe(true)
+      // the reset of the whole film is a named button, only while there is something to reset
+      const reset = () => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Remettre tout le film à zéro')
+      expect(reset()).toBeUndefined()
+      await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, stops: [{ id: 'stop-1', atM: 500, durationS: 3, camera: 'fixe' }] }))
+      await act(async () => reset()!.click())
+      expect(useAppStore.getState().settings.film.stops).toEqual([])
       act(() => root.unmount())
     })
 

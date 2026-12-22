@@ -1,7 +1,7 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['topbar'] = {
-  'format.aria': 'Formato di uscita',
+  'format.aria': 'Formato',
   'format.freeTip': 'Libero: la vista riempie lo schermo (anteprima)',
   'format.free': 'Libero',
   more: 'Altre azioni',

@@ -90,7 +90,7 @@ export const VIDEO_CODEC_CHOICES = ['auto', 'avc', 'hevc', 'vp9', 'av1'] as cons
 export type VideoCodecChoice = (typeof VIDEO_CODEC_CHOICES)[number]
 /** Bitrate chosen by hand, Mbit/s (the encoder's bounds, `MIN_BITRATE` / `MAX_BITRATE`). */
 /**
- * Formats of the platforms people publish to, one click in « Format »: the proportions, the size, the frame rate, H.264
+ * Formats of the platforms people publish to, one click in « Image »: the proportions, the size, the frame rate, H.264
  * (what they all take), a bitrate of the order they recommend and the margins on (their interface covers the edges).
  * They set these fields and nothing else.
  */

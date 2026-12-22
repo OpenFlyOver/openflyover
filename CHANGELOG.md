@@ -22,6 +22,31 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Phone: a clearer screen**: the buttons of « Affiche » stay in sight as those of the other exports, one title on the
   export sheet, « Outils de la vue » no longer moves the buttons next to it, no tab is lit once its panel is closed, and
   the timeline folds when the phone is turned on its side.
+- **« Débutant » and « Confirmé » no longer show « Encodage » after an automatic film**: the H.264 set by a platform format
+  counted as a setting changed by hand.
+- **« Sortie » (video, PNG images, overlay alone) is at the top of the export panel**, under « Étendue »: it decides what the
+  groups below it show.
+- **The export button says « Exporter les images » for a PNG sequence**, where it said « Exporter la vidéo ».
+- **« Intervalle d’images clés (codec) »** is the new name of « Images clés » in « Encodage », which could be taken for the
+  keyframes of the film; « Modèle du nom de fichier » is now near the export button.
+- **The format of the film (16:9, 9:16…) has one name, « Format »**, in the top bar, the export panel and « Mon film »; the
+  group of the export panel that also holds the size and the frame rate is now « Image ».
+- **« Remettre tout le film à zéro »** replaces the bare ↺ of « Options du film », which read as the reset of the two boxes
+  above it.
+- **The button that removes the play area is a ✕**, where it was a filled circular arrow.
+- **Escape closes « Rechercher un réglage »** while its field has the focus.
+- **I, O and Shift+X do nothing in « Débutant »**: they set a play area that nothing showed.
+- **◇ is on the « Vitesse » lane before its first keyframe**, next to its « + ».
+- **« Ouverture » and « Clôture » lose their greyed « Supprimer »** (each part has its own remove button), and « Transition »
+  is no longer under the « Soleil » heading.
+- **« Badge » is next to the colours of the badge** in « Marqueur », out of « Plus d’options ».
+- **« Détail de l’imagerie » is under « Date des photos »** in « Fond de carte », and « Reflets sur les lacs et rivières » and
+  « Forêts » are switches, as the other whole features.
+- **Shorter hints**: the name of a section in a hint is the link to it, instead of being written twice; « Couleurs » says
+  what an « Étalonnage » replaces; « Modifier » opens the panel of a shot everywhere; « Texte sous le marqueur » offers
+  « Aucun ».
+- **« Rechercher un réglage » finds more**: the language, the mode of the interface, the versions, the presets, « Film
+  automatique », « Plusieurs traces » and the settings of the export panel, which it opens.
 
 ## 1.5.0 (December 2026)
 

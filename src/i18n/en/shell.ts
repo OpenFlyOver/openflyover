@@ -43,7 +43,7 @@ const messages: Messages['shell'] = {
   'mode.hint.lumiere.confirme': 'Atmosphere, cloud shadows and night brightness: in Expert mode.',
   'mode.hint.survol.confirme': 'Heading, lead room and smoothings: in Expert mode.',
   'mode.hint.habillage.confirme': 'Forced colours and fonts, credits: in Expert mode.',
-  'mode.hint.export.debutant': 'Aspect ratio, resolution, frames per second, quality, several formats and poster: in Intermediate mode.',
+  'mode.hint.export.debutant': 'Format, resolution, frames per second, quality, several formats and poster: in Intermediate mode.',
   'mode.hint.export.confirme': 'Encoding, PNG sequence, transparent background and direct saving: in Expert mode.',
   'rail.aria': 'Panels',
   'rail.tablist': 'Settings panels',

@@ -174,7 +174,7 @@ const messages: Messages['inspector'] = {
   'markerKey.cut': 'Corte directo',
   'markerKey.cutHint': 'El aspecto cambia de golpe en este punto.',
   'markerKey.hint':
-    'En {distance}, {time} en la película: el marcador adopta este aspecto. Antes de el primer fotograma clave tiene el aspecto del panel Track. Se mantienen los del panel: etiqueta ({label}), varilla ({stick}).',
+    'En {distance}, {time} en la película: el marcador adopta este aspecto. Antes de el primer fotograma clave tiene el aspecto del panel Track. Se mantienen los del panel: texto ({label}), varilla ({stick}).',
   'markerKey.hint3d': 'En {distance}, {time}: el marcador adopta este aspecto.',
   'text.text': 'Texto',
   'text.subtitle': 'Subtítulo',

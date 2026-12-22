@@ -24,7 +24,7 @@ import { t as translate, useT } from '../../i18n'
 import { Icon } from '../icons'
 import type { IconName } from '../icons'
 import { KeyGroup } from '../KeyControls'
-import { ModifiedMarker } from '../ModifiedMarker'
+import { resetWithUndo } from '../ModifiedMarker'
 import { setPreferences, usePreferences } from '../preferences'
 import { withShortcut } from '../shortcuts'
 import { showToast } from '../toast'
@@ -66,7 +66,7 @@ function BarButton({ icon, name, tip = name, onClick, disabled, on, className }:
 
 /**
  * « Options » of the film, in a small panel over the bar: the music lowered under the videos (the whole film),
- * automatic stops, « modifié » marker of the film. `sheet`: a bottom sheet (the centred timeline of a phone).
+ * automatic stops, the reset of the whole film once it is modified. `sheet`: a bottom sheet (the centred timeline of a phone).
  */
 function FilmOptions({
   autoStops,
@@ -127,7 +127,14 @@ function FilmOptions({
             {t('timeline.options.autoStopsPlaces')}
           </Checkbox>
           <p className="text-hint text-glacier">{t('timeline.options.autoStopsHint')}</p>
-          <ModifiedMarker onDark keys={['film']} label={t('timeline.film')} />
+          {modified && (
+            <>
+              <span className="h-px w-full bg-white/10" aria-hidden="true" />
+              <Button size="sm" title={t('timeline.options.resetTip')} onClick={() => resetWithUndo(['film'])}>
+                {t('timeline.options.reset')}
+              </Button>
+            </>
+          )}
         </div>
       )}
     </Popover>
@@ -433,10 +440,9 @@ export function TimelineBar({
           )}
           {workSpan && (
             <BarButton
-              icon="rotate-cw"
+              icon="x"
               name={t('timeline.workArea.clear')}
               tip={t('timeline.workArea.clearTip', { from: formatFilmTime(workSpan.inS), to: formatFilmTime(workSpan.outS) })}
-              on
               onClick={() => setWorkArea(null)}
             />
           )}

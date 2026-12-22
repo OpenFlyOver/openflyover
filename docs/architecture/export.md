@@ -123,9 +123,9 @@ The video export (encoders, render queue, quality) and the poster.
   overrides it for every codec (`targetBitrate`, still bounded by the device cap); `codec` 'auto' (H.264 › HEVC › VP9 ›
   VP8) or 'avc' / 'hevc' / 'vp9' (only those the device encodes are offered: `encodableCodecs`); key frame interval
   0.5 / 1 / 2 / 5 / 10 s; audio 96–320 kbit/s; passed to the encoder as `request.encoding` (`videoEncoding`). The Vidéo
-  panel groups them in « Format », « Encodage » and « Rendu ». formats 16:9, 9:16, 1:1, 4:5, 21:9 × short side 720p, 1080p, 1440p, 4K
+  panel groups them in « Image », « Encodage » and « Rendu ». formats 16:9, 9:16, 1:1, 4:5, 21:9 × short side 720p, 1080p, 1440p, 4K
   (`videoSize`); 24 / 30 / 60 fps.
-  **Platform presets** (`PLATFORM_PRESETS`, chips above « Format »): YouTube 4K (16:9, 4K, 30 i/s, H.264, 40 Mbit/s), YouTube HD
+  **Platform presets** (`PLATFORM_PRESETS`, chips of « Image »): YouTube 4K (16:9, 4K, 30 i/s, H.264, 40 Mbit/s), YouTube HD
   (1080p, 12), Reels / TikTok / Shorts (9:16, 1080p, 10), Instagram / Facebook (4:5, 1080p, 8) and square (1:1, 8): one click sets
   aspect, resolution, fps, `codec: 'avc'` and a bitrate by hand (`withPlatformPreset`, one undo step; the quality, key frames, sound
   and name stay; `platformPresetOf` lights the chip the settings match exactly), and `margins: true`.

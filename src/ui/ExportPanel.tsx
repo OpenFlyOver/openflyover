@@ -201,25 +201,26 @@ const seconds = (s: number) => `${formatNumber(s, s % 1 === 0 ? 0 : 1)} s`
 
 /** The panel of a mode in the dock: its fields in a column under a sticky header (the dock scrolls). */
 const PANEL = 'flex flex-col gap-3 px-4 pb-4 *:shrink-0'
-/** « Format », « Encodage », « Rendu »: a small caps heading over a hairline, the fields of the group under it. */
-/** What the « Encodage » group sets: shown from « Expert » on, or while one of them is not at its default. */
+/**
+ * What the « Encodage » group sets: shown from « Expert » on, or while one of them is not at its default. The codec is judged
+ * apart (`codecMatters`): the platform presets, and so the automatic film, set H.264, which is no choice made by hand.
+ */
 const ENCODING_PATHS: SettingPath[] = [
   'video.manualBitrate',
   'video.bitrateMbps',
-  'video.codec',
-  'video.nameTemplate',
   'video.keyframeIntervalS',
   'video.audioKbps',
   'video.normalizeLoudness',
   'video.loudnessLufs',
 ]
 
+/** « Image », « Encodage », « Rendu »: a small caps heading over a hairline, the fields of the group under it. */
 const GROUP = 'panel-subtitle mt-3 border-t border-edge pt-2'
 /** Duration, images, codec and size on one tinted line. */
 const SUMMARY = 'rounded-sm bg-surface-card px-3 py-2 text-body font-semibold text-text-1 tabular-nums'
 /** The export stopped (encoder, tiles): kept in view with its report, not only in a toast. */
 const ERROR = 'rounded-sm border-l-[3px] border-brand bg-accent-tint px-3 py-2'
-/** A proportion of the picture: a framed icon over its ratio, tinted when chosen. */
+/** A format of the picture: a framed icon over its ratio, tinted when chosen. */
 const TILE = 'group block min-w-0 data-[disabled=true]:opacity-45 in-[fieldset:disabled]:opacity-45'
 const TILE_LABEL =
   'relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-start gap-0.5 rounded-sm border border-edge bg-surface-control px-1 pt-2 pb-1.5 text-text-1 transition-ui ' +
@@ -387,6 +388,8 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
     }
   }, [probeKey, width, height, video, overlayOnly])
   const codec = probe?.key === probeKey ? probe.codec : undefined
+  // the codec brings « Encodage » into the lower modes when it was chosen, or when the device cannot encode it (the alert then sends to it)
+  const codecMatters = video.codec !== 'auto' && (video.codec !== 'avc' || (codec === null && !overlayOnly))
   // the codecs « Encodage » offers: those this device encodes at this size
   const codecsKey = `${width}x${height}@${video.fps}/${video.quality}/${encoding.bitrateMbps ?? ''}`
   const [codecs, setCodecs] = useState<{ key: string; list: VideoCodecChoice[] } | null>(null)
@@ -529,6 +532,31 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
       {modes}
       {extent}
 
+      {/* a PNG sequence or the overlay alone, once chosen, stays in sight; above the groups it changes */}
+      <ModeGate min="expert" also={sequence || overlayOnly}>
+        <fieldset className="field min-w-0" disabled={busy}>
+          <legend className="type-label">{t('export.history.row.output')}</legend>
+          <RadioGroup
+            wrap
+            aria-label={t('export.history.row.output')}
+            value={overlayOnly ? 'overlay' : pngSequence ? 'sequence' : 'video'}
+            onChange={(output) => {
+              setSequence(output === 'sequence')
+              setOverlayOnly(output === 'overlay')
+            }}
+          >
+            <Radio value="video">{t('export.panel.modeVideo')}</Radio>
+            <Radio value="sequence" disabled={!canPickFolder(getPlatform().capabilities)}>
+              {t('export.panel.sequence')}
+            </Radio>
+            <Radio value="overlay">{t('export.panel.overlayOnly')}</Radio>
+          </RadioGroup>
+          {!canPickFolder(getPlatform().capabilities) && <p className="type-hint">{t('export.panel.sequenceNeedsFolder')}</p>}
+          {pngSequence && <p className="type-hint">{t('export.panel.sequenceHint')}</p>}
+          {overlayOnly && <p className="type-hint">{t('export.panel.overlayOnlyHint')}</p>}
+        </fieldset>
+      </ModeGate>
+
       <h3 className={GROUP}>{t('export.panel.formatGroup')}</h3>
       <fieldset className="field min-w-0" disabled={busy}>
         <legend className="type-label flex items-center gap-1">
@@ -606,7 +634,7 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
       </ModeGate>
 
       {(encodes || pngSequence) && (
-        <ModeGate min="expert" paths={ENCODING_PATHS} also={pngSequence}>
+        <ModeGate min="expert" paths={ENCODING_PATHS} also={pngSequence || codecMatters}>
           <h3 className={GROUP}>{t('export.panel.encodingGroup')}</h3>
           {pngSequence && <p className="type-hint">{t('export.panel.sequenceNoEncoding')}</p>}
           {!pngSequence && (
@@ -670,21 +698,6 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
               </div>
             </SettingRow>
           )}
-          <SettingRow
-            label={t('export.panel.nameTemplate')}
-            value={video.nameTemplate === '' ? t('export.panel.nameTemplatePlaceholder') : video.nameTemplate}
-            paths={['video.nameTemplate']}
-          >
-            <TextField
-              label={t('export.panel.nameTemplate')}
-              value={video.nameTemplate}
-              placeholder={t('export.panel.nameTemplatePlaceholder')}
-              maxLength={NAME_TEMPLATE_MAX}
-              disabled={busy}
-              onChange={(nameTemplate) => update({ nameTemplate })}
-            />
-            <p className="type-hint">{t('export.panel.nameTemplateHint')}</p>
-          </SettingRow>
           {!pngSequence && (
             <SettingRow
               label={t('export.panel.keyframes')}
@@ -794,30 +807,22 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
         )}
       </ModeGate>
 
-      {/* a PNG sequence or the overlay alone, once chosen, stays in sight */}
-      <ModeGate min="expert" also={sequence || overlayOnly}>
-        <fieldset className="field min-w-0" disabled={busy}>
-          <legend className="type-label">{t('export.history.row.output')}</legend>
-          <RadioGroup
-            wrap
-            aria-label={t('export.history.row.output')}
-            value={overlayOnly ? 'overlay' : pngSequence ? 'sequence' : 'video'}
-            onChange={(output) => {
-              setSequence(output === 'sequence')
-              setOverlayOnly(output === 'overlay')
-            }}
-          >
-            <Radio value="video">{t('export.panel.modeVideo')}</Radio>
-            <Radio value="sequence" disabled={!canPickFolder(getPlatform().capabilities)}>
-              {t('export.panel.sequence')}
-            </Radio>
-            <Radio value="overlay">{t('export.panel.overlayOnly')}</Radio>
-          </RadioGroup>
-          {!canPickFolder(getPlatform().capabilities) && <p className="type-hint">{t('export.panel.sequenceNeedsFolder')}</p>}
-          {pngSequence && <p className="type-hint">{t('export.panel.sequenceHint')}</p>}
-          {overlayOnly && <p className="type-hint">{t('export.panel.overlayOnlyHint')}</p>}
-        </fieldset>
-      </ModeGate>
+      <SettingRow
+        min="expert"
+        label={t('export.panel.nameTemplate')}
+        value={video.nameTemplate === '' ? t('export.panel.nameTemplatePlaceholder') : video.nameTemplate}
+        paths={['video.nameTemplate']}
+      >
+        <TextField
+          label={t('export.panel.nameTemplate')}
+          value={video.nameTemplate}
+          placeholder={t('export.panel.nameTemplatePlaceholder')}
+          maxLength={NAME_TEMPLATE_MAX}
+          disabled={busy}
+          onChange={(nameTemplate) => update({ nameTemplate })}
+        />
+        <p className="type-hint">{t('export.panel.nameTemplateHint')}</p>
+      </SettingRow>
 
       <p className={SUMMARY} title={renderS === null ? t('export.panel.summaryTip') : `${t('export.panel.summaryTip')} ${t('export.panel.renderTimeTip')}`}>
         {[
@@ -906,7 +911,9 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
             <Icon name="download" size={18} />
             {overlayOnly
               ? t(extract ? 'export.panel.exportOverlayExtract' : 'export.panel.exportOverlay')
-              : t(extract ? 'export.panel.exportExtract' : 'export.panel.exportVideo')}
+              : pngSequence
+                ? t(extract ? 'export.panel.exportImagesExtract' : 'export.panel.exportImages')
+                : t(extract ? 'export.panel.exportExtract' : 'export.panel.exportVideo')}
           </Button>
           {/* the video only: a draft of the images or of the overlay alone checks nothing more than the video's */}
           {!overlayOnly && !sequence && (

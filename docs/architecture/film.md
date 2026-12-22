@@ -52,7 +52,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   `SpeedCurve` of `flightPacing`, multiplying the speed portions; with « Garder la durée » they only
   redistribute time; speed portions are not migrated). A function of the progress only, so the export stays
   deterministic and held frames need no change. Speed keys (◆) are on the « Vitesse » lane with a ◀ ◇ ▶ group in its
-  header; every other parameter gets a lane of its own once keyed (`paramLanes`, labels `PARAM_LANE_LABELS`: « Exposition »,
+  header (◇ alone while the lane is empty and thin); every other parameter gets a lane of its own once keyed (`paramLanes`, labels `PARAM_LANE_LABELS`: « Exposition »,
   « Soleil », « Saturation », « Contraste », « Température », « Vignettage », « Étiquettes » (the opacity of the 3D labels, `labels`), « Météo » (`weather`); the lane disappears with its last key; ◆:
   click selects and goes there, drag moves, Delete removes). Their ◀ ◇ ▶ group (`PanelKeys`, `src/ui/KeyControls.tsx`) is
   under the slider in the left panels: exposure and sun hour in the Lumière tab (`SettingsPanel`), saturation, contrast,
@@ -699,7 +699,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   slow motion on the climbs, counters). **No music.** A gabarit is a row of `AUTO_FILM_TEMPLATES`
   (`src/film/autoFilm.ts`): total length and the length of the opening and closing shots (`settings.flyoverDurationS` = total −
   the two shots, so the length announced is the film's, before the nights and the passages between stages), the platform preset of
-  « Vidéo » › « Format » (`withPlatformPreset`: `vertical` or `youtube`), a camera preset (`CAMERA_PRESETS` id), the overlay style,
+  « Vidéo » › « Image » (`withPlatformPreset`: `vertical` or `youtube`), a camera preset (`CAMERA_PRESETS` id), the overlay style,
   counters, the closing card's figures (four at most: more crowds the card), cards; a gabarit leaves the stops and « Arrêts automatiques » as they are. To judge a gabarit by eye,
   `node e2e/gabarit-shots.mjs <dir> [reel,resume,souvenir]` loads the sample, applies each gabarit and saves frames spread over the
   film (headless Chromium, software GPU; `OPENFLYOVER_CHROME`).

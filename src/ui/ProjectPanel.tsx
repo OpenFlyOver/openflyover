@@ -366,7 +366,7 @@ function VersionSection() {
     })
 
   return (
-    <section aria-labelledby={`${id}-title`}>
+    <section aria-labelledby={`${id}-title`} data-panel-section={t('project.versions.title')}>
       <div className="panel-head">
         <h2 id={`${id}-title`} className="panel-title">
           {t('project.versions.title')}
@@ -551,7 +551,7 @@ function PresetSection() {
   }
 
   return (
-    <section aria-labelledby={`${id}-title`}>
+    <section aria-labelledby={`${id}-title`} data-panel-section={t('project.panel.presets')}>
       <div className="panel-head">
         <h2 id={`${id}-title`} className="panel-title">
           {t('project.panel.presets')}

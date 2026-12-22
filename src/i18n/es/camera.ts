@@ -52,7 +52,6 @@ const messages: Messages['camera'] = {
   'heightHint.satellite': 'La más alta, casi vertical: el marcador se desliza sobre el mapa.',
   'heightHint.custom': 'La distancia y la inclinación no corresponden a ninguna altura con nombre. Mueva el control para elegir una.',
   'panel.style': 'Estilo',
-  'panel.preset': 'Preajuste',
   'panel.camera': 'Cámara',
   'panel.durationSection': 'Duración y ritmo',
   'panel.keyed': {
@@ -94,7 +93,7 @@ const messages: Messages['camera'] = {
   'pacing.keep': 'Mantener la duración del sobrevuelo',
   'pacing.keepHint': 'Marcado, el sobrevuelo dura exactamente la duración ajustada: se acelera para absorber paradas y ralentizaciones.',
   'shot.hint': 'El estilo, la duración y el encuadre de un plano se ajustan en su panel, o desde su bloque en la pista «Planos».',
-  'shot.edit': 'Ajustar',
+  'shot.edit': 'Editar',
   'shot.closing': 'Cierre: {style}',
   'shot.opening': 'Apertura: {style}',
   'pacing.transitions': 'Duración de los cambios de velocidad',

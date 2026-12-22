@@ -20,10 +20,10 @@ import { Tip } from './primitives'
 
 /**
  * Where the group is, which sizes its buttons and gives them their colours: `lane` in the header of a timeline lane (light
- * on the dark chrome, small), `bar` in the tool row of the centred timeline (44 px targets), `panel` under a slider (44 px on a
- * touch screen, in px: a rem is smaller on a phone).
+ * on the dark chrome, small), `thin` in the header of an empty lane (◇ alone, there is no key to go to), `bar` in the tool row of
+ * the centred timeline (44 px targets), `panel` under a slider (44 px on a touch screen, in px: a rem is smaller on a phone).
  */
-export type KeyLook = 'lane' | 'bar' | 'panel'
+export type KeyLook = 'lane' | 'thin' | 'bar' | 'panel'
 
 const KEY_BUTTON =
   'inline-flex flex-none cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 transition-ui disabled:cursor-not-allowed disabled:opacity-40'
@@ -31,6 +31,10 @@ const KEY_LOOKS: Record<KeyLook, { resting: string; on: string }> = {
   lane: {
     resting: `${KEY_BUTTON} h-5.5 w-6 text-glacier hover:enabled:bg-white/10 hover:enabled:text-white touch:h-7.5 touch:w-8 [&_svg]:size-4`,
     on: `${KEY_BUTTON} h-5.5 w-6 text-accent-light hover:enabled:bg-white/10 touch:h-7.5 touch:w-8 [&_svg]:size-4 [&_svg]:fill-current`,
+  },
+  thin: {
+    resting: `${KEY_BUTTON} size-5 text-glacier hover:enabled:bg-white/10 hover:enabled:text-white touch:size-8 [&_svg]:size-3.5`,
+    on: `${KEY_BUTTON} size-5 text-accent-light touch:size-8 [&_svg]:size-3.5 [&_svg]:fill-current`,
   },
   bar: {
     resting: `${KEY_BUTTON} size-11 text-white hover:enabled:bg-white/10`,
@@ -208,9 +212,9 @@ function KeyButtons({
   )
   return (
     <span className="inline-flex items-center gap-0.5" role="group" aria-label={texts.group} data-has-keys={keys.length > 0 || undefined}>
-      {button('prev', texts.prev, () => seekKeyframe(clock, -1, keys), !state.prev)}
+      {look !== 'thin' && button('prev', texts.prev, () => seekKeyframe(clock, -1, keys), !state.prev)}
       {button('add', texts.add, add, disabled, state.on)}
-      {button('next', texts.next, () => seekKeyframe(clock, 1, keys), !state.next)}
+      {look !== 'thin' && button('next', texts.next, () => seekKeyframe(clock, 1, keys), !state.next)}
     </span>
   )
 }

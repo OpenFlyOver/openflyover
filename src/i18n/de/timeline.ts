@@ -10,6 +10,8 @@ const messages: Messages['timeline'] = {
   'options.autoStops': 'Automatische Stopps',
   'options.autoStopsPlaces': 'Auch an durchquerten Orten',
   'options.autoStopsHint': 'An den markantesten Pässen, Gipfeln und Rekorden, höchstens ein Stopp je 15 s Film: nahe Landmarken ergeben nur einen.',
+  'options.reset': 'Ganzen Film zurücksetzen',
+  'options.resetTip': 'Entfernt Stopps, Texte, Medien, Musik und Keyframes und setzt die Filmeinstellungen zurück (Strg+Z macht es rückgängig).',
   'options.autoStopsReplaced': {
     one: '{count} von Hand gesetzter Stopp durch die automatischen Stopps ersetzt.',
     other: '{count} von Hand gesetzte Stopps durch die automatischen Stopps ersetzt.',

@@ -151,8 +151,8 @@ function Chips<K extends string>({
 }
 
 /**
- * « Réglages » tab: preferences of the app on this device, not of the project (`preferences.ts`): what the status
- * bar shows, the clock time on the timeline, the quality of the 3D preview, the diagnostic report.
+ * « Réglages » tab: preferences of the app on this device, not of the project (`preferences.ts`): the
+ * language, the mode of the interface, its look, the clock time on the timeline, the quality of the 3D preview, the diagnostic report.
  */
 export function PreferencesPanel() {
   const t = useT()

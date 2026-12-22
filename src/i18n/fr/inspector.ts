@@ -172,7 +172,7 @@ export default {
   'markerKey.cut': 'Coupe franche',
   'markerKey.cutHint': 'L’aspect change d’un coup à ce point.',
   'markerKey.hint':
-    'À {distance}, {time} dans le film : le marqueur prend cet aspect. Avant la première image clé, il a l’aspect du panneau Trace. Restent ceux du panneau : étiquette ({label}), tige ({stick}).',
+    'À {distance}, {time} dans le film : le marqueur prend cet aspect. Avant la première image clé, il a l’aspect du panneau Trace. Restent ceux du panneau : texte ({label}), tige ({stick}).',
   'markerKey.hint3d': 'À {distance}, {time} : le marqueur prend cet aspect.',
   'text.text': 'Texte',
   'text.subtitle': 'Sous-titre',

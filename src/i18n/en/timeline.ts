@@ -11,6 +11,8 @@ const messages: Messages['timeline'] = {
   'options.autoStopsPlaces': 'Also at the places passed',
   'options.autoStopsHint':
     'At the most notable passes, summits and records, one hold per 15 s of film at most: landmarks close to each other make a single one.',
+  'options.reset': 'Reset the whole film',
+  'options.resetTip': 'Removes the stops, texts, media, music and keyframes, and puts the film settings back to their defaults (Ctrl+Z to undo).',
   'options.autoStopsReplaced': {
     one: '{count} hold made by hand replaced by the automatic holds.',
     other: '{count} holds made by hand replaced by the automatic holds.',

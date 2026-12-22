@@ -412,7 +412,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <table class="wide">
       <thead><tr><th>Area</th><th>What you find there</th></tr></thead>
       <tbody>
-        <tr><td>Top bar</td><td>The project name, undo and redo, "Ouvrir" (open), "Enregistrer" (save), the output format, "Exporter".</td></tr>
+        <tr><td>Top bar</td><td>The project name, undo and redo, "Ouvrir" (open), "Enregistrer" (save), the format, "Exporter".</td></tr>
         <tr><td>Logo</td><td>The "Menu OpenFlyover": "Mes projets", "Nouveautés" (what's new), "Guide d'utilisation", "Raccourcis clavier" (shortcuts), "Revoir la visite guidée", "À propos et mises à jour" (about and updates).</td></tr>
         <tr><td>Left column</td><td>Five families of tabs: "Trace" (track), "Scène" (Carte, Météo, Lumière), "Caméra" (Survol, Objectif), "Habillage" (overlay), "Projet".</td></tr>
         <tr><td>Foot of the column</td><td>The magnifying glass searches a setting. The gear opens "Réglages". The last button folds the panel.</td></tr>
@@ -680,7 +680,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>While paused, you orbit freely around the marker.</li>
     <li>"Revenir à la vue du film" (the clapperboard) puts the camera back where the film places it.</li>
     <li>The button appears once you have turned the view while paused.</li>
-    <li>"Capturer cette image" (the picture icon) saves the preview at the size of the output format, with the overlay. Absent in the "Libre" format.</li>
+    <li>"Capturer cette image" (the picture icon) saves the preview at the size of the format, with the overlay. Absent in the "Libre" format.</li>
     <li>The dashed button, or <kbd>G</kbd>, shows the <a href="#format">safe zones</a>.</li>
   </ul>
 </section>
@@ -836,7 +836,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>The "Ouverture" panel holds the opening title and the camera shot.</li>
     <li>The "Clôture" panel holds the closing card and the closing shot.</li>
-    <li>"Régler", in "Survol" › "Durée et rythme", opens the same panel.</li>
+    <li>"Modifier", in "Survol" › "Durée et rythme", opens the same panel.</li>
   </ul>
   <h3 class="sub">Add lens effects</h3>
   <p>The "Objectif" (lens) tab, in "Expert" mode, adds four effects. All are on "Non" by default and identical in the preview and the export.</p>
@@ -1044,7 +1044,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Open the "Trace" tab.</div></li>
     <li><div>In "Style de la trace", set "Ligne", then "Halo".</div></li>
     <li><div>In "Marqueur", choose the "Forme" (shape): a ball, a figure or your photo in a circle.</div></li>
-    <li><div>Open "Plus d'options" for the badge, the text and the figure shown.</div></li>
+    <li><div>Open "Plus d'options" for the text and the figure shown.</div></li>
   </ol>
   <h3 class="sub">Line options</h3>
   <details class="fold">
@@ -1086,7 +1086,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
           <tr><td>"Animer la figurine (pas et balancement)"</td><td>The figure walks in step with the marker and stops with it.</td></tr>
           <tr><td>"Taille du marqueur"</td><td>Its size. The marker has a real size: small from afar, it grows as the camera comes down.</td></tr>
           <tr><td>"Tige et ombre au sol"</td><td>Stands the marker on a stem, its shadow on the ground.</td></tr>
-          <tr><td>"Badge"</td><td>Rond, Épingle, Carré arrondi or Silhouette.</td></tr>
+          <tr><td>"Badge"</td><td>Rond, Épingle, Carré arrondi or Silhouette. Next to its colours, in "Expert" mode.</td></tr>
           <tr><td>"Texte sous le marqueur"</td><td>None, the name of the track or a free text.</td></tr>
           <tr><td>"Donnée au-dessus du marqueur"</td><td>One value of the counters as a large figure: elevation, slope, speed, heart rate, time…</td></tr>
           <tr><td>"Couleur d'accent de la voile"</td><td>With the 3D paraglider: the colour of the tips of the wing.</td></tr>
@@ -1210,7 +1210,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <table class="wide">
         <thead><tr><th>Track</th><th>What varies</th><th>Where ◀ ◇ ▶ are</th></tr></thead>
         <tbody>
-          <tr><td>"Vitesse"</td><td>The speed of the marker.</td><td>Header of the "Vitesse" track.</td></tr>
+          <tr><td>"Vitesse"</td><td>The speed of the marker.</td><td>Header of the "Vitesse" track; ◇ alone, next to the "+", while it is empty.</td></tr>
           <tr><td>"Exposition", "Soleil"</td><td>The exposure, the time of the sun.</td><td>"Lumière" tab.</td></tr>
           <tr><td>"Saturation", "Contraste", "Température", "Vignettage", "Vibrance", "Teinte", "Ombres", "Hautes lumières"</td><td>The colours.</td><td>"Lumière" › "Couleurs".</td></tr>
           <tr><td>"Étiquettes"</td><td>The opacity of the 3D labels.</td><td>"Carte" › "Étiquettes 3D".</td></tr>
@@ -1396,7 +1396,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </figure>
   <ol class="steps">
     <li><div>Click "Exporter" (<kbd>Ctrl+E</kbd>): the drawer opens on the right.</div></li>
-    <li><div>Choose a platform under "Pour une plateforme", or set "Proportions", "Résolution" and "Images par seconde" (frames per second).</div></li>
+    <li><div>Choose a platform under "Pour une plateforme", or set "Format", "Résolution" and "Images par seconde" (frames per second).</div></li>
     <li><div>Read the summary: duration, frames, codec, estimated size.</div></li>
     <li><div>Click "Exporter la vidéo". In Chrome, Edge and the desktop app, first choose where to save.</div></li>
     <li><div>Wait for the end: the panel says "Enregistrée dans…" (saved in). Elsewhere, the file is downloaded at the end.</div></li>
@@ -1414,13 +1414,13 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <table class="wide">
         <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
         <tbody>
-          <tr><td>"Pour une plateforme"</td><td>YouTube 4K, YouTube HD, Reels / TikTok / Shorts, Instagram / Facebook, Square: proportions, size, frame rate, codec and margins.</td></tr>
+          <tr><td>"Pour une plateforme"</td><td>YouTube 4K, YouTube HD, Reels / TikTok / Shorts, Instagram / Facebook, Square: format, size, frame rate, codec and margins.</td></tr>
           <tr><td>"Résolution"</td><td>From 720p to 4K.</td></tr>
           <tr><td>"Images par seconde"</td><td>24, 30 or 60.</td></tr>
           <tr><td>"Qualité de rendu" (render quality)</td><td>"Standard", "Haute" or "Maximale": how fine the clouds and the motion blur are, and the bitrate.</td></tr>
           <tr><td>"Débit vidéo" (bitrate)</td><td>"Selon la qualité" (from the quality), or "Manuel" from 1 to 80 Mbit/s.</td></tr>
           <tr><td>"Codec et conteneur"</td><td>H.264, HEVC, VP9, AV1: only those the device can encode. "Automatique" takes H.264 first.</td></tr>
-          <tr><td>"Images clés" (keyframes)</td><td>One every 0.5 to 10 s.</td></tr>
+          <tr><td>"Intervalle d'images clés (codec)" (keyframe interval)</td><td>One every 0.5 to 10 s, in the video file. Not related to the keyframes of the timeline.</td></tr>
           <tr><td>"Son" (sound)</td><td>From 96 to 320 kbit/s.</td></tr>
           <tr><td>"Normaliser le volume"</td><td>Sets the loudness to −14 LUFS (web), −16 or −23 LUFS (television), never above −1 dB peak.</td></tr>
           <tr><td>"Modèle du nom de fichier"</td><td>For example <code>{project}-{format}-{resolution}</code>. Variables: <code>{project}</code>, <code>{track}</code>, <code>{format}</code>, <code>{resolution}</code>, <code>{fps}</code>, <code>{date}</code>.</td></tr>
@@ -1712,7 +1712,6 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
-    <li>"Réglages" also chooses the layers the status bar names and the performance figures "À propos" shows.</li>
     <li>The diagnostic report describes the device, the settings and the last export.</li>
     <li>It holds no position, nor any track, place or project name.</li>
     <li>"Mesurer le coût des couches" renders a few frames without each layer and shows the time saved. The project is not changed.</li>
@@ -1785,7 +1784,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td><kbd>J</kbd> <kbd>L</kbd></td><td>Step back or forward one frame, ten with <kbd>Shift</kbd>.</td></tr>
         <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Go to the start or the end of the film.</td></tr>
         <tr><td><kbd>Alt+←</kbd> <kbd>Alt+→</kbd></td><td>Previous or next keyframe.</td></tr>
-        <tr><td><kbd>I</kbd>, <kbd>O</kbd>, <kbd>Shift+X</kbd></td><td>Set the start, the end of the play area, remove it.</td></tr>
+        <tr><td><kbd>I</kbd>, <kbd>O</kbd>, <kbd>Shift+X</kbd></td><td>Set the start, the end of the play area, remove it. No effect in "Débutant" (beginner) mode, which has no timeline.</td></tr>
         <tr><td><kbd>Z</kbd></td><td>Zoom the timeline on the selection, the play area or the whole film.</td></tr>
         <tr><td><kbd>Ctrl</kbd> + wheel</td><td>Zoom the timeline. The wheel alone scrolls a zoomed timeline.</td></tr>
         <tr><td><kbd>S</kbd>, <kbd>T</kbd></td><td>Add a stop at the marker, a text at the playhead.</td></tr>
@@ -1844,7 +1843,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>A mode hides settings, it does not change the film. A hidden setting keeps its value.</li>
     <li>A setting you changed stays visible in every mode, with the ↺ mark.</li>
-    <li>The search (<kbd>Ctrl+K</kbd>) also finds hidden sections.</li>
+    <li>The search (<kbd>Ctrl+K</kbd>) also finds hidden sections and the settings of the export drawer.</li>
     <li>"Débutant" only has "Mon film", "Projet" and "Réglages": see <a href="#first">Make your first film</a>.</li>
   </ul>
   <div class="table-wrap">
@@ -1858,7 +1857,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td>Objectif</td><td>Hidden.</td><td>The lens effects.</td></tr>
         <tr><td>Habillage</td><td>Style, titles, counters, profile, minimap, weather, logo, text.</td><td>Forced colours and fonts, credits.</td></tr>
         <tr><td>Timeline</td><td>Texts, media, music, shots, speed, play area.</td><td>Stages, keyframe tracks, marker.</td></tr>
-        <tr><td>Export</td><td>Platforms, proportions, resolution, frames per second, quality, several formats, poster.</td><td>Encoding, PNG sequence, overlay alone, direct writing.</td></tr>
+        <tr><td>Export</td><td>Platforms, format, resolution, frames per second, quality, several formats, poster.</td><td>Encoding, PNG sequence, overlay alone, direct writing.</td></tr>
       </tbody>
     </table>
   </div>

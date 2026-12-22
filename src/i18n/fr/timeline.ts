@@ -8,6 +8,8 @@ export default {
   'options.autoStops': 'Arrêts automatiques',
   'options.autoStopsPlaces': 'Aussi aux lieux traversés',
   'options.autoStopsHint': 'Aux cols, sommets et records les plus marquants, au plus un arrêt toutes les 15 s de film : des repères proches n’en font qu’un.',
+  'options.reset': 'Remettre tout le film à zéro',
+  'options.resetTip': 'Retire les arrêts, textes, médias, musiques et images clés, et remet les réglages du film par défaut (Ctrl+Z pour annuler).',
   'options.autoStopsReplaced': {
     one: '{count} arrêt fait à la main remplacé par les arrêts automatiques.',
     other: '{count} arrêts faits à la main remplacés par les arrêts automatiques.',

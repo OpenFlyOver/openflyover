@@ -174,7 +174,7 @@ const messages: Messages['inspector'] = {
   'markerKey.cut': 'Harter Schnitt',
   'markerKey.cutHint': 'Das Aussehen wechselt an diesem Punkt schlagartig.',
   'markerKey.hint':
-    'Bei {distance}, {time} im Film: Der Marker nimmt dieses Aussehen an. Vor dem ersten Keyframe hat er das Aussehen aus dem Reiter Track. Aus dem Reiter bleiben: Beschriftung ({label}), Stiel ({stick}).',
+    'Bei {distance}, {time} im Film: Der Marker nimmt dieses Aussehen an. Vor dem ersten Keyframe hat er das Aussehen aus dem Reiter Track. Aus dem Reiter bleiben: Text ({label}), Stiel ({stick}).',
   'markerKey.hint3d': 'Bei {distance}, {time}: Der Marker nimmt dieses Aussehen an.',
   'text.text': 'Text',
   'text.subtitle': 'Untertitel',

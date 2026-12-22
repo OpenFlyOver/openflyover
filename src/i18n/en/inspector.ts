@@ -174,7 +174,7 @@ const messages: Messages['inspector'] = {
   'markerKey.cut': 'Hard cut',
   'markerKey.cutHint': 'The look changes at once at this point.',
   'markerKey.hint':
-    'At {distance}, {time} in the film: the marker takes this look. Before the first keyframe, it has the look of the Track panel. These stay as in the panel: label ({label}), stick ({stick}).',
+    'At {distance}, {time} in the film: the marker takes this look. Before the first keyframe, it has the look of the Track panel. These stay as in the panel: text ({label}), stick ({stick}).',
   'markerKey.hint3d': 'At {distance}, {time}: the marker takes this look.',
   'text.text': 'Text',
   'text.subtitle': 'Subtitle',

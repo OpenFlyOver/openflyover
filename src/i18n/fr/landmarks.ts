@@ -81,7 +81,7 @@ export default {
   keepPinned: 'Garder les « Toujours »',
   keepPinnedTip: 'Écarte tous les autres repères, sans en proposer de nouveaux',
   hint: 'Un clic sur un repère de la carte le règle (Auto, Toujours, Jamais) et lui donne un « Arrêt ».',
-  labelsWhere: 'Leurs étiquettes en 3D (taille, portée, couleurs) se règlent dans Carte › Étiquettes 3D.',
+  labelsWhere: 'Leurs étiquettes en 3D (taille, portée, couleurs) se règlent dans Carte › {link}.',
   hintAuto: 'Les cols et sommets affichés ici font quelques arrêts automatiques (⋯ Options du film). En retoucher un les fige.',
   'map.open': 'Choisir sur la carte et le profil',
   'map.title': 'Repères le long de la trace',

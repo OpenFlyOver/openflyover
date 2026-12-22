@@ -1,5 +1,5 @@
 export default {
-  'format.aria': 'Format de sortie',
+  'format.aria': 'Format',
   'format.freeTip': "Libre : la vue remplit l'écran (aperçu)",
   'format.free': 'Libre',
   more: "Plus d'actions",

@@ -65,12 +65,12 @@ describe('TopBar: the save icon', () => {
 })
 
 describe('TopBar: the output format', () => {
-  it('is a radio group named « Format de sortie »: an aspect sets the video, « Libre » frees the framing', async () => {
+  it('is a radio group named « Format »: an aspect sets the video, « Libre » frees the framing', async () => {
     useAppStore.getState().setFreeFraming(false)
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
     await act(async () => root.render(<TopBar onOpen={() => {}} exportOpen={false} onToggleExport={() => {}} onHelp={() => {}} />))
-    const group = host.querySelector('[role="radiogroup"][aria-label="Format de sortie"]')!
+    const group = host.querySelector('[role="radiogroup"][aria-label="Format"]')!
     const radios = [...group.querySelectorAll<HTMLInputElement>('input[type="radio"]')]
     expect(radios[0].labels?.[0]?.textContent).toBe('Libre')
     expect(radios.filter((r) => r.checked)).toHaveLength(1)
@@ -93,8 +93,8 @@ describe('TopBar: the output format on a phone', () => {
     const root = createRoot(host)
     await act(async () => root.render(<TopBar onOpen={() => {}} exportOpen={false} onToggleExport={() => {}} onHelp={() => {}} />))
     // (the media queries do not apply here: the row and the button are both in the page, the stylesheet shows one)
-    const button = host.querySelector<HTMLButtonElement>('button[aria-label^="Format de sortie ("]')!
-    expect(button.getAttribute('aria-label')).toBe('Format de sortie (Paysage 16:9)')
+    const button = host.querySelector<HTMLButtonElement>('button[aria-label^="Format ("]')!
+    expect(button.getAttribute('aria-label')).toBe('Format (Paysage 16:9)')
     await act(async () => button.click())
     const rows = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
     expect(rows[0].textContent).toBe('Libre')
@@ -105,7 +105,7 @@ describe('TopBar: the output format on a phone', () => {
     await act(async () => button.click())
     await act(async () => document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')[0].click())
     expect(useAppStore.getState().freeFraming).toBe(true)
-    expect(button.getAttribute('aria-label')).toBe('Format de sortie (Libre)')
+    expect(button.getAttribute('aria-label')).toBe('Format (Libre)')
     act(() => root.unmount())
   })
 })
@@ -291,7 +291,7 @@ describe('TopBar: the OpenFlyover menu', () => {
     })
     const { host, root } = await mount()
     await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label^="Plus d\'actions"]')!.click())
-    const format = rows().find((r) => r.textContent?.startsWith('Format de sortie : '))!
+    const format = rows().find((r) => r.textContent?.startsWith('Format : '))!
     expect(format).toBeDefined()
     await act(async () => format.click())
     expect([...document.querySelectorAll('[role="menuitemradio"]')].map((r) => r.textContent)).toContain('Libre')

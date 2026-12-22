@@ -646,6 +646,36 @@ export function FilmInspector() {
               {SHOT_HINTS[shot.style]}
             </p>
           </div>
+          {shot.style !== 'situation' &&
+            range(
+              'duration',
+              t('inspector.shot.duration'),
+              shot.durationS,
+              SHOT_DURATION_RANGE,
+              seconds,
+              (durationS) => change((f) => updateShot(f, phase, { durationS }), false),
+              shot.style === 'aucune',
+            )}
+          <div className={FIELD}>
+            <label className="type-label" htmlFor={`${id}-transition`}>
+              {t('inspector.shot.transition')}
+            </label>
+            <Select
+              id={`${id}-transition`}
+              value={shot.transition ?? 'enchaine'}
+              disabled={shot.style === 'aucune'}
+              aria-describedby={`${id}-transition-hint`}
+              options={SHOT_TRANSITIONS.map((transition) => ({ value: transition, label: SHOT_TRANSITION_LABELS[transition] }))}
+              onChange={(transition) => change((f) => updateShot(f, phase, { transition }), false)}
+            />
+            <p id={`${id}-transition-hint`} className={HINT}>
+              {TRANSITION_HINTS[shot.transition ?? 'enchaine']}
+            </p>
+          </div>
+          {shotDipColor(shot) &&
+            range('dip', t('inspector.shot.dipDuration'), shot.dipS ?? DIP_DEFAULT_S, DIP_DURATION_RANGE, seconds, (dipS) =>
+              change((f) => updateShot(f, phase, { dipS }), false),
+            )}
           {shot.style === 'situation' && (
             <>
               <InspectorGroup title={t('inspector.place.label')}>
@@ -670,16 +700,6 @@ export function FilmInspector() {
               <SituationFramingFields phase={phase} shot={shot} onChange={(patch) => change((f) => updateShot(f, phase, patch), false)} />
             </>
           )}
-          {shot.style !== 'situation' &&
-            range(
-              'duration',
-              t('inspector.shot.duration'),
-              shot.durationS,
-              SHOT_DURATION_RANGE,
-              seconds,
-              (durationS) => change((f) => updateShot(f, phase, { durationS }), false),
-              shot.style === 'aucune',
-            )}
           {shot.style !== 'aucune' && (
             <InspectorGroup title={t('inspector.shot.sun')}>
               <Select
@@ -710,26 +730,6 @@ export function FilmInspector() {
               </p>
             </InspectorGroup>
           )}
-          <div className={FIELD}>
-            <label className="type-label" htmlFor={`${id}-transition`}>
-              {t('inspector.shot.transition')}
-            </label>
-            <Select
-              id={`${id}-transition`}
-              value={shot.transition ?? 'enchaine'}
-              disabled={shot.style === 'aucune'}
-              aria-describedby={`${id}-transition-hint`}
-              options={SHOT_TRANSITIONS.map((transition) => ({ value: transition, label: SHOT_TRANSITION_LABELS[transition] }))}
-              onChange={(transition) => change((f) => updateShot(f, phase, { transition }), false)}
-            />
-            <p id={`${id}-transition-hint`} className={HINT}>
-              {TRANSITION_HINTS[shot.transition ?? 'enchaine']}
-            </p>
-          </div>
-          {shotDipColor(shot) &&
-            range('dip', t('inspector.shot.dipDuration'), shot.dipS ?? DIP_DEFAULT_S, DIP_DURATION_RANGE, seconds, (dipS) =>
-              change((f) => updateShot(f, phase, { dipS }), false),
-            )}
           {shot.style !== 'aucune' && (
             <Button onClick={() => change((f) => updateShot(f, phase, { style: 'aucune' }), false)}>{t('inspector.shot.remove')}</Button>
           )}
@@ -1437,9 +1437,12 @@ export function FilmInspector() {
         </Button>
       </Tip>
       {body}
-      <Button className={REMOVE} onClick={remove} disabled={!removable}>
-        {removeLabel}
-      </Button>
+      {/* the opening and the closing have a remove button in each of their two parts */}
+      {!phase && (
+        <Button className={REMOVE} onClick={remove} disabled={!removable}>
+          {removeLabel}
+        </Button>
+      )}
     </section>
   )
 }

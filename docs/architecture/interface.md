@@ -158,7 +158,7 @@ pointer (`appearance.css`).
   left (« Trace » in place of « Projet »); the home screen's state is never remembered.
   The tab list scrolls when it does not fit (short window; phone bar), and `App` scrolls the open tab into view.
 - **Right dock** (300 px): non-modal export drawer (`ExportPanel`: formats as tiles, resolution, estimate, "Exporter
-  la vidéo" (export the video), sections « Format », « Encodage », « Rendu »; summary duration · frames · codec ·
+  la vidéo" (export the video), sections « Image », « Encodage », « Rendu »; summary duration · frames · codec ·
   size on one line; modes "Vidéo" (video), "Plusieurs formats" (several formats): resolution chips per format, still image, poster,
   batch estimate, "Tout exporter" (export all), progress "2 / 4 · 16:9 1080p · 42 %", file list, and "Affiche" (poster));
   otherwise the **inspector** of the block
@@ -343,7 +343,7 @@ pointer (`appearance.css`).
   read once on mount, written on `toggle`; without storage or with an unreadable value every section opens; a title no longer used is ignored). Carte: "Fond de carte" (base map)
   (imagery, water), "Relief" (exaggeration), "Repères et points d'intérêt" (`LandmarkPanel`, absent without a track), « Étiquettes 3D »
   (`LabelSection`: every setting of the 3D labels, `LabelSettings`, `LabelColors`, the `labels` keys).
-  Trace: « Style de la trace » (line settings, track colouring included; `TrackStyleSection`), « Marqueur » (`MarkerSection`). Réglages: « Apparence », « Barre d'état », « Timeline » (`PreferencesPanel`).
+  Trace: « Style de la trace » (line settings, track colouring included; `TrackStyleSection`), « Marqueur » (`MarkerSection`). Réglages: « Langue », « Mode de l’interface », « Apparence », « Timeline », « Aperçu 3D » (`PreferencesPanel`).
   Météo: "Météo de la sortie" (`WeatherPanel`), "Nuages" (clouds), "Pluie et brume" (weather in the scene and its intensity;
   `WeatherSettings`). Lumière: "Atmosphère" (atmosphere, shadows, exposure), "Soleil" (sun time and date; `LightSettings`), « Jours et nuits » (`NightSettings`: « Montrer les nuits », « Pause à chaque nuit », « Crépuscule » / « Nuit » / « Aube » in seconds, « Cartes de jour »: switch, informations, titre, position (and « Position libre », `film.dayCards.free`, the `FreePosition` block of the overlay widgets), taille, couleurs et polices, durée, « Vue haute pendant la nuit »; `film.dayCards`),
   "Couleurs" (`GradingPanel`). Survol: "Caméra" (camera: « Mouvement », the six styles as a `ToggleButtonGroup` in a 3 × 2 grid, then « Hauteur », one slider of six stops; the fine rows below; north up),
@@ -373,12 +373,12 @@ pointer (`appearance.css`).
   figurine) and « Personnaliser » (`uiMode: 'confirme'`). It owns no setting: the editor shows the same values. On a phone the panel opens by
   itself once there is a film (the timeline leaves its room). The other modes never show the `film` tab; `useModeTabs` takes « Objectif »
   (Expert) out of their rail unless one of its settings is modified (`HIDDEN_TABS`; `SHELL_TABS` and the search keep every tab, and `App`
-  moves off an open tab that goes away). A section of an editor tab found with Ctrl+K in « Débutant » needs « Confirmé » (`searchSections`). `PanelKeys`
+  moves off an open tab that goes away). A section of an editor tab found with Ctrl+K in « Débutant » needs « Confirmé » (`searchSections`); a match of the tab `'export'` opens the export drawer instead of a section. `PanelKeys`
   (keyframes) show from Expert, or once the film has keys. Ctrl+K lists hidden sections too: `searchSections(query, tabs, mode)` gives
   `needs`, `SettingsSearch` writes « Disponible en mode … » unless the section is on the screen anyway (`isSectionShown`: a modified section
   is), and `App` turns that mode on (with a toast) when it is picked. A hint that names a section of another tab (« se règle dans
-  Habillage › Compteurs ») ends with a `SectionLink` (`PanelSection.tsx`): named after the section, it goes through the same `openSection`
-  of `App` (given to the panels by the `SectionOpener` context), so the tab, the mode and the phone's sheet follow as for the search; none in
+  Habillage › Compteurs ») has that name as a `SectionLink` (`PanelSection.tsx`, put in the message by `tRich`): it goes through the same `openSection`
+  of `App` (given to the panels by the `SectionOpener` context), so the tab, the mode and the phone's sheet follow as for the search; the plain name in
   « Débutant » for a section of the editor. `ModeHint` ends a panel with what its mode leaves out (`shell.mode.hint.*`).
   Choice: a section of « Réglages » (`PreferencesPanel`; the top bar has no switch, a choice made once does not take its room), and
   `ModeQuestion` at the first launch (no preferences stored, tour not seen, no `navigator.webdriver`: Débutant preselected, Continuer stores it;
