@@ -4,8 +4,8 @@
  *
  * A preset keeps every setting or one family of them (`PRESET_SCOPES`). A full one keeps the opening and closing shots
  * of the film, not its stops, texts and media (they belong to the track of the project it was saved from), and of the
- * poster the style, not the format, title and figures. Applying one never changes the sun's date nor the landmarks hidden
- * or pinned one by one: they are about one outing.
+ * poster the style, not the format, title and figures. Applying one never changes the sun's date, the landmarks hidden
+ * or pinned one by one nor the boundaries: they are about one outing.
  */
 import type { Film } from '../film/model'
 import { getPlatform } from '../platform'
@@ -119,11 +119,12 @@ export function presetSettings(preset: Preset, base: Settings): Settings {
   // only the style: the format, title and figures stay those of `base`
   if (poster !== null && typeof poster === 'object') raw.poster = { ...base.poster, style: (poster as Partial<PosterSettings>).style }
   const sanitized = sanitizeSettings(raw, base).settings
-  // about one outing, not a look: the date of the sun and the landmarks hidden or pinned one by one stay those of `base`
+  // about one outing, not a look: the date of the sun, the landmarks hidden or pinned one by one and the boundaries stay those of `base`
   const settings = {
     ...sanitized,
     sunDate: base.sunDate,
     landmarks: { ...sanitized.landmarks, hiddenIds: base.landmarks.hiddenIds, pinnedIds: base.landmarks.pinnedIds },
+    boundaries: base.boundaries,
   }
   // the overlay's look, not the words and pictures of the project: its titles, lines, credits and logo images stay those of `base`
   return 'overlay' in raw ? { ...settings, overlay: withOverlayContentOf(settings.overlay, base.overlay) } : settings
@@ -234,7 +235,12 @@ export function createPresetStore(storage: StorageLike | null): PresetStore {
         scope === 'tout'
           ? {
               name: clean,
-              settings: { ...settings, film: { opening: settings.film.opening, closing: settings.film.closing }, poster: { style: settings.poster.style } },
+              settings: {
+                ...settings,
+                boundaries: [],
+                film: { opening: settings.film.opening, closing: settings.film.closing },
+                poster: { style: settings.poster.style },
+              },
             }
           : { name: clean, scope, settings: Object.fromEntries(PRESET_SCOPE_KEYS[scope].map((key) => [key, settings[key]])) as PresetSettings }
       presets = [...presets.filter((p) => p.name !== clean), preset]

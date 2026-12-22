@@ -13,6 +13,7 @@ import { LanguageMenu } from './LanguageMenu'
 import { usePreferences } from './preferences'
 import { saveProject } from './projectActions'
 import { effectiveProjectName, isProjectDirty } from './shell'
+import { usePhoneAny } from './shellEnv'
 import { withShortcut } from './shortcuts'
 import { Button, Menu, Radio, RadioGroup, TextField, Tip } from './primitives'
 import type { ButtonProps, MenuItem } from './primitives'
@@ -210,6 +211,8 @@ interface TopBarProps {
   onToggleExport(): void
   /** open the keyboard shortcuts (an entry of the OpenFlyover menu) */
   onHelp(): void
+  /** open « Rechercher un réglage », an entry of « Plus d'actions » on a phone, whose rail has no button for it; none in the express mode */
+  onSearch?(): void
 }
 
 /**
@@ -242,10 +245,11 @@ function CancelExportButton({ batchRunning }: { batchRunning: boolean }) {
   )
 }
 
-export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarProps) {
+export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp, onSearch }: TopBarProps) {
   const t = useT()
   const appMenu = useAppMenu(onHelp)
   const phone = usePortraitPhone()
+  const phoneAny = usePhoneAny()
   const { capabilities, windowControls } = getPlatform()
   // desktop without buttons of ours: macOS, whose traffic lights sit over the left of the bar
   const trafficLights = capabilities.isDesktop && !windowControls
@@ -357,6 +361,9 @@ export function TopBar({ onOpen, exportOpen, onToggleExport, onHelp }: TopBarPro
                     onSelect: () => setFormatOpen(true),
                   },
                 ]
+              : []),
+            ...(phoneAny && onSearch
+              ? [{ id: 'search', label: t('shell.search.title'), icon: <Icon name="search" size={18} />, disabled: busy, onSelect: onSearch }]
               : []),
             { id: 'open', label: t('topbar.openMore'), icon: <Icon name="folder-open" size={18} />, disabled: busy, onSelect: onOpen },
             { id: 'save', label: t('topbar.save'), icon: <Icon name="save" size={18} />, disabled: busy, onSelect: saveProject },

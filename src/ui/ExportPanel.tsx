@@ -35,8 +35,8 @@ import { clipHasSound } from '../film/model'
 import {
   AUDIO_BITRATES_KBPS,
   BITRATE_RANGE_MBPS,
-  EXPORT_HOLD_END_S,
-  EXPORT_HOLD_START_S,
+  filmExtent,
+  type FilmWindow,
   KEYFRAME_INTERVALS_S,
   NAME_TEMPLATE_MAX,
   PLATFORM_PRESETS,
@@ -62,6 +62,7 @@ import {
   chooseVideoDestination,
   draftRequest,
   isExportBusy,
+  extractBaseName,
   overlayBaseName,
   useExportStore,
   videoFileName,
@@ -76,6 +77,8 @@ import { creditsDescription } from '../overlay/data'
 import { currentCreditSources } from '../overlay/exportOverlay'
 import { startPoster } from '../poster/export'
 import { PosterPanel } from '../poster/PosterPanel'
+import { formatFilmTime } from '../film/timeline'
+import { clampWorkArea } from '../film/workArea'
 import { useFilmClock } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
@@ -92,6 +95,7 @@ import { AspectIcon, Icon } from './icons'
 import { withShortcut } from './shortcuts'
 import { showToast } from './toast'
 import { Button, Checkbox, Chip, Modal, Radio, RadioGroup, Select, TextField, Tip } from './primitives'
+import { useCoarsePointer } from './primitives/coarse'
 
 const QUALITIES: { value: VideoQuality; label: string }[] = [
   {
@@ -197,29 +201,26 @@ const seconds = (s: number) => `${formatNumber(s, s % 1 === 0 ? 0 : 1)} s`
 
 /** The panel of a mode in the dock: its fields in a column under a sticky header (the dock scrolls). */
 const PANEL = 'flex flex-col gap-3 px-4 pb-4 *:shrink-0'
-/** « Format », « Encodage », « Rendu »: a small caps heading over a hairline, the fields of the group under it. */
-/** What the « Encodage » group sets: shown from « Expert » on, or while one of them is not at its default. */
+/**
+ * What the « Encodage » group sets: shown from « Expert » on, or while one of them is not at its default. The codec is judged
+ * apart (`codecMatters`): the platform presets, and so the automatic film, set H.264, which is no choice made by hand.
+ */
 const ENCODING_PATHS: SettingPath[] = [
   'video.manualBitrate',
   'video.bitrateMbps',
-  'video.codec',
-  'video.nameTemplate',
   'video.keyframeIntervalS',
   'video.audioKbps',
   'video.normalizeLoudness',
   'video.loudnessLufs',
 ]
 
+/** « Image », « Encodage », « Rendu »: a small caps heading over a hairline, the fields of the group under it. */
 const GROUP = 'panel-subtitle mt-3 border-t border-edge pt-2'
-/** The buttons of the panel, one per line. */
-const ACTIONS = 'flex flex-col gap-2 *:min-w-0'
-/** The buttons that start an export: on a portrait phone they stay at the bottom of the sheet while its settings scroll (the sheet is short). */
-const START_ACTIONS = `${ACTIONS} phone:sticky phone:-bottom-4 phone:z-2 phone:-mx-4 phone:border-t phone:border-edge phone:bg-surface-panel phone:px-4 phone:py-3`
 /** Duration, images, codec and size on one tinted line. */
 const SUMMARY = 'rounded-sm bg-surface-card px-3 py-2 text-body font-semibold text-text-1 tabular-nums'
 /** The export stopped (encoder, tiles): kept in view with its report, not only in a toast. */
 const ERROR = 'rounded-sm border-l-[3px] border-brand bg-accent-tint px-3 py-2'
-/** A proportion of the picture: a framed icon over its ratio, tinted when chosen. */
+/** A format of the picture: a framed icon over its ratio, tinted when chosen. */
 const TILE = 'group block min-w-0 data-[disabled=true]:opacity-45 in-[fieldset:disabled]:opacity-45'
 const TILE_LABEL =
   'relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-start gap-0.5 rounded-sm border border-edge bg-surface-control px-1 pt-2 pb-1.5 text-text-1 transition-ui ' +
@@ -229,13 +230,13 @@ const TILE_LABEL =
 
 /**
  * Header of a mode panel (title, « modifié » marker of `modified` if given, close): the one bar of the drawer that stays
- * in sight. The close button gives way to the sheet handle's « Terminé » on a phone.
+ * in sight. On a portrait phone the sheet handle has the title and « Terminé »: the bar shows only the marker, when there is one.
  */
 function DockHead({ id, modified, busy, onClose }: { id: string; modified?: (keyof Settings)[]; busy: boolean; onClose?: () => void }) {
   const t = useT()
   return (
-    <div className="panel-head">
-      <h2 id={id} className="panel-title flex-1">
+    <div className="panel-head phone:min-h-0 phone:justify-end phone:py-0">
+      <h2 id={id} className="panel-title flex-1 phone:sr-only">
         {t('export.panel.title')}
       </h2>
       {modified && <ModifiedMarker keys={modified} label={t('export.panel.title')} disabled={busy} />}
@@ -309,7 +310,7 @@ function ExportProgress() {
  * tier), then the overlay alone, the estimate, start / cancel, progress, error and download. The still image is in the
  * « Affiche » mode.
  */
-function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; modes: ReactNode; hidden: boolean }) {
+function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanelProps) {
   const t = useT()
   const video = useAppStore((s) => s.settings.video)
   const clouds = useAppStore((s) => s.settings.clouds)
@@ -356,9 +357,9 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
   const totalFrames = buildFrameSchedule({
     durationS,
     fps: video.fps,
+    ...filmExtent(extract),
     // a PNG sequence holds no frame at the ends (`start`)
-    holdStartS: pngSequence ? 0 : EXPORT_HOLD_START_S,
-    holdEndS: pngSequence ? 0 : EXPORT_HOLD_END_S,
+    ...(pngSequence && { holdStartS: 0, holdEndS: 0 }),
   }).length
   // the time of the film at the speed of the last one rendered (this session's, else the history's): known before the first film of a session
   const measuredRate = useExportStore((s) => s.secondsPerMegapixel)
@@ -387,6 +388,8 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
     }
   }, [probeKey, width, height, video, overlayOnly])
   const codec = probe?.key === probeKey ? probe.codec : undefined
+  // the codec brings « Encodage » into the lower modes when it was chosen, or when the device cannot encode it (the alert then sends to it)
+  const codecMatters = video.codec !== 'auto' && (video.codec !== 'avc' || (codec === null && !overlayOnly))
   // the codecs « Encodage » offers: those this device encodes at this size
   const codecsKey = `${width}x${height}@${video.fps}/${video.quality}/${encoding.bitrateMbps ?? ''}`
   const [codecs, setCodecs] = useState<{ key: string; list: VideoCodecChoice[] } | null>(null)
@@ -462,7 +465,8 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       },
       trackName,
     )
-    const baseName = overlayOnly ? overlayBaseName(named) : named
+    const whole = overlayOnly ? overlayBaseName(named) : named
+    const baseName = extract ? extractBaseName(whole) : whole
     if (asSequence) {
       // the folder is asked now (the browser's picker needs this click); the frames go straight into it, without the holds
       void pickFolder(getPlatform().capabilities).then((folder) => {
@@ -475,9 +479,10 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
           encoding,
           durationS,
           progressAt: pacing.progressAtTime,
+          ...filmExtent(extract),
           holdStartS: 0,
           holdEndS: 0,
-          baseName: named,
+          baseName: extract ? extractBaseName(named) : named,
           sequence: { folder },
         })
       })
@@ -491,11 +496,11 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       encoding,
       durationS,
       progressAt: pacing.progressAtTime,
-      holdStartS: EXPORT_HOLD_START_S,
-      holdEndS: EXPORT_HOLD_END_S,
+      ...filmExtent(extract),
       baseName,
       overlayOnly,
-      resumeStored: options?.resume === true,
+      // an extract keeps no frame to resume, and never takes up the stored frames of the whole film
+      resumeStored: options?.resume === true && !extract,
     }
     // « Réessayer » after a failed draft makes a draft again
     lastDraft.current = options?.draft === true
@@ -525,6 +530,32 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
     <section className={PANEL} aria-labelledby={`${id}-title`} aria-busy={busy} hidden={hidden}>
       <DockHead id={`${id}-title`} modified={['video']} busy={busy} onClose={onClose} />
       {modes}
+      {extent}
+
+      {/* a PNG sequence or the overlay alone, once chosen, stays in sight; above the groups it changes */}
+      <ModeGate min="expert" also={sequence || overlayOnly}>
+        <fieldset className="field min-w-0" disabled={busy}>
+          <legend className="type-label">{t('export.history.row.output')}</legend>
+          <RadioGroup
+            wrap
+            aria-label={t('export.history.row.output')}
+            value={overlayOnly ? 'overlay' : pngSequence ? 'sequence' : 'video'}
+            onChange={(output) => {
+              setSequence(output === 'sequence')
+              setOverlayOnly(output === 'overlay')
+            }}
+          >
+            <Radio value="video">{t('export.panel.modeVideo')}</Radio>
+            <Radio value="sequence" disabled={!canPickFolder(getPlatform().capabilities)}>
+              {t('export.panel.sequence')}
+            </Radio>
+            <Radio value="overlay">{t('export.panel.overlayOnly')}</Radio>
+          </RadioGroup>
+          {!canPickFolder(getPlatform().capabilities) && <p className="type-hint">{t('export.panel.sequenceNeedsFolder')}</p>}
+          {pngSequence && <p className="type-hint">{t('export.panel.sequenceHint')}</p>}
+          {overlayOnly && <p className="type-hint">{t('export.panel.overlayOnlyHint')}</p>}
+        </fieldset>
+      </ModeGate>
 
       <h3 className={GROUP}>{t('export.panel.formatGroup')}</h3>
       <fieldset className="field min-w-0" disabled={busy}>
@@ -603,7 +634,7 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       </ModeGate>
 
       {(encodes || pngSequence) && (
-        <ModeGate min="expert" paths={ENCODING_PATHS} also={pngSequence}>
+        <ModeGate min="expert" paths={ENCODING_PATHS} also={pngSequence || codecMatters}>
           <h3 className={GROUP}>{t('export.panel.encodingGroup')}</h3>
           {pngSequence && <p className="type-hint">{t('export.panel.sequenceNoEncoding')}</p>}
           {!pngSequence && (
@@ -667,21 +698,6 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
               </div>
             </SettingRow>
           )}
-          <SettingRow
-            label={t('export.panel.nameTemplate')}
-            value={video.nameTemplate === '' ? t('export.panel.nameTemplatePlaceholder') : video.nameTemplate}
-            paths={['video.nameTemplate']}
-          >
-            <TextField
-              label={t('export.panel.nameTemplate')}
-              value={video.nameTemplate}
-              placeholder={t('export.panel.nameTemplatePlaceholder')}
-              maxLength={NAME_TEMPLATE_MAX}
-              disabled={busy}
-              onChange={(nameTemplate) => update({ nameTemplate })}
-            />
-            <p className="type-hint">{t('export.panel.nameTemplateHint')}</p>
-          </SettingRow>
           {!pngSequence && (
             <SettingRow
               label={t('export.panel.keyframes')}
@@ -791,30 +807,22 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
         )}
       </ModeGate>
 
-      {/* a PNG sequence or the overlay alone, once chosen, stays in sight */}
-      <ModeGate min="expert" also={sequence || overlayOnly}>
-        <fieldset className="field min-w-0" disabled={busy}>
-          <legend className="type-label">{t('export.history.row.output')}</legend>
-          <RadioGroup
-            wrap
-            aria-label={t('export.history.row.output')}
-            value={overlayOnly ? 'overlay' : pngSequence ? 'sequence' : 'video'}
-            onChange={(output) => {
-              setSequence(output === 'sequence')
-              setOverlayOnly(output === 'overlay')
-            }}
-          >
-            <Radio value="video">{t('export.panel.modeVideo')}</Radio>
-            <Radio value="sequence" disabled={!canPickFolder(getPlatform().capabilities)}>
-              {t('export.panel.sequence')}
-            </Radio>
-            <Radio value="overlay">{t('export.panel.overlayOnly')}</Radio>
-          </RadioGroup>
-          {!canPickFolder(getPlatform().capabilities) && <p className="type-hint">{t('export.panel.sequenceNeedsFolder')}</p>}
-          {pngSequence && <p className="type-hint">{t('export.panel.sequenceHint')}</p>}
-          {overlayOnly && <p className="type-hint">{t('export.panel.overlayOnlyHint')}</p>}
-        </fieldset>
-      </ModeGate>
+      <SettingRow
+        min="expert"
+        label={t('export.panel.nameTemplate')}
+        value={video.nameTemplate === '' ? t('export.panel.nameTemplatePlaceholder') : video.nameTemplate}
+        paths={['video.nameTemplate']}
+      >
+        <TextField
+          label={t('export.panel.nameTemplate')}
+          value={video.nameTemplate}
+          placeholder={t('export.panel.nameTemplatePlaceholder')}
+          maxLength={NAME_TEMPLATE_MAX}
+          disabled={busy}
+          onChange={(nameTemplate) => update({ nameTemplate })}
+        />
+        <p className="type-hint">{t('export.panel.nameTemplateHint')}</p>
+      </SettingRow>
 
       <p className={SUMMARY} title={renderS === null ? t('export.panel.summaryTip') : `${t('export.panel.summaryTip')} ${t('export.panel.renderTimeTip')}`}>
         {[
@@ -898,10 +906,14 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       )}
 
       {!busy && (
-        <div className={START_ACTIONS}>
+        <div className="start-actions">
           <Button variant="primary" onClick={() => start()} disabled={!trackName || (!codec && !(sequence && !overlayOnly))}>
             <Icon name="download" size={18} />
-            {overlayOnly ? t('export.panel.exportOverlay') : t('export.panel.exportVideo')}
+            {overlayOnly
+              ? t(extract ? 'export.panel.exportOverlayExtract' : 'export.panel.exportOverlay')
+              : pngSequence
+                ? t(extract ? 'export.panel.exportImagesExtract' : 'export.panel.exportImages')
+                : t(extract ? 'export.panel.exportExtract' : 'export.panel.exportVideo')}
           </Button>
           {/* the video only: a draft of the images or of the overlay alone checks nothing more than the video's */}
           {!overlayOnly && !sequence && (
@@ -911,7 +923,7 @@ function VideoExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
           )}
         </div>
       )}
-      {!busy && !overlayOnly && !sequence && <p className="type-hint">{t('export.panel.draftHint')}</p>}
+      {!busy && !overlayOnly && !sequence && <p className="type-hint">{t(extract ? 'export.panel.draftHintExtract' : 'export.panel.draftHint')}</p>}
 
       {busy && (
         <div className="field">
@@ -1124,7 +1136,7 @@ function trackFolderText(folder: ReadableFolder, files: readonly { name: string 
  * estimate and one « Tout exporter » (src/export/batch.ts). Frame rate and quality are those of the « Vidéo » mode.
  * Source « Un film par trace »: the films ticked for each GPX / FIT file of a folder, into an output folder.
  */
-function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; modes: ReactNode; hidden: boolean }) {
+function BatchExportPanel({ onClose, modes, hidden, extent, extract }: ModePanelProps) {
   const t = useT()
   const video = useAppStore((s) => s.settings.video)
   const pacing = useFilmClock()
@@ -1154,12 +1166,7 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
 
   const jobs = useMemo(() => buildBatchJobs(selection, video), [selection, video])
   const films = useMemo(() => jobs.flatMap((j) => (j.kind === 'video' ? [j] : [])), [jobs])
-  const frames = buildFrameSchedule({
-    durationS,
-    fps: video.fps,
-    holdStartS: EXPORT_HOLD_START_S,
-    holdEndS: EXPORT_HOLD_END_S,
-  }).length
+  const frames = buildFrameSchedule({ durationS, fps: video.fps, ...filmExtent(perTrack ? undefined : extract) }).length
 
   // codec of each ticked film, for its size (H.264 may refuse large or tall frames)
   const probeKey = `${films.map((j) => j.key).join()}@${video.fps}/${video.quality}/${video.codec}/${video.manualBitrate ? video.bitrateMbps : ''}`
@@ -1223,8 +1230,7 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
           encoding: videoEncoding(video),
           durationS,
           progressAt: pacing.progressAtTime,
-          holdStartS: EXPORT_HOLD_START_S,
-          holdEndS: EXPORT_HOLD_END_S,
+          ...filmExtent(extract),
         },
         ...shared(),
         folder: picked ?? null,
@@ -1269,6 +1275,8 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
         </RadioGroup>
         {!toFolder && <p className="type-hint">{t('export.panel.perTrackNeedsFolder')}</p>}
       </fieldset>
+      {/* which part of « Ce film »; « Un film par trace »: every track has its own length, so always its whole film */}
+      {!perTrack && extent}
       {perTrack && (
         <div className="field">
           <Button block onClick={chooseTrackFolder} disabled={busy}>
@@ -1351,10 +1359,10 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
       )}
 
       {!busy && (
-        <div className={START_ACTIONS}>
+        <div className="start-actions">
           <Button variant="primary" onClick={perTrack ? startPerTrack : start} disabled={jobs.length === 0 || (perTrack ? sources.length === 0 : !track)}>
             <Icon name="download" size={18} />
-            {t('export.panel.exportAll')}
+            {t(extract && !perTrack ? 'export.panel.exportAllExtract' : 'export.panel.exportAll')}
           </Button>
         </div>
       )}
@@ -1421,7 +1429,7 @@ function BatchExportPanel({ onClose, modes, hidden }: { onClose?: () => void; mo
         </div>
       )}
 
-      <RenderQueue selection={selection} save={(r) => r.url && download(r.url, r.fileName)} />
+      <RenderQueue selection={selection} extract={perTrack ? undefined : extract} save={(r) => r.url && download(r.url, r.fileName)} />
 
       <ExportHistory />
 
@@ -1439,9 +1447,39 @@ type ExportMode = 'video' | 'batch' | 'poster'
  * image, src/poster). All stay mounted, so the result of a single export is always handled once, by the video mode
  * (download, toast); a batch saves and announces its own files.
  */
+/** What « Vidéo » and « Plusieurs formats » get from the drawer. */
+interface ModePanelProps {
+  onClose?: () => void
+  /** the switch between the modes, in the mode shown */
+  modes: ReactNode
+  hidden: boolean
+  /** the choice « Étendue » (`extract` is its answer), shared so that both modes export the same part of the film */
+  extent: ReactNode
+  extract: FilmWindow | undefined
+}
+
 export function ExportPanel({ onClose }: { onClose?: () => void }) {
   const t = useT()
+  const touch = useCoarsePointer()
   const [mode, setMode] = useState<ExportMode>('video')
+  /**
+   * « Étendue »: the whole film, or only the work area of the timeline (keys I and O), without the frames held at the
+   * ends. Never on by itself: the work area is first a way to watch one stretch in a loop. Kept in the store, so the
+   * timeline can open the drawer on the area (« Exporter l'extrait »).
+   */
+  const totalS = useFilmClock().totalTime()
+  const workArea = clampWorkArea(
+    useAppStore((s) => s.workArea),
+    totalS,
+  )
+  const zoneOnly = useAppStore((s) => s.exportWorkArea)
+  const setZoneOnly = useAppStore((s) => s.setExportWorkArea)
+  const extract = zoneOnly && workArea ? { fromS: workArea.inS, toS: workArea.outS } : undefined
+  // « Exporter l'extrait » of the timeline: the poster has no extract, so the drawer shows the film
+  const zoneAsked = useAppStore((s) => s.exportZoneAsked)
+  useEffect(() => {
+    if (zoneAsked > 0) setMode((shown) => (shown === 'poster' ? 'video' : shown))
+  }, [zoneAsked])
   const exporting = useExportStore((s) => isExportBusy(s.phase))
   const batching = useBatchStore((s) => s.phase === 'running')
   const busy = exporting || batching
@@ -1465,11 +1503,26 @@ export function ExportPanel({ onClose }: { onClose?: () => void }) {
       </RadioGroup>
     </fieldset>
   )
+  // « Débutant » sees the choice once there is a work area; from « Confirmé » it is always there, and says how to get one
+  const extent = (workArea || more) && (
+    <fieldset className="field min-w-0" disabled={busy}>
+      <legend className="type-label">{t('export.panel.extent')}</legend>
+      <RadioGroup wrap aria-label={t('export.panel.extent')} value={extract ? 'zone' : 'film'} onChange={(next) => setZoneOnly(next === 'zone')}>
+        <Radio value="film">{t('export.panel.extentFilm')}</Radio>
+        <Radio value="zone" disabled={!workArea}>
+          {workArea
+            ? t('export.panel.extentZone', { from: formatFilmTime(workArea.inS), to: formatFilmTime(workArea.outS) })
+            : t('export.panel.extentZoneNone')}
+        </Radio>
+      </RadioGroup>
+      <p className="type-hint">{t(workArea ? 'export.panel.extentHint' : touch ? 'export.panel.extentNoZoneTouch' : 'export.panel.extentNoZone')}</p>
+    </fieldset>
+  )
   const shown = more ? mode : 'video'
   return (
     <>
-      <VideoExportPanel onClose={onClose} modes={mode === 'video' && modes} hidden={shown !== 'video'} />
-      <BatchExportPanel onClose={onClose} modes={mode === 'batch' && modes} hidden={shown !== 'batch'} />
+      <VideoExportPanel onClose={onClose} modes={mode === 'video' && modes} hidden={shown !== 'video'} extent={extent} extract={extract} />
+      <BatchExportPanel onClose={onClose} modes={mode === 'batch' && modes} hidden={shown !== 'batch'} extent={extent} extract={extract} />
       <PosterPanel onClose={onClose} modes={mode === 'poster' && modes} hidden={shown !== 'poster'} />
     </>
   )

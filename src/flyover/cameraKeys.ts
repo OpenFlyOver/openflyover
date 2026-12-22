@@ -3,11 +3,44 @@
  * next. Pure module without three.js, so the panels can use it without loading the 3D engine.
  */
 import { smootherstep } from '../core/math'
-import type { FilmCameraKey } from '../film/model'
+import type { FilmCameraKey, KeyEase } from '../film/model'
 import type { CameraSettings } from './cameraSettings'
 
 /** The camera eases into the first camera key and back out of the last one over this (seconds at the base speed). */
 export const CAMERA_KEY_EASE_S = 3
+
+/**
+ * How far the film is from a key to the next one (0..1) at the share `u` (0..1) of the way between them, for the `ease`
+ * of the first of the two (`KeyEase`): camera keys and parameter keys (`film/paramKeys.ts`). Every curve is 0 at 0 and
+ * 1 at 1, so the film shows each key's exact view or value.
+ */
+/**
+ * A held key ('fixe') gives way this close to the next one (share of the way): the playhead put on a key is a rounding
+ * error short of it, and must show that key, not the one held before.
+ */
+const HELD_END = 1e-9
+
+export function keyEase(ease: KeyEase | undefined, u: number): number {
+  const t = Math.min(1, Math.max(0, u))
+  switch (ease) {
+    case 'reguliere':
+      return t
+    case 'depart-doux':
+      return t * t
+    case 'arrivee-douce':
+      return t * (2 - t)
+    case 'fixe':
+      return t < 1 - HELD_END ? 0 : 1
+    default:
+      return smootherstep(t)
+  }
+}
+
+/**
+ * Share of the ground clearance a pose between two keys gets, from `keyEase`'s `k` at `u`: 0 at a key (its view is
+ * kept exact), 1 halfway to the next one; 0 too while the view holds on a key ('fixe').
+ */
+export const keyFreedom = (k: number, u: number) => (k > 0 && k < 1 ? 4 * u * (1 - u) : 0)
 
 type Framing = Pick<CameraSettings, 'distance' | 'pitchDeg' | 'headingOffsetDeg'>
 
@@ -28,7 +61,7 @@ export function cameraKeyEaseM(lengthM: number, durationS: number): number {
 
 /**
  * Camera settings at `atM` metres along the track with the camera keys (`keys` sorted by position): between two
- * keys, eased from one to the next by smootherstep (still at each key: no jerk); over `easeM` before the first key,
+ * keys, from one to the next by the first one's `keyEase` (by default still at each key: no jerk); over `easeM` before the first key,
  * from the film's settings to it, and over `easeM` after the last one back to them; elsewhere the film's settings.
  */
 export function keyedCamera(camera: CameraSettings, keys: readonly FilmCameraKey[], atM: number, easeM: number): CameraSettings {
@@ -42,7 +75,7 @@ export function keyedCamera(camera: CameraSettings, keys: readonly FilmCameraKey
   else {
     const a = keys[next - 1]
     const b = keys[next]
-    framing = blendFraming(a, b, smootherstep((atM - a.atM) / (b.atM - a.atM)))
+    framing = blendFraming(a, b, keyEase(a.ease, (atM - a.atM) / (b.atM - a.atM)))
   }
   return { ...camera, ...framing }
 }
@@ -66,7 +99,7 @@ const blendTurn = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b
 
 /**
  * Keyframe pose at `atM` metres along the track (`keys` sorted by position), null without keys: between two keys,
- * from one to the next by smootherstep (as `keyedCamera`), `weight` 1; before the first and after the last, that
+ * from one to the next by `keyEase` (as `keyedCamera`), `weight` 1; before the first and after the last, that
  * key's pose with `weight` easing from 0 (the film's camera) over `easeM`. `free` = how far from a key the pose is
  * (0 at a key, 1 halfway between two): the share of the ground clearance it gets. `turn` (radians) = the key's
  * `turnOf`, blended like its heading: how far the reference direction its pose is placed around is turned there.
@@ -85,13 +118,13 @@ export function keyPoseAt(
   const a = keyFraming(keys[next - 1])
   const b = keyFraming(keys[next])
   const u = (atM - keys[next - 1].atM) / (keys[next].atM - keys[next - 1].atM)
-  const k = smootherstep(u)
+  const k = keyEase(keys[next - 1].ease, u)
   const framing = {
     ...blendFraming(a, b, k),
     aimRightM: a.aimRightM + (b.aimRightM - a.aimRightM) * k,
     aimAheadM: a.aimAheadM + (b.aimAheadM - a.aimAheadM) * k,
   }
-  return { framing, weight: 1, free: 4 * u * (1 - u), turn: blendTurn(turnOf(keys[next - 1]), turnOf(keys[next]), k) }
+  return { framing, weight: 1, free: keyFreedom(k, u), turn: blendTurn(turnOf(keys[next - 1]), turnOf(keys[next]), k) }
 }
 
 /** The 3D view as a keyframe at the marker, null when there is no flight to frame. */

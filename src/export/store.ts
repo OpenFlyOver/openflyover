@@ -66,7 +66,10 @@ export interface ExportRequest {
   sequence?: { folder: WritableFolder }
   /** continue the export stored on this device (`export/resume`) when it is this project's, else start over */
   resumeStored?: boolean
-  /** only the frames of this part of the film (film seconds, `ScheduleOptions.window`) */
+  /**
+   * only the frames of this part of the film (film seconds, `ScheduleOptions.window`): « Seulement la zone de lecture »
+   * of the export drawer, and the measure of the cost of the layers
+   */
   window?: { fromS: number; toS: number }
   /**
    * a measure, not a film (`layerCost.ts`): no tiles fetched ahead, no soundtrack, nothing in the history of renders.
@@ -241,6 +244,11 @@ export function videoFileName(name: string, extension: string): string {
 /** Base name of a still image: `<name> <progress in %>`, e.g. 'Tour 42 %'. */
 export function stillBaseName(name: string, progress: number): string {
   return `${name} ${Math.round(progress * 100)} %`
+}
+
+/** Base name of an extract of the film (« Seulement la zone de lecture »): `<name> extrait`. */
+export function extractBaseName(name: string): string {
+  return `${name} extrait`
 }
 
 /** Base name of the overlay alone: `<name> habillage`. */

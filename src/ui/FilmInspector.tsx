@@ -39,6 +39,8 @@ import {
   SHOT_DURATION_RANGE,
   SHOT_STYLES,
   SHOT_TRANSITIONS,
+  KEY_EASES,
+  KEY_EASE_LABELS,
   SHOT_TRANSITION_LABELS,
   SITUATION_BEARING_RANGE,
   DISTANCE_SLIDER_STEPS,
@@ -56,6 +58,9 @@ import {
   START_HEIGHT_LABELS,
   PANORAMA_STOP_S,
   STOP_CAMERAS,
+  SUMMIT_STOP_S,
+  SUMMIT_TURNS,
+  SUMMIT_TURN_LABELS,
   STOP_CAMERA_LABELS,
   STOP_DURATION_RANGE,
   STOP_TILT_RANGE,
@@ -64,8 +69,8 @@ import {
   situationTiming,
   shotSunOf,
 } from '../film/model'
-import type { Film, FilmShot, MediaLayout, MediaSync, ShotStyle, ShotSun, ShotTransition, StopCamera } from '../film/model'
-import { FILM_PARAMS, PARAM_SPECS, paramAt, paramBase } from '../film/paramKeys'
+import type { Film, FilmShot, KeyEase, MediaLayout, MediaSync, ShotStyle, ShotSun, ShotTransition, StopCamera } from '../film/model'
+import { FILM_PARAMS, PARAM_SPECS, keysOfParam, paramAt, paramBase } from '../film/paramKeys'
 import { getPlatform } from '../platform'
 import { AVATAR_SIZE_PX, fileToAvatarDataUrl } from '../scene/markerBadge'
 import {
@@ -184,6 +189,23 @@ const TRANSITION_HINTS: Record<ShotTransition, string> = {
   },
   get 'fondu-blanc'() {
     return t('inspector.shot.transitionHint.fondu-blanc')
+  },
+}
+const EASE_HINTS: Record<KeyEase, string> = {
+  get douce() {
+    return t('inspector.field.easeHint.douce')
+  },
+  get reguliere() {
+    return t('inspector.field.easeHint.reguliere')
+  },
+  get 'depart-doux'() {
+    return t('inspector.field.easeHint.depart-doux')
+  },
+  get 'arrivee-douce'() {
+    return t('inspector.field.easeHint.arrivee-douce')
+  },
+  get fixe() {
+    return t('inspector.field.easeHint.fixe')
   },
 }
 
@@ -398,6 +420,9 @@ const STOP_CAMERA_HINTS: Record<StopCamera, string> = {
   get panorama() {
     return t('inspector.holdCamera.panorama')
   },
+  get sommet() {
+    return t('inspector.holdCamera.sommet')
+  },
 }
 const LAYOUT_LABELS: Record<MediaLayout, string> = {
   get 'plein-ecran'() {
@@ -489,6 +514,27 @@ export function FilmInspector() {
     <div className={ROW}>
       {number('start', t('inspector.field.start'), startS, 0, clock.totalTime(), (v) => set({ startS: v }))}
       {number('length', t('inspector.field.length'), durationS, ITEM_DURATION_RANGE.min, ITEM_DURATION_RANGE.max, (v) => set({ durationS: v }))}
+    </div>
+  )
+
+  /** « Interpolation » of a camera or parameter key (how it goes to the next one); off on the `last` one, which leads to no other */
+  const easeSelect = (ease: KeyEase | undefined, last: boolean, set: (ease: KeyEase | undefined) => void) => (
+    <div className={FIELD}>
+      <label className="type-label" htmlFor={`${id}-ease`}>
+        {t('inspector.field.ease')}
+      </label>
+      <Select
+        id={`${id}-ease`}
+        value={ease ?? 'douce'}
+        disabled={last}
+        aria-describedby={`${id}-ease-hint`}
+        options={KEY_EASES.map((value) => ({ value, label: KEY_EASE_LABELS[value] }))}
+        // the default is not written: a film without the choice stays as it was saved
+        onChange={(next) => set(next === 'douce' ? undefined : next)}
+      />
+      <p id={`${id}-ease-hint`} className={HINT}>
+        {last ? t('inspector.field.easeLast') : EASE_HINTS[ease ?? 'douce']}
+      </p>
     </div>
   )
 
@@ -606,6 +652,36 @@ export function FilmInspector() {
               {SHOT_HINTS[shot.style]}
             </p>
           </div>
+          {shot.style !== 'situation' &&
+            range(
+              'duration',
+              t('inspector.shot.duration'),
+              shot.durationS,
+              SHOT_DURATION_RANGE,
+              seconds,
+              (durationS) => change((f) => updateShot(f, phase, { durationS }), false),
+              shot.style === 'aucune',
+            )}
+          <div className={FIELD}>
+            <label className="type-label" htmlFor={`${id}-transition`}>
+              {t('inspector.shot.transition')}
+            </label>
+            <Select
+              id={`${id}-transition`}
+              value={shot.transition ?? 'enchaine'}
+              disabled={shot.style === 'aucune'}
+              aria-describedby={`${id}-transition-hint`}
+              options={SHOT_TRANSITIONS.map((transition) => ({ value: transition, label: SHOT_TRANSITION_LABELS[transition] }))}
+              onChange={(transition) => change((f) => updateShot(f, phase, { transition }), false)}
+            />
+            <p id={`${id}-transition-hint`} className={HINT}>
+              {TRANSITION_HINTS[shot.transition ?? 'enchaine']}
+            </p>
+          </div>
+          {shotDipColor(shot) &&
+            range('dip', t('inspector.shot.dipDuration'), shot.dipS ?? DIP_DEFAULT_S, DIP_DURATION_RANGE, seconds, (dipS) =>
+              change((f) => updateShot(f, phase, { dipS }), false),
+            )}
           {shot.style === 'situation' && (
             <>
               <InspectorGroup title={t('inspector.place.label')}>
@@ -630,16 +706,6 @@ export function FilmInspector() {
               <SituationFramingFields phase={phase} shot={shot} onChange={(patch) => change((f) => updateShot(f, phase, patch), false)} />
             </>
           )}
-          {shot.style !== 'situation' &&
-            range(
-              'duration',
-              t('inspector.shot.duration'),
-              shot.durationS,
-              SHOT_DURATION_RANGE,
-              seconds,
-              (durationS) => change((f) => updateShot(f, phase, { durationS }), false),
-              shot.style === 'aucune',
-            )}
           {shot.style !== 'aucune' && (
             <InspectorGroup title={t('inspector.shot.sun')}>
               <Select
@@ -670,26 +736,6 @@ export function FilmInspector() {
               </p>
             </InspectorGroup>
           )}
-          <div className={FIELD}>
-            <label className="type-label" htmlFor={`${id}-transition`}>
-              {t('inspector.shot.transition')}
-            </label>
-            <Select
-              id={`${id}-transition`}
-              value={shot.transition ?? 'enchaine'}
-              disabled={shot.style === 'aucune'}
-              aria-describedby={`${id}-transition-hint`}
-              options={SHOT_TRANSITIONS.map((transition) => ({ value: transition, label: SHOT_TRANSITION_LABELS[transition] }))}
-              onChange={(transition) => change((f) => updateShot(f, phase, { transition }), false)}
-            />
-            <p id={`${id}-transition-hint`} className={HINT}>
-              {TRANSITION_HINTS[shot.transition ?? 'enchaine']}
-            </p>
-          </div>
-          {shotDipColor(shot) &&
-            range('dip', t('inspector.shot.dipDuration'), shot.dipS ?? DIP_DEFAULT_S, DIP_DURATION_RANGE, seconds, (dipS) =>
-              change((f) => updateShot(f, phase, { dipS }), false),
-            )}
           {shot.style !== 'aucune' && (
             <Button onClick={() => change((f) => updateShot(f, phase, { style: 'aucune' }), false)}>{t('inspector.shot.remove')}</Button>
           )}
@@ -777,15 +823,40 @@ export function FilmInspector() {
                     value: camera,
                     label: STOP_CAMERA_LABELS[camera],
                   }))}
-                  // a full turn needs time: a shorter stop is lengthened to `PANORAMA_STOP_S`
-                  onChange={(camera) => set(camera === 'panorama' && stop.durationS < PANORAMA_STOP_S ? { camera, durationS: PANORAMA_STOP_S } : { camera })}
+                  // a full turn needs time: a shorter stop is lengthened to `PANORAMA_STOP_S` or `SUMMIT_STOP_S`
+                  onChange={(camera) => {
+                    const neededS = camera === 'panorama' ? PANORAMA_STOP_S : camera === 'sommet' ? SUMMIT_STOP_S : 0
+                    set(stop.durationS < neededS ? { camera, durationS: neededS } : { camera })
+                  }}
                 />
                 <p id={`${id}-camera-hint`} className={HINT}>
                   {STOP_CAMERA_HINTS[stop.camera]}
                 </p>
               </div>
-              {range('tilt', t('inspector.hold.tilt'), stop.tiltDeg ?? 0, STOP_TILT_RANGE, formatDegrees, (tiltDeg) => set({ tiltDeg }))}
-              <p className={HINT}>{t('inspector.hold.tiltTip')}</p>
+              {/* the view from the summit looks at the horizon: how far around, not how low */}
+              {stop.camera === 'sommet' ? (
+                <div className={FIELD}>
+                  <span id={`${id}-turn-label`} className="type-label">
+                    {t('inspector.hold.turn')}
+                  </span>
+                  <RadioGroup
+                    aria-labelledby={`${id}-turn-label`}
+                    value={stop.turnDeg ?? 360}
+                    onChange={(turnDeg) => set({ turnDeg: turnDeg === 360 ? undefined : turnDeg })}
+                  >
+                    {SUMMIT_TURNS.map((turn) => (
+                      <Radio key={turn} value={turn}>
+                        {SUMMIT_TURN_LABELS[turn]}
+                      </Radio>
+                    ))}
+                  </RadioGroup>
+                </div>
+              ) : (
+                <>
+                  {range('tilt', t('inspector.hold.tilt'), stop.tiltDeg ?? 0, STOP_TILT_RANGE, formatDegrees, (tiltDeg) => set({ tiltDeg }))}
+                  <p className={HINT}>{t('inspector.hold.tiltTip')}</p>
+                </>
+              )}
             </>
           )}
           <p className={HINT}>
@@ -872,6 +943,7 @@ export function FilmInspector() {
             set({ headingOffsetDeg }),
           )}
           {number('at', t('inspector.field.kmAt'), km(cameraKey.atM), 0, km(lengthM), (v) => set({ atM: Math.min(v * 1000, lengthM) }))}
+          {easeSelect(cameraKey.ease, clock.cameraKeys.at(-1) === cameraKey, (ease) => set({ ease }))}
           <p className={HINT}>{t('inspector.camKey.hint', { distance: formatDistance(cameraKey.atM), time: formatFilmTime(cameraKey.timeS) })}</p>
         </>
       )
@@ -899,6 +971,7 @@ export function FilmInspector() {
           </div>
           {range('value', t('inspector.paramKey.value'), paramKey.value, spec, spec.format, (value) => set({ value }))}
           {number('at', t('inspector.field.kmAt'), km(paramKey.atM), 0, km(lengthM), (v) => set({ atM: Math.min(v * 1000, lengthM) }))}
+          {easeSelect(paramKey.ease, keysOfParam(clock.paramKeys, paramKey.param).at(-1) === paramKey, (ease) => set({ ease }))}
           <p className={HINT}>
             {t('inspector.paramKey.hint', {
               distance: formatDistance(paramKey.atM),
@@ -914,7 +987,7 @@ export function FilmInspector() {
         </>
       )
     } else if (markerKey) {
-      title = t('timeline.lane.marker')
+      title = t('inspector.paramKey.title', { label: t('timeline.lane.marker') })
       const set = (patch: Parameters<typeof updateMarkerKey>[2]) => change((f) => updateMarkerKey(f, item, patch), false)
       /** a picture of its own for this look: kept in the project's media table, by id */
       const choosePicture = async () => {
@@ -1061,6 +1134,23 @@ export function FilmInspector() {
             </Button>
           </div>
           {number('at', t('inspector.field.kmAt'), km(markerKey.atM), 0, km(lengthM), (v) => set({ atM: Math.min(v * 1000, lengthM) }))}
+          <div className={FIELD}>
+            <span id={`${id}-marker-entrance`} className="type-label">
+              {t('inspector.markerKey.entrance')}
+            </span>
+            <RadioGroup
+              aria-labelledby={`${id}-marker-entrance`}
+              aria-describedby={`${id}-marker-entrance-hint`}
+              value={markerKey.cut ? 'cut' : 'fade'}
+              onChange={(entrance) => set({ cut: entrance === 'cut' || undefined })}
+            >
+              <Radio value="fade">{t('inspector.markerKey.fade')}</Radio>
+              <Radio value="cut">{t('inspector.markerKey.cut')}</Radio>
+            </RadioGroup>
+            <p id={`${id}-marker-entrance-hint`} className={HINT}>
+              {markerKey.cut ? t('inspector.markerKey.cutHint') : t('inspector.markerKey.fadeHint')}
+            </p>
+          </div>
           <p className={HINT}>
             {markerKey.kind === 'figurine' && marker.model3d
               ? t('inspector.markerKey.hint3d', { distance: formatDistance(markerKey.atM), time: formatFilmTime(markerKey.timeS) })
@@ -1378,9 +1468,12 @@ export function FilmInspector() {
         </Button>
       </Tip>
       {body}
-      <Button className={REMOVE} onClick={remove} disabled={!removable}>
-        {removeLabel}
-      </Button>
+      {/* the opening and the closing have a remove button in each of their two parts */}
+      {!phase && (
+        <Button className={REMOVE} onClick={remove} disabled={!removable}>
+          {removeLabel}
+        </Button>
+      )}
     </section>
   )
 }

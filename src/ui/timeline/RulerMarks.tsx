@@ -52,7 +52,7 @@ export function RulerMarks({
               key={end}
               data-testid={`work-area-${end}`}
               title={end === 'in' ? t('timeline.workArea.in') : t('timeline.workArea.out')}
-              className="absolute inset-y-0 z-1 w-1.5 cursor-ew-resize touch-none bg-brand before:absolute before:-inset-x-2 before:inset-y-0 before:content-['']"
+              className="absolute inset-y-0 z-1 w-1.5 cursor-ew-resize touch-none bg-brand before:absolute before:-inset-x-2 before:inset-y-0 touch:before:-inset-x-4 before:content-['']"
               style={{ left: xOf(end === 'in' ? workSpan.inS : workSpan.outS) - (end === 'in' ? 0 : 6) }}
               onPointerDown={(e) => {
                 e.stopPropagation()

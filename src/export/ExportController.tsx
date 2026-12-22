@@ -40,6 +40,7 @@ import { useTerrainContext } from '../scene/terrainContext'
 import type { HeightSampler } from '../flyover/flights'
 import { useFilmClock } from '../scene/usePacing'
 import { holdRegion } from '../osm/region'
+import { holdSkylines } from '../osm/skyline'
 import { useWaterStore } from '../osm/store'
 import { useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
@@ -667,21 +668,28 @@ async function openEncoder(
 ) {
   const { request, deps, schedule, noEncoding, width, height, fps, isCanceled, timings } = env
   const { live } = driver
-  // the soundtrack from the first frame: film time 0 comes after the frames held at the start
+  // the soundtrack from the first frame: film time 0 comes after the frames held at the start; an extract
+  // (`request.window`) starts at the film time of its first frame instead
   // an image sequence has no sound
   const audio =
     request.sequence || request.probe
       ? null
       : await within(
-          filmSoundtrack(settings.film, Math.round(request.holdStartS * fps) / fps, schedule.length / fps, request.encoding?.loudnessLufs ?? null),
+          filmSoundtrack(
+            settings.film,
+            Math.round(request.holdStartS * fps) / fps,
+            schedule.length / fps,
+            request.encoding?.loudnessLufs ?? null,
+            request.window ? (env.times[0] ?? 0) : 0,
+          ),
           STEP_LIMIT_MS.soundtrack,
           () => t('export.controller.stalledSound'),
           isCanceled,
         )
   if (isCanceled()) throw new ExportCanceledError()
   // the web video export keeps its packets on the device; where the browser has no storage for it, nothing is kept
-  // a draft keeps nothing: it would replace the final film's frames kept to resume
-  if (!noEncoding && !request.sequence && !request.probe && !request.draft && getPlatform().capabilities.videoEncoder === 'webcodecs') {
+  // a draft or an extract keeps nothing: it would replace the final film's frames kept to resume
+  if (!noEncoding && !request.sequence && !request.probe && !request.draft && !request.window && getPlatform().capabilities.videoEncoder === 'webcodecs') {
     // storage that does not answer: the export goes on, without being resumable
     const begin = async (): Promise<ResumeRun | null> => {
       const storage = await openStorage()
@@ -1153,6 +1161,7 @@ function restoreScene(env: RunEnv, fixed: FixedView, tiles: FilmTiles, gpu: Retu
   releaseFrameMedia()
   setShutterSubFrame(0, 1)
   holdRegion(false)
+  holdSkylines(false)
   // the layout size may have changed meanwhile: measure the canvas container again
   const box = canvas.parentElement?.getBoundingClientRect()
   const restoreWidth = box && box.width > 0 ? box.width : saved.size.width
@@ -1207,8 +1216,9 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
   const tiles: FilmTiles = { run: null, done: false, store: null, packs: null }
   try {
     useAppStore.getState().setPlaying(false)
-    // a region arriving now would change the framing mid-film (camera and highlight): it waits for the end
+    // a region arriving now would change the framing mid-film (camera and highlight), a summit its names: they wait for the end
     holdRegion(true)
+    holdSkylines(true)
     three.setFrameloop('never')
     // the view waits for the retries of its failed tiles, longer and longer (engine.ts)
     deps.engine()?.setExporting?.(true)

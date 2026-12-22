@@ -1,6 +1,7 @@
 /**
  * Labels — names anchored on the draped relief, drawn inside WebGL so a canvas capture (video export) includes them:
- * GPX waypoints, points of interest (`film.pois`) and the sources registered in `labelSources.ts`.
+ * GPX waypoints, points of interest (`film.pois`), the sources registered in `labelSources.ts` and the distant summits of the 'sommet'
+ * stops, asked for here (`syncSkylines`) and shown during their stop alone.
  * The start and the finish of every track always have a flag pin.
  *
  * Each label is a Sprite (sizeAttenuation off: constant screen size). Sprites skip the depth test; instead, every frame,
@@ -24,6 +25,8 @@ import type { PoiIcon } from '../film/model'
 import { OVERLAY_THEMES, resolveLabelStyle } from '../overlay/themes'
 import type { LabelStyle } from '../overlay/themes'
 import { useLanguage, withLanguage } from '../i18n'
+import { syncSkylines, useSkylineStore } from '../osm/skyline'
+import { useRetryStore } from '../state/retry'
 import { useAppStore } from '../state/store'
 import {
   kmLabels,
@@ -37,13 +40,15 @@ import {
   FAINT_OPACITY,
   resolveOverlaps,
   revealFade,
+  skylineLabels,
+  skylineStops,
   spriteScaleForPixels,
   waypointLabels,
   type LandmarkKind,
   type LandmarkLabel,
   type ScreenRect,
 } from './labelModel'
-import { terrainVersion } from './filmView'
+import { summitShown, terrainVersion } from './filmView'
 import { externalLabels, useLabelSources } from './labelSources'
 import { setShownLabelRects } from './labelRects'
 import { reliefClearance } from './markerSprite'
@@ -74,6 +79,8 @@ const MAX_TEXT_PX = 220
 const LINE_H = 16
 /** Drawn after the terrain, the track and the flyover marker. */
 export const LABEL_RENDER_ORDER = 10
+/** Wait after the last change of the film before the distant summits of its stops are asked for. */
+const SKYLINE_DELAY_MS = 800
 /** Below this opacity a label is not drawn and does not reserve screen space. */
 const MIN_OPACITY = 0.02
 
@@ -256,12 +263,15 @@ function updateLabelSet(
     const entry = set.entries[i]
     const { sprite, tex } = entry
     sprite.visible = false
-    let opacity = distanceFade(cameraPosition.distanceTo(sprite.position), look.rangeKm * 1000)
+    // a distant summit is there for the look around of its stop: « Portée » is the flight's
+    const skyline = entry.label.skylineOf !== undefined
+    if (skyline && entry.label.skylineOf !== summitShown.skylineOf) continue
+    let opacity = skyline ? summitShown.skylineOpacity : distanceFade(cameraPosition.distanceTo(sprite.position), look.rangeKm * 1000)
     if (entry.label.revealAtM !== undefined) opacity *= revealFade(progressM, entry.label.revealAtM)
     if (opacity < MIN_OPACITY) continue
     projected.copy(sprite.position).project(camera)
     if (projected.z > 1 || Math.abs(projected.x) > 1.2 || Math.abs(projected.y) > 1.2) continue
-    if (clearanceAt) opacity *= occlusionFade(set.sight.clearance(i, cameraPosition, sprite.position, clearanceAt))
+    if (clearanceAt) opacity *= occlusionFade(set.sight.clearance(i, cameraPosition, sprite.position, clearanceAt, skyline))
     if (opacity < MIN_OPACITY) continue
     const x = ((projected.x + 1) / 2) * size.width
     const y = ((1 - projected.y) / 2) * size.height
@@ -301,6 +311,7 @@ export function Labels() {
   const media = useAppStore((s) => s.settings.film.media)
   const table = useMediaStore((s) => s.table)
   const sources = useLabelSources((s) => s.sources)
+  const summits = useSkylineStore((s) => s.summits)
   // a record of the outing shows once the marker reaches it, unless it is « Toujours »
   const filmLandmarks = useFilmLandmarks()
   const pinnedIds = useAppStore((s) => s.settings.landmarks.pinnedIds)
@@ -334,10 +345,22 @@ export function Labels() {
         out.push(...poiLabels(pois.filter((poi) => !hiddenIds.includes(poi.id))))
         const revealAtM = new Map(filmLandmarks?.filter((l) => l.kind === 'record' && !pinnedIds.includes(l.id)).map((l) => [`osm:${l.id}`, l.alongM]))
         for (const label of externalLabels(sources)) out.push(revealAtM.has(label.id) ? { ...label, revealAtM: revealAtM.get(label.id) } : label)
+        out.push(...skylineLabels(summits, out, hiddenIds))
         return out
       }),
-    [tracks, filmTrack, bilan, show, pois, hiddenIds, media, table, sources, filmLandmarks, pinnedIds, language],
+    [tracks, filmTrack, bilan, show, pois, hiddenIds, media, table, sources, summits, filmLandmarks, pinnedIds, language],
   )
+
+  // the distant summits of the 'sommet' stops; a stop dragged along the timeline is asked for once it rests
+  const film = useAppStore((s) => s.settings.film)
+  const landmarks = useAppStore((s) => s.settings.landmarks)
+  const camera = useAppStore((s) => s.settings.camera)
+  const tries = useRetryStore((s) => s.tries)
+  useEffect(() => {
+    const timer = setTimeout(() => syncSkylines(skylineStops(film, filmTrack, { landmarks, camera }), tries), SKYLINE_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [film, filmTrack, landmarks, camera, tries])
+  useEffect(() => () => syncSkylines([]), [])
 
   // Redraw the textures once the web font is available (the first ones may use the fallback font).
   useEffect(() => {

@@ -24,8 +24,9 @@ sources were checked.
 | USGS The National Map | aerial photos of the United States | `basemap.nationalmap.gov` | "USDA, USGS The National Map: Orthoimagery" |
 | OpenTopoMap | world topographic map | `tile.opentopomap.org` | "Données : © contributeurs OpenStreetMap, SRTM \| Rendu : © OpenTopoMap (CC BY-SA)" |
 | Open-Meteo | historical weather, forecast for an upcoming outing | `archive-api.open-meteo.com`, `api.open-meteo.com` | "Données météo : Open-Meteo.com (CC BY 4.0)" |
-| OpenStreetMap (Overpass API) | landmarks, water (the sea, lakes, rivers and streams, reflective) | `overpass-api.de`, fallback `maps.mail.ru` | "© contributeurs OpenStreetMap (ODbL)" |
-| OpenStreetMap (Nominatim) | the region highlighted by a « Situation » shot | `nominatim.openstreetmap.org`, fallback Overpass | "© contributeurs OpenStreetMap (ODbL)" |
+| OpenStreetMap (Overpass API) | landmarks, summits on the horizon, water (the sea, lakes, rivers and streams, reflective), boundaries of the « Limites » tab | `overpass-api.de`, fallback `maps.mail.ru` | "© contributeurs OpenStreetMap (ODbL)" |
+| OpenStreetMap (Nominatim) | the region highlighted by a « Situation » shot, a boundary searched by its name; summits on the horizon of a « Vue du sommet » stop | `nominatim.openstreetmap.org`, fallback Overpass | "© contributeurs OpenStreetMap (ODbL)" |
+| IGN Géoplateforme, BD TOPO (WFS) | summits on the horizon of a « Vue du sommet » stop, in France | `data.geopf.fr/wfs/ows` (`BDTOPO_V3:detail_orographique`) | "Sommets lointains : © IGN (BD TOPO, licence ouverte Etalab 2.0)" |
 | IGN Géoplateforme, route service | route drawn by hand along the paths, walkers in France | `data.geopf.fr/navigation/itineraire` (`bdtopo-pgr`, pedestrian) | "Sentiers : IGN (BD TOPO) en France, OpenStreetMap ailleurs." |
 | OpenStreetMap routing (FOSSGIS OSRM) | route drawn by hand along the paths: bikes, and walkers outside the IGN's coverage | `routing.openstreetmap.de/routed-foot`, `routed-bike` | same line; one request per leg and per click, sent one at a time and at least one second apart (`pacedFetchJson`; the policy asks for at most one per second); a 429 leaves the leg straight, the other service is not asked in its place |
 
@@ -620,6 +621,20 @@ non-commercial). Same parameters as the archive (`start_date` / `end_date`, seve
 92 days back to today + 15 days (on 8 October: `2026-10-23` → 200, `2026-10-24` → 400 "out of allowed range from
 2026-07-07 to 2026-10-23"). Kept 3 h at most, in memory only (the forecast changes several times a day).
 
+## Summits on the horizon — IGN, Overpass, Nominatim (2026-12-22)
+
+One request each per « Vue du sommet » stop, a box of 40 km around it, cached 30 days. Code: `src/osm/skyline.ts`; why three:
+`docs/architecture/data.md`, "Summits on the horizon". Checked around 42.64° N, 1.89° E (Ariège, near Andorra and Spain):
+
+| Item checked | Result |
+|---|---|
+| IGN WFS, importance 1 to 3 | 200 in about 1 s, about 150 names, no elevation; free, no key, Etalab 2.0 |
+| Overpass, `overpass-api.de` | connection reset at each try from the test machine |
+| Overpass, `maps.mail.ru` | 200 in about 10 s (1986 named peaks with an elevation, 120 with a prominence), 504 at several tries |
+| Nominatim, `q=[natural=peak]`, `viewbox`, `bounded=1` | 200 in about 1 s, 50 peaks at most, in no order of importance |
+
+Nominatim's terms (next section) are kept: one request per stop place, one after the other.
+
 ## OpenStreetMap region — Nominatim (2026-12-21)
 
 The region highlighted by a « Situation » shot is asked to the public Nominatim server
@@ -645,6 +660,45 @@ share an answer), cached 30 days with the Overpass answers, 8 s timeout.
 | `lookup` of a relation | 200 in 0.5 s, 33 kB |
 | Overpass, same day, from the same network | `overpass-api.de` closed the connection, `maps.mail.ru` answered 504 in 1 s |
 
+## OpenStreetMap boundaries — Overpass and Nominatim (2026-12-22)
+
+The « Limites » tab sends one Overpass query when it opens (`out geom` cut to the box of the track widened by 20 km), and
+one Nominatim `search` per name searched (`polygon_geojson=1&polygon_threshold=0.0002&namedetails=1&limit=10`, the box as
+`viewbox`), on the button or Enter, never while typing. When Overpass fails or is late by 10 s, three Nominatim `reverse` requests, a second
+apart. **ODbL** data, cached 30 days, credited « limites » with the other OpenStreetMap layers while one is in the film; a
+boundary from a file adds no credit. Code: `src/osm/boundarySearch.ts`.
+
+| Item checked (Pyrenees, on the borders of France, Spain and Andorra) | Result |
+|---|---|
+| `overpass-api.de` | connection closed, three times out of three |
+| `maps.mail.ru`, the query above | 504 in 1 to 23 s, then 200 in 13 to 17 s; 0.4 to 2.3 MB depending on the box, 16 boundaries |
+| Nominatim `reverse`, zooms 3, 5 and 8 | 200 in 0.5 to 1.2 s, 856, 272 and 58 kB |
+| Nominatim `search` « Andorre », « parc naturel régional des Pyrénées ariégeoises » | 200 in 0.5 s, 32 and 41 kB |
+
+## Backup servers, source by source (2026-12-22)
+
+A backup is a server that officially serves the same data, checked with a request like the app's. What each source has:
+
+| Source | When its server fails |
+|---|---|
+| Overpass | the next server of `OVERPASS_ENDPOINTS` ([rules](architecture/data.md#openstreetmap-landmarks)), then a new try after 10 s, 30 s, 60 s and every 5 minutes |
+| Nominatim, region and boundaries around the track | Overpass gives the same areas |
+| Nominatim, boundary searched by its name | a message, the search is sent again by hand. Photon (`photon.komoot.io`) is no backup: it gives a point and a box, not the outline the search is for |
+| Summits on the horizon | OpenStreetMap from Overpass or Nominatim; the ranks of the IGN have no equivalent: new tries as above |
+| Routing | the IGN, then the FOSSGIS server; bikes and other countries have the FOSSGIS server only, and the leg stays straight without it |
+| Terrain | three retries a tile, then the engine's; the other source is chosen by hand in « Source du relief ». Not switched automatically: Mapterhorn and AWS Terrain Tiles are different elevation models, so the relief of a film would change without a word |
+| Imagery | the same retries; the latest photos stand in for a dated tile. Another source is chosen by hand: each is a different picture |
+| Weather | new tries as above; we know no other free service with the same hourly archive |
+
+Overpass servers tried for the list, with a small box in the Pyrenees:
+
+| Server | Result |
+|---|---|
+| `overpass-api.de` | connection reset in 5 to 10 s: it refuses this network |
+| `maps.mail.ru` | 200 in 6 to 23 s, or 504 in 0.4 to 29 s, about one time in two; CORS `*` |
+| `overpass.private.coffee` (Austrian non-profit association; free, no rate limit, « limit simultaneous requests ») | CORS `*`, but a 200 with a web page, « open64: 2 No such file or directory »: its database was down at each of six tries. Not added until it gives data |
+| `overpass.kumi.systems` | the former name of the previous one (same certificate, same answer): not a server of its own |
+
 ## OpenStreetMap landmarks — Overpass API (2026-10-07)
 
 Peaks, passes, huts, lakes, waterfalls, populated places, viewpoints, glaciers and water points (drinking water, named springs;
@@ -659,7 +713,7 @@ Rate limiting per IP: `/api/status` announces "Rate limit: 2" (two concurrent sl
 server is overloaded (HTML body "Dispatcher_Client::request_read_and_idx::timeout / rate_limited"). Patterns considered abusive: repeated
 identical requests, sweeping boxes to scrape the planet, a production application using it as its backbone. Hence, here: **a single
 request per track** (all types, 3 km corridor), sent alone (queue), cached 30 days in `localStorage` by
-request fingerprint (3 million characters at most in all, the oldest entries dropped first; a full storage drops this cache before it loses the preferences), a single retry after `Retry-After` (otherwise 15 s) on 429 / 502 / 503 / 504 (or on a 200 whose `remark` reports a runtime error), then the other instance; changing the types or the
+request fingerprint (3 million characters at most in all, the oldest entries dropped first; a full storage drops this cache before it loses the preferences), at most two requests to a server for one query: a busy one (429 / 502 / 503 / 504, or a 200 whose `remark` reports a runtime error) is asked once more, after the other instance and not before its `Retry-After` (otherwise 15 s); one that does not answer is left out for 5 minutes. Changing the types or the
 distance does not send a new request (local filtering).
 
 | Item checked | Result |
@@ -671,7 +725,7 @@ distance does not send a new request (local filtering).
 | Union of 10 boxes along the track | 200 in 14 s, 33 kB, 134 elements: slower than the single box (80 statements); used only beyond a 40 km extent (`MAX_BOX_SPAN_M`) |
 | After these back-to-back tests | the next two requests → **429** (slots taken); `/api/status` details them |
 | `maps.mail.ru` | same response (14 kB) in 10 to 14 s from `curl`, full CORS headers (`*`, `GET, POST, OPTIONS, PUT`); 504 once from the browser |
-| `overpass.kumi.systems`, `overpass.private.coffee`, `overpass.osm.jp` | unreachable from this network (60 s timeout / connection refused): not kept |
+| `overpass.kumi.systems`, `overpass.private.coffee`, `overpass.osm.jp` | unreachable from this network (60 s timeout / connection refused): not kept (tried again on 2026-12-22, next section) |
 | Useful tags | `ele` as free text ("1650", "1969.1"; elsewhere "1 653 m", "1,653", feet) → `parseEle`; `name:fr` rare in France (fallback `name`); unnamed peaks (e.g. 2,303 m) → `["name"]` filter in the request; lakes as ways / relations → `out center`; the Col de Voza has `natural=saddle` + `mountain_pass=yes`, `ele=1650` (1,653 m in the sample GPX); 81 hamlets within 3 km of 20 km of track → places disabled by default |
 
 **Water bodies (2026-10-08)**: a second request per track, only if "Lacs et rivières reflétants" (reflective lakes and rivers) is checked:
@@ -696,7 +750,7 @@ the reduction run on the answer (`parseWaterShapes`):
 | Polder coast, Dunkerque – De Panne (50.9–51.2 N) | **200 in 20.9 s, 547 kB** | 28 coast ways, 504 waterways | 1 sea polygon (154 vertices), 148 lines (4 rivers, 48 canals, 96 streams); **40 kB**, 9 ms |
 
 The coastline alone, in a 20 × 30 km box on the Côte de granit rose: 200 in 26.2 s, 653 kB, 144 ways. The same request sent without
-a `User-Agent` receives 406; a busy server answers 502 (`BUSY_STATUSES`: retried, then the next endpoint). The sea is built from
+a `User-Agent` receives 406; a busy server answers 502 (`BUSY_STATUSES`: the next endpoint, then this one once more). The sea is built from
 the answer in the browser (no new request), the polder case shows land at 0 m behind the dike staying land.
 
 **Forests (2026-10-22)**: a third request per track, only if « Forêts » is checked: `way` / `relation` (multipolygons)
@@ -720,8 +774,8 @@ a message in the scene (the « Forêts » status chip says so), and tried again 
 **One request at a time, kept (2026-10-22)**: raising the queue to two concurrent requests (landmarks first, then water and forests) was
 considered to shorten the 1 to 3 minutes before the trees. Not done. The public instance announces "Rate limit: 2" (two slots per address, see
 above): two of our requests would take both, any other use from the same address (a shared network, a second window) would get **429**, and the
-heavy requests (water lines and forests, 20 to 40 s each on a busy day) would hold the slots long. The code answers a 429 by waiting 15 s, then
-the other instance, so a refusal costs more than the parallelism saves; `maps.mail.ru` states no limit, so nothing says it would behave better.
+heavy requests (water lines and forests, 20 to 40 s each on a busy day) would hold the slots long. The code answers a 429 by asking
+the other instance and by asking this one last for 5 minutes, so a refusal costs more than the parallelism saves; `maps.mail.ru` states no limit, so nothing says it would behave better.
 The wait is not shortened but shown: the « Forêts » chip reads « en attente » while the landmarks and the water go first, then « chargement ».
 The 30-day cache is unchanged, so a track already seen shows its trees at once.
 

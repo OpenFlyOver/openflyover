@@ -26,6 +26,7 @@ import { defaultImageryFor, loadCountryOutlines } from '../terrain/sources'
 import type { FileTarget } from '../platform/platform'
 import { DEFAULT_LANDMARK_SETTINGS } from '../osm/landmarks'
 import { DEFAULT_LABELS, defaultLabelSize } from '../scene/labelModel'
+import type { Boundary } from '../osm/boundaries'
 import { DEFAULT_FOREST } from '../osm/forest'
 import type { ForestSettings } from '../osm/forest'
 import { DEFAULT_WATER } from '../osm/water'
@@ -130,6 +131,8 @@ export interface Settings {
   poster: PosterSettings
   /** OpenStreetMap landmarks along the tracks (Overpass API, network): kinds shown and corridor width */
   landmarks: LandmarkSettings
+  /** « Limites »: the boundaries drawn on the relief, their geometry included (see osm/boundaries.ts) */
+  boundaries: Boundary[]
   /** ghost race: markers on the other tracks, synchronised with the first one (see flyover/race.ts) */
   race: RaceSettings
 }
@@ -179,7 +182,14 @@ export interface AppState {
   fitRequest: number
   /** the stretch the preview loops over (`film/workArea.ts`): not saved, not an undo step */
   workArea: WorkArea | null
+  /** « Étendue » of the export drawer is the work area, not the whole film; never true without a work area */
+  exportWorkArea: boolean
+  /** times « Exporter l'extrait » of the timeline was used: the export drawer comes back to « Vidéo » at each */
+  exportZoneAsked: number
   setWorkArea(area: WorkArea | null): void
+  setExportWorkArea(on: boolean): void
+  /** « Exporter l'extrait »: « Étendue » on the work area, and the drawer asked to show it */
+  askExportZone(): void
   requestFit(): void
   loading: boolean
   setLoading(v: boolean): void
@@ -257,6 +267,7 @@ export const DEFAULT_SETTINGS: Settings = {
   video: DEFAULT_VIDEO_SETTINGS,
   poster: DEFAULT_POSTER,
   landmarks: DEFAULT_LANDMARK_SETTINGS,
+  boundaries: [],
   race: DEFAULT_RACE,
 }
 
@@ -300,6 +311,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
   terrainStats: { ...EMPTY_STATS },
   fitRequest: 0,
   workArea: null,
+  exportWorkArea: false,
+  exportZoneAsked: 0,
   loading: false,
   playback: { ...DEFAULT_PLAYBACK },
 
@@ -343,6 +356,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       frameOrigin: tracks.length === 0 ? null : state.frameOrigin,
       playback: { ...state.playback, playing: false, progress: 0, timeS: null },
       workArea: null,
+      exportWorkArea: false,
     })
   },
 
@@ -383,7 +397,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   clearTracks() {
     const playback = { ...get().playback, playing: false, progress: 0, timeS: null }
-    set({ tracks: [], bounds: null, frameOrigin: null, playback, workArea: null })
+    set({ tracks: [], bounds: null, frameOrigin: null, playback, workArea: null, exportWorkArea: false })
   },
 
   setSetting(key, value) {
@@ -424,7 +438,16 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   setWorkArea(workArea) {
-    set({ workArea })
+    // the export goes back to the whole film with the area it was cut to
+    set(workArea ? { workArea } : { workArea: null, exportWorkArea: false })
+  },
+
+  setExportWorkArea(on) {
+    set({ exportWorkArea: on && get().workArea !== null })
+  },
+
+  askExportZone() {
+    if (get().workArea) set({ exportWorkArea: true, exportZoneAsked: get().exportZoneAsked + 1 })
   },
 
   projectName: '',
@@ -466,6 +489,7 @@ export function resetAppStore(): void {
     terrainStats: { ...EMPTY_STATS },
     fitRequest: 0,
     workArea: null,
+    exportWorkArea: false,
     loading: false,
     playback: { ...DEFAULT_PLAYBACK },
     projectName: '',

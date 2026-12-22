@@ -231,16 +231,19 @@ export interface CreditSourceIds {
   weather: boolean
   /** OpenStreetMap data shown: landmarks, water or the highlighted region */
   osm: boolean
+  /** summits of the IGN named on the horizon of a stop */
+  ignSummits?: boolean
 }
 
 /** Short credits of the active sources, OpenStreetMap first, each once; a source without a short name keeps its full attribution. */
-export function compactCredits({ terrainSourceId, imagerySourceId, weather, osm }: CreditSourceIds): CreditItem[] {
+export function compactCredits({ terrainSourceId, imagerySourceId, weather, osm, ignSummits }: CreditSourceIds): CreditItem[] {
   const imagery = getImagerySource(imagerySourceId)
   const terrain = getTerrainSource(terrainSourceId)
   const items = [
     ...(osm ? [OSM_CREDIT] : []),
     ...(SOURCE_CREDITS[imagery.id] ?? [{ text: imagery.attribution }]),
     ...(SOURCE_CREDITS[terrain.id] ?? [{ text: terrain.attribution }]),
+    ...(ignSummits ? IGN_CREDIT : []),
     ...(weather ? [OPEN_METEO_CREDIT] : []),
   ]
   return items.filter((item, i) => items.findIndex((other) => other.text === item.text) === i)

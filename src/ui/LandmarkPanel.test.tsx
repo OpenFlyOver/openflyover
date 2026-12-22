@@ -74,7 +74,11 @@ async function mount(film: Film) {
   const button = (label: string) => [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
   // the window of the map is a portal: searched in the whole page
   const page = document.body
-  const openMap = () => act(async () => button('Choisir sur la carte et le profil').click())
+  const openMap = async (label = 'Choisir sur la carte et le profil') => {
+    await act(async () => button(label).click())
+    // the window loads in its own chunk
+    await act(async () => void (await import('./LandmarkMap')))
+  }
   const profileMarker = (name: string) => page.querySelector<HTMLButtonElement>(`[data-testid="profile-marker"][aria-label^="${name} :"]`)!
   const mapMarker = (name: string) => page.querySelector<HTMLButtonElement>(`[data-testid="map-marker"][aria-label^="${name} :"]`)!
   const select = (name: string) => act(async () => profileMarker(name).click())

@@ -6,12 +6,15 @@ import type { ElevationProfile, TrackPath } from '../flyover/path'
 import { MODE_LABELS } from '../osm/landmarks'
 import type { Landmark, LandmarkMode } from '../osm/landmarks'
 import { FLAT_MAP_MARGIN, planFlatMap } from '../poster/view'
+import { LABEL_PANEL_COLOR } from '../scene/labelModel'
 import { createTileFetcher, isAbortError } from '../terrain/fetch'
 import { buildTileUrl, getImagerySource } from '../terrain/sources'
 import { t, useT } from '../i18n'
+import type { MessageKey } from '../i18n'
 import { Icon } from './icons'
 import { formatDistance, formatNumber } from './format'
-import { Button, Modal, Radio, RadioGroup, Tip } from './primitives'
+import { Button, Modal, Radio, RadioGroup, Tab, TabList, TabPanel, Tabs, Tip } from './primitives'
+import { useCoarsePointer } from './primitives/coarse'
 
 /** A landmark of the track as the map and the profile show it: where it is, and what the user decided for it. */
 export interface MapLandmark {
@@ -78,6 +81,40 @@ function areaPath({ ele, minEle, maxEle }: ElevationProfile): string {
   }
   if (run >= 0) d += `L${PROFILE_W} ${PROFILE_H}Z`
   return d
+}
+
+/** A line drawn on the map (a boundary): thin when it is only offered, over a dark casing when it is in the film. */
+export interface MapLine {
+  id: string
+  lines: readonly (readonly [number, number][])[]
+  color: string
+  dashed: boolean
+  /** in the film, or pointed at in the list */
+  strong: boolean
+}
+
+/** Distance of a click to a line that still counts as on it, and under which two lines count as the same place (pixels). */
+const LINE_REACH_PX = 10
+const LINE_TIE_PX = 4
+
+/** The line of `lines` under the pixel (x, y), the nearest; where several run together, the first of the list. */
+export function lineAt(lines: readonly MapLine[], project: (lon: number, lat: number) => { x: number; y: number }, x: number, y: number): string | null {
+  let best: { id: string; distance: number } | null = null
+  for (const { id, lines: parts } of lines) {
+    let distance = Infinity
+    for (const part of parts) {
+      let a = project(part[0][0], part[0][1])
+      for (const [lon, lat] of part) {
+        const b = project(lon, lat)
+        const [dx, dy] = [b.x - a.x, b.y - a.y]
+        const along = Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)))
+        distance = Math.min(distance, Math.hypot(x - a.x - along * dx, y - a.y - along * dy))
+        a = b
+      }
+    }
+    if (distance <= LINE_REACH_PX && (!best || distance < best.distance - LINE_TIE_PX)) best = { id, distance }
+  }
+  return best?.id ?? null
 }
 
 /** What a click does on the map and the profile: select a landmark, hide or show it at once, or draw a zone. */
@@ -227,11 +264,41 @@ function mapBounds(track: Track, items: readonly MapLandmark[]): LonLatBounds {
   return b
 }
 
+interface TileMapProps extends ViewProps {
+  label: string
+  hint: string
+  /** what the map first shows, instead of the track and its landmarks */
+  area?: LonLatBounds
+  /** width of the band along the track (metres), 0 for none */
+  maxDistanceM: number
+  lines?: readonly MapLine[]
+  /** a click on one of the `lines` */
+  onLine?(id: string): void
+}
+
 /**
- * The map of the track and of the landmarks fetched: tiles of a topographic map, the track, a light band as wide as the
- * distance asked from the track « Distance à la trace » and a marker per landmark. Drag to move, wheel or the buttons to zoom.
+ * The map of the track and of what is found around it: tiles of a topographic map, the track, a light band as wide as the
+ * distance asked from the track « Distance à la trace », a marker per landmark and the lines given (the boundaries). Drag to
+ * move, wheel or the buttons to zoom.
  */
-function TileMap({ track, path, items, progress, selectedId, onSelect, maxDistanceM, tool, onToggle, zoneIds, onZone }: ViewProps & { maxDistanceM: number }) {
+export function TileMap({
+  track,
+  path,
+  items,
+  progress,
+  selectedId,
+  onSelect,
+  maxDistanceM,
+  tool,
+  onToggle,
+  zoneIds,
+  onZone,
+  label,
+  hint,
+  area,
+  lines,
+  onLine,
+}: TileMapProps) {
   const t = useT()
   const source = useMemo(() => getImagerySource(MAP_SOURCE_ID), [])
   const hostRef = useRef<HTMLDivElement>(null)
@@ -243,7 +310,7 @@ function TileMap({ track, path, items, progress, selectedId, onSelect, maxDistan
   const [view, setView] = useState<LonLatBounds | null>(null)
   const [tilesFailed, setTilesFailed] = useState(false)
   // the same box while its numbers are: a landmark whose mode changes must not redraw the tiles
-  const { west, south, east, north } = mapBounds(track, items)
+  const { west, south, east, north } = area ?? mapBounds(track, items)
   const fit = useMemo(() => ({ west, south, east, north }), [west, south, east, north])
   const plan = useMemo(() => planFlatMap(view ?? fit, width, height, source, MAP_MAX_TILES, view ? 0 : FLAT_MAP_MARGIN), [view, fit, width, height, source])
   const planRef = useRef(plan)
@@ -283,13 +350,34 @@ function TileMap({ track, path, items, progress, selectedId, onSelect, maxDistan
     return () => controller.abort()
   }, [plan, width, height, source])
 
-  // the track and the band of the distance
+  // the lines, the track and the band of the distance
   useEffect(() => {
     const ctx = overlayRef.current?.getContext('2d')
     if (!ctx) return
     ctx.clearRect(0, 0, width, height)
     ctx.lineJoin = 'round'
     ctx.lineCap = 'round'
+    // the first of the list last, over the others; a strong one over every other
+    for (const line of (lines ?? []).toReversed().sort((a, b) => Number(a.strong) - Number(b.strong))) {
+      ctx.beginPath()
+      for (const part of line.lines) {
+        part.forEach(([lon, lat], i) => {
+          const { x, y } = plan.project(lon, lat)
+          if (i === 0) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
+        })
+      }
+      if (line.strong) {
+        ctx.strokeStyle = LABEL_PANEL_COLOR
+        ctx.lineWidth = 6
+        ctx.stroke()
+      }
+      ctx.strokeStyle = line.color
+      ctx.lineWidth = line.strong ? 3 : 1.5
+      if (line.dashed) ctx.setLineDash([12, 7])
+      ctx.stroke()
+      ctx.setLineDash([])
+    }
     const centre = plan.unproject(width / 2, height / 2)
     const pxPerDegree = (plan.project(centre.lon + 0.001, centre.lat).x - plan.project(centre.lon, centre.lat).x) / 0.001
     const metresPerPx = (111_320 * Math.cos((centre.lat * Math.PI) / 180)) / pxPerDegree
@@ -308,11 +396,11 @@ function TileMap({ track, path, items, progress, selectedId, onSelect, maxDistan
       }
       ctx.stroke()
     }
-    if (Number.isFinite(metresPerPx) && metresPerPx > 0) stroke(track.color, (2 * maxDistanceM) / metresPerPx, 0.22)
+    if (maxDistanceM > 0 && Number.isFinite(metresPerPx) && metresPerPx > 0) stroke(track.color, (2 * maxDistanceM) / metresPerPx, 0.22)
     stroke('#FFFFFF', 6, 1)
     stroke(track.color, 3, 1)
     ctx.globalAlpha = 1
-  }, [plan, width, height, track, maxDistanceM])
+  }, [plan, width, height, track, maxDistanceM, lines])
 
   const zoom = (factor: number, ax = width / 2, ay = height / 2) => {
     const p = planRef.current
@@ -389,7 +477,7 @@ function TileMap({ track, path, items, progress, selectedId, onSelect, maxDistan
   const here = at ? plan.project(at.lon, at.lat) : null
   return (
     <div className="field">
-      <span className="type-label">{t('landmarks.map.map')}</span>
+      <span className="type-label">{label}</span>
       <div
         ref={hostRef}
         className="relative w-full touch-none overflow-hidden rounded-sm bg-surface-control"
@@ -405,7 +493,13 @@ function TileMap({ track, path, items, progress, selectedId, onSelect, maxDistan
           drag.current = null
           setRect(null)
         }}
-        onClick={() => !dragged.current && tool === 'choose' && onSelect(null)}
+        onClick={(e) => {
+          if (dragged.current || tool !== 'choose') return
+          onSelect(null)
+          const box = e.currentTarget.getBoundingClientRect()
+          const line = onLine && lineAt(lines ?? [], plan.project, e.clientX - box.left, e.clientY - box.top)
+          if (line) onLine(line)
+        }}
       >
         <canvas ref={tilesRef} width={width} height={height} className="absolute inset-0" aria-hidden="true" />
         <canvas ref={overlayRef} width={width} height={height} className="pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -468,7 +562,7 @@ function TileMap({ track, path, items, progress, selectedId, onSelect, maxDistan
         </div>
       </div>
       <p className="type-hint">
-        {tilesFailed ? t('landmarks.map.tilesFailed') : t('landmarks.map.corridor', { distance: formatDistance(maxDistanceM) })} · {source.attribution}
+        {tilesFailed ? t('landmarks.map.tilesFailed') : hint} · {source.attribution}
       </p>
     </div>
   )
@@ -490,9 +584,18 @@ function Legend() {
   )
 }
 
+/** The tabs of the window: the landmarks and their labels, the boundaries. */
+export type MapTab = 'labels' | 'boundaries'
+const TAB =
+  'cursor-pointer border-b-2 border-transparent px-3 py-2 text-body font-medium text-text-2 outline-none transition-ui hover:text-text-1 focus-visible:ring-2 focus-visible:ring-brand data-selected:border-brand data-selected:text-text-1 data-disabled:cursor-not-allowed data-disabled:opacity-45'
+
 export interface LandmarkMapProps {
   open: boolean
   onClose(): void
+  tab: MapTab
+  onTab(tab: MapTab): void
+  /** the content of « Limites », mounted only while it is shown: it asks OpenStreetMap for the boundaries */
+  boundaries: ReactNode
   track: Track
   items: readonly MapLandmark[]
   maxDistanceM: number
@@ -524,26 +627,40 @@ const TOOL_LABELS: Record<MapTool, string> = {
     return t('landmarks.map.tool.zone')
   },
 }
-const TOOL_HINTS: Record<MapTool, string> = {
-  get choose() {
-    return t('landmarks.map.toolHint.choose')
-  },
-  get hide() {
-    return t('landmarks.map.toolHint.hide')
-  },
-  get zone() {
-    return t('landmarks.map.toolHint.zone')
-  },
+/** What each tool does; on a touch screen without the keys, which it has not. */
+const TOOL_HINTS: Record<MapTool, { mouse: MessageKey; touch: MessageKey }> = {
+  choose: { mouse: 'landmarks.map.toolHint.choose', touch: 'landmarks.map.toolHint.chooseTouch' },
+  hide: { mouse: 'landmarks.map.toolHint.hide', touch: 'landmarks.map.toolHint.hideTouch' },
+  zone: { mouse: 'landmarks.map.toolHint.zone', touch: 'landmarks.map.toolHint.zone' },
 }
 
 /**
- * « Repères sur la trace », a window over the page: the altitude profile and the map of the track with the landmarks that
- * OpenStreetMap returned, to choose them by their place, their distance from the track and what was found. A click on a
- * marker (profile or map) selects the landmark; `children` are its controls.
+ * « Choisir sur la carte », a window over the page, two tabs. « Étiquettes »: the altitude profile and the map of the track
+ * with the landmarks that OpenStreetMap returned, to choose them by their place, their distance from the track and what
+ * was found; a click on a marker (profile or map) selects the landmark, `children` are its controls. « Limites »: the
+ * boundaries drawn on the relief (`BoundaryTab.tsx`, given by the panel). Only the tab shown is mounted: a map loads tiles.
  */
-export function LandmarkMap({
-  open,
-  onClose,
+export function LandmarkMap({ open, onClose, tab, onTab, boundaries, ...labels }: LandmarkMapProps) {
+  const t = useT()
+  return (
+    <Modal open={open} onClose={onClose} title={t('landmarks.map.title')} closeLabel={t('common.close')} closeTip={t('common.closeEsc')} width={900}>
+      <Tabs value={tab} onChange={(next) => onTab(next as MapTab)}>
+        <TabList label={t('landmarks.map.title')} className="mb-3 flex border-b border-edge">
+          <Tab id="labels" className={TAB} disabled={labels.items.length === 0}>
+            {t('landmarks.map.tab.labels')}
+          </Tab>
+          <Tab id="boundaries" className={TAB}>
+            {t('landmarks.map.tab.boundaries')}
+          </Tab>
+        </TabList>
+        <TabPanel id="labels">{tab === 'labels' && <LabelsTab {...labels} />}</TabPanel>
+        <TabPanel id="boundaries">{tab === 'boundaries' && boundaries}</TabPanel>
+      </Tabs>
+    </Modal>
+  )
+}
+
+function LabelsTab({
   track,
   items,
   maxDistanceM,
@@ -558,42 +675,48 @@ export function LandmarkMap({
   onZone,
   onHideSelected,
   children,
-}: LandmarkMapProps) {
+}: Omit<LandmarkMapProps, 'open' | 'onClose' | 'tab' | 'onTab' | 'boundaries'>) {
   const t = useT()
+  const touch = useCoarsePointer()
   const path = trackPathOf(track)
   const views = { items, progress, selectedId, onSelect, tool, onToggle, zoneIds, onZone }
   return (
-    <Modal open={open} onClose={onClose} title={t('landmarks.map.title')} closeLabel={t('common.close')} closeTip={t('common.closeEsc')} width={900}>
-      <div
-        className="flex flex-col gap-3"
-        onKeyDown={(e) => {
-          // M: the landmark selected hidden, the next one selected (not while typing)
-          if (
-            (e.key === 'm' || e.key === 'M') &&
-            tool === 'choose' &&
-            selectedId &&
-            !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
-          ) {
-            e.preventDefault()
-            onHideSelected()
-          }
-        }}
-      >
-        <div className="field">
-          <RadioGroup wrap aria-label={t('landmarks.map.tool.label')} value={tool} onChange={onTool}>
-            {TOOLS.map((one) => (
-              <Radio key={one} value={one}>
-                {TOOL_LABELS[one]}
-              </Radio>
-            ))}
-          </RadioGroup>
-          <p className="type-hint">{TOOL_HINTS[tool]}</p>
-        </div>
-        <Profile path={path} onSeek={onSeek} {...views} />
-        <TileMap track={track} path={path} maxDistanceM={maxDistanceM} {...views} />
-        <Legend />
-        {children}
+    <div
+      className="flex flex-col gap-3"
+      onKeyDown={(e) => {
+        // M: the landmark selected hidden, the next one selected (not while typing)
+        if (
+          (e.key === 'm' || e.key === 'M') &&
+          tool === 'choose' &&
+          selectedId &&
+          !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+        ) {
+          e.preventDefault()
+          onHideSelected()
+        }
+      }}
+    >
+      <div className="field">
+        <RadioGroup wrap aria-label={t('landmarks.map.tool.label')} value={tool} onChange={onTool}>
+          {TOOLS.map((one) => (
+            <Radio key={one} value={one}>
+              {TOOL_LABELS[one]}
+            </Radio>
+          ))}
+        </RadioGroup>
+        <p className="type-hint">{t(TOOL_HINTS[tool][touch ? 'touch' : 'mouse'])}</p>
       </div>
-    </Modal>
+      <Profile path={path} onSeek={onSeek} {...views} />
+      <TileMap
+        track={track}
+        path={path}
+        label={t('landmarks.map.map')}
+        hint={t('landmarks.map.corridor', { distance: formatDistance(maxDistanceM) })}
+        maxDistanceM={maxDistanceM}
+        {...views}
+      />
+      <Legend />
+      {children}
+    </div>
   )
 }

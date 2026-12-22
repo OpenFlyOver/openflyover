@@ -3,6 +3,59 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## 1.6.0 (December 2026)
+
+- **Export an extract of the film**: « Étendue », at the top of the export panel, offers « Zone de lecture » once a
+  play area is set on the timeline (keys I and O, or the « ⋯ » menu). The film, several formats or the export queue are
+  then made between the two points only, with the sound that goes with it. « Exporter l’extrait », in the bar of the
+  timeline, opens the panel on it.
+- **Boundaries drawn on the relief**: countries, regions, departments, parks and protected areas around the track, chosen
+  on a map in Carte › Repères et points d'intérêt › « Limites sur le relief », found by their name or read from a GeoJSON,
+  GPX or KML file. Each has its name in 3D, its colour and its style (dashes or solid).
+- **A stop can show the view from the summit**: with the stop camera « Vue du sommet », the camera comes down above the
+  point, looks around the horizon, all of it or half, with the names of the summits up to 40 km away, then resumes the flight.
+- **Every keyframe has an interpolation**: « Interpolation », in the panel of a camera or setting keyframe, offers easy
+  ease (as before), linear (no pause at the keyframe), ease out, ease in, or hold (a square on the timeline);
+  « Transition », in the panel of a marker keyframe, a cross dissolve (as before) or a hard cut.
+- **◀ and ▶ stay visible on a lane that has keyframes**: with a mouse they only showed while the pointer was over
+  the name of the lane, so the way from one keyframe to the next could not be seen.
+- **Landmarks, water and forests load sooner when an OpenStreetMap server is down**: the next server is asked at once, the
+  one that works is remembered, and one that does not answer is left alone for a few minutes.
+- **Phone: messages show above the open panel**, and the one about the holds replaced by the automatic ones has « Annuler ».
+- **Phone: « Rechercher un réglage » is in the « ⋯ » menu** of the top bar.
+- **Phone: only what works there is offered**: no theme choice (the panels are always dark), no recorded time upright, no
+  keyboard shortcuts, and the hints name the touch gesture instead of the mouse or a key.
+- **Phone: larger touch targets** for the ◀ ◇ ▶ buttons of the panels, the colour of a track and « Réessayer ».
+- **Phone: a clearer screen**: the buttons of « Affiche » stay in sight as those of the other exports, one title on the
+  export sheet, « Outils de la vue » no longer moves the buttons next to it, no tab is lit once its panel is closed, and
+  the timeline folds when the phone is turned on its side.
+- **« Débutant » and « Confirmé » no longer show « Encodage » after an automatic film**: the H.264 set by a platform format
+  counted as a setting changed by hand.
+- **« Sortie » (video, PNG images, overlay alone) is at the top of the export panel**, under « Étendue »: it decides what the
+  groups below it show.
+- **The export button says « Exporter les images » for a PNG sequence**, where it said « Exporter la vidéo ».
+- **« Intervalle d’images clés (codec) »** is the new name of « Images clés » in « Encodage », which could be taken for the
+  keyframes of the film; « Modèle du nom de fichier » is now near the export button.
+- **The format of the film (16:9, 9:16…) has one name, « Format »**, in the top bar, the export panel and « Mon film »; the
+  group of the export panel that also holds the size and the frame rate is now « Image ».
+- **« Remettre tout le film à zéro »** replaces the bare ↺ of « Options du film », which read as the reset of the two boxes
+  above it.
+- **The button that removes the play area is a ✕**, where it was a filled circular arrow.
+- **Escape closes « Rechercher un réglage »** while its field has the focus.
+- **I, O and Shift+X do nothing in « Débutant »**: they set a play area that nothing showed. A play area set before is removed
+  on the way to « Débutant ».
+- **◇ is on the « Vitesse » lane before its first keyframe**, next to its « + ».
+- **« Ouverture » and « Clôture » lose their greyed « Supprimer »** (each part has its own remove button), and « Transition »
+  is no longer under the « Soleil » heading.
+- **« Badge » is next to the colours of the badge** in « Marqueur », out of « Plus d’options ».
+- **« Détail de l’imagerie » is under « Date des photos »** in « Fond de carte », and « Reflets sur les lacs et rivières » and
+  « Forêts » are switches, as the other whole features.
+- **Shorter hints**: the name of a section in a hint is the link to it, instead of being written twice; « Couleurs » says
+  what an « Étalonnage » replaces; « Modifier » opens the panel of a shot everywhere; « Texte sous le marqueur » offers
+  « Aucun ».
+- **« Rechercher un réglage » finds more**: the language, the mode of the interface, the versions, the presets, « Film
+  automatique », « Plusieurs traces » and the settings of the export panel, which it opens.
+
 ## 1.5.0 (December 2026)
 
 - **A KMZ file that lies about its size is refused early**: the KML inside is read up to 64 MB and no further, where a

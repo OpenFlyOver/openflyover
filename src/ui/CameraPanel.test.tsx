@@ -292,13 +292,13 @@ describe('CameraPanel: « Depuis la région » at the opening and the closing', 
     document.body.innerHTML = ''
   })
 
-  it('says the style of each shot, set in its panel, and « Régler » opens that panel', async () => {
+  it('says the style of each shot, set in its panel, and « Modifier » opens that panel', async () => {
     const { host, root } = await mount(timed, 60)
     const { film } = useAppStore.getState().settings
     await act(async () => useAppStore.getState().setSetting('film', { ...film, opening: { ...film.opening, style: 'situation' } }))
     expect(host.textContent).toContain('Ouverture : Depuis la région')
     expect(host.querySelector('input[role="switch"][aria-label*="région"]')).toBeNull()
-    const edit = [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Régler')!
+    const edit = [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Modifier')!
     await act(async () => edit.click())
     expect(useAppStore.getState().filmSelection).toBe('opening')
     act(() => root.unmount())

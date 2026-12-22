@@ -219,8 +219,9 @@ National Map: Orthoimagery » ; OpenTopoMap : « Données : © contributeurs O
 SRTM | Rendu : © OpenTopoMap (CC BY-SA) » ; Open-Meteo : « Données météo :
 Open-Meteo.com (CC BY 4.0) » ; OpenStreetMap (Overpass API) : « © contributeurs
 OpenStreetMap (ODbL) » ; OpenStreetMap (Nominatim) : « © contributeurs OpenStreetMap
-(ODbL) » ; IGN Géoplateforme, route service : « Sentiers : IGN (BD TOPO) en France,
-OpenStreetMap ailleurs. ».
+(ODbL) » ; IGN Géoplateforme, BD TOPO (WFS) : « Sommets lointains : © IGN (BD TOPO,
+licence ouverte Etalab 2.0) » ; IGN Géoplateforme, route service : « Sentiers : IGN (BD
+TOPO) en France, OpenStreetMap ailleurs. ».
 
 Les textes complets des licences sont dans le fichier THIRD_PARTY_NOTICES.md, installé à
 côté de l’application.

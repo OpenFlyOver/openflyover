@@ -52,7 +52,6 @@ const messages: Messages['camera'] = {
   'heightHint.satellite': 'The highest, almost straight down: the marker glides over the map.',
   'heightHint.custom': 'The distance and tilt match no named height. Move the slider to pick one.',
   'panel.style': 'Style',
-  'panel.preset': 'Preset',
   'panel.camera': 'Camera',
   'panel.durationSection': 'Duration and pacing',
   'panel.keyed': {
@@ -93,7 +92,7 @@ const messages: Messages['camera'] = {
   'pacing.keep': 'Keep the flyover duration',
   'pacing.keepHint': 'Ticked, the flyover lasts exactly the set duration: it speeds up to absorb holds and slow-downs.',
   'shot.hint': 'A shot’s style, duration and framing are set in its panel, or from its block on the “Shots” lane.',
-  'shot.edit': 'Set',
+  'shot.edit': 'Edit',
   'shot.closing': 'Closing: {style}',
   'shot.opening': 'Opening: {style}',
   'pacing.transitions': 'Length of the speed changes',

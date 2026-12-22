@@ -50,7 +50,8 @@ export const DEFAULT_GROUND_HEIGHT_M = 1_000
  * finest tiles under the camera, but their mesh (`segments` cells per tile) cuts the corners of the elevation grid
  * the height is sampled from, by a few tens of metres on steep relief: this margin keeps the camera above the drawn
  * surface. Constant, since the ground under the camera is never the coarse distant one; below the flyover's
- * MIN_GROUND_CLEARANCE_M (80 m), so a view placed by the flyover is never moved.
+ * MIN_GROUND_CLEARANCE_M (80 m), so a view placed by the flyover is never moved,
+ * nor that of a 'sommet' stop (SUMMIT_EYE_M is this height).
  */
 export const FREE_CAMERA_CLEARANCE_M = 30
 

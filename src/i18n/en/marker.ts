@@ -123,6 +123,7 @@ const messages: Messages['marker'] = {
   'section.label': 'Text under the marker',
   'section.labelText': 'Label text',
   'section.value': 'Figure above the marker',
+  'section.valueNone': 'None',
   'section.valueTip': 'A panel shows the chosen figure, in the same format as the overlay, above the marker. One figure at a time.',
   'section.otherLabels': 'The other markers carry the name of their track.',
   'section.stick': 'Stick and ground shadow',

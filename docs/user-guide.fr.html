@@ -412,7 +412,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <table class="wide">
       <thead><tr><th>Zone</th><th>Ce que vous y trouvez</th></tr></thead>
       <tbody>
-        <tr><td>Barre du haut</td><td>Le nom du projet, annuler et rétablir, « Ouvrir », « Enregistrer », le format de sortie, « Exporter ».</td></tr>
+        <tr><td>Barre du haut</td><td>Le nom du projet, annuler et rétablir, « Ouvrir », « Enregistrer », le format, « Exporter ».</td></tr>
         <tr><td>Logo</td><td>Le « Menu OpenFlyover » : « Mes projets », « Nouveautés », « Guide d’utilisation », « Raccourcis clavier », « Revoir la visite guidée », « À propos et mises à jour ».</td></tr>
         <tr><td>Colonne de gauche</td><td>Cinq familles d’onglets : « Trace », « Scène » (Carte, Météo, Lumière), « Caméra » (Survol, Objectif), « Habillage », « Projet ».</td></tr>
         <tr><td>Pied de la colonne</td><td>La loupe cherche un réglage. L’engrenage ouvre « Réglages ». Le dernier bouton replie le panneau.</td></tr>
@@ -426,7 +426,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Trouver un réglage</h3>
   <ol class="steps">
-    <li><div>Cliquez sur la loupe en bas de la colonne d’onglets, ou appuyez sur <kbd>Ctrl+K</kbd>.</div></li>
+    <li><div>Cliquez sur la loupe en bas de la colonne d’onglets, ou appuyez sur <kbd>Ctrl+K</kbd>. Sur téléphone : « Plus d’actions » (⋯), « Rechercher un réglage ».</div></li>
     <li><div>Tapez le nom du réglage ou de la section.</div></li>
     <li><div>Choisissez un résultat : la section s’ouvre. Si le mode la cachait, le mode qui la montre est activé et un message le dit.</div></li>
   </ol>
@@ -680,7 +680,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>En pause, vous tournez librement autour du marqueur.</li>
     <li>« Revenir à la vue du film » (le clap) remet la caméra là où le film la place.</li>
     <li>Le bouton apparaît quand vous avez tourné la vue en pause.</li>
-    <li>« Capturer cette image » (l’icône d’image) enregistre l’aperçu à la taille du format de sortie, avec l’habillage. Absent en format « Libre ».</li>
+    <li>« Capturer cette image » (l’icône d’image) enregistre l’aperçu à la taille du format, avec l’habillage. Absent en format « Libre ».</li>
     <li>Le bouton en pointillés, ou <kbd>G</kbd>, affiche les <a href="#format">zones de sécurité</a>.</li>
   </ul>
 </section>
@@ -801,6 +801,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>Le film montre cette vue à ce point de la trace.</li>
     <li>Il y arrive en 3 secondes environ et glisse d’une image clé à la suivante.</li>
+    <li>« Interpolation », dans le panneau d’une image clé, choisit le passage vers l’image clé suivante : « Lissage », « Linéaire » (sans pause à l’image clé), « Lissage à l’éloignement », « Lissage à l’approche » ou « Maintien ». Une image clé « Maintien » est un carré ■ sur la timeline. Sur la dernière image clé, ce choix est grisé.</li>
     <li>Tête de lecture sur une image clé : bouger la vue réécrit l’image clé, et ◇ la supprime.</li>
     <li>◀ et ▶, ou <kbd>Alt+←</kbd> et <kbd>Alt+→</kbd>, passent d’une image clé à l’autre. Glissez un ◆ pour le déplacer.</li>
     <li>« Cadrer la caméra pendant cet élément », dans le panneau d’un texte ou d’une photo, pose une image clé pour sa durée.</li>
@@ -835,7 +836,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>Le panneau « Ouverture » réunit le titre d’ouverture et le plan de caméra.</li>
     <li>Le panneau « Clôture » réunit la carte de clôture et le plan de clôture.</li>
-    <li>« Régler », dans « Survol » › « Durée et rythme », ouvre le même panneau.</li>
+    <li>« Modifier », dans « Survol » › « Durée et rythme », ouvre le même panneau.</li>
   </ul>
   <h3 class="sub">Ajouter des effets d’objectif</h3>
   <p>L’onglet « Objectif », en mode « Expert », ajoute quatre effets. Tous sont sur « Non » par défaut et identiques dans l’aperçu et à l’export.</p>
@@ -933,6 +934,17 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>« Régler » ouvre le repère. <kbd>M</kbd> le masque et passe au suivant.</li>
     <li>« Masquer » masque un repère à chaque clic, ou réaffiche un repère masqué.</li>
     <li>« Choisir une zone » : tracez un rectangle sur la carte ou glissez sur le profil, puis « Masquer » ou « Afficher ».</li>
+  </ul>
+  <h3 class="sub">Tracer une limite sur le relief</h3>
+  <ol class="steps">
+    <li><div>Cliquez sur « Limites sur le relief ». La fenêtre de la carte s’ouvre sur l’onglet « Limites ».</div></li>
+    <li><div>Cliquez sur une limite, sur la carte ou dans la liste : pays, région, département, parc ou espace protégé.</div></li>
+    <li><div>Sous « Dans le film », changez son nom, sa couleur ou « Tirets ». Un nom vide n’affiche aucune étiquette.</div></li>
+  </ol>
+  <ul>
+    <li>« Chercher une limite » la trouve par son nom. « Importer un fichier » la lit dans un fichier GeoJSON, GPX ou KML.</li>
+    <li>Le film garde la partie située à moins de 20 km de la trace, simplifiée. Il tient 8 limites au plus.</li>
+    <li>Les limites sont enregistrées dans le projet : le film les montre aussi hors ligne.</li>
   </ul>
   <h3 class="sub">Les records</h3>
   <ul>
@@ -1043,7 +1055,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Ouvrez l’onglet « Trace ».</div></li>
     <li><div>Dans « Style de la trace », réglez « Ligne », puis « Halo ».</div></li>
     <li><div>Dans « Marqueur », choisissez la « Forme » : une boule, une figurine ou votre photo dans un cercle.</div></li>
-    <li><div>Ouvrez « Plus d’options » pour le badge, le texte et la donnée affichée.</div></li>
+    <li><div>Ouvrez « Plus d’options » pour le texte et la donnée affichée.</div></li>
   </ol>
   <h3 class="sub">Options de la ligne</h3>
   <details class="fold">
@@ -1085,7 +1097,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
           <tr><td>« Animer la figurine (pas et balancement) »</td><td>La figurine marche au pas du marqueur et s’arrête avec lui.</td></tr>
           <tr><td>« Taille du marqueur »</td><td>Sa taille. Le marqueur a une taille réelle : petit de loin, il grandit quand la caméra descend.</td></tr>
           <tr><td>« Tige et ombre au sol »</td><td>Dresse le marqueur sur une tige, son ombre posée au sol.</td></tr>
-          <tr><td>« Badge »</td><td>Rond, Épingle, Carré arrondi ou Silhouette.</td></tr>
+          <tr><td>« Badge »</td><td>Rond, Épingle, Carré arrondi ou Silhouette. À côté de ses couleurs, en mode « Expert ».</td></tr>
           <tr><td>« Texte sous le marqueur »</td><td>Aucun, le nom de la trace ou un texte libre.</td></tr>
           <tr><td>« Donnée au-dessus du marqueur »</td><td>Une valeur des compteurs en grand chiffre : altitude, pente, vitesse, fréquence cardiaque, temps…</td></tr>
           <tr><td>« Couleur d’accent de la voile »</td><td>Avec le parapente en 3D : la couleur des bouts de la voile.</td></tr>
@@ -1103,6 +1115,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ol>
   <ul>
     <li>« Un marqueur par jour » ou « Un marqueur par étape » pose une image clé à chaque jonction.</li>
+    <li>« Transition », dans le panneau de l’image clé, choisit comment l’aspect change : « Fondu enchaîné » ou « Coupe franche » (d’un coup).</li>
     <li>Les images clés sont sur la piste « Marqueur ». ◀ et ▶ passent de l’une à l’autre. Glissez pour déplacer, <kbd>Suppr</kbd> pour supprimer.</li>
   </ul>
 </section>
@@ -1143,14 +1156,16 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Réglez dans l’inspecteur sa durée et la « Caméra pendant l’arrêt ».</div></li>
   </ol>
   <details class="fold">
-    <summary>Voir le détail (5 lignes)</summary>
+    <summary>Voir le détail (7 lignes)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
         <tbody>
-          <tr><td>« Caméra pendant l’arrêt »</td><td>« Comme le film », « Tour lent », « Vue large », « Fixe » ou « Panorama 360° ».</td></tr>
+          <tr><td>« Caméra pendant l’arrêt »</td><td>« Comme le film », « Tour lent », « Vue large », « Fixe », « Panorama 360° » ou « Vue du sommet ».</td></tr>
           <tr><td>« Panorama 360° »</td><td>Un tour complet qui montre les étiquettes des repères affichés. Prévoyez 10 secondes ou plus.</td></tr>
-          <tr><td>« Inclinaison »</td><td>De −40° à +40° : abaisse ou relève la caméra pendant l’arrêt.</td></tr>
+          <tr><td>« Vue du sommet »</td><td>La caméra descend au-dessus du point, parcourt l’horizon, puis reprend le survol. Les sommets en vue sont nommés, jusqu’à 40 km, quand « Repères » est activé. L’arrêt passe à 30 secondes.</td></tr>
+          <tr><td>« Tour d’horizon »</td><td>Pour « Vue du sommet » : « Tour complet », ou « Demi-tour » centré sur le sens de la marche.</td></tr>
+          <tr><td>« Inclinaison »</td><td>De −40° à +40° : abaisse ou relève la caméra pendant l’arrêt. Absente pour « Vue du sommet », qui regarde l’horizon.</td></tr>
           <tr><td>« Arrêts automatiques »</td><td>Dans « Options du film ». Décoché par défaut. Des arrêts aux cols, sommets et records, au plus un toutes les 15 s de film.</td></tr>
           <tr><td>« Aussi aux lieux traversés »</td><td>Décoché par défaut. Ajoute villages, refuges, lacs, cascades et points de vue. Les cols et sommets passent d’abord.</td></tr>
         </tbody>
@@ -1159,7 +1174,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </details>
   <ul>
     <li>Les arrêts automatiques se choisissent parmi les <a href="#landmarks">repères affichés</a>. Deux repères proches font un seul arrêt.</li>
-    <li>Les activer remplace vos arrêts faits à la main. Un message dit combien, et <kbd>Ctrl+Z</kbd> les fait revenir.</li>
+    <li>Les activer remplace vos arrêts faits à la main. Un message dit combien, et son bouton « Annuler » les fait revenir.</li>
     <li>Votre première modification d’un arrêt automatique les fige. Un film automatique ne touche pas à ces deux cases.</li>
   </ul>
   <h3 class="sub">Accélérer ou ralentir un passage</h3>
@@ -1191,7 +1206,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
-    <li>La zone de lecture n’est pas enregistrée dans le projet et ne change pas l’export. Glissez ses extrémités pour la déplacer.</li>
+    <li>La zone de lecture n’est pas enregistrée dans le projet. Elle ne change l’export que si vous choisissez « Zone de lecture » dans « Étendue », en tête du panneau d’export : « Exporter l’extrait », dans la barre de la timeline et dans son menu « ⋯ », y mène. Glissez ses extrémités pour la déplacer.</li>
     <li>Les textes, photos et vidéos non attachés gardent leur place sur l’itinéraire quand la vitesse, un arrêt ou la durée changent.</li>
   </ul>
   <h3 class="sub">Faire varier un réglage pendant le film</h3>
@@ -1208,7 +1223,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <table class="wide">
         <thead><tr><th>Piste</th><th>Ce qui varie</th><th>Où sont ◀ ◇ ▶</th></tr></thead>
         <tbody>
-          <tr><td>« Vitesse »</td><td>La vitesse du marqueur.</td><td>En-tête de la piste « Vitesse ».</td></tr>
+          <tr><td>« Vitesse »</td><td>La vitesse du marqueur.</td><td>En-tête de la piste « Vitesse » ; ◇ seul, à côté du « + », tant qu’elle est vide.</td></tr>
           <tr><td>« Exposition », « Soleil »</td><td>L’exposition, l’heure du soleil.</td><td>Onglet « Lumière ».</td></tr>
           <tr><td>« Saturation », « Contraste », « Température », « Vignettage », « Vibrance », « Teinte », « Ombres », « Hautes lumières »</td><td>Les couleurs.</td><td>« Lumière » › « Couleurs ».</td></tr>
           <tr><td>« Étiquettes »</td><td>L’opacité des étiquettes 3D.</td><td>« Carte » › « Étiquettes 3D ».</td></tr>
@@ -1218,7 +1233,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
-    <li>La valeur passe en douceur d’une image clé à la suivante.</li>
+    <li>La valeur passe en douceur d’une image clé à la suivante. « Vers l’image clé suivante », dans le panneau d’une image clé, choisit ce passage, comme pour la <a href="#camera">caméra</a>.</li>
     <li>Elle tient avant la première et après la dernière, et ne bouge pas pendant un arrêt.</li>
     <li>Dès qu’un réglage a une image clé, son curseur écrit dans l’image clé à la tête de lecture.</li>
     <li>◇ sur une image clé la supprime, <kbd>Suppr</kbd> aussi. La piste disparaît avec sa dernière image clé.</li>
@@ -1380,7 +1395,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>Les zones de sécurité n’apparaissent jamais dans l’export.</li>
     <li>« Marges de sécurité » se coche d’office quand vous choisissez une plateforme. En vertical, les crédits des sources passent sur le bord.</li>
-    <li>Sur téléphone, le format se choisit avec le bouton placé après le nom du projet, ou dans le tiroir d’export.</li>
+    <li>Sur téléphone tenu droit, le format se choisit dans « Plus d’actions » (⋯), en haut de l’écran, ou dans le tiroir d’export.</li>
   </ul>
 </section>
 
@@ -1394,7 +1409,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </figure>
   <ol class="steps">
     <li><div>Cliquez sur « Exporter » (<kbd>Ctrl+E</kbd>) : le tiroir s’ouvre à droite.</div></li>
-    <li><div>Choisissez une plateforme sous « Pour une plateforme », ou réglez « Proportions », « Résolution » et « Images par seconde ».</div></li>
+    <li><div>Choisissez une plateforme sous « Pour une plateforme », ou réglez « Format », « Résolution » et « Images par seconde ».</div></li>
     <li><div>Lisez le récapitulatif : durée, images, codec, taille estimée.</div></li>
     <li><div>Cliquez sur « Exporter la vidéo ». Dans Chrome, Edge et l’application de bureau, choisissez d’abord où enregistrer.</div></li>
     <li><div>Attendez la fin : le panneau indique « Enregistrée dans… ». Ailleurs, le fichier est téléchargé à la fin.</div></li>
@@ -1412,17 +1427,18 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <table class="wide">
         <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
         <tbody>
-          <tr><td>« Pour une plateforme »</td><td>YouTube 4K, YouTube HD, Reels / TikTok / Shorts, Instagram / Facebook, Carré : proportions, taille, cadence, codec et marges.</td></tr>
+          <tr><td>« Pour une plateforme »</td><td>YouTube 4K, YouTube HD, Reels / TikTok / Shorts, Instagram / Facebook, Carré : format, taille, cadence, codec et marges.</td></tr>
           <tr><td>« Résolution »</td><td>De 720p à 4K.</td></tr>
           <tr><td>« Images par seconde »</td><td>24, 30 ou 60.</td></tr>
           <tr><td>« Qualité de rendu »</td><td>« Standard », « Haute » ou « Maximale » : la finesse des nuages et du flou de bougé, et le débit.</td></tr>
           <tr><td>« Débit vidéo »</td><td>« Selon la qualité », ou « Manuel » de 1 à 80 Mbit/s.</td></tr>
           <tr><td>« Codec et conteneur »</td><td>H.264, HEVC, VP9, AV1 : seulement ceux que l’appareil sait encoder. « Automatique » prend H.264 d’abord.</td></tr>
-          <tr><td>« Images clés »</td><td>Une toutes les 0,5 à 10 s.</td></tr>
+          <tr><td>« Intervalle d’images clés (codec) »</td><td>Une toutes les 0,5 à 10 s, dans le fichier vidéo. Sans rapport avec les images clés de la timeline.</td></tr>
           <tr><td>« Son »</td><td>De 96 à 320 kbit/s.</td></tr>
           <tr><td>« Normaliser le volume »</td><td>Règle le volume à −14 LUFS (web), −16 ou −23 LUFS (télévision), sans dépasser −1 dB en crête.</td></tr>
           <tr><td>« Modèle du nom de fichier »</td><td>Par exemple <code>{project}-{format}-{resolution}</code>. Variables : <code>{project}</code>, <code>{track}</code>, <code>{format}</code>, <code>{resolution}</code>, <code>{fps}</code>, <code>{date}</code>.</td></tr>
           <tr><td>« Copier les crédits »</td><td>Copie les crédits et leurs liens, à coller dans la description de la vidéo.</td></tr>
+          <tr><td>« Étendue »</td><td>« Film entier », ou « Zone de lecture » quand une zone est posée sur la timeline (<kbd>I</kbd> et <kbd>O</kbd>, ou « Début ici » et « Fin ici » dans le menu « ⋯ »). La zone donne un extrait, avec le son qui lui correspond, sans les images fixes du début et de la fin. Le choix vaut aussi pour « Plusieurs formats » et la « File d’exports ». Fichier « … extrait ».</td></tr>
           <tr><td>« Brouillon rapide »</td><td>Le film entier en 360p, 15 images par seconde et qualité « Standard », vite prêt, pour vérifier le cadrage, le rythme et les textes. Fichier « … brouillon », vos réglages ne changent pas.</td></tr>
         </tbody>
       </table>
@@ -1602,25 +1618,28 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Disposition</h3>
   <details class="fold">
-    <summary>Voir le détail (6 lignes)</summary>
+    <summary>Voir le détail (8 lignes)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Zone</th><th>Sur téléphone tenu droit</th></tr></thead>
         <tbody>
-          <tr><td>Vue 3D</td><td>Toujours en haut. Le bouton en bas à gauche la met en plein écran, « ✕ » en sort. Tourner le téléphone pendant la lecture fait de même.</td></tr>
-          <tr><td>Rangée de lecture</td><td>Lecture, temps, « Images clés », « Ajouter » et « ⋯ » (« Options du film » : vitesse de lecture, son, aimantation).</td></tr>
+          <tr><td>Vue 3D</td><td>Toujours en haut. Dans la colonne de boutons à droite, « Plein écran » la montre sur tout l’écran, « ✕ » en sort. « Outils de la vue » contient « Zones de sécurité » et « Capturer cette image ». Tourner le téléphone pendant la lecture fait de même.</td></tr>
+          <tr><td>Rangée de lecture</td><td>Lecture, temps, « Images clés », « Ajouter » et « ⋯ » (« Options du film »).</td></tr>
+          <tr><td>« Options du film »</td><td>Vitesse de lecture, son (s’il y en a), aimantation, « Zone de lecture » (« Début ici », « Fin ici », « Exporter l’extrait », « Retirer ») et « Arrêts automatiques ».</td></tr>
           <tr><td>Timeline</td><td>La tête de lecture reste au milieu. Glissez les pistes sous elle. Pincez pour zoomer.</td></tr>
           <tr><td>Bloc touché</td><td>La barre d’onglets propose « Modifier », « Couper », « Dupliquer », « Supprimer » et « Terminé ».</td></tr>
-          <tr><td>Onglets</td><td>Les réglages s’ouvrent dans un panneau à mi-hauteur, par-dessus la timeline. « ✓ » ou un glissement vers le bas le ferme.</td></tr>
-          <tr><td>Barre du haut</td><td>Nom du projet, « Annuler », « Rétablir », format, « Plus d’actions » (⋯) avec « Ouvrir… » et « Enregistrer », « Exporter ».</td></tr>
+          <tr><td>Onglets</td><td>Les réglages s’ouvrent dans un panneau à mi-hauteur, par-dessus la timeline. « Terminé » ou un glissement vers le bas le ferme, « Agrandir » (la flèche) lui donne toute la hauteur.</td></tr>
+          <tr><td>Barre du haut</td><td>Nom du projet, « Annuler », « Rétablir », « Plus d’actions » (⋯) et « Exporter ».</td></tr>
+          <tr><td>« Plus d’actions »</td><td>Les entrées du menu OpenFlyover, puis « Format de sortie », « Rechercher un réglage », « Ouvrir… » et « Enregistrer ».</td></tr>
         </tbody>
       </table>
     </div>
   </details>
   <ul>
-    <li>Le logo n’est pas dans la barre : les entrées du menu OpenFlyover sont en tête de « Plus d’actions ».</li>
+    <li>Le logo n’est pas dans la barre : les entrées du menu OpenFlyover sont en tête de « Plus d’actions », sans « Raccourcis clavier ».</li>
+    <li>Les panneaux sont toujours sombres : le choix du thème n’y est pas proposé.</li>
     <li>La langue se choisit dans « Réglages ».</li>
-    <li>Téléphone en largeur : les onglets restent à gauche, le panneau s’ouvre à côté, et « Déplier les pistes » ouvre la timeline par-dessus la vue.</li>
+    <li>Téléphone en largeur : les onglets restent à gauche, le panneau s’ouvre à côté, le format a son bouton dans la barre du haut, et « Déplier les pistes » ouvre la timeline par-dessus la vue.</li>
     <li>Tablette : onglets à gauche, panneau et tiroir d’export par-dessus la vue, timeline ouverte en dessous.</li>
   </ul>
   <h3 class="sub">Gestes dans la vue 3D</h3>
@@ -1695,10 +1714,10 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <table class="wide">
         <thead><tr><th>Section</th><th>Réglages</th></tr></thead>
         <tbody>
-          <tr><td>« Apparence »</td><td>« Thème » : « Clair », « Sombre » ou « Système ». Couleur d’accentuation. Couleur de la barre et du rail. « Rétablir l’apparence par défaut ».</td></tr>
+          <tr><td>« Apparence »</td><td>« Thème » : « Clair », « Sombre » ou « Système » (sauf sur téléphone, toujours sombre). Couleur d’accentuation. Couleur de la barre et du rail. « Rétablir l’apparence par défaut ».</td></tr>
           <tr><td>« Langue »</td><td>La langue de l’interface et des textes dessinés dans les films.</td></tr>
           <tr><td>« Mode de l’interface »</td><td>« Débutant », « Confirmé » ou « Expert » : voir <a href="#modes">Les trois modes</a>.</td></tr>
-          <tr><td>« Timeline »</td><td>« Afficher l’heure enregistrée », « Timecode à l’image », et ce à quoi l’aimantation s’accroche.</td></tr>
+          <tr><td>« Timeline »</td><td>« Afficher l’heure enregistrée » (sauf sur téléphone tenu droit), « Timecode à l’image », et ce à quoi l’aimantation s’accroche.</td></tr>
           <tr><td>« Aperçu 3D »</td><td>« Qualité de l’aperçu » : « Auto », « Légère » ou « Complète ».</td></tr>
           <tr><td>« Diagnostic »</td><td>« Afficher le rapport », « Mesurer le coût des couches », « Export de test sans encodage ».</td></tr>
         </tbody>
@@ -1706,7 +1725,6 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
-    <li>« Réglages » choisit aussi les calques que la barre d’état nomme et les chiffres de performance qu’« À propos » affiche.</li>
     <li>Le rapport de diagnostic décrit l’appareil, les réglages et le dernier export.</li>
     <li>Il ne contient ni position, ni nom de trace, de lieu ou de projet.</li>
     <li>« Mesurer le coût des couches » rend quelques images sans chaque couche et affiche le temps gagné. Le projet n’est pas modifié.</li>
@@ -1779,7 +1797,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td><kbd>J</kbd> <kbd>L</kbd></td><td>Reculer ou avancer d’une image, de dix avec <kbd>Maj</kbd>.</td></tr>
         <tr><td><kbd>Début</kbd> <kbd>Fin</kbd></td><td>Aller au début ou à la fin du film.</td></tr>
         <tr><td><kbd>Alt+←</kbd> <kbd>Alt+→</kbd></td><td>Image clé précédente ou suivante.</td></tr>
-        <tr><td><kbd>I</kbd>, <kbd>O</kbd>, <kbd>Maj+X</kbd></td><td>Poser le début, la fin de la zone de lecture, la retirer.</td></tr>
+        <tr><td><kbd>I</kbd>, <kbd>O</kbd>, <kbd>Maj+X</kbd></td><td>Poser le début, la fin de la zone de lecture, la retirer. Sans effet en mode « Débutant », qui n’a pas de timeline.</td></tr>
         <tr><td><kbd>Z</kbd></td><td>Zoomer la timeline sur la sélection, la zone de lecture ou tout le film.</td></tr>
         <tr><td><kbd>Ctrl</kbd> + molette</td><td>Zoomer la timeline. La molette seule fait défiler une timeline zoomée.</td></tr>
         <tr><td><kbd>S</kbd>, <kbd>T</kbd></td><td>Ajouter un arrêt au niveau du marqueur, un texte à la tête de lecture.</td></tr>
@@ -1838,7 +1856,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>Un mode cache des réglages, il ne change pas le film. Un réglage caché garde sa valeur.</li>
     <li>Un réglage modifié reste visible dans tous les modes, avec la marque ↺.</li>
-    <li>La recherche (<kbd>Ctrl+K</kbd>) trouve aussi les sections cachées.</li>
+    <li>La recherche (<kbd>Ctrl+K</kbd>) trouve aussi les sections cachées et les réglages du tiroir d’export.</li>
     <li>« Débutant » n’a que « Mon film », « Projet » et « Réglages » : voir <a href="#first">Faire votre premier film</a>.</li>
   </ul>
   <div class="table-wrap">
@@ -1852,7 +1870,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td>Objectif</td><td>Masqué.</td><td>Les effets d’objectif.</td></tr>
         <tr><td>Habillage</td><td>Style, titres, compteurs, profil, mini-carte, météo, logo, texte.</td><td>Couleurs et polices imposées, crédits.</td></tr>
         <tr><td>Timeline</td><td>Textes, médias, musique, plans, vitesse, zone de lecture.</td><td>Étapes, pistes à images clés, marqueur.</td></tr>
-        <tr><td>Export</td><td>Plateformes, proportions, résolution, images par seconde, qualité, plusieurs formats, affiche.</td><td>Encodage, séquence PNG, habillage seul, enregistrement direct.</td></tr>
+        <tr><td>Export</td><td>Plateformes, format, résolution, images par seconde, qualité, plusieurs formats, affiche.</td><td>Encodage, séquence PNG, habillage seul, enregistrement direct.</td></tr>
       </tbody>
     </table>
   </div>
@@ -1900,7 +1918,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td>Arrêt</td><td>Une pause du marqueur pendant que le film continue.</td></tr>
         <tr><td>Étape</td><td>Une trace d’un film « À la suite ».</td></tr>
         <tr><td>Bloc</td><td>Un élément de la timeline : arrêt, texte, média, musique, portion de vitesse.</td></tr>
-        <tr><td>Image clé</td><td>Un point ◆ de la timeline qui fixe une vue ou une valeur à un moment.</td></tr>
+        <tr><td>Image clé</td><td>Un point ◆ (ou ■) de la timeline qui fixe une vue ou une valeur à un moment.</td></tr>
         <tr><td>Inspecteur</td><td>Le panneau de droite, avec les réglages du bloc sélectionné.</td></tr>
         <tr><td>Habillage</td><td>Ce qui est dessiné par-dessus l’image : titres, compteurs, profil, mini-carte, logo.</td></tr>
         <tr><td>Gabarit</td><td>Un film automatique prêt à appliquer.</td></tr>

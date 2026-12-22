@@ -499,7 +499,8 @@ export function landmarkText(kind: OsmKind, name: string, ele: number | undefine
   return name
 }
 
-function normaliseName(name: string): string {
+/** `name` without accents, case nor punctuation, to compare two spellings. */
+export function normaliseName(name: string): string {
   return name
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')

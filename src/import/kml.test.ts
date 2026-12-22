@@ -35,6 +35,15 @@ describe('parseKml', () => {
     expect(points.map((p) => p.time)).toEqual([Date.UTC(2025, 6, 12, 9), Date.UTC(2025, 6, 12, 14)])
   })
 
+  it('reads the outline of a polygon only when asked: a boundary, not a track', () => {
+    const area = '<LinearRing><coordinates>6.1,45.1 6.2,45.1 6.2,45.2 6.1,45.1</coordinates></LinearRing>'
+    const kml = wrap(`<Placemark><name>Réserve</name><Polygon><outerBoundaryIs>${area}</outerBoundaryIs></Polygon></Placemark>`)
+    expect(() => parseKml(kml, 'a.kml')).toThrow()
+    const [outline] = parseKml(kml, 'a.kml', true)
+    expect(outline.name).toBe('Réserve')
+    expect(outline.segments[0].points).toHaveLength(4)
+  })
+
   it('reads a LineString: lon,lat,alt triples, no time', () => {
     const [track] = parseKml(
       wrap('<Placemark><LineString><coordinates>6.1,45.1,1000 6.2,45.2,1100\n6.3,45.3,1200</coordinates></LineString></Placemark>'),

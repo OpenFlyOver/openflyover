@@ -562,14 +562,18 @@ export interface CreditSources {
   imagerySourceId: string
   /** the weather of the outing is loaded (Open-Meteo) */
   weather: boolean
-  /** OpenStreetMap data is shown (landmarks, water, forests, glaciers or region) */
+  /** OpenStreetMap data is shown (landmarks, water, forests, glaciers, boundaries or region) */
   landmarks: boolean
+  /** summits of the IGN (BD TOPO) are named on the horizon of a stop */
+  ignSummits?: boolean
   /** OpenStreetMap water (sea, lakes, rivers) is drawn: the credit then names it too */
   water?: boolean
   /** OpenStreetMap forests are drawn */
   forests?: boolean
   /** OpenStreetMap glaciers are drawn */
   glaciers?: boolean
+  /** boundaries of OpenStreetMap are drawn */
+  boundaries?: boolean
   /** the film starts or ends far enough to see the round Earth, drawn with EOX's mosaic (scene/GlobeSurface.tsx) */
   globe?: boolean
   /** the glTF models of the figurines in the film (`scene/modelCredits.ts`); `required`: the licence asks for the credit (CC BY), the others are cited in the end credits and the description only */
@@ -607,12 +611,13 @@ const OSM_PAGE = 'https://www.openstreetmap.org/copyright'
 const OPEN_METEO_PAGE = 'https://open-meteo.com/en/licence'
 
 /** The OpenStreetMap credit, naming the layers drawn: « Repères, eau, forêts et glaciers : © contributeurs OpenStreetMap (ODbL) ». */
-function osmCreditLine({ water, forests, glaciers }: CreditSources): string {
+function osmCreditLine({ water, forests, glaciers, boundaries }: CreditSources): string {
   const layers = [
     t('overlay.draw.credits.layer.landmarks'),
     ...(water ? [t('overlay.draw.credits.layer.water')] : []),
     ...(forests ? [t('overlay.draw.credits.layer.forests')] : []),
     ...(glaciers ? [t('overlay.draw.credits.layer.glaciers')] : []),
+    ...(boundaries ? [t('overlay.draw.credits.layer.boundaries')] : []),
   ]
   return t('overlay.draw.credits.osm', { layers: formatList(layers), source: osmAttribution() })
 }
@@ -632,6 +637,7 @@ export function creditEntries(sources: CreditSources): CreditEntry[] {
       : []),
     ...(sources.weather ? [{ line: openMeteoAttribution(), url: OPEN_METEO_PAGE }] : []),
     ...(sources.landmarks ? [{ line: osmCreditLine(sources), url: OSM_PAGE }] : []),
+    ...(sources.ignSummits ? [{ line: t('overlay.draw.credits.ignSummits'), url: SOURCE_PAGES['ign-ortho'] }] : []),
     ...(sources.models ?? []).map((model) => ({
       line: t('overlay.draw.credits.model', { title: model.title, author: model.author, license: model.license }),
       url: model.sourceUrl,
@@ -681,6 +687,7 @@ export function overlayShortCredits(sources: CreditSources): string[] {
     SHORT_CREDITS[terrain.id] ?? terrain.attribution,
     ...(globeCredited(sources) ? [getImagerySource(GLOBE_SOURCE_ID).attribution] : []),
     ...(sources.landmarks ? [OSM_SHORT] : []),
+    ...(sources.ignSummits ? [SHORT_CREDITS['ign-ortho']] : []),
     ...(sources.weather ? [OPEN_METEO_SHORT] : []),
     ...(sources.models ?? [])
       .filter((model) => model.required)

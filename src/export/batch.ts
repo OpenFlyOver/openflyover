@@ -14,7 +14,7 @@ import type { FolderFile, WritableFolder } from '../platform/folder'
 import { showToast } from '../ui/toast'
 import { VIDEO_ASPECTS, VIDEO_RESOLUTIONS, videoSize } from './schedule'
 import type { VideoAspect, VideoResolution } from './schedule'
-import { isExportBusy, useExportStore, videoFileName } from './store'
+import { extractBaseName, isExportBusy, useExportStore, videoFileName } from './store'
 import type { ExportRequest, ExportResult, ExportState, StillType } from './store'
 import { beginTrackFilms, shownFilm } from './trackFilms'
 import { currentLocale, t } from '../i18n'
@@ -322,7 +322,7 @@ export function trackProgressLabel(tracks: readonly TrackRunState[], fraction: n
 export interface BatchContext {
   projectName: string
   /** request fields of the current film, the same for each format */
-  film: Pick<ExportRequest, 'fps' | 'quality' | 'encoding' | 'durationS' | 'progressAt' | 'holdStartS' | 'holdEndS'>
+  film: Pick<ExportRequest, 'fps' | 'quality' | 'encoding' | 'durationS' | 'progressAt' | 'holdStartS' | 'holdEndS' | 'window'>
   still: { progress: number; type: StillType }
   /** receives every file; null: each file kept in memory and handed to `save` */
   folder: WritableFolder | null
@@ -368,7 +368,9 @@ async function writeToFolder(folder: WritableFolder, result: ExportResult & { ur
 async function startJob(job: BatchJob, ctx: BatchContext): Promise<string | null> {
   const store = useExportStore.getState()
   if (job.kind === 'poster') return (await ctx.startPoster()) ? null : t('export.batch.noTrack')
-  const request = { ...ctx.film, width: job.width, height: job.height, baseName: batchBaseName(ctx.projectName, job) }
+  // an extract says so in its name, so it never replaces the whole film in the folder
+  const name = batchBaseName(ctx.projectName, job)
+  const request = { ...ctx.film, width: job.width, height: job.height, baseName: ctx.film.window ? extractBaseName(name) : name }
   if (job.kind === 'still') {
     store.start({ ...request, still: ctx.still })
     return null

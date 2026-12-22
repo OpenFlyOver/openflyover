@@ -22,13 +22,13 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   « Heure du survol » for the other styles,
   see below);
   `autoStops` (generated stops; off in `DEFAULT_FILM`: « Arrêts automatiques » is a choice of the user) and `autoStopsPlaces?` (absent: no; the generated stops also come at places the track goes through, see "Automatic assembly");
-  `stops[]` `{ id, atM, durationS (0.5–60 s), camera: 'film' | 'orbite' | 'large' | 'fixe', label?, source?: { kind, ref? } }`
-  (`STOP_CAMERA_LABELS`: "Comme le film" (like the film), "Tour lent" (slow orbit), "Vue large" (wide view), "Fixe" (fixed));
-  `markerKeys[]` `{ id, atM, kind, figure, imageId?, color?, figureColor?, size? }` (places along the film track where the marker changes its look:
+  `stops[]` `{ id, atM, durationS (0.5–60 s), camera: 'film' | 'orbite' | 'large' | 'fixe' | 'panorama' | 'sommet', tiltDeg?, turnDeg?, label?, source?: { kind, ref? } }`
+  (`STOP_CAMERA_LABELS`: "Comme le film" (like the film), "Tour lent" (slow orbit), "Vue large" (wide view), "Fixe" (fixed), "Panorama 360°", "Vue du sommet" (view from the summit); `turnDeg`: how far around the last one looks, 360 (absent) or 180);
+  `markerKeys[]` `{ id, atM, kind, figure, imageId?, color?, figureColor?, size?, cut? }` (places along the film track where the marker changes its look:
   ball, figure or picture, with its own colours and size; anchored in metres like the camera keys, round dots on the « Marqueur » lane
   (`data-testid="timeline-key"`); added from the « Marqueur » section of the Trace tab with ◀ ◉ ▶, `addMarkerKeyHere`). `markerAt(film, settings.marker, atM, fadeM, imageOf)`, pure: the marker of the settings
   before the first key; around a key a smootherstep cross-fade of `fadeM = MARKER_FADE_S (0.8 s) × length / flightS`
-  metres centred on the key, from the previous look; a key replaces kind, figure and picture, and `color` / `figureColor` ('' = the track's) / `size`
+  metres centred on the key, from the previous look (`cut`, « Transition » › « Coupe franche » in its inspector: no cross-fade, the new look from the key on); a key replaces kind, figure and picture, and `color` / `figureColor` ('' = the track's) / `size`
   where set (`withKey`; unset = the settings', same rules as `isValidMarker`, no version bump), while label, stick and animation stay those of
   the settings; a new key (`markerKeyLook`) copies the stored look of the key before it, else the settings' shape and figure with colours and size unset (they keep following the panel), so adding it changes nothing. The colours and size
   cross-fade through `markerAt` like the rest (`from` / `to` are full settings, two sprites); they enter the texture cache key through `leadMarkerColors`
@@ -38,7 +38,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   `markerKeysMoveWithTime` feeds the held-frame test. Picture of a key: `imageId` in the project media table (128 px
   PNG, kept by `usedMedia`); no id = the picture of the Trace panel. `withFilmDefaults` gives `[]` (no version bump); not
   kept by « Un film par trace »;
-  `paramKeys[]` `{ id, atM, param, value }` (a film-wide setting pinned along the first track in metres,
+  `paramKeys[]` `{ id, atM, param, value, ease? }` (a film-wide setting pinned along the first track in metres,
   like the camera keys, so values hold during stops; `param`: `speed` (×0.25–×4), `exposure` (±4 EV), `sunHour` (0–24 h
   solar), `saturation`, `contrast`, `warmth`, `vignette`, `vibrance`, `tint`, `shadows`, `highlights`, `labels` (0–1 opacity of the 3D labels, 1 without a key: read by `Labels`
   per frame, set from « Carte » › « Étiquettes 3D », hidden under 2 %), `weather` (0–1 share of the weather, 1 without a
@@ -46,13 +46,13 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   the weather (« Météo » mode), and the overlay's weather panel through `OverlayExtras.weatherOpacity`, structures included;
   its ◀ ◇ ▶ group sits in the Météo tab under « Météo de la sortie »; anchored in metres like the others, so the last key holds
   through the closing shot); `paramAt(film, base, param, atM)`, pure: base value without a
-  key, first key's value before it, last key's after it, smootherstep between keys (geometric for the speed). Readers:
+  key, first key's value before it, last key's after it, `keyEase` of the first key between two (its `ease`, as for the camera keys; geometric for the speed). Readers:
   `AtmosphereLayer` (exposure; sun hour: sun keys replace `sunFromTrack`, linear, no wrap past midnight),
   `useGradingEffect` (grading per frame; composer mounted when a grading key exists), the clock (speed keys become a
   `SpeedCurve` of `flightPacing`, multiplying the speed portions; with « Garder la durée » they only
   redistribute time; speed portions are not migrated). A function of the progress only, so the export stays
   deterministic and held frames need no change. Speed keys (◆) are on the « Vitesse » lane with a ◀ ◇ ▶ group in its
-  header; every other parameter gets a lane of its own once keyed (`paramLanes`, labels `PARAM_LANE_LABELS`: « Exposition »,
+  header (◇ alone while the lane is empty and thin); every other parameter gets a lane of its own once keyed (`paramLanes`, labels `PARAM_LANE_LABELS`: « Exposition »,
   « Soleil », « Saturation », « Contraste », « Température », « Vignettage », « Étiquettes » (the opacity of the 3D labels, `labels`), « Météo » (`weather`); the lane disappears with its last key; ◆:
   click selects and goes there, drag moves, Delete removes). Their ◀ ◇ ▶ group (`PanelKeys`, `src/ui/KeyControls.tsx`) is
   under the slider in the left panels: exposure and sun hour in the Lumière tab (`SettingsPanel`), saturation, contrast,
@@ -245,7 +245,8 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   in the middle of the window, out and back (`widenedCamera`); both follow the bump (1 − cos 2πx) / 2 of the window
   (`stopBump`), zero and still at its edges; `fixe`, the framing holds, including the motion of the orbit and
   cinematic styles: their time glides toward the middle of the window during the entry, stays there during the hold, comes back during
-  the exit (`heldMotionTimeS`, smootherstep, never backward, no jump). The orbit and cinematic styles follow the
+  the exit (`heldMotionTimeS`, smootherstep, never backward, no jump); `sommet`, the view from the summit: see
+  "View from the summit" in `flyover-camera.md`. The orbit and cinematic styles follow the
   flight time (`flightTimeS`), so they start where the opening hands them over.
   **Keyframes** (`keyPoseAt`, `keyView`, pure): a keyframe is the pose of the camera around the film's aim point at its
   place (`flight.target`: time smoothing of the aim included), not camera settings: distance × `autoDistanceM`, pitch
@@ -258,9 +259,11 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   like the film's camera. Capture (`keyFramingAt` → `keyFramingFrom`, the inverse): the aim point is taken on the line
   of sight at the height of the film's aim point, so a panned or refitted orbit keeps its look; a stop's widening and
   orbit at that time are taken out. `computeFilmView` blends the flight camera into `keyView` (`blendViews`): between
-  two keys weight 1, the pose from one to the other in smootherstep over distance (linear in distance and pitch, heading
+  two keys weight 1, the pose from one to the other over distance by the curve of the first one (`keyEase` of its
+  `ease`, « Interpolation » in its inspector, disabled on the last key: `KEY_EASES`, smootherstep when absent; linear in distance and pitch, heading
   the shortest way, aim shift linear: `keyedCamera` gives the same blend of the first three for « Cadrer la caméra
-  pendant cet élément »), raised above the ground (`keepAboveGround`) by a share 4u(1 − u) that is 0 at the keys; before
+  pendant cet élément »), raised above the ground (`keepAboveGround`) by a share 4u(1 − u) that is 0 at the keys and
+  while a 'fixe' key holds its view (`keyFreedom`); before
   the first and after the last, that key's pose with a weight easing in and out over `cameraKeyEaseM` (3 s of flight at
   base speed, `CAMERA_KEY_EASE_S`); elsewhere the film's camera. Field of view: the film's (`CAMERA_FOV_DEG`). At the key's
   film time (`clock.cameraKeys[].timeS`) the view equals the capture (tests: under 1 cm and 0.01° with a cinematic
@@ -268,7 +271,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   précédente », Alt+← / Alt+→ and a click on the ◆, within 5 cm and 0.1°). A function of progress alone between stops. Style `free` (« Libre », `freeView`): no flight camera at all
   (no stops, smoothing or style motion); each key is placed around its own place on the track (`freeKeyBase`: the marker
   and the direction of travel at `atM`, also used by `keyFramingAt`), so its pose is fixed in the scene; the first key's
-  pose up to it, the last one's after it, smootherstep from one to the next over the film time (`timeS` of the keys: it keeps gliding through a stop,
+  pose up to it, the last one's after it, `keyEase` from one to the next over the film time (`timeS` of the keys: it keeps gliding through a stop,
   so `filmViewMovesWithTime` is true for `free`; raised by 4u(1 − u) like above); without
   keys, `overviewView` seen along the start's direction of travel, fixed for the whole film.
   The marker stays on the track (`view.marker`); the target is the flight's aim point (smoothed ground height
@@ -313,7 +316,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   « Ajouter un changement de marqueur » button. `seekKeyframe` puts the film time exactly on the key
   (`adjacentKey`, one under the playhead skipped) and moves the inspector to it when it showed a keyframe. Lanes "Plans" (shots; opening, flyover with profile, closing;
   "aucune" (none) = selectable dotted stub; the stops (window of each stop, entry and exit included; dotted while they are
-  generated) and the nights are blocks over the flyover bar (`holdBlocks`), each shown once; keyframes are small diamonds (◆) where the marker passes,
+  generated) and the nights are blocks over the flyover bar (`holdBlocks`), each shown once; keyframes are small diamonds (◆; a square, `KEY_SQUARE`, for a 'fixe' one; the name of a key says its type when it is not the default) where the marker passes,
   selectable, focusable and draggable; a click without dragging (a tap on a phone) also seeks to it), "Textes" (texts), "Médias" (media; photos and videos, with their thumbnail; a
   video also carries a small camera icon). "Vitesse" (speed) lane under "Plans": one block per section, from its entry to
   its exit in film time, label "×2" (solid frame if sped up, dotted if slowed down); the « + » of its header
@@ -697,7 +700,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   slow motion on the climbs, counters). **No music.** A gabarit is a row of `AUTO_FILM_TEMPLATES`
   (`src/film/autoFilm.ts`): total length and the length of the opening and closing shots (`settings.flyoverDurationS` = total −
   the two shots, so the length announced is the film's, before the nights and the passages between stages), the platform preset of
-  « Vidéo » › « Format » (`withPlatformPreset`: `vertical` or `youtube`), a camera preset (`CAMERA_PRESETS` id), the overlay style,
+  « Vidéo » › « Image » (`withPlatformPreset`: `vertical` or `youtube`), a camera preset (`CAMERA_PRESETS` id), the overlay style,
   counters, the closing card's figures (four at most: more crowds the card), cards; a gabarit leaves the stops and « Arrêts automatiques » as they are. To judge a gabarit by eye,
   `node e2e/gabarit-shots.mjs <dir> [reel,resume,souvenir]` loads the sample, applies each gabarit and saves frames spread over the
   film (headless Chromium, software GPU; `OPENFLYOVER_CHROME`).

@@ -10,10 +10,12 @@ import { clipHasSound } from '../../film/model'
 import { PARAM_LANE_LABELS } from '../../film/paramKeys'
 import type { Film } from '../../film/model'
 import { ZOOM_RANGE, formatFilmTime } from '../../film/timeline'
-import { clampWorkArea } from '../../film/workArea'
+import { clampWorkArea, markIn, markOut } from '../../film/workArea'
+import { openExportDock } from '../shell'
 import { buildTrackPath } from '../../flyover/path'
 import type { ElevationProfile } from '../../flyover/path'
 import { modifiedSettings } from '../../project/apply'
+import { getSettingsHistory } from '../../project/history'
 import { editFilm, setAutoStops, setAutoStopsPlaces } from '../../scene/usePacing'
 import { useAppStore } from '../../state/store'
 import type { Playback } from '../../state/store'
@@ -22,7 +24,7 @@ import { t as translate, useT } from '../../i18n'
 import { Icon } from '../icons'
 import type { IconName } from '../icons'
 import { KeyGroup } from '../KeyControls'
-import { ModifiedMarker } from '../ModifiedMarker'
+import { resetWithUndo } from '../ModifiedMarker'
 import { setPreferences, usePreferences } from '../preferences'
 import { withShortcut } from '../shortcuts'
 import { showToast } from '../toast'
@@ -64,7 +66,7 @@ function BarButton({ icon, name, tip = name, onClick, disabled, on, className }:
 
 /**
  * « Options » of the film, in a small panel over the bar: the music lowered under the videos (the whole film),
- * automatic stops, « modifié » marker of the film. `sheet`: a bottom sheet (the centred timeline of a phone).
+ * automatic stops, the reset of the whole film once it is modified. `sheet`: a bottom sheet (the centred timeline of a phone).
  */
 function FilmOptions({
   autoStops,
@@ -72,6 +74,7 @@ function FilmOptions({
   onAutoStops,
   sheet,
   extra,
+  zone,
 }: {
   autoStops: boolean
   autoStopsPlaces: boolean
@@ -79,6 +82,8 @@ function FilmOptions({
   sheet: boolean
   /** a phone upright: the playback speed, the sound and the snapping, which have no button of their own there */
   extra?: ReactNode
+  /** the work area, in every layout: the only way to it without a keyboard or a right click; `close` shuts the panel */
+  zone(close: () => void): ReactNode
 }) {
   const t = useT()
   const modified = useAppStore((s) => modifiedSettings(s.settings, ['film']).length > 0)
@@ -93,7 +98,7 @@ function FilmOptions({
       sheet={sheet}
       trigger={
         <Tip text={t('timeline.options.title')} side="top" align="end">
-          <Button variant="icon" aria-label={t('timeline.options.title')}>
+          <Button variant="icon" className={sheet ? undefined : 'btn-chrome'} aria-label={t('timeline.options.title')}>
             <Icon name="ellipsis" size={18} />
             {modified && (
               <>
@@ -105,10 +110,11 @@ function FilmOptions({
         </Tip>
       }
     >
-      {() => (
+      {(close) => (
         <div className="flex flex-col items-start gap-2 p-3 text-body">
           <p className="font-heading text-body font-semibold">{t('timeline.options.title')}</p>
           {extra}
+          {zone(close)}
           {duckActs && (
             <Checkbox className={CHECKBOX_ON_DARK} checked={duckMusic} onChange={(on) => editFilm((f) => ({ film: { ...f, duckMusic: on } }))}>
               {t('inspector.music.duck')}
@@ -121,18 +127,37 @@ function FilmOptions({
             {t('timeline.options.autoStopsPlaces')}
           </Checkbox>
           <p className="text-hint text-glacier">{t('timeline.options.autoStopsHint')}</p>
-          <ModifiedMarker onDark keys={['film']} label={t('timeline.film')} />
+          {modified && (
+            <>
+              <span className="h-px w-full bg-white/10" aria-hidden="true" />
+              <Button size="sm" title={t('timeline.options.resetTip')} onClick={() => resetWithUndo(['film'])}>
+                {t('timeline.options.reset')}
+              </Button>
+            </>
+          )}
         </div>
       )}
     </Popover>
   )
 }
 
-/** « Arrêts automatiques »: switched on, the stops made by hand go (one undo step), and the message says so. */
+/** « Arrêts automatiques »: switched on, the stops made by hand go (one undo step), and the message says so, with « Annuler ». */
 function switchAutoStops(on: boolean): void {
   const own = on ? useAppStore.getState().settings.film.stops.length : 0
   setAutoStops(on)
-  if (own > 0) showToast({ kind: 'info', text: translate('timeline.options.autoStopsReplaced', { count: own }) })
+  if (own === 0) return
+  const after = useAppStore.getState().settings
+  showToast({
+    kind: 'info',
+    text: translate('timeline.options.autoStopsReplaced', { count: own }),
+    // only while nothing else has changed since: it never undoes a later step
+    action: {
+      label: translate('common.undo'),
+      run: () => {
+        if (useAppStore.getState().settings === after) getSettingsHistory().undo()
+      },
+    },
+  })
 }
 
 /** `seek`, `zoomBy`, `zoomToSelection`, `fitZoom`: the timeline's; `addTiles`, `addStops`: what « Ajouter » lists; `lanesId`: the element the fold button controls. */
@@ -192,6 +217,53 @@ export function TimelineBar({
   const setSpeed = useAppStore((s) => s.setSpeed)
   const muted = useMusicPreview((s) => s.muted)
   const setWorkArea = useAppStore((s) => s.setWorkArea)
+  /** the in or the out point of the work area at the playhead, as the keys I and O do */
+  const mark = (end: 'in' | 'out') => {
+    const { playback } = useAppStore.getState()
+    const total = clock.totalTime()
+    const playhead = Math.min(playback.timeS ?? clock.timeAtProgress(playback.progress), total)
+    setWorkArea((end === 'in' ? markIn : markOut)(workSpan, playhead, total))
+  }
+  /** « Exporter l'extrait »: the export drawer, its « Étendue » on the work area */
+  const exportZone = () => {
+    useAppStore.getState().askExportZone()
+    openExportDock()
+  }
+  /**
+   * The work area in « Options du film ». Its rows never move (the buttons of a missing area are disabled), and each
+   * action closes the panel: on a phone it covers the ruler, where the result shows.
+   */
+  const zone = (close: () => void) => {
+    const then = (act: () => void) => () => {
+      act()
+      close()
+    }
+    return (
+      <div className="flex w-full flex-col gap-2" role="group" aria-label={t('timeline.workArea.title')}>
+        <span>
+          {workSpan ? t('timeline.workArea.span', { from: formatFilmTime(workSpan.inS), to: formatFilmTime(workSpan.outS) }) : t('timeline.workArea.none')}
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" aria-label={t('timeline.menu.markIn')} onClick={then(() => mark('in'))}>
+            {t('timeline.workArea.markIn')}
+          </Button>
+          <Button size="sm" aria-label={t('timeline.menu.markOut')} onClick={then(() => mark('out'))}>
+            {t('timeline.workArea.markOut')}
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={!workSpan} onClick={then(exportZone)}>
+            <Icon name="download" size={16} />
+            {t('timeline.workArea.export')}
+          </Button>
+          <Button size="sm" disabled={!workSpan} aria-label={t('timeline.workArea.clear')} onClick={then(() => setWorkArea(null))}>
+            {t('timeline.workArea.clearShort')}
+          </Button>
+        </div>
+        <span className="h-px w-full bg-white/10" aria-hidden="true" />
+      </div>
+    )
+  }
   const lengthM = track.stats.distanceM
   return (
     <div
@@ -273,6 +345,7 @@ export function TimelineBar({
             autoStopsPlaces={film.autoStopsPlaces === true}
             onAutoStops={switchAutoStops}
             sheet
+            zone={zone}
             extra={
               <>
                 <div className="flex w-full items-center justify-between gap-3">
@@ -293,12 +366,6 @@ export function TimelineBar({
                 <Checkbox className={CHECKBOX_ON_DARK} checked={magnet} onChange={(on) => setPreferences({ timelineMagnet: on })}>
                   {t('timeline.magnet.label')}
                 </Checkbox>
-                {workSpan && (
-                  <Button size="sm" onClick={() => setWorkArea(null)}>
-                    <Icon name="rotate-cw" size={16} />
-                    {t('timeline.workArea.clear')}
-                  </Button>
-                )}
                 <span className="h-px w-full bg-white/10" aria-hidden="true" />
               </>
             }
@@ -364,10 +431,18 @@ export function TimelineBar({
           </div>
           {workSpan && (
             <BarButton
-              icon="rotate-cw"
+              icon="download"
+              name={t('timeline.workArea.export')}
+              tip={t('timeline.workArea.exportTip')}
+              className="phone-landscape:hidden"
+              onClick={exportZone}
+            />
+          )}
+          {workSpan && (
+            <BarButton
+              icon="x"
               name={t('timeline.workArea.clear')}
               tip={t('timeline.workArea.clearTip', { from: formatFilmTime(workSpan.inS), to: formatFilmTime(workSpan.outS) })}
-              on
               onClick={() => setWorkArea(null)}
             />
           )}
@@ -378,7 +453,7 @@ export function TimelineBar({
             on={magnet}
             onClick={() => setPreferences({ timelineMagnet: !magnet })}
           />
-          <FilmOptions autoStops={film.autoStops} autoStopsPlaces={film.autoStopsPlaces === true} onAutoStops={switchAutoStops} sheet={false} />
+          <FilmOptions autoStops={film.autoStops} autoStopsPlaces={film.autoStopsPlaces === true} onAutoStops={switchAutoStops} sheet={false} zone={zone} />
         </div>
       )}
       <Tip text={collapsed ? t('timeline.fold.unfold') : t('timeline.fold.fold')} side="top" align="end">

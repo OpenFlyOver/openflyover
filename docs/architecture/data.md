@@ -217,8 +217,8 @@ it, know at what time you will pass each point, where the sun will be and what t
 - **Rows** (`LandmarkPanel`, Carte tab): the panel lists the points of interest (`film.pois`, by position, `poiStopAtM`);
   the OSM landmarks of the film track (shown and hidden, climbs are not listed or labelled) are chosen in a window, never in
   a narrow scrolling list (long names stay whole).
-- **Window of the map** (« Choisir sur la carte et le profil », `LandmarkMap` in `src/ui/LandmarkMap.tsx`, a `Modal`):
-  the altitude profile of the film track (`elevationProfile`; a click seeks the flyover, `setProgress`) and a map of the
+- **Window of the map** (`LandmarkMap` in `src/ui/LandmarkMap.tsx`, a `Modal` in its own chunk) has two tabs: « Étiquettes »
+  (« Choisir sur la carte et le profil ») and « Limites » (see "Boundaries"). « Étiquettes » shows the altitude profile of the film track (`elevationProfile`; a click seeks the flyover, `setProgress`) and a map of the
   track with a marker per landmark listed (`mapItems`, along the track). A marker is a button on both (profile: at the
   elevation of the track under it; map: at its lon/lat); its look is its mode (filled accent « Toujours », filled « Auto »,
   dashed ring « Jamais »); a click on one in either selects it (`selectedId`, local state of the panel), and `SelectedLandmark`
@@ -326,6 +326,22 @@ it, know at what time you will pass each point, where the sun will be and what t
   receives the type through `withLandmarkDefaults`.
 
 
+## Boundaries
+
+- **Model** (`src/osm/boundaries.ts`): `settings.boundaries`, at most 8 (`MAX_BOUNDARIES`) of at most 1,000 points
+  (`MAX_BOUNDARY_POINTS`), geometry included: the film plays and exports the same offline. They belong to the outing: a
+  preset neither saves nor changes them. A ninth is refused with a message.
+- **Sources** (`src/osm/boundarySearch.ts`, loaded with the tab): one Overpass query for every boundary that crosses the box
+  of the track widened by 20 km (`admin_level` 2, 4 and 6, national parks, protected areas; `out geom` cut to that box);
+  when Overpass fails, or is late by 10 s (the full list replaces it), Nominatim `reverse` at zooms 3, 5 and 8 (country, region, department at the middle of the track: no
+  parks, no neighbours, and the tab says so); « Chercher une limite » is one Nominatim `search` per click; a file is GeoJSON,
+  or GPX and KML through the parsers of `src/import/` (`parseKml` with `outlines` reads the polygons too). Same clients,
+  queue and 30-day cache as the landmarks.
+- **What is kept** (`fitLines`): the ways joined end to end (`stitchRings`), cut at the edge of the box, simplified to 5 m
+  then twice as much until the points fit; when even that is too many (hundreds of islands), the smallest parts go.
+- **Tab** (`src/ui/BoundaryTab.tsx`): the same `TileMap` as the landmarks, with lines. A click takes the nearest line within
+  10 px, and where several run together the widest kind (`lineAt`); the list tells them apart. Drawing: `docs/architecture/track.md`.
+
 ## OpenStreetMap landmarks
 
 - **Source**: OpenStreetMap through the public Overpass API (`overpass-api.de`, VK Maps fallback), no key, ODbL data (attribution
@@ -339,8 +355,15 @@ it, know at what time you will pass each point, where the sun will be and what t
   `OsmFeature.area`, with the raw `population` tag). The `around:` form on a
   polyline exceeds the public server's timeout; the distance to the track is computed locally, so changing the types or the
   distance never triggers a new request. Queue (one request at a time, kept at one on purpose: `docs/sources.md`; first come first served, except `urgent` queries (the region's) which go before the ones still waiting; `onStart` tells a caller when its request is really sent), memory cache (the 32 most recently used, `MEMORY_CACHE_ENTRIES`) +
-  `getPlatform().storage` for 30 days per request fingerprint, one retry on 429 / 502 / 503 / 504 (`Retry-After`, otherwise 15 s) then the other instance; a 200 response carrying an
-  error `remark` (timeout exceeded) is read as a 504 (`overpassElements`): same retry, then the next endpoint. Each fetch, body included, is aborted after `QUERY_TIMEOUT_S` + 10 s (a server that never answers, or a stalled body, no longer holds the queue; the next endpoint is tried). The persistent cache keeps under `MAX_CACHE_TOTAL_CHARS` (oldest entries dropped first), and `keyValueStore` drops the `openflyover.osm.` entries when a write of another key is refused (`EVICTABLE_KEY_PREFIX`).
+  `getPlatform().storage` for 30 days per request fingerprint, at most two requests to a server for one query. Each fetch, body included, is aborted after `QUERY_TIMEOUT_S` + 10 s (a server that never answers, or a stalled body, no longer holds the queue). The persistent cache keeps under `MAX_CACHE_TOTAL_CHARS` (oldest entries dropped first), and `keyValueStore` drops the `openflyover.osm.` entries when a write of another key is refused (`EVICTABLE_KEY_PREFIX`).
+- **When a server fails** (`runOverpassQuery`): the next one of `OVERPASS_ENDPOINTS` is asked at once.
+  - Busy (429 / 502 / 503 / 504, or a 200 whose `remark` reports a runtime error, read as a 504 by `overpassElements`): asked once more after
+    the others, not before its `Retry-After` (otherwise 15 s). For 5 minutes (`SERVER_REST_MS`) the following queries ask it last.
+  - No answer (network error, time limit), an answer that is not JSON (a server whose database is down sends a web page with a 200), or another
+    HTTP error: not asked again by this query, and left out of the following ones for 5 minutes, unless no server answers.
+  - 400: final, the query itself is refused.
+  - The backup server that answered goes first for an hour (`PREFERRED_SERVER_TTL_MS`), in the next sessions too (`openflyover.osm.server` in
+    the storage); then the order of the list again.
 - **Pure post-processing** (`src/osm/landmarks.ts`): projection onto the path → distance and offset, filter by type and distance
   (`settings.landmarks`, default summits + passes + huts + lakes + places (cities, villages, hamlets) within 1.5 km;
   `settings.landmarks.places { city, village, hamlet }` filters the places, « Villes » = city + town), elevation from `ele`
@@ -358,6 +381,24 @@ it, know at what time you will pass each point, where the sun will be and what t
   « Tout remettre en auto » empties the list), without a new request. Projects saved without `hiddenIds` are
   completed on load (`withLandmarkDefaults`); ids that are not strings invalidate the setting.
   Projects saved without `places` get every size (`withLandmarkDefaults`); a saved `kinds.place` is kept.
+
+## Summits on the horizon
+
+The landmarks stop at 3 km from the track. For a « Vue du sommet » stop, `src/osm/skyline.ts` adds the summits within
+`SKYLINE_RADIUS_M` (40 km); a film without such a stop, or with « Repères » off, sends nothing.
+
+- **Three requests per stop place**, in parallel: IGN (`BDTOPO_V3:detail_orographique`, summits and peaks of importance 1 to
+  3; only where `ignCovers`), Overpass (named peaks with an elevation, in the landmarks' queue) and Nominatim (50 peaks at
+  most, in about a second). Each answer shows as it arrives; Nominatim's fill in until Overpass answers, or stand in for it when it fails.
+  The place is rounded to 0.01° (about 1 km) and the answers cached 30 days with the landmarks', so a film replays with
+  the same names. Like the landmarks, they are not stored in the project.
+- **Selection** (`selectSummits`, pure): an IGN summit found in OpenStreetMap (same name within 1 km, or any within 300 m) keeps
+  the latter's position and elevation and gives it its importance; then sorted by elevation + prominence + a bonus for the IGN's importance
+  − 25 m per kilometre away, one per 300 m, `MAX_SKYLINE_SUMMITS` (60) at most. Those behind the relief are hidden by the labels, frame by
+  frame, not here: the relief is not loaded yet when the answers arrive.
+- **State**: `useSkylineStore`, driven by `syncSkylines` from `Labels` (debounced; again at each automatic retry). A failure shows
+  in the « Repères » chip of the status bar; the names already there stay. The export and the render queue wait or hold as they do
+  for the landmarks and the region (`holdSkylines`, `loadTrackData`).
 
 ## Points of interest
 

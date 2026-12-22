@@ -97,6 +97,7 @@ export function LaneHeads({
                 {lane.name}
               </span>
               {add && <LaneAdd {...add} />}
+              {lane.keys && empty && <KeyGroup target={lane.keys} clock={clock} timeS={frozenS} disabled={!hasTrack} look="thin" />}
             </span>
             {lane.keys && !thin && (
               <span className="lane-keys">

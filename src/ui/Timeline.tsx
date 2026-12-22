@@ -86,6 +86,7 @@ import {
   BLOCK_LABEL,
   KEY_DIAMOND,
   KEY_DOT,
+  KEY_SQUARE,
   CENTRE_PLAYHEAD,
   CENTRED_LANE_H,
   laneIcon,
@@ -97,7 +98,7 @@ import {
   RELEASE_PX,
 } from './timeline/constants'
 import type { Gesture, EdgeScroll, RulerPlace } from './timeline/shared'
-import { clockOfFilm, playheadOf, createHover, profileAreaPath } from './timeline/shared'
+import { clockOfFilm, easeSuffix, playheadOf, createHover, profileAreaPath } from './timeline/shared'
 import { Playhead, HoverGuide, FlownClip, RulerSlider } from './timeline/PlayheadParts'
 import { TimelineBar } from './timeline/TimelineBar'
 import { LaneAdd, LaneHeads } from './timeline/LaneHeads'
@@ -180,12 +181,18 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   /** the right-click menu: where it opens (in the pixels of the lanes) and what it offers */
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null)
   const [strip, setCollapsed] = useState(() => matchesQuery(COMPACT_QUERY) && !centred)
-  // the portrait timeline never folds: a phone turned from landscape keeps the fold of the landscape strip, not shown
+  // the portrait timeline never folds
   const collapsed = strip && !centred
   const [shownSheet, setShownSheet] = useState(sheetOpen)
   if (sheetOpen !== shownSheet) {
     setShownSheet(sheetOpen)
     if (sheetOpen && matchesQuery(COMPACT_QUERY) && !centred) setCollapsed(true)
+  }
+  // a phone turned on its side starts with the strip too, as one opened that way up
+  const [wasCentred, setWasCentred] = useState(centred)
+  if (centred !== wasCentred) {
+    setWasCentred(centred)
+    if (!centred) setCollapsed(matchesQuery(COMPACT_QUERY))
   }
   const [reading, setReading] = useState(false)
   const headsRef = useRef<HTMLDivElement>(null)
@@ -849,10 +856,10 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                     tabIndex={0}
                     aria-pressed={isPicked(k.id)}
                     data-item={k.id}
-                    aria-label={t('timeline.key.shotAria', { distance: formatDistance(k.atM), time: formatFilmTime(k.timeS) })}
-                    title={t('timeline.key.shotHint')}
+                    aria-label={t('timeline.key.shotAria', { distance: formatDistance(k.atM), time: formatFilmTime(k.timeS) }) + easeSuffix(k.ease)}
+                    title={t('timeline.key.shotHint') + easeSuffix(k.ease)}
                     data-testid="timeline-key"
-                    className={`${KEY_DIAMOND}${centred ? ' aria-pressed:touch-none' : ''}`}
+                    className={`${k.ease === 'fixe' ? KEY_SQUARE : KEY_DIAMOND}${centred ? ' aria-pressed:touch-none' : ''}`}
                     style={{ left: xOf(k.timeS) }}
                     onPointerDown={(e) => startEdit(e, k.id, 'move')}
                     onFocus={() => focusKey(k.id)}
@@ -893,6 +900,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                     const look = withKey(settingsMarker, k, () => '')
                     const dot = (k.kind === 'figurine' ? look.figureColor : look.color) || track?.color
                     const kind = MARKER_KIND_LABELS[k.kind].toLowerCase()
+                    const cut = k.cut ? ` · ${t('inspector.markerKey.cut')}` : ''
                     const what = t('timeline.key.marker', {
                       kind: k.kind === 'figurine' ? t('timeline.key.markerFigure', { kind, figure: MARKER_FIGURE_LABELS[k.figure].toLowerCase() }) : kind,
                       color: dot ? t('timeline.key.markerColor', { color: dot }) : t('timeline.key.markerTrackColor'),
@@ -905,8 +913,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                         tabIndex={0}
                         aria-pressed={isPicked(k.id)}
                         data-item={k.id}
-                        aria-label={t('timeline.key.markerAria', { what, distance: formatDistance(k.atM), time: formatFilmTime(k.timeS) })}
-                        title={t('timeline.key.hint', { what })}
+                        aria-label={t('timeline.key.markerAria', { what, distance: formatDistance(k.atM), time: formatFilmTime(k.timeS) }) + cut}
+                        title={t('timeline.key.hint', { what: what + cut })}
                         data-testid="timeline-key"
                         className={`${KEY_DOT}${centred ? ' aria-pressed:touch-none' : ''}`}
                         style={{ left: xOf(k.timeS), ...(dot ? { '--key-color': dot } : {}) } as CSSProperties}

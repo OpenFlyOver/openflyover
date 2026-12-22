@@ -211,11 +211,16 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
           : t('poster.progress.rendering')
 
   return (
-    <section className="dock-section" aria-labelledby={`${id}-title`} aria-busy={busy} hidden={hidden}>
-      <h2 id={`${id}-title`} className="panel-title dock-head col-1 m-0 pt-3 pb-2">
+    <section className="dock-section phone:flex phone:flex-col" aria-labelledby={`${id}-title`} aria-busy={busy} hidden={hidden}>
+      <h2 id={`${id}-title`} className="panel-title dock-head col-1 m-0 pt-3 pb-2 phone:sr-only">
         {t('export.panel.title')}
       </h2>
-      <ModifiedMarker className="dock-head col-2 pt-3 pr-0 pb-2 pl-2" keys={['poster']} label={t('poster.panel.modified')} disabled={busy} />
+      <ModifiedMarker
+        className="dock-head col-2 pt-3 pr-0 pb-2 pl-2 phone:self-end phone:p-0"
+        keys={['poster']}
+        label={t('poster.panel.modified')}
+        disabled={busy}
+      />
       {onClose && (
         <Tip text={withShortcut(t('common.close'), 'export')} align="end">
           <Button
@@ -335,7 +340,7 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
       </fieldset>
 
       {!busy && (
-        <div className="flex flex-col gap-2 *:min-w-0">
+        <div className="start-actions">
           <Button variant="primary" onClick={create} disabled={!track}>
             <Icon name="map" size={18} />
             {t('poster.panel.create')}

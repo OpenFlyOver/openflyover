@@ -9,14 +9,16 @@
 import { filmClockFor } from '../film/clock'
 import type { Film } from '../film/model'
 import { importFile } from '../import'
+import { syncSkylines, useSkylineStore } from '../osm/skyline'
 import { syncLandmarks, useLandmarkStore } from '../osm/store'
 import { getSettingsHistory } from '../project/history'
+import { skylineStops } from '../scene/labelModel'
 import { getFilmSource } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { syncWeather, useWeatherStore } from '../weather/store'
 import type { BatchContext } from './batch'
 import { wait } from './capture'
-import { EXPORT_HOLD_END_S, EXPORT_HOLD_START_S, videoEncoding } from './schedule'
+import { filmExtent, videoEncoding, type FilmWindow } from './schedule'
 import { t } from '../i18n'
 
 /** Longest wait for the landmarks and the weather of a track (ms): past it, its film is rendered without them. */
@@ -28,8 +30,11 @@ export function trackFilm(film: Film): Film {
   return { ...film, stops: [], speeds: [], cameraKeys: [], paramKeys: [], markerKeys: [], texts: [], media: [], pois: [] }
 }
 
-/** Request fields of the film shown (its clock: the track shown, its landmarks), frame rate, quality and encoding of « Vidéo ». */
-export function shownFilm(): BatchContext['film'] {
+/**
+ * Request fields of the film shown (its clock: the track shown, its landmarks), frame rate, quality and encoding of
+ * « Vidéo »; only `extract` of it when given.
+ */
+export function shownFilm(extract?: FilmWindow): BatchContext['film'] {
   const clock = filmClockFor(getFilmSource())
   const { video } = useAppStore.getState().settings
   return {
@@ -38,20 +43,21 @@ export function shownFilm(): BatchContext['film'] {
     encoding: videoEncoding(video),
     durationS: clock.totalTime(),
     progressAt: clock.progressAtTime,
-    holdStartS: EXPORT_HOLD_START_S,
-    holdEndS: EXPORT_HOLD_END_S,
+    ...filmExtent(extract),
   }
 }
 
 /**
- * Fetch the landmarks and the weather of the track shown (as their panels do on a change of track), wait for them
+ * Fetch the landmarks, the distant summits of the stops that look at them and the weather of the track shown (as their
+ * panels and the labels do on a change of track), wait for them
  * (at most `TRACK_DATA_WAIT_MS`, or until canceled).
  */
 export async function loadTrackData(canceled: () => boolean): Promise<void> {
   const { tracks, settings } = useAppStore.getState()
   syncLandmarks(tracks, settings.landmarks)
+  syncSkylines(skylineStops(settings.film, getFilmSource().track, settings))
   syncWeather(tracks[0], settings.weather.enabled)
-  const loading = () => useLandmarkStore.getState().status === 'loading' || useWeatherStore.getState().status === 'loading'
+  const loading = () => [useLandmarkStore, useSkylineStore, useWeatherStore].some((store) => store.getState().status === 'loading')
   const end = Date.now() + TRACK_DATA_WAIT_MS
   while (loading() && !canceled() && Date.now() < end) await wait(POLL_MS)
 }

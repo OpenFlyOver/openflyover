@@ -26,7 +26,8 @@ import { smoothedTrackPath, appliedSmoothingM } from '../flyover/smooth'
 import { registerFramingCapture, useRegionStore } from '../osm/region'
 import { getSettingsHistory } from '../project/history'
 import { useAppStore } from '../state/store'
-import { filmFollow, filmViewAt, keyFramingOfView } from './filmView'
+import { MAX_POLAR_ANGLE_RAD } from './CameraRig'
+import { filmFollow, filmViewAt, keyFramingOfView, showSummit } from './filmView'
 import { useTerrainContext } from './terrainContext'
 import { useHandViewStore } from './handView'
 import { frameDelta, wakeScene } from './renderOnDemand'
@@ -66,6 +67,7 @@ import type { HeightSampler } from '../flyover/flights'
 interface DefaultControls {
   target: Vector3
   enabled: boolean
+  maxPolarAngle: number
   /** `start` / `end` of a drag, wheel or pinch, `change` at each move of the camera */
   addEventListener?(type: 'start' | 'end' | 'change', listener: () => void): void
   removeEventListener?(type: 'start' | 'end' | 'change', listener: () => void): void
@@ -248,6 +250,7 @@ export function FlyoverRig() {
     if (!path || path.count === 0 || !frame) {
       marker.visible = false
       leaving.visible = false
+      showSummit(null)
       return
     }
 
@@ -257,6 +260,10 @@ export function FlyoverRig() {
     const aspect = size.height > 0 ? size.width / size.height : 1
     const view = filmViewAt(path, clock, progress, timeS, frame, engine, aspect, follow)
     marker.visible = true
+    const markerOpacity = view.markerOpacity ?? 1
+    showSummit(view)
+    // the look around the horizon is lower than the free camera may go: its limit would move the paused view off the film's
+    if (orbitControls) orbitControls.maxPolarAngle = view.skylineOf ? Math.PI : MAX_POLAR_ANGLE_RAD
 
     const applied = appliedSettingsRef.current
     const cameraChanged =
@@ -315,10 +322,10 @@ export function FlyoverRig() {
         shown.animated ? figureMotion(clock, timeS) : undefined,
       )
       pullMarkerForward(sprite, camera)
-      ;(sprite.material as SpriteMaterial).opacity = weight
+      ;(sprite.material as SpriteMaterial).opacity = weight * markerOpacity
     }
     // a change of look: the new one fades in over the old, which stays opaque until it is settled
-    leaving.visible = blend.mix < 1
+    leaving.visible = blend.mix < 1 && markerOpacity > 0
     if (leaving.visible) draw(leaving, blend.from, 1)
     // a figurine with a 3D model (`model3d`) is that model, standing on its point and facing along the track, in place of its sprite
     const models = modelsRef.current
@@ -326,7 +333,7 @@ export function FlyoverRig() {
     const wanted = markerLook(blend.to, under, true)
     const group = modelGroupRef.current
     let modelShown = false
-    if (group && blend.to.kind === 'figurine' && blend.to.model3d && hasMarkerModel(wanted.figure)) {
+    if (group && blend.to.kind === 'figurine' && blend.to.model3d && markerOpacity > 0 && hasMarkerModel(wanted.figure)) {
       let model = models.get(wanted.figure)
       if (!model) {
         model = createMarkerModel(wanted.figure) ?? undefined
@@ -361,10 +368,10 @@ export function FlyoverRig() {
       }
     }
     // the sprite stays hidden while the model stands in for it
-    marker.visible = !modelShown
-    if (!modelShown) draw(marker, blend.to, blend.mix)
+    marker.visible = !modelShown && markerOpacity > 0
+    if (marker.visible) draw(marker, blend.to, blend.mix)
     // where the panel of « Donnée au-dessus du marqueur » stands: above a 3D model, above the stick, or above the ball
-    leadMarkerAnchor.shown = true
+    leadMarkerAnchor.shown = markerOpacity > 0
     leadMarkerAnchor.position.copy(view.marker)
     leadMarkerAnchor.radius = markerRadius(camera, view.marker, blend.to.size)
     leadMarkerAnchor.heightBalls = modelShown ? MODEL_BALLS : blend.to.stick ? 2.6 : 1

@@ -28,10 +28,13 @@ import {
   occlusionFade,
   FAINT_OPACITY,
   POI_PRIORITY,
+  boundaryLabels,
   poiLabels,
   resolveOverlaps,
   revealFade,
   REVEAL_LEAD_M,
+  skylineLabels,
+  skylineStops,
   spriteScaleForPixels,
   waypointLabels,
   type LandmarkLabel,
@@ -181,6 +184,63 @@ describe('label texts and sources', () => {
   })
 })
 
+describe('boundaryLabels', () => {
+  const boundary = (id: string, name: string, lines: [number, number][][]) => ({ id, name, color: '#FFFFFF', dash: 'plein' as const, lines })
+
+  it('names each boundary where it passes nearest to the tracks, away from the others, and none without a name', () => {
+    const shared: [number, number][] = [
+      [6.7, 45.9],
+      [6.8, 45.9],
+      [6.9, 45.9],
+    ]
+    const labels = boundaryLabels([boundary('way/1', 'Pays', [shared]), boundary('way/2', ' ', [shared]), boundary('way/3', 'Région', [shared])], {
+      lon: 6.81,
+      lat: 45.9,
+    })
+    expect(labels.map((l) => [l.id, l.text, l.lon])).toEqual([
+      ['boundary:way/1', 'Pays', 6.8],
+      ['boundary:way/3', 'Région', 6.9],
+    ])
+  })
+})
+
+describe('distant summits of a « Vue du sommet »', () => {
+  const summit = (id: string, lon: number) => ({ id, name: id, lon, lat: 45, ele: 3000 })
+
+  it('labels each summit for its stop, by importance, but those the flight names or the user hid', () => {
+    const flight = [{ id: 'osm:node/1', lon: 6.001, lat: 45, text: 'A', kind: 'peak' as const, priority: 40 }]
+    const labels = skylineLabels({ 'stop-1': [summit('node/1', 6), summit('node/2', 6.1), summit('node/3', 6.2), summit('ign/4', 6.3)] }, flight, ['node/3'])
+    expect(labels.map((l) => l.id)).toEqual(['skyline:stop-1:node/2', 'skyline:stop-1:ign/4'])
+    expect(labels.every((l) => l.skylineOf === 'stop-1' && l.kind === 'peak')).toBe(true)
+    expect(labels[0].priority).toBeGreaterThan(labels[1].priority)
+  })
+
+  it('asks for the stops with this camera only, none without the landmarks or with the free camera', () => {
+    const track = buildTrack({
+      name: 't',
+      source: 'gpx',
+      segments: [
+        {
+          points: [
+            { lon: 6, lat: 45, ele: 1000 },
+            { lon: 6, lat: 45.1, ele: 1000 },
+          ],
+        },
+      ],
+    })
+    const stops = [
+      { id: 'a', atM: 0, durationS: 30, camera: 'sommet' as const },
+      { id: 'b', atM: 10, durationS: 5, camera: 'panorama' as const },
+    ]
+    const settings = { landmarks: { enabled: true }, camera: { style: 'chase' } }
+    expect(skylineStops({ stops, autoStops: false }, track, settings)).toMatchObject([{ id: 'a', lon: 6, lat: 45 }])
+    expect(skylineStops({ stops: stops.slice(1), autoStops: false }, track, settings)).toEqual([])
+    expect(skylineStops({ stops, autoStops: true }, track, settings)).toEqual([])
+    expect(skylineStops({ stops, autoStops: false }, track, { ...settings, landmarks: { enabled: false } })).toEqual([])
+    expect(skylineStops({ stops, autoStops: false }, track, { ...settings, camera: { style: 'free' } })).toEqual([])
+  })
+})
+
 describe('labelSources', () => {
   afterEach(() => useLabelSources.setState({ sources: {} }))
 
@@ -224,6 +284,15 @@ describe('screen-space rules', () => {
     // the slope right under the label (last 150 m) never hides it
     expect(lineOfSightClearance({ x: 0, y: 50, z: 0 }, { x: 500, y: 50, z: 0 }, clearance, 48)).toBeGreaterThan(0)
     expect(lineOfSightClearance({ x: 0, y: 0, z: 0 }, { x: 10, y: 0, z: 0 }, () => undefined)).toBe(Infinity)
+  })
+
+  it('sees the slope next to the eyes hide a summit 40 km away', () => {
+    // a 60 m knoll 60 to 140 m away: between the eyes and the first of 24 even samples
+    const clearance = (x: number, y: number) => y - (x >= 60 && x <= 140 ? 60 : 0)
+    const eyes = { x: 0, y: 30, z: 0 }
+    const summit = { x: 40_000, y: 3000, z: 0 }
+    expect(lineOfSightClearance(eyes, summit, clearance)).toBeGreaterThan(0)
+    expect(createClearanceMemo().clearance(0, eyes, summit, clearance, true)).toBeLessThan(0)
   })
 
   it('keeps the lines of sight while the camera, the relief and the anchor stay the same, and gives the same answers', () => {

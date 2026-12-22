@@ -157,13 +157,20 @@
   @variant phone-landscape {
     @apply h-[2.875rem];
   }
+
+  /* a phone: no pill while the sheet of the tab is closed */
+  @variant phone-any {
+    [data-collapsed] &[aria-selected='true'] {
+      @apply bg-transparent text-glacier;
+    }
+  }
 }
 
 @utility rail-label {
   @apply text-caption font-medium whitespace-nowrap;
 }
 
-/* « Replier / Déplier le panneau » under the tabs; a tap on the open tab does it on a phone. */
+/* « Rechercher un réglage » and « Replier / Déplier le panneau » under the tabs; a phone has the first in « Plus d'actions », a tap on the open tab does the second. */
 @utility rail-toggle {
   @apply rail-button size-10 self-center;
 
@@ -335,6 +342,15 @@
   &::before {
     content: '';
     @apply sticky top-0 z-1 col-span-full row-1 bg-surface-panel;
+  }
+}
+
+/* The buttons that start an export, one per line: on a portrait phone they stay at the bottom of the sheet while its settings scroll (the sheet is short). */
+@utility start-actions {
+  @apply flex flex-col gap-2 *:min-w-0;
+
+  @variant phone {
+    @apply sticky -bottom-4 z-2 -mx-4 border-t border-edge bg-surface-panel px-4 py-3;
   }
 }
 
@@ -582,17 +598,18 @@
 }
 
 /*
- * The ◀ ◇ ▶ under a lane name (Plans, Vitesse) with a mouse: ◀ and ▶ show while the pointer is over the lane head or the
- * focus is in it, like its fold and lock buttons; ◇ stays, it says whether a key is at the playhead. A finger sees all three.
+ * The ◀ ◇ ▶ under a lane name (Plans, Vitesse) with a mouse. A lane with keys (`data-has-keys`) shows all three, so the
+ * way from key to key can be seen; a lane without any shows ◀ and ▶ only while the pointer is over the lane head or the
+ * focus is in it, like its fold and lock buttons. ◇ always stays. A finger sees all three.
  */
 @utility lane-keys {
   @media (pointer: fine) {
-    & [role='group'] > :is(:first-child, :last-child) {
+    & [role='group']:not([data-has-keys]) > :is(:first-child, :last-child) {
       opacity: 0;
       transition: opacity 120ms ease-out;
     }
 
-    :where(.group:hover, .group:focus-within) & [role='group'] > :is(:first-child, :last-child) {
+    :where(.group:hover, .group:focus-within) & [role='group']:not([data-has-keys]) > :is(:first-child, :last-child) {
       opacity: 1;
     }
   }

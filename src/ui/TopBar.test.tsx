@@ -65,12 +65,12 @@ describe('TopBar: the save icon', () => {
 })
 
 describe('TopBar: the output format', () => {
-  it('is a radio group named « Format de sortie »: an aspect sets the video, « Libre » frees the framing', async () => {
+  it('is a radio group named « Format »: an aspect sets the video, « Libre » frees the framing', async () => {
     useAppStore.getState().setFreeFraming(false)
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
     await act(async () => root.render(<TopBar onOpen={() => {}} exportOpen={false} onToggleExport={() => {}} onHelp={() => {}} />))
-    const group = host.querySelector('[role="radiogroup"][aria-label="Format de sortie"]')!
+    const group = host.querySelector('[role="radiogroup"][aria-label="Format"]')!
     const radios = [...group.querySelectorAll<HTMLInputElement>('input[type="radio"]')]
     expect(radios[0].labels?.[0]?.textContent).toBe('Libre')
     expect(radios.filter((r) => r.checked)).toHaveLength(1)
@@ -93,8 +93,8 @@ describe('TopBar: the output format on a phone', () => {
     const root = createRoot(host)
     await act(async () => root.render(<TopBar onOpen={() => {}} exportOpen={false} onToggleExport={() => {}} onHelp={() => {}} />))
     // (the media queries do not apply here: the row and the button are both in the page, the stylesheet shows one)
-    const button = host.querySelector<HTMLButtonElement>('button[aria-label^="Format de sortie ("]')!
-    expect(button.getAttribute('aria-label')).toBe('Format de sortie (Paysage 16:9)')
+    const button = host.querySelector<HTMLButtonElement>('button[aria-label^="Format ("]')!
+    expect(button.getAttribute('aria-label')).toBe('Format (Paysage 16:9)')
     await act(async () => button.click())
     const rows = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
     expect(rows[0].textContent).toBe('Libre')
@@ -105,7 +105,7 @@ describe('TopBar: the output format on a phone', () => {
     await act(async () => button.click())
     await act(async () => document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')[0].click())
     expect(useAppStore.getState().freeFraming).toBe(true)
-    expect(button.getAttribute('aria-label')).toBe('Format de sortie (Libre)')
+    expect(button.getAttribute('aria-label')).toBe('Format (Libre)')
     act(() => root.unmount())
   })
 })
@@ -182,10 +182,10 @@ describe('TopBar: the window buttons of the desktop app', () => {
 describe('TopBar: the OpenFlyover menu', () => {
   const ENTRIES = ['Mes projets', 'Nouveautés', "Guide d'utilisation", 'Revoir la visite guidée', 'Raccourcis clavier', 'À propos et mises à jour']
   const rows = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-  const mount = async (onHelp = () => {}) => {
+  const mount = async (onHelp = () => {}, onSearch?: () => void) => {
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)
-    await act(async () => root.render(<TopBar onOpen={() => {}} exportOpen={false} onToggleExport={() => {}} onHelp={onHelp} />))
+    await act(async () => root.render(<TopBar onOpen={() => {}} exportOpen={false} onToggleExport={() => {}} onHelp={onHelp} onSearch={onSearch} />))
     return { host, root, logo: host.querySelector<HTMLButtonElement>('[data-testid="logo-menu"]')! }
   }
 
@@ -260,16 +260,25 @@ describe('TopBar: the OpenFlyover menu', () => {
     const query = { matches: true, addEventListener: () => {}, removeEventListener: () => {} }
     vi.stubGlobal('matchMedia', () => query)
     setPreferences({ whatsNewSeen: '' })
-    const { host, root } = await mount()
+    const onSearch = vi.fn()
+    const { host, root } = await mount(undefined, onSearch)
     // the logo is not there: the dot of the news is on the button of the menu that holds the entries
     const more = host.querySelector<HTMLButtonElement>('button[aria-label^="Plus d\'actions"]')!
     expect(more.querySelector('[data-testid="news-dot"]')).not.toBeNull()
     await act(async () => more.click())
     // the dot is explained in the menu: the row of the news says « Nouveau »
-    const entries = ENTRIES.map((e) => (e === 'Nouveautés' ? 'Nouveautés · Nouveau' : e))
-    expect(rows().map((r) => r.textContent)).toEqual([...entries, 'Ouvrir…', 'Enregistrer'])
+    // and the keyboard shortcuts are not there: a phone has no keyboard
+    const entries = ENTRIES.filter((e) => e !== 'Raccourcis clavier').map((e) => (e === 'Nouveautés' ? 'Nouveautés · Nouveau' : e))
+    expect(rows().map((r) => r.textContent)).toEqual([...entries, 'Rechercher un réglage', 'Ouvrir…', 'Enregistrer'])
     expect(document.querySelectorAll('[role="separator"]')).toHaveLength(1)
-    expect(rows()[ENTRIES.length - 1].nextElementSibling?.getAttribute('role')).toBe('separator')
+    expect(rows()[entries.length - 1].nextElementSibling?.getAttribute('role')).toBe('separator')
+    // the rail of a phone has no button for the search
+    await act(async () =>
+      rows()
+        .find((r) => r.textContent === 'Rechercher un réglage')!
+        .click(),
+    )
+    expect(onSearch).toHaveBeenCalledOnce()
     act(() => root.unmount())
     vi.unstubAllGlobals()
   })
@@ -282,7 +291,7 @@ describe('TopBar: the OpenFlyover menu', () => {
     })
     const { host, root } = await mount()
     await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label^="Plus d\'actions"]')!.click())
-    const format = rows().find((r) => r.textContent?.startsWith('Format de sortie : '))!
+    const format = rows().find((r) => r.textContent?.startsWith('Format : '))!
     expect(format).toBeDefined()
     await act(async () => format.click())
     expect([...document.querySelectorAll('[role="menuitemradio"]')].map((r) => r.textContent)).toContain('Libre')

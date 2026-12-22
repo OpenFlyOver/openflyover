@@ -117,6 +117,11 @@ describe('compactCredits', () => {
   const ids = { terrainSourceId: 'mapterhorn', imagerySourceId: 'ign-ortho', weather: false, osm: false }
   const texts = (items: { text: string }[]) => items.map((i) => i.text)
 
+  it('credits the IGN once when it names the summits', () => {
+    expect(texts(compactCredits({ ...ids, ignSummits: true }))).toEqual(['© IGN', '© Mapterhorn'])
+    expect(texts(compactCredits({ ...ids, imagerySourceId: 'swisstopo', ignSummits: true }))).toContain('© IGN')
+  })
+
   it('short names of the active sources only, OpenStreetMap first and once', () => {
     expect(texts(compactCredits(ids))).toEqual(['© IGN', '© Mapterhorn'])
     expect(texts(compactCredits({ ...ids, imagerySourceId: 'opentopomap', osm: true, weather: true }))).toEqual([

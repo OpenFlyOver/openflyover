@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react'
 import { useBatchStore } from '../export/batch'
 import { isRenderWindow } from '../export/renderWindow'
 import { isExportBusy, useExportStore } from '../export/store'
-import { BOTTOM_SHEET_QUERY, ONE_SIDE_MAX_WIDTH, matchesQuery } from './shell'
+import { BOTTOM_SHEET_QUERY, COMPACT_QUERY, ONE_SIDE_MAX_WIDTH, matchesQuery } from './shell'
 
 export const isNarrow = () => window.innerWidth < ONE_SIDE_MAX_WIDTH
 /** below this width the panel is a drawer over the view (`panel-frame`): it starts closed and closes on Escape or outside */
@@ -27,3 +27,6 @@ const subscribeTo = (media: string) => (onChange: () => void) => {
 /** The portrait phone layout (`BOTTOM_SHEET_QUERY`): preview on top, timeline, tab bar, half sheets. */
 const subscribePhone = subscribeTo(BOTTOM_SHEET_QUERY)
 export const usePhone = () => useSyncExternalStore(subscribePhone, () => matchesQuery(BOTTOM_SHEET_QUERY))
+/** A phone, either way up (`COMPACT_QUERY`, the `phone-any` variant): no keyboard, the search of the settings is in « ⋯ ». */
+const subscribePhoneAny = subscribeTo(COMPACT_QUERY)
+export const usePhoneAny = () => useSyncExternalStore(subscribePhoneAny, () => matchesQuery(COMPACT_QUERY))

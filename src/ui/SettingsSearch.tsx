@@ -54,6 +54,10 @@ export function SettingsSearch({
     } else if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
       e.preventDefault()
       pick(results[active])
+    } else if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
+      // the field keeps its keys to itself: the dialog would not hear this one
+      e.preventDefault()
+      close()
     }
   }
   return (

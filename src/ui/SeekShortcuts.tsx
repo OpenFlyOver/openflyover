@@ -10,6 +10,7 @@ import { clampWorkArea, markIn, markOut } from '../film/workArea'
 import { disableCard, editFilm, getFilmSource, seekKeyframe, useFilmClock } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { getBlockClip, setBlockClip } from './blockClipboard'
+import { usePreferences } from './preferences'
 import { isModalOpen } from './primitives'
 import { isExporting } from './shellEnv'
 import { keyFocus, matchShortcut, seekTime } from './shortcuts'
@@ -27,6 +28,12 @@ export function SeekShortcuts() {
   useEffect(() => {
     clockRef.current = clock
   }, [clock])
+
+  // « Débutant » shows no ruler: a play area set before could be neither seen nor removed there
+  const debutant = usePreferences((p) => p.uiMode === 'debutant')
+  useEffect(() => {
+    if (debutant) useAppStore.getState().setWorkArea(null)
+  }, [debutant])
 
   useEffect(() => {
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
@@ -49,6 +56,8 @@ export function SeekShortcuts() {
         return
       }
       if (action === 'mark-in' || action === 'mark-out' || action === 'clear-range') {
+        // « Débutant » has the playback bar, no ruler: the area would be set out of sight
+        if (usePreferences.getState().uiMode === 'debutant') return
         e.preventDefault()
         if (e.repeat) return
         const area = clampWorkArea(store.workArea, total)

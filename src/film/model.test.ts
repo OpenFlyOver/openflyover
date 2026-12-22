@@ -66,6 +66,16 @@ describe('film model', () => {
     expect(DEFAULT_FILM.opening.style).toBe('descente')
     expect(DEFAULT_FILM.autoStops).toBe(false)
     expect(isValidFilm(DEFAULT_FILM)).toBe(true)
+    // a keyframe: its way to the next one is optional, and one of KEY_EASES
+    const key = { id: 'camera-1', atM: 100, distance: 1, pitchDeg: 30, headingOffsetDeg: 0 }
+    expect(isValidFilm({ ...DEFAULT_FILM, cameraKeys: [key, { ...key, id: 'camera-2', ease: 'reguliere' }] })).toBe(true)
+    expect(isValidFilm({ ...DEFAULT_FILM, cameraKeys: [{ ...key, ease: 'rapide' }] } as unknown as typeof DEFAULT_FILM)).toBe(false)
+    const paramKey = { id: 'param-1', atM: 100, param: 'exposure' as const, value: 1 }
+    expect(isValidFilm({ ...DEFAULT_FILM, paramKeys: [paramKey, { ...paramKey, id: 'param-2', ease: 'fixe' }] })).toBe(true)
+    expect(isValidFilm({ ...DEFAULT_FILM, paramKeys: [{ ...paramKey, ease: 'rapide' }] } as unknown as typeof DEFAULT_FILM)).toBe(false)
+    const markerKey = { id: 'marker-1', atM: 100, kind: 'boule' as const, figure: 'auto' as const }
+    expect(isValidFilm({ ...DEFAULT_FILM, markerKeys: [markerKey, { ...markerKey, id: 'marker-2', cut: true }] })).toBe(true)
+    expect(isValidFilm({ ...DEFAULT_FILM, markerKeys: [{ ...markerKey, cut: 'oui' }] } as unknown as typeof DEFAULT_FILM)).toBe(false)
     expect(isValidSetting('film', DEFAULT_FILM)).toBe(true)
   })
 
@@ -298,6 +308,12 @@ describe('film model', () => {
 
   it('camera of a stop: as in the film, slow turn, wide view or held', () => {
     for (const camera of ['film', 'orbite', 'large', 'fixe'] as const) expect(isValidFilm(film({ stops: [stop('stop-1', { camera })] }))).toBe(true)
+  })
+
+  it('view from the summit: a full turn when nothing is said, or a half one', () => {
+    const valid = (turnDeg: unknown) => isValidFilm(film({ stops: [stop('stop-1', { camera: 'sommet', turnDeg: turnDeg as FilmStop['turnDeg'] })] }))
+    for (const turnDeg of [undefined, 360, 180]) expect(valid(turnDeg)).toBe(true)
+    for (const turnDeg of [90, '180', null]) expect(valid(turnDeg)).toBe(false)
   })
 
   it('tilt of a stop: optional, within its range', () => {

@@ -13,6 +13,7 @@ import type { MenuItem } from './primitives'
 import { setPreferences, usePreferences } from './preferences'
 import { closeProject } from './projectActions'
 import { BOTTOM_SHEET_QUERY, matchesQuery } from './shell'
+import { usePhoneAny } from './shellEnv'
 import { startTour } from './tourSteps'
 import { LATEST_NEWS } from './whatsNew'
 
@@ -42,7 +43,7 @@ const subscribePhone = (onChange: () => void) => {
 export const usePortraitPhone = () => useSyncExternalStore(subscribePhone, () => matchesQuery(BOTTOM_SHEET_QUERY))
 
 export interface AppMenu {
-  /** « Mes projets », « Nouveautés », « Guide d'utilisation », « Raccourcis clavier », « À propos et mises à jour » */
+  /** « Mes projets », « Nouveautés », « Guide d'utilisation », « Raccourcis clavier » (not on a phone), « À propos et mises à jour » */
   items: MenuItem[]
   /** the newest « Nouveautés » have not been opened yet */
   newsUnseen: boolean
@@ -57,6 +58,7 @@ export interface AppMenu {
 export function useAppMenu(onHelp: () => void): AppMenu {
   const t = useT()
   const language = useLanguage()
+  const phone = usePhoneAny()
   const [newsOpen, setNewsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const newsUnseen = usePreferences((s) => s.whatsNewSeen !== LATEST_NEWS)
@@ -85,7 +87,8 @@ export function useAppMenu(onHelp: () => void): AppMenu {
     },
     { id: 'guide', label: t('topbar.menu.guide'), icon: <Icon name="circle-help" size={18} />, onSelect: () => openInNewTab(guideUrl(language)) },
     { id: 'tour', label: t('shell.tour.restart'), icon: <Icon name="play" size={18} />, disabled: exporting || batchRunning, onSelect: startTour },
-    { id: 'shortcuts', label: t('topbar.shortcuts'), icon: <Icon name="keyboard" size={18} />, onSelect: onHelp },
+    // a phone has no keyboard
+    ...(phone ? [] : [{ id: 'shortcuts', label: t('topbar.shortcuts'), icon: <Icon name="keyboard" size={18} />, onSelect: onHelp }]),
     { id: 'about', label: t('status.about'), icon: <Icon name="info" size={18} />, onSelect: () => setAboutOpen(true) },
   ]
   // each dialog stays mounted once loaded, so that it closes with its own animation

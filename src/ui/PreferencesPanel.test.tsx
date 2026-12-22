@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getPlatform } from '../platform'
 import { DEFAULT_APPEARANCE } from './appearance'
 import { PreferencesPanel } from './PreferencesPanel'
@@ -48,6 +48,19 @@ describe('PreferencesPanel, « Apparence »', () => {
     expect(swatch('Couleur de la barre et du rail : Encre').getAttribute('aria-selected')).toBe('true')
     expect(reset().hasAttribute('disabled')).toBe(true)
     expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
+  it('leaves out what does nothing on a phone: the theme, and upright the recorded time of the timeline', async () => {
+    expect(host.textContent).toContain('enregistrée')
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }))
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    await act(async () => root.render(<PreferencesPanel />))
+    vi.unstubAllGlobals()
+    expect(radio('Clair')).toBeUndefined()
+    expect(host.textContent).not.toContain('enregistrée')
+    // the colours do apply there
+    expect(reset()).toBeDefined()
   })
 
   it('has no « Mises à jour » section on the website', () => {

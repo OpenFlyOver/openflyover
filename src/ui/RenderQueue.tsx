@@ -17,6 +17,8 @@ import {
 } from '../export/queue'
 import { openRenderWindow, showRenderWindow } from '../export/renderWindow'
 import type { QueueItem } from '../export/queue'
+import type { FilmWindow } from '../export/schedule'
+import { formatFilmTime } from '../film/timeline'
 import { isExportBusy, useExportStore } from '../export/store'
 import type { ExportResult } from '../export/store'
 import { t as translate, useT } from '../i18n'
@@ -51,6 +53,7 @@ function statusText(item: QueueItem, fraction: number, elsewhere: boolean): stri
 function contents(item: QueueItem): string {
   return [
     ...item.formats.map(formatLabel),
+    ...(item.extract ? [translate('export.queue.extractLabel', { from: formatFilmTime(item.extract.fromS), to: formatFilmTime(item.extract.toS) })] : []),
     ...(item.still ? [translate('export.queue.stillLabel')] : []),
     ...(item.poster ? [translate('export.queue.posterLabel')] : []),
   ].join(', ')
@@ -58,10 +61,11 @@ function contents(item: QueueItem): string {
 
 /**
  * « File de rendus »: projects added with the formats ticked above, rendered one after the other (src/export/queue.ts).
- * `selection` is what is ticked in « Plusieurs formats » (films, still image, poster); `save` receives a file when no
+ * `selection` is what is ticked in « Plusieurs formats » (films, still image, poster), `extract` its « Étendue » when it
+ * is the work area; `save` receives a file when no
  * folder could be asked.
  */
-export function RenderQueue({ selection, save }: { selection: BatchSelection; save(result: ExportResult): void }) {
+export function RenderQueue({ selection, extract, save }: { selection: BatchSelection; extract?: FilmWindow; save(result: ExportResult): void }) {
   const t = useT()
   const items = useQueueStore((s) => s.items)
   const running = useQueueStore((s) => s.running)
@@ -85,7 +89,7 @@ export function RenderQueue({ selection, save }: { selection: BatchSelection; sa
   const [folderPath, setFolderPath] = useState(() => (capabilities.isDesktop ? getPlatform().storage.get(QUEUE_FOLDER_KEY) : null))
 
   const add = () => {
-    const name = addOpenProject(selection)
+    const name = addOpenProject(selection, extract)
     showToast(name ? { kind: 'success', text: t('export.queue.added', { name }) } : { kind: 'error', text: t('export.queue.full', { max: MAX_QUEUE_ITEMS }) })
   }
 

@@ -116,7 +116,10 @@ function DashPicture({ dash }: { dash: TrackDash }) {
   )
 }
 
-/** One choice among `options`, as a rail of tiles (radio buttons), the picture of each above its word; a long list wraps into a grid. */
+/**
+ * One choice among `options`, as a rail of tiles (radio buttons), the picture of each above its word; a long list wraps into a grid,
+ * a short one onto a second row sooner than it cuts a word (« Silhouette » in a narrow panel).
+ */
 function SegmentedChoice<T extends string>({
   label,
   options,
@@ -135,7 +138,13 @@ function SegmentedChoice<T extends string>({
   return (
     <fieldset className="field m-0 min-w-0 border-0 p-0">
       <legend className="type-label mb-1 p-0">{label}</legend>
-      <RadioGroup aria-label={label} className={options.length > 4 ? 'segmented--grid' : undefined} value={value} onChange={onChange}>
+      <RadioGroup
+        aria-label={label}
+        wrap={options.length <= 4}
+        className={options.length > 4 ? 'segmented--grid' : undefined}
+        value={value}
+        onChange={onChange}
+      >
         {options.map((option) => (
           <Radio key={option} value={option}>
             <span className="flex flex-col items-center gap-1">
@@ -530,7 +539,7 @@ function AccentColorRow({ value, onChange }: { value: string; onChange(color: st
 
 /**
  * « Marqueur » section of the Trace tab: ball (and its style), figurine or picture, its colours (fill, then edge or
- * outline) and its size; the badge shape, the label and the stick folded under « Plus d'options ».
+ * outline), the shape of its badge and its size; the label and the value folded under « Plus d'options ».
  */
 export function MarkerSection({ hidden }: { hidden: boolean }) {
   const t = useT()
@@ -626,6 +635,17 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
           onChange={(color) => updateMarker({ color })}
         />
       )}
+      {figurine && !model3dAlways && (
+        <ModeGate min="expert" paths={['marker.shape']}>
+          <SegmentedChoice
+            label={t('marker.section.badge')}
+            options={MARKER_SHAPES}
+            value={marker.shape}
+            labels={MARKER_SHAPE_LABELS}
+            onChange={(shape) => updateMarker({ shape })}
+          />
+        </ModeGate>
+      )}
       {/* "Naturelles" ignores it: the colour of a model only counts when it takes the colour of the track */}
       {figurine && !(model3dAlways && marker.modelColors === 'natural') && (
         <MarkerColorRow
@@ -689,22 +709,13 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
           </div>
         )}
       </ModeGate>
-      <ModeGate min="expert" paths={['markerValue', 'marker.shape', 'marker.label', 'marker.labelText']}>
+      <ModeGate min="expert" paths={['markerValue', 'marker.label', 'marker.labelText']}>
         <details>
           <summary className="fold-head">
             {t('marker.section.more')}
             <Icon name="chevron-down" size={16} />
           </summary>
           <div className="mt-1 flex flex-col gap-3">
-            {figurine && !model3dAlways && (
-              <SegmentedChoice
-                label={t('marker.section.badge')}
-                options={MARKER_SHAPES}
-                value={marker.shape}
-                labels={MARKER_SHAPE_LABELS}
-                onChange={(shape) => updateMarker({ shape })}
-              />
-            )}
             {!model3dAlways && (
               <>
                 <SegmentedChoice
@@ -733,7 +744,7 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
                 id={`${id}-value`}
                 value={markerValue}
                 options={[
-                  { value: 'aucune', label: t('marker.labelMode.aucune') },
+                  { value: 'aucune', label: t('marker.section.valueNone') },
                   ...MARKER_VALUE_IDS.map((value) => ({ value, label: t(`overlay.counter.${value}`) })),
                 ]}
                 onChange={(value) => setSetting('markerValue', value)}

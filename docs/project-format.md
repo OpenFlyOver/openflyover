@@ -72,6 +72,7 @@ adding a setting needs no new version. The blocks, with their units:
 | `trackColorBy`, `trackLegendAnchor`, `trackLegendShown`, `trackLegendFree`, `trackStyle`, `marker`, `markerValue`, `trackTail`, `trackRibbon` | how the tracks and the progress marker are drawn |
 | `camera`, `flyoverDurationS`, `pacing`, `film` | the flight: camera style (distances as a multiplier, angles in degrees, smoothing in seconds); the duration at x1 in seconds; the transitions (`pacing`, seconds); the film on the timeline |
 | `labels`, `landmarks`, `race` | 3D labels (`kmStep` in km, `rangeKm` in km from the camera), OpenStreetMap landmarks (`maxDistanceM` in metres), ghost race and stages |
+| `boundaries` | boundaries drawn on the relief, at most 8: `id` (OpenStreetMap `relation/…` or `way/…`, or `file/…`), `name`, `color`, `dash` (`tirets` or `plein`), `lines` (parts of `[lon, lat]` points, at most 1,000 points per boundary) |
 | `weather`, `weatherScene`, `clouds`, `water`, `snow`, `forest` | weather and its scene (strengths from 0 to 1), clouds, water, snow line, trees |
 | `overlay`, `video`, `poster` | the film's overlay and its widgets (free positions as a share of the safe area, sizes as a multiplier), the export (aspect, resolution, frame rate, quality), the poster |
 
@@ -95,7 +96,7 @@ The film (`settings.film`) is the one block with its own lists, all positions al
 
 Many things were added between these versions without a new version, because a missing key takes its default and a
 grown block is completed by its `SETTING_UPGRADES` line: the overlay widgets, the camera options, the lens, clouds,
-snow, forest, poster, landmark density, `labels`, `trackStyle`, `marker`. Removed options follow the same
+snow, forest, poster, landmark density, `labels`, `trackStyle`, `marker`, the `ease` of a camera or parameter key, the `cut` of a marker key. Removed options follow the same
 rule (`landmarkTitles`, `contours` and `camera.focalMm` simply go, a file that had a focal length other than 26 mm opens with the message
 `project.doc.focalRemoved`; a removed imagery source opens in its successor).
 
@@ -116,7 +117,11 @@ complete it in its `SETTING_UPGRADES` function (see the recipe "Add a setting, e
 [developer handbook](handbook/index.html)). A new version is for a change that older files cannot answer with a default:
 a key renamed or removed, a unit changed, a meaning changed.
 
-Then, in the same pull request:
+A new choice in an existing list needs none either, since every older file stays valid: the stop camera `sommet` and its
+`turnDeg` were added this way. The other direction is not promised: a version that does not know the choice finds the film
+invalid, and opens the project with the default film and the usual warning.
+
+Then, for a new version, in the same pull request:
 
 1. **Bump** `PROJECT_VERSION` in `src/project/document.ts`.
 2. **Write the migration** `MIGRATIONS[n - 1]` from version n - 1 to n, a pure function of the raw document, with a

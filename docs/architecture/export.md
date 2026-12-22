@@ -123,9 +123,9 @@ The video export (encoders, render queue, quality) and the poster.
   overrides it for every codec (`targetBitrate`, still bounded by the device cap); `codec` 'auto' (H.264 › HEVC › VP9 ›
   VP8) or 'avc' / 'hevc' / 'vp9' (only those the device encodes are offered: `encodableCodecs`); key frame interval
   0.5 / 1 / 2 / 5 / 10 s; audio 96–320 kbit/s; passed to the encoder as `request.encoding` (`videoEncoding`). The Vidéo
-  panel groups them in « Format », « Encodage » and « Rendu ». formats 16:9, 9:16, 1:1, 4:5, 21:9 × short side 720p, 1080p, 1440p, 4K
+  panel groups them in « Image », « Encodage » and « Rendu ». formats 16:9, 9:16, 1:1, 4:5, 21:9 × short side 720p, 1080p, 1440p, 4K
   (`videoSize`); 24 / 30 / 60 fps.
-  **Platform presets** (`PLATFORM_PRESETS`, chips above « Format »): YouTube 4K (16:9, 4K, 30 i/s, H.264, 40 Mbit/s), YouTube HD
+  **Platform presets** (`PLATFORM_PRESETS`, chips of « Image »): YouTube 4K (16:9, 4K, 30 i/s, H.264, 40 Mbit/s), YouTube HD
   (1080p, 12), Reels / TikTok / Shorts (9:16, 1080p, 10), Instagram / Facebook (4:5, 1080p, 8) and square (1:1, 8): one click sets
   aspect, resolution, fps, `codec: 'avc'` and a bitrate by hand (`withPlatformPreset`, one undo step; the quality, key frames, sound
   and name stay; `platformPresetOf` lights the chip the settings match exactly), and `margins: true`.
@@ -198,6 +198,17 @@ The video export (encoders, render queue, quality) and the poster.
   from the quality, nothing kept to resume, name `<trace> brouillon`. The `draft` flag also makes the clouds take the
   tier's quality even when chosen by hand (`CloudsLayer`) and one render per frame (`ExportController`); a draft is not
   in the render history nor in `secondsPerMegapixel`, and the user's settings are never changed.
+- **Extract** (« Étendue » at the top of the drawer, shared by "Vidéo" and "Plusieurs formats": "Film entier" or "Zone
+  de lecture", the work area of the timeline, `film/workArea.ts`). The choice is `exportWorkArea` in the app store,
+  false again as soon as the area is removed; "Exporter l'extrait" of the timeline (its bar and "Options du film") sets it and opens the drawer on "Vidéo"
+  (`askExportZone`).
+  `filmExtent(extract)` (`schedule.ts`) gives the request its `window` (the in and out points, film seconds) and no
+  hold, so `buildFrameTimes` keeps only the frames inside; the one video, the batch (`BatchContext.film`) and the render
+  queue (`QueueItem.extract`, kept with the item since the work area is not in the project) all go through it. The
+  soundtrack is mixed from the start of the film and its part before the first frame is dropped (`filmSoundtrack`,
+  `skipS`), so music, fades and ducking fall where they do in the whole film. Nothing is kept to resume; name
+  `<trace> extrait`. "Un film par trace" always makes whole films (each track has its own length); the still image and
+  the poster are not concerned.
 - **Batch rendering** (`src/export/batch.ts`, "Plusieurs formats" mode of the drawer): `buildBatchJobs(selection, still
   image format)` gives the checked films (format × resolution, in the order of `VIDEO_ASPECTS` then `VIDEO_RESOLUTIONS`,
   keys `16:9@1080p`), then the still image (playback position, PNG, in the "Vidéo" mode format) and the poster (its

@@ -17,7 +17,9 @@ import { getMediaBitmaps, mediaToLoad, useMediaStore } from '../film/media'
 import { createExportVideos } from '../film/video'
 import type { ExportVideos } from '../film/video'
 import { useRegionStore } from '../osm/region'
+import { useSkylineStore } from '../osm/skyline'
 import { leadMarkerColors } from '../scene/markerSprite'
+import { hasOsmBoundaries } from '../osm/boundaries'
 import { hasOsmLandmarks, useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { useAppStore } from '../state/store'
 import { useWeatherStore, weatherShown, type StageWeather } from '../weather/store'
@@ -109,14 +111,24 @@ export function currentCreditSources(): CreditSources {
   const water = useWaterStore.getState().polygons > 0
   const forests = useForestStore.getState().polygons > 0
   const glaciers = useGlacierStore.getState().polygons > 0
+  const boundaries = hasOsmBoundaries(settings.boundaries)
   return {
     terrainSourceId: settings.terrainSourceId,
     imagerySourceId: settings.imagerySourceId,
     weather: weatherShown(useWeatherStore.getState()),
-    landmarks: hasOsmLandmarks(useLandmarkStore.getState().landmarks) || water || forests || glaciers || useRegionStore.getState().region !== null,
+    landmarks:
+      hasOsmLandmarks(useLandmarkStore.getState().landmarks) ||
+      water ||
+      forests ||
+      glaciers ||
+      boundaries ||
+      useRegionStore.getState().region !== null ||
+      useSkylineStore.getState().osm,
+    ignSummits: useSkylineStore.getState().ign,
     water,
     forests,
     glaciers,
+    boundaries,
     models: modelCreditsInUse(settings.marker, useAppStore.getState().tracks).map((credit) => ({ ...credit, required: needsAttribution(credit) })),
     globe: usesGlobe(settings.film),
   }

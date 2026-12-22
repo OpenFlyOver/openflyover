@@ -252,16 +252,20 @@ describe('Timeline', () => {
     const lanes = () => Array.from(host.querySelectorAll('[data-testid="timeline-lane"]')).map((l) => l.getAttribute('aria-label'))
     const groups = () => Array.from(host.querySelectorAll('[data-testid="timeline-heads"] [role="group"]')).map((g) => g.getAttribute('aria-label'))
     expect(lanes()).toEqual(['Plans', 'Vitesse', 'Textes', 'Médias', 'Musique'])
-    // the camera keys have their ◀ ◇ ▶ in their lane header, with the name they had in the bar; the speed ones once « Vitesse » holds something
-    expect(groups()).toEqual(['Images clés'])
+    // the camera keys have their ◀ ◇ ▶ in their lane header, with the name they had in the bar; the empty « Vitesse » has its ◇ alone
+    expect(groups()).toEqual(['Images clés', 'Images clés : Vitesse'])
     const names = (label: string) => Array.from(host.querySelectorAll(`[role="group"][aria-label="${label}"] button`)).map((b) => b.getAttribute('aria-label'))
     expect(names('Images clés')).toEqual(['Image clé précédente', 'Ajouter une image clé', 'Image clé suivante'])
+    expect(names('Images clés : Vitesse')).toEqual(['Vitesse : ajouter une image clé'])
     expect(host.querySelector('[data-testid="timeline-bar"] [aria-label="Ajouter un réglage"]')).toBeNull()
     expect(host.querySelector('[data-testid="timeline-bar"] [aria-label="Ajouter un changement de marqueur"]')).toBeNull()
 
-    // a speed key stays on the « Vitesse » lane, which then has its keys group
+    // a speed key stays on the « Vitesse » lane, which then has its whole keys group
     await act(async () => addParamKeyHere('speed'))
     expect(groups()).toEqual(['Images clés', 'Images clés : Vitesse'])
+    // ◀ and ▶ of a lane with keys stay in sight with a mouse (`lane-keys`); a lane without any shows them on hover
+    const marked = (label: string) => host.querySelector(`[data-testid="timeline-heads"] [role="group"][aria-label="${label}"]`)!.hasAttribute('data-has-keys')
+    expect([marked('Images clés'), marked('Images clés : Vitesse')]).toEqual([false, true])
     expect(useAppStore.getState().settings.film.paramKeys).toMatchObject([{ param: 'speed', value: 1 }])
     expect(lanes()).toEqual(['Plans', 'Vitesse', 'Textes', 'Médias', 'Musique'])
     expect(host.querySelectorAll('[role="group"][aria-label="Vitesse"]  [data-testid="timeline-key"]')).toHaveLength(1)
@@ -330,7 +334,7 @@ describe('Timeline', () => {
     expect(keys()[0].color).toBeUndefined()
     expect(keys()[0].size).toBeUndefined()
     expect(await colour()).toBe('#ffffff')
-    expect(host.textContent).toContain('Restent ceux du panneau : étiquette (aucune), tige (non)')
+    expect(host.textContent).toContain('Restent ceux du panneau : texte (aucun), tige (non)')
     expect(button('Reprendre l’aspect de l’onglet Trace').disabled).toBe(true)
 
     // « Celle de la trace » stores '' (the track's colour), the reset goes back to the panel's values
@@ -441,6 +445,29 @@ describe('Timeline', () => {
       expect(useAppStore.getState().settings.film.autoStopsPlaces).toBeUndefined()
       await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, autoStops: false }))
       expect(box('Aussi aux lieux traversés').disabled).toBe(true)
+      // the reset of the whole film is a named button, only while there is something to reset
+      const reset = () => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Remettre tout le film à zéro')
+      expect(reset()).toBeUndefined()
+      await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, stops: [{ id: 'stop-1', atM: 500, durationS: 3, camera: 'fixe' }] }))
+      await act(async () => reset()!.click())
+      expect(useAppStore.getState().settings.film.stops).toEqual([])
+      act(() => root.unmount())
+    })
+
+    it('« Arrêts automatiques » replaces the stops made by hand and says so, with « Annuler » while nothing else has changed', async () => {
+      const { host, root } = await setup()
+      const film = { ...DEFAULT_FILM, autoStops: false, stops: [{ id: 's', atM: 500, durationS: 4, camera: 'fixe' as const }] }
+      await act(async () => useAppStore.getState().setSetting('film', film))
+      getSettingsHistory().clear()
+      await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Options du film"]')!.click())
+      const box = [...document.querySelectorAll('label')].find((l) => l.textContent?.trim() === 'Arrêts automatiques')!.querySelector('input')!
+      await act(async () => box.click())
+      expect(useAppStore.getState().settings.film.stops).toEqual([])
+      const toast = useToastStore.getState().toasts.at(-1)!
+      expect(toast.text).toBe('1 arrêt fait à la main remplacé par les arrêts automatiques.')
+      expect(toast.action?.label).toBe('Annuler')
+      await act(async () => toast.action!.run())
+      expect(useAppStore.getState().settings.film).toEqual(film)
       act(() => root.unmount())
     })
 
@@ -1109,6 +1136,29 @@ describe('Timeline — several keys at once', () => {
     return { host, root, keys, content, pointer, fire, film, ids: [camera.id, param.id, marker.id], original: marker.film }
   }
 
+  it('a held key is a square, and the name of a key says its type unless it is the default one', async () => {
+    const { root, keys, film } = await setup()
+    const looks = () => keys().map((k) => k.classList.contains('rotate-45'))
+    expect(looks()).toEqual([true, true, false])
+    for (const k of keys()) expect(`${k.title}${k.getAttribute('aria-label')}`).not.toContain('·')
+    const { cameraKeys, paramKeys, markerKeys } = film()
+    await act(async () =>
+      useAppStore.getState().setSetting('film', {
+        ...film(),
+        cameraKeys: [{ ...cameraKeys[0], ease: 'fixe' }],
+        paramKeys: [{ ...paramKeys[0], ease: 'reguliere' }],
+        markerKeys: [{ ...markerKeys[0], cut: true }],
+      }),
+    )
+    expect(looks()).toEqual([false, true, false])
+    keys().forEach((k, i) => {
+      const type = ['· Maintien', '· Linéaire', '· Coupe franche'][i]
+      expect(k.title).toContain(type)
+      expect(k.getAttribute('aria-label')).toContain(type)
+    })
+    act(() => root.unmount())
+  })
+
   it('a Ctrl + drag rectangle on the background selects the keys it touches, Delete removes them in one undo step', async () => {
     const { root, keys, content, pointer, fire, film, ids, original, host } = await setup()
     const ctrl = { ctrlKey: true }
@@ -1197,8 +1247,8 @@ describe('Timeline — several keys at once', () => {
   })
 })
 
-describe('Timeline turned from landscape to portrait', () => {
-  it('shows its lanes once centred, even folded to a strip in landscape', async () => {
+describe('Timeline of a phone that is turned', () => {
+  it('shows its lanes once centred, and starts as a strip each time it is on its side', async () => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
     globalThis.ResizeObserver ??= class {
       observe() {}
@@ -1224,6 +1274,13 @@ describe('Timeline turned from landscape to portrait', () => {
     await act(async () => root.render(<Timeline centred />))
     expect(host.querySelector('[data-testid="timeline"]')!.hasAttribute('data-folded')).toBe(false)
     expect(host.querySelector('[data-testid="timeline-scroller"]')).not.toBeNull()
+    // unfolded in landscape, then turned upright and back: a strip again
+    await act(async () => root.render(<Timeline />))
+    await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Déplier les pistes"]')!.click())
+    expect(host.querySelector('[data-testid="timeline"]')!.hasAttribute('data-folded')).toBe(false)
+    await act(async () => root.render(<Timeline centred />))
+    await act(async () => root.render(<Timeline />))
+    expect(host.querySelector('[data-testid="timeline"]')!.hasAttribute('data-folded')).toBe(true)
     window.matchMedia = matchMedia
     act(() => root.unmount())
   })
@@ -1252,6 +1309,93 @@ describe('Inspector of a marker key with a 3D model', () => {
     await act(async () => {
       setFilmSelection(null)
       setSetting('marker', settings.marker)
+      setSetting('film', settings.film)
+    })
+  })
+})
+
+describe('Inspector of a marker keyframe', () => {
+  it('« Transition »: a cross-fade, not written, or a cut', async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    const segments = [{ points: [6.8, 6.81, 6.82].map((lon, i) => ({ lon, lat: 45.9, ele: 1000 + i * 10 })) }]
+    useAppStore.setState({ tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments })] })
+    const { settings, setSetting, setFilmSelection } = useAppStore.getState()
+    const added = addMarkerKey(DEFAULT_FILM, 100, { kind: 'boule', figure: 'auto' })
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => {
+      setSetting('film', added.film)
+      setFilmSelection(added.id)
+    })
+    await act(async () => root.render(<FilmInspector />))
+    expect(host.textContent).toContain('Image clé : Marqueur')
+    const pick = (value: string) => act(async () => host.querySelector<HTMLInputElement>(`input[type="radio"][value="${value}"]`)!.click())
+    const cut = () => useAppStore.getState().settings.film.markerKeys[0].cut
+    await pick('cut')
+    expect(cut()).toBe(true)
+    expect(host.textContent).toContain('L’aspect change d’un coup')
+    await pick('fade')
+    expect(cut()).toBeUndefined()
+    act(() => root.unmount())
+    await act(async () => {
+      setFilmSelection(null)
+      setSetting('film', settings.film)
+    })
+  })
+})
+
+describe('Inspector of a camera or parameter keyframe', () => {
+  it('« Interpolation » off on the last key, with the reason; the default choice is not written', async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    const segments = [{ points: [6.8, 6.81, 6.82].map((lon, i) => ({ lon, lat: 45.9, ele: 1000 + i * 10 })) }]
+    useAppStore.setState({ tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments })] })
+    const { settings, setSetting, setFilmSelection } = useAppStore.getState()
+    const key = (id: string, atM: number) => ({ id, atM, distance: 1, pitchDeg: 30, headingOffsetDeg: 0 })
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => {
+      setSetting('film', { ...DEFAULT_FILM, cameraKeys: [key('camera-1', 200), key('camera-2', 900)] })
+      setFilmSelection('camera-1')
+    })
+    await act(async () => root.render(<FilmInspector />))
+    const choice = () => host.querySelector<HTMLElement>('[id$="-ease"]')
+    expect(choice()?.textContent).toContain('Lissage')
+    const eases = () => useAppStore.getState().settings.film.cameraKeys.map((k) => k.ease)
+    const pick = async (label: string) => {
+      await act(async () => choice()!.click())
+      await act(async () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent?.startsWith(label))!.click())
+    }
+    const hint = () => host.querySelector('[id$="-ease-hint"]')!.textContent
+    const disabled = () => choice()!.matches(':disabled, [data-disabled]') || choice()!.querySelector(':disabled') !== null
+    expect(disabled()).toBe(false)
+    await pick('Linéaire')
+    expect(hint()).toContain('vitesse constante')
+    expect(eases()).toEqual(['reguliere', undefined])
+    await pick('Lissage')
+    expect(eases()).toEqual([undefined, undefined])
+    // the last key leads to no other one
+    await act(async () => setFilmSelection('camera-2'))
+    expect(disabled()).toBe(true)
+    expect(hint()).toContain('Dernière image clé')
+    // a parameter key: the same choice, up to the last key of its own parameter
+    const paramKeys = [
+      { id: 'param-1', atM: 200, param: 'exposure' as const, value: 0 },
+      { id: 'param-2', atM: 600, param: 'exposure' as const, value: 1 },
+      { id: 'param-3', atM: 900, param: 'warmth' as const, value: 0 },
+    ]
+    await act(async () => {
+      setSetting('film', { ...DEFAULT_FILM, paramKeys })
+      setFilmSelection('param-1')
+    })
+    await pick('Maintien')
+    expect(useAppStore.getState().settings.film.paramKeys.map((k) => k.ease)).toEqual(['fixe', undefined, undefined])
+    await pick('Lissage')
+    expect(useAppStore.getState().settings.film.paramKeys[0].ease).toBeUndefined()
+    await act(async () => setFilmSelection('param-2'))
+    expect(disabled()).toBe(true)
+    act(() => root.unmount())
+    await act(async () => {
+      setFilmSelection(null)
       setSetting('film', settings.film)
     })
   })

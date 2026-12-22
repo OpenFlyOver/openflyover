@@ -1,4 +1,5 @@
 import { t, useT } from '../i18n'
+import { tRich } from '../i18n/rich'
 import { playsBilan } from '../flyover/sequence'
 import { VIDEO_ASPECTS } from '../export/schedule'
 import { KM_MARKER_STEPS, LABEL_RANGE_KM, LABEL_SIZE_RANGE, portraitLabelBoost } from '../scene/labelModel'
@@ -116,9 +117,7 @@ export function LabelSection() {
       <LabelSettings />
       <LabelColors overlay={overlay} onChange={(next) => setSetting('overlay', next)} />
       <p className="type-hint">{t('overlay.panel.labels3dHint')}</p>
-      <p className="type-hint">
-        {t('overlay.panel.labels3dWhich')} <SectionLink title="landmarks.title" />
-      </p>
+      <p className="type-hint">{tRich('overlay.panel.labels3dWhich', { link: <SectionLink title="landmarks.title" /> })}</p>
       <PanelKeys target={{ kind: 'param', param: 'labels' }} />
     </PanelSection>
   )

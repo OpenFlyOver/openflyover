@@ -4,6 +4,7 @@ import type { StatsOverride, Track } from '../core/types'
 import { useBatchStore } from '../export/batch'
 import { isExportBusy, useExportStore } from '../export/store'
 import { t, useT } from '../i18n'
+import { tRich } from '../i18n/rich'
 import { RACE_CAMERA_LABELS, RACE_CAMERAS, RACE_SYNC_LABELS, RACE_SYNC_MODES, raceAt, rankRacers, syncNeedsTime } from '../flyover/race'
 import type { Race, RaceCamera, RaceSettings, RaceSync, Racer } from '../flyover/race'
 import { buildTrackPath } from '../flyover/path'
@@ -56,6 +57,7 @@ import { DrawRouteDialog } from './DrawRouteDialog'
 import { StravaDialog } from './StravaImport'
 import { TrackToolsButton } from './TrackTools'
 import { Button, ColorField, DateField, Menu, Radio, RadioGroup, Select, Slider, Switch, TextField, TimeField, Tip } from './primitives'
+import { useCoarsePointer } from './primitives/coarse'
 
 /** Progress steps the leaderboard follows: a few renders per second of its own rows, not one per frame. */
 const PROGRESS_STEPS = 1000
@@ -161,6 +163,7 @@ function withMultiMode(race: RaceSettings, mode: MultiMode): RaceSettings {
  */
 function StageDefaults() {
   const t = useT()
+  const touch = useCoarsePointer()
   const film = useAppStore((s) => s.settings.film)
   const sequence = useFilmSequence()
   const { kind, holdS, night, recap, card } = junctionDefaultOf(film)
@@ -180,7 +183,7 @@ function StageDefaults() {
       />
       {night && (
         <p className="type-hint">
-          {t('track.stages.nightInfo', { pause: formatSecondsShort(nightPauseS(film.nights)) })} <SectionLink title="light.nights.title" />
+          {tRich('track.stages.nightInfo', { pause: formatSecondsShort(nightPauseS(film.nights)), link: <SectionLink title="light.nights.title" /> })}
         </p>
       )}
       {ownTransitions > 0 && (
@@ -192,11 +195,7 @@ function StageDefaults() {
       <Switch checked={card} onChange={(on) => editFilm((f) => ({ film: withDefaultCard(f, on) }))}>
         {t('track.stageCard')}
       </Switch>
-      {card && titleShown && (
-        <p className="type-hint">
-          {t('track.stages.firstCard')} <SectionLink title="overlay.panel.titles" />
-        </p>
-      )}
+      {card && titleShown && <p className="type-hint">{tRich('track.stages.firstCard', { link: <SectionLink title="overlay.panel.titles" /> })}</p>}
       {card && <StageCardFields card={commonCardOf(film)} onChange={(patch) => editFilm((f) => ({ film: withCardSettings(f, patch) }), { step: false })} />}
       {ownCards > 0 && (
         <>
@@ -204,7 +203,7 @@ function StageDefaults() {
           <Button onClick={() => editFilm((f) => ({ film: withAllCardsCommon(f) }))}>{t('track.stages.resetCards')}</Button>
         </>
       )}
-      <p className="type-hint">{t('track.stageHint')}</p>
+      <p className="type-hint">{t(touch ? 'track.stageHintTouch' : 'track.stageHint')}</p>
     </>
   )
 }
@@ -259,7 +258,7 @@ function RacePanel({ tracks }: { tracks: readonly Track[] }) {
   const camera = settings.camera ?? 'premiere'
 
   return (
-    <div className="mt-3 flex flex-col gap-3 border-t border-edge pt-3" role="group" aria-labelledby={`${id}-title`}>
+    <div className="mt-3 flex flex-col gap-3 border-t border-edge pt-3" role="group" aria-labelledby={`${id}-title`} data-panel-section={t('track.race.title')}>
       <h3 id={`${id}-title`} className="panel-title">
         {t('track.race.title')}
       </h3>
@@ -319,9 +318,7 @@ function RacePanel({ tracks }: { tracks: readonly Track[] }) {
             <p className="type-hint">{t('track.race.cameraOnHint')}</p>
           </div>
           {/* the leaderboard of the film is set in Habillage › Compteurs, its one place */}
-          <p className="type-hint">
-            {t('track.race.boardWhere')} <SectionLink title="overlay.panel.counters" />
-          </p>
+          <p className="type-hint">{tRich('track.race.boardWhere', { link: <SectionLink title="overlay.panel.counters" /> })}</p>
           <RaceBoard race={race} tracks={tracks} />
           <p className="type-hint">{t('track.race.gap')}</p>
         </>
@@ -712,9 +709,9 @@ const CARD =
   'data-[lifted]:z-2 data-[lifted]:cursor-grabbing data-[lifted]:shadow-pop ' +
   'data-[drop=after]:after:absolute data-[drop=after]:after:inset-x-0 data-[drop=after]:after:-bottom-1.5 data-[drop=after]:after:h-[3px] data-[drop=after]:after:rounded-[2px] data-[drop=after]:after:bg-brand ' +
   'data-[drop=before]:before:absolute data-[drop=before]:before:inset-x-0 data-[drop=before]:before:-top-1.5 data-[drop=before]:before:h-[3px] data-[drop=before]:before:rounded-[2px] data-[drop=before]:before:bg-brand'
-/** The handle: the only part of a card that does not scroll the panel under a finger. */
+/** The handle: the only part of a card that does not scroll the panel under a finger; above the touch area of the colour dot next to it. */
 const HANDLE =
-  'absolute inset-y-0 left-0 grid w-7 cursor-grab touch-none place-items-center rounded-l-md p-0 text-text-2 select-none [-webkit-touch-callout:none] ' +
+  'absolute inset-y-0 left-0 z-1 grid w-7 cursor-grab touch-none place-items-center rounded-l-md p-0 text-text-2 select-none [-webkit-touch-callout:none] ' +
   'group-data-[lifted]:cursor-grabbing disabled:cursor-not-allowed'
 const CARD_BUTTON = 'row-span-2 row-start-1 size-7 min-w-7 text-text-2 enabled:hover:text-text-1 enabled:[--button-bg-hover:var(--line)] touch:size-11'
 

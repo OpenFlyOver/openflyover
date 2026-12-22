@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { isExportBusy, useExportStore } from '../export/store'
 import { useT } from '../i18n'
 import { retryRegion, useRegionStore } from '../osm/region'
+import { hasOsmBoundaries } from '../osm/boundaries'
+import { skylineError, useSkylineStore } from '../osm/skyline'
 import { hasOsmLandmarks, useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { useForestStatusStore } from '../scene/forestStatus'
 import { useGlacierStatusStore } from '../scene/glacierStatus'
@@ -21,11 +23,11 @@ import { DEFAULT_PREFERENCES } from './shell'
  * into « … »; narrower than 420 px (a phone upright) the progress keeps its figure, the fetches their icon, and the credits fold into « © ».
  */
 const BAR =
-  '@container/status chrome-focus flex min-w-0 items-center gap-3 border-t border-ink-soft bg-chrome pr-2 pl-3 text-caption whitespace-nowrap text-glacier tabular-nums phone-any:pb-[env(safe-area-inset-bottom)] phone-any:text-[12px] phone:has-[p:not([hidden])]:h-[calc(var(--statusbar-h)+env(safe-area-inset-bottom))]'
+  '@container/status chrome-focus flex min-w-0 items-center gap-3 border-t border-ink-soft bg-chrome pr-2 pl-3 text-caption whitespace-nowrap text-glacier tabular-nums phone-any:pb-[env(safe-area-inset-bottom)] phone-any:text-[12px] phone:has-[p:not([hidden])]:h-[calc(var(--statusbar-h)+env(safe-area-inset-bottom))] phone:has-[button]:min-h-[calc(44px+env(safe-area-inset-bottom))]'
 /** The spinner: a ring with its light-accent arc. */
 const SPINNER = 'spin-fast size-2.5 flex-none rounded-full border-2 border-ink-soft border-t-accent-light'
-/** A text-sized control with a 44 px touch area: the strip is 24 px high, the area spills over it (invisible). */
-const TOUCH_AREA = 'relative cursor-pointer before:absolute before:-inset-x-2 before:-inset-y-2.5'
+/** « 1 échec · Réessayer »: a text, 44 px high under a finger; the strip of a phone upright (24 px) grows with it. */
+const RETRY = 'hidden h-[44px] cursor-pointer text-amber-light underline @max-[420px]/status:inline'
 const CREDIT_LINK = 'text-inherit underline hover:text-white'
 
 /** Asks the failed fetches again now. */
@@ -96,7 +98,12 @@ function FetchChips() {
   const waterStatus = useWaterStatusStore((s) => s.status)
   const glacierStatus = useGlacierStatusStore((s) => s.status)
   const weather = fetchChip('weather', weatherStatus, weatherMessage)
-  const landmarks = fetchChip('landmarks', landmarksStatus, landmarksMessage)
+  // the distant summits of a « Vue du sommet » are landmarks too: the chip says what is left to load or failed of either
+  const skylineStatus = useSkylineStore((s) => s.status)
+  const landmarks =
+    landmarksStatus !== 'loading' && landmarksStatus !== 'error' && (skylineStatus === 'loading' || skylineStatus === 'error')
+      ? fetchChip('landmarks', skylineStatus, skylineError())
+      : fetchChip('landmarks', landmarksStatus, landmarksMessage)
   const region = fetchChip('region', regionStatus)
   const forestStatus = useForestStatusStore((s) => s.status)
   const water = fetchChip('water', waterStatus)
@@ -155,7 +162,7 @@ function FetchChips() {
             </span>
           </Tip>
           {/* a phone upright: the count and the way out, one tap */}
-          <button type="button" className={`${TOUCH_AREA} hidden text-amber-light underline @max-[420px]/status:inline`} onClick={retryNow} title={failedTips}>
+          <button type="button" className={RETRY} onClick={retryNow} title={failedTips}>
             {t('status.failedRetry', { count: failed.length })}
             <span className="sr-only">{t('status.chipSr', { tip: failedTips })}</span>
           </button>
@@ -171,12 +178,26 @@ export function useCreditSources() {
   const imagerySourceId = useAppStore((s) => s.settings.imagerySourceId)
   const weather = useWeatherStore(weatherShown)
   const landmarks = useLandmarkStore((s) => hasOsmLandmarks(s.landmarks))
-  // OpenStreetMap is credited for the water, the forests and the highlighted region as well as for the landmarks
+  // OpenStreetMap is credited for the water, the forests, the boundaries and the highlighted region as well as for the landmarks
   const water = useWaterStore((s) => s.polygons > 0)
   const forests = useForestStore((s) => s.polygons > 0)
   const glaciers = useGlacierStore((s) => s.polygons > 0)
+  const boundaries = useAppStore((s) => hasOsmBoundaries(s.settings.boundaries))
   const region = useRegionStore((s) => s.region !== null)
-  return { terrainSourceId, imagerySourceId, weather, landmarks, water, forests, glaciers, osm: landmarks || water || forests || glaciers || region }
+  const skyline = useSkylineStore((s) => s.osm)
+  const ignSummits = useSkylineStore((s) => s.ign)
+  return {
+    terrainSourceId,
+    imagerySourceId,
+    weather,
+    landmarks,
+    water,
+    forests,
+    glaciers,
+    boundaries,
+    ignSummits,
+    osm: landmarks || water || forests || glaciers || boundaries || region || skyline,
+  }
 }
 
 /**
@@ -191,8 +212,8 @@ export function StatusBar() {
   const t = useT()
   const map = useMapStatus()
   const loading = useAppStore((s) => s.loading)
-  const { terrainSourceId, imagerySourceId, weather, osm } = useCreditSources()
-  const short = compactCredits({ terrainSourceId, imagerySourceId, weather, osm })
+  const { terrainSourceId, imagerySourceId, weather, osm, ignSummits } = useCreditSources()
+  const short = compactCredits({ terrainSourceId, imagerySourceId, weather, osm, ignSummits })
 
   return (
     <footer className={BAR}>

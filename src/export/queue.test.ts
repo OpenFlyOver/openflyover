@@ -57,6 +57,10 @@ describe('stored form', () => {
   it('keeps the items and their snapshot', () => {
     const items = [item('a'), item('b', { status: 'done', snapshot: null, files: ['b.mp4'] }), item('c', { status: 'error', snapshot: null, error: 'boum' })]
     expect(parseQueue(serialiseQueue(items))).toEqual(items)
+    // an extract is kept with its item (the work area is not in the project); a broken one is dropped
+    const cut = [item('c', { extract: { fromS: 20, toS: 35 } })]
+    expect(parseQueue(serialiseQueue(cut))).toEqual(cut)
+    expect(parseQueue(serialiseQueue([item('d', { extract: { fromS: 9, toS: 3 } })]))[0].extract).toBeUndefined()
   })
 
   it('brings an item that was running back to « en attente », interrupted', () => {

@@ -3,6 +3,8 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Button } from './Button'
+import { Popover } from './Popover'
 import { Toast } from './Toast'
 import type { ToastMessage } from './Toast'
 
@@ -37,6 +39,28 @@ const render = (toasts: ToastMessage[], onClose: (id: number) => void = () => {}
   act(async () => root.render(<Toast toasts={toasts} onClose={onClose} max={4} label="Messages" closeLabel="Fermer le message" closeTip="Fermer" />))
 const items = () => [...document.querySelectorAll<HTMLElement>('[data-testid="toast"]:not([data-exiting="true"])')]
 const wait = (ms: number) => act(async () => void vi.advanceTimersByTime(ms))
+
+describe('Toast over an open sheet', () => {
+  it('is not made inert with the page: its button works while the sheet is open', async () => {
+    const run = vi.fn()
+    const screen = (toasts: ToastMessage[]) => (
+      <main>
+        <Popover label="Options" trigger={<Button>Options</Button>}>
+          contenu
+        </Popover>
+        <Toast toasts={toasts} onClose={() => {}} max={4} label="Messages" closeLabel="Fermer le message" closeTip="Fermer" />
+      </main>
+    )
+    await act(async () => root.render(screen([])))
+    await act(async () => host.querySelector('button')!.click())
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    await act(async () => root.render(screen([msg(1, { action: { label: 'Annuler', run } })])))
+    expect(items()[0].closest('[inert], [aria-hidden="true"]')).toBeNull()
+    await act(async () => items()[0].querySelector('button')!.click())
+    expect(run).toHaveBeenCalledOnce()
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+  })
+})
 
 describe('Toast', () => {
   it('keeps one live region and shows each message in it, an error as an alert', async () => {
