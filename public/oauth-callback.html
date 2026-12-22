@@ -11,27 +11,31 @@
       // Redirect of a connection (Strava…) opened by OpenFlyover in a popup: hand the query (?state=…&code=… or
       // ?error=…) to the OpenFlyover window (src/platform/oauthRedirect.ts), keep the single-use code out of the
       // history, then close. A window the browser will not let a script close says so instead.
-      // The two messages follow the language chosen in the application (same origin), else the browser's.
-      let english = /^en\b/i.test(navigator.language)
+      // The two messages follow the language chosen in the application (same origin), else the browser's, else French.
+      const MESSAGES = {
+        fr: ['Connexion en cours…', 'Connexion transmise à OpenFlyover : vous pouvez fermer cette fenêtre.'],
+        en: ['Connecting…', 'Connection passed on to OpenFlyover: you can close this window.'],
+        es: ['Conectando…', 'Conexión transmitida a OpenFlyover: puede cerrar esta ventana.'],
+        it: ['Connessione in corso…', 'Connessione trasmessa a OpenFlyover: puoi chiudere questa finestra.'],
+        de: ['Verbindung wird hergestellt…', 'Verbindung an OpenFlyover übergeben: Sie können dieses Fenster schließen.'],
+      }
+      let language = navigator.language.slice(0, 2).toLowerCase()
       try {
         const stored = JSON.parse(localStorage.getItem('openflyover.preferences.v1') || 'null')
-        if (stored && (stored.language === 'en' || stored.language === 'fr')) english = stored.language === 'en'
+        if (stored && MESSAGES[stored.language]) language = stored.language
       } catch {
         // storage unavailable: the browser's language
       }
+      const [connecting, passedOn] = MESSAGES[language] || MESSAGES.fr
       const message = document.getElementById('message')
-      if (english) {
-        document.documentElement.lang = 'en'
-        message.textContent = 'Connecting…'
-      }
+      document.documentElement.lang = MESSAGES[language] ? language : 'fr'
+      message.textContent = connecting
       const channel = new BroadcastChannel('openflyover-oauth')
       channel.postMessage(location.search)
       channel.close()
       history.replaceState(null, '', location.pathname)
       window.close()
-      message.textContent = english
-        ? 'Connection passed on to OpenFlyover: you can close this window.'
-        : 'Connexion transmise à OpenFlyover : vous pouvez fermer cette fenêtre.'
+      message.textContent = passedOn
     </script>
   </body>
 </html>

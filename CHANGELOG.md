@@ -9,6 +9,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   small archive could fill the memory of the device before it was refused.
 - **« Survol · 12,6 km » can be read on the timeline in the light theme**: the label of the flight bar was nearly black
   on the dark timeline.
+- **The window of the Strava connection speaks the language of the app**: Spanish, Italian and German besides French
+  and English.
 
 ## 1.4.0 (December 2026)
 
