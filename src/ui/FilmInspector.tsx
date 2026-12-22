@@ -56,6 +56,7 @@ import {
   START_HEIGHT_LABELS,
   PANORAMA_STOP_S,
   STOP_CAMERAS,
+  SUMMIT_STOP_S,
   STOP_CAMERA_LABELS,
   STOP_DURATION_RANGE,
   STOP_TILT_RANGE,
@@ -397,6 +398,9 @@ const STOP_CAMERA_HINTS: Record<StopCamera, string> = {
   },
   get panorama() {
     return t('inspector.holdCamera.panorama')
+  },
+  get sommet() {
+    return t('inspector.holdCamera.sommet')
   },
 }
 const LAYOUT_LABELS: Record<MediaLayout, string> = {
@@ -777,8 +781,11 @@ export function FilmInspector() {
                     value: camera,
                     label: STOP_CAMERA_LABELS[camera],
                   }))}
-                  // a full turn needs time: a shorter stop is lengthened to `PANORAMA_STOP_S`
-                  onChange={(camera) => set(camera === 'panorama' && stop.durationS < PANORAMA_STOP_S ? { camera, durationS: PANORAMA_STOP_S } : { camera })}
+                  // a full turn needs time: a shorter stop is lengthened to `PANORAMA_STOP_S` or `SUMMIT_STOP_S`
+                  onChange={(camera) => {
+                    const neededS = camera === 'panorama' ? PANORAMA_STOP_S : camera === 'sommet' ? SUMMIT_STOP_S : 0
+                    set(stop.durationS < neededS ? { camera, durationS: neededS } : { camera })
+                  }}
                 />
                 <p id={`${id}-camera-hint`} className={HINT}>
                   {STOP_CAMERA_HINTS[stop.camera]}

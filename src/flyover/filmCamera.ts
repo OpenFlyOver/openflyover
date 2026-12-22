@@ -1,7 +1,7 @@
 /**
  * Camera of the film: the flight camera (`computeCameraView`) during the flight, with the framing of the camera
  * keys (`keyedCamera`), an overview of the whole track for the opening and closing shots, the camera of each stop
- * ('orbite', 'large', 'fixe', 'panorama'). A pure function of the film time, the progress, the settings and the terrain sampler,
+ * ('orbite', 'large', 'fixe', 'panorama', 'sommet'). A pure function of the film time, the progress, the settings and the terrain sampler,
  * like the flight camera: the export renders any frame alone. Shots and transitions: docs/architecture/film.md "Film and timeline".
  *
  * Overview: target = centre of the track's box, distance = OVERVIEW_DISTANCE_FACTOR x box diagonal (more for a frame
@@ -212,6 +212,49 @@ export function stopHoldWeight(localS: number, lengthS: number): number {
   return smootherstep(clamp(Math.min(localS, lengthS - localS) / (lengthS * 0.2), 0, 1))
 }
 
+/** 'sommet' stop: height of the eyes over the ground (metres), pitch of the look around (degrees), length of the way there and of the way back (seconds). */
+export const SUMMIT_EYE_M = 1.7
+export const SUMMIT_PITCH_DEG = -3
+export const SUMMIT_MOVE_S = 5
+/** Share of the way at which the marker, about to fill the frame, is gone. */
+const SUMMIT_MARKER_FADE = 0.35
+/** Share of the turn spent getting up to its pace, and as much slowing down: the pace is even between, so the names can be read. */
+const SUMMIT_TURN_EASE = 0.12
+
+/** Angle (radians) of the turn around the horizon at `u` (0..1) of its time: one full turn at an even pace, still at both ends. */
+function summitTurnRad(u: number): number {
+  const e = SUMMIT_TURN_EASE
+  const side = Math.min(u, 1 - u)
+  const half = (side < e ? side ** 2 / (2 * e) : side - e / 2) / (1 - e)
+  return 2 * Math.PI * (u < 0.5 ? half : 1 - half)
+}
+
+/**
+ * View of a 'sommet' stop, written over `flight`: along the line of sight down to the eyes of someone standing at the
+ * marker, one full turn around the horizon, and back the same way. The distance shrinks by a constant share (like a zoom), so
+ * the arrival slows down near the ground; the look rises to the horizon on the way. The aim keeps the flight's distance.
+ */
+function summitView(flight: FilmView, localS: number, lengthS: number, liftM: number): FilmView {
+  const { position, target, marker } = flight
+  const moveS = Math.min(SUMMIT_MOVE_S, lengthS / 4)
+  const k = smootherstep(clamp(Math.min(localS, lengthS - localS) / moveS, 0, 1))
+  const aimM = position.distanceTo(target)
+  const heading = Math.atan2(target.x - position.x, position.z - target.z) + summitTurnRad(clamp((localS - moveS) / (lengthS - 2 * moveS), 0, 1))
+  const pitch = Math.asin(clamp((target.y - position.y) / Math.max(1e-3, aimM), -1, 1)) * (1 - k) + SUMMIT_PITCH_DEG * DEG * k
+  // the eyes: over the marker, which stands `liftM` above the ground
+  const eyeY = marker.y - liftM + SUMMIT_EYE_M
+  const awayM = Math.hypot(position.x - marker.x, position.y - eyeY, position.z - marker.z)
+  const left = ((awayM + 1) ** (1 - k) - 1) / Math.max(1e-3, awayM)
+  position.set(marker.x + (position.x - marker.x) * left, eyeY + (position.y - eyeY) * left, marker.z + (position.z - marker.z) * left)
+  target
+    .set(Math.sin(heading) * Math.cos(pitch), Math.sin(pitch), -Math.cos(heading) * Math.cos(pitch))
+    .multiplyScalar(aimM)
+    .add(position)
+  flight.rollRad = (flight.rollRad ?? 0) * (1 - k)
+  flight.markerOpacity = 1 - smootherstep(clamp(k / SUMMIT_MARKER_FADE, 0, 1))
+  return flight
+}
+
 /** Camera of a 'large' stop: farther and higher by `k` (0 = the flight camera, 1 = the widest). */
 export function widenedCamera<T extends Pick<CameraSettings, 'distance' | 'pitchDeg'>>(camera: T, k: number): T {
   return {
@@ -243,7 +286,11 @@ export function filmViewMovesWithTime(state: FilmState, camera: CameraSettings):
   if (state.phase === 'opening' || state.phase === 'closing' || camera.style === 'free') return true
   if (
     state.phase === 'stop' &&
-    (state.stop?.camera === 'orbite' || state.stop?.camera === 'large' || state.stop?.camera === 'panorama' || smoothsInTime(camera))
+    (state.stop?.camera === 'orbite' ||
+      state.stop?.camera === 'large' ||
+      state.stop?.camera === 'panorama' ||
+      state.stop?.camera === 'sommet' ||
+      smoothsInTime(camera))
   )
     return true
   return movesWithTime(camera.style)
@@ -705,6 +752,8 @@ export interface FilmView extends CameraView {
    * shots, the high views and the camera keys take away as they take the view over (`lookAtView` applies it)
    */
   rollRad?: number
+  /** opacity of the lead marker (1 when absent): it fades away before the camera of a 'sommet' stop comes to its place */
+  markerOpacity?: number
 }
 
 const _sight = new Vector3()
@@ -1177,7 +1226,7 @@ function computeFlownView(
   const withRoll = (view: CameraView, share: number): FilmView => ({ ...view, marker: flight.marker, rollRad: (flight.rollRad ?? 0) * share })
   if (state.phase !== 'opening' && state.phase !== 'closing') {
     const view = highViewAt(clock, timeS)
-    if (!view) return flight
+    if (!view) return state.stop?.camera === 'sommet' ? summitView(flight, state.localS, state.lengthS, options.liftM) : flight
     // the night before a day (or after a stage): up to a high view of its route, held, and back down to the marker at dawn
     const high = overviewView(path, frame, sample, options.exaggeration, aspect, flight, { fromM: view.fromM, toM: view.toM })
     return withRoll(liftedBlend(flight, high, view.k, flight, frame, sample, options.exaggeration), 1 - view.k)

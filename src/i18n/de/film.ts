@@ -31,6 +31,7 @@ const messages: Messages['film'] = {
   'stopCamera.large': 'Weite Ansicht',
   'stopCamera.fixe': 'Fest',
   'stopCamera.panorama': '360°-Panorama',
+  'stopCamera.sommet': 'Blick vom Gipfel',
   'junctionKind.coupe': 'Schnitt',
   'junctionKind.fondu-noir': 'Schwarzblende',
   'junctionKind.fondu-blanc': 'Weißblende',

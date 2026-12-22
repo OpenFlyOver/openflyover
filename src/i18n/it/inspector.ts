@@ -90,6 +90,7 @@ const messages: Messages['inspector'] = {
   'holdCamera.large': 'La camera arretra e sale per una vista ampia, poi torna.',
   'holdCamera.fixe': 'L’inquadratura resta ferma durante la sosta.',
   'holdCamera.panorama': 'La camera compie un giro completo attorno al punto, con le etichette scelte. Prevedi 10 s o più.',
+  'holdCamera.sommet': 'La camera scende all’altezza degli occhi, percorre l’orizzonte con i nomi delle cime in vista e riparte. Prevedi 20 s o più.',
   'layout.plein-ecran': 'Schermo intero',
   'layout.carte': 'Riquadro',
   'field.start': 'Inizio (s)',

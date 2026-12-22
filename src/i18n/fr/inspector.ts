@@ -88,6 +88,7 @@ export default {
   'holdCamera.large': 'La caméra recule et monte pour une vue large, puis revient.',
   'holdCamera.fixe': 'Le cadrage reste immobile pendant l’arrêt.',
   'holdCamera.panorama': 'La caméra fait un tour complet autour du point, avec les étiquettes choisies. Prévoir 10 s ou plus.',
+  'holdCamera.sommet': 'La caméra descend à hauteur d’yeux, fait un tour d’horizon avec les noms des sommets en vue, puis repart. Prévoir 20 s ou plus.',
   'layout.plein-ecran': 'Plein écran',
   'layout.carte': 'Carte',
   'field.start': 'Début (s)',

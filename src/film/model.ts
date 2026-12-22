@@ -197,14 +197,17 @@ export function situationTiming(shot: Pick<FilmShot, 'durationS' | 'holdS'>): { 
 export const DIP_DURATION_RANGE = { min: 0.3, max: 2, step: 0.1 } as const
 export const DIP_DEFAULT_S = 1
 
-export const STOP_CAMERAS = ['film', 'orbite', 'large', 'fixe', 'panorama'] as const
+export const STOP_CAMERAS = ['film', 'orbite', 'large', 'fixe', 'panorama', 'sommet'] as const
 /** Length given to a stop switched to 'panorama' while it was shorter (seconds): a full turn needs time to be read. */
 export const PANORAMA_STOP_S = 12
+/** The same for a stop switched to 'sommet': the way down to the eyes, the full turn and the way back (seconds). */
+export const SUMMIT_STOP_S = 30
 /**
  * Camera during a stop. 'film': the flight camera goes on (the marker holds, so does the camera, but the orbit and
  * cinema styles keep moving); 'orbite': the camera turns around the stop and comes back; 'large': it pulls back and
  * up and comes back; 'fixe': the framing holds, the motion of the orbit and cinema styles too; 'panorama': the camera
- * makes one full turn around the stop (the names of the peaks in sight are those of the labels).
+ * makes one full turn around the stop (the names of the peaks in sight are those of the labels); 'sommet': it comes down
+ * to the eyes of someone standing at the stop, looks all around the horizon and goes back to the flight.
  */
 export type StopCamera = (typeof STOP_CAMERAS)[number]
 export const STOP_CAMERA_LABELS: Record<StopCamera, string> = {
@@ -222,6 +225,9 @@ export const STOP_CAMERA_LABELS: Record<StopCamera, string> = {
   },
   get panorama() {
     return t('film.stopCamera.panorama')
+  },
+  get sommet() {
+    return t('film.stopCamera.sommet')
   },
 }
 
