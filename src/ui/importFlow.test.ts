@@ -3,6 +3,7 @@ import type { Track } from '../core/types'
 import { errorMessage } from '../core/errors'
 import { formatImportError, importFiles, importedMessage, runImportJobs } from './importFlow'
 import type { ImportSink } from './importFlow'
+import { UnsupportedFormatError } from '../import'
 
 function track(id: string): Track {
   return {
@@ -138,6 +139,25 @@ describe('importFiles', () => {
     const outcome = await importFiles([{ label: 'x.gpx', run: () => Promise.reject(new Error('illisible')) }], s.value)
     expect(outcome.tracks).toEqual([])
     expect(s.calls).toEqual(['loading:true', 'error:Import impossible — x.gpx : illisible', 'loading:false'])
+  })
+
+  it('lists the formats the app reads once for the batch, not after every file', async () => {
+    const s = sink()
+    const refuse = (shown: string) => () => Promise.reject(new UnsupportedFormatError(`Format non supporté : ${shown}`))
+    await importFiles(
+      [
+        { label: 'a.txt', run: refuse('.txt') },
+        { label: 'b.tcx', run: refuse('.tcx') },
+      ],
+      s.value,
+    )
+    const error = s.calls.find((call) => call.startsWith('error:'))!
+    expect(error.split('\n')).toEqual([
+      expect.stringContaining('error:'),
+      expect.stringContaining('a.txt : Format non supporté : .txt'),
+      expect.stringContaining('b.tcx : Format non supporté : .tcx'),
+      'Formats acceptés : .gpx, .fit, .igc, .kml, .kmz',
+    ])
   })
 
   it('names the track when there is only one', () => {

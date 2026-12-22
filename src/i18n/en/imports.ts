@@ -46,7 +46,9 @@ const messages: Messages['imports'] = {
   'kmz.noKml': 'no .kml file in the archive',
   'chainError.needTwo': 'At least two tracks are needed to chain them.',
   'chainError.overlap': '“{a}” and “{b}” were recorded at the same time: they cannot be chained.',
-  unsupported: 'Unsupported format: {shown} (accepted formats: .gpx, .fit, .igc, .kml, .kmz)',
+  unsupported: 'Unsupported format: {shown}',
+  // said once under the failures of a batch (importFlow.ts)
+  accepted: 'Accepted formats: .gpx, .fit, .igc, .kml, .kmz',
   tooBig: '“{name}” too large ({size} MB): {max} MB at most.',
 }
 
