@@ -123,6 +123,8 @@ describe('ExportPanel, « Vidéo »: what each output sets', () => {
     expect(video().textContent).toContain('pour vérifier le cadrage, le rythme et les textes')
     await act(async () => output('Séquence d’images PNG')!.click())
     expect(draft()).toBeUndefined()
+    expect(video().textContent).toContain('Exporter les images')
+    expect(video().textContent).not.toContain('Exporter la vidéo')
     await act(async () => output('Habillage seul (fond transparent)')!.click())
     expect(draft()).toBeUndefined()
     expect(video().textContent).not.toContain('pour vérifier le cadrage')

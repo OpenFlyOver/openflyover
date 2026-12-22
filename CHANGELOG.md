@@ -18,6 +18,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   counted as a setting changed by hand.
 - **« Sortie » (video, PNG images, overlay alone) is at the top of the export panel**, under « Étendue »: it decides what the
   groups below it show.
+- **The export button says « Exporter les images » for a PNG sequence**, where it said « Exporter la vidéo ».
 
 ## 1.5.0 (December 2026)
 

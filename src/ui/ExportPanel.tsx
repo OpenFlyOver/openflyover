@@ -913,7 +913,9 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
             <Icon name="download" size={18} />
             {overlayOnly
               ? t(extract ? 'export.panel.exportOverlayExtract' : 'export.panel.exportOverlay')
-              : t(extract ? 'export.panel.exportExtract' : 'export.panel.exportVideo')}
+              : pngSequence
+                ? t(extract ? 'export.panel.exportImagesExtract' : 'export.panel.exportImages')
+                : t(extract ? 'export.panel.exportExtract' : 'export.panel.exportVideo')}
           </Button>
           {/* the video only: a draft of the images or of the overlay alone checks nothing more than the video's */}
           {!overlayOnly && !sequence && (
