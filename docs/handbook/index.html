@@ -1702,12 +1702,18 @@ pub async fn video_available() -&gt; bool {
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>You need</th><th>For</th><th>How</th></tr></thead>
     <tbody>
-      <tr><td data-label="You need"><strong>Node 24</strong> (npm comes with it)</td><td data-label="For">everything</td><td data-label="How">From nodejs.org, or with a version manager: <code>nvm use 24</code> on Linux and WSL, <code>fnm use 24</code> on Windows. <code>.nvmrc</code> holds the number.</td></tr>
+      <tr><td data-label="You need"><strong>Git</strong></td><td data-label="For">the history of the code</td><td data-label="How">From git-scm.com. Then run <code>git config --global user.name "…"</code> and <code>git config --global user.email "…"</code> once.</td></tr>
+      <tr><td data-label="You need">A GitHub account with write access to the repository</td><td data-label="For">pull requests, releases, the website</td><td data-label="How">The owner of the repository gives the access in its <em>Settings</em>.</td></tr>
+      <tr><td data-label="You need"><strong><code>gh</code></strong></td><td data-label="For">GitHub from the terminal</td><td data-label="How">From cli.github.com. Run <code>gh auth login</code> once: Git can then push too.</td></tr>
+      <tr><td data-label="You need"><strong>Node 24</strong> (npm comes with it)</td><td data-label="For">everything</td><td data-label="How">From nodejs.org. Or with a version manager: <code>nvm install 24</code> then <code>nvm use 24</code> on Linux, macOS and WSL. On Windows, <code>fnm install 24</code> then <code>fnm use 24</code>.</td></tr>
+      <tr><td data-label="You need">A code editor</td><td data-label="For">reading and changing the code</td><td data-label="How">Any editor that shows TypeScript errors. The repository imposes none.</td></tr>
       <tr><td data-label="You need">Chrome or Edge</td><td data-label="For">running and debugging the app</td><td data-label="How">Without a graphics card the 3D view works, slowly.</td></tr>
       <tr><td data-label="You need"><strong>Rust 1.95</strong> or later</td><td data-label="For">the desktop app only</td><td data-label="How">From rustup.rs, plus the system libraries of <a href="../deploying.md#prerequisites">docs/deploying.md</a>.</td></tr>
       <tr><td data-label="You need"><code>ffmpeg</code></td><td data-label="For">video export in the Linux desktop app</td><td data-label="How"><code>sudo apt install ffmpeg</code></td></tr>
+      <tr><td data-label="You need"><code>curl</code></td><td data-label="For">testing a map server from the terminal</td><td data-label="How">Already on Windows, macOS and most Linux systems. Otherwise <code>sudo apt install curl</code>.</td></tr>
     </tbody>
   </table></div>
+  <p>On Windows, use one of two terminals: PowerShell, or WSL. WSL is a Linux system inside Windows, installed with <code>wsl --install</code>. The commands below suit both, except where a PowerShell form is given.</p>
   <p><code>npm ci</code> installs the packages of the project. <code>npm run dev</code> starts the development server: a local web server that serves the source files.</p>
   <div class="code"><figcaption>terminal</figcaption><pre><code>git clone https://github.com/OpenFlyOver/openflyover.git
 cd openflyover
@@ -1715,7 +1721,7 @@ node --version      <span class="why"># v24 or later</span>
 npm ci              <span class="why"># installs the exact versions of package-lock.json into node_modules/</span>
 npm run dev         <span class="why"># prints http://127.0.0.1:5173/ ; stop it with Ctrl+C</span></code></pre></div>
   <p>Open the address in Chrome and click « Essayer avec l'exemple ». A sample hike loads and the film can play. When you save a file of <code>src/</code>, the server updates the open page.</p>
-  <p>Run <code>npm ci</code> again after each <code>git pull</code> that changes <code>package-lock.json</code>. This lock file records the exact version of every package.</p>
+  <p>Run <code>npm ci</code> again after each <code>git pull</code> that changes <code>package-lock.json</code>. This file is the lock file: it records the exact version of every package.</p>
 
   <h3 class="sub" id="commands">The commands</h3>
   <p><code>npm run &lt;name&gt;</code> runs a script: a command that <code>package.json</code> records under a short name. <code>npx &lt;tool&gt;</code> runs a tool installed in <code>node_modules/</code>.</p>
@@ -1737,7 +1743,26 @@ npm run dev         <span class="why"># prints http://127.0.0.1:5173/ ; stop it 
       <tr><td data-label="Command"><code>npm run notices</code></td><td data-label="What it catches or produces">Rewrites the third-party licence files. Needed after a dependency change.</td></tr>
     </tbody>
   </table></div>
-  <p>Before each push, run <code>typecheck</code>, <code>lint</code>, <code>format</code>, the unit tests and <code>build</code>, in this order. CI repeats them all.</p>
+  <p>Before each push, run the checks that a pull request must pass:</p>
+  <div class="code"><figcaption>terminal</figcaption><pre><code>npm run format                        <span class="why"># lays out your files first</span>
+npm run lint
+npm run format:check
+node scripts/check-user-guides.mjs
+npm run check:architecture
+npm test
+npm run build                         <span class="why"># also checks the types</span>
+node scripts/check-bundle-size.mjs    <span class="why"># reads the result of the build</span></code></pre></div>
+  <p>If you changed <code>src-tauri/</code>, also run <code>cargo test --locked</code> in that folder, after the build. On a small machine, replace <code>npm test</code> with <code>npx vitest run --maxWorkers=1</code>.</p>
+  <h4 class="mini">Read a type error</h4>
+  <p>This output comes from a setting <code>demoFlag</code> added to <code>src/state/store.ts</code> only:</p>
+  <div class="code"><figcaption>npm run typecheck, shortened</figcaption><pre><code>src/scene/TerrainLayer.test.tsx(181,47): error TS2741: Property 'demoFlag' is missing
+  in type '{ terrainSourceId: string; … }' but required in type 'Settings'.</code></pre></div>
+  <ol>
+    <li>Read the place: the file, then the line and the column, here 181 and 47.</li>
+    <li>Read the message from its end. The type <code>Settings</code> requires a field, and the object at line 181 lacks it.</li>
+    <li>Open the line and decide: complete the object, or correct the type.</li>
+    <li>Correct the first error, then run the command again. One mistake often gives several errors.</li>
+  </ol>
 
   <h3 class="sub" id="unit-tests">Unit tests (Vitest)</h3>
   <p>A unit test calls one function or one panel and compares the result with the expected one. Vitest runs them. A test file sits beside the code it tests: <code>camera.ts</code> and <code>camera.test.ts</code>. The tests run in Node, without a browser. The files that need a page start with <code>// @vitest-environment jsdom</code>, which simulates one.</p>
@@ -1769,20 +1794,31 @@ npx vitest src/state/store.test.ts            <span class="why"># runs again at 
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Variable</th><th>Effect</th></tr></thead>
     <tbody>
-      <tr><td data-label="Variable"><code>OPENFLYOVER_CHROME</code></td><td data-label="Effect">Path of the browser to use. Set it when the run stops with « Chromium introuvable ». Any Chrome works.</td></tr>
+      <tr><td data-label="Variable"><code>OPENFLYOVER_CHROME</code></td><td data-label="Effect">Path of the browser to use. Any Chrome works.</td></tr>
       <tr><td data-label="Variable"><code>OPENFLYOVER_E2E_ONLY=export,projet</code></td><td data-label="Effect">Runs these scenarios only. The names are the <code>id</code> fields in the file.</td></tr>
       <tr><td data-label="Variable"><code>OPENFLYOVER_E2E_SKIP_EXPORT=1</code></td><td data-label="Effect">Skips the real video export, the slowest part.</td></tr>
       <tr><td data-label="Variable"><code>OPENFLYOVER_E2E_GPU=1</code></td><td data-label="Effect">Uses the graphics card. Without it the processor draws the 3D view.</td></tr>
     </tbody>
   </table></div>
-  <p>On Linux and macOS, put the variable before the command: <code>OPENFLYOVER_E2E_ONLY=export npm run e2e</code>. In PowerShell, set it first: <code>$env:OPENFLYOVER_E2E_ONLY = 'export'</code>.</p>
+  <p>Without <code>OPENFLYOVER_CHROME</code>, the script looks for a browser at one Linux path only. Elsewhere it stops with « Chromium introuvable ». The usual paths of Chrome are:</p>
+  <ul>
+    <li>Windows: <code>C:\Program Files\Google\Chrome\Application\chrome.exe</code></li>
+    <li>macOS: <code>/Applications/Google Chrome.app/Contents/MacOS/Google Chrome</code></li>
+    <li>Linux: <code>/usr/bin/google-chrome</code></li>
+  </ul>
+  <p>On Linux and macOS, put the variable before the command: <code>OPENFLYOVER_E2E_ONLY=export npm run e2e</code>. In PowerShell, set it first: <code>$env:OPENFLYOVER_E2E_ONLY = 'export'</code>. Put quotes around a path that contains a space.</p>
   <p>Each scenario prints <code>✓</code> or <code>✗</code> with its title. The last line gives the count and a folder. That folder holds a screenshot of each failure.</p>
   <p><code>npm run e2e:webkit</code> does a shorter run in WebKit, the engine of Safari. Run <code>npx playwright install webkit</code> once before it.</p>
 
   <h3 class="sub" id="manual-checks">Manual checks on a real machine</h3>
-  <p>No automatic test judges the picture, the sound or the speed. After a change to the interface, the 3D view or the export, check two phones: an iPhone with Safari and an Android phone with Chrome.</p>
+  <p>No automatic test judges the picture, the sound or the speed. A change to the interface, the 3D view or the export needs a check by hand on phones.</p>
+  <p>The repository gives no way to open an unmerged branch on a phone. <code>npm run dev</code> answers on your computer only, and <a href="../deploying.md#https-required">import and export need HTTPS</a>. Work in two steps:</p>
+  <ul>
+    <li><strong>Before the merge</strong>, press <kbd>F12</kbd> in Chrome, then Ctrl+Shift+M. The page takes the size of a phone. This shows the layout, not the speed or the memory of a phone.</li>
+    <li><strong>After the merge</strong>, wait for the « Website » workflow. Then follow the list below on an iPhone with Safari and an Android phone with Chrome. If a step fails, <a href="#undo-deployment">undo the deployment</a>.</li>
+  </ul>
   <ol>
-    <li>Open the site in a private tab and tap « Essayer avec l'exemple ». The photos of the ground appear within seconds and the film plays.</li>
+    <li>Open https://openflyover.github.io/openflyover/ in a private tab and tap « Essayer avec l'exemple ». The photos of the ground appear within seconds and the film plays.</li>
     <li>Open each tab of the bottom bar. Drag the sheet up and down, then close it.</li>
     <li>Turn the phone to landscape and back. Nothing is cut off.</li>
     <li>Add a text on the timeline and move it with a finger.</li>
@@ -1795,8 +1831,6 @@ npx vitest src/state/store.test.ts            <span class="why"># runs again at 
     <tbody>
       <tr><td data-label="Area">Export</td><td data-label="Check">A 60 s film in 1080p, then one in 9:16. A video player reads both with the right duration and the sound in sync. A cancelled export leaves no file.</td></tr>
       <tr><td data-label="Area">Terrain</td><td data-label="Check">Play a low flight over mountains frame by frame in the exported file: no hole, no grey tile, no image coarser than the next.</td></tr>
-      <tr><td data-label="Area">Timeline</td><td data-label="Check">One Ctrl+Z undoes one drag. I and O mark a play area and the preview loops in it.</td></tr>
-      <tr><td data-label="Area">Project</td><td data-label="Check">Save a project with a text, a photo and music, reload the page, open the file: all three are back.</td></tr>
       <tr><td data-label="Area">Network</td><td data-label="Check">Cut the network: the status bar names the failed layers. Restore it: they load again by themselves.</td></tr>
       <tr><td data-label="Area">Desktop</td><td data-label="Check">Install the file made by <code>npm run tauri:build</code>. The map loads, the save dialog opens, a video is written. On Linux, also try without <code>ffmpeg</code>: the export panel says so.</td></tr>
       <tr><td data-label="Area">Updates</td><td data-label="Check">With an older version installed, « À propos et mises à jour » › « Rechercher une mise à jour » finds the new one. « Installer et redémarrer » installs it.</td></tr>
@@ -1820,7 +1854,7 @@ npx vitest src/state/store.test.ts            <span class="why"># runs again at 
       <tr><td data-label="Workflow"><code>wiki.yml</code> « Wiki »</td><td data-label="When">push to <code>master</code> that changes the docs</td><td data-label="What it does">Copies the documentation to the GitHub wiki. Never edit the wiki by hand.</td></tr>
     </tbody>
   </table></div>
-  <p><strong>Required before a merge:</strong> <code>lint</code>, <code>test</code>, <code>build</code> and <code>rust</code>. Read the others too, above all <code>webkit</code> and the e2e suite. They depend on public map servers and can fail without a fault in the code.</p>
+  <p><strong>Required before a merge:</strong> <code>lint</code>, <code>test</code>, <code>build</code> and <code>rust</code>. This rule is a GitHub setting, not a file: read it in <em>Settings</em> › <em>Rules</em> or <em>Settings</em> › <em>Branches</em>. Read the other checks too, above all <code>webkit</code> and the e2e suite. They depend on public map servers and can fail without a fault in the code.</p>
 
   <h3 class="sub" id="release">Release procedure</h3>
   <p>The website follows <code>master</code>. A release adds a version number, a tag and the desktop installers. <a href="../installers.md#building-the-installers">docs/installers.md</a> is the reference. The example below releases 1.7.0.</p>
@@ -1836,7 +1870,8 @@ git switch -c release/1.7.0</code></pre></div>
     <li><div><strong>Put the new number in the five files.</strong> <code>npm version 1.7.0 --no-git-tag-version</code> changes <code>package.json</code> and <code>package-lock.json</code>. Edit the other three by hand: <code>src-tauri/tauri.conf.json</code>, <code>src-tauri/Cargo.toml</code>, and the <code>openflyover</code> entry of <code>src-tauri/Cargo.lock</code>.</div></li>
     <li><div><strong>Name the version in <code>CHANGELOG.md</code>.</strong> Rename <code>## Unreleased</code> to <code>## 1.7.0 (January 2027)</code>, with the current month.</div></li>
     <li><div class="stack">
-      <p><strong>Write the « Nouveautés » entry</strong>, the window that presents a new version inside the app. Add a block at the top of <code>WHATS_NEW</code> in <code>src/ui/whatsNew.ts</code>, copied from the previous one. Add its <code>v17.*</code> texts to the five <code>src/i18n/&lt;lang&gt;/news.ts</code> files.</p>
+      <p><strong>Write the « Nouveautés » entry</strong>, the window that presents a new version inside the app. Add a block at the top of <code>WHATS_NEW</code> in <code>src/ui/whatsNew.ts</code>, copied from the previous one. Set its <code>version</code> to <code>'1.7'</code>.</p>
+      <p>Name the texts after the version without its dot: <code>v17.&lt;topic&gt;.title</code> and <code>v17.&lt;topic&gt;.text</code>. Write them in the five <code>src/i18n/&lt;lang&gt;/news.ts</code>. The block reads them as <code>t('news.v17.&lt;topic&gt;.title')</code>.</p>
       <p>Nothing reminds you of this step. Skip it for a version with corrections only.</p>
       <p>Verify: <code>npm run typecheck</code>, then <code>npx vitest run src/ui/WhatsNewDialog.test.tsx</code>.</p>
     </div></li>
@@ -1844,21 +1879,22 @@ git switch -c release/1.7.0</code></pre></div>
     <li><div><strong>Do the <a href="#manual-checks">manual checks</a></strong> of what changed. For a minor version, also measure the reference projects of <a href="../benchmark.md">docs/benchmark.md</a>.</div></li>
     <li><div class="stack">
       <p><strong>Push and open the pull request.</strong></p>
-      <div class="code"><figcaption>terminal</figcaption><pre><code>git add -A
-git status                                <span class="why"># only the files of the steps above</span>
+      <div class="code"><figcaption>terminal</figcaption><pre><code>git status                                <span class="why"># lists the changed files: only those of the steps above</span>
+git add -A                                <span class="why"># selects them all for the commit</span>
 git commit -m "chore(release): 1.7.0"
 git push -u origin release/1.7.0
 gh pr create                              <span class="why"># or the button on the GitHub page</span></code></pre></div>
+      <p>To take a file out before the commit, run <code>git restore --staged &lt;file&gt;</code>. The file keeps its changes on your disk.</p>
       <p>The e2e suite exports a real video on this branch. Wait for it.</p>
     </div></li>
     <li><div><strong>Merge the pull request.</strong> « Release tag » creates <code>v1.7.0</code>. « Desktop installers » then creates a draft release and builds.</div></li>
     <li><div class="stack">
-      <p><strong>Wait 15 to 30 minutes, then open the <em>Releases</em> page.</strong> The release is published by itself once Windows and Linux are built. macOS never holds it back.</p>
+      <p><strong>Wait 15 to 30 minutes, then open the <em>Releases</em> page.</strong> The workflow publishes the release once it holds an <code>.exe</code> file (Windows) and an <code>.AppImage</code> file (Linux). macOS never holds it back.</p>
       <p>If a build fails, open its run and click <em>Re-run failed jobs</em>. The macOS job adds its file to the release already published.</p>
       <p>Verify: the release holds the <code>.exe</code>, <code>.msi</code>, <code>.AppImage</code>, <code>.deb</code> and <code>.dmg</code> files. With the update key set, it also holds <code>.sig</code> files and <code>latest.json</code>.</p>
     </div></li>
   </ol>
-  <p>If the tag was not created, create it on the merged commit: <code>git tag -a v1.7.0 -m "OpenFlyover 1.7.0"</code>, then <code>git push origin v1.7.0</code>.</p>
+  <p>If no tag appears, <a href="../installers.md#building-the-installers">docs/installers.md</a> gives the two commands that create it.</p>
   <p>Never lose the update key and its password: installed apps accept only updates signed with it. The set-up is in <a href="../installers.md#automatic-updates-maintainer-setup">docs/installers.md</a>.</p>
   <h4 class="mini">Dependency updates</h4>
   <p>Dependabot is a GitHub service that watches for new versions of the packages. It opens pull requests: npm and Rust packages every week, workflow actions every month.</p>
@@ -1867,6 +1903,68 @@ gh pr create                              <span class="why"># or the button on t
     <li><strong>Major versions and the <code>rendering</code> group</strong> wait for you. The group holds three.js, the libraries around it and mediabunny. Run <code>gh workflow run e2e.yml --ref &lt;branch&gt;</code>, look at an exported film, then merge.</li>
     <li><strong>The patch release</strong> follows. When a shipped package changed, « Release pull request » opens or updates a <code>release/X.Y.Z</code> pull request. Its version, changelog and licences are ready. Its checks do not start by themselves: close and reopen the pull request to start them, then merge.</li>
   </ul>
+
+  <h3 class="sub" id="undo-deployment">Undo a bad deployment</h3>
+  <h4 class="mini">The website</h4>
+  <p>Each merge publishes the website. To go back, make a commit that cancels the faulty one:</p>
+  <div class="code"><figcaption>terminal</figcaption><pre><code>git switch master
+git pull
+git log --oneline -10                 <span class="why"># find the faulty commit and note its code, here 1a2b3c4</span>
+git switch -c fix/undo-1a2b3c4
+git revert 1a2b3c4                    <span class="why"># opens an editor for the message: save and close it</span>
+git push -u origin fix/undo-1a2b3c4
+gh pr create</code></pre></div>
+  <p>If the log shows the faulty commit as <code>Merge pull request</code>, write <code>git revert -m 1 1a2b3c4</code>. Then:</p>
+  <ol>
+    <li>Merge the pull request when its required checks are green.</li>
+    <li>Open <em>Actions</em> › « Website » and wait until the run is green.</li>
+    <li>Reload the site and check that the fault is gone.</li>
+  </ol>
+  <h4 class="mini">A desktop release</h4>
+  <p>An installed app looks for updates only when the user asks. It reads the latest published release and ignores drafts and pre-releases.</p>
+  <ol>
+    <li>Open the release on GitHub, click <em>Edit</em>, tick <em>Set as a pre-release</em> and save. The app no longer offers it.</li>
+    <li>Correct the fault on <code>master</code>.</li>
+    <li>Release the next patch version, for example 1.7.1, with the procedure above. It reaches the copies already on the faulty version.</li>
+  </ol>
+
+  <h3 class="sub" id="secrets">Accounts and secrets</h3>
+  <p>A secret is a value that GitHub gives to a workflow and never shows again. The secrets are in <em>Settings</em> › <em>Secrets and variables</em> › <em>Actions</em>. <code>gh secret list</code> prints their names. Never write a value in a file of the repository.</p>
+  <div class="table-wrap"><table class="wide">
+    <thead><tr><th>Secret</th><th>Used by <code>desktop.yml</code> to</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Secret"><code>TAURI_SIGNING_PRIVATE_KEY</code>, <code>TAURI_SIGNING_PRIVATE_KEY_PASSWORD</code></td><td data-label="Used to">Sign the updates of the desktop app. The password is needed only if the key has one.</td></tr>
+      <tr><td data-label="Secret"><code>WINDOWS_CERTIFICATE</code>, <code>WINDOWS_CERTIFICATE_PASSWORD</code></td><td data-label="Used to">Sign the Windows installers.</td></tr>
+      <tr><td data-label="Secret"><code>APPLE_CERTIFICATE</code>, <code>APPLE_CERTIFICATE_PASSWORD</code>, <code>APPLE_SIGNING_IDENTITY</code></td><td data-label="Used to">Sign the macOS app.</td></tr>
+      <tr><td data-label="Secret"><code>APPLE_ID</code>, <code>APPLE_PASSWORD</code>, <code>APPLE_TEAM_ID</code></td><td data-label="Used to">Have the macOS app notarised: a check that removes the warning at the first launch.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The workflows also read <code>GITHUB_TOKEN</code>. GitHub creates it for each run: there is nothing to set.</p>
+  <p>According to <a href="../installers.md#without-a-certificate-current-situation">docs/installers.md</a>, the update key is set and the installers carry no certificate. The same page explains how to add one. The map, weather and place services need no account.</p>
+  <p>Keep a backup of the update key file outside GitHub. The repository does not say where the current one is kept.</p>
+
+  <h3 class="sub" id="maintenance">Maintenance calendar</h3>
+  <div class="table-wrap"><table class="wide">
+    <thead><tr><th>When</th><th>What to look at</th></tr></thead>
+    <tbody>
+      <tr><td data-label="When">Each week</td><td data-label="What to look at">The Dependabot pull requests that did not merge. The Monday runs of « Security » and « Links » in the <em>Actions</em> tab. The new issues.</td></tr>
+      <tr><td data-label="When">Each month</td><td data-label="What to look at">The Dependabot pull request for the workflow actions. The <code>release/X.Y.Z</code> pull request, if one is open. The published site: open the sample and export a short film.</td></tr>
+      <tr><td data-label="When">Each year</td><td data-label="What to look at">The terms and addresses of the sources in <a href="../sources.md">docs/sources.md</a>, which gives the date of the checks. The version of Node. The expiry date of the certificates, once you have some.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The repository plans the weekly and monthly runs only. Put the yearly checks in your own calendar.</p>
+
+  <h3 class="sub" id="security-alerts">Security alerts</h3>
+  <p>Open the red run of the « Security » workflow and find the job that failed.</p>
+  <div class="table-wrap"><table class="wide">
+    <thead><tr><th>Job</th><th>What it found</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Job"><code>codeql</code></td><td data-label="What it found">A risky pattern in the code. The <em>Security</em> tab gives the file and the line.</td><td data-label="What to do">Correct the code. Dismiss a false alert in the same tab, with a reason.</td></tr>
+      <tr><td data-label="Job"><code>cargo-audit</code></td><td data-label="What it found">A Rust package with a published flaw. The log names the package.</td><td data-label="What to do">Run <code>cargo update -p &lt;crate&gt;</code> in <code>src-tauri/</code>, then the Rust tests. Release a patch version. If no correction exists, <code>src-tauri/.cargo/audit.toml</code> accepts an exception, with its reason.</td></tr>
+      <tr><td data-label="Job"><code>dependency-review</code></td><td data-label="What it found">A pull request adds a package with a serious flaw or a refused licence.</td><td data-label="What to do">Choose another version or another package. Do not merge.</td></tr>
+    </tbody>
+  </table></div>
+  <p>People report a flaw in private, with <em>Security</em> › <em>Report a vulnerability</em>. <a href="../../SECURITY.md">SECURITY.md</a> promises an answer within a week. Only the latest release gets corrections.</p>
 
   <h3 class="sub" id="debug">Debugging and performance</h3>
   <p>The browser dev tools are a panel of Chrome that shows what the page does. Press <kbd>F12</kbd> on the page, with <code>npm run dev</code> running.</p>
@@ -1897,19 +1995,50 @@ gh pr create                              <span class="why"># or the button on t
       <tr><td data-label="Symptom">The camera jumps</td><td data-label="Where to look">Run <code>auditFilmCamera</code> (<code>src/flyover/filmAudit.ts</code>) from a test. It lists each jump with its time. Copy a case of <code>src/flyover/filmAudit.test.ts</code>.</td></tr>
     </tbody>
   </table></div>
-  <p>For the desktop app, run <code>npm run tauri:dev</code>. Right-click in the window and choose <em>Inspect</em> to open the same tools. The output of the Rust code is in the terminal.</p>
+  <p>For the desktop app, run <code>npm run tauri:dev</code>. Right-click in the window and choose <em>Inspect</em> to open the same tools. They exist in this development build only, not in an installed app. The output of the Rust code is in the terminal.</p>
 
   <h3 class="sub" id="issue-to-pr">From an issue to a pull request</h3>
   <p>An issue is a numbered note on GitHub that describes a bug or a wish. A pull request asks to merge a branch into <code>master</code>. It shows the changes and the results of the checks.</p>
   <ol class="recipe-steps">
     <li><div><strong>Create a branch</strong> from an up-to-date <code>master</code>: <code>git switch -c fix/42-short-name</code>. Features use <code>feat/</code>, documentation <code>docs/</code>.</div></li>
     <li><div><strong>Reproduce the problem</strong> and note the exact steps. Play the film twice: a fault seen only the first time comes from tiles still loading.</div></li>
-    <li><div><strong>Find the code.</strong> Search the French label in <code>src/i18n/fr/</code> to get its key. Search the key in <code>src/ui/</code> to get the component, then follow the setting or the function it uses. See also <a href="#where-index">Where do I find …</a>.</div></li>
-    <li><div><strong>Write a test that fails</strong>, then the change that makes it pass.</div></li>
+    <li><div><strong>Find the code.</strong> Search the French label in <code>src/i18n/fr/</code> to get its key. Search the key in <code>src/ui/</code> to get the component, then follow the setting or the function it uses. The <a href="#repo-tour">repository tour</a> names the file to open first in each folder.</div></li>
+    <li><div><strong>Write a test that fails</strong>, then correct the code until it passes.</div></li>
     <li><div><strong>Update the documents.</strong> Add a line under <code>## Unreleased</code> in <code>CHANGELOG.md</code> if users see the change. Correct the page of <code>docs/architecture/</code> that describes what you changed.</div></li>
-    <li><div><strong>Run the checks</strong> of <a href="#commands">The commands</a>, then commit: <code>git commit -m "fix(scene): what changes, in plain words"</code>.</div></li>
-    <li><div><strong>Push and open the pull request.</strong> <code>Fixes #42</code> in its description closes the issue at the merge. Merge with <em>Squash and merge</em>. The website updates after its workflow.</div></li>
+    <li><div><strong>Finish as in the <a href="#first-change">guided change</a></strong>: checks, commit, push, pull request. <code>Fixes #42</code> in the description closes the issue at the merge.</div></li>
   </ol>
+
+  <h3 class="sub" id="git-recovery">Recover with Git</h3>
+  <p>Run <code>git status</code> first. It names your branch, the changed files and any operation in progress.</p>
+  <h4 class="mini">Update a branch from master</h4>
+  <div class="code"><figcaption>terminal</figcaption><pre><code>git fetch origin                      <span class="why"># downloads the new commits, changes no file</span>
+git merge origin/master               <span class="why"># adds them to your branch</span>
+npm ci                                <span class="why"># if package-lock.json changed</span></code></pre></div>
+  <h4 class="mini">Resolve a conflict</h4>
+  <p>A conflict means that your branch and <code>master</code> changed the same lines. Git stops the merge and marks the lines in the file:</p>
+  <div class="code"><figcaption>a file in conflict</figcaption><pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+your version
+=======
+the version of master
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/master</code></pre></div>
+  <ol>
+    <li>Run <code>git status</code> and open each file listed as <em>both modified</em>.</li>
+    <li>Keep the right lines, from one side or both. Delete the three marker lines.</li>
+    <li>For <code>package-lock.json</code>, edit nothing by hand. Run <code>git checkout --theirs package-lock.json</code>, then <code>npm install</code>.</li>
+    <li>Run the checks.</li>
+    <li>Run <code>git add &lt;files&gt;</code>, then <code>git commit</code>.</li>
+  </ol>
+  <p>To return to the state before the merge, run <code>git merge --abort</code>.</p>
+  <h4 class="mini">Discard a change</h4>
+  <div class="table-wrap"><table class="wide">
+    <thead><tr><th>You want to</th><th>Command</th></tr></thead>
+    <tbody>
+      <tr><td data-label="You want to">lose the changes of a file since the last commit</td><td data-label="Command"><code>git restore &lt;file&gt;</code>. They cannot be recovered.</td></tr>
+      <tr><td data-label="You want to">take a file out of the next commit</td><td data-label="Command"><code>git restore --staged &lt;file&gt;</code></td></tr>
+      <tr><td data-label="You want to">undo the last commit, not yet pushed, and keep its changes</td><td data-label="Command"><code>git reset --soft HEAD~1</code></td></tr>
+      <tr><td data-label="You want to">cancel a commit already pushed</td><td data-label="Command"><code>git revert &lt;commit&gt;</code></td></tr>
+    </tbody>
+  </table></div>
 
   <h3 class="sub" id="pitfalls">Common pitfalls</h3>
   <div class="table-wrap"><table class="wide">
@@ -1933,7 +2062,7 @@ gh pr create                              <span class="why"># or the button on t
 
 <section>
   <div class="sec-head"><span class="num">08</span><h2 id="recipes">Recipes</h2></div>
-  <p>A recipe lists the files to touch for one common change, in order. Read <a href="#recipe-setting">Add a setting, end to end</a> first: the others build on it.</p>
+  <p>A recipe lists the files to touch for one common change, in order. If you have never changed this project, start with <a href="#first-change">the guided change</a>. Then read <a href="#recipe-setting">Add a setting, end to end</a>: the other recipes build on it.</p>
   <p>End every recipe with the same five checks:</p>
   <ul class="checklist">
     <li><code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run format</code> and the unit tests pass.</li>
@@ -1944,20 +2073,79 @@ gh pr create                              <span class="why"># or the button on t
   </ul>
   <p>In the paths below, <code>&lt;lang&gt;</code> stands for the five folders <code>fr</code>, <code>en</code>, <code>es</code>, <code>it</code> and <code>de</code>.</p>
 
+  <h3 class="sub" id="first-change">A first guided change</h3>
+  <p>This exercise changes one French text, from the source file to the pull request. The text is « Gratuit et libre », on the home screen.</p>
+  <ol class="recipe-steps">
+    <li><div class="stack">
+      <p><strong>Create a branch and start the app.</strong></p>
+      <div class="code"><figcaption>terminal</figcaption><pre><code>git switch master
+git pull
+npm ci
+git switch -c feat/first-change
+npm run dev</code></pre></div>
+      <p>Expect <code>Switched to a new branch 'feat/first-change'</code>, then the address http://127.0.0.1:5173/.</p>
+    </div></li>
+    <li><div><strong>Open the address in Chrome.</strong> If the texts are not in French, choose « Français » in the language menu of the top bar. Find « Gratuit et libre » on the home screen.</div></li>
+    <li><div class="stack">
+      <p><strong>Find the text in the code.</strong> Leave the server running and open a second terminal in the same folder.</p>
+      <div class="code"><figcaption>terminal</figcaption><pre><code>git grep -n "Gratuit et libre" -- src
+<span class="why"># src/i18n/fr/home.ts:4:  'empty.pointFree': 'Gratuit et libre',</span></code></pre></div>
+    </div></li>
+    <li><div><strong>Change the text.</strong> In <code>src/i18n/fr/home.ts</code>, write <code>'Gratuit et ouvert'</code>. Keep the key and the final comma. Save: the page shows the new text.</div></li>
+    <li><div class="stack">
+      <p><strong>Run the checks that concern a text.</strong></p>
+      <div class="code"><figcaption>terminal</figcaption><pre><code>npm run typecheck          <span class="why"># two header lines, no error</span>
+npm run lint
+npm run format:check
+npx vitest run src/i18n    <span class="why"># the last lines count the tests passed, none failed</span></code></pre></div>
+    </div></li>
+    <li><div class="stack">
+      <p><strong>Look at your change, then commit it.</strong></p>
+      <div class="code"><figcaption>terminal</figcaption><pre><code>git status                 <span class="why"># modified: src/i18n/fr/home.ts, and nothing else</span>
+git diff                   <span class="why"># the old line after -, the new line after +</span>
+git add src/i18n/fr/home.ts
+git commit -m "feat(i18n): the home screen says the app is open"</code></pre></div>
+    </div></li>
+    <li><div class="stack">
+      <p><strong>Push the branch and open the pull request.</strong></p>
+      <div class="code"><figcaption>terminal</figcaption><pre><code>git push -u origin feat/first-change
+gh pr create --fill        <span class="why"># prints the address of the pull request</span></code></pre></div>
+      <p>Open the address. The checks run at the bottom of the page, and your change is under <em>Files changed</em>.</p>
+    </div></li>
+    <li><div class="stack">
+      <p><strong>Finish.</strong> For a real change, wait for the required checks and click <em>Squash and merge</em>. This publishes the website. For the exercise, click <em>Close pull request</em>, then clean up:</p>
+      <div class="code"><figcaption>terminal</figcaption><pre><code>git switch master
+git branch -D feat/first-change                <span class="why"># deletes the branch on your computer</span>
+git push origin --delete feat/first-change     <span class="why"># deletes it on GitHub</span></code></pre></div>
+    </div></li>
+  </ol>
+
   <h3 class="sub" id="recipe-setting">Add a setting, end to end</h3>
   <p>A setting is one value of the project that the user chooses in a panel. All settings live in the <code>Settings</code> object of the <a href="#state">store</a>. Undo, saving and loading work on the whole object, so they cover a new setting without extra code.</p>
   <p>The model is <code>cloudShadows</code>, the checkbox « Ombres des nuages » of « Lumière » › « Atmosphère ». Search its name in <code>src/</code> to see every line below in place.</p>
   <ol class="recipe-steps">
     <li><div class="stack">
       <p><strong>Declare it</strong> in <code>src/state/store.ts</code>: its type in the interface, its default in the constant.</p>
-      <div class="code"><figcaption>src/state/store.ts</figcaption><pre><code>export interface Settings {
-  cloudShadows: boolean        <span class="why">// add a comment that says what it does</span>
-
-export const DEFAULT_SETTINGS: Settings = {
-  cloudShadows: true,</code></pre></div>
+      <div class="code"><figcaption>src/state/store.ts, the type</figcaption><pre><code>export interface Settings {
+  …
+  <span class="why">/** cast shadows of the clouds on the terrain */</span>
+  cloudShadows: boolean
+  …
+}</code></pre></div>
+      <div class="code"><figcaption>src/state/store.ts, the default</figcaption><pre><code>export const DEFAULT_SETTINGS: Settings = {
+  …
+  cloudShadows: true,
+  …
+}</code></pre></div>
       <p><code>npm run typecheck</code> now fails in <code>src/scene/TerrainLayer.test.tsx</code>. This is expected: the next step repairs it.</p>
     </div></li>
-    <li><div><strong>Add the default to the two tests that list every setting</strong>: <code>src/state/store.test.ts</code> (« setSetting updates one key and keeps the others ») and <code>src/scene/TerrainLayer.test.tsx</code> (« engine options from settings »).</div></li>
+    <li><div class="stack">
+      <p><strong>Add the default to the two tests that list every setting:</strong></p>
+      <ul>
+        <li><code>src/state/store.test.ts</code>, in « setSetting updates one key and keeps the others »;</li>
+        <li><code>src/scene/TerrainLayer.test.tsx</code>, in « engine options from settings ».</li>
+      </ul>
+    </div></li>
     <li><div class="stack">
       <p><strong>Rewrite the two reference projects</strong>, which hold every setting, and commit them:</p>
       <div class="code"><figcaption>terminal</figcaption><pre><code>BENCH_WRITE=1 npx vitest run src/project/bench.test.ts
@@ -1979,14 +2167,13 @@ export const DEFAULT_SETTINGS: Settings = {
       <p>The code reads it as <code>t('light.atmosphere.cloudShadows')</code>: the file name, then the key.</p>
     </div></li>
     <li><div class="stack">
-      <p><strong>Add the control to its panel</strong>, here <code>LightSettings</code> in <code>src/ui/SettingsPanel.tsx</code>. The first two lines go at the top of the component, the rest inside the <code>PanelSection</code>.</p>
-      <div class="code"><figcaption>src/ui/SettingsPanel.tsx, shortened</figcaption><pre><code>const cloudShadows = useAppStore((s) =&gt; s.settings.cloudShadows)
-const setSetting = useAppStore((s) =&gt; s.setSetting)
-
-&lt;Checkbox checked={cloudShadows} onChange={(on) =&gt; setSetting('cloudShadows', on)}&gt;
+      <p><strong>Add the control to its panel</strong>, here <code>LightSettings</code> in <code>src/ui/SettingsPanel.tsx</code>.</p>
+      <div class="code"><figcaption>src/ui/SettingsPanel.tsx, at the top of the component</figcaption><pre><code>const cloudShadows = useAppStore((s) =&gt; s.settings.cloudShadows)
+const setSetting = useAppStore((s) =&gt; s.setSetting)</code></pre></div>
+      <div class="code"><figcaption>src/ui/SettingsPanel.tsx, inside the PanelSection, shortened</figcaption><pre><code>&lt;Checkbox checked={cloudShadows} onChange={(on) =&gt; setSetting('cloudShadows', on)}&gt;
   {t('light.atmosphere.cloudShadows')}
 &lt;/Checkbox&gt;</code></pre></div>
-      <p>Add the name to the <code>keys</code> of that <code>PanelSection</code>. The « modifié » marker and its reset button then cover the setting.</p>
+      <p>Add the name to the <code>keys</code> of that <code>PanelSection</code>. The « Modifié » mark of the section then covers the setting. It is the ↺ button shown when a setting of the section differs from its default. A click resets the section.</p>
       <p>For a number, copy <code>nightLightEv</code> in the same component: a <code>SettingRow</code> around a <code>RangeField</code> with <code>min</code>, <code>max</code> and <code>step</code>.</p>
     </div></li>
     <li><div class="stack">
@@ -2007,18 +2194,18 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <p><strong>To rename a setting or change its type</strong>, follow <a href="../project-format.md#changing-the-format">docs/project-format.md</a>: older files need a conversion, called a migration.</p>
 
   <h3 class="sub" id="recipe-key">Add a keyframed setting</h3>
-  <p>A keyframed setting changes along the track. Each key holds a value at a distance, and the film computes the values in between. The model is <code>exposure</code>. First do the recipe above for the base value, here <code>exposureEv</code>.</p>
+  <p>A keyframed setting changes along the track. Each keyframe holds a value at a distance, and the film computes the values in between. The model is <code>exposure</code>. First do the recipe above for the base value, here <code>exposureEv</code>.</p>
   <ol>
     <li>In <code>src/film/paramKeys.ts</code>, add the name to <code>FILM_PARAMS</code>.</li>
     <li>Run <code>npm run typecheck</code>. It lists the tables to complete in the same file: <code>PARAM_SPECS</code> (label, minimum, maximum, step, format) and <code>PARAM_LANE_LABELS</code>.</li>
     <li>Give the base value in <code>paramBase</code>. A colour value of the film also goes in <code>GRADING_PARAMS</code>.</li>
     <li>Add the texts <code>param.&lt;name&gt;</code> and <code>lane.&lt;name&gt;</code> to the five <code>src/i18n/&lt;lang&gt;/film.ts</code>.</li>
     <li>Read the value where it acts with <code>paramAt(film, base, '&lt;name&gt;', atM)</code>. <code>atM</code> is the distance on the track, in metres. See <code>gl.toneMappingExposure</code> in <code>src/scene/AtmosphereLayer.tsx</code>.</li>
-    <li>In the panel, read and write the value with <code>useKeyedValue('&lt;name&gt;', base, setBase)</code> (<code>src/scene/usePacing.ts</code>). The slider then writes into the keys when there are some.</li>
-    <li>Put <code>&lt;PanelKeys target={{ kind: 'param', param: '&lt;name&gt;' }} /&gt;</code> beside the slider. It shows the key buttons. See <code>src/ui/GradingPanel.tsx</code>.</li>
+    <li>In the panel, read and write the value with <code>useKeyedValue('&lt;name&gt;', base, setBase)</code> (<code>src/scene/usePacing.ts</code>). The slider then writes into the keyframes when there are some.</li>
+    <li>Put <code>&lt;PanelKeys target={{ kind: 'param', param: '&lt;name&gt;' }} /&gt;</code> beside the slider. It shows the keyframe buttons. <code>target</code> receives an object: the outer braces hold a TypeScript value, the inner ones write the object. See <code>src/ui/GradingPanel.tsx</code>.</li>
     <li>Add the base value to the list of <code>src/film/paramKeys.test.ts</code> (« bases come from the film-wide settings »).</li>
   </ol>
-  <p><strong>Verify.</strong> Run <code>npx vitest run src/film/paramKeys.test.ts</code>. Put two keys with different values and play. The value slides from one to the other, and the timeline has a new lane. Export ten seconds and compare.</p>
+  <p><strong>Verify.</strong> Run <code>npx vitest run src/film/paramKeys.test.ts</code>. Put two keyframes with different values and play. The value slides from one to the other, and the timeline has a new lane. Export ten seconds and compare.</p>
 
   <h3 class="sub" id="recipe-tab">Add a rail panel or tab</h3>
   <p>The rail is the column of buttons at the left of the app. Each button opens a group of tabs. A tab shows a panel, and a panel is made of sections that fold.</p>
@@ -2029,7 +2216,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <li>Add the title to the five language files.</li>
   </ol>
   <h4 class="mini">A new tab</h4>
-  <p>Commit <code>97818fb</code>, which added « Mon film », is the example: <code>git show --stat 97818fb</code>.</p>
+  <p>Commit <code>97818fb</code>, which added « Mon film », is the example: <code>git show --stat 97818fb</code>. It also edits user guides in Spanish, Italian and German. Only the English and French ones remain.</p>
   <ol>
     <li>In <code>src/ui/shell.ts</code>, add the id to <code>SHELL_TABS</code> and to a group of <code>TAB_GROUPS</code>.</li>
     <li>In <code>src/App.tsx</code>, add its label and icon to <code>TAB_LABELS</code>, and its panel to <code>contents</code>. A new group also needs <code>GROUP_LABELS</code>.</li>
@@ -2042,7 +2229,6 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <p><strong>Verify.</strong> Run <code>npx vitest run src/ui/shell.test.ts src/App.test.tsx</code>, then the e2e scenario <code>onglets</code>. Open the tab at desktop width, at phone width, and in the modes « Débutant », « Confirmé » and « Expert ».</p>
 
   <h3 class="sub" id="recipe-i18n">Add a translation key, or a language</h3>
-  <p>No text is written in the components. Each text has a key, and one file per language gives the text of that key.</p>
   <ol>
     <li>Add the key to the French file of its domain, <code>src/i18n/fr/&lt;domain&gt;.ts</code>. French defines the list of keys.</li>
     <li>Run <code>npm run typecheck</code>. It names the other files that miss the key.</li>
@@ -2052,7 +2238,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <ul>
     <li><strong>A value in the text.</strong> Never join strings. Write the message <code>'Arrêt {n}'</code> and call <code>t('film.defaultHold', { n: 3 })</code>.</li>
     <li><strong>A plural.</strong> Write <code>{ one: '…', other: '…' }</code> and pass <code>count</code>.</li>
-    <li><strong>A table built at start-up.</strong> Use a getter: <code>get label() { return t('…') }</code>. Otherwise the text stays in the first language.</li>
+    <li><strong>A table built at start-up.</strong> Use a getter, a field computed each time the code reads it: <code>get label() { return t('…') }</code>. Otherwise the text stays in the first language.</li>
   </ul>
   <p><strong>Verify.</strong> Run <code>npx vitest run src/i18n</code>. Change the language in the app: the text follows.</p>
   <h4 class="mini">A new language</h4>
@@ -2151,7 +2337,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Data</th><th>What the app does</th><th>Where</th></tr></thead>
     <tbody>
-      <tr><td data-label="Data">Landmarks, boundaries, water</td><td data-label="What the app does">Asks the backup server at once, then leaves the failed one out for 5 minutes.</td><td data-label="Where"><code>OVERPASS_ENDPOINTS</code>, <code>runOverpassQuery</code> in <code>src/osm/overpass.ts</code></td></tr>
+      <tr><td data-label="Data">Landmarks, boundaries, water</td><td data-label="What the app does">Asks the backup server at once. Every failure leaves the server out for 5 minutes, except code 400: the query is wrong and the search stops.</td><td data-label="Where"><code>OVERPASS_ENDPOINTS</code>, <code>runOverpassQuery</code> in <code>src/osm/overpass.ts</code></td></tr>
       <tr><td data-label="Data">Weather and OpenStreetMap layers</td><td data-label="What the app does">Tries a failed layer again after 10 s, 30 s, 60 s, then every 5 minutes. The status bar shows it.</td><td data-label="Where"><code>src/state/retry.ts</code></td></tr>
       <tr><td data-label="Data">Map images, elevation</td><td data-label="What the app does">Requests the tile again. The user changes the source by hand.</td><td data-label="Where"><code>src/terrain/fetch.ts</code></td></tr>
     </tbody>
@@ -2181,6 +2367,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   },
 },</code></pre></div>
     </li>
+    <li>Read the names. <code>page</code> is the browser tab that the script drives. <code>data-testid</code> is an attribute that names an element for the tests. <code>'[data-testid="timeline-clock"]'</code> selects the element with that name.</li>
     <li>Use the helpers at the top of the file: <code>showTab</code>, <code>clickButton</code>, <code>switchOf</code>, <code>until</code>, <code>waitForScene</code>, <code>waitForDownload</code>, <code>assert</code>.</li>
     <li>Wait for a condition with <code>until</code>, never for a fixed time.</li>
     <li>Find elements by <code>data-testid</code>, role or French label.</li>
@@ -2221,11 +2408,8 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <div class="gloss-group">
     <h3 id="gl-web">Web and tooling</h3>
     <div class="gloss">
-      <div class="term"><h4>Bundler</h4><p>Tool that turns the source files into the few files a browser downloads. Here Vite.</p></div>
       <div class="term"><h4>Node, npm</h4><p>Node runs JavaScript outside the browser. npm installs packages and runs the scripts of <code>package.json</code>.</p></div>
       <div class="term"><h4>Lock file</h4><p>File that records the exact version of every package: <code>package-lock.json</code>, <code>src-tauri/Cargo.lock</code>.</p></div>
-      <div class="term"><h4>Development server</h4><p>Local server started by <code>npm run dev</code>. It updates the open page when a file changes.</p></div>
-      <div class="term"><h4>DOM</h4><p>The tree of elements that makes up the page.</p></div>
       <div class="term"><h4>Promise, <code>await</code></h4><p>A promise is a value that arrives later. <code>await</code> pauses the function until it arrives, and the page keeps running.</p></div>
       <div class="term"><h4>Web Worker</h4><p>A background thread that exchanges messages with the page.</p></div>
       <div class="term"><h4>Service worker</h4><p>A script of the website that keeps its files, so that it opens without a network.</p></div>
@@ -2237,13 +2421,10 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <h3 id="gl-react">React and interface</h3>
     <div class="gloss">
       <div class="term"><h4>Component</h4><p>Function that returns a piece of the screen. Its file ends in <code>.tsx</code>, the format that allows tags in the code.</p></div>
-      <div class="term"><h4>Props</h4><p>The inputs of a component, written as attributes.</p></div>
       <div class="term"><h4>Hook</h4><p>Function named <code>use…</code> that gives a component memory or a link to the store. Called at the top of the component only.</p></div>
       <div class="term"><h4>Effect</h4><p>Code that runs after the display, with a cleanup (<code>useEffect</code>).</p></div>
       <div class="term"><h4>Store</h4><p>Shared state of the app, outside the components (<code>src/state/store.ts</code>).</p></div>
-      <div class="term"><h4>Selector</h4><p>Function that picks one value of the store: <code>(s) =&gt; s.settings.cloudShadows</code>.</p></div>
       <div class="term"><h4>Pure function</h4><p>Function whose result depends only on its arguments.</p></div>
-      <div class="term"><h4>Primitive</h4><p>Basic control of the interface, in <code>src/ui/primitives/</code>.</p></div>
     </div>
 
     <h3 id="gl-3d">3D, video and sound</h3>
@@ -2253,7 +2434,6 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
       <div class="term"><h4>Tile</h4><p>Square piece of map, numbered by zoom, column and row.</p></div>
       <div class="term"><h4>LOD</h4><p>Level of detail: near ground uses fine tiles, far ground coarse ones.</p></div>
       <div class="term"><h4>Drape</h4><p>Lay a line or a surface on the relief.</p></div>
-      <div class="term"><h4>WebCodecs</h4><p>Browser interface that encodes and decodes video.</p></div>
       <div class="term"><h4>Codec, container</h4><p>The codec compresses the images (H.264). The container is the file around them (MP4).</p></div>
     </div>
 
@@ -2262,7 +2442,6 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
       <div class="term"><h4>Crate</h4><p>A Rust package. Cargo builds it and installs the ones it needs.</p></div>
       <div class="term"><h4>Tauri</h4><p>Tool that puts the web page in a desktop window. Its Rust part is in <code>src-tauri/</code>.</p></div>
       <div class="term"><h4>Command</h4><p>Rust function that the page can call.</p></div>
-      <div class="term"><h4>Capability</h4><p>List of what the page may ask of the system.</p></div>
     </div>
 
     <h3 id="gl-project">Project vocabulary (English, with the French UI word)</h3>
@@ -2271,7 +2450,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
       <div class="term"><h4>Film</h4><p>« Film »: everything on the timeline, from the first shot to the last.</p></div>
       <div class="term"><h4>Shot</h4><p>« Plan »: the opening or the closing of the film, with its own camera move.</p></div>
       <div class="term"><h4>Stop</h4><p>« Arrêt »: the marker waits at a place while the film goes on.</p></div>
-      <div class="term"><h4>Key, keyframe</h4><p>« Image clé »: a value set at one point of the track.</p></div>
+      <div class="term"><h4>Keyframe</h4><p>« Image clé »: a value set at one point of the track.</p></div>
       <div class="term"><h4>Marker</h4><p>« Marqueur »: the figure or dot that follows the track.</p></div>
       <div class="term"><h4>Play area</h4><p>« Zone de lecture »: the part of the timeline that the preview loops in. The export can be limited to it.</p></div>
       <div class="term"><h4>Lane</h4><p>« Piste »: one row of the timeline.</p></div>
@@ -2287,33 +2466,12 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <h3 id="gl-recipes">Words used in the recipes</h3>
     <div class="gloss">
       <div class="term"><h4>Migration</h4><p>Conversion of an older project file to the current format.</p></div>
-      <div class="term"><h4>Fail-over</h4><p>Switch to a backup server when the first one fails.</p></div>
-      <div class="term"><h4>Attribution</h4><p>Credit that a data source requires on screen and in the film.</p></div>
     </div>
   </div>
 
-  <h3 class="sub" id="where-index">Where do I find …</h3>
-  <div class="table-wrap"><table class="wide">
-    <thead><tr><th>I want …</th><th>Look in</th></tr></thead>
-    <tbody>
-      <tr><td data-label="I want …">every setting and its default</td><td data-label="Look in"><code>src/state/store.ts</code></td></tr>
-      <tr><td data-label="I want …">the code behind a French label</td><td data-label="Look in"><code>src/i18n/fr/</code> for its key, then the key in <code>src/ui/</code></td></tr>
-      <tr><td data-label="I want …">the film and its clock</td><td data-label="Look in"><code>src/film/model.ts</code>, <code>src/film/clock.ts</code></td></tr>
-      <tr><td data-label="I want …">the timeline on screen</td><td data-label="Look in"><code>src/ui/Timeline.tsx</code>, <code>src/ui/timeline/</code></td></tr>
-      <tr><td data-label="I want …">the overlay</td><td data-label="Look in"><code>src/overlay/compose.ts</code>, <code>src/overlay/draw.ts</code></td></tr>
-      <tr><td data-label="I want …">the export loop</td><td data-label="Look in"><code>src/export/ExportController.tsx</code></td></tr>
-      <tr><td data-label="I want …">the project file</td><td data-label="Look in"><code>src/project/document.ts</code></td></tr>
-      <tr><td data-label="I want …">the map sources</td><td data-label="Look in"><code>src/terrain/sources.ts</code></td></tr>
-      <tr><td data-label="I want …">landmarks, and the labels in the view</td><td data-label="Look in"><code>src/osm/landmarks.ts</code>, <code>src/scene/Labels.tsx</code></td></tr>
-      <tr><td data-label="I want …">files and storage, browser and desktop</td><td data-label="Look in"><code>src/platform/platform.ts</code></td></tr>
-      <tr><td data-label="I want …">the limits on phones</td><td data-label="Look in"><code>src/core/deviceBudget.ts</code></td></tr>
-      <tr><td data-label="I want …">the Rust commands</td><td data-label="Look in"><code>src-tauri/src/lib.rs</code></td></tr>
-    </tbody>
-  </table></div>
-
   <h3 class="sub" id="unknowns">What the repository does not say</h3>
   <ul>
-    <li>Why Tauri was chosen over another desktop tool.</li>
+    <li>Why Tauri was chosen.</li>
     <li>Whether the macOS and Linux desktop apps run well: GitHub builds them, and no document reports a run on a real machine.</li>
   </ul>
 
