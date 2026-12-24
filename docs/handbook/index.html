@@ -509,7 +509,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
 
 <section>
   <div class="sec-head"><span class="num">01</span><h2 id="about">How to use this handbook</h2></div>
-  <p>This page is for the developer who maintains OpenFlyover. It says how the code is organised, where each feature lives, and how to change, test and release it.</p>
+  <p>This page is for the developer who maintains OpenFlyover.</p>
   <div class="cards">
     <div class="card"><h4>You have never written web code</h4><p>Read in order. <a href="#mental-model">Part 3</a> explains each web notion, then shows where it lives here.</p></div>
     <div class="card"><h4>You know the web</h4><p>Skip part 3. Read the <a href="#repo-tour">repository tour</a>, the <a href="#domains">domains</a> and the <a href="#recipes">recipes</a>.</p></div>
@@ -534,10 +534,9 @@ details.callout[open] > summary { margin-bottom: 6px; }
   </table></div>
   <div class="callout tip"><b>Conventions in this page</b>
     <ul>
-      <li>Paths start at the repository root.</li>
-      <li><code>name()</code> is a function. <code>Name</code> is a type or a component.</li>
+      <li>Paths start at the root of the <a href="#git">repository</a>, the project folder.</li>
+      <li><code>name()</code> is a function. <code>Name</code> is a type or a <a href="#react">component</a>, a piece of the interface.</li>
       <li>« Guillemets » quote labels of the French interface. French is the reference language of the app.</li>
-      <li><em>Where to look</em> boxes list files. <em>How to modify</em> boxes list the steps of the usual changes.</li>
     </ul>
   </div>
 </section>
@@ -545,35 +544,27 @@ details.callout[open] > summary { margin-bottom: 6px; }
 <section>
   <div class="sec-head"><span class="num">02</span><h2 id="genesis">What the app is made of</h2></div>
   <p>OpenFlyover turns a GPS track (GPX, FIT, IGC, KML or KMZ) into a 3D film. It lays the track on real terrain covered with aerial photos, and a virtual camera flies along it. The user edits the film on a timeline, then exports a video, a still image or a poster.</p>
-  <p>Everything runs on the user's machine. The app contacts open data services for map tiles, weather and landmarks. A tile is a square piece of the map or of the relief, downloaded on its own. It contacts Strava and the update server only when the user asks.</p>
-  <h3 class="sub" id="phases">The feature areas, and where each lives</h3>
-  <div class="table-wrap"><table class="wide">
-    <thead><tr><th>Area</th><th>What it does</th><th>Where it lives</th></tr></thead>
-    <tbody>
-      <tr><td data-label="Area">Import</td><td data-label="What it does">Reads track files, computes statistics and coordinates.</td><td data-label="Where it lives"><code>src/import/</code>, <code>src/geo/</code></td></tr>
-      <tr><td data-label="Area">Terrain</td><td data-label="What it does">Downloads elevation and photo tiles, builds the relief.</td><td data-label="Where it lives"><code>src/terrain/</code>, <code>src/offline/</code></td></tr>
-      <tr><td data-label="Area">Flight</td><td data-label="What it does">Places the camera for each moment of the film. Sets the pacing and the sun.</td><td data-label="Where it lives"><code>src/flyover/</code></td></tr>
-      <tr><td data-label="Area">3D scene</td><td data-label="What it does">Draws relief, track, marker, water, snow, forests, sky, clouds and labels.</td><td data-label="Where it lives"><code>src/scene/</code></td></tr>
-      <tr><td data-label="Area">Film</td><td data-label="What it does">Holds the timeline: texts, photos, music, and keyframes. A keyframe is a value set at one point of the track.</td><td data-label="Where it lives"><code>src/film/</code></td></tr>
-      <tr><td data-label="Area">Overlay</td><td data-label="What it does">Draws counters, titles and mini-map over the 3D image.</td><td data-label="Where it lives"><code>src/overlay/</code></td></tr>
-      <tr><td data-label="Area">Export</td><td data-label="What it does">Renders the film frame by frame and encodes it. Also makes stills and posters, and runs the render queue.</td><td data-label="Where it lives"><code>src/export/</code>, <code>src/poster/</code></td></tr>
-      <tr><td data-label="Area">Project</td><td data-label="What it does">Saves, opens and migrates project files. Undo and presets.</td><td data-label="Where it lives"><code>src/project/</code></td></tr>
-      <tr><td data-label="Area">State</td><td data-label="What it does">Holds the tracks, the settings and the playback position.</td><td data-label="Where it lives"><code>src/state/</code></td></tr>
-      <tr><td data-label="Area">Open data</td><td data-label="What it does">Fetches weather, OpenStreetMap shapes and landmarks, Strava activities. Times a planned outing.</td><td data-label="Where it lives"><code>src/weather/</code>, <code>src/osm/</code>, <code>src/strava/</code>, <code>src/plan/</code></td></tr>
-      <tr><td data-label="Area">Interface</td><td data-label="What it does">Panels, timeline, dialogs, in five languages.</td><td data-label="Where it lives"><code>src/ui/</code>, <code>src/i18n/</code></td></tr>
-      <tr><td data-label="Area">Platform</td><td data-label="What it does">Hides the difference between browser and desktop.</td><td data-label="Where it lives"><code>src/platform/</code>, <code>src-tauri/</code></td></tr>
-    </tbody>
-  </table></div>
+  <p>Everything runs on the user's machine. The app contacts open data services for map tiles, weather and landmarks. A tile is a square piece of the map or of the relief, downloaded on its own. The app contacts Strava and the update server only when the user asks.</p>
+  <h3 class="sub" id="phases">The feature areas</h3>
+  <ul>
+    <li><strong>Tracks</strong>: files, or activities fetched from Strava.</li>
+    <li><strong>Scene</strong>: relief, water, snow, forests, sky, clouds, and the names of places.</li>
+    <li><strong>Film</strong>: camera, speed, texts, photos, music and keyframes. A keyframe is a value set at one point of the track.</li>
+    <li><strong>Overlay</strong>: counters, titles and mini-map over the 3D image.</li>
+    <li><strong>Projects</strong>: saved files, undo, and presets, which are named sets of settings.</li>
+    <li><strong>Offline use</strong>: tiles downloaded in advance.</li>
+  </ul>
+  <p>The <a href="#repo-tour">repository tour</a> gives the <a href="#module-files">folder of each area</a>.</p>
 
   <h3 class="sub" id="decisions">Key decisions, and the reason the repository gives for each</h3>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Decision</th><th>Reason</th><th>Consequence for you</th></tr></thead>
     <tbody>
-      <tr><td data-label="Decision">No application server</td><td data-label="Reason">No program of ours runs on a server. A server costs money, must be secured and would see the tracks (<a href="../how-it-works.html">how-it-works.html</a>).</td><td data-label="Consequence for you">The website is a folder of files. There is no database and no server code to run.</td></tr>
+      <tr><td data-label="Decision">No application server</td><td data-label="Reason">A server costs money, must be secured and would see the tracks (<a href="../how-it-works.html">how-it-works.html</a>).</td><td data-label="Consequence for you">The website is a folder of files. There is no database and no server code to run.</td></tr>
       <tr><td data-label="Decision">Open sources without a key</td><td data-label="Reason">Project rule (<a href="../../CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>).</td><td data-label="Consequence for you">Follow the <a href="#recipe-source">recipe</a> to add a source.</td></tr>
-      <tr><td data-label="Decision">One code base for website and desktop</td><td data-label="Reason">Both must always work (<code>CONTRIBUTING.md</code>), and both load the same <code>dist/</code> folder, which the build produces.</td><td data-label="Consequence for you">Files and storage go through <code>getPlatform()</code> (<a href="#platform-abstraction">part 4</a>).</td></tr>
-      <tr><td data-label="Decision">Each film frame is a pure function of progress and film time</td><td data-label="Reason">The image is computed only from the progress along the track and the film time. The export can therefore render any frame alone, and it matches the preview.</td><td data-label="Consequence for you">Keep no state between frames in <code>src/flyover/</code>, <code>src/overlay/draw.ts</code> or <code>src/film/clock.ts</code>.</td></tr>
-      <tr><td data-label="Decision">FIT files read by our own code</td><td data-label="Reason">The licence of the Garmin FIT SDK forbids redistribution (<a href="../sources.md"><code>docs/sources.md</code></a>).</td><td data-label="Consequence for you"><code>src/import/fit.ts</code> is ours to maintain.</td></tr>
+      <tr><td data-label="Decision">One code base for website and desktop</td><td data-label="Reason">Both must always work (<code>CONTRIBUTING.md</code>), and both load the same <code>dist/</code> folder, which <a href="#npm-vite">the build</a> produces.</td><td data-label="Consequence for you">Files and storage go through <code>getPlatform()</code> (<a href="#platform-abstraction">part 4</a>).</td></tr>
+      <tr><td data-label="Decision">Each film frame depends only on the progress along the track and the film time</td><td data-label="Reason">The export can render any frame alone, and it matches the preview.</td><td data-label="Consequence for you">Keep no state between frames in <code>src/flyover/</code>, <code>src/overlay/draw.ts</code> or <code>src/film/clock.ts</code>.</td></tr>
+      <tr><td data-label="Decision">FIT files read by our own code</td><td data-label="Reason">The licence of Garmin's own library forbids redistribution (<a href="../sources.md"><code>docs/sources.md</code></a>).</td><td data-label="Consequence for you"><code>src/import/fit.ts</code> is ours to maintain.</td></tr>
       <tr><td data-label="Decision">Settings saved generically</td><td data-label="Reason">The save code goes through the list of all settings. A new one is saved and reloaded without any change to <code>src/project/document.ts</code>.</td><td data-label="Consequence for you">A new setting needs a type, a default and a control (<a href="#recipe-setting">recipe</a>).</td></tr>
     </tbody>
   </table></div>
@@ -581,12 +572,10 @@ details.callout[open] > summary { margin-bottom: 6px; }
 
 <section>
   <div class="sec-head"><span class="num">03</span><h2 id="mental-model">The web notions this project uses</h2></div>
-  <p>This part covers the notions you need to read the code: what each one is, how it works, where it lives here.</p>
-
   <h3 class="sub" id="runtime">What a web app is</h3>
   <p>A web app is a set of files that a browser downloads and runs: HTML, CSS, JavaScript, images. The browser also gives the page its services: display, 2D and 3D drawing, sound, video encoding, network and storage.</p>
   <p><code>index.html</code> is the only page of the app. It holds an empty element, <code>&lt;div id="root"&gt;</code>, and loads <code>src/main.tsx</code>. That file starts the services shared by the whole app, loads the language, then draws <code>App</code> (<code>src/App.tsx</code>) into the empty element.</p>
-  <p><strong>The event loop.</strong> The browser runs the code of a page on a single thread, the main thread. It keeps a queue of work: a click, a timer that ends, a response from the network. It takes one item, runs the function registered for it until the function returns, then takes the next.</p>
+  <p><strong>The event loop.</strong> The browser runs the code of a page on a single thread, the main thread. A thread is one sequence of instructions, run in order. The browser keeps a queue of work: a click, a timer that ends, a response from the network. It takes one item, runs the function registered for it until the function returns, then takes the next.</p>
   <p>The same thread draws the screen. While a function computes, the page cannot draw or react to a click. A computation of two seconds freezes the page for two seconds. Long work must therefore be cut into pieces, or moved to a <a href="#workers">Web Worker</a>.</p>
   <p><strong>The sandbox.</strong> A page cannot read a file from its path. The user picks or drops a file, and the browser gives its contents to the page.</p>
   <p><strong>HTTP.</strong> The page and a server talk with HTTP. The page sends a request to a URL, the address of a resource: <code>https://</code> (the protocol), the name of the server, then a path. The server sends back a response: a status code, headers and the content. Headers are named values that accompany the content, such as its type.</p>
@@ -595,7 +584,6 @@ details.callout[open] > summary { margin-bottom: 6px; }
     <thead><tr><th>Status code</th><th>Meaning</th></tr></thead>
     <tbody>
       <tr><td data-label="Status code">200</td><td data-label="Meaning">Success. The content follows.</td></tr>
-      <tr><td data-label="Status code">400</td><td data-label="Meaning">The server did not accept the request as written.</td></tr>
       <tr><td data-label="Status code">401, 403</td><td data-label="Meaning">Access refused: sign-in missing, or not allowed.</td></tr>
       <tr><td data-label="Status code">404</td><td data-label="Meaning">Nothing at this address. A map source may answer this where it has no tile.</td></tr>
       <tr><td data-label="Status code">429</td><td data-label="Meaning">Too many requests. Wait, then ask again.</td></tr>
@@ -622,7 +610,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
   <p>The logic is written in two languages:</p>
   <ul>
     <li><strong>JavaScript</strong> is the language browsers run. Its variables have no declared type.</li>
-    <li><strong>TypeScript</strong> is JavaScript with declared types. The code in <code>src/</code> is TypeScript, except the service worker. A <code>.tsx</code> file can also contain JSX, the notation of <a href="#react">React</a>.</li>
+    <li><strong>TypeScript</strong> is JavaScript with declared types. The code in <code>src/</code> is TypeScript, except the <a href="#service-worker">service worker</a>. A <code>.tsx</code> file can also contain JSX, the notation of <a href="#react">React</a>.</li>
   </ul>
   <p>Notation used in the extracts below:</p>
   <div class="table-wrap"><table class="wide">
@@ -630,6 +618,9 @@ details.callout[open] > summary { margin-bottom: 6px; }
     <tbody>
       <tr><td data-label="Notation"><code>const x = 1</code>, <code>let x = 1</code></td><td data-label="Meaning">Declares a variable. <code>const</code> cannot be assigned again, <code>let</code> can.</td></tr>
       <tr><td data-label="Notation"><code>a === b</code>, <code>a !== b</code></td><td data-label="Meaning">Equal, not equal. No conversion takes place: <code>1 === "1"</code> is false.</td></tr>
+      <tr><td data-label="Notation"><code>!a</code>, <code>a || b</code>, <code>a &gt;= b</code></td><td data-label="Meaning">Not <code>a</code>. <code>a</code> or <code>b</code>. <code>a</code> greater than or equal to <code>b</code>.</td></tr>
+      <tr><td data-label="Notation"><code>test ? a : b</code></td><td data-label="Meaning"><code>a</code> if <code>test</code> is true, <code>b</code> otherwise.</td></tr>
+      <tr><td data-label="Notation"><code>case 'fit':</code></td><td data-label="Meaning">In a <code>switch (x)</code> block: the code to run when <code>x</code> equals <code>'fit'</code>.</td></tr>
       <tr><td data-label="Notation"><code>null</code>, <code>undefined</code></td><td data-label="Meaning">No value. <code>null</code> is written on purpose. <code>undefined</code> is what a missing field gives.</td></tr>
       <tr><td data-label="Notation"><code>(s) =&gt; s.settings</code></td><td data-label="Meaning">A function written inline: it takes <code>s</code> and returns <code>s.settings</code>.</td></tr>
       <tr><td data-label="Notation"><code>{ ...a, x: 1 }</code></td><td data-label="Meaning">A new object with the fields of <code>a</code>, and <code>x</code> set to 1.</td></tr>
@@ -637,7 +628,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
       <tr><td data-label="Notation"><code>const { a, b } = x</code></td><td data-label="Meaning">Two variables, filled from the fields <code>a</code> and <code>b</code> of <code>x</code>.</td></tr>
       <tr><td data-label="Notation"><code>a?.b</code></td><td data-label="Meaning"><code>a.b</code>, or <code>undefined</code> if <code>a</code> is null or undefined.</td></tr>
       <tr><td data-label="Notation"><code>a ?? b</code></td><td data-label="Meaning"><code>a</code>, or <code>b</code> if <code>a</code> is null or undefined.</td></tr>
-      <tr><td data-label="Notation"><code>ready &amp;&amp; &lt;Labels /&gt;</code></td><td data-label="Meaning">In JSX: shows <code>Labels</code> if <code>ready</code> is true, nothing otherwise.</td></tr>
+      <tr><td data-label="Notation"><code>ready &amp;&amp; &lt;Labels /&gt;</code></td><td data-label="Meaning">In <a href="#react">JSX</a>: shows <code>Labels</code> if <code>ready</code> is true, nothing otherwise.</td></tr>
       <tr><td data-label="Notation"><code>Array.isArray(x)</code></td><td data-label="Meaning">True if <code>x</code> is a list.</td></tr>
       <tr><td data-label="Notation"><code>throw new Error("…")</code></td><td data-label="Meaning">Stops the function with an error, passed up to the first caller that catches it.</td></tr>
       <tr><td data-label="Notation"><code>create&lt;State&gt;()</code>, <code>Promise&lt;Track&gt;</code></td><td data-label="Meaning">A type between angle brackets fills in a general type or function. <code>Promise&lt;Track&gt;</code> is a promise whose result is a <code>Track</code>.</td></tr>
@@ -688,13 +679,13 @@ if (!Array.isArray(doc.tracks)) throw new Error(t('project.doc.tracksMissing'))<
     <li><strong>Branch</strong>: a named line of commits. The main one is <code>master</code>, and the website is built from it. Each change starts on its own branch.</li>
     <li><strong>Push</strong>: to send your commits to GitHub.</li>
     <li><strong>Pull request</strong>: a page on GitHub that proposes to add a branch to <code>master</code>. It shows the changes and the results of the checks.</li>
-    <li><strong>Merge</strong>: to add the changes of a branch to another one. Here a merged pull request becomes a single commit on <code>master</code>.</li>
+    <li><strong>Merge</strong>: to add the changes of a branch to another one. <code>CONTRIBUTING.md</code> asks for a squash merge, which turns the pull request into a single commit. The history also holds merge commits, which keep each commit of the branch.</li>
     <li><strong>Tag</strong>: a permanent name for one commit. <code>v1.6.0</code> names the commit of version 1.6.0.</li>
   </ul>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Command</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td data-label="Command"><code>git status</code></td><td data-label="What it does">Shows the current branch and the files you changed. It modifies nothing.</td></tr>
+      <tr><td data-label="Command"><code>git status</code></td><td data-label="What it does">Shows the current branch and the files you changed.</td></tr>
       <tr><td data-label="Command"><code>git switch master</code></td><td data-label="What it does">Goes to the branch <code>master</code>. The files on disk change to match it.</td></tr>
       <tr><td data-label="Command"><code>git switch -c fix/label</code></td><td data-label="What it does">Creates the branch <code>fix/label</code> from the current one and goes to it.</td></tr>
       <tr><td data-label="Command"><code>git pull</code></td><td data-label="What it does">Downloads the new commits of the current branch from GitHub and adds them to yours.</td></tr>
@@ -706,7 +697,7 @@ if (!Array.isArray(doc.tracks)) throw new Error(t('project.doc.tracksMissing'))<
   <p><a href="#issue-to-pr">From an issue to a pull request</a> gives the full sequence.</p>
 
   <h3 class="sub" id="npm-vite">npm, package.json, Vite: the build chain</h3>
-  <p><strong>Node.js</strong> runs JavaScript outside a browser. The project uses it for its tools only: build, tests, scripts. The user of the app never needs it. Version 24 or later is required.</p>
+  <p><strong>Node.js</strong> runs JavaScript outside a browser. The project uses it for its tools only: build, tests, scripts. Version 24 or later is required.</p>
   <p><strong>npm</strong> comes with Node.js. It downloads the libraries the project depends on and runs the commands of the project.</p>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>File or folder</th><th>Role</th></tr></thead>
@@ -744,7 +735,7 @@ if (!Array.isArray(doc.tracks)) throw new Error(t('project.doc.tracksMissing'))<
     </div>
     <figcaption>The build pipeline, from the source to the website and the desktop app. <span class="scroll-hint">Scroll the diagram sideways to see all of it.</span></figcaption>
   </figure>
-  <p><strong>Chunks.</strong> A normal <code>import</code> loads with the page. <code>import('./fit')</code>, written as a call, loads the module when that line runs and returns a promise. Vite puts such a module in a separate file, called a chunk. The 3D scene and the export panel load this way, so the first screen appears sooner. <code>scripts/check-bundle-size.mjs</code> fails in CI (the automatic checks on GitHub) when the first screen exceeds its size budget.</p>
+  <p><strong>Chunks.</strong> A normal <code>import</code> loads with the page. <code>import('./fit')</code>, written as a call, loads the module when that line runs and returns a promise. Vite puts such a module in a separate file, called a chunk. The 3D scene and the export panel load this way, so the first screen appears sooner.</p>
   <p><code>vite.config.ts</code> configures the build. A Vite plugin is a set of functions that Vite calls at given steps of the build. Three are written for this project:</p>
   <ul>
     <li><code>atmosphereAssets()</code> copies the sky and cloud textures from <code>node_modules/@takram/</code> into <code>dist/</code>.</li>
@@ -754,7 +745,7 @@ if (!Array.isArray(doc.tracks)) throw new Error(t('project.doc.tracksMissing'))<
   <p>Two more tools work on the source. <code>npm run lint</code> starts the linter (oxlint), a program that reads the code without running it and reports likely mistakes. <code>npm run format</code> starts the formatter (oxfmt), which lays out the code. <a href="#day-to-day">Day-to-day</a> lists all commands.</p>
 
   <h3 class="sub" id="react">React: components, props, state, hooks, effects</h3>
-  <p>React is the library that builds the interface. You do not create or change elements yourself. You write functions that return what the screen must show for the current data. When the data changes, React calls the function again, compares the result with the previous one, and updates only the elements that differ.</p>
+  <p>React is the library that builds the interface. You write functions that return what the screen must show for the current data. When the data changes, React calls the function again, compares the result with the previous one, and updates only the elements that differ.</p>
   <ul>
     <li><strong>Component</strong>: a function that returns a piece of interface. Its name starts with a capital. Another component uses it as a tag: <code>&lt;Timeline /&gt;</code>.</li>
     <li><strong>JSX</strong>: the notation for that piece of interface. It looks like HTML inside the code. Braces insert a value: <code>value={nightLightEv}</code>.</li>
@@ -795,7 +786,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <div class="code"><figcaption>src/state/store.ts</figcaption><pre><code>setSetting(key, value) {
   set({ settings: { ...get().settings, [key]: value } })
 },</code></pre></div>
-  <p>It builds a new <code>settings</code> object and leaves the old one untouched. Undo (<code>src/project/history.ts</code>) keeps the old values. The dot on the save button signals unsaved changes: <code>isProjectDirty</code> (<code>src/ui/shell.ts</code>) compares the current object with the saved one.</p>
+  <p>The library supplies <code>get()</code>, which reads the store, and <code>set()</code>, which replaces the fields it receives. This function builds a new <code>settings</code> object and leaves the old one untouched. Undo (<code>src/project/history.ts</code>) keeps the old values.</p>
   <figure class="figure" id="state-flow">
     <div class="scroll">
     <svg viewBox="0 0 980 300" role="img" aria-labelledby="s1t s1d" xmlns="http://www.w3.org/2000/svg">
@@ -827,7 +818,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
       <tr><td data-label="Data">Used by one component only</td><td data-label="Place"><code>useState</code> in that component</td></tr>
     </tbody>
   </table></div>
-  <p>Calculations live apart from the interface, in <strong>pure modules</strong>: <code>src/geo/</code>, <code>src/flyover/</code> and most of <code>src/film/</code>. Their functions depend only on their arguments and change nothing else, so tests can call them without a browser. <code>npm run lint</code> rejects an import that breaks this separation (<a href="../architecture/overview.md#layers">overview.md « Layers »</a>).</p>
+  <p>Calculations live apart from the interface, in <strong>pure modules</strong>: <code>src/geo/</code>, <code>src/flyover/</code> and most of <code>src/film/</code>. Their functions are pure: they depend only on their arguments and change nothing else, so tests can call them without a browser.</p>
 
   <h3 class="sub" id="three">Three.js, react-three-fiber, WebGL, the render loop</h3>
   <p><strong>WebGL</strong> is the part of the browser that gives access to the graphics card (GPU). It draws triangles, with images called textures laid on them. Small programs called shaders run on the GPU and compute the position and the colour of each point.</p>
@@ -889,7 +880,8 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   ctx.fillRect(0, 0, size.width, size.height)
   ctx.restore()
 }</code></pre></div>
-  <p><code>drawOverlay</code>, in the same file, draws the whole overlay: titles, counters, mini-map. The preview calls it on a transparent canvas above the 3D view. The export calls it on the film image. Sizes are a percentage of the shorter side of the frame, so the overlay looks the same at every resolution.</p>
+  <p>The function receives one <code>Painter</code> object and reads its fields <code>ctx</code> and <code>size</code>. <code>void</code> means that it returns nothing. <code>save</code> records the drawing state, such as colour and opacity, and <code>restore</code> brings it back.</p>
+  <p><code>drawOverlay</code>, in the same file, draws the whole overlay: titles, counters, mini-map. The preview calls it on a transparent canvas above the 3D view. The export calls it on the film image.</p>
 
   <h3 class="sub" id="workers">Web Workers: the tile pool and a timer</h3>
   <p>A Web Worker is a script that runs on another thread, so its computations do not freeze the page. It has no access to the interface or to the store. The page and the worker exchange messages: one calls <code>postMessage(data)</code>, the other receives the data in its <code>onmessage</code> function. The project starts two kinds:</p>
@@ -903,7 +895,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Storage</th><th>What it is</th><th>Used for</th></tr></thead>
     <tbody>
-      <tr><td data-label="Storage"><code>localStorage</code></td><td data-label="What it is">Pairs of a name and a text, a few megabytes at most</td><td data-label="Used for">Preferences, presets, export history, weather and landmark caches. Always through <code>getPlatform().storage</code>. Names start with <code>openflyover.</code></td></tr>
+      <tr><td data-label="Storage"><code>localStorage</code></td><td data-label="What it is">Pairs of a name and a text, a few megabytes at most</td><td data-label="Used for">Preferences, presets, export history, weather and landmark caches (copies that avoid a new download). Always through <code>getPlatform().storage</code>. Names start with <code>openflyover.</code></td></tr>
       <tr><td data-label="Storage">Cache Storage</td><td data-label="What it is">Responses of a server, kept by address</td><td data-label="Used for">Offline tiles, « Mes projets », the files of the website. Needs HTTPS or localhost.</td></tr>
       <tr><td data-label="Storage">Origin private file system</td><td data-label="What it is">A folder of files, invisible to the user</td><td data-label="Used for">The parts of an unfinished export (<code>src/export/resume/storage.ts</code>).</td></tr>
       <tr><td data-label="Storage">IndexedDB</td><td data-label="What it is">A database of objects. It can keep a link to a file the user picked</td><td data-label="Used for">The links between « Mes projets » and their files on disk (<code>projectFiles</code> in <code>src/platform/web.ts</code>).</td></tr>
@@ -924,7 +916,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <h3 class="sub" id="webcodecs">WebCodecs, mediabunny and the audio pipeline</h3>
   <p>A video file contains two layers. The codec, such as H.264, compresses the images. The container, such as MP4, stores the compressed images and the sound with their times. <strong>WebCodecs</strong> is the part of the browser that compresses, on the graphics card when possible. It does not write files. The <strong>mediabunny</strong> library does: it builds the MP4 or WebM file.</p>
   <ul>
-    <li><code>src/export/encoder.ts</code> picks the codec from the extension of the file. For <code>.mp4</code> it tries H.264, then HEVC. For <code>.webm</code> it tries VP9, then VP8. Without a known extension it tries the four in that order. It looks for a hardware encoder first, then accepts any. The user can also choose the codec, and AV1 is used only in that case.</li>
+    <li><code>src/export/encoder.ts</code> picks the codec from the extension of the file. For <code>.mp4</code> it tries H.264, then HEVC. For <code>.webm</code> it tries VP9, then VP8. It looks for a hardware encoder first. The user can also choose the codec, which is the only way to get AV1.</li>
     <li><code>src/film/audio.ts</code> mixes the soundtrack over the exact length of the film (<a href="#d-export">export pipeline</a>).</li>
     <li><code>src/export/nativeEncoder.ts</code> replaces WebCodecs on the Linux desktop, where it is missing. It sends uncompressed frames, through Rust, to <code>ffmpeg</code>, a free video conversion program installed on the machine.</li>
   </ul>
@@ -936,35 +928,31 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   @apply text-body font-medium text-text-1;
 }</code></pre></div>
   <p><code>@utility</code> creates the class <code>type-label</code>. <code>@apply</code> copies into it what the three listed classes set: size, weight and colour of the text.</p>
-  <p><strong>Tokens</strong> are the named colours, fonts and sizes of the project. <code>src/ui/theme.css</code> declares them once. Declaring <code>--color-ink</code> creates the class <code>bg-ink</code>. The dark theme gives other values to the same names, so components do not need two versions.</p>
-  <p><strong>HeroUI</strong> is a library of ready-made controls: buttons, menus, sliders. It relies on <strong>React Aria</strong>, which handles three things. The keyboard moves between controls. The focus is the control that receives the keys. Screen readers are programs that read the screen aloud for blind people. <code>src/ui/primitives/</code> wraps each control once, with the look of the project. Screens import from there, never from <code>@heroui/react</code>.</p>
-  <p>The other rules (class order, sizes, contrast) are in the design notes: <a href="../architecture/interface.md">interface.md</a>, paragraphs « Primitives » and « Styling ».</p>
+  <p><strong>Tokens</strong> are the named colours, fonts and sizes of the project. <code>src/ui/theme.css</code> declares them once. Declaring <code>--color-ink</code> creates the class <code>bg-ink</code>. The dark theme gives other values to the same names.</p>
+  <p><strong>HeroUI</strong> is a library of ready-made controls: buttons, menus, sliders. It relies on <strong>React Aria</strong>, which handles the keyboard, the focus (the control that receives the keys) and screen readers. These programs read the screen aloud for blind people. <code>src/ui/primitives/</code> wraps each control once, with the look of the project. Screens import from there, never from <code>@heroui/react</code>.</p>
+  <p>The other rules are in the design notes: <a href="../architecture/interface.md">interface.md</a>, paragraphs « Primitives » and « Styling ».</p>
   <div class="where"><b>Where to look</b>
     <ul>
-      <li>Start-up: <code>index.html</code>, <code>src/main.tsx</code>, <code>src/App.tsx</code>.</li>
       <li>State: <code>Settings</code>, <code>DEFAULT_SETTINGS</code> and <code>AppState</code> in <code>src/state/store.ts</code>.</li>
       <li>Gestures that change the project: <code>src/ui/projectActions.ts</code>, <code>src/ui/importFlow.ts</code>, <code>editFilm</code> in <code>src/scene/usePacing.ts</code>.</li>
-      <li>Build: <code>package.json</code>, <code>vite.config.ts</code>, <code>tsconfig.app.json</code>, <code>.oxlintrc.json</code>.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b>
     <ul>
-      <li><strong>Add a setting</strong>: follow the <a href="#recipe-setting">recipe</a>.</li>
       <li><strong>Change a colour or a size</strong>: edit the token, not the component (<a href="#recipe-palette">recipe</a>).</li>
       <li><strong>Add a small store</strong>: write <code>create&lt;State&gt;()(…)</code> in its module. If its changes must redraw the 3D view, subscribe to it in <code>src/scene/renderOnDemand.ts</code>.</li>
-      <li><strong>A component renders too often</strong>: select one field instead of the whole <code>settings</code> object.</li>
     </ul>
   </div>
 </section>
 
 <section>
   <div class="sec-head"><span class="num">04</span><h2 id="rust-tauri">The Rust and Tauri part</h2></div>
-  <p>The desktop app is a native window around the same <code>dist/</code> folder. Its Rust code lives in <code>src-tauri/</code>. The page still runs as described in part 3. Rust adds what a web page cannot do:</p>
+  <p>The desktop app is a native window around the same <code>dist/</code> folder. Its Rust code lives in <code>src-tauri/</code>. Rust adds what a web page cannot do:</p>
   <ul>
     <li>write to any file the user picked, on every system;</li>
     <li>open a project or a track with a double-click;</li>
     <li>encode video on Linux with <code>ffmpeg</code>;</li>
-    <li>render a folder of tracks from a terminal;</li>
+    <li>render a folder of tracks from a terminal, the window where you type commands;</li>
     <li>read the memory and processor load of the machine.</li>
   </ul>
 
@@ -974,7 +962,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
     <li><strong>The web view</strong> shows the page and runs its code. It is the browser engine of the system: WebView2 on Windows, WebKit on macOS, WebKitGTK on Linux.</li>
     <li><strong>The Rust process</strong> creates the window. It has normal access to files, programs and the machine.</li>
   </ul>
-  <p>The page cannot call the system directly. It asks the Rust process to run a <strong>command</strong>, a Rust function marked <code>#[tauri::command]</code>. The page calls <code>invoke</code> with the name of the command and its arguments. Tauri carries the request to Rust and the answer back, so <code>invoke</code> returns a promise. Both sides of one command:</p>
+  <p>To reach the system, the page asks the Rust process to run a <strong>command</strong>, a Rust function marked <code>#[tauri::command]</code>. The page calls <code>invoke</code> with the name of the command and its arguments. Tauri carries the request to Rust and the answer back, so <code>invoke</code> returns a promise. Both sides of one command:</p>
   <div class="code"><figcaption>src-tauri/src/video.rs</figcaption><pre><code>#[tauri::command]
 pub async fn video_available() -&gt; bool {
     Command::new("ffmpeg")
@@ -1003,7 +991,7 @@ pub async fn video_available() -&gt; bool {
       <tr><td data-label="Term">Cargo</td><td data-label="Meaning">The tool that downloads the Rust libraries, compiles and runs the tests. A library is called a crate. <code>Cargo.toml</code> lists them, <code>Cargo.lock</code> records the exact versions, <code>target/</code> holds the result.</td></tr>
       <tr><td data-label="Term"><code>Result&lt;T, E&gt;</code></td><td data-label="Meaning">The type of an operation that can fail. It holds <code>Ok(value)</code> of type <code>T</code>, or <code>Err(error)</code> of type <code>E</code>. <code>?</code> after a call returns the error at once if there is one.</td></tr>
       <tr><td data-label="Term"><code>Option&lt;T&gt;</code></td><td data-label="Meaning">The type of a value that can be absent: <code>Some(value)</code> or <code>None</code>.</td></tr>
-      <tr><td data-label="Term">Tauri plugin</td><td data-label="Meaning">A library that adds ready-made commands: dialogs, files, opening a link. It has nothing in common with a Vite plugin.</td></tr>
+      <tr><td data-label="Term">Tauri plugin</td><td data-label="Meaning">A library that adds ready-made commands: dialogs, files, opening a link.</td></tr>
     </tbody>
   </table></div>
 
@@ -1013,7 +1001,7 @@ pub async fn video_available() -&gt; bool {
     <thead><tr><th>File</th><th>What it does</th></tr></thead>
     <tbody>
       <tr><td data-label="File"><code>src/main.rs</code>, <code>src/lib.rs</code></td><td data-label="What it does">Entry point. <code>run()</code> registers the plugins and the commands, then opens the window.</td></tr>
-      <tr><td data-label="File"><code>src/video.rs</code></td><td data-label="What it does">Starts <code>ffmpeg</code> and sends it raw frames through its standard input, the channel a program reads data from. For MP4 it tries the encoder of an NVIDIA card (NVENC), then of an Intel or AMD one (VAAPI). Otherwise it uses <code>libx264</code>, which runs on the processor.</td></tr>
+      <tr><td data-label="File"><code>src/video.rs</code></td><td data-label="What it does">Starts <code>ffmpeg</code> and sends it raw frames through its standard input, the channel a program reads data from. For MP4 it tries the graphics card first, then <code>libx264</code>, which runs on the processor.</td></tr>
       <tr><td data-label="File"><code>src/cli.rs</code></td><td data-label="What it does">Command-line rendering: <code>--rendu</code>, <code>--sortie</code>, <code>--prereglage</code>, <code>--formats</code>. Exit code 0 for success, 1 for a failed film, 2 for a bad command.</td></tr>
       <tr><td data-label="File"><code>src/opened.rs</code></td><td data-label="What it does">Queues the files the system opens with the app.</td></tr>
       <tr><td data-label="File"><code>src/system.rs</code></td><td data-label="What it does">Memory and processor load.</td></tr>
@@ -1032,7 +1020,7 @@ pub async fn video_available() -&gt; bool {
     <li><code>src/platform/desktop.ts</code>: native dialogs and the file plugin.</li>
   </ul>
   <p><code>Platform</code> covers file dialogs, saving, streaming a film to disk, stored values, offline tiles and « Mes projets ». Members marked <code>?</code> may be missing: <code>revealFile</code> exists on the desktop only. <code>capabilities</code> says what the platform can do.</p>
-  <p>Use <code>getPlatform()</code> for every file and every stored value. A few features that exist only on the desktop call Tauri directly: <code>src/export/nativeEncoder.ts</code>, <code>src/export/cliRender.ts</code> and <code>src/export/renderWindow.ts</code>, for example. They load it with <code>import()</code>, so the website does not load it at start.</p>
+  <p>Use <code>getPlatform()</code> for every file and every stored value. A few features that exist only on the desktop call Tauri directly, such as <code>src/export/nativeEncoder.ts</code>. They load it with <code>import()</code>, so the website does not load it at start.</p>
   <figure class="figure" id="desktop-flow">
     <div class="scroll">
     <svg viewBox="0 0 980 360" role="img" aria-labelledby="d1t d1d" xmlns="http://www.w3.org/2000/svg">
@@ -1084,15 +1072,13 @@ pub async fn video_available() -&gt; bool {
     <li><strong>Run</strong>: <code>npm run tauri:dev</code> starts Vite, compiles the Rust code and opens the window.</li>
     <li><strong>Build</strong>: <code>npm run tauri:build</code> writes the installers of the current system to <code>src-tauri/target/release/bundle/</code>.</li>
     <li><strong>Test</strong>: <code>cargo test --locked</code> in <code>src-tauri/</code>. It needs a <code>dist/</code> folder, so run <code>npm run build</code> first. The end-to-end tests do not cover the desktop app.</li>
-    <li><strong>Ship</strong>: <code>.github/workflows/desktop.yml</code> builds the installers for Windows, macOS and Linux. A tag <code>v*</code> also publishes a release once Windows and Linux are ready. macOS may arrive later. Follow the <a href="#release">release procedure</a>.</li>
-    <li><strong>Sign and update</strong>: see <a href="../installers.md"><code>docs/installers.md</code></a>.</li>
+    <li><strong>Ship</strong>: follow the <a href="#release">release procedure</a>. <a href="../installers.md"><code>docs/installers.md</code></a> covers signing and updates.</li>
   </ul>
   <div class="callout warn"><b>What has been run</b>
     <p>According to <a href="../deploying.md"><code>docs/deploying.md</code></a>, the desktop app has been run on Windows only. Treat macOS and Linux behaviour as unverified.</p>
   </div>
   <div class="where"><b>Where to look</b>
     <ul>
-      <li>A command: <code>src-tauri/src/lib.rs</code> lists them all, then open its file.</li>
       <li>Something is refused: <code>src-tauri/capabilities/default.json</code>, then the <code>csp</code> of <code>src-tauri/tauri.conf.json</code>.</li>
       <li>The design notes: <a href="../architecture/desktop-mobile.md#desktop-application">desktop-mobile.md « Desktop application »</a>.</li>
     </ul>
