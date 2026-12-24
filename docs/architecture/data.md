@@ -266,9 +266,14 @@ it, know at what time you will pass each point, where the sun will be and what t
   the row's own stop (`placeStop`: the stop whose `source.ref` is the landmark, else a stop placed by hand within 1 m)
   (`withoutPlaceItems`). Generated stops follow `splitHidden`; a hidden point of interest gets no label. Deleting a point of interest drops its id
   (ids are reused).
-- **Overlaps on screen** (`updateLabelSet`, `resolveOverlaps`): the label with the higher priority is drawn, the other is not; a
-  label too transparent to read (`FAINT_OPACITY` 0.35: far away or half hidden by the relief) is visited after all the others, so a ghost
-  never takes the place of a clear label.
+- **Overlaps on screen** (`updateLabelSet`, `resolveOverlaps`): the label with the higher priority is drawn, the other is not. A
+  label under `LABEL_DRAWN_OPACITY` (0.5: too far, or a record not reached yet) is not drawn and asks for no place.
+- **Stability in time** (`labelModel.ts`, "Stability in time"): while the film runs, each label keeps a `LabelPresence` (on
+  screen or not, since when, how far its fade is) from one frame to the next. It fades over `LABEL_FADE_S` (0.35 s of film).
+  Once in, it is placed before every other label for `LABEL_HOLD_S` (2 s); once out, it stays out for `LABEL_REST_S` (1 s). A
+  label on screen leaves only when its line of sight is a margin under the relief (`sightClear`: 0.4 % of the distance, 5 m at
+  least; it comes back as soon as the relief lets it be seen) and a newcomer needs `LABEL_ENTER_GAP_PX` of free space. The clock is the film time (`labelStepS`), so the video
+  export gives what the preview showed. A pause, a seek and a still image keep no memory: the view alone decides, as before.
 - **« Arrêt »**: `addStop` (landmark: label = name, source `{ kind: 'landmark', ref }`; point of interest: name, nearest
   point of the track); duration with `updateStop`; through `editFilm({ stops: true })`, so the first edit writes the
   generated stops out.

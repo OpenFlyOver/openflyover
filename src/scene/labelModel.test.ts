@@ -25,8 +25,19 @@ import {
   portraitLabelBoost,
   createClearanceMemo,
   lineOfSightClearance,
+  isHeld,
+  isResting,
+  labelStepS,
+  LABEL_FADE_S,
+  LABEL_HOLD_S,
+  LABEL_MAX_STEP_S,
+  LABEL_REST_S,
+  newLabelPresence,
   occlusionFade,
-  FAINT_OPACITY,
+  SIGHT_MARGIN_MIN_M,
+  SIGHT_MARGIN_RATIO,
+  sightClear,
+  stepPresence,
   POI_PRIORITY,
   boundaryLabels,
   poiLabels,
@@ -362,25 +373,103 @@ describe('screen-space rules', () => {
     ).toEqual([false, true, true, true])
   })
 
-  it('a faint label (far, half hidden by the relief) does not take the place of a clearer one', () => {
+  it('a label on screen keeps its place at equal priority, and a newcomer needs a free gap', () => {
     const rect = (left: number) => ({ left, top: 0, right: left + 100, bottom: 30 })
-    // the faint one has the higher priority but only fills the places the others leave free
+    // the second one is on screen: at equal priority it stays, where the order alone gave the place to the first
     expect(
       resolveOverlaps([
-        { rect: rect(0), priority: 150, faint: true },
-        { rect: rect(50), priority: 20 },
-        { rect: rect(300), priority: 10, faint: true },
-      ]),
-    ).toEqual([false, true, true])
-    // two faint ones still resolve between themselves by priority
-    expect(
-      resolveOverlaps([
-        { rect: rect(0), priority: 20, faint: true },
-        { rect: rect(50), priority: 30, faint: true },
+        { rect: rect(0), priority: 50 },
+        { rect: rect(50), priority: 50, on: true },
       ]),
     ).toEqual([false, true])
-    expect(FAINT_OPACITY).toBeGreaterThan(0)
-    expect(FAINT_OPACITY).toBeLessThan(1)
+    // 4 px apart: the newcomer waits for 6 px of free space, the one on screen stays
+    const close = [
+      { rect: rect(0), priority: 80, on: true },
+      { rect: rect(104), priority: 50 },
+    ]
+    expect(resolveOverlaps(close, 6)).toEqual([true, false])
+    expect(resolveOverlaps([close[0], { ...close[1], on: true }], 6)).toEqual([true, true])
+  })
+
+  it('a label that has just come in is placed before one of a higher priority', () => {
+    const rect = (left: number) => ({ left, top: 0, right: left + 100, bottom: 30 })
+    expect(
+      resolveOverlaps([
+        { rect: rect(0), priority: 200 },
+        { rect: rect(50), priority: 10, on: true, held: true },
+      ]),
+    ).toEqual([false, true])
+  })
+})
+
+describe('stability in time', () => {
+  it('a step of the film is a short move forward; anything else keeps no memory', () => {
+    expect(labelStepS(10, 10.04, false)).toBeCloseTo(0.04)
+    expect(labelStepS(null, 10, false)).toBeNull()
+    expect(labelStepS(10, null, false)).toBeNull()
+    // a seek, forward or back
+    expect(labelStepS(10, 10 + LABEL_MAX_STEP_S + 0.1, false)).toBeNull()
+    expect(labelStepS(10, 9.9, false)).toBeNull()
+    // the same instant again: a pause sets the labels at once, a video export leaves them as they are
+    expect(labelStepS(10, 10, false)).toBeNull()
+    expect(labelStepS(10, 10, true)).toBe(0)
+  })
+
+  it('a label fades in, is held the time to read it, fades out, then rests', () => {
+    const presence = newLabelPresence()
+    stepPresence(presence, true, 0.1)
+    expect(presence).toMatchObject({ on: true, sinceS: 0 })
+    expect(presence.shown).toBeCloseTo(0.1 / LABEL_FADE_S)
+    expect(isHeld(presence)).toBe(true)
+    for (let i = 0; i < 30; i++) stepPresence(presence, true, 0.1)
+    expect(presence.shown).toBe(1)
+    expect(presence.sinceS).toBeGreaterThan(LABEL_HOLD_S)
+    expect(isHeld(presence)).toBe(false)
+
+    stepPresence(presence, false, 0.1)
+    expect(presence.on).toBe(false)
+    // still drawn while it fades
+    expect(presence.shown).toBeGreaterThan(0)
+    expect(isResting(presence)).toBe(true)
+    for (let i = 0; i < 12; i++) stepPresence(presence, false, 0.1)
+    expect(presence.shown).toBe(0)
+    expect(presence.sinceS).toBeGreaterThan(LABEL_REST_S)
+    expect(isResting(presence)).toBe(false)
+  })
+
+  it('without a step, a label is set at once and its history forgotten', () => {
+    const presence = newLabelPresence()
+    stepPresence(presence, true, null)
+    expect(presence).toEqual({ on: true, sinceS: Infinity, shown: 1 })
+    expect(isHeld(presence)).toBe(false)
+    stepPresence(presence, false, null)
+    expect(presence).toEqual({ on: false, sinceS: Infinity, shown: 0 })
+    expect(isResting(presence)).toBe(false)
+  })
+
+  it('a line of sight that grazes the relief does not make the label blink', () => {
+    // 5 km away: a margin of 20 m
+    const marginM = 5000 * SIGHT_MARGIN_RATIO
+    let on = true
+    let toggles = 0
+    // the clearance swings between -15 m and +15 m, as when the camera sways behind a ridge
+    for (let i = 0; i < 200; i++) {
+      const next = sightClear(15 * Math.sin(i / 3), 5000, on)
+      if (next !== on) toggles++
+      on = next
+    }
+    expect(toggles).toBe(0)
+    // it leaves a margin under the relief, and comes back as soon as the relief lets it be seen
+    expect(sightClear(-marginM - 1, 5000, true)).toBe(false)
+    expect(sightClear(-0.1, 5000, false)).toBe(false)
+    expect(sightClear(0, 5000, false)).toBe(true)
+    // near the camera the margin has a floor
+    expect(sightClear(-SIGHT_MARGIN_MIN_M + 1, 100, true)).toBe(true)
+    // without memory: above the relief or not, and unknown terrain hides nothing
+    expect(sightClear(0, 5000)).toBe(true)
+    expect(sightClear(-0.1, 5000)).toBe(false)
+    expect(sightClear(NaN, 5000, false)).toBe(true)
+    expect(sightClear(Infinity, 5000, false)).toBe(true)
   })
 })
 

@@ -3,6 +3,15 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **Labels no longer blink while the film runs**: a label fades in and out in a third of a second, stays at least two
+  seconds once shown, and waits a second before it comes back. A ridge that grazes its line of sight or a neighbour
+  that touches it no longer makes it come and go. A label too far to be drawn no longer takes the place of a visible one.
+- **« Nouveautés » lists the versions 1.5 and 1.6**, in the five languages: the window still ended at 1.2.
+- **The map of « Limites » shows where the film has relief**: the rest of the map is dimmed. A boundary is only kept
+  there, and it looked broken where it left that zone.
+
 ## 1.6.0 (December 2026)
 
 - **Export an extract of the film**: « Étendue », at the top of the export panel, offers « Zone de lecture » once a
@@ -55,9 +64,6 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   « Aucun ».
 - **« Rechercher un réglage » finds more**: the language, the mode of the interface, the versions, the presets, « Film
   automatique », « Plusieurs traces » and the settings of the export panel, which it opens.
-- **« Nouveautés » lists the versions 1.5 and 1.6**, in the five languages: the window still ended at 1.2.
-- **The map of « Limites » shows where the film has relief**: the rest of the map is dimmed. A boundary is only kept
-  there, and it looked broken where it left that zone.
 
 ## 1.5.0 (December 2026)
 
