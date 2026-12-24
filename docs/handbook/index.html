@@ -1150,13 +1150,13 @@ pub async fn video_available() -&gt; bool {
   <h3 class="sub" id="module-map">The layers of src/</h3>
   <p><code>src/</code> has 20 folders in five layers, from the bottom up.</p>
   <div class="table-wrap"><table class="wide">
-    <thead><tr><th>Layer</th><th>Folders</th><th>Role</th></tr></thead>
+    <thead><tr><th>Layer</th><th>Folders</th></tr></thead>
     <tbody>
-      <tr><td data-label="Layer">Foundations</td><td data-label="Folders"><code>core</code>, <code>geo</code>, <code>i18n</code></td><td data-label="Role">Shared types, coordinates, translations.</td></tr>
-      <tr><td data-label="Layer">Data and platform</td><td data-label="Folders"><code>import</code>, <code>terrain</code>, <code>osm</code>, <code>weather</code>, <code>plan</code>, <code>strava</code>, <code>offline</code>, <code>platform</code></td><td data-label="Role">Read tracks, fetch tiles and map data, reach the system.</td></tr>
-      <tr><td data-label="Layer">Film</td><td data-label="Folders"><code>flyover</code>, <code>film</code></td><td data-label="Role">Turn a track and the settings into a clock and a camera. They draw nothing.</td></tr>
-      <tr><td data-label="Layer">Shared state</td><td data-label="Folders"><code>state</code></td><td data-label="Role">The main store, <code>useAppStore</code>, which holds the open project.</td></tr>
-      <tr><td data-label="Layer">Outputs and interface</td><td data-label="Folders"><code>scene</code>, <code>overlay</code>, <code>poster</code>, <code>export</code>, <code>project</code>, <code>ui</code></td><td data-label="Role">Draw, record, save, and show the panels.</td></tr>
+      <tr><td data-label="Layer">Foundations</td><td data-label="Folders"><code>core</code>, <code>geo</code>, <code>i18n</code></td></tr>
+      <tr><td data-label="Layer">Data and platform</td><td data-label="Folders"><code>import</code>, <code>terrain</code>, <code>osm</code>, <code>weather</code>, <code>plan</code>, <code>strava</code>, <code>offline</code>, <code>platform</code></td></tr>
+      <tr><td data-label="Layer">Film: the clock and the camera, no drawing</td><td data-label="Folders"><code>flyover</code>, <code>film</code></td></tr>
+      <tr><td data-label="Layer">Shared state</td><td data-label="Folders"><code>state</code></td></tr>
+      <tr><td data-label="Layer">Outputs and interface</td><td data-label="Folders"><code>scene</code>, <code>overlay</code>, <code>poster</code>, <code>export</code>, <code>project</code>, <code>ui</code></td></tr>
     </tbody>
   </table></div>
 
@@ -1207,22 +1207,10 @@ pub async fn video_available() -&gt; bool {
   <p>Only <code>src/ui/primitives/</code> imports the component library, <code>@heroui/react</code>.</p>
 
   <h3 class="sub" id="contracts">The shared types: src/core/types.ts</h3>
-  <p>Read this file first. The folders exchange these types:</p>
-  <div class="table-wrap"><table class="wide">
-    <thead><tr><th>Type</th><th>What it is</th></tr></thead>
-    <tbody>
-      <tr><td data-label="Type"><code>Track</code></td><td data-label="What it is">One imported track: <code>segments</code> of points, <code>stats</code>, <code>bounds</code>, <code>color</code>, <code>waypoints</code>.</td></tr>
-      <tr><td data-label="Type"><code>TrackPoint</code></td><td data-label="What it is">Longitude and latitude. Elevation, time and sensor values are optional.</td></tr>
-      <tr><td data-label="Type"><code>LocalFrame</code></td><td data-label="What it is">The conversions between degrees and the metres of the 3D scene.</td></tr>
-      <tr><td data-label="Type"><code>TileKey</code></td><td data-label="What it is">The address of a tile: <code>z</code>, <code>x</code>, <code>y</code>.</td></tr>
-      <tr><td data-label="Type"><code>TerrainSource</code>, <code>ImagerySource</code></td><td data-label="What it is">A server of elevations, a server of photos or maps.</td></tr>
-      <tr><td data-label="Type"><code>TerrainEngine</code></td><td data-label="What it is">What the scene and the export ask of the relief.</td></tr>
-    </tbody>
-  </table></div>
-  <p>Two other types cross most folders. <code>Settings</code> (<code>src/state/store.ts</code>) holds every setting of the project. <code>Film</code> (<code>src/film/model.ts</code>) is the setting that describes the film.</p>
+  <p>Read this file first: its types are those the folders exchange. <code>Settings</code> (<code>src/state/store.ts</code>) and <code>Film</code> (<code>src/film/model.ts</code>) complete them.</p>
 
   <h3 class="sub" id="coordinates">Coordinates and units</h3>
-  <p>A track is recorded in degrees. The 3D scene works in metres, around an origin close to the track.</p>
+  <p>A track is recorded in degrees (WGS84, the reference of GPS). The 3D scene works in metres, around an origin close to the track.</p>
   <figure class="figure" id="coord-svg">
     <div class="scroll">
     <svg viewBox="0 0 980 300" role="img" aria-labelledby="c1t c1d" xmlns="http://www.w3.org/2000/svg">
@@ -1251,17 +1239,15 @@ pub async fn video_available() -&gt; bool {
     <figcaption>From a recorded position to a pixel. <span class="scroll-hint">Scroll the diagram sideways to see all of it.</span></figcaption>
   </figure>
   <ul>
-    <li><strong>Degrees.</strong> Longitude and latitude follow WGS84, the reference of GPS. Heights are metres above sea level.</li>
-    <li><strong>Local frame.</strong> X points east, Y points up, Z points south. <code>createLocalFrame</code> (<code>src/geo/ellipsoid.ts</code>) builds it.</li>
+    <li><strong>Local frame.</strong> <code>createLocalFrame</code> (<code>src/geo/ellipsoid.ts</code>) builds it.</li>
     <li><strong>Origin.</strong> <code>computeFrameOrigin</code> (<code>src/state/store.ts</code>) sets it when the first track arrives. Later tracks keep it.</li>
-    <li><strong>Tiles.</strong> A tile is a square piece of the map, numbered by zoom level, column and row. <code>src/geo/mercator.ts</code> converts a position to a tile. Row <code>y = 0</code> is at the north.</li>
+    <li><strong>Tiles.</strong> <code>src/geo/mercator.ts</code> converts a position to a <a href="#gl-3d">tile</a>. Row <code>y = 0</code> is at the north.</li>
     <li><strong>Units.</strong> Distances are in metres. A name states its unit: <code>atM</code> is in metres, <code>timeS</code> in seconds, <code>timeMs</code> in milliseconds.</li>
   </ul>
   <div class="callout tip"><b>Rule</b><p>Convert coordinates in TypeScript, never in a <a href="#three">shader</a>. Shaders compute with 32-bit floats, which lose the millimetres far from the origin.</p></div>
   <p>Only the sky and the clouds use another frame. It is corrected by the geoid, the height of sea level over the GPS reference surface. <code>mslLocalToEcef</code> (<code>src/geo/geoid.ts</code>) computes it. Design notes: <a href="../architecture/overview.md#coordinate-conventions-see-srccoretypests">Coordinate conventions</a>.</p>
 
   <h3 class="sub" id="data-flow">From a track file to a film</h3>
-  <p>The same steps serve the preview and the export.</p>
   <figure class="figure" id="flow-svg">
     <div class="scroll">
     <svg viewBox="0 0 980 330" role="img" aria-labelledby="f1t f1d" xmlns="http://www.w3.org/2000/svg">
@@ -1286,7 +1272,7 @@ pub async fn video_available() -&gt; bool {
       <rect class="d-box-key" x="348" y="244" width="622" height="70" rx="8"/><text class="d-title" x="360" y="268">Export loop (ExportController)</text><text class="d-text" x="360" y="286">buildFrameSchedule → renderSettledFrame → composeFrame</text><text class="d-text" x="360" y="302">→ addFrame → finish → file (createWritableFile)</text>
     </svg>
     </div>
-    <figcaption>Solid arrows: the main path (the export loop re-renders the same scene frame by frame). Dashed: data fetched in the background (tiles, weather, landmarks) and the project file that stores and restores the store. <span class="scroll-hint">Scroll the diagram sideways to see all of it.</span></figcaption>
+    <figcaption>Solid arrows: the main path. Dashed: the data fetched in the background, and the project file. <span class="scroll-hint">Scroll the diagram sideways to see all of it.</span></figcaption>
   </figure>
   <ol>
     <li><code>openFiles</code> (<code>src/ui/projectActions.ts</code>) receives the files, dropped or chosen.</li>
@@ -1297,30 +1283,17 @@ pub async fn video_available() -&gt; bool {
     <li>The scene draws the 3D image. <code>drawOverlay</code> (<code>src/overlay/compose.ts</code>) draws the 2D layer.</li>
     <li>The export repeats steps 4 to 6 for each frame and sends the image to the video encoder.</li>
   </ol>
-  <div class="callout tip"><b>Rule</b><p>Steps 4 to 6 compute an image from the film time and the settings, never from the previous image. The preview and the export then match, and an interrupted export can resume.</p></div>
-  <div class="where"><b>Where to look</b>
-    <ul>
-      <li><code>src/main.tsx</code> and <code>src/App.tsx</code>, the start of the app.</li>
-      <li>Design notes: <a href="../architecture/overview.md#modules">Modules</a>, for the exports of each folder.</li>
-    </ul>
-  </div>
-  <div class="howto"><b>How to modify</b>
-    <ul>
-      <li>Put a computation in the lowest folder that has its data, as a pure function.</li>
-      <li>Run <code>npm run lint</code> after you move a file. It reports an import that breaks the rule.</li>
-      <li>Run <code>node scripts/check-architecture.mjs</code> after you rename a file. The design notes may cite it.</li>
-    </ul>
-  </div>
+  <div class="callout tip"><b>Rule</b><p>Steps 4 to 6 compute an image from the film time and the settings, never from the previous image. The preview and the export then match.</p></div>
 </section>
 
 <section>
   <div class="sec-head"><span class="num">06</span><h2 id="domains">Core domains, one by one</h2></div>
-  <p>Each part covers one mechanism: its role, its data, the rule to keep and its files. The design notes hold the detail.</p>
+  <p>Each part covers one mechanism: its role, its data, the rule to keep and its files.</p>
 
   <h3 class="sub" id="d-import">Track and import</h3>
   <p>The app reads GPX, FIT, IGC, KML and KMZ files, up to 64 MB. <code>importFile</code> (<code>src/import/index.ts</code>) picks the parser from the file extension. <code>buildTrack</code> (<code>src/import/stats.ts</code>) then computes distance, ascent, time and bounds. A Strava activity or a route drawn on the map gives the same <code>Track</code> type.</p>
   <p><code>openFiles</code> (<code>src/ui/projectActions.ts</code>) receives every file and sends the tracks to <code>src/ui/importFlow.ts</code>. When points have no elevation, <code>completeImportedElevations</code> (<code>src/terrain/elevation.ts</code>) reads it from the relief. It gives up after 15 seconds.</p>
-  <p>The first track of an empty project also gets the automatic film « Standard ». <code>applyAutoFilm</code> (<code>src/ui/autoFilm.ts</code>) sets its duration, shots and stops. The film stays paused until the user plays it.</p>
+  <p>The first track of an empty project also gets the automatic film « Standard ». <code>applyAutoFilm</code> (<code>src/ui/autoFilm.ts</code>) sets its duration, shots and stops. The film stays paused.</p>
   <p>« Outils de la trace » offers eight tools, one file each in <code>src/import/tools/</code>:</p>
   <ul>
     <li><code>trim.ts</code> and <code>cutSection.ts</code> remove the ends or a middle section.</li>
@@ -1329,7 +1302,7 @@ pub async fn video_available() -&gt; bool {
     <li><code>groundElevation.ts</code> takes the height of the relief.</li>
   </ul>
   <p>A tool can change the distance at which a point sits. <code>src/ui/applyTrackTool.ts</code> therefore calls <code>remapFilm</code> (<code>src/film/remap.ts</code>), which moves the stops and keyframes of the film.</p>
-  <div class="callout tip"><b>Rule</b><p>A track tool returns the same array when it changes nothing. The app compares the two arrays to know whether to record an undo step.</p></div>
+  <div class="callout tip"><b>Rule</b><p>A track tool returns the same array when it changes nothing. The app then records no undo step.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
       <li><code>src/import/gpx.ts</code> and <code>src/import/fit.ts</code>, the two main parsers.</li>
@@ -1342,13 +1315,12 @@ pub async fn video_available() -&gt; bool {
     <ul>
       <li>For a new file format, write a parser, then add its extension to <code>SupportedExtension</code> and <code>importFile</code> in <code>src/import/index.ts</code>.</li>
       <li>Run <code>grep -rn igc src</code> to find the other places that list the formats: file dialog, messages, system file types.</li>
-      <li>Test the parser with a file that has missing times, missing elevations and two segments.</li>
     </ul>
   </div>
 
   <h3 class="sub" id="d-terrain">Terrain and imagery</h3>
-  <p>The relief comes from square tiles. An elevation tile gives a grid of heights, and an imagery tile the photo or map laid over it. Each zoom level cuts a tile into four smaller, sharper ones.</p>
-  <p><code>createTerrainEngine</code> (<code>src/terrain/engine.ts</code>) starts from large tiles and splits those close to the camera, until the error on screen is under 3 pixels. A parent tile stays visible until its four children are ready, so the relief shows no hole.</p>
+  <p>The relief comes from <a href="#gl-3d">tiles</a>: elevation tiles hold the heights, imagery tiles the photo or map laid over them.</p>
+  <p><code>createTerrainEngine</code> (<code>src/terrain/engine.ts</code>) starts from large tiles and splits those close to the camera into four, until the error on screen is under 3 pixels. A parent tile stays visible until its four children are ready, so the relief shows no hole.</p>
   <p>Up to four <a href="#workers">workers</a> turn the tiles into meshes. The page builds a tile itself when a worker fails or takes more than 30 seconds.</p>
   <h4 class="mini" id="d-tiles">Sources, cache and offline packs</h4>
   <p><code>src/terrain/sources.ts</code> lists the servers: <code>TERRAIN_SOURCES</code> for elevations and <code>IMAGERY_SOURCES</code> for photos and maps. Mapterhorn and the IGN photos are the defaults. <code>defaultImageryFor</code> picks another imagery source in some countries. <code>docs/sources.md</code> records the last check of each source.</p>
@@ -1359,7 +1331,7 @@ pub async fn video_available() -&gt; bool {
     <li>It gives a server 8 seconds to answer and a whole request 30 seconds.</li>
   </ul>
   <p>The browser keeps recent tiles in its own cache. The app stores tiles on the device for an offline pack, a set the user downloads for one area. <code>planOfflineTiles</code> lists the tiles, <code>offlinePolicy</code> applies the limits of each source, and <code>startPackDownload</code> fetches them. The tile fetcher reads the packs before the network.</p>
-  <div class="callout tip"><b>Rule</b><p>Every tile request goes through a tile fetcher. A direct <code>fetch</code> ignores the limits of the server, the offline packs and the retries.</p></div>
+  <div class="callout tip"><b>Rule</b><p>Every tile request goes through a tile fetcher. A direct <code>fetch</code> ignores the limits, the packs and the retries.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
       <li><code>src/terrain/quadtree.ts</code>, the split of a tile into four.</li>
@@ -1379,7 +1351,7 @@ pub async fn video_available() -&gt; bool {
   <h3 class="sub" id="d-data">Landmarks, boundaries and weather</h3>
   <p>The app asks public services for this data. Overpass answers queries on OpenStreetMap, the free world map, and Nominatim finds a place by its name. Open-Meteo gives the weather. The answers go into small stores, which the scene and the overlay read.</p>
   <h4 class="mini" id="d-landmarks">Landmarks and the Overpass servers</h4>
-  <p><code>syncLandmarks</code> (<code>src/osm/store.ts</code>) asks for the summits, passes, villages, lakes and huts around the track. It cuts a long track into boxes of 40 km at most and keeps the answer for 30 days. <code>src/osm/landmarks.ts</code> then filters the list on the device, so a change of kind or of distance sends no request. Each label has a mode: « Auto », « Toujours » or « Jamais ».</p>
+  <p><code>syncLandmarks</code> (<code>src/osm/store.ts</code>) asks for the summits, passes, villages, lakes and huts around the track. It cuts a long track into boxes of 40 km at most and keeps the answer for 30 days. <code>src/osm/landmarks.ts</code> then filters the list on the device, so a change of kind or of distance sends no request. <code>landmarkMode</code> gives the mode of a label: « Auto », « Toujours » or « Jamais ».</p>
   <p><code>OVERPASS_ENDPOINTS</code> names two servers. <code>runOverpassQuery</code> (<code>src/osm/overpass.ts</code>) moves from one to the other:</p>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>The server</th><th>What the app does</th></tr></thead>
@@ -1393,7 +1365,7 @@ pub async fn video_available() -&gt; bool {
   <p>For 5 minutes, the next queries skip a server marked for a failure. They ask a server marked as busy last. When no other server is left, they ask them all.</p>
   <div class="callout tip"><b>Rule</b><p>Send every Overpass query through <code>overpass.ts</code>. It runs one request at a time, urgent ones first, because the public servers limit each client.</p></div>
   <h4 class="mini" id="d-boundaries">Boundaries on the relief</h4>
-  <p>« Limites sur le relief » draws countries, regions, departments, parks and protected areas. The user picks them on a map, by name, or from a file: GPX, KML or GeoJSON, a text format for map shapes. <code>src/osm/boundarySearch.ts</code> finds them and keeps the part within 20 km of the track. <code>src/scene/BoundaryLayer.tsx</code> drapes each line: it gives every point the height of the ground below it. The label system shows its name.</p>
+  <p>« Limites sur le relief » draws countries, regions, departments, parks and protected areas. <code>src/osm/boundarySearch.ts</code> finds them by place or by name, or reads them from a file (GPX, KML or GeoJSON, a text format for map shapes). It keeps the part within 20 km of the track. <code>src/scene/BoundaryLayer.tsx</code> drapes each line: it gives every point the height of the ground below it. The label system shows its name.</p>
   <p><code>settings.boundaries</code> holds at most 8 boundaries, with their points. They are part of the project, so an export needs no search. Presets leave them alone.</p>
   <h4 class="mini" id="d-weather">Weather, light and snow</h4>
   <p><code>syncWeather</code> (<code>src/weather/store.ts</code>) asks Open-Meteo for the hours of the outing: past weather, or a forecast up to 16 days ahead. <code>sceneWeather.ts</code>, <code>sceneClouds.ts</code> and <code>snowLine.ts</code> turn it into haze, clouds and a snow line.</p>
@@ -1416,7 +1388,7 @@ pub async fn video_available() -&gt; bool {
   </div>
 
   <h3 class="sub" id="d-film">The film and its clock</h3>
-  <p>A film is data, not a recording. <code>settings.film</code> lists what happens, and the clock computes the state of the film at any time. The film has three parts: an opening shot, the flight along the track, and a closing shot. A keyframe is a value set at one point of the track. The app computes the values between two keyframes.</p>
+  <p><code>settings.film</code> lists what happens, and the clock computes the state of the film at any time. The film has three parts: an opening shot, the flight along the track, and a closing shot. <a href="#gl-project">Keyframes</a> set values along the track.</p>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Element</th><th>Placed in</th><th>Effect</th></tr></thead>
     <tbody>
@@ -1444,14 +1416,13 @@ pub async fn video_available() -&gt; bool {
   </table></div>
   <p>A marker keyframe has two transitions: a cross-fade by default, or « Coupe franche » (<code>cut: true</code>).</p>
   <h4 class="mini" id="d-extract">Play area and extract</h4>
-  <p>The keys I and O set the start and the end of the play area, « Zone de lecture ». Shift+X removes it. The preview loops inside it. The project does not save it, and « Débutant » mode does not have it.</p>
-  <p>The export panel can render this area alone: « Étendue », then « Zone de lecture ». <code>filmExtent</code> (<code>src/export/schedule.ts</code>) gives the interval and <code>buildFrameTimes</code> keeps the frames inside it. The sound is mixed from the start of the film, then cut, so it stays in time. One video, several formats and the export queue accept an extract. « Un film par trace » does not.</p>
-  <div class="callout tip"><b>Rule</b><p>Anchor to metres what belongs to a place, and to seconds what belongs to the film. A stored time for a place becomes wrong at the next added stop.</p></div>
+  <p><code>src/film/workArea.ts</code> defines the play area, « Zone de lecture ». It is not saved with the project.</p>
+  <p><code>filmExtent</code> (<code>src/export/schedule.ts</code>) turns it into the interval to export, and <code>buildFrameTimes</code> keeps the frames inside it. <code>filmSoundtrack</code> (<code>src/export/soundtrack.ts</code>) mixes the sound from the start of the film, then cuts it. « Un film par trace » ignores the play area.</p>
+  <div class="callout tip"><b>Rule</b><p>Anchor to metres what belongs to a place, and to seconds what belongs to the film. Adding a stop shifts every later time.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
       <li><code>src/film/model.ts</code>, the types of the film and their validation.</li>
       <li><code>src/film/autoFilm.ts</code>, the three automatic films.</li>
-      <li><code>src/film/workArea.ts</code>, the play area.</li>
       <li><code>src/ui/Timeline.tsx</code> and <code>src/ui/timeline/</code>, the timeline on screen.</li>
       <li>Design notes: <a href="../architecture/film.md#film-and-timeline">Film and timeline</a>, <a href="../architecture/film.md#automatic-film--film-automatique-">Automatic film</a>.</li>
     </ul>
@@ -1472,9 +1443,9 @@ pub async fn video_available() -&gt; bool {
   </ul>
   <p><code>filmViewAt</code> (<code>src/scene/filmView.ts</code>) reads the settings of the store and calls <code>computeFilmView</code>. The preview and the export both use it.</p>
   <h4 class="mini" id="d-summit">View from the summit</h4>
-  <p>The stop camera « Vue du sommet » brings the camera down to 30 m above the point. It turns 360° or 180°, then returns to the flight. The way there and the way back take 5 seconds each.</p>
-  <p><code>syncSkylines</code> (<code>src/osm/skyline.ts</code>) finds the summits up to 40 km away and keeps at most 60. It asks IGN and OpenStreetMap, and caches the answer for 30 days. The label system shows the names. The project does not store them: without network and without the cache, the view has no names.</p>
-  <div class="callout tip"><b>Rule</b><p>Never move the camera from its previous position. A camera that chases its target gives another film at 30 and at 60 images per second.</p></div>
+  <p>The stop camera <code>sommet</code>, « Vue du sommet », is computed in <code>filmCamera.ts</code> (<code>SUMMIT_EYE_M</code>, <code>SUMMIT_MOVE_S</code>).</p>
+  <p><code>syncSkylines</code> (<code>src/osm/skyline.ts</code>) finds the names of the summits up to 40 km away, from IGN and OpenStreetMap. It caches them for 30 days. The project does not store them, so an export without network may lack them.</p>
+  <div class="callout tip"><b>Rule</b><p>Never compute the camera from its previous position. Otherwise the film changes with the frame rate.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
       <li><code>src/flyover/cameraSettings.ts</code>, the settings of the camera.</li>
@@ -1493,7 +1464,7 @@ pub async fn video_available() -&gt; bool {
   <h3 class="sub" id="d-scene">3D scene and labels</h3>
   <p>The scene is a tree of <a href="#three">react-three-fiber</a> components. <code>FlyoverCanvas</code> creates the 3D view. <code>TerrainLayer</code> runs the terrain engine and gives the relief to its children: track, marker, water, snow, forests, glaciers, boundaries, labels, photos and sky.</p>
   <p><code>FlyoverRig</code> runs before each frame. It advances the film during playback and applies the camera.</p>
-  <p>The scene draws on demand: a still view draws no frame. <code>wakeScene</code> (<code>src/scene/renderOnDemand.ts</code>) draws 30 frames after a change of the stores. Playback and loading tiles keep it drawing.</p>
+  <p>The scene draws on demand. <code>wakeScene</code> (<code>src/scene/renderOnDemand.ts</code>) draws 30 frames after a change of the stores. Playback and loading tiles keep it drawing.</p>
   <p><code>Labels.tsx</code> draws the names: climbs, waypoints, landmarks, boundaries, summits. A source outside the scene publishes its list with <code>setLabelSource</code>. For each frame, <code>labelModel.ts</code> computes the opacity of a label from its distance and from the relief in front of it. <code>resolveOverlaps</code> hides the less important of two labels that overlap.</p>
   <div class="callout tip"><b>Rule</b><p>Compute the opacity of a label from the current view alone. To cure a flicker, change that function. Do not smooth over time.</p></div>
   <div class="where"><b>Where to look</b>
@@ -1508,13 +1479,13 @@ pub async fn video_available() -&gt; bool {
     <ul>
       <li>For a new layer, start from <code>BoundaryLayer.tsx</code> and mount it in <code>FlyoverCanvas.tsx</code>, inside <code>TerrainLayer</code>.</li>
       <li>If the layer reads a new store, subscribe to it in <code>renderOnDemand.ts</code>, or the view does not update.</li>
-      <li>When React removes the component (it unmounts), call <code>dispose()</code> on each geometry, material and texture it created. <code>dispose()</code> frees their memory on the graphics card.</li>
+      <li>When React removes the component (it unmounts), call <code>dispose()</code> on what it created. This frees the memory of the graphics card.</li>
     </ul>
   </div>
 
   <h3 class="sub" id="d-overlay">Overlay</h3>
-  <p>The overlay is the 2D layer of the film: title and closing cards, counters, elevation profile, small map, weather, texts, photos, logos and credits. Each of these elements is a widget. <code>drawOverlay</code> (<code>src/overlay/compose.ts</code>) paints one frame on a <a href="#canvas2d">canvas</a>. The preview (<code>OverlayCanvas.tsx</code>) and the export (<code>exportOverlay.ts</code>) both call it.</p>
-  <p><code>prepareOverlayFilm</code> (<code>src/overlay/data.ts</code>) computes once what does not change during the film. <code>overlayFilmFrameAt</code> gives the figures of one frame. A style from <code>themes.ts</code> sets the fonts and the colours. A widget sits at an anchor, such as a corner, or at a position set by hand. That position is a share of the safe area, the frame without its margins, so it holds in every format.</p>
+  <p>The overlay is the 2D layer of the film. Its elements, such as the counters or the elevation profile, are widgets. <code>drawOverlay</code> (<code>src/overlay/compose.ts</code>) paints one frame on a <a href="#canvas2d">canvas</a>. The preview (<code>OverlayCanvas.tsx</code>) and the export (<code>exportOverlay.ts</code>) both call it.</p>
+  <p><code>prepareOverlayFilm</code> (<code>src/overlay/data.ts</code>) computes once what does not change during the film. <code>overlayFilmFrameAt</code> gives the figures of one frame. A style from <code>themes.ts</code> sets the fonts and the colours. A widget sits at an anchor, such as a corner, or at a position set by hand. That position is a share of the frame without its margins.</p>
   <div class="callout tip"><b>Rule</b><p>Give sizes in units of 1% of the shorter side of the frame, never in pixels. Keep the credits of the map sources: their licences require them.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
@@ -1535,7 +1506,7 @@ pub async fn video_available() -&gt; bool {
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Step</th><th>Function</th><th>What can go wrong</th></tr></thead>
     <tbody>
-      <tr><td data-label="Step">1. Save the state of the preview</td><td data-label="Function"><code>prepareRun</code></td><td data-label="What can go wrong">No known failure. It makes no request.</td></tr>
+      <tr><td data-label="Step">1. Save the state of the preview</td><td data-label="Function"><code>prepareRun</code></td><td data-label="What can go wrong">Nothing known.</td></tr>
       <tr><td data-label="Step">2. Set the film size, before every render</td><td data-label="Function"><code>createFrame<wbr>Driver</code></td><td data-label="What can go wrong">A window resize resets the size, so it is set each time.</td></tr>
       <tr><td data-label="Step">3. Mix the sound, open the encoder</td><td data-label="Function"><code>openEncoder</code></td><td data-label="What can go wrong">The browser refuses the codec, or a step takes too long.</td></tr>
       <tr><td data-label="Step">4. Fetch the tiles ahead</td><td data-label="Function"><code>startTile<wbr>Preload</code></td><td data-label="What can go wrong">A tile fails. Step 5 asks for it again.</td></tr>
@@ -1546,14 +1517,14 @@ pub async fn video_available() -&gt; bool {
       <tr><td data-label="Step">9. Give the view back to the preview</td><td data-label="Function"><code>restoreScene</code></td><td data-label="What can go wrong">It runs after an error too.</td></tr>
     </tbody>
   </table></div>
-  <p><code>renderFilm</code> is the loop that runs steps 5 to 7. The export stops rather than write a film with a hole. <code>STEP_LIMIT_MS</code> holds the time limits of the other waits.</p>
+  <p><code>renderFilm</code> is the loop that runs steps 5 to 7. <code>STEP_LIMIT_MS</code> holds the time limits of the other waits.</p>
   <h4 class="mini" id="d-encoder">Encoders</h4>
-  <p><code>createExportEncoder</code> (<code>src/export/nativeEncoder.ts</code>) picks the encoder. <code>encoder.ts</code> uses <a href="#webcodecs">WebCodecs</a>. <code>nativeEncoder.ts</code> sends the images to ffmpeg, in the desktop app without WebCodecs (Linux). <code>sequenceEncoder.ts</code> writes PNG images. All three offer the same functions, so <code>renderFilm</code> treats them alike.</p>
+  <p><code>createExportEncoder</code> (<code>src/export/nativeEncoder.ts</code>) picks the encoder. <code>encoder.ts</code> uses <a href="#webcodecs">WebCodecs</a>. <code>nativeEncoder.ts</code> sends the images to ffmpeg, in the desktop app without WebCodecs (Linux). <code>sequenceEncoder.ts</code> writes PNG images. All three offer the same functions.</p>
   <h4 class="mini" id="d-queue">Resume, series and queue</h4>
   <ul>
     <li><strong>Resume.</strong> The web export saves the encoded images on the device as it goes (<code>src/export/resume/</code>). After a crash or a closed tab, the app offers to continue within 3 days. Drafts, extracts, PNG images, ffmpeg exports, series and the queue have no resume.</li>
     <li><strong>Series.</strong> <code>batch.ts</code> renders several formats, and <code>trackFilms.ts</code> renders one film per track.</li>
-    <li><strong>Queue.</strong> <code>queue.ts</code> stores each job with its whole project, so a later change does not alter a waiting job. On the desktop, the queue can run in its own window (<code>renderWindow.ts</code>).</li>
+    <li><strong>Queue.</strong> <code>queue.ts</code> stores each job with its whole project, so a later change does not alter it. On the desktop, the queue can run in its own window (<code>renderWindow.ts</code>).</li>
   </ul>
   <div class="callout tip"><b>Rule</b><p>Call <code>createWritableFile</code> in the click handler, before any <code>await</code>. A browser opens the file dialog only in answer to a click, and forgets the click after a pause.</p></div>
   <div class="where"><b>Where to look</b>
@@ -1574,13 +1545,13 @@ pub async fn video_available() -&gt; bool {
   </div>
 
   <h3 class="sub" id="d-project">Project file and « Mes projets »</h3>
-  <p>A project file (<code>.opnflvr</code>) holds the tracks, the settings and the media. <code>serializeProject</code> (<code>src/project/document.ts</code>) writes the document as JSON, a text format for data. <code>encodeProjectFile</code> (<code>src/project/file.ts</code>) compresses it. <code>parseProject</code> reads it back, then <code>applyProject</code> (<code>src/project/apply.ts</code>) puts it into the store.</p>
+  <p>A project file (<code>.opnflvr</code>) holds the tracks, the settings and the media. <code>serializeProject</code> (<code>src/project/document.ts</code>) writes the document as <a href="#languages">JSON</a>. <code>encodeProjectFile</code> (<code>src/project/file.ts</code>) compresses it. <code>parseProject</code> reads it back, then <code>applyProject</code> (<code>src/project/apply.ts</code>) puts it into the store.</p>
   <p>The document has a version number, <code>PROJECT_VERSION</code>, now 8. <code>MIGRATIONS</code> converts an older document one version at a time. <code>sanitizeSettings</code> replaces a missing or invalid setting with its default. A new setting with a default value therefore needs no new version.</p>
   <h4 class="mini" id="d-library">« Mes projets »</h4>
-  <p><code>src/ui/library.ts</code> keeps the projects on the device, with earlier versions of each. It saves 3 seconds after the last change. The app starts on the home screen, with the latest projects to choose from.</p>
+  <p><code>src/ui/library.ts</code> keeps the projects on the device, with earlier versions of each. It saves 3 seconds after the last change. The app starts on the home screen, with the latest projects.</p>
   <ul>
-    <li><strong>One window per project.</strong> Two tabs could overwrite each other's changes. <code>createProjectLocks</code> (<code>src/platform/projectLibrary.ts</code>) therefore locks an open project, through a lock shared by the tabs of the browser (Web Locks). A second tab says that the project is open elsewhere.</li>
-    <li><strong>« Enregistrer » writes the known file.</strong> The library remembers the file of each project after a restart. <code>saveProject</code> (Ctrl+S) writes to it, and <code>saveProjectAs</code> (Ctrl+Shift+S) asks for a new place. Safari and Firefox cannot write to a known file, so they download a copy.</li>
+    <li><strong>One window per project.</strong> <code>createProjectLocks</code> (<code>src/platform/projectLibrary.ts</code>) locks an open project for all the tabs (Web Locks). Without it, two tabs overwrite each other's changes.</li>
+    <li><strong>« Enregistrer » writes the known file.</strong> The library remembers the file of each project after a restart. <code>saveProject</code> writes to it, and <code>saveProjectAs</code> asks for a new place. Safari and Firefox download a copy instead.</li>
   </ul>
   <div class="callout tip"><b>Rule</b><p>A project saved by any earlier version opens and gives the same film. The files of <code>src/project/__fixtures__/</code> test it. Never regenerate or edit one.</p></div>
   <div class="where"><b>Where to look</b>
@@ -1597,21 +1568,15 @@ pub async fn video_available() -&gt; bool {
   </div>
 
   <h3 class="sub" id="d-state">Settings and undo</h3>
-  <p><code>DEFAULT_SETTINGS</code> (<code>src/state/store.ts</code>) gives the first value of every setting, and <code>setSetting</code> replaces one. <a href="#state">State management</a> explains the store.</p>
-  <p><code>src/project/history.ts</code> watches the settings and records an undo step for each change. Changes of the same setting less than 400 ms apart form one step. <code>beginGesture</code> groups a whole drag, and <code>transaction</code> groups several changes made by the code. The history keeps 100 steps.</p>
-  <p>The history records settings only, not the tracks, the selection or the play area. Closing a project has its own « Annuler », in <code>src/ui/projectActions.ts</code>.</p>
+<a href="#state">State management</a> explains the store and <code>setSetting</code>.
+  <p><code>src/project/history.ts</code> records the undo steps, 100 at most. Changes of the same setting less than 400 ms apart form one step. <code>beginGesture</code> groups a whole drag, and <code>transaction</code> groups several changes made by the code.</p>
+  <p>It covers the settings, not the tracks or the play area. Closing a project has its own « Annuler », in <code>src/ui/projectActions.ts</code>.</p>
   <p>Two signs show a change:</p>
   <ul>
     <li><strong>Unsaved changes</strong>: the dot on the save button. <code>isProjectDirty</code> (<code>src/ui/shell.ts</code>) compares the project with <code>savedProject</code> in the store, by reference.</li>
     <li><strong>« Modifié »</strong>: the ↺ button of a setting that differs from its default. <code>modifiedSettings</code> (<code>src/project/apply.ts</code>) compares the contents.</li>
   </ul>
-  <div class="callout tip"><b>Rule</b><p>Never modify a settings object in place. Create a new object and pass it to <code>setSetting</code>. React, the undo and the unsaved-changes sign compare references, not contents, and miss a change made in place.</p></div>
-  <div class="where"><b>Where to look</b>
-    <ul>
-      <li><code>src/project/apply.ts</code>, the load of settings into the store.</li>
-      <li><code>src/ui/ModifiedMarker.tsx</code>, the ↺ button.</li>
-    </ul>
-  </div>
+  <div class="callout tip"><b>Rule</b><p>Never modify a settings object in place. React, the undo and the dot compare references, and miss the change.</p></div>
   <div class="howto"><b>How to modify</b>
     <ul>
       <li>For a control the user drags, call <code>beginGesture</code> at the press and the function it returns at the release.</li>
@@ -1620,12 +1585,11 @@ pub async fn video_available() -&gt; bool {
   </div>
 
   <h3 class="sub" id="d-platform">Platform: web and desktop</h3>
-  <p>The same page runs in a browser and in the desktop window. <code>getPlatform()</code> returns a <code>Platform</code> object that hides the difference: files, storage, offline tiles, « Mes projets » and window controls. <code>src/platform/web.ts</code> and <code>src/platform/desktop.ts</code> implement it. <a href="#platform-abstraction">The platform layer</a> describes its members.</p>
-  <p>The field <code>capabilities</code> says what the platform can do, for example <code>videoEncoder</code> or <code>canStreamToDisk</code>. Test that an optional member exists before you call it.</p>
-  <div class="callout tip"><b>Rule</b><p>Use <code>getPlatform()</code> for files and storage. A direct <code>localStorage</code>, download link or Tauri call elsewhere works on one platform and fails on the other.</p></div>
+<a href="#platform-abstraction">The platform layer</a> explains <code>getPlatform()</code> and its two implementations. Test that an optional member of <code>Platform</code> exists before you call it.
+  <div class="callout tip"><b>Rule</b><p>Use <code>getPlatform()</code> for files and storage. The exceptions are the few files that exist for the desktop alone.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
-      <li><code>src/platform/platform.ts</code>, the interface and its comments.</li>
+      <li><code>src/platform/platform.ts</code>, <code>src/platform/web.ts</code> and <code>src/platform/desktop.ts</code>.</li>
       <li><code>src/platform/serviceWorker.js</code>, the script that keeps the website available without network.</li>
       <li>Design notes: <a href="../architecture/desktop-mobile.md#desktop-application">Desktop application</a>, <a href="../architecture/desktop-mobile.md#installable-web-app-and-mobile">Web app and mobile</a>.</li>
     </ul>
@@ -1639,7 +1603,7 @@ pub async fn video_available() -&gt; bool {
 
   <h3 class="sub" id="d-i18n">Translations</h3>
   <p>The interface exists in French, English, Spanish, Italian and German. Each language has a folder in <code>src/i18n/</code>, with one file per part of the app. French is the reference: its files define the type <code>Messages</code>. The TypeScript check fails when another language lacks a key.</p>
-  <p><code>t</code> returns the text of a key. A component uses <code>useT()</code> instead, so that React redraws it when the language changes. <code>tRich</code> places components in a text. <code>src/i18n/format.ts</code> writes numbers and dates in the current language. French is part of the first load, and the other languages load when needed.</p>
+  <p><code>t</code> returns the text of a key. A component uses <code>useT()</code> instead, so that React redraws it when the language changes. <code>tRich</code> places components in a text. <code>src/i18n/format.ts</code> writes numbers and dates in the current language.</p>
   <div class="callout tip"><b>Rule</b><p>No visible text in the code of a component. Write the key in the five languages in the same commit.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
@@ -1666,8 +1630,8 @@ pub async fn video_available() -&gt; bool {
       <tr><td data-label="Wait">Other steps of the export</td><td data-label="Limit">30 s to 5 min</td><td data-label="File"><code>src/export/ExportController.tsx</code></td></tr>
     </tbody>
   </table></div>
-  <p><code>src/state/retry.ts</code> repeats a failed data request after 10 s, 30 s, 1 min and 5 min. The status bar shows what failed.</p>
-  <p><code>ErrorBoundary</code> (<code>src/ui/ErrorBoundary.tsx</code>) surrounds the panels and the 3D view. A crash in one zone shows a message there, and the others keep working. <code>src/ui/errorToasts.ts</code> shows the errors that nothing else caught. <code>errorMessage</code> (<code>src/core/errors.ts</code>) turns any error into a text.</p>
+  <p><code>src/state/retry.ts</code> repeats a failed data request after 10 s, 30 s, 1 min and 5 min. The status bar shows what failed. Before that, <a href="#d-landmarks">Overpass servers</a> are asked in turn, and each failure except a code 400 marks the server for 5 minutes.</p>
+  <p><code>ErrorBoundary</code> (<code>src/ui/ErrorBoundary.tsx</code>) surrounds the panels and the 3D view. A crash in one zone leaves the others working. <code>src/ui/errorToasts.ts</code> shows the errors that nothing else caught. <code>errorMessage</code> (<code>src/core/errors.ts</code>) turns any error into a text.</p>
   <div class="callout tip"><b>Rule</b><p>Tell the user what failed and what to do. Never leave a <code>catch</code> empty.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
@@ -1676,7 +1640,7 @@ pub async fn video_available() -&gt; bool {
   </div>
   <div class="howto"><b>How to modify</b>
     <ul>
-      <li>For a new request, set a time limit with an <code>AbortSignal</code>, the object that cancels a request. Cancel the request too when its result is no longer needed.</li>
+      <li>For a new request, set a time limit with an <code>AbortSignal</code>, the object that cancels a request.</li>
     </ul>
   </div>
 </section>
