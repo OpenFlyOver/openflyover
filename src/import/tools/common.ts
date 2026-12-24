@@ -10,7 +10,7 @@ import { cumulativeOf, type DistanceMap } from './distanceMap'
 
 export type Segments = TrackSegment[]
 
-export const TOOL_IDS = ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift', 'altitude'] as const
+export const TOOL_IDS = ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift', 'altitude', 'split'] as const
 export type ToolId = (typeof TOOL_IDS)[number]
 
 export function pointCount(segments: Segments): number {
@@ -54,6 +54,7 @@ const INVALIDATED: Record<ToolId, readonly (keyof StatsOverride)[]> = {
   reverse: ['ascentM'],
   shift: [],
   altitude: ['ascentM', 'maxEle'],
+  split: ['distanceM', 'ascentM', 'maxEle', 'durationS', 'maxSpeedKmh'],
 }
 
 /** The corrected figures of `track` that `tool` would make wrong. */

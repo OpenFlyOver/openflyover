@@ -14,6 +14,7 @@ import { findSpikes, removeSpikes } from './removeSpikes'
 import { reverse } from './reverse'
 import { clockOf, instantOf, shiftTime } from './shiftTime'
 import { simplify } from './simplify'
+import { pauseCuts, splitStages, stageDistances, stageRanges } from './splitStages'
 import { trim } from './trim'
 
 const T0 = Date.UTC(2026, 6, 12, 8, 0, 0)
@@ -495,5 +496,56 @@ describe('trackToGpx', () => {
     expect(gpxFileName({ ...track, name: 'Col. ' })).toBe('Col.gpx')
     expect(gpxFileName({ ...track, name: 'ok\u0007name' })).toBe('ok name.gpx')
     expect(trackToGpx({ ...track, name: 'a\u0007b' })).not.toContain('\u0007')
+  })
+})
+
+describe('splitStages', () => {
+  const track: Track = {
+    ...buildTrack({ name: 'Raid', source: 'gpx', segments: [line(30)], activityType: 'hiking' }),
+    color: '#FFC53D',
+    statsOverride: { distanceM: 9999 },
+    waypoints: [{ lon: 6, lat: 45, name: 'Refuge' }],
+    flights: [{ startM: 50, endM: 200, offsetM: 0, maxHeightM: 80, maxHeightAtM: 180 }],
+  }
+  const step = haversineM(track.segments[0].points[0], track.segments[0].points[1])
+
+  it('cuts on the route without losing a metre, each stage a track with its colour and its part of the flight', () => {
+    const ranges = stageRanges(track.segments, [{ endsAt: 10, startsAt: 10 }])
+    const [first, second] = splitStages(track, ranges, ['Raid · étape 1', 'Raid · étape 2'])
+    expect(first.stats.distanceM + second.stats.distanceM).toBeCloseTo(track.stats.distanceM, 6)
+    expect([first.name, first.color, first.activityType]).toEqual(['Raid · étape 1', '#FFC53D', 'hiking'])
+    expect([second.name, second.color, second.activityType]).toEqual(['Raid · étape 2', '#5BC0EB', 'hiking'])
+    expect(first.id).not.toBe(track.id)
+    expect(second.id).toBe(track.id)
+    expect([first.waypoints?.length, second.waypoints]).toEqual([1, undefined])
+    expect([first.statsOverride, second.statsOverride]).toEqual([undefined, undefined])
+    expect(first.flights![0]).toMatchObject({ startM: 50, endM: expect.closeTo(10 * step, 3) })
+    expect(second.flights![0]).toMatchObject({ startM: 0, endM: expect.closeTo(200 - 10 * step, 3), maxHeightAtM: expect.closeTo(180 - 10 * step, 3) })
+  })
+
+  it('leaves the step across a night or a pause out of the stages, and moves the places after it', () => {
+    const ranges = stageRanges(track.segments, [{ endsAt: 9, startsAt: 12 }])
+    const { map, removed } = stageDistances(track.segments, ranges)
+    expect(map(5 * step)).toBeCloseTo(5 * step, 3)
+    expect(map(10 * step)).toBeCloseTo(9 * step, 3)
+    expect(map(20 * step)).toBeCloseTo(17 * step, 3)
+    expect(removed(10 * step)).toBe(false)
+  })
+
+  it('ignores a cut that would leave a stage without length', () => {
+    const cut = (i: number) => ({ endsAt: i, startsAt: i })
+    expect(stageRanges(track.segments, [cut(0), cut(29), cut(10), cut(10)])).toEqual([
+      { from: 0, to: 10 },
+      { from: 10, to: 29 },
+    ])
+  })
+
+  it('cuts at the pauses long enough, two at the same place being one', () => {
+    const pause = (fromIndex: number, toIndex: number, durationS: number) => ({ fromIndex, toIndex, durationS, startTime: T0, lon: 6, lat: 45 })
+    const pauses = [pause(3, 4, 600), pause(12, 14, 7200), pause(15, 16, 7200), pause(27, 28, 3600)]
+    expect(pauseCuts(track.segments, pauses, 3600)).toEqual([
+      { endsAt: 12, startsAt: 16 },
+      { endsAt: 27, startsAt: 28 },
+    ])
   })
 })

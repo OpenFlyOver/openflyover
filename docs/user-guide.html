@@ -541,7 +541,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Click "Appliquer". "Annuler", in the window or in the message, puts the track back.</div></li>
   </ol>
   <details class="fold">
-    <summary>Show the details (8 rows)</summary>
+    <summary>Show the details (9 rows)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
@@ -554,6 +554,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
           <tr><td>"Inverser le sens" (reverse)</td><td>Runs the track backwards. Times stay increasing.</td></tr>
           <tr><td>"Décaler l'heure" (shift the time)</td><td>Shifts every time, or sets a new start date and time. Weather and snow follow. Needs times.</td></tr>
           <tr><td>"Recaler l'altitude sur le relief" (set the elevation on the terrain)</td><td>Replaces the recorded elevation with the terrain's under each point, when the device read a wrong elevation. Nothing to type: the ascent is computed again and a track recorded too high is no longer drawn in the air. Needs a connection or an offline pack.</td></tr>
+          <tr><td>"Découper en étapes" (split into stages)</td><td>Makes several tracks of one: see <a href="#multi">Several tracks</a>.</td></tr>
           <tr><td>"Exporter la trace en GPX"</td><td>Saves the retouched track, with heart rate, cadence, power and temperature if it had them.</td></tr>
         </tbody>
       </table>
@@ -588,6 +589,20 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>The flyover, the weather, the landmarks and the climbs follow the first track.</li>
     <li>The arrow of another track makes it the first. Its colour chip changes its colour.</li>
+  </ul>
+  <h3 class="sub">Split a long track into stages</h3>
+  <ol class="steps">
+    <li><div>Click "Outils de la trace…" (track tools) in the card of the track, then "Découper en étapes" (split into stages).</div></li>
+    <li><div>Choose where to cut: "À chaque jour" (each day), "Aux longues pauses" (long pauses, set "Pause d'au moins") or "À la main" (by hand: drag on the profile, then "Couper ici").</div></li>
+    <li><div>Check the list of stages and their length, then click "Appliquer".</div></li>
+    <li><div>In the list of tracks, choose for each stage its colour (the dot) and its activity: swimmer, cyclist, runner…</div></li>
+  </ol>
+  <ul>
+    <li>The film plays "À la suite" (one after another): the same flight, with a card and a transition between the stages.</li>
+    <li>The activity gives the figure of the marker during the stage. Choosing one sets the marker to "Figurine".</li>
+    <li>Stops, keyframes, texts and photos stay at the same place of the route. The time of a night or a pause where you cut no longer counts.</li>
+    <li>Figures corrected by hand are cleared. Stage cards replace the day cards.</li>
+    <li>"Annuler" (undo), in the message, or Ctrl+Z puts the whole track back.</li>
   </ul>
   <h3 class="sub">Make a film in stages</h3>
   <ol class="steps">

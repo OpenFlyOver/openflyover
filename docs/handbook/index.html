@@ -1417,6 +1417,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
   <p><strong>Track tools</strong> (« Outils de la trace », <code>import/tools/</code>).</p>
   <ul>
     <li>Seven pure functions on the segments of a track: <code>trim</code>, <code>cutSection</code>, <code>removeSpikes</code>, <code>removePauses</code>, <code>simplify</code>, <code>reverse</code>, <code>shiftTime</code>. <code>trackToGpx</code> exports.</li>
+    <li><code>splitStages</code> (« Découper en étapes ») makes several tracks of one; <code>applyStageSplit</code> puts them in the project, flown « À la suite ».</li>
     <li>Each returns the <em>same array</em> when it has nothing to do. The dialog reads that as « nothing to change ».</li>
     <li><code>withSegments</code> (<code>common.ts</code>) builds the new <code>Track</code>: stats and bounds recomputed, invalidated corrected figures cleared.</li>
     <li><code>distanceMap</code> and <code>film/remap.ts</code> (<code>remapFilm</code>) move what the film anchors in metres.</li>

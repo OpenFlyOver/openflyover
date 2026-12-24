@@ -5,6 +5,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Track, TrackPoint } from '../core/types'
 import { DEFAULT_FILM } from '../film/model'
 import { buildTrack } from '../import/stats'
+import { filmClockFor } from '../film/clock'
+import { getFilmSource } from '../scene/usePacing'
+import { getSettingsHistory } from '../project/history'
 import { resetAppStore, useAppStore } from '../state/store'
 import { TrackToolsButton } from './TrackTools'
 import { useToastStore } from './toast'
@@ -71,7 +74,7 @@ describe('TrackTools', () => {
     await open()
     expect(page.querySelector('[data-testid="track-tools-window"]')).not.toBeNull()
     expect(page.querySelector('[data-testid="track-tools-preview"] [data-testid="track-preview"]')).not.toBeNull()
-    for (const id of ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift', 'altitude']) expect(tool(id), id).not.toBeNull()
+    for (const id of ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift', 'altitude', 'split']) expect(tool(id), id).not.toBeNull()
     stop()
   })
 
@@ -88,7 +91,7 @@ describe('TrackTools', () => {
   it('shows each tool in turn with its preview and the figures before and after', async () => {
     const { page, open, pick, stop } = await mount(walk(true))
     await open()
-    for (const id of ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift', 'altitude']) {
+    for (const id of ['trim', 'cut', 'spikes', 'pauses', 'simplify', 'reverse', 'shift', 'altitude', 'split']) {
       await pick(id)
       expect(page.querySelector(`[data-testid="track-tool-dialog"][data-tool="${id}"]`), id).not.toBeNull()
       expect(page.querySelectorAll('[data-testid="track-preview"]'), id).toHaveLength(1)
@@ -173,6 +176,69 @@ describe('TrackTools', () => {
     expect(useAppStore.getState().tracks[0].segments[0].points).toHaveLength(2)
     // the tool starts again from the new track: nothing more to simplify
     expect(page.textContent).toContain('Rien à modifier avec ces réglages.')
+    stop()
+  })
+
+  it('splits a track of two days into two stages, « Annuler » or Ctrl+Z puts it back', async () => {
+    // two days of walking, the watch off for the night, 100 m further in the morning
+    const points = [0, 1].flatMap((day) =>
+      Array.from({ length: 40 }, (_, i) => ({ lon: 6, lat: 45 + day * 0.0048 + i * 0.0001, ele: 1000 + i, time: T0 + day * 86_400_000 + i * 60_000 })),
+    )
+    const track: Track = { ...buildTrack({ name: 'Raid', source: 'gpx', segments: [{ points }], activityType: 'hiking' }), color: '#FF5A36' }
+    const lengthM = track.stats.distanceM
+    const { open, pick, button, page, stop } = await mount(track)
+    const text = { id: 'text-1', text: 'Col', startS: 30, durationS: 3, anchor: 'center' as const, size: 1 }
+    const film = {
+      ...DEFAULT_FILM,
+      stops: [{ id: 'stop-1', atM: 700, durationS: 4, camera: 'orbite' as const }],
+      texts: [text],
+      stageDurations: { [track.id]: 60 },
+    }
+    useAppStore.getState().setSetting('film', film)
+    const before = filmClockFor(getFilmSource()).progressAtTime(30) * lengthM
+
+    await open()
+    await pick('split')
+    expect(page.querySelector('[data-testid="stage-list"]')!.textContent).toContain('Raid · 13 juillet')
+    await act(async () => button('Appliquer').click())
+    const { tracks, settings } = useAppStore.getState()
+    expect(page.querySelector('[data-testid="track-tools-window"]')).toBeNull()
+    expect(tracks.map((other) => other.name)).toEqual(['Raid · 12 juillet', 'Raid · 13 juillet'])
+    expect(settings.race.sequence).toBe(true)
+    // the step of the night is the only distance gone
+    const nightM = lengthM - tracks[0].stats.distanceM - tracks[1].stats.distanceM
+    expect(nightM).toBeCloseTo(100, 0)
+    expect(settings.film.stops[0].atM).toBeCloseTo(700 - nightM, 3)
+    expect(Object.values(settings.film.stageDurations!)).toEqual([30, 30])
+    // the text shows at the same place of the route, later by the transition
+    expect(filmClockFor(getFilmSource()).progressAtTime(settings.film.texts[0].startS) * (lengthM - nightM)).toBeCloseTo(
+      before > tracks[0].stats.distanceM ? before - nightM : before,
+      -1,
+    )
+
+    const undoKey = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true }))
+    // a setting changed since comes first
+    useAppStore.getState().setSetting('exaggeration', 2)
+    undoKey()
+    expect(useAppStore.getState().tracks).toHaveLength(2)
+    getSettingsHistory().undo()
+    undoKey()
+    expect(useAppStore.getState().tracks).toEqual([track])
+    expect(useAppStore.getState().settings.film).toBe(film)
+    expect(useAppStore.getState().settings.race.sequence).toBeUndefined()
+    stop()
+  })
+
+  it('splits by hand where the slider or the profile says, a cut taken back with its button', async () => {
+    const { open, pick, button, page, stop } = await mount(walk(false))
+    await open()
+    await pick('split')
+    expect(button('Appliquer').hasAttribute('disabled')).toBe(true)
+    await act(async () => button('Couper ici').click())
+    expect(page.querySelectorAll('[data-testid="stage-list"] li')).toHaveLength(2)
+    expect(button('Couper ici').hasAttribute('disabled')).toBe(true)
+    await act(async () => page.querySelector<HTMLButtonElement>('[aria-label="Retirer la coupe avant l’étape 2"]')!.click())
+    expect(page.querySelector('[data-testid="stage-list"]')).toBeNull()
     stop()
   })
 

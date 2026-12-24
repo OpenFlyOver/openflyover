@@ -74,7 +74,7 @@ function sunriseWithin(path: TrackPath, i: number, from: number, to: number): bo
  * at a recording gap of `DAY_GAP_MS` over a sunrise (a night ride, then the watch off until the next day). A ride from
  * 22:00 to 3:00 stays one day; a long stop in the day does not open one. Times that go back are ignored.
  */
-function dayRuns(path: TrackPath): { first: number; last: number; dateMs: number }[] {
+export function dayRuns(path: TrackPath): { first: number; last: number; dateMs: number }[] {
   const cuts = dayCuts(path)
   const runs: { first: number; last: number; dateMs: number }[] = []
   let lastTime = Number.NaN

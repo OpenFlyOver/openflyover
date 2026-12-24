@@ -1410,14 +1410,14 @@ const sameKeys = (a: readonly unknown[], b: readonly unknown[]) => a.length === 
  * flight; in a stop or a junction hold (the same one, found by its id) its offset to the start of the hold; elsewhere
  * it is where the marker reaches the position it had.
  */
-function routeTime(t: number, from: FilmClock, to: FilmClock): number {
+function routeTime(t: number, from: FilmClock, to: FilmClock, progressOf: (progress: number) => number = (progress) => progress): number {
   const flightEnd = from.openingS + from.flightS
   if (t < from.openingS) return t
   if (t >= flightEnd) return to.openingS + to.flightS + (t - flightEnd)
   const hold = [...from.stops, ...from.junctions].find((p) => t >= p.holdStartS && t < p.holdEndS)
   const same = hold && [...to.stops, ...to.junctions].find((p) => p.id === hold.id)
   if (hold && same) return same.holdStartS + (t - hold.holdStartS)
-  return to.timeAtProgress(from.progressAtTime(t))
+  return to.timeAtProgress(progressOf(from.progressAtTime(t)))
 }
 
 /**
@@ -1427,11 +1427,18 @@ function routeTime(t: number, from: FilmClock, to: FilmClock): number {
  * becomes free where it is. A free text or medium the edit did not touch keeps its place on the route (`routeTime`):
  * slowing down or speeding up a portion, adding a stop, lengthening a shot or changing the duration moves it with the
  * place it illustrated, its own duration unchanged; the music is not tied to a place and keeps its film seconds, and
- * so do all of them when the order of the stages changes. `clockOf` gives the clock of a film (same track and
+ * so do all of them when the order or the number of the stages changes, unless `progressOf` is given. `clockOf` gives the clock of a film (same track and
  * pacing); `clockBefore` the clock of `before` when the change also moves what the clock is made from (flyover
- * duration, pacing). `after` itself when nothing changes.
+ * duration, pacing); `progressOf` the new progress of a place of the film track (a track split into stages). `after` itself
+ * when nothing changes.
  */
-export function followStops(before: Film, after: Film, clockOf: (film: Film) => FilmClock, clockBefore: (film: Film) => FilmClock = clockOf): Film {
+export function followStops(
+  before: Film,
+  after: Film,
+  clockOf: (film: Film) => FilmClock,
+  clockBefore: (film: Film) => FilmClock = clockOf,
+  progressOf?: (progress: number) => number,
+): Film {
   if (after.texts.length === 0 && after.media.length === 0) return after
   const own = new Set(after.autoStops ? [] : after.stops.map((s) => s.id))
   // only the stops, the speed portions, the shots and the clock (duration, pacing) move a stop in film time
@@ -1459,10 +1466,11 @@ export function followStops(before: Film, after: Film, clockOf: (film: Film) => 
     if (!moves || !old || old.startS !== item.startS || old.durationS !== item.durationS) return item
     clocks ??= { from: clockBefore(before), to: clockOf(after) }
     if (stopId === undefined) {
-      // free: it keeps its place on the route, unless the stages were put in another order (then its film seconds)
+      // free: it keeps its place on the route, unless the stages were put in another order or their number
+      // changed (then its film seconds), and `progressOf` does not say where the places went
       const { from: was, to: now } = clocks
-      if (was.cuts.length !== now.cuts.length || was.cuts.some((c, k) => c.atM !== now.cuts[k].atM)) return item
-      const startS = roundS(Math.max(0, routeTime(item.startS, was, now)))
+      if (!progressOf && (was.cuts.length !== now.cuts.length || was.cuts.some((c, k) => c.atM !== now.cuts[k].atM))) return item
+      const startS = roundS(Math.max(0, routeTime(item.startS, was, now, progressOf)))
       if (startS === item.startS) return item
       changed = true
       return { ...item, startS }

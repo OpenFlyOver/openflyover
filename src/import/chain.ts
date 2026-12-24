@@ -13,7 +13,9 @@ export const CHAIN_OFFER_MAX_GAP_MS = 24 * 3600 * 1000
 /** A common prefix shorter than this, or without a letter, does not name the chain. */
 const MIN_PREFIX_LENGTH = 3
 const SEPARATOR = /[\s\-_.,(]/
-const TRAILING_SEPARATORS = /[\s\-_.,(]+$/
+const TRAILING_SEPARATORS = /[\s\-_.,(·]+$/
+/** « · étape » at the end of the common words of « Tour · étape 1 », « Tour · étape 2 » (« Découper en étapes »), in any language. */
+const STAGE_WORD = / · \p{L}+$/u
 
 function isTimed(track: Track): boolean {
   return track.stats.startTime !== undefined && track.stats.endTime !== undefined
@@ -49,7 +51,7 @@ function commonWordPrefix(names: readonly string[]): string {
   while (names.every((name) => length < name.length && name[length] === names[0][length])) length++
   const prefix = names[0].slice(0, length)
   const endsAWord = names.every((name) => length === name.length || SEPARATOR.test(name[length]))
-  return (endsAWord ? prefix : dropLastWord(prefix)).replace(TRAILING_SEPARATORS, '')
+  return (endsAWord ? prefix : dropLastWord(prefix)).replace(TRAILING_SEPARATORS, '').replace(STAGE_WORD, '')
 }
 
 /** « Tour du Mont-Blanc » for « Tour du Mont-Blanc J1 » … « Tour du Mont-Blanc J3 », else « first → last ». */

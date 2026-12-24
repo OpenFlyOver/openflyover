@@ -355,6 +355,7 @@ export function markerMovesWithTime(marker: MarkerSettings): boolean {
  * the hiker when unknown. Same idea as `planActivityOf` (plan/timing.ts), with more activities.
  */
 const ACTIVITY_FIGURES: readonly (readonly [RegExp, MarkerFigure])[] = [
+  [/bikepack/, 'bikepacking'],
   [/swim|natation|nage/, 'nageur'],
   [/kayak|cano[eë]|paddl|raft|rowing|aviron/, 'kayak'],
   [/backcountry|ski_?tour|skitour|ski de rando|splitboard/, 'ski-rando'],
@@ -376,6 +377,27 @@ const ACTIVITY_FIGURES: readonly (readonly [RegExp, MarkerFigure])[] = [
 export function figureOfActivity(activityType: string | undefined): MarkerFigure {
   const type = activityType?.toLowerCase() ?? ''
   return ACTIVITY_FIGURES.find(([pattern]) => pattern.test(type))?.[1] ?? 'randonneur'
+}
+
+/** The activity a track takes when its figure is chosen in the track list: what `figureOfActivity` reads back as that figure. */
+export const FIGURE_ACTIVITIES: Record<MarkerFigure, string> = {
+  randonneur: 'hiking',
+  alpiniste: 'mountaineering',
+  coureur: 'running',
+  traileur: 'trail_running',
+  cycliste: 'cycling',
+  vae: 'e_biking',
+  bikepacking: 'bikepacking',
+  vtt: 'mountain_biking',
+  skieur: 'alpine_skiing',
+  'ski-rando': 'ski_touring',
+  nageur: 'swimming',
+  kayak: 'kayaking',
+  cavalier: 'horse_riding',
+  parapente: 'paragliding',
+  moto: 'motorcycling',
+  voiture: 'driving',
+  avion: 'flying',
 }
 
 export const MARKER_KIND_LABELS: Record<MarkerKind, string> = {

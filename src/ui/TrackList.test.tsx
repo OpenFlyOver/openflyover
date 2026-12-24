@@ -6,6 +6,7 @@ import type { Track } from '../core/types'
 import { filmSequenceOf } from '../flyover/sequence'
 import { buildTrack } from '../import/stats'
 import { getSettingsHistory } from '../project/history'
+import { markerLook } from '../scene/markerSprite'
 import { editFilm } from '../scene/usePacing'
 import { withJunctionCard } from '../film/junctions'
 import { resetAppStore, useAppStore } from '../state/store'
@@ -231,6 +232,17 @@ describe('TrackList, ordering the stages « À la suite »', () => {
     await act(async () => getSettingsHistory().undo())
     expect(shownNames(host)).toEqual(['Jour 2', 'Jour 3', 'Jour 1'])
     expect(getSettingsHistory().getState().canUndo).toBe(false)
+    act(() => root.unmount())
+  })
+
+  it('the activity of a stage gives its figure, the figure shared until then staying on the others', async () => {
+    const { host, root } = await mountSequence()
+    useAppStore.getState().setSetting('marker', { ...useAppStore.getState().settings.marker, kind: 'figurine', figure: 'cycliste' })
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-testid="track-activity"] button')!.click())
+    await act(async () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent === 'Nageur')!.click())
+    const { tracks: list, settings } = useAppStore.getState()
+    expect(settings.marker).toMatchObject({ kind: 'figurine', figure: 'auto' })
+    expect(list.map((track) => markerLook(settings.marker, track, true).figure)).toEqual(['nageur', 'cycliste', 'cycliste'])
     act(() => root.unmount())
   })
 
