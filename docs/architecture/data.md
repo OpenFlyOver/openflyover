@@ -254,8 +254,9 @@ it, know at what time you will pass each point, where the sun will be and what t
   `hiddenIds` = Jamais, `pinnedIds` = Toujours, neither = Auto (a landmark has one mode: `withMode` removes it from the other
   list; `withLandmarkDefaults` drops from `pinnedIds` an id that an old project also hid, hidden wins). **Toujours**: the
   landmark is exempt from the cap and from the name deduplication (it wins over an unpinned duplicate), counts in the cap, the others
-  share what is left; a pinned id absent from the Overpass answer is ignored; its 3D label gets `PINNED_LABEL_BOOST` (+100) so
-  it wins every overlap over the other landmarks, the waypoints and the kilometres (ranked among the pinned ones by the arrows).
+  share what is left; a pinned id absent from the Overpass answer is ignored; its 3D label is `always`
+  (`LandmarkLabel.always`): in range and on screen it is drawn, the relief does not hide it, and it is placed before every label
+  that is not « Toujours » (two « Toujours » that overlap: the priority decides, ranked by the arrows).
   The summary line reads « 14 affichés · 3 toujours · 2 jamais » (Toujours counted among the shown ones); « Tout remettre en auto »
   empties `hiddenIds` and `pinnedIds` (one undo step); « Tout masquer » sets every shown label to Jamais.
   « Garder les « Toujours » » (`withPinnedOnly`, one undo step with the stops of the shown ones) dismisses every landmark of

@@ -8,6 +8,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Labels no longer blink while the film runs**: a label fades in and out in a third of a second, stays at least two
   seconds once shown, and waits a second before it comes back. A ridge that grazes its line of sight or a neighbour
   that touches it no longer makes it come and go. A label too far to be drawn no longer takes the place of a visible one.
+- **A landmark set to « Toujours » keeps its label on screen**: the relief no longer hides it, and it comes before
+  every label that is not « Toujours ». It still fades with the distance (« Portée »).
 - **« Nouveautés » lists the versions 1.5 and 1.6**, in the five languages: the window still ended at 1.2.
 - **The map of « Limites » shows where the film has relief**: the rest of the map is dimmed. A boundary is only kept
   there, and it looked broken where it left that zone.

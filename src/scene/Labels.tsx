@@ -301,9 +301,11 @@ function updateLabelSet(
     // on screen: drawn while its fade lasts, even once it has lost its place
     drawn.push({ entry, rect, opacity })
     if (decided) continue
-    let wanted = opacity >= LABEL_DRAWN_OPACITY && !isResting(presence)
+    // « Toujours »: the relief does not hide it, and it does not wait to come back
+    const always = entry.label.always === true
+    let wanted = opacity >= LABEL_DRAWN_OPACITY && (always || !isResting(presence))
     // the line of sight last: it costs a few samples of the relief
-    if (wanted && clearanceAt) {
+    if (wanted && !always && clearanceAt) {
       const clearanceM = set.sight.clearance(i, cameraPosition, sprite.position, clearanceAt, skyline)
       wanted = sightClear(clearanceM, distanceM, remembers ? presence.on : undefined)
     }
@@ -312,7 +314,12 @@ function updateLabelSet(
       continue
     }
     asking.push(entry)
-    candidates.push(remembers ? { rect, priority: entry.label.priority, on: presence.on, held: isHeld(presence) } : { rect, priority: entry.label.priority })
+    const candidate: OverlapCandidate = { rect, priority: entry.label.priority, always }
+    if (remembers) {
+      candidate.on = presence.on
+      candidate.held = isHeld(presence)
+    }
+    candidates.push(candidate)
   }
   if (!decided) {
     const kept = resolveOverlaps(candidates, remembers ? LABEL_ENTER_GAP_PX * scale : 0)

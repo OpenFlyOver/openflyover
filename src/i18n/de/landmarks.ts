@@ -66,7 +66,7 @@ const messages: Messages['landmarks'] = {
   'mode.always': 'Immer',
   'mode.never': 'Nie',
   modeAria: '„{name}“: {mode}. Ändern',
-  modeTip: 'Auto: nach Dichte · Immer: behalten und vorrangig · Nie: ausgeblendet',
+  modeTip: 'Auto: nach Dichte · Immer: Beschriftung immer sichtbar · Nie: ausgeblendet',
   'status.off': 'Landmarken deaktiviert: keine Anfrage gesendet.',
   'status.loading': 'Landmarken werden gesucht…',
   'status.none': 'Keine Landmarke dieser Typen in Tracknähe.',

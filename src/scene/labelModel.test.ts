@@ -400,6 +400,18 @@ describe('screen-space rules', () => {
       ]),
     ).toEqual([false, true])
   })
+
+  it('a « Toujours » label is placed before every other, held or of a higher priority', () => {
+    const rect = (left: number) => ({ left, top: 0, right: left + 100, bottom: 30 })
+    expect(
+      resolveOverlaps([
+        { rect: rect(0), priority: 200, on: true, held: true },
+        { rect: rect(50), priority: 10, always: true },
+        // two « Toujours » that overlap: the priority decides between them
+        { rect: rect(120), priority: 5, always: true },
+      ]),
+    ).toEqual([false, true, false])
+  })
 })
 
 describe('stability in time', () => {

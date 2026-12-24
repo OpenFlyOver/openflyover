@@ -722,15 +722,15 @@ const LABEL_KINDS: Readonly<Record<OsmKind, LabelKind>> = {
   waterPoint: 'water',
 }
 
-/** Added to the priority of the label of a « Toujours » landmark: it wins over the waypoints (50) and the kilometres, and loses to the endpoints (150) and the points of interest (200). */
+/** Added to the priority of the label of a « Toujours » landmark. Its label is also `always`: on screen it comes before every label that is not, so this only keeps its rank where the priority is read alone. */
 export const PINNED_LABEL_BOOST = 100
 /** Taken from the priority of the label of a record: where labels overlap on screen, the name of a place (summit, pass, hut…) is shown, not the feat of the outing beside it. */
 export const RECORD_LABEL_DROP = 50
 
 /**
  * Labels of the landmarks of every track: one per OSM element (highest priority kept), at most `maxCount` (a share
- * kept for places, as in `buildLandmarks`) besides the pinned ones, which are always kept and, when labels overlap on
- * screen, win over every other landmark (`PINNED_LABEL_BOOST`); a record that is not pinned loses to the others (`RECORD_LABEL_DROP`).
+ * kept for places, as in `buildLandmarks`) besides the pinned ones, which are always kept and marked `always`: neither the
+ * relief nor a label that is not pinned hides them; a record that is not pinned loses to the others (`RECORD_LABEL_DROP`).
  */
 export function landmarkLabels(perTrack: readonly (readonly Landmark[])[], maxCount = MAX_LANDMARKS, pinnedIds: readonly string[] = []): LandmarkLabel[] {
   const byId = new Map<string, Landmark>()
@@ -761,6 +761,7 @@ export function landmarkLabels(perTrack: readonly (readonly Landmark[])[], maxCo
       }
       if (l.kind === 'record') label.icon = 'trophee'
       if (l.ele !== undefined) label.ele = l.ele
+      if (pinned.has(l.id)) label.always = true
       return label
     })
 }

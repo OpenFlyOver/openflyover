@@ -330,8 +330,10 @@ describe('landmarkLabels', () => {
     const lake = { ...base, id: 'way/2', kind: 'lake' as const, name: 'Lac', priority: 18, text: 'Lac' }
     const [first, second] = landmarkLabels([[col, lake]], 5, ['way/2'])
     expect(first).toMatchObject({ id: 'osm:node/1', priority: 40 })
-    expect(second).toMatchObject({ id: 'osm:way/2', priority: 18 + PINNED_LABEL_BOOST })
+    expect(second).toMatchObject({ id: 'osm:way/2', priority: 18 + PINNED_LABEL_BOOST, always: true })
     expect(second.priority).toBeGreaterThan(first.priority)
+    // the others are left to the relief and to their neighbours
+    expect(first.always).toBeUndefined()
   })
 })
 

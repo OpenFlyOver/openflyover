@@ -40,6 +40,8 @@ export interface LandmarkLabel {
   icon?: PoiIcon
   /** distance along the film track (metres) where the marker reaches it: hidden before (`revealFade`), a record of the outing */
   revealAtM?: number
+  /** « Toujours »: on screen whenever its anchor is in range, in front of the relief and of every label that is not « Toujours » */
+  always?: boolean
   /** the 'sommet' stop a distant summit is named for: shown during the look around of this stop alone (osm/skyline.ts) */
   skylineOf?: string
 }
@@ -436,13 +438,16 @@ export interface OverlapCandidate {
   priority: number
   /** already on screen: it keeps its place at equal priority and needs no free gap around it */
   on?: boolean
-  /** came in a moment ago (`isHeld`): placed before every other, the time to read it */
+  /** came in a moment ago (`isHeld`): placed before the others, the time to read it */
   held?: boolean
+  /** « Toujours » (`LandmarkLabel.always`): placed before every label that is not */
+  always?: boolean
 }
 
 /**
- * Greedy de-cluttering: visit the candidates by decreasing priority (the held ones first; at equal priority the ones
- * already on screen, then the order given) and keep each one whose rectangle does not intersect an already kept one.
+ * Greedy de-cluttering: visit the candidates by decreasing priority (the « Toujours » ones first, then the held ones; at
+ * equal priority the ones already on screen, then the order given) and keep each one whose rectangle does not intersect an
+ * already kept one.
  * One that is not on screen yet needs `enterGapPx` of free space around it: two labels that touch do not take turns.
  * Returns one flag per candidate.
  */
@@ -451,6 +456,7 @@ export function resolveOverlaps(candidates: readonly OverlapCandidate[], enterGa
     .map((_, i) => i)
     .sort(
       (a, b) =>
+        Number(candidates[b].always ?? false) - Number(candidates[a].always ?? false) ||
         Number(candidates[b].held ?? false) - Number(candidates[a].held ?? false) ||
         candidates[b].priority - candidates[a].priority ||
         Number(candidates[b].on ?? false) - Number(candidates[a].on ?? false) ||
