@@ -22,6 +22,7 @@ import {
   runOverpassQuery,
   simplifyLine,
   trackQuery,
+  writeCache,
 } from './overpass'
 import type { OverpassDeps } from './overpass'
 
@@ -38,7 +39,13 @@ const RESPONSE = {
     { type: 'node', id: 2, lat: 45.8942, lon: 6.7505, tags: { ele: '1969.1', name: 'Le Prarion', natural: 'peak' } },
     { type: 'node', id: 3, lat: 45.9, lon: 6.7, tags: { name: 'Etna', 'name:fr': 'Mont Etna', natural: 'volcano' } },
     { type: 'way', id: 4, center: { lat: 45.8561, lon: 6.7996 }, tags: { ele: '2372', name: "Refuge du Nid d'Aigle", tourism: 'alpine_hut' } },
-    { type: 'relation', id: 5, center: { lat: 45.89, lon: 6.78 }, tags: { name: 'Lac des Chavants', natural: 'water', water: 'lake' } },
+    {
+      type: 'relation',
+      id: 5,
+      center: { lat: 45.89, lon: 6.78 },
+      bounds: { minlat: 45.889, minlon: 6.778, maxlat: 45.891, maxlon: 6.782 },
+      tags: { name: 'Lac des Chavants', natural: 'water', water: 'lake' },
+    },
     { type: 'node', id: 6, lat: 45.9, lon: 6.8, tags: { name: 'Les Houches', place: 'village' } },
     { type: 'node', id: 7, lat: 45.9, lon: 6.8, tags: { natural: 'peak', ele: '2303' } },
     { type: 'node', id: 8, lat: 45.9, lon: 6.8, tags: { name: 'Bellevue', aerialway: 'station' } },
@@ -146,7 +153,15 @@ describe('parseOverpass', () => {
       area: { west: 6.8, south: 45.9, east: 7, north: 46 },
       population: '120 000',
     })
-    expect(lake).toEqual({ id: 'way/11', kind: 'lake', name: 'Lac', lon: (6.7 + 6.74) / 2, lat: (45.8 + 45.82) / 2 })
+    // a lake keeps its box too: it gives its size and its distance to the track
+    expect(lake).toEqual({
+      id: 'way/11',
+      kind: 'lake',
+      name: 'Lac',
+      lon: (6.7 + 6.74) / 2,
+      lat: (45.8 + 45.82) / 2,
+      area: { west: 6.7, south: 45.8, east: 6.74, north: 45.82 },
+    })
     expect(town).toEqual({ id: 'node/12', kind: 'place', name: 'Bourg', lon: 6.81, lat: 45.91, detail: 'town', population: '9000' })
   })
 
@@ -371,6 +386,24 @@ describe('fetchTrackFeatures', () => {
     const later = { ...makeDeps([json(RESPONSE)], storage), now: () => 1_000_000 + 31 * 24 * 3600 * 1000 }
     await fetchTrackFeatures(track, undefined, later)
     expect(later.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks again, once, for an answer cached before the lakes kept their box', async () => {
+    const storage = memoryStorage()
+    const track = northTrack(3, 1000)
+    const old = { id: 'way/4', kind: 'lake' as const, name: 'Lac', lon: 6.78, lat: 45.89 }
+    const key = hashQuery(trackQuery(track))
+    const store = () => writeCache(storage, key, [old], 1_000_000)
+    store()
+    const deps = makeDeps([json(RESPONSE)], storage)
+    expect(await fetchTrackFeatures(track, undefined, deps)).toHaveLength(6)
+    expect(deps.fetch).toHaveBeenCalledTimes(1)
+
+    // offline: the cached answer is kept
+    clearOverpassMemoryCache()
+    store()
+    const offline = makeDeps([new TypeError('offline'), new TypeError('offline'), new TypeError('offline'), new TypeError('offline')], storage)
+    expect(await fetchTrackFeatures(track, undefined, offline)).toEqual([old])
   })
 
   it('refresh skips the memory and the persistent cache', async () => {

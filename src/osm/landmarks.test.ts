@@ -92,14 +92,15 @@ describe('projectOnPath', () => {
 })
 
 describe('landmarkPriority / landmarkText', () => {
-  it('ranks crossed passes first, then peaks by elevation and closeness, huts, lakes, places last', () => {
+  it('ranks crossed passes first, then peaks by elevation and closeness, huts, then lakes and places by size', () => {
     const crossed = landmarkPriority('pass', 1650, 20)
     const highPeak = landmarkPriority('peak', 4808, 500)
     const lowPeak = landmarkPriority('peak', 1200, 500)
     const farPeak = landmarkPriority('peak', 1200, 2500)
     const farPass = landmarkPriority('pass', 2000, 1200)
     const hut = landmarkPriority('hut', 1500, 100)
-    const lake = landmarkPriority('lake', undefined, 100)
+    // a lake of 1 km
+    const lake = landmarkPriority('lake', undefined, 100, undefined, undefined, 1000)
     const village = landmarkPriority('place', undefined, 100, 'village')
     const hamlet = landmarkPriority('place', undefined, 100, 'hamlet')
     expect(crossed).toBeGreaterThan(highPeak)
@@ -121,7 +122,21 @@ describe('landmarkPriority / landmarkText', () => {
     expect(town).toBeGreaterThan(village)
     expect(landmarkPriority('place', undefined, 100, 'village', 10_000)).toBeCloseTo(town)
     expect(landmarkPriority('place', undefined, 100, 'town', 300)).toBeLessThan(village)
-    expect(landmarkPriority('place', undefined, 100, 'city', 5_000_000)).toBeLessThan(landmarkPriority('lake', undefined, 100))
+  })
+
+  it('ranks a lake by its size: a pond with the hamlets, a large lake above a city', () => {
+    const lake = (sizeM?: number) => landmarkPriority('lake', undefined, 100, undefined, undefined, sizeM)
+    const place = (detail: string, population?: number) => landmarkPriority('place', undefined, 100, detail, population)
+    // a pond of 20 m, or a lake mapped as a point: no more than a hamlet
+    expect(lake(20)).toBeCloseTo(place('hamlet'))
+    expect(lake()).toBeCloseTo(place('hamlet'))
+    expect(lake(20)).toBeLessThan(place('village'))
+    // a mountain lake of 400 m stays above the villages around it
+    expect(lake(400)).toBeGreaterThan(place('village'))
+    expect(lake(400)).toBeLessThan(place('city', 500_000))
+    // a lake of 3 km and more: above every place, as every lake was before
+    expect(lake(3200)).toBeGreaterThan(place('city', 5_000_000))
+    expect(lake(30_000)).toBe(lake(3200))
   })
 
   it('reads the population', () => {

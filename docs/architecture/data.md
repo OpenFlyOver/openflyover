@@ -374,8 +374,12 @@ it, know at what time you will pass each point, where the sun will be and what t
   (`settings.landmarks`, default summits + passes + huts + lakes + places (cities, villages, hamlets) within 1.5 km;
   `settings.landmarks.places { city, village, hamlet }` filters the places, « Villes » = city + town), elevation from `ele`
   (free formats), priority in [0, 50) below waypoints and climbs (pass crossed > high and nearby summit > neighboring pass > hut >
-  lake > waterfall / viewpoint / glacier > place). A place mapped as an area is measured to its bounding box (0 when crossed);
-  places rank by `population` when tagged (3·log10 − 6, in [0, 10]), else city 9 > town 6 > village 3 > hamlet 0.
+  waterfall / viewpoint / glacier > lake and place, both by size). A place or a lake mapped as an area is measured to its bounding
+  box (0 when crossed); places rank by `population` when tagged (3·log10 − 6, in [0, 10]), else city 9 > town 6 > village 3 >
+  hamlet 0. A lake ranks by the diagonal of its box (`lakeRank`, in [0, 12]: 100 m → 0, 1 km → 8, 3 km → 12): a pond ranks
+  with a hamlet, a lake of 400 m above a village, a lake of 3 km above a city. Until 1.6 every named water body ranked
+  above every place, so a film in the plains named its ponds and not its villages. An answer cached without the boxes is
+  asked again once (`fetchTrackFeatures`).
   Deduplication by name within 1 km or inside the other's box, cap of the density's count (15 by default, « Peu », see "Density") with `PLACE_SHARE` (25 %) of them kept for
   places when there are enough (also for the 3D labels), label "Nom · 1 653 m" for summits and passes.
 - **State** (`src/osm/store.ts`): `useLandmarkStore` driven by `syncLandmarks` from `LandmarkPanel`; the landmarks of all
