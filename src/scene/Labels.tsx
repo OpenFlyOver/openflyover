@@ -38,7 +38,9 @@ import {
   isResting,
   labelStepS,
   LABEL_DRAWN_OPACITY,
+  entersFrame,
   LABEL_ENTER_GAP_PX,
+  LABEL_LEAVE_FRAME,
   newLabelPresence,
   poiLabels,
   portraitLabelBoost,
@@ -285,7 +287,12 @@ function updateLabelSet(
     // a distant summit is there for the look around of its stop: « Portée » is the flight's
     const skyline = entry.label.skylineOf !== undefined
     projected.copy(sprite.position).project(camera)
-    if ((skyline && entry.label.skylineOf !== summitShown.skylineOf) || projected.z > 1 || Math.abs(projected.x) > 1.2 || Math.abs(projected.y) > 1.2) {
+    if (
+      (skyline && entry.label.skylineOf !== summitShown.skylineOf) ||
+      projected.z > 1 ||
+      Math.abs(projected.x) > LABEL_LEAVE_FRAME ||
+      Math.abs(projected.y) > LABEL_LEAVE_FRAME
+    ) {
       if (!decided) stepPresence(presence, false, stepS)
       continue
     }
@@ -303,7 +310,8 @@ function updateLabelSet(
     if (decided) continue
     // « Toujours »: the relief does not hide it, and it does not wait to come back
     const always = entry.label.always === true
-    let wanted = opacity >= LABEL_DRAWN_OPACITY && (always || !isResting(presence))
+    const comesIn = remembers && !presence.on && !always
+    let wanted = opacity >= LABEL_DRAWN_OPACITY && (always || !isResting(presence)) && (!comesIn || entersFrame(projected.x, projected.y))
     // the line of sight last: it costs a few samples of the relief
     if (wanted && !always && clearanceAt) {
       const clearanceM = set.sight.clearance(i, cameraPosition, sprite.position, clearanceAt, skyline)

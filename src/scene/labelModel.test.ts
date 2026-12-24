@@ -33,6 +33,8 @@ import {
   LABEL_MAX_STEP_S,
   LABEL_REST_S,
   newLabelPresence,
+  entersFrame,
+  LABEL_ENTER_FRAME,
   occlusionFade,
   SIGHT_MARGIN_MIN_M,
   SIGHT_MARGIN_RATIO,
@@ -373,15 +375,22 @@ describe('screen-space rules', () => {
     ).toEqual([false, true, true, true])
   })
 
-  it('a label on screen keeps its place at equal priority, and a newcomer needs a free gap', () => {
+  it('a label on screen keeps its place, and a newcomer needs a free gap', () => {
     const rect = (left: number) => ({ left, top: 0, right: left + 100, bottom: 30 })
-    // the second one is on screen: at equal priority it stays, where the order alone gave the place to the first
+    // the second one is on screen: it stays, even under a newcomer of a higher priority
     expect(
       resolveOverlaps([
-        { rect: rect(0), priority: 50 },
+        { rect: rect(0), priority: 200 },
         { rect: rect(50), priority: 50, on: true },
       ]),
     ).toEqual([false, true])
+    // two on screen that come to overlap: the priority decides
+    expect(
+      resolveOverlaps([
+        { rect: rect(0), priority: 200, on: true },
+        { rect: rect(50), priority: 50, on: true },
+      ]),
+    ).toEqual([true, false])
     // 4 px apart: the newcomer waits for 6 px of free space, the one on screen stays
     const close = [
       { rect: rect(0), priority: 80, on: true },
@@ -395,10 +404,17 @@ describe('screen-space rules', () => {
     const rect = (left: number) => ({ left, top: 0, right: left + 100, bottom: 30 })
     expect(
       resolveOverlaps([
-        { rect: rect(0), priority: 200 },
+        { rect: rect(0), priority: 200, on: true },
         { rect: rect(50), priority: 10, on: true, held: true },
       ]),
     ).toEqual([false, true])
+  })
+
+  it('a label comes in inside the frame, not at its edge', () => {
+    expect(entersFrame(0, 0)).toBe(true)
+    expect(entersFrame(LABEL_ENTER_FRAME, -LABEL_ENTER_FRAME)).toBe(true)
+    expect(entersFrame(0.95, 0)).toBe(false)
+    expect(entersFrame(0, -1.1)).toBe(false)
   })
 
   it('a « Toujours » label is placed before every other, held or of a higher priority', () => {

@@ -436,18 +436,19 @@ export interface ScreenRect {
 export interface OverlapCandidate {
   rect: ScreenRect
   priority: number
-  /** already on screen: it keeps its place at equal priority and needs no free gap around it */
+  /** already on screen: placed before every newcomer, whatever its priority, and needs no free gap around it */
   on?: boolean
-  /** came in a moment ago (`isHeld`): placed before the others, the time to read it */
+  /** came in a moment ago (`isHeld`): placed before the other labels on screen, the time to read it */
   held?: boolean
   /** « Toujours » (`LandmarkLabel.always`): placed before every label that is not */
   always?: boolean
 }
 
 /**
- * Greedy de-cluttering: visit the candidates by decreasing priority (the « Toujours » ones first, then the held ones; at
- * equal priority the ones already on screen, then the order given) and keep each one whose rectangle does not intersect an
- * already kept one.
+ * Greedy de-cluttering: visit the candidates in order and keep each one whose rectangle does not intersect an already
+ * kept one. The order: the « Toujours » ones, then the ones on screen (the held ones first), then the newcomers; inside
+ * each group by decreasing priority, then the order given. A label on screen is thus never pushed out by one that asks
+ * to come in: the priority decides who takes a free place, not who keeps it.
  * One that is not on screen yet needs `enterGapPx` of free space around it: two labels that touch do not take turns.
  * Returns one flag per candidate.
  */
@@ -457,9 +458,9 @@ export function resolveOverlaps(candidates: readonly OverlapCandidate[], enterGa
     .sort(
       (a, b) =>
         Number(candidates[b].always ?? false) - Number(candidates[a].always ?? false) ||
+        Number(candidates[b].on ?? false) - Number(candidates[a].on ?? false) ||
         Number(candidates[b].held ?? false) - Number(candidates[a].held ?? false) ||
         candidates[b].priority - candidates[a].priority ||
-        Number(candidates[b].on ?? false) - Number(candidates[a].on ?? false) ||
         a - b,
     )
   const kept: ScreenRect[] = []
@@ -483,7 +484,9 @@ export function resolveOverlaps(candidates: readonly OverlapCandidate[], enterGa
 //  - a label fades in and out over LABEL_FADE_S instead of popping;
 //  - one that has just come in keeps its place over its neighbours for LABEL_HOLD_S (the time to read it), and one that
 //    has just gone out stays out for LABEL_REST_S (it never blinks);
-//  - the relief needs a margin to hide a label on screen (`sightClear`), a newcomer a gap from its neighbours (LABEL_ENTER_GAP_PX).
+//  - a label on screen keeps its place: a newcomer takes free space only, with a gap from its neighbours
+//    (`resolveOverlaps`, LABEL_ENTER_GAP_PX), and comes in inside the frame, not as it leaves it (`entersFrame`);
+//  - the relief needs a margin to hide a label on screen (`sightClear`).
 // Without a step of the film (pause, seek, still image) nothing is remembered: the view alone decides (`labelStepS`).
 
 /** Film seconds a label takes to fade in or out. */
@@ -496,6 +499,10 @@ export const LABEL_REST_S = 1
 export const LABEL_MAX_STEP_S = 0.5
 /** Free space (CSS pixels, before the size of the labels) a label needs around it to come in. */
 export const LABEL_ENTER_GAP_PX = 6
+/** A newcomer comes in this far from the centre of the frame at most (1 = its edge); one on screen stays until `LABEL_LEAVE_FRAME`. */
+export const LABEL_ENTER_FRAME = 0.9
+/** Past this, the anchor of a label is too far outside the frame for any of its text to show. */
+export const LABEL_LEAVE_FRAME = 1.2
 /** Under this opacity (far away, or a record not reached yet) a label is not drawn: the `alphaTest` of its material. */
 export const LABEL_DRAWN_OPACITY = 0.5
 /** Margin of a line of sight: this share of the distance to the label, `SIGHT_MARGIN_MIN_M` at least. */
@@ -540,6 +547,9 @@ export function stepPresence(presence: LabelPresence, wanted: boolean, stepS: nu
   } else presence.sinceS += stepS
   presence.shown = Math.min(1, Math.max(0, presence.shown + (presence.on ? stepS : -stepS) / LABEL_FADE_S))
 }
+
+/** Whether a label that is not on screen may come in at `x`, `y` (frame coordinates, -1 to 1): near an edge it would leave at once. */
+export const entersFrame = (x: number, y: number): boolean => Math.abs(x) <= LABEL_ENTER_FRAME && Math.abs(y) <= LABEL_ENTER_FRAME
 
 /** Just come in: it keeps its place over its neighbours. */
 export const isHeld = (presence: LabelPresence): boolean => presence.on && presence.sinceS < LABEL_HOLD_S
