@@ -57,7 +57,7 @@ The video export (encoders, render queue, quality) and the poster.
   left it, and the camera's matrices are refreshed by `engine.update` itself (`updateCameraState`), so the captured render
   is the one the old intermediate renders led to. Without it, a frame waiting for tiles costs 3 renders with clouds (one to
   place the camera and select, one once the tiles came, the final one) (an iPhone 12 export averaged 2.33 renders per
-  image, and trying the final render first (`finalFirst`) wastes a whole
+  image, and trying the final render first wastes a whole
   render, clouds included, whenever it asks for tiles). Here: 1 (« rendus par image » 1.00, plus the rare redraw), and a
   pass costs a few milliseconds of main thread, no GPU time. `timings.renders` counts the draws only (the GPU timer too).
   The camera is repositioned (progress shifted by 1e-9) only if the final terrain moves it
@@ -76,7 +76,7 @@ The video export (encoders, render queue, quality) and the poster.
   `DrawOverlay(ctx, { progress, time }, w, h)` after loading its fonts, `time` = `overlayTime(clock, progress,
   frame time)`; still image: current playback time), then encoded by mediabunny (WebCodecs): MP4 H.264,
   otherwise MP4 HEVC, WebM VP9, WebM VP8, the first one accepted by `VideoEncoder.isConfigSupported`; bitrate = pixels × 24 × (fps / 24)^0.7 × 0.16 /
-  0.28 / 0.44 bit depending on quality (1080p24 « élevée »: 13.9 Mbit/s), corrected per codec, bounded to 1–80 Mbit/s; keyframe every 2 s.
+  0.28 / 0.44 bit depending on quality (1080p24 « Haute »: 13.9 Mbit/s), corrected per codec, bounded to 1–80 Mbit/s; keyframe every 2 s.
 - **Direct write to disk** when `capabilities.canStreamToDisk` (desktop, or a browser with `showSaveFilePicker`:
   Chrome, Edge): the "Exporter la vidéo" click first asks where to save (`chooseVideoDestination`, called before any
   `await` because the browser picker requires a user gesture; dialog closed = no export; picker
@@ -174,7 +174,7 @@ The video export (encoders, render queue, quality) and the poster.
   progress, at the video's format × resolution size. Same path as the film (size, pixel ratio 1,
   render scale, `renderSettledFrame`, `composeFrame` with the overlay if it is shown), a single frame rendered at the
   progress shifted by 1e-9 so that the camera is placed by the current style (and not the hand-orbited view), then
-  `OffscreenCanvas.convertToBlob` (JPEG quality 0.92; extension based on the type obtained). Name: `<trace> <progression> %`.
+  `OffscreenCanvas.convertToBlob` (JPEG quality 0.92; extension based on the type obtained). Name: `<trace> <progress> %` (`stillBaseName`).
   Restoration identical to the film.
 - Overview still image (poster): `still.overview` and `still.compose` (see "Poster").
 - Motion blur (`settings.lens.shutter`): up to 8 renders per frame across the open shutter (fewer when the view barely
@@ -255,7 +255,7 @@ The video export (encoders, render queue, quality) and the poster.
   an image the loop waits for the GPU (`waitForGpu`: a 1×1 `readPixels` of the default framebuffer, synchronous
   everywhere, timed as `gpuWaitMs`), so that `composeMs` and `frameMs` are not charged for the render (on WebKit the
   drawing of the WebGL canvas into a 2D canvas is deferred, and the render was paid for when the `VideoFrame` was
-  made). **On a computer it does not wait** (`RunDeps.waitsForGpu`, default `kind !== 'desktop' || gpuWaitRequested()`):
+  made). **On a computer it does not wait** (`RunDeps.waitsForGpu`, default `waitsForGpuFor(kind, gpuWaitSetting())`):
   the composition is queued behind the render in the GPU's command order, so the image is complete when it is read, and
   the page prepares the next frame while the GPU draws this one. Measured on the 29 s sample film (1080p, 30 i/s,
   « standard », GTX 1060, Chrome): 404 ms an image with the wait, 139 ms without, for a GPU time of about 115 ms an image

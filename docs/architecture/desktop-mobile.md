@@ -384,7 +384,7 @@ Chromium (SwiftShader, DPR 2): « Complète » 2 while playing; « Légère » 1
 
 | Limit | Where | Computer | Tablet | Phone | ≤ 2 GB |
 |---|---|---|---|---|---|
-| pixel ratio cap / while playing or touching | `FlyoverCanvas` (`dpr`, `MovingPixelRatio`) | 2 / 2 | 2 / 1.5 | 2 / 1.5 | 1.5 / 1 |
+| pixel ratio cap / while playing or touching | `FlyoverCanvas` (`dpr`, `preview.movingPixelRatio`) | 2 / 2 | 2 / 1.5 | 2 / 1.5 | 1.5 / 1 |
 | decoded tile bitmaps (LRU) | `createTileFetcher` | 600 | 200 | 200 | 120 |
 | height grids (256 px equivalents) | `DEFAULT_TUNING.heightCacheEntries` | 400 | 160 | 160 | 100 |
 | terrain tiles loaded or loading (LOD gives way past it) / loading at once | `DEFAULT_TUNING.maxResidentTiles` / `maxConcurrentLoads` | unbounded / 24 | 160 / 12 | 120 / 6 | 90 / as the device |

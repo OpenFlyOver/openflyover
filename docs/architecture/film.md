@@ -307,7 +307,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   included** (`setProgress(clock.progressAtTime(t), t)`, end of film = progress 1 without a time); it is also a keyboard
   slider (arrows ±1 s, Shift ±5 s, Page ±10 s, Home / End). The keys are set where they live. Camera keys: the ◀ ◇ ▶ group (`KeyGroup`,
   `src/ui/KeyControls.tsx`: previous key / add or remove at the playhead / next key; Alt+← / Alt+→ unchanged) sits under the label
-  of the « Plans » lane header; on a portrait phone (centred timeline, no lane headers) it is in the « Clés » sheet of the
+  of the « Plans » lane header; on a portrait phone (centred timeline, no lane headers) it is in the « Images clés » sheet of the
   transport row; with a mouse its ◀ and ▶ show while the pointer is over the lane head or the focus is in it (`lane-keys`). Look
   (phone and computer alike): the lanes share one ground with a hairline between them, blocks are clips (`BLOCK`: they fill the lane, 4 px corners, a flat fill `--clip-bg` and a 3 px edge on the left set by their kind, a fade at the end of a name that does not fit, a 2 px accent ring and a handle at each end when selected), a tick of
   the ruler is its time and a short mark at the bottom, the playhead a white line with a round cap in the accent (the colours are
@@ -690,14 +690,14 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
 - **What**: the first section of the « Survol » tab (`AutoFilmSection`, `src/ui/AutoFilmDialog.tsx`; the button is off without a
   track) opens a dialog with three gabarits shown as cards to choose from (radio cards, « Standard 1 min » chosen at first; the card
   chosen carries « Appliquer », the others only their facts): the format as a small outline of its proportions (« 9:16 Reels » /
-  « 16:9 YouTube »), the name, the total length as a big figure, then three or four facts with an icon (the camera preset, the
-  title and closing card, the stops and slow motion, the counters and cards; `autoFilmFacts`, strings `film.auto.fact.*`), each
+  « 16:9 YouTube »), the name, the total length as a big figure, then two or three facts with an icon (the camera preset, the
+  title and closing card, the counters and cards; `autoFilmFacts`, strings `film.auto.fact.*`), each
   card with an accent of the palette (`ACCENTS`). All three start from the same look: the « Drone haut » camera preset tilted at `AUTO_FILM_PITCH_DEG` (18° in place of its 55°: the relief is seen from the side) and the
   « Cinéma » overlay style (its figures sit on black bars, a dark gradient in 9:16, so they stay readable on the forest and the snow, unlike the styles
   drawn straight on the image). Above them one sentence: everything stays editable and « Annuler » reverts.
-  The cards stack under 760 px. « Court 30 s » (9:16, 30 s, no stops, closing card of three figures),
-  « Standard 1 min » (16:9, 60 s, stops, counters, day or stage cards) and « Long 1 min 30 » (16:9, 90 s,
-  slow motion on the climbs, counters). **No music.** A gabarit is a row of `AUTO_FILM_TEMPLATES`
+  The cards stack under 760 px. « Court 30 s » (9:16, 30 s, closing card of three figures, neither counters nor cards),
+  « Standard 1 min » (16:9, 60 s) and « Long 1 min 30 » (16:9, 90 s), both with counters, day or stage cards and a closing
+  card of four figures. All three draw the track as the marker goes, with a light glow (`AUTO_FILM_TRACK`). **No music.** A gabarit is a row of `AUTO_FILM_TEMPLATES`
   (`src/film/autoFilm.ts`): total length and the length of the opening and closing shots (`settings.flyoverDurationS` = total −
   the two shots, so the length announced is the film's, before the nights and the passages between stages), the platform preset of
   « Vidéo » › « Image » (`withPlatformPreset`: `vertical` or `youtube`), a camera preset (`CAMERA_PRESETS` id), the overlay style,
@@ -707,8 +707,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
 - **Pure**: `autoFilmSettings(settings, id, { days, stages })` returns the settings with the gabarit applied, no store, no new
   setting, nothing persisted: the project keeps only what it already stores, so old projects open unchanged and a film made this
   way is an ordinary film. `keepDuration` always on.
-  Stops: `autoStops` (+ `autoStopsPlaces` for « Souvenir »), or none (`autoStops: false`, `stops: []`), **unless the film has stops placed by hand**
-  (`autoStops` false and `stops` not empty): those are kept. Cards: the day cards (`film.dayCards.enabled`) on a track of two days
+  Cards: the day cards (`film.dayCards.enabled`) on a track of two days
   or more, the stage cards (`withDefaultCard`) « À la suite »; a gabarit without cards switches them off. Overlay: `enabled`,
   the style (`withStyleLayout`), the opening title on with its date, the closing card on with its figures, the cards' `end` /
   `start` fractions so that they stay `CARD_TAIL_S` (3 s) past the shots whatever the length, the counters on or off. **Never
