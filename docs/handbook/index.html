@@ -1294,12 +1294,13 @@ pub async fn video_available() -&gt; bool {
   <p>The app reads GPX, FIT, IGC, KML and KMZ files, up to 64 MB. <code>importFile</code> (<code>src/import/index.ts</code>) picks the parser from the file extension. <code>buildTrack</code> (<code>src/import/stats.ts</code>) then computes distance, ascent, time and bounds. A Strava activity or a route drawn on the map gives the same <code>Track</code> type.</p>
   <p><code>openFiles</code> (<code>src/ui/projectActions.ts</code>) receives every file and sends the tracks to <code>src/ui/importFlow.ts</code>. When points have no elevation, <code>completeImportedElevations</code> (<code>src/terrain/elevation.ts</code>) reads it from the relief. It gives up after 15 seconds.</p>
   <p>The first track of an empty project also gets the automatic film « Standard ». <code>applyAutoFilm</code> (<code>src/ui/autoFilm.ts</code>) sets its duration, shots and stops. The film stays paused.</p>
-  <p>« Outils de la trace » offers eight tools, one file each in <code>src/import/tools/</code>:</p>
+  <p>« Outils de la trace » offers nine tools, one file each in <code>src/import/tools/</code>:</p>
   <ul>
     <li><code>trim.ts</code> and <code>cutSection.ts</code> remove the ends or a middle section.</li>
     <li><code>removeSpikes.ts</code>, <code>removePauses.ts</code> and <code>simplify.ts</code> remove points.</li>
     <li><code>reverse.ts</code> and <code>shiftTime.ts</code> change the direction and the time.</li>
     <li><code>groundElevation.ts</code> takes the height of the relief.</li>
+    <li><code>splitStages.ts</code> (« Découper en étapes ») makes several tracks of one. <code>applyStageSplit</code> puts them in the project, flown « À la suite ».</li>
   </ul>
   <p>A tool can change the distance at which a point sits. <code>src/ui/applyTrackTool.ts</code> therefore calls <code>remapFilm</code> (<code>src/film/remap.ts</code>), which moves the stops and keyframes of the film.</p>
   <div class="callout tip"><b>Rule</b><p>A track tool returns the same array when it changes nothing. The app then records no undo step.</p></div>

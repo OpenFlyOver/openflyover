@@ -6,6 +6,7 @@ import {
   DEFAULT_TRACK_STYLE,
   DEFAULT_TRACK_TAIL,
   figureMotion,
+  FIGURE_ACTIVITIES,
   figureOfActivity,
   isValidMarker,
   isValidTrackStyle,
@@ -212,6 +213,10 @@ describe('pulsePhase', () => {
 })
 
 describe('figureOfActivity', () => {
+  it('reads back the activity stored for each figure', () => {
+    for (const figure of MARKER_FIGURES) expect(figureOfActivity(FIGURE_ACTIVITIES[figure])).toBe(figure)
+  })
+
   it('reads GPX types, FIT sports and Strava sports, the hiker when unknown', () => {
     expect(figureOfActivity(undefined)).toBe('randonneur')
     expect(figureOfActivity('hiking')).toBe('randonneur')

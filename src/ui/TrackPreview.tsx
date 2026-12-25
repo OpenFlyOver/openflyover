@@ -129,7 +129,7 @@ export function TrackPreview({ track, next, marks = [], handles }: TrackPreviewP
   const drag = (index: number) => {
     if (!handles) return
     const { from, to } = handles.range
-    handles.onChange(Math.abs(index - from) <= Math.abs(index - to) ? { from: Math.min(index, to), to } : { from, to: Math.max(index, from) })
+    handles.onChange(index <= from || index - from < to - index ? { from: Math.min(index, to), to } : { from, to: Math.max(index, from) })
   }
   return (
     <div className="grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" data-testid="track-preview">

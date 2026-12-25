@@ -5,6 +5,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **Split a long track into stages**: « Découper en étapes », in « Outils de la trace… », cuts a track at each day, at the
+  long pauses or by hand, and the film flies the stages « À la suite ». Each has its colour and, in the list of tracks,
+  its activity, which gives the figure of the marker (swim, bike, run).
 - **Labels no longer blink while the film runs**: a label fades in and out in a third of a second, stays at least two
   seconds once shown, and waits a second before it comes back. A ridge that grazes its line of sight or a neighbour
   that touches it no longer makes it come and go. A label too far to be drawn no longer takes the place of a visible one.

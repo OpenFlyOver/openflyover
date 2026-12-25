@@ -1058,6 +1058,15 @@ describe('free texts and media follow their place on the route', () => {
     expect(stopped.texts[1].startS).toBeCloseTo(placed.texts[1].startS + 5, 1)
   })
 
+  it('with another number of stages they keep their film seconds, unless the caller says where the places went', () => {
+    const inStages = (f: Film) =>
+      buildFilmClock({ opening: f.opening, closing: f.closing, stops: f.stops, lengthM: L, durationS: 2 * D, pacing: DEFAULT_PACING, cutsM: [L / 2] })
+    expect(followStops(placed, placed, inStages, clockOfFilm).texts[1].startS).toBe(30)
+    const split = followStops(placed, placed, inStages, clockOfFilm, (progress) => progress)
+    expect(inStages(split).progressAtTime(split.texts[1].startS)).toBeCloseTo(progressOf(placed, 'on-route'), 2)
+    expect(split.texts[1].startS).toBeGreaterThan(31)
+  })
+
   it('an item the edit moved itself, or edits that do not move the film in time, are left alone', () => {
     const moved = dragFilm(placed, 'on-route', 'move', 3, contextOf(placed))
     expect(followStops(placed, moved, clockOfFilm)).toBe(moved)
