@@ -26,6 +26,7 @@ import { usesGlobe } from '../film/model'
 import { mslLocalToEcef } from '../geo/geoid'
 import { SHOT_DAYLIGHT_HOUR, junctionSunDate, nightSunDate, shotSunDate, solarHourToDate, sunDateAt, sunDayMs } from '../flyover/sun'
 import { useAppStore } from '../state/store'
+import { resetSnowLight, setSnowLight } from '../terrain/snowShader'
 import { CLEAR_SCENE_WEATHER, hazeExtinction, sceneWeatherAt } from '../weather/sceneWeather'
 import type { SceneWeather } from '../weather/sceneWeather'
 import type { WeatherSeries } from '../weather/series'
@@ -68,6 +69,8 @@ const WORLD_UP = new Vector3(0, 1, 0)
 const _marker = new Vector3()
 const _ground = new Vector3()
 const _irradiance = new Vector3()
+const _sunLight = new Color()
+const _skyLight = new Color()
 const _grey = new Color()
 
 /**
@@ -159,12 +162,13 @@ export function AtmosphereLayer() {
   )
   const antialiasPass = useEffectPass(camera, antialiasEffects)
 
-  // Restore the renderer exposure (and the neutral light of the markers) when the atmosphere is switched off.
+  // Restore the renderer exposure (and the neutral light of the markers and the snow) when the atmosphere is switched off.
   useLayoutEffect(() => {
     const previous = gl.toneMappingExposure
     return () => {
       gl.toneMappingExposure = previous
       setMarkerLight(NEUTRAL_MARKER_LIGHT)
+      resetSnowLight()
     }
   }, [gl])
 
@@ -273,7 +277,8 @@ export function AtmosphereLayer() {
   }, -1)
 
   // Once the Takram lights are updated for this frame (priority 0) and before the composer renders (priority 1):
-  // the sky light under a cloud deck turns white (its blue fades with the veil, luminance kept), then the haze
+  // the sky light under a cloud deck turns white (its blue fades with the veil, luminance kept), the snow is lit
+  // for the automatic exposure (the user's correction still brightens it, `setSnowLight`), then the haze
   // colour is the radiance of the haze lit by the dimmed sun (on a horizontal surface) and sky.
   useFrame(() => {
     const atmosphere = atmosphereRef.current
@@ -286,13 +291,21 @@ export function AtmosphereLayer() {
         c.set(c.x + (grey - c.x) * weather.skyVeil, c.y + (grey - c.y) * weather.skyVeil, c.z + (grey - c.z) * weather.skyVeil)
       }
     }
+    const elevation = sunElevation(atmosphere.sunDirection, up)
+    const sinElevation = Math.max(0, Math.sin(elevation))
+    const skyIrradiance = sky.sh.getIrradianceAt(WORLD_UP, _irradiance).multiplyScalar(sky.intensity)
+    _sunLight.copy(sun.color).multiplyScalar(sun.intensity)
+    setSnowLight(
+      _sunLight,
+      _skyLight.setRGB(skyIrradiance.x, skyIrradiance.y, skyIrradiance.z),
+      sinElevation,
+      sceneExposure(elevation, weather.exposureCompensationEv),
+    )
     const color = weatherEffect.hazeColor
     if (weather.hazeScale <= 1 && weather.skyVeil <= 0) {
       color.setRGB(0, 0, 0)
       return
     }
-    const sinElevation = Math.max(0, Math.sin(sunElevation(atmosphere.sunDirection, up)))
-    const skyIrradiance = sky.sh.getIrradianceAt(WORLD_UP, _irradiance).multiplyScalar(sky.intensity)
     const sunIrradiance = sun.intensity * sinElevation
     color.setRGB(skyIrradiance.x + sun.color.r * sunIrradiance, skyIrradiance.y + sun.color.g * sunIrradiance, skyIrradiance.z + sun.color.b * sunIrradiance)
     color.multiplyScalar(HAZE_ALBEDO / Math.PI)

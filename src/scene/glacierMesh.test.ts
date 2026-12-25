@@ -72,7 +72,7 @@ describe('createGlacierMaterial', () => {
     const { vertexShader, fragmentShader } = compile(material)
     expect(vertexShader).toContain('vGlacierUp = normalize(mat3(modelMatrix) * objectNormal).y;')
     expect(fragmentShader).toContain('float snowNoise(vec2 p, float size)')
-    expect(fragmentShader).toContain('vec3(0.80, 0.83, 0.88)')
+    expect(fragmentShader).toContain('diffuseColor.rgb = snowAlbedo *')
     // the colour is set after the imagery's slot and before the lights; the shade is tinted after them
     expect(fragmentShader.indexOf('#include <map_fragment>')).toBeLessThan(fragmentShader.indexOf('glacierCracks *='))
     expect(fragmentShader.indexOf('glacierCracks *=')).toBeLessThan(fragmentShader.indexOf('#include <lights_physical_fragment>'))

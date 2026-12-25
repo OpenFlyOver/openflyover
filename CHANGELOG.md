@@ -5,6 +5,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **Snow shows the relief**: by day the snow is white, no longer a flat pale pink, and its slopes are shaded by the sun, as
+  are the glaciers and the frozen lakes. A low sun and the night keep their colours. Saved projects with snow get it too.
 - **« Harmonie de couleurs »**, under the style of « Habillage »: eight sets of colours that go together, for the track, its halo,
   the marker, the labels and the overlay in one click and one undo step. With several tracks or stages, each takes the next
   line colour of the harmony. The colour of a track can now be undone too.
