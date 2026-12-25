@@ -126,7 +126,7 @@ const messages: Messages['overlay'] = {
   swatchAria: '{label}: {swatch}',
   'font.style': 'The style’s',
   'font.overlay': 'The overlay’s',
-  'textStyle.title': 'Colour and font',
+  'textStyle.title': 'Text style',
   custom: 'Custom',
   sameAsOverlay: 'Same as the overlay',
   color: 'Colour',

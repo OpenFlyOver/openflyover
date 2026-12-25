@@ -124,7 +124,7 @@ export default {
   swatchAria: '{label} : {swatch}',
   'font.style': 'Celle du style',
   'font.overlay': "Celle de l'habillage",
-  'textStyle.title': 'Couleur et police',
+  'textStyle.title': 'Style du texte',
   custom: 'Personnalisées',
   sameAsOverlay: 'Comme l’habillage',
   color: 'Couleur',

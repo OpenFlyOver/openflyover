@@ -501,7 +501,7 @@ export function TextAnimationField({ own }: { own?: { value: TextAnimation | und
 }
 
 /**
- * « Couleur et police » of one text of the timeline: the overlay's until changed (the picker shows the colour drawn),
+ * « Style du texte » of one text of the timeline: the overlay's until changed (the picker shows the colour drawn),
  * « Comme l'habillage » drops both.
  */
 export function FilmTextStyleFields({
