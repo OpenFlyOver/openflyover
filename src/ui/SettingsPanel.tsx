@@ -4,7 +4,7 @@ import { CLOUD_QUALITY_NAMES, effectiveRender } from '../export/qualityTier'
 import { t, useT } from '../i18n'
 import { tRich } from '../i18n/rich'
 import { formatDate } from '../i18n/format'
-import { hasParamKeys, signedPercentText } from '../film/paramKeys'
+import { GRADING_PARAMS, hasParamKeys, signedPercentText } from '../film/paramKeys'
 import { trackPathOf } from '../flyover/path'
 import { playsBilan, playsInSequence } from '../flyover/sequence'
 import { PLAIN_DAY, SUN_CHIP_LABELS, SUN_CHIPS, SUN_HOUR_RANGE, clockHourOfSolar, solarDay, sunChipHour, sunDayMs } from '../flyover/sun'
@@ -12,7 +12,8 @@ import type { SolarDay } from '../flyover/sun'
 import { FOREST_DENSITY_RANGE } from '../osm/forest'
 import { getSettingsHistory } from '../project/history'
 import { chooseImagerySource } from '../project/imageryChoice'
-import { useFilmSequence, useFilmTrack, useKeyedValue } from '../scene/usePacing'
+import { LOOK_IDS, LOOKS, matchingLook, withLook, type LookId } from '../scene/looks'
+import { applyPreset, useFilmSequence, useFilmTrack, useKeyedValue } from '../scene/usePacing'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
 import { findImageryDates, imageryDateKind, imageryDateValue, type ImageryDate, type ImageryDates } from '../terrain/imageryDates'
@@ -69,6 +70,9 @@ const NIGHT_LIGHT_EV_STEP = 0.05
 
 const WEATHER_STRENGTH_STEP = 0.01
 
+/** What a look sets and keyframes can drive. */
+const LOOK_PARAMS = ['sunHour', 'exposure', ...GRADING_PARAMS] as const
+
 /** 10.5 -> "10 h 30" */
 function formatHour(hour: number): string {
   const minutes = Math.round(hour * 60)
@@ -109,6 +113,47 @@ function dayGradient(day: SolarDay): string {
   return `linear-gradient(90deg, ${stops.join(', ')})`
 }
 
+/** The sun of the day that lights the film, as in the scene: frame origin, the day chosen, else the UTC day of the track's start; null without a place. */
+function useFilmDay(): SolarDay | null {
+  const startTime = useFilmTrack()?.stats.startTime
+  const sunDate = useAppStore((s) => s.settings.sunDate)
+  const origin = useAppStore((s) => s.frameOrigin)
+  const [today] = useState(() => Date.now())
+  return useMemo(() => (origin ? solarDay(origin.lat, origin.lon, sunDayMs(sunDate, startTime, today)) : null), [origin, sunDate, startTime, today])
+}
+
+/** « Ambiance »: one click sets the light, the sky and the colours together (scene/looks.ts); « Personnalisé » once one of them was changed by hand. */
+function LooksSection() {
+  const t = useT()
+  const day = useFilmDay() ?? PLAIN_DAY
+  // the settings, not a selector on the look: it would run at every frame of the playback
+  const settings = useAppStore((s) => s.settings)
+  const look = matchingLook(settings, day)
+  const keyed = hasParamKeys(settings.film, LOOK_PARAMS)
+  const legend = look ? t('light.looks.legend') : t('light.looks.legendCustom')
+  const apply = (id: LookId) => {
+    // with « Heure de la trace » there is no hour to put on a sun key
+    const params = LOOK_PARAMS.filter((param) => param !== 'sunHour' || LOOKS[id].sun !== 'trace')
+    applyPreset(withLook(useAppStore.getState().settings, id, day), params)
+  }
+  return (
+    <PanelSection title={t('light.looks.title')} summary={look ? t(`light.looks.${look}`) : t('light.looks.custom')}>
+      <fieldset className="field min-w-0">
+        <legend className="type-label mb-1">{legend}</legend>
+        <RadioGroup className="segmented--pairs" aria-label={legend} value={look ?? ''} onChange={(id) => id && apply(id)}>
+          {LOOK_IDS.map((id) => (
+            <Radio key={id} value={id}>
+              {t(`light.looks.${id}`)}
+            </Radio>
+          ))}
+        </RadioGroup>
+        <p className="type-hint">{t('light.looks.hint')}</p>
+        {keyed && <p className="type-hint">{t('light.looks.keyed')}</p>}
+      </fieldset>
+    </PanelSection>
+  )
+}
+
 /**
  * « Lumière »: « Source de la lumière », the recorded time of the track (« À la suite »: each stage at its own hour, the
  * light blending across the junctions) or a fixed solar hour for the whole film, chosen on a day bar (night, sunrise,
@@ -120,6 +165,7 @@ function SunTimeControl() {
   const sunSetting = useAppStore((s) => s.settings.sunHour)
   const sunFromTrack = useAppStore((s) => s.settings.sunFromTrack)
   const sunDate = useAppStore((s) => s.settings.sunDate)
+  const day = useFilmDay()
   const setSetting = useAppStore((s) => s.setSetting)
   // with keys on the sun hour the slider shows and edits the key at the marker, not the setting they ignore
   const [sunHour, setSunHour] = useKeyedValue('sunHour', sunSetting, (hour) => setSetting('sunHour', hour))
@@ -128,17 +174,9 @@ function SunTimeControl() {
   const filmTrack = useFilmTrack()
   const startTime = filmTrack?.stats.startTime
   const utcOffsetMin = filmTrack?.utcOffsetMin
-  const origin = useAppStore((s) => s.frameOrigin)
-  const [today] = useState(() => Date.now())
+  const lon = useAppStore((s) => s.frameOrigin?.lon)
   const trackHasTime = startTime !== undefined
   const follows = sunFromTrack && trackHasTime
-  const lat = origin?.lat
-  const lon = origin?.lon
-  // same place and day as the scene: frame origin, the day chosen, else the UTC day of the first track's start
-  const day = useMemo(
-    () => (lat === undefined || lon === undefined ? null : solarDay(lat, lon, sunDayMs(sunDate, startTime, today))),
-    [lat, lon, sunDate, startTime, today],
-  )
   const shown = day ?? PLAIN_DAY
   const setHour = (hour: number) => getSettingsHistory().transaction(() => setSunHour(hour))
 
@@ -1011,7 +1049,7 @@ export function WeatherSettings() {
   )
 }
 
-/** « Lumière » tab, before the colours (`GradingPanel`, which holds the exposure): sections Atmosphère (sky, shadows, night light) and Soleil. */
+/** « Lumière » tab, before the colours (`GradingPanel`, which holds the exposure): sections Ambiance, Atmosphère (sky, shadows, night light) and Soleil. */
 export function LightSettings() {
   const t = useT()
   const atmosphere = useAppStore((s) => s.settings.atmosphere)
@@ -1033,6 +1071,8 @@ export function LightSettings() {
 
   return (
     <>
+      <LooksSection />
+
       <PanelSection
         title={t('light.atmosphere.title')}
         summary={atmosphere ? [t('common.on'), shadows && t('light.atmosphere.shadows')].filter(Boolean).join(' · ') : t('common.off')}

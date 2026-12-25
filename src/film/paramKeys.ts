@@ -223,7 +223,16 @@ export function hasParamKeys(film: Pick<Film, 'paramKeys'>, params: readonly Fil
   return film.paramKeys.some((k) => params.includes(k.param))
 }
 
-const GRADING_PARAMS = ['saturation', 'contrast', 'warmth', 'vignette', 'vibrance', 'tint', 'shadows', 'highlights'] as const satisfies readonly FilmParam[]
+export const GRADING_PARAMS = [
+  'saturation',
+  'contrast',
+  'warmth',
+  'vignette',
+  'vibrance',
+  'tint',
+  'shadows',
+  'highlights',
+] as const satisfies readonly FilmParam[]
 
 /** The film has a key for a colour grading value. */
 export const hasGradingKeys = (film: Pick<Film, 'paramKeys'>) => hasParamKeys(film, GRADING_PARAMS)
