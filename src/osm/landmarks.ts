@@ -451,6 +451,11 @@ export function parsePopulation(raw: string | undefined): number | undefined {
   return n > 0 ? n : undefined
 }
 
+/** Diagonal of a bounding box (metres), undefined without one. */
+function boxSizeM(box: LonLatBounds | undefined): number | undefined {
+  return box && planarDistanceM({ lon: box.west, lat: box.south }, { lon: box.east, lat: box.north })
+}
+
 /** Rank of a place in [0, 10]: from its population when tagged (100 → 0, 1 000 → 3, 10 000 → 6, 100 000 → 9), else its type. */
 function placeRank(detail: string | undefined, population: number | undefined): number {
   if (population !== undefined) return Math.min(10, Math.max(0, 3 * Math.log10(population) - 6))
@@ -458,10 +463,18 @@ function placeRank(detail: string | undefined, population: number | undefined): 
 }
 
 /**
- * Importance in [0, 50): a base per kind, plus elevation for summits and passes (population for places), minus up
- * to 8 points with the distance to the track (at 3 km).
+ * Rank of a lake in [0, 12] from its size (the diagonal of its box, metres): 100 m → 0, 300 m → 4, 1 km → 8, 3 km and
+ * more → 12. A pond thus ranks with a hamlet and a large lake above a city; mapped as a point, it has no size: 0.
  */
-export function landmarkPriority(kind: OsmKind, ele: number | undefined, distanceM: number, detail?: string, population?: number): number {
+function lakeRank(sizeM: number | undefined): number {
+  return sizeM === undefined ? 0 : Math.min(12, Math.max(0, 8 * Math.log10(sizeM / 100)))
+}
+
+/**
+ * Importance in [0, 50): a base per kind, plus elevation for summits and passes (population for places, size for
+ * lakes), minus up to 8 points with the distance to the track (at 3 km).
+ */
+export function landmarkPriority(kind: OsmKind, ele: number | undefined, distanceM: number, detail?: string, population?: number, sizeM?: number): number {
   const far = Math.min(8, distanceM / 375)
   const high = ele === undefined ? 0 : Math.min(8, Math.max(0, ele / 1000) * 1.6)
   let p: number
@@ -476,7 +489,7 @@ export function landmarkPriority(kind: OsmKind, ele: number | undefined, distanc
       p = 22 - far
       break
     case 'lake':
-      p = 18 - far
+      p = 6 + lakeRank(sizeM) - far
       break
     case 'glacier':
     case 'waterfall':
@@ -617,7 +630,7 @@ export function buildLandmarks(
       lat: f.lat,
       distanceM,
       alongM,
-      priority: landmarkPriority(f.kind, ele, distanceM, f.detail, parsePopulation(f.population)),
+      priority: landmarkPriority(f.kind, ele, distanceM, f.detail, parsePopulation(f.population), f.kind === 'lake' ? boxSizeM(f.area) : undefined),
       // read when shown: the elevation follows the number format of the language
       get text() {
         return landmarkText(f.kind, f.name, ele)
@@ -722,15 +735,15 @@ const LABEL_KINDS: Readonly<Record<OsmKind, LabelKind>> = {
   waterPoint: 'water',
 }
 
-/** Added to the priority of the label of a « Toujours » landmark: it wins over the waypoints (50) and the kilometres, and loses to the endpoints (150) and the points of interest (200). */
+/** Added to the priority of the label of a « Toujours » landmark. Its label is also `always`: on screen it comes before every label that is not, so this only keeps its rank where the priority is read alone. */
 export const PINNED_LABEL_BOOST = 100
 /** Taken from the priority of the label of a record: where labels overlap on screen, the name of a place (summit, pass, hut…) is shown, not the feat of the outing beside it. */
 export const RECORD_LABEL_DROP = 50
 
 /**
  * Labels of the landmarks of every track: one per OSM element (highest priority kept), at most `maxCount` (a share
- * kept for places, as in `buildLandmarks`) besides the pinned ones, which are always kept and, when labels overlap on
- * screen, win over every other landmark (`PINNED_LABEL_BOOST`); a record that is not pinned loses to the others (`RECORD_LABEL_DROP`).
+ * kept for places, as in `buildLandmarks`) besides the pinned ones, which are always kept and marked `always`: neither the
+ * relief nor a label that is not pinned hides them; a record that is not pinned loses to the others (`RECORD_LABEL_DROP`).
  */
 export function landmarkLabels(perTrack: readonly (readonly Landmark[])[], maxCount = MAX_LANDMARKS, pinnedIds: readonly string[] = []): LandmarkLabel[] {
   const byId = new Map<string, Landmark>()
@@ -761,6 +774,7 @@ export function landmarkLabels(perTrack: readonly (readonly Landmark[])[], maxCo
       }
       if (l.kind === 'record') label.icon = 'trophee'
       if (l.ele !== undefined) label.ele = l.ele
+      if (pinned.has(l.id)) label.always = true
       return label
     })
 }

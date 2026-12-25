@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { AlwaysDepth, CanvasTexture, Group, type Camera, LinearFilter, SRGBColorSpace, Sprite, SpriteMaterial, Vector3 } from 'three'
 import type { LocalFrame, TerrainEngine } from '../core/types'
-import { exportRenderScale, registerDrapeFlush, drapesHeld } from '../export/store'
+import { exportRenderScale, isExportBusy, registerDrapeFlush, drapesHeld, useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
 import { paramAt } from '../film/paramKeys'
 import { trackPathOf } from '../flyover/path'
@@ -34,18 +34,28 @@ import {
   photoLabels,
   createClearanceMemo,
   distanceFade,
-  occlusionFade,
+  isHeld,
+  isResting,
+  labelStepS,
+  LABEL_DRAWN_OPACITY,
+  entersFrame,
+  LABEL_ENTER_GAP_PX,
+  LABEL_LEAVE_FRAME,
+  newLabelPresence,
   poiLabels,
   portraitLabelBoost,
-  FAINT_OPACITY,
   resolveOverlaps,
   revealFade,
+  sightClear,
   skylineLabels,
   skylineStops,
   spriteScaleForPixels,
+  stepPresence,
   waypointLabels,
   type LandmarkKind,
+  type LabelPresence,
   type LandmarkLabel,
+  type OverlapCandidate,
   type ScreenRect,
 } from './labelModel'
 import { summitShown, terrainVersion } from './filmView'
@@ -198,6 +208,8 @@ interface LabelEntry {
   sprite: Sprite
   material: SpriteMaterial
   tex: LabelTexture
+  /** whether it is on screen and how far its fade is, from one frame of the film to the next */
+  presence: LabelPresence
 }
 
 interface LabelSet {
@@ -206,6 +218,8 @@ interface LabelSet {
   positions: Float32Array
   /** the lines of sight, kept while the camera, the relief and the label stay as they are */
   sight: ReturnType<typeof createClearanceMemo>
+  /** film time of the last frame drawn, null before the first one */
+  timeS: number | null
 }
 
 function disposeLabelSet(set: LabelSet | null): void {
@@ -228,7 +242,8 @@ const projected = new Vector3()
 /**
  * Per-frame visibility: distance fade, occlusion cut, screen culling, de-cluttering by priority, fade under the
  * share of the image (`renderScale`: `exportRenderScale` of the canvas, the preview's as the video's), and colour divided by the
- * renderer exposure (unlit sprites, like the track).
+ * renderer exposure (unlit sprites, like the track). While the film runs (`stepS`), a label comes in and goes out once
+ * and slowly: labelModel.ts, "Stability in time".
  */
 function updateLabelSet(
   set: LabelSet,
@@ -245,6 +260,8 @@ function updateLabelSet(
   look: { size: number; rangeKm: number } = { size: 1, rangeKm: 70 },
   /** distance of the marker along the film track (metres): a label with a `revealAtM` waits for it */
   progressM = Infinity,
+  /** film seconds since the last frame (`labelStepS`): null sets the labels at once, 0 leaves them as they are */
+  stepS: number | null = null,
 ): void {
   if (keyOpacity < MIN_OPACITY) {
     for (const entry of set.entries) entry.sprite.visible = false
@@ -257,43 +274,76 @@ function updateLabelSet(
   const clearanceAt = reliefClearance(engine, frame, exaggeration)
   set.sight.begin([cameraPosition.x, cameraPosition.y, cameraPosition.z, engine, frame, exaggeration, engine && terrainVersion(engine)])
 
-  const candidates: { rect: ScreenRect; priority: number; faint: boolean }[] = []
-  const shown: { entry: LabelEntry; opacity: number }[] = []
+  // the same frame of the film drawn again (video export): the labels keep what its first drawing decided
+  const decided = stepS === 0
+  const remembers = stepS !== null
+  const drawn: { entry: LabelEntry; rect: ScreenRect; opacity: number }[] = []
+  const asking: LabelEntry[] = []
+  const candidates: OverlapCandidate[] = []
   for (let i = 0; i < set.entries.length; i++) {
     const entry = set.entries[i]
-    const { sprite, tex } = entry
+    const { sprite, tex, presence } = entry
     sprite.visible = false
     // a distant summit is there for the look around of its stop: « Portée » is the flight's
     const skyline = entry.label.skylineOf !== undefined
-    if (skyline && entry.label.skylineOf !== summitShown.skylineOf) continue
-    let opacity = skyline ? summitShown.skylineOpacity : distanceFade(cameraPosition.distanceTo(sprite.position), look.rangeKm * 1000)
-    if (entry.label.revealAtM !== undefined) opacity *= revealFade(progressM, entry.label.revealAtM)
-    if (opacity < MIN_OPACITY) continue
     projected.copy(sprite.position).project(camera)
-    if (projected.z > 1 || Math.abs(projected.x) > 1.2 || Math.abs(projected.y) > 1.2) continue
-    if (clearanceAt) opacity *= occlusionFade(set.sight.clearance(i, cameraPosition, sprite.position, clearanceAt, skyline))
-    if (opacity < MIN_OPACITY) continue
+    if (
+      (skyline && entry.label.skylineOf !== summitShown.skylineOf) ||
+      projected.z > 1 ||
+      Math.abs(projected.x) > LABEL_LEAVE_FRAME ||
+      Math.abs(projected.y) > LABEL_LEAVE_FRAME
+    ) {
+      if (!decided) stepPresence(presence, false, stepS)
+      continue
+    }
+    const distanceM = cameraPosition.distanceTo(sprite.position)
+    let opacity = skyline ? summitShown.skylineOpacity : distanceFade(distanceM, look.rangeKm * 1000)
+    if (entry.label.revealAtM !== undefined) opacity *= revealFade(progressM, entry.label.revealAtM)
     const x = ((projected.x + 1) / 2) * size.width
     const y = ((1 - projected.y) / 2) * size.height
     const w = tex.width * scale
     const h = tex.height * scale
     const below = h * tex.anchorY
-    candidates.push({
-      rect: { left: x - w / 2, right: x + w / 2, top: y - h + below, bottom: y + below },
-      priority: entry.label.priority,
-      faint: opacity < FAINT_OPACITY,
-    })
-    shown.push({ entry, opacity })
+    const rect = { left: x - w / 2, right: x + w / 2, top: y - h + below, bottom: y + below }
+    // on screen: drawn while its fade lasts, even once it has lost its place
+    drawn.push({ entry, rect, opacity })
+    if (decided) continue
+    // « Toujours »: the relief does not hide it, and it does not wait to come back
+    const always = entry.label.always === true
+    const comesIn = remembers && !presence.on && !always
+    let wanted = opacity >= LABEL_DRAWN_OPACITY && (always || !isResting(presence)) && (!comesIn || entersFrame(projected.x, projected.y))
+    // the line of sight last: it costs a few samples of the relief
+    if (wanted && !always && clearanceAt) {
+      const clearanceM = set.sight.clearance(i, cameraPosition, sprite.position, clearanceAt, skyline)
+      wanted = sightClear(clearanceM, distanceM, remembers ? presence.on : undefined)
+    }
+    if (!wanted) {
+      stepPresence(presence, false, stepS)
+      continue
+    }
+    asking.push(entry)
+    const candidate: OverlapCandidate = { rect, priority: entry.label.priority, always }
+    if (remembers) {
+      candidate.on = presence.on
+      candidate.held = isHeld(presence)
+    }
+    candidates.push(candidate)
   }
-  const visible = resolveOverlaps(candidates)
-  setShownLabelRects(candidates.filter((_, i) => visible[i]).map((c) => c.rect))
-  shown.forEach(({ entry, opacity }, i) => {
-    if (!visible[i]) return
+  if (!decided) {
+    const kept = resolveOverlaps(candidates, remembers ? LABEL_ENTER_GAP_PX * scale : 0)
+    asking.forEach((entry, i) => stepPresence(entry.presence, kept[i], stepS))
+  }
+  setShownLabelRects(drawn.filter(({ entry }) => entry.presence.on).map(({ rect }) => rect))
+  for (const { entry, opacity } of drawn) {
+    const fade = entry.presence.shown * keyOpacity
+    if (fade < MIN_OPACITY) continue
     entry.sprite.visible = true
     entry.sprite.scale.set(entry.tex.width * pixel, entry.tex.height * pixel, 1)
-    entry.material.opacity = opacity * keyOpacity
+    // the fade lowers the opacity and the cut of the material together: the shape of the label stays whole to the end
+    entry.material.opacity = Math.max(opacity, LABEL_DRAWN_OPACITY) * fade
+    entry.material.alphaTest = LABEL_DRAWN_OPACITY * fade
     entry.material.color.setScalar(1 / exposure)
-  })
+  }
 }
 
 export function Labels() {
@@ -423,7 +473,7 @@ export function Labels() {
           depthTest: true, // must be on for the depth write to happen…
           depthFunc: AlwaysDepth, // …but always passes, so the label stays above the relief
           depthWrite: true,
-          alphaTest: 0.5,
+          alphaTest: LABEL_DRAWN_OPACITY, // lowered with the fade of the label (`updateLabelSet`)
           sizeAttenuation: false,
         })
         const sprite = new Sprite(material)
@@ -432,7 +482,7 @@ export function Labels() {
         sprite.renderOrder = LABEL_RENDER_ORDER
         sprite.visible = false
         group.add(sprite)
-        entries.push({ label, sprite, material, tex })
+        entries.push({ label, sprite, material, tex, presence: newLabelPresence() })
       }
     }
     for (const [key, tex] of textures) {
@@ -445,7 +495,7 @@ export function Labels() {
       entries.map((e) => e.label),
       frame,
     )
-    setRef.current = { entries, buffer, positions: new Float32Array(buffer.count * 3), sight: createClearanceMemo() }
+    setRef.current = { entries, buffer, positions: new Float32Array(buffer.count * 3), sight: createClearanceMemo(), timeS: null }
     drape(engineRef.current, exaggerationRef.current)
     // the relief and the exaggeration only move the sprites (the effect below), they do not rebuild them
   }, [labels, frame, fontVersion, look, family, texScale, drape])
@@ -497,7 +547,24 @@ export function Labels() {
     const flown = filmTrackOf(tracks, settings.race)
     const progressM = playback.progress * (flown ? trackPathOf(flown).lengthM : 0)
     const keyOpacity = paramAt(settings.film, 1, 'labels', progressM)
-    updateLabelSet(setRef.current, camera, size, gl.toneMappingExposure, engine, frame, exaggeration, keyOpacity, renderScale, settings.labels, progressM)
+    // the labels come in and go out in film time: the step since the last frame, null when there is none to remember
+    const exportState = useExportStore.getState()
+    const stepS = labelStepS(setRef.current.timeS, playback.timeS, isExportBusy(exportState.phase) && !exportState.request?.still)
+    setRef.current.timeS = playback.timeS
+    updateLabelSet(
+      setRef.current,
+      camera,
+      size,
+      gl.toneMappingExposure,
+      engine,
+      frame,
+      exaggeration,
+      keyOpacity,
+      renderScale,
+      settings.labels,
+      progressM,
+      stepS,
+    )
   })
 
   return <group ref={groupRef} name="labels" />

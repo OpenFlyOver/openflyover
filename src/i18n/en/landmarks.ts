@@ -66,7 +66,7 @@ const messages: Messages['landmarks'] = {
   'mode.always': 'Always',
   'mode.never': 'Never',
   modeAria: '“{name}”: {mode}. Change',
-  modeTip: 'Auto: by density · Always: kept and first · Never: hidden',
+  modeTip: 'Auto: by density · Always: label always shown · Never: hidden',
   'status.off': 'Landmarks off: no request sent.',
   'status.loading': 'Searching for landmarks…',
   'status.none': 'No landmark of these types near the track.',

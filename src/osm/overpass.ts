@@ -71,7 +71,10 @@ export interface OsmFeature {
   ele?: string
   /** finer type: `place` value (city / town / village / hamlet), `volcano`, `wilderness_hut`, `water` value… */
   detail?: string
-  /** places only: bounding box of a place mapped as a way or relation (its distance to the track is measured to it) */
+  /**
+   * places and lakes: bounding box of one mapped as a way or relation. Its distance to the track is measured to it, and
+   * it gives a lake its size (`landmarkPriority`)
+   */
   area?: LonLatBounds
   /** places only: raw `population` tag (parsed by `landmarks.ts`) */
   population?: string
@@ -284,10 +287,10 @@ export function parseOverpass(json: unknown): OsmFeature[] {
     const feature: OsmFeature = { id: `${element.type}/${element.id}`, kind: type.kind, name, lon, lat }
     if (tags.ele) feature.ele = tags.ele
     if (type.detail) feature.detail = type.detail
-    if (type.kind === 'place') {
-      if (b && element.type !== 'node') feature.area = { west: b.minlon, south: b.minlat, east: b.maxlon, north: b.maxlat }
-      if (tags.population) feature.population = tags.population
+    if ((type.kind === 'place' || type.kind === 'lake') && b && element.type !== 'node') {
+      feature.area = { west: b.minlon, south: b.minlat, east: b.maxlon, north: b.maxlat }
     }
+    if (type.kind === 'place' && tags.population) feature.population = tags.population
     out.push(feature)
   }
   return out
@@ -564,8 +567,16 @@ export function writeCache(storage: OverpassDeps['storage'], key: string, featur
  * Landmarks near `track` (all kinds, `MAX_LANDMARK_DISTANCE_M` corridor), from the memory cache, the
  * persistent cache or one queued Overpass query (always the query with `refresh`). A failed or aborted query is not cached.
  */
-export function fetchTrackFeatures(track: Track, signal?: AbortSignal, deps: OverpassDeps = defaultOverpassDeps(), refresh = false): Promise<OsmFeature[]> {
-  return cachedOverpassQuery(trackQuery(track), parseOverpass, signal, deps, refresh)
+export async function fetchTrackFeatures(
+  track: Track,
+  signal?: AbortSignal,
+  deps: OverpassDeps = defaultOverpassDeps(),
+  refresh = false,
+): Promise<OsmFeature[]> {
+  const features = await cachedOverpassQuery(trackQuery(track), parseOverpass, signal, deps, refresh)
+  // an answer cached before the lakes kept their box (1.6 and earlier) ranks a pond as a lake: asked again, once
+  if (refresh || !features.some((f) => f.kind === 'lake' && !f.area && !f.id.startsWith('node/'))) return features
+  return cachedOverpassQuery(trackQuery(track), parseOverpass, signal, deps, true).catch(() => features)
 }
 
 /**
