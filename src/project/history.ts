@@ -189,18 +189,16 @@ export function createHistory<T extends object>(options: HistoryOptions<T>): His
   }
 }
 
-/** What the app's history records: the settings, and the colours of the tracks by id (chosen like a setting, kept in the tracks). */
-type Recorded = Settings & { trackColors: Record<string, string> }
-
-/** The colours of a list of tracks, the same object for the same list: the history compares by identity. */
-const colorsByList = new WeakMap<readonly Track[], Record<string, string>>()
-function trackColorsOf(tracks: readonly Track[]): Record<string, string> {
-  let colors = colorsByList.get(tracks)
-  if (!colors) colorsByList.set(tracks, (colors = Object.fromEntries(tracks.map((track) => [track.id, track.color]))))
-  return colors
+/** What the app's history records: the settings, and the colours of the tracks (chosen like a setting, kept in the tracks). */
+type Recorded = Settings & {
+  /** colour by track id, as JSON: the history compares by identity, and a track that changes otherwise (its figures) is not a step */
+  trackColors: string
 }
 
-const recorded = ({ settings, tracks }: Pick<AppState, 'settings' | 'tracks'>): Recorded => ({ ...settings, trackColors: trackColorsOf(tracks) })
+const recorded = ({ settings, tracks }: Pick<AppState, 'settings' | 'tracks'>): Recorded => ({
+  ...settings,
+  trackColors: JSON.stringify(Object.fromEntries(tracks.map((track) => [track.id, track.color]))),
+})
 
 /** Same tracks at the same places, whatever their colours. */
 const sameTracks = (a: readonly Track[], b: readonly Track[]) =>
@@ -214,7 +212,7 @@ export function getSettingsHistory(): History {
     get: () => recorded(useAppStore.getState()),
     apply({ trackColors, ...settings }) {
       applySettings(settings)
-      useAppStore.getState().setTrackColors(trackColors)
+      useAppStore.getState().setTrackColors(JSON.parse(trackColors) as Record<string, string>)
     },
     subscribe: (listener) =>
       useAppStore.subscribe((state, previous) => {

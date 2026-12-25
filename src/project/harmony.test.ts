@@ -158,4 +158,15 @@ describe('the colour of a track in the undo history', () => {
     expect(colors()).toEqual(['#FF5A36', '#FFC53D', '#5BC0EB'])
     expect(history.getState().canUndo).toBe(false)
   })
+
+  it('a change of the tracks that is not a colour is not a step, and keeps what can be redone', () => {
+    const history = getSettingsHistory()
+    state().setTrackColor('a', '#123456')
+    history.undo()
+    state().setTrackStatsOverride('a', { distanceM: 1 })
+    expect(history.getState()).toEqual({ canUndo: false, canRedo: true })
+    history.redo()
+    expect(colors()).toEqual(['#123456', '#FFC53D'])
+    expect(state().tracks[0].statsOverride).toEqual({ distanceM: 1 })
+  })
 })
