@@ -112,7 +112,9 @@ describe('syncLandmarks', () => {
     const before = useLandmarkStore.getState().landmarks.h
     expect(before.length).toBeGreaterThan(0)
     expect(before.every((l) => l.kind === 'record')).toBe(true)
-    expect(hasOsmLandmarks(useLandmarkStore.getState().landmarks)).toBe(false)
+    expect(hasOsmLandmarks(useLandmarkStore.getState())).toBe(false)
+    // the lights of the villages at night come from its places
+    expect(hasOsmLandmarks({ landmarks: {}, lights: true })).toBe(true)
     expect(osmLabels().every((l) => l.icon === 'trophee')).toBe(true)
 
     // « Jamais » puts one aside like any landmark
@@ -123,7 +125,7 @@ describe('syncLandmarks', () => {
 
     calls[0].resolve(FEATURES)
     await flush()
-    expect(hasOsmLandmarks(useLandmarkStore.getState().landmarks)).toBe(true)
+    expect(hasOsmLandmarks(useLandmarkStore.getState())).toBe(true)
   })
 
   it('« Records de la sortie » off hides the records and their labels, on shows them again; recomputing reads the points again', () => {

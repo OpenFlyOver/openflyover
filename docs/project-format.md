@@ -68,7 +68,7 @@ adding a setting needs no new version. The blocks, with their units:
 | Block | Holds |
 | --- | --- |
 | `terrainSourceId`, `demClean`, `imagerySourceId`, `imageryDate`, `imageryZoomOffset`, `imageryGrading`, `exaggeration` | terrain and imagery sources by id (a removed source opens in its successor), the date of the photos, the extra imagery zoom (0, 1 or 2 levels), the colours of the imagery (brightness, contrast, saturation, warmth and tint from -1 to 1, greenery from 0 to 1), vertical exaggeration (a factor above 0) |
-| `atmosphere`, `shadows`, `cloudShadows`, `sunHour`, `sunDate`, `sunFromTrack`, `exposureEv`, `nightLightEv`, `grading`, `lens` | light and picture: local mean solar time in hours (0 to 24), `YYYY-MM-DD`, exposure in stops (-4 to 4), night light in stops (0 to 4), colour grading, lens effects |
+| `atmosphere`, `shadows`, `cloudShadows`, `sunHour`, `sunDate`, `sunFromTrack`, `exposureEv`, `nightLightEv`, `nightLights`, `grading`, `lens` | light and picture: local mean solar time in hours (0 to 24), `YYYY-MM-DD`, exposure in stops (-4 to 4), night light in stops (0 to 4), colour grading, lens effects |
 | `trackColorBy`, `trackLegendAnchor`, `trackLegendShown`, `trackLegendFree`, `trackStyle`, `marker`, `markerValue`, `trackTail`, `trackRibbon` | how the tracks and the progress marker are drawn |
 | `camera`, `flyoverDurationS`, `pacing`, `film` | the flight: camera style (distances as a multiplier, angles in degrees, smoothing in seconds); the duration at x1 in seconds; the transitions (`pacing`, seconds); the film on the timeline |
 | `labels`, `landmarks`, `race` | 3D labels (`kmStep` in km, `rangeKm` in km from the camera), OpenStreetMap landmarks (`maxDistanceM` in metres), ghost race and stages |

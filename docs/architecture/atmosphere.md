@@ -62,6 +62,15 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, image
   Takram's `<Stars>` (catalogue `stars.bin`, one draw call of points) is driven per frame: its intensity follows `starsVisibility`
   (0 above −6° of sun elevation, full from −15°, smoothstep; hidden below that) and its point size follows the render height,
   so the preview and an export of any size show the same sky.
+- **Lights at night** (« Lumières la nuit », `settings.nightLights`, on by default; Lumière › « Jours et nuits », needs the atmosphere):
+  the villages follow `nightFactor` (`src/scene/exposure.ts`: 0 while the sun is up, 1 from −6°, the curve of the night fill light).
+  `src/scene/villageLightPoints.ts` (pure) and `src/scene/VillageLights.tsx` light the places of the landmark features already loaded
+  (`useLandmarkStore.features`: within `MAX_LANDMARK_DISTANCE_M`, 3 km, of a track), whatever the labels show; no request of their own, so none with the
+  landmarks off or in a « Bilan ». 11 lights for a hamlet to `MAX_LIGHTS_PER_PLACE` (120) for a city, from the population or else the `place`
+  value, scattered around the middle of the place by a hash of its OSM id, those on a slope above or below it left out (`onVillageGround`).
+  One `Points`, draped on the first night frame after a change of the relief; additive, tested against the depth, colours divided by the exposure, sizes from the render
+  height. Cost: one draw call at night, none by day (nothing draped either). OpenStreetMap is credited while the villages are lit
+  (`LandmarkState.lights`). Limits: the lights are not the real houses or streets; a village further than 3 km from the track stays dark.
 - **Settings**: `settings.atmosphere` (can be turned off: back to fixed lighting without tone mapping) and `settings.sunHour`
   (local **solar** time, 0 h–24 h, independent of time zones; at night: stars and moon), the day being `settings.sunDate`
   (`YYYY-MM-DD`, "Jour" (day) field in fixed time, `isSunDate`) or, if empty, the day the first track starts (today

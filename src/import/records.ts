@@ -380,36 +380,41 @@ function formatKmTime(seconds: number): string {
   return t('format.minutesSeconds', { minutes: Math.floor(total / 60), seconds: String(total % 60).padStart(2, '0') })
 }
 
-/** « 18 % sur 400 m »: the value of a record with its unit, in the language of the interface. */
+const NBSP = '\u00a0'
+
+/**
+ * « 18 % sur 400 m »: the value of a record with its unit, in the language of the interface. A no-break space (NBSP)
+ * holds each unit to its number: a label wrapped over two lines never leaves « m » alone on the second.
+ */
 export function recordValueText(record: TrackRecord): string {
   const { value, lengthM = 0 } = record
   switch (record.kind) {
     case 'steepestClimb':
       return t('landmarks.record.over', {
         value: t('format.percent', { value: formatNumber(value, value < 10 ? 1 : 0) }),
-        length: `${formatNumber(lengthM)} m`,
+        length: `${formatNumber(lengthM)}${NBSP}m`,
       })
     case 'fastestDescent':
-      return t('landmarks.record.over', { value: t('camera.speed.kmh', { value: formatNumber(value) }), length: '1 km' })
+      return t('landmarks.record.over', { value: t('camera.speed.kmh', { value: formatNumber(value) }), length: `1${NBSP}km` })
     case 'highest':
     case 'lowest':
-      return `${formatNumber(value)} m`
+      return `${formatNumber(value)}${NBSP}m`
     case 'fastestKm':
     case 'slowestKm':
       return formatKmTime(value)
     case 'longestClimb':
       return t('landmarks.record.climb', {
-        length: `${formatNumber(value / 1000, 1)} km`,
+        length: `${formatNumber(value / 1000, 1)}${NBSP}km`,
         gradient: t('format.percent', { value: formatNumber(record.gradientPct ?? 0, 1) }),
       })
     case 'maxHeartRate':
-      return `${formatNumber(value)} bpm`
+      return `${formatNumber(value)}${NBSP}bpm`
     case 'maxPower':
-      return `${formatNumber(value)} W`
+      return `${formatNumber(value)}${NBSP}W`
     case 'bestThermal':
       return t('landmarks.record.thermal', { value: formatNumber(value, 1) })
     case 'highestAboveGround':
-      return `${formatNumber(value)} m`
+      return `${formatNumber(value)}${NBSP}m`
   }
 }
 
