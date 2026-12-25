@@ -5,7 +5,10 @@ import { t, useT } from '../i18n'
 import { tRich } from '../i18n/rich'
 import type { CardId } from '../film/cards'
 import { filmTrackOf, playsBilan, playsInSequence } from '../flyover/sequence'
+import { HARMONIES } from '../core/harmonies'
+import type { Harmony } from '../core/harmonies'
 import { hasMetric } from '../flyover/trackColor'
+import { applyHarmony, harmonyOf } from '../project/harmony'
 import { VIDEO_ASPECTS } from '../export/schedule'
 import { fileToLogoDataUrl } from '../overlay/assets'
 import {
@@ -28,6 +31,7 @@ import {
   TEXT_BACKINGS,
   TEXT_BACKING_LABELS,
   cinemaEdgesOf,
+  withHarmony,
   withLabelColor,
   withStyleLayout,
   PROFILE_HEIGHT_MAX,
@@ -57,7 +61,7 @@ import type {
   WidgetOffset,
 } from '../overlay/settings'
 import { showToast } from './toast'
-import { panelColorOf, resolveLabelStyle, resolveOverlayTheme, toHex } from '../overlay/themes'
+import { INK, panelColorOf, resolveLabelStyle, resolveOverlayTheme, toHex } from '../overlay/themes'
 import { getPlatform } from '../platform'
 import { getSettingsHistory } from '../project/history'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
@@ -648,6 +652,53 @@ export function LabelColors({ overlay, onChange }: { overlay: OverlaySettings; o
   )
 }
 
+/** What a harmony looks like in `overlay`'s style: its line, marker and accent on its panel. */
+function HarmonyPicture({ harmony, overlay }: { harmony: Harmony; overlay: OverlaySettings }) {
+  const theme = resolveOverlayTheme(overlay.style, withHarmony(overlay, harmony).overrides)
+  const background = panelColorOf(theme)?.color ?? harmony.overlay?.background ?? INK
+  return (
+    <span className="harmony-swatch" style={{ background }} aria-hidden="true">
+      {[harmony.lines[0], harmony.marker, toHex(theme.accent)].map((color, i) => (
+        <span key={i} style={{ background: color }} />
+      ))}
+    </span>
+  )
+}
+
+/** « Harmonie de couleurs »: the colours of the track, its halo, the marker, the labels and the overlay in one choice; « Personnalisée » once one was changed. */
+function HarmonyChoice() {
+  const t = useT()
+  const overlay = useAppStore((s) => s.settings.overlay)
+  const current = useAppStore((s) => harmonyOf(s)?.id)
+  const label = t('overlay.harmony.title')
+  return (
+    <fieldset className="field min-w-0" data-testid="harmony">
+      <legend className="type-label mb-1">
+        {label} · {t(`overlay.harmony.${current ?? 'custom'}`)}
+      </legend>
+      <RadioGroup
+        className="segmented--grid segmented--grid-4"
+        aria-label={label}
+        value={current ?? ''}
+        onChange={(id) => {
+          const harmony = HARMONIES.find((h) => h.id === id)
+          if (harmony) applyHarmony(harmony)
+        }}
+      >
+        {HARMONIES.map((harmony) => (
+          <Radio key={harmony.id} value={harmony.id}>
+            <span className="flex flex-col items-center gap-1">
+              <HarmonyPicture harmony={harmony} overlay={overlay} />
+              {t(`overlay.harmony.${harmony.id}`)}
+            </span>
+          </Radio>
+        ))}
+      </RadioGroup>
+      <p className="type-hint text-balance">{t('overlay.harmony.hint')}</p>
+    </fieldset>
+  )
+}
+
 /**
  * « Habillage » tab, in sections: Habillage (on / off, style, colours and fonts; « modifié / Par défaut » of the whole
  * overlay), Titres, Compteurs (and the ghost-race leaderboard, 2+ tracks), Profil et mini-carte, Météo, logo et texte, and Crédits des sources (burned in even without the rest).
@@ -728,6 +779,7 @@ export function OverlayPanel() {
           </RadioGroup>
           <p className="type-hint">{t('overlay.panel.styleHint')}</p>
         </fieldset>
+        <HarmonyChoice />
         {/* the neon is its colour: chosen here in every mode (the accent of the style: edge and glow of the panels, units, profile, mini-map) */}
         {overlay.style === 'neon' && (
           <>

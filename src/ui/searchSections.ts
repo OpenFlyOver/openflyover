@@ -47,7 +47,7 @@ const SECTIONS: readonly SectionEntry[] = [
   },
   { tab: 'survol', title: 'camera.panel.durationSection' },
   { tab: 'objectif', title: 'lens.title', min: 'expert' },
-  { tab: 'habillage', title: 'overlay.panel.title' },
+  { tab: 'habillage', title: 'overlay.panel.title', also: ['overlay.harmony.title'] },
   { tab: 'habillage', title: 'overlay.panel.titles' },
   { tab: 'habillage', title: 'overlay.panel.counters' },
   { tab: 'habillage', title: 'overlay.panel.profileMinimap' },

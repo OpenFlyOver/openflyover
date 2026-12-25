@@ -7,7 +7,10 @@
  * Pure module (no DOM, no React).
  */
 import { isHexColor, isRecord } from '../core/guards'
+import { HARMONIES } from '../core/harmonies'
+import type { Harmony } from '../core/harmonies'
 import { t } from '../i18n'
+import { isLightStyle } from './themes'
 
 export const OVERLAY_STYLES = ['editorial', 'broadcast', 'app', 'neon', 'cinema', 'journal', 'tableau'] as const
 export type OverlayStyleId = (typeof OVERLAY_STYLES)[number]
@@ -546,15 +549,17 @@ const FREE_LAYOUT: StyleLayout = {
  */
 export function withStyleLayout(overlay: OverlaySettings, style: OverlayStyleId): OverlaySettings {
   if (overlay.style === style) return overlay
+  // a harmony has its colours for a light and for a dark panel: those of the new style
+  const harmony = HARMONIES.find((h) => wearsHarmony(overlay, h))
+  const styled = harmony ? withHarmony({ ...overlay, style }, harmony) : { ...overlay, style }
   const layout = STYLE_LAYOUTS[style] ?? (STYLE_LAYOUTS[overlay.style] ? FREE_LAYOUT : undefined)
-  if (!layout) return { ...overlay, style }
+  if (!layout) return styled
   const place = <K extends LaidOutWidget>(key: K): OverlaySettings[K] => {
     const { free: _free, ...rest } = overlay[key]
     return { ...rest, ...layout[key] } as OverlaySettings[K]
   }
   return {
-    ...overlay,
-    style,
+    ...styled,
     title: place('title'),
     end: place('end'),
     counters: place('counters'),
@@ -615,6 +620,25 @@ export function mergeOverrides(overrides: OverlayOverrides | undefined, patch: O
   const merged = patch === null ? {} : { ...overrides, ...patch }
   const kept: OverlayOverrides = Object.fromEntries(Object.entries(merged).filter(([, v]) => v !== undefined))
   return Object.keys(kept).length > 0 ? kept : undefined
+}
+
+/** The labels in the accent of a harmony; the others keep the style's, blue for water, neutral for places. */
+const HARMONY_LABEL_KINDS = ['pass', 'peak', 'poi', 'endpoint'] as const satisfies readonly LabelKind[]
+
+/** `overlay` in the colours of `harmony` (« Origine »: those of the style); its fonts, the opacity of its panel and the colours of a single widget stay. */
+export function withHarmony(overlay: OverlaySettings, harmony: Harmony): OverlaySettings {
+  const { labelColors: _labelColors, ...rest } = overlay
+  if (!harmony.overlay) return withOverrides(rest, { accent: undefined, text: undefined, panel: undefined })
+  const { accent, accentOnLight, text, background } = harmony.overlay
+  const colors = isLightStyle(overlay.style) ? { accent: accentOnLight, text: background, panel: text } : { accent, text, panel: background }
+  return { ...withOverrides(rest, colors), labelColors: Object.fromEntries(HARMONY_LABEL_KINDS.map((kind) => [kind, colors.accent])) }
+}
+
+/** Does `overlay` have the colours `withHarmony` gives it? */
+export function wearsHarmony(overlay: OverlaySettings, harmony: Harmony): boolean {
+  const colors = ({ overrides, labelColors }: OverlaySettings) =>
+    [overrides?.accent, overrides?.text, overrides?.panel, ...LABEL_KINDS.map((kind) => labelColors?.[kind])].join().toUpperCase()
+  return colors(overlay) === colors(withHarmony(overlay, harmony))
 }
 
 /** Widgets whose colours and fonts can differ from the rest of the overlay (the logo is an image). */

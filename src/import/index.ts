@@ -1,12 +1,13 @@
 /**
  * Import entry point: dispatches a File (GPX, FIT, IGC, KML or KMZ) to the right parser and assigns colours.
  */
+import { HARMONIES } from '../core/harmonies'
 import type { Track } from '../core/types'
 import { parseGpx } from './gpx'
 import { t } from '../i18n'
 
-/** Palette for track lines and UI swatches: bright enough to read over orthophotos (balise red first). */
-export const TRACK_COLORS: readonly string[] = ['#FF5A36', '#FFC53D', '#5BC0EB', '#FFFFFF', '#B79CFF', '#7AD9A0']
+/** Palette for track lines and UI swatches: bright enough to read over orthophotos (balise red first). The lines of the first harmony. */
+export const TRACK_COLORS: readonly string[] = HARMONIES[0].lines
 
 /**
  * Largest track file read (bytes), the same as the KML inflated from a KMZ (`MAX_KML_BYTES` of kmz.ts): a track of a
@@ -23,12 +24,12 @@ export function supportedExtension(fileName: string): SupportedExtension | undef
   return ext === 'gpx' || ext === 'fit' || ext === 'igc' || ext === 'kml' || ext === 'kmz' ? ext : undefined
 }
 
-/** Give each track the colour TRACK_COLORS[(colorIndex + i) % length]. Mutates and returns `tracks`. */
-export function assignColors(tracks: Track[], colorIndex = 0): Track[] {
-  const n = TRACK_COLORS.length
+/** Give each track the colour palette[(colorIndex + i) % length]. Mutates and returns `tracks`. */
+export function assignColors(tracks: Track[], colorIndex = 0, palette = TRACK_COLORS): Track[] {
+  const n = palette.length
   const start = ((colorIndex % n) + n) % n
   tracks.forEach((track, i) => {
-    track.color = TRACK_COLORS[(start + i) % n]
+    track.color = palette[(start + i) % n]
   })
   return tracks
 }

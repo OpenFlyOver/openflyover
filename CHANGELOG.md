@@ -5,6 +5,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **« Harmonie de couleurs »**, under the style of « Habillage »: eight sets of colours that go together, for the track, its halo,
+  the marker, the labels and the overlay in one click and one undo step. With several tracks or stages, each takes the next
+  line colour of the harmony. The colour of a track can now be undone too.
 - **« Cinéma » fills a portrait film**: in 9:16 and 4:5 the black bars are gone, the picture takes the whole frame and darkens
   behind the figures. In every format the line of figures is larger, its units are smaller and its dots evenly spaced.
   « Bords de l’image », under the style, chooses « Bandes noires » or « Fondu » for every format, 16:9 included.

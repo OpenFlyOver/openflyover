@@ -2117,6 +2117,15 @@ describe('styles with a structure', () => {
       }
     })
 
+    it('keeps its texts readable on a light accent: ink title, thinner covered part under the counters', () => {
+      const accent = '#C5E86C'
+      const light = tableau({ overrides: { ...TITLED.overrides, accent } })
+      expect(render(light, 0.02).texts.find((t) => /[A-Z]{4}/.test(t.text) && t.y < BAND_Y)!.color).toBe('#1C2A33')
+      const { fills } = render(light, 0.5)
+      expect(fills).toContain('rgba(197, 232, 108, 0.35)')
+      expect(render(tableau(), 0.5).fills).toContain('#E8501A')
+    })
+
     it('puts the title on an accent stripe at the top left, and the map in a circle at the top right', () => {
       const opening = render(tableau(), 0.02)
       const stripe = opening.rects.find((r) => r.fill === '#E8501A' && r.y < BAND_Y)!

@@ -157,7 +157,7 @@ The track and its marker: colour, figures and elevation, climbs, several tracks,
   multiplier of its sprite from the sun elevation and the weather: neutral by day, warming to a full orange at the
   horizon, a mauve dusk, then a bluish and dimmer night, a floor of 0.32 per channel so the white ball stays readable,
   the tint fading and the level dropping a little under clouds. The colours of the racers keep their order at night
-  (every pair of the track palette stays at least 30 ΔE apart).
+  (every pair of the default track palette stays at least 30 ΔE apart).
 
 ## Figures corrected by hand (« Corriger les chiffres »)
 

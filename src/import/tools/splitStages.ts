@@ -2,8 +2,9 @@
  * « Découper en étapes »: one track becomes several, one per stage, cut at chosen points (a day, a long pause, a place
  * picked by hand). Pure functions; the points are addressed by one running index over every segment, as in the other tools.
  */
+import { linesOf } from '../../core/harmonies'
 import type { Flight, Track } from '../../core/types'
-import { assignColors, TRACK_COLORS } from '../index'
+import { assignColors } from '../index'
 import { computeBounds, computeStats } from '../stats'
 import { cumulativeOf } from './distanceMap'
 import type { DistanceMap } from './distanceMap'
@@ -71,7 +72,7 @@ function flightsWithin(flights: readonly Flight[], startM: number, endM: number)
 }
 
 /**
- * `track` as one track per stage, called `names`, coloured one after the other in the palette from its own colour. The
+ * `track` as one track per stage, called `names`, coloured one after the other in the palette of its harmony from its own colour. The
  * activity and the clock stay, the waypoints go with the first stage (as those of a file with several tracks), and the
  * figures corrected by hand go: they were those of the whole track. The last stage keeps the id of the track, so that
  * what the film ties to the end of it (the transition to the next track) still follows it.
@@ -88,7 +89,8 @@ export function splitStages(track: Track, ranges: readonly StageRange[], names: 
     if (flown.length > 0) stage.flights = flown
     return stage
   })
-  assignColors(stages, Math.max(0, TRACK_COLORS.indexOf(track.color.toUpperCase())))
+  const palette = linesOf(track.color)
+  assignColors(stages, Math.max(0, palette.indexOf(track.color.toUpperCase())), palette)
   stages[0].color = track.color
   return stages
 }

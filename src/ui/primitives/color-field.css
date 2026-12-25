@@ -93,6 +93,34 @@
   }
 }
 
+/* a colour harmony: its colours on its background, a dash for the line, a ball for the marker, a square for the accent */
+.harmony-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 56px;
+  height: 24px;
+  border: 1px solid var(--swatch-border);
+  border-radius: var(--radius-sm);
+}
+
+.harmony-swatch > span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.harmony-swatch > span:first-child {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.harmony-swatch > span:last-child {
+  border-radius: 2px;
+}
+
 /* the panel */
 .color-field__panel {
   display: flex;

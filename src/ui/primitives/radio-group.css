@@ -32,6 +32,15 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* short names: four to a row (the colour harmonies) */
+.segmented--grid-4[data-orientation] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.segmented--grid-4 .segmented__option .radio__content {
+  padding-inline: 0;
+}
+
 /* a word on two lines (« Selon l'activité ») must not push the pictures of its row out of line */
 .segmented--grid .segmented__option .radio__content {
   align-items: flex-start;

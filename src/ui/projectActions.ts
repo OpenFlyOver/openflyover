@@ -5,12 +5,13 @@
  * Outcomes are shown as toasts.
  */
 import { errorMessage } from '../core/errors'
+import { linesOf } from '../core/harmonies'
 import type { Track } from '../core/types'
 import { DEFAULT_VIDEO_SETTINGS } from '../export/schedule'
 import { useBatchStore } from '../export/batch'
 import { isExportBusy, useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
-import { importFile, importText, supportedExtension } from '../import'
+import { assignColors, importFile, importText, supportedExtension } from '../import'
 import { chainTracks, followEachOther, replaceByChain } from '../import/chain'
 import { fileTargetOf, getPlatform } from '../platform'
 import type { OpenFilesOptions, ProjectEntry, ProjectVersion } from '../platform'
@@ -392,8 +393,10 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
     trackCount: () => useAppStore.getState().tracks.length,
     setLoading,
     addTracks: (tracks) => {
-      first = useAppStore.getState().tracks.length === 0
-      addTracks(tracks)
+      const loaded = useAppStore.getState().tracks
+      first = loaded.length === 0
+      // the colours follow those of the tracks already there (« Harmonie de couleurs »)
+      addTracks(assignColors(tracks, loaded.length, linesOf(loaded[0]?.color)))
     },
     // one message for the first track, the one of its film: two of them hide the preview of a phone
     notify: (kind, text) => {
