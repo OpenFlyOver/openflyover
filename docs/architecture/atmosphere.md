@@ -64,7 +64,7 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, image
   so the preview and an export of any size show the same sky.
 - **Lights at night** (« Lumières la nuit », `settings.nightLights`, on by default; Lumière › « Jours et nuits », needs the atmosphere):
   the villages follow `nightFactor` (`src/scene/exposure.ts`: 0 while the sun is up, 1 from −6°, the curve of the night fill light).
-  `src/scene/villageLights.ts` (pure) and `src/scene/VillageLights.tsx` light the places of the landmark features already loaded
+  `src/scene/villageLightPoints.ts` (pure) and `src/scene/VillageLights.tsx` light the places of the landmark features already loaded
   (`useLandmarkStore.features`: within `MAX_LANDMARK_DISTANCE_M`, 3 km, of a track), whatever the labels show; no request of their own, so none with the
   landmarks off or in a « Bilan ». 11 lights for a hamlet to `MAX_LIGHTS_PER_PLACE` (120) for a city, from the population or else the `place`
   value, scattered around the middle of the place by a hash of its OSM id, those on a slope above or below it left out (`onVillageGround`).

@@ -2,7 +2,7 @@
  * VillageLights — the lights of the villages at dusk and at night (`settings.nightLights`), rendered by AtmosphereLayer.
  * See docs/architecture/atmosphere.md "Lights at night".
  *
- * One `Points` for all the lights (villageLights.ts), draped like the track (`engine.sampleHeight` × exaggeration). By day it
+ * One `Points` for all the lights (villageLightPoints.ts), draped like the track (`engine.sampleHeight` × exaggeration). By day it
  * is neither draped nor drawn. Its colours are divided by the exposure like the markers', and everything is a function of
  * the frame alone: the export is deterministic.
  */
@@ -17,7 +17,7 @@ import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
 import { REDRAPE_DEBOUNCE_MS, REDRAPE_MAX_WAIT_MS } from './trackLineSet'
 import { useDebouncedCallback } from './useDebouncedCallback'
-import { onVillageGround, scatterVillageLights, type VillageLights as PlaceLights } from './villageLights'
+import { onVillageGround, scatterVillageLights, type VillageLights as PlaceLights } from './villageLightPoints'
 
 /** Height of a light above the relief (metres): a coarse level of detail does not bury it. */
 const LIFT_M = 6
@@ -25,7 +25,7 @@ const LIFT_M = 6
 const vertexShader = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
-// size and tone of the light (villageLights.ts)
+// size and tone of the light (villageLightPoints.ts)
 attribute vec2 light;
 uniform float night;
 // pixels of a metre at a metre, and pixels of the frame for one of a 1080p film

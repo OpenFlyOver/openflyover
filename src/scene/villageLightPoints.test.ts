@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { planarDistanceM, type OsmFeature } from '../osm/overpass'
-import { MAX_LIGHTS_PER_PLACE, lightsOf, onVillageGround, scatterVillageLights } from './villageLights'
+import { MAX_LIGHTS_PER_PLACE, lightsOf, onVillageGround, scatterVillageLights } from './villageLightPoints'
 
 const place = (id: string, detail: string, population?: string): OsmFeature => ({ id, kind: 'place', name: id, lon: 6.87, lat: 45.92, detail, population })
 
