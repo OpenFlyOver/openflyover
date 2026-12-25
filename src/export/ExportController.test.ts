@@ -13,6 +13,7 @@ import { buildTrack } from '../import/stats'
 import { useAppStore } from '../state/store'
 import { runExport } from './ExportController'
 import { GPU_WAIT_KEY, NO_ENCODING_KEY } from './diagnostic'
+import { setLabelsFading } from '../scene/labelRects'
 import { composeFrame, renderSettledFrame } from './capture'
 import { overlayExtras, sceneHiddenAt } from '../overlay/exportOverlay'
 import type { RenderFrameDeps } from './capture'
@@ -395,6 +396,57 @@ describe('runExport', () => {
     expect(vi.mocked(composeFrame).mock.calls.length).toBe(frameCount)
     expect(vi.mocked(composeFrame).mock.calls.length).toBeGreaterThan(composes)
     expect(vi.mocked(renderSettledFrame).mock.calls.length).toBe(renders)
+  })
+
+  describe('over a stop where nothing moves with time (no smoothing, no clouds)', () => {
+    /** Runs the export of a film with a stop of 4 s, eased in and out: its view holds for two seconds (20 images). */
+    async function exportStop(overlay?: Parameters<typeof runExport>[1]['overlay']) {
+      const points = Array.from({ length: 12 }, (_, i) => ({ lon: 6.78, lat: 45.9 - i * 0.009, ele: 1000 }))
+      const track = buildTrack({ name: 'test', source: 'gpx', segments: [{ points }] })
+      const film = { ...DEFAULT_FILM, stops: [{ id: 'stop-1', atM: 5000, durationS: 4, camera: 'film' as const }] }
+      const { tracks, bounds, settings } = useAppStore.getState()
+      const camera = { ...settings.camera, aimSmoothingS: 0, cameraSmoothingS: 0, endingS: 0 }
+      useAppStore.setState({ tracks: [track], bounds: track.bounds, settings: { ...settings, film, camera, clouds: { ...settings.clouds, mode: 'aucun' } } })
+      const clock = filmClockFor({ track, film, durationS: 20, pacing: DEFAULT_PACING })
+      let frameCount = 0
+      vi.clearAllMocks()
+      try {
+        ;({ frameCount } = await exportFilm(
+          destination(),
+          { clock: () => clock, ...(overlay && { overlay }) },
+          { durationS: clock.totalTime(), progressAt: (s) => clock.progressAtTime(s), holdStartS: 0, holdEndS: 0 },
+        ))
+      } finally {
+        useAppStore.setState({ tracks, bounds, settings })
+      }
+      /** first render of the held view, counted from 1 */
+      const heldFrom = Math.ceil((clock.stops[0].holdStartS * (frameCount - 1)) / clock.totalTime()) + 1
+      return { heldFrom, renders: vi.mocked(renderSettledFrame).mock.calls.length, composes: vi.mocked(composeFrame).mock.calls.length }
+    }
+
+    it('the view is rendered until its labels have faded, then repeated', async () => {
+      const { renders, heldFrom } = await exportStop()
+      // a label is coming in on the first three images of the hold
+      let n = 0
+      vi.mocked(renderSettledFrame).mockImplementation(async () => {
+        n++
+        setLabelsFading(n >= heldFrom && n < heldFrom + 3)
+        return 'complete'
+      })
+      const fading = await exportStop()
+      vi.mocked(renderSettledFrame).mockImplementation(async () => 'complete')
+      setLabelsFading(false)
+      expect(fading.renders).toBe(renders + 3)
+    })
+
+    it('the card of a day comes in', async () => {
+      const overlay = () => vi.fn()
+      const { composes } = await exportStop(overlay)
+      vi.mocked(overlayExtras).mockImplementation(() => ({ day: { startS: 14.5, durationS: 1.5 } }) as never)
+      const card = await exportStop(overlay)
+      vi.mocked(overlayExtras).mockImplementation(() => ({}))
+      expect(card.composes).toBeGreaterThan(composes)
+    })
   })
 
   it('measures the ways to hand the frames to a WebCodecs encoder on the first ones, then keeps the fastest', async () => {

@@ -397,7 +397,7 @@ function chooseTrackFigure(id: string, figure: MarkerFigure): void {
       return chosen ? { ...track, activityType: FIGURE_ACTIVITIES[chosen] } : track
     }),
   })
-  setSetting('marker', { ...marker, kind: 'figurine', figure: 'auto' })
+  if (marker.kind !== 'figurine' || marker.figure !== 'auto') setSetting('marker', { ...marker, kind: 'figurine', figure: 'auto' })
 }
 
 /** The activity of a track, with its figure: the marker's while the film flies it. */

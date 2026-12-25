@@ -194,6 +194,20 @@ describe('syncLandmarks', () => {
     expect(useLandmarkStore.getState().status).toBe('ready')
   })
 
+  it('shows an answer cached by an earlier version while it is asked again', async () => {
+    const track = makeTrack('a')
+    const entry = JSON.stringify({ t: Date.now(), features: [...FEATURES, { id: 'way/9', kind: 'lake', name: 'Lac', lon: 6.78, lat: 45.88 }] })
+    const storage = { get: () => entry, set: () => true, keys: () => [], remove: () => undefined }
+    // the servers do not answer
+    const overpass = { fetch: () => new Promise(() => undefined), now: () => Date.now(), sleep: async () => undefined, storage } as unknown as OverpassDeps
+    const fetchFeatures: typeof fetchTrackFeatures = (t, signal, _deps, refresh, onStale) => fetchTrackFeatures(t, signal, overpass, refresh, onStale)
+    syncLandmarks([track], NO_PLACES, { deps: { fetchFeatures } })
+    await flush()
+    expect(useLandmarkStore.getState().status).toBe('loading')
+    expect(osmLabels().map((l) => l.text)).toEqual(expect.arrayContaining([expect.stringContaining('Col de Voza')]))
+    clearOverpassMemoryCache()
+  })
+
   it('keeps the landmarks known when a refresh fails', async () => {
     const { calls, deps } = deferredFetcher()
     const track = makeTrack('a')

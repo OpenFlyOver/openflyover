@@ -119,13 +119,17 @@ export function syncLandmarks(
     if ((features[track.id] && !refresh) || pending.has(track.id) || failed.has(track.id)) continue
     const ctrl = new AbortController()
     pending.set(track.id, ctrl)
-    deps.fetchFeatures(track, ctrl.signal, undefined, refresh).then(
+    const show = (list: OsmFeature[]) => {
+      useLandmarkStore.setState({ features: { ...useLandmarkStore.getState().features, [track.id]: list } })
+      // the tracks and settings of now, not of when the request left (the user may have changed them meanwhile)
+      publish(latest.tracks, latest.settings, useLandmarkStore.getState().message)
+    }
+    const showStale = (list: OsmFeature[]) => pending.get(track.id) === ctrl && show(list)
+    deps.fetchFeatures(track, ctrl.signal, undefined, refresh, showStale).then(
       (list) => {
         if (pending.get(track.id) !== ctrl) return
         pending.delete(track.id)
-        useLandmarkStore.setState({ features: { ...useLandmarkStore.getState().features, [track.id]: list } })
-        // the tracks and settings of now, not of when the request left (the user may have changed them meanwhile)
-        publish(latest.tracks, latest.settings, useLandmarkStore.getState().message)
+        show(list)
       },
       (e: unknown) => {
         if (pending.get(track.id) !== ctrl) return

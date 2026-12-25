@@ -579,7 +579,7 @@ function SplitDialog({ track, onApplied, onClose }: DialogProps) {
               <li key={ranges[k].from} className="flex items-center gap-2">
                 <span className="size-2.5 shrink-0 rounded-full border border-(--swatch-border)" style={{ background: stage.color }} aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="font-semibold text-text-1">{stage.name}</span> {formatTrackSummary(stage.stats)}
+                  <span className="font-semibold text-text-1">{stage.name}</span> <span className="inline-block">{formatTrackSummary(stage.stats)}</span>
                 </span>
                 {mode === 'hand' && k > 0 && (
                   <Button

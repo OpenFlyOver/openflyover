@@ -566,16 +566,19 @@ export function writeCache(storage: OverpassDeps['storage'], key: string, featur
 /**
  * Landmarks near `track` (all kinds, `MAX_LANDMARK_DISTANCE_M` corridor), from the memory cache, the
  * persistent cache or one queued Overpass query (always the query with `refresh`). A failed or aborted query is not cached.
+ * `onStale` gets an older answer that is being asked again: it is shown meanwhile (offline or a busy server: for long).
  */
 export async function fetchTrackFeatures(
   track: Track,
   signal?: AbortSignal,
   deps: OverpassDeps = defaultOverpassDeps(),
   refresh = false,
+  onStale?: (features: OsmFeature[]) => void,
 ): Promise<OsmFeature[]> {
   const features = await cachedOverpassQuery(trackQuery(track), parseOverpass, signal, deps, refresh)
   // an answer cached before the lakes kept their box (1.6 and earlier) ranks a pond as a lake: asked again, once
   if (refresh || !features.some((f) => f.kind === 'lake' && !f.area && !f.id.startsWith('node/'))) return features
+  onStale?.(features)
   return cachedOverpassQuery(trackQuery(track), parseOverpass, signal, deps, true).catch(() => features)
 }
 

@@ -5,6 +5,12 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **Fixes found by the review before the release**: correcting the figures of a track, or changing its activity, no
+  longer records an undo step that undoes nothing and drops what could be redone; the landmarks already known stay on
+  screen while an answer cached by an older version is asked again; in an export, a label or a day card that was still
+  coming in at the start of a held view finishes coming in, as in the preview; a duration such as « 54 h 38 » no
+  longer breaks across two lines; German, Spanish and Italian use one word for one thing (« Erneut versuchen » for a
+  retry, « Eigene » for a custom harmony, « Meteo » on the day cards).
 - **No word alone on a line**: a record label on the relief keeps its unit with its number (« 300 m »), and the
   « Cartes de jour » switch and its hint hold on one line in a narrow panel.
 - **Lights at night**: at dusk and at night, the villages within 3 km of the track light up. Saved projects get them too;

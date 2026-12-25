@@ -31,6 +31,7 @@ import { loadOverlayFonts } from '../overlay/assets'
 import { filmTextMotion, motionState, overlayTime, overlayTimedState } from '../overlay/draw'
 import { loadFrameMedia, overlayExtras, releaseFrameMedia, sceneHiddenAt } from '../overlay/exportOverlay'
 import { filmViewAt } from '../scene/filmView'
+import { labelsFading } from '../scene/labelRects'
 import { adaptiveShutterSamples, sameShot, setShutterSubFrame, shutterSamples } from '../scene/lens'
 import { markerKeysMoveWithTime } from '../film/markerKeys'
 import { globePending } from '../scene/GlobeSurface'
@@ -916,13 +917,13 @@ async function renderFilm(
       timings.encodeMs += spent
     }
   }
-  /** opacities of the timed overlay (cards, timeline texts, photos and clips, dips, stage card) at a frame, '' without overlay */
+  /** opacities of the timed overlay (cards, timeline texts, photos and clips, dips, card of a stage or a day) at a frame, '' without overlay */
   const overlayKey = (progress: number, timeS: number) => {
     if (!deps.overlay()) return ''
     const time = overlayTime(filmClock, progress, timeS)
-    const { dip, stage, texts } = overlayExtras(time, progress)
-    const card = stage ? motionState(filmTextMotion(stage, timeS, settings.overlay.textAnimation)) : []
-    return [...overlayTimedState(settings.overlay, texts ?? settings.film.texts, time, settings.film.media, dip?.alpha), ...card].join()
+    const { dip, stage, day, texts } = overlayExtras(time, progress)
+    const cards = [stage, day].flatMap((card) => (card ? motionState(filmTextMotion(card, timeS, settings.overlay.textAnimation)) : []))
+    return [...overlayTimedState(settings.overlay, texts ?? settings.film.texts, time, settings.film.media, dip?.alpha), ...cards].join()
   }
   /** progress of the renders of the last rendered frame (one, or one per sub-frame of the open shutter) */
   let previous = ''
@@ -973,7 +974,8 @@ async function renderFilm(
         : shutterSamples(times, schedule, i, shutter, maxSubFrames, keep)
     const rendered = renders.map((r) => r.progress).join()
     // held frames (holds, stops) repeat the composed image as is, unless the view, the scene (animated figurine,
-    // drifting clouds, rippling water), the sun (a night pause, the light blending across a fade between stages) or the overlay moves with time
+    // drifting clouds, rippling water), the sun (a night pause, the light blending across a fade between stages), a label coming in or going
+    // out (`labelsFading`) or the overlay moves with time
     const timed =
       sceneMovesWithTime ||
       viewMovesWithTime(filmClock, times[i], settings.camera) ||
@@ -982,7 +984,7 @@ async function renderFilm(
     const overlayNow = overlayKey(progress, times[i])
     /** time spent composing this frame (ms), null when it repeats the previous one */
     let composed: number | null = null
-    const sceneChanged = rendered !== previous || ((timed || previousTimed) && times[i] !== live.frameTimeS)
+    const sceneChanged = rendered !== previous || ((timed || previousTimed || labelsFading()) && times[i] !== live.frameTimeS)
     if (sceneChanged || overlayNow !== previousOverlay) {
       live.frameTimeS = times[i]
       tiles.store?.advance(live.frameTimeS - FILM_STORE_KEEP_S)
@@ -1045,7 +1047,7 @@ async function renderFilm(
         composeFrame(handover.begin(), canvas, at, width, height, overlay)
         // a hold starts and its view stays (it does not move with time, or the film time stands still): kept aside for the
         // frames where only the overlay changes
-        sceneCopyValid = overlay !== undefined && schedule[i + 1] === progress && (!timed || times[i + 1] === times[i])
+        sceneCopyValid = overlay !== undefined && schedule[i + 1] === progress && ((!timed && !labelsFading()) || times[i + 1] === times[i])
         if (sceneCopyValid) {
           if (!sceneCopy) {
             const copy = new OffscreenCanvas(width, height)

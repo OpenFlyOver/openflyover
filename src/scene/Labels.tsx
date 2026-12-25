@@ -63,7 +63,7 @@ import {
 } from './labelModel'
 import { summitShown, terrainVersion } from './filmView'
 import { externalLabels, useLabelSources } from './labelSources'
-import { setShownLabelRects } from './labelRects'
+import { setLabelsFading, setShownLabelRects } from './labelRects'
 import { reliefClearance } from './markerSprite'
 import { POI_ICON_PATHS } from './poiIcons'
 import { useFilmLandmarks, useFilmTrack } from './usePacing'
@@ -290,6 +290,7 @@ function updateLabelSet(
   if (keyOpacity < MIN_OPACITY) {
     for (const entry of set.entries) entry.sprite.visible = false
     setShownLabelRects([])
+    setLabelsFading(false)
     return
   }
   camera.getWorldPosition(cameraPosition)
@@ -358,6 +359,7 @@ function updateLabelSet(
     asking.forEach((entry, i) => stepPresence(entry.presence, kept[i], stepS))
   }
   setShownLabelRects(drawn.filter(({ entry }) => entry.presence.on).map(({ rect }) => rect))
+  setLabelsFading(drawn.some(({ entry }) => entry.presence.shown > 0 && entry.presence.shown < 1))
   for (const { entry, opacity } of drawn) {
     const fade = entry.presence.shown * keyOpacity
     if (fade < MIN_OPACITY) continue
@@ -563,6 +565,7 @@ export function Labels() {
   useFrame(({ camera, gl, size }) => {
     if (!setRef.current) {
       setShownLabelRects([])
+      setLabelsFading(false)
       return
     }
     const { playback, settings, tracks } = useAppStore.getState()

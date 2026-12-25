@@ -145,7 +145,7 @@ const messages: Messages['track'] = {
   'tools.applied': '„{tool}“ auf „{name}“ angewendet.',
   'tools.profile': 'Profil',
   'tools.plan': 'Ansicht von oben',
-  'tools.distance': 'Entfernung',
+  'tools.distance': 'Distanz',
   'tools.ascent': 'Aufstieg',
   'tools.duration': 'Dauer',
   'tools.points': 'Punkte',
