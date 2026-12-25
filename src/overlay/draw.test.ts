@@ -1906,6 +1906,24 @@ describe('styles with a structure', () => {
       expect(rects(cinema(), 0.02)).toEqual([])
     })
 
+    it('draws the bars or the gradient the user chose, whatever the shape of the frame', () => {
+      const fills = (cinemaEdges: OverlaySettings['cinemaEdges'], width: number, height: number) => {
+        const result = fakeContext()
+        drawOverlay(result.ctx, overlayFrameAt(track, 0.5), cinema({ cinemaEdges }), { width, height })
+        return result.rects.filter((r) => r.w === width).map((r) => r.fill)
+      }
+      const [bars, fade] = [['#000000', '#000000'], ['gradient']]
+      for (const [width, height, byShape] of [
+        [1920, 1080, bars],
+        [1080, 1080, bars],
+        [1080, 1920, fade],
+      ] as const) {
+        expect(fills(undefined, width, height)).toEqual(byShape)
+        expect(fills('bars', width, height)).toEqual(bars)
+        expect(fills('fade', width, height)).toEqual(fade)
+      }
+    })
+
     it('runs the profile as a thin line along the top edge of the bottom bar, full width, with no area under it', () => {
       const { points, fills, calls } = render(cinema({ counters: off(TITLED.counters) }), 0.5)
       const ridge = points.filter((pt) => pt.op !== 'arc')

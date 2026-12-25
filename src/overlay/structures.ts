@@ -1,6 +1,6 @@
 /**
- * The styles with a structure of their own, beyond colours and fonts: « Cinéma » (letterbox bars; dark
- * gradients in a portrait frame), « Journal de bord » (a paper sheet down the left edge) and « Tableau sportif » (a
+ * The styles with a structure of their own, beyond colours and fonts: « Cinéma » (letterbox bars, or
+ * dark gradients), « Journal de bord » (a paper sheet down the left edge) and « Tableau sportif » (a
  * dark band along the bottom). A structure
  * draws its furniture over the 3D view and the widgets that sit in its slots (`inStyleSlot`: counters, profile,
  * map, weather, opening and closing cards), and leaves the rest of the frame (`area`) to the ordinary widgets.
@@ -24,7 +24,7 @@ import {
   wrapLines,
 } from './draw'
 import type { Painter, TextStyle, Widget } from './draw'
-import { COUNTER_IDS } from './settings'
+import { COUNTER_IDS, cinemaEdgesOf } from './settings'
 import type { CounterId, LaidOutWidget, OverlaySettings, StyledWidget } from './settings'
 import { JOURNAL_PAPER } from './themes'
 import { t } from '../i18n'
@@ -227,7 +227,7 @@ const baselineAt = (middle: number, px: number) => middle + px * 0.36
 /** Share of the frame height of each letterbox bar. */
 const CINEMA_BAR = 0.11
 
-/** In a portrait frame: how dark the gradient is at the edge of the frame, enough for white text on snow where the figures sit. */
+/** « Fondu »: how dark the gradient is at the edge of the frame, enough for white text on snow where the figures sit. */
 const CINEMA_SHADE = 0.85
 
 /** Size of the words of the subtitle line (« alt. », « km », « h ») relative to its figures. */
@@ -267,10 +267,10 @@ function cinema(i: StructureInput): Structure {
   const profileShown = slot('profile') && settings.profile.enabled
   const countersShown = slot('counters') && settings.counters.enabled
   const weatherShown = slot('weather') && settings.weather.enabled && frame.weather !== undefined
-  // a portrait frame: the picture fills it, no bars
-  const portrait = size.height > size.width
+  // no bars: the picture fills the frame
+  const fade = cinemaEdgesOf(settings, size.width, size.height) === 'fade'
 
-  /** Darkens the picture from nothing to the edge of a portrait frame (`edgeY`), over twice the height of a bar. */
+  /** Darkens the picture from nothing to the edge of the frame at `edgeY` (its top or its bottom), over twice the height of a bar. */
   const shade = (edgeY: number) => {
     const fromY = edgeY === 0 ? 2 * barH : edgeY - 2 * barH
     const dark = ctx.createLinearGradient(0, fromY, 0, edgeY)
@@ -350,7 +350,7 @@ function cinema(i: StructureInput): Structure {
     // the profile reaches just above the bottom bar, inside the area
     obstacles: profileShown && live > 0 ? [profileBox] : [],
     draw() {
-      if (portrait) {
+      if (fade) {
         // only behind what it makes readable, and it fades with it
         if (countersShown || profileShown) faded(p, live, () => shade(size.height))
         if (weatherShown) faded(p, live * weatherOpacity, () => shade(0))

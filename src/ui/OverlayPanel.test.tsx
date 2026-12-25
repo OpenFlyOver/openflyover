@@ -209,6 +209,28 @@ describe('OverlayPanel: the modes of the interface', () => {
     expect(host.textContent).toContain('Couleurs et polices')
     expect(host.textContent).not.toContain('Accent')
   })
+
+  it('offers « Bords de l’image » with the cinema style: the value in effect in the format, then the one chosen in every format', async () => {
+    useAppStore.setState({ settings: { ...DEFAULT_SETTINGS, overlay: { ...DEFAULT_SETTINGS.overlay, style: 'cinema' } } })
+    const host = document.body.appendChild(document.createElement('div'))
+    root = createRoot(host)
+    await act(async () => root!.render(<OverlayPanel />))
+    const radio = (value: string) => host.querySelector<HTMLInputElement>(`input[type="radio"][value="${value}"]`)!
+    const format = (aspect: '16:9' | '9:16') =>
+      act(async () => useAppStore.getState().setSetting('video', { ...useAppStore.getState().settings.video, aspect }))
+    await format('16:9')
+    expect(radio('bars').checked).toBe(true)
+    await format('9:16')
+    expect(radio('fade').checked).toBe(true)
+    expect(useAppStore.getState().settings.overlay.cinemaEdges).toBeUndefined()
+    await format('16:9')
+    await act(async () => radio('fade').click())
+    expect(useAppStore.getState().settings.overlay.cinemaEdges).toBe('fade')
+    expect(radio('fade').checked).toBe(true)
+    await act(async () => radio('bars').click())
+    await format('9:16')
+    expect(radio('bars').checked).toBe(true)
+  })
 })
 
 describe('WidgetStyleOverrides: the fonts a widget reads', () => {

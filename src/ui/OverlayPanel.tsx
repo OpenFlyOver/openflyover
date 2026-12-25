@@ -6,9 +6,12 @@ import { tRich } from '../i18n/rich'
 import type { CardId } from '../film/cards'
 import { filmTrackOf, playsBilan, playsInSequence } from '../flyover/sequence'
 import { hasMetric } from '../flyover/trackColor'
+import { VIDEO_ASPECTS } from '../export/schedule'
 import { fileToLogoDataUrl } from '../overlay/assets'
 import {
   BILAN_COUNTERS,
+  CINEMA_EDGES,
+  CINEMA_EDGES_LABELS,
   COUNTER_IDS,
   CREDITS_MODES,
   CREDITS_POSITIONS,
@@ -24,6 +27,7 @@ import {
   LABEL_KIND_LABELS,
   TEXT_BACKINGS,
   TEXT_BACKING_LABELS,
+  cinemaEdgesOf,
   withLabelColor,
   withStyleLayout,
   PROFILE_HEIGHT_MAX,
@@ -115,7 +119,7 @@ const COUNTER_LABELS: Record<CounterId, string> = {
   },
 }
 
-type WidgetKey = Exclude<keyof OverlaySettings, 'enabled' | 'style' | 'overrides' | 'logos'>
+type WidgetKey = Exclude<keyof OverlaySettings, 'enabled' | 'style' | 'overrides' | 'cinemaEdges' | 'logos'>
 
 const percent = formatPercent
 
@@ -657,6 +661,11 @@ export function OverlayPanel() {
   const raceOn = useAppStore((s) => s.settings.race.enabled)
   const bilan = useAppStore((s) => playsBilan(s.settings.race, s.tracks.length))
   const hasWeather = useWeatherStore((s) => s.series !== null)
+  // what « Cinéma » draws in the format of the film, chosen or not
+  const cinemaEdges = useAppStore((s) => {
+    const format = VIDEO_ASPECTS.find((a) => a.id === s.settings.video.aspect) ?? VIDEO_ASPECTS[0]
+    return cinemaEdgesOf(s.settings.overlay, format.x, format.y)
+  })
   // place in the list of the logo whose image could not be read
   const [logoError, setLogoError] = useState<number | null>(null)
 
@@ -729,6 +738,19 @@ export function OverlayPanel() {
             />
             <p className="type-hint">{t('overlay.panel.neonColorHint')}</p>
           </>
+        )}
+        {overlay.style === 'cinema' && (
+          <fieldset className="field min-w-0">
+            <legend className="type-label mb-1">{t('overlay.panel.cinemaEdges')}</legend>
+            <RadioGroup wrap aria-label={t('overlay.panel.cinemaEdges')} value={cinemaEdges} onChange={(edges) => set({ cinemaEdges: edges })}>
+              {CINEMA_EDGES.map((edges) => (
+                <Radio key={edges} value={edges}>
+                  {CINEMA_EDGES_LABELS[edges]}
+                </Radio>
+              ))}
+            </RadioGroup>
+            <p className="type-hint">{t('overlay.panel.cinemaEdgesHint')}</p>
+          </fieldset>
         )}
         <ModeGate min="expert" paths={['overlay.overrides']}>
           <StyleOverrides overlay={overlay} accent={overlay.style !== 'neon'} onChange={(patch) => setSetting('overlay', withOverrides(overlay, patch))} />

@@ -397,6 +397,8 @@ describe('overlay styles, text backing and label colours', () => {
   it('validates the text backing and the label colours, and an old project without them', () => {
     expect(isValidOverlay({ ...DEFAULT_OVERLAY, overrides: { textBacking: 'outline' } })).toBe(true)
     expect(isValidOverlay({ ...DEFAULT_OVERLAY, overrides: { textBacking: 'glow' as 'blur' } })).toBe(false)
+    expect(isValidOverlay({ ...DEFAULT_OVERLAY, cinemaEdges: 'fade' })).toBe(true)
+    expect(isValidOverlay({ ...DEFAULT_OVERLAY, cinemaEdges: 'glow' as never })).toBe(false)
     expect(isValidOverlay({ ...DEFAULT_OVERLAY, labelColors: { climb: '#112233' } })).toBe(true)
     expect(isValidOverlay({ ...DEFAULT_OVERLAY, labelColors: { climb: 'red' } })).toBe(false)
     // position dot of the profile and the mini-map: absent, '' (the marker's) or '#rrggbb'

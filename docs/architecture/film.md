@@ -741,9 +741,10 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   bottom bar, « 12,4 km · alt. 2 450 m · D+ 980 m · 4 h 12 », the words smaller than the figures (`subtitleRuns`), one cell
   width for all, so the thin dots sit at a regular step and nothing moves while the digits change; the profile as a thin line
   along the top edge of the bottom bar; weather in the top bar, the map just under it at the right; the opening card centred in light Fraunces
-  capitals with wide letter spacing; in a frame taller than wide, 9:16 and 4:5, no bars, which took 22 % of the picture: it
-  fills the frame, with a dark gradient behind the figures and the profile, another at the top behind the weather, each only
-  while they show, and every widget keeps its place), `journal` (« Journal de bord »: a full-height cream sheet with a thin ink border on
+  capitals with wide letter spacing; « Bords de l’image », `cinemaEdges`, replaces the bars by a fade in any format: the
+  picture fills the frame, with a dark gradient behind the figures and the profile and another at the top behind the weather,
+  each only while they show, and every widget keeps its place; absent, the shape of the frame decides (`cinemaEdgesOf`): the
+  fade when taller than wide, 9:16 and 4:5, the bars otherwise), `journal` (« Journal de bord »: a full-height cream sheet with a thin ink border on
   the left edge, about 24 % of the width; from the top, the title in italic serif, the counters as a list with dotted
   leaders, the weather, the framed map with its north arrow, the profile as an ink line with altitude ticks; the closing
   card replaces the figures with the totals in the same list; nothing in the right half) and `tableau` (« Tableau sportif »:

@@ -7,6 +7,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 - **« Cinéma » fills a portrait film**: in 9:16 and 4:5 the black bars are gone, the picture takes the whole frame and darkens
   behind the figures. In every format the line of figures is larger, its units are smaller and its dots evenly spaced.
+  « Bords de l’image », under the style, chooses « Bandes noires » or « Fondu » for every format, 16:9 included.
 - **Labels no longer blink while the film runs**: a label fades in and out in a third of a second, stays at least two
   seconds once shown, and waits a second before it comes back. A ridge that grazes its line of sight or a neighbour
   that touches it no longer makes it come and go. A label too far to be drawn no longer takes the place of a visible one.
