@@ -105,6 +105,13 @@ describe('overlay settings', () => {
     expect(withOverlayDefaults(DEFAULT_OVERLAY)).toBe(DEFAULT_OVERLAY)
   })
 
+  it('keeps the fade of the texts of an older film, a new one slides them in; an unknown animation is rejected', () => {
+    const { textAnimation, ...old } = DEFAULT_OVERLAY
+    expect(textAnimation).toBe('fondu-glissement')
+    expect(sanitizeSettings({ overlay: old }).settings.overlay.textAnimation).toBe('fondu')
+    expect(sanitizeSettings({ overlay: { ...old, textAnimation: 'rebond' } }).invalid).toEqual(['overlay'])
+  })
+
   it('validates the credits', () => {
     expect(isValidOverlay(withPatch((o) => (o.credits.position = 'top-left')))).toBe(true)
     expect(isValidOverlay(withPatch((o) => (o.credits.position = 'center' as OverlaySettings['credits']['position'])))).toBe(false)

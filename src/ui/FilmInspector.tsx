@@ -127,7 +127,7 @@ import { AnchorPicker } from './AnchorPicker'
 import { CardFields } from './CardFields'
 import { formatDegrees, formatDistance, formatNumber, formatPercent, formatSecondsShort, formatShort } from './format'
 import { Icon } from './icons'
-import { FilmTextStyleFields, FreePosition } from './OverlayPanel'
+import { FilmTextStyleFields, FreePosition, TextAnimationField } from './OverlayPanel'
 import { RegionHint } from './CameraPanel'
 import { InfoTip, RangeField, SettingRow } from './PanelSection'
 import { DayCardFields } from './NightSettings'
@@ -1181,6 +1181,7 @@ export function FilmInspector() {
             (size) => set({ size }),
           )}
           <FilmTextStyleFields color={filmText.color} font={filmText.font} onChange={({ color, font }) => set({ color, font })} />
+          <TextAnimationField own={{ value: filmText.animation, onChange: (animation) => set({ animation }) }} />
           {timing(filmText.startS, filmText.durationS, set)}
           {attachSelect(filmText.stopId)}
           {itemCamera(filmText.startS, filmText.durationS)}

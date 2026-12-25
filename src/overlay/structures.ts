@@ -21,9 +21,10 @@ import {
   minimapWidget,
   openingText,
   truncate,
+  withMotion,
   wrapLines,
 } from './draw'
-import type { Painter, TextStyle, Widget } from './draw'
+import type { Painter, TextMotion, TextStyle, Widget } from './draw'
 import { COUNTER_IDS, cinemaEdgesOf } from './settings'
 import type { CounterId, LaidOutWidget, OverlaySettings, StyledWidget } from './settings'
 import { JOURNAL_PAPER } from './themes'
@@ -54,12 +55,13 @@ export interface StructureInput {
   settings: OverlaySettings
   /** is the widget in a slot of the style (drawn by the structure)? */
   slot(key: LaidOutWidget): boolean
-  /** opacity of the live widgets (they give way to the cards) and of the opening and closing cards */
+  /** opacity of the live widgets (they give way to the cards) */
   live: number
   /** opacity of the weather widget on top of `live` (the « Météo » keys) */
   weatherOpacity: number
-  titleOpacity: number
-  endOpacity: number
+  /** the opening card coming and going, and how much of the closing one shows */
+  titleMotion: TextMotion
+  endCover: number
   markerColor?: string
 }
 
@@ -440,7 +442,7 @@ function headerBlock(p: Painter, text: { title: string; subtitle: string }, widt
 }
 
 function journal(i: StructureInput): Structure {
-  const { p, of, frame, settings, slot, live, weatherOpacity, endOpacity, markerColor } = i
+  const { p, of, frame, settings, slot, live, weatherOpacity, endCover, markerColor } = i
   const { ctx, theme, u, size } = p
   const W = size.width
   const H = size.height
@@ -568,10 +570,10 @@ function journal(i: StructureInput): Structure {
       ctx.strokeRect(0.9 * u, 0.9 * u, sheetW - 1.8 * u, H - 1.8 * u)
       ctx.restore()
       // the title stays on the sheet; the closing card's name takes its place with the card
-      headers[0]?.draw(x0, pad + 0.6 * u, ownEnd ? 1 - endOpacity : 1)
-      headers[1]?.draw(x0, pad + 0.6 * u, endOpacity)
+      headers[0]?.draw(x0, pad + 0.6 * u, ownEnd ? 1 - endCover : 1)
+      headers[1]?.draw(x0, pad + 0.6 * u, endCover)
       faded(p, live, body)
-      if (ownEnd) faded(p, endOpacity, closingBody)
+      if (ownEnd) faded(p, endCover, closingBody)
       if (hasChart) faded(p, live, chart)
     },
   }
@@ -585,7 +587,7 @@ function journal(i: StructureInput): Structure {
 const TABLEAU_BAND = 0.2
 
 function tableau(i: StructureInput): Structure {
-  const { p, of, frame, settings, slot, live, titleOpacity, markerColor } = i
+  const { p, of, frame, settings, slot, live, titleMotion, markerColor } = i
   const { ctx, theme, u, size } = p
   const W = size.width
   const H = size.height
@@ -653,6 +655,7 @@ function tableau(i: StructureInput): Structure {
 
   // an accent block with the title and, under it, a dark one with the date: a lower third turned upside down, at the top left
   const stripe = () => {
+    if (titleMotion.opacity <= 0.001) return
     const pt = of('title')
     const s = settings.title.size
     const text = openingText(frame, settings)
@@ -674,10 +677,6 @@ function tableau(i: StructureInput): Structure {
     const lineH = style.sizePx * 1.6
     const blockH = lineH * lines.length
     const y = H * p.margin
-    ctx.fillStyle = pt.theme.accent
-    if (blockH > 0) ctx.fillRect(0, y, blockW, blockH)
-    lines.forEach((line, k) => fillText(pt, line, padX, baselineAt(y + lineH * (k + 0.5), style.sizePx), style))
-    if (!text.subtitle) return
     const sub: TextStyle = {
       family: pt.theme.bodyFamily,
       weight: pt.theme.labelWeight,
@@ -686,11 +685,18 @@ function tableau(i: StructureInput): Structure {
       uppercase: true,
       tracking: 0.14,
     }
-    const line = truncate(pt, text.subtitle, W * 0.6 - 2 * padX, sub)
-    const subH = sub.sizePx * 1.9
-    ctx.fillStyle = bandFill
-    ctx.fillRect(0, y + blockH, measure(pt, line, sub) + 2 * padX, subH)
-    fillText(pt, line, padX, baselineAt(y + blockH + subH / 2, sub.sizePx), sub)
+    const line = text.subtitle && truncate(pt, text.subtitle, W * 0.6 - 2 * padX, sub)
+    const subW = line ? measure(pt, line, sub) + 2 * padX : 0
+    const subH = line ? sub.sizePx * 1.9 : 0
+    withMotion(p, titleMotion, { x: 0, y, w: Math.max(blockW, subW), h: blockH + subH }, () => {
+      ctx.fillStyle = pt.theme.accent
+      if (blockH > 0) ctx.fillRect(0, y, blockW, blockH)
+      lines.forEach((line, k) => fillText(pt, line, padX, baselineAt(y + lineH * (k + 0.5), style.sizePx), style))
+      if (!line) return
+      ctx.fillStyle = bandFill
+      ctx.fillRect(0, y + blockH, subW, subH)
+      fillText(pt, line, padX, baselineAt(y + blockH + subH / 2, sub.sizePx), sub)
+    })
   }
 
   // the map clipped to a circle at the top right
@@ -742,7 +748,7 @@ function tableau(i: StructureInput): Structure {
       if (slot('profile') && settings.profile.enabled) faded(p, live, profile)
       if (slot('counters') && settings.counters.enabled) faded(p, live, counters)
       if (slot('minimap') && settings.minimap.enabled) faded(p, live, minimap)
-      if (slot('title') && settings.title.enabled) faded(p, titleOpacity, stripe)
+      if (slot('title') && settings.title.enabled) stripe()
     },
   }
 }

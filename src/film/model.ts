@@ -10,8 +10,8 @@
 import { isHexColor, isRecord, oneOf } from '../core/guards'
 import { smootherstep } from '../core/math'
 import { CAMERA_RANGES } from '../flyover/cameraSettings'
-import { OVERLAY_ANCHORS, OVERLAY_FONT_IDS, WIDGET_SIZE_MAX, WIDGET_SIZE_MIN, isValidOffset, isValidOverrides } from '../overlay/settings'
-import type { OverlayAnchor, OverlayFontId, OverlayOverrides, WidgetOffset } from '../overlay/settings'
+import { OVERLAY_ANCHORS, OVERLAY_FONT_IDS, WIDGET_SIZE_MAX, WIDGET_SIZE_MIN, isTextAnimation, isValidOffset, isValidOverrides } from '../overlay/settings'
+import type { OverlayAnchor, OverlayFontId, OverlayOverrides, TextAnimation, WidgetOffset } from '../overlay/settings'
 import { isValidMarkerLook } from './markerKeys'
 import type { FilmMarkerKey } from './markerKeys'
 import { FILM_PARAMS, PARAM_SPECS } from './paramKeys'
@@ -277,6 +277,8 @@ export interface FilmText {
   /** its own text colour '#rrggbb' and font; absent = those of the overlay */
   color?: string
   font?: OverlayFontId
+  /** how it comes and goes; absent = as every text of the film (`OverlaySettings.textAnimation`) */
+  animation?: TextAnimation
   /** stop the text is attached to (`attachToStop`): it follows the stop when it moves, free again once it is gone */
   stopId?: string
 }
@@ -971,6 +973,7 @@ export function isValidText(text: unknown): text is FilmText {
     within(text.size, WIDGET_SIZE_MIN, WIDGET_SIZE_MAX) &&
     (text.color === undefined || isHexColor(text.color)) &&
     (text.font === undefined || oneOf(OVERLAY_FONT_IDS, text.font)) &&
+    (text.animation === undefined || isTextAnimation(text.animation)) &&
     optionalId(text.stopId)
   )
 }

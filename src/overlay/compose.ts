@@ -17,6 +17,7 @@ import {
   VERTICAL_CREDITS_RATIO,
   cardFigures,
   cardHasGraphics,
+  coverOf,
   countersWidget,
   creditLines,
   creditsRollProgress,
@@ -27,10 +28,11 @@ import {
   drawEndSources,
   drawFullPhoto,
   drawShortCredits,
-  endCardOpacityOf,
+  endCardMotion,
   endSourcesOpacity,
   endWidget,
   filmTextMaxWidths,
+  filmTextMotion,
   filmTextOpacity,
   filmTextWidget,
   fitWidgets,
@@ -43,15 +45,30 @@ import {
   stackedWidget,
   stageWidget,
   textWidget,
-  titleCardOpacityOf,
+  titleCardMotion,
   titleCoverOf,
   titleWidget,
   trackLegendWidget,
   weatherWidget,
+  withMotion,
+  HIDDEN,
+  SHOWN,
 } from './draw'
-import type { Fit, OverlayAssets, OverlayContext2D, OverlayExtras, OverlayImage, OverlaySize, Painter, Widget } from './draw'
+import type { Fit, OverlayAssets, OverlayContext2D, OverlayExtras, OverlayImage, OverlaySize, Painter, TextMotion, Widget } from './draw'
 import { styleStructure } from './structures'
 import type { Rect, Structure } from './structures'
+
+/** `widget` in its place, as far as its entrance or its exit has it. */
+function drawWidget(p: Painter, widget: Widget, { x, y, scale }: Fit): void {
+  const box = { x, y, w: widget.width * scale, h: widget.height * scale }
+  withMotion(p, { offsetY: 0, reveal: 1, ...widget.motion, opacity: widget.opacity }, box, () => {
+    if (scale < 1) {
+      p.ctx.translate(x, y)
+      p.ctx.scale(scale, scale)
+      widget.draw(0, 0)
+    } else widget.draw(x, y)
+  })
+}
 
 /** Full-frame layer of a dip to black or white. */
 function drawDip({ ctx, size }: Painter, dip: TransitionDip): void {
@@ -211,9 +228,10 @@ export function drawOverlay(
   const dip = extras.dip && extras.dip.alpha > 0.001 ? extras.dip : null
   // the first stage's card gives way to the title card of the film
   const stage = extras.stage && !(extras.stage.index === 0 && settings.title.enabled) ? extras.stage : null
-  const stageOpacity = stage ? filmTextOpacity(stage, time.timeS) : 0
+  const animation = settings.textAnimation
+  const stageMotion = stage ? filmTextMotion(stage, time.timeS, animation) : HIDDEN
   const day = extras.day ?? null
-  const dayOpacity = day ? filmTextOpacity(day, time.timeS) : 0
+  const dayMotion = day ? filmTextMotion(day, time.timeS, animation) : HIDDEN
   const legend = extras.trackLegend ?? null
   const weatherO = extras.weatherOpacity ?? 1
   // the titles and the texts of the timeline are drawn with the overlay off too
@@ -230,8 +248,8 @@ export function drawOverlay(
     endSources <= 0.001 &&
     photos.length === 0 &&
     !dip &&
-    stageOpacity <= 0.001 &&
-    dayOpacity <= 0.001 &&
+    stageMotion.opacity <= 0.001 &&
+    dayMotion.opacity <= 0.001 &&
     !legend
   )
     return []
@@ -244,6 +262,7 @@ export function drawOverlay(
     size,
     margin: extras.margins === false ? EDGE_MARGIN : SAFE_MARGIN,
     frost: extras.frost,
+    uncovered: { right: Infinity },
   }
 
   ctx.save()
@@ -260,16 +279,15 @@ export function drawOverlay(
     if (w && w.opacity > 0.001) widgets.push(w)
   }
   /** `hit`: set for the texts of the timeline, not for the caption of a full-screen photo */
-  const texts: { item: FilmText; opacity: number; hit?: string }[] = []
+  const texts: { item: FilmText; motion: TextMotion; hit?: string }[] = []
   let roll = null as (() => void) | null
   // how much of the full credits the film shows now (the roll's or the bottom block's): the corner credits give way to them
   let sourcesCover = endSources
   let weatherShown = false
-  let endOpacity = 0
   let structure: Structure | null = null
   // the opening title and the closing card, overlay on or off (their own switches)
-  const titleOpacity = settings.title.enabled ? titleCardOpacityOf(time, settings.title) : 0
-  endOpacity = settings.end.enabled ? endCardOpacityOf(time, settings.end) : 0
+  const titleMotion = settings.title.enabled ? titleCardMotion(time, settings.title, animation) : HIDDEN
+  const endMotion = settings.end.enabled ? endCardMotion(time, settings.end, animation) : HIDDEN
   const rolling = creditLines(settings.end.credits).length > 0
   // a widget in a slot of the style's structure is drawn by the structure, the others as ordinary widgets; the structure
   // holds the live widgets, so with the overlay off the cards are ordinary ones
@@ -281,7 +299,8 @@ export function drawOverlay(
   const slot = (key: LaidOutWidget) => settings.enabled && inStyleSlot(settings, key) && !ownCard(key)
   // live widgets give way to the full-screen photos, the stage cards and the cards (an opening card that is part of the
   // structure, a header or a stripe, leaves them as they are)
-  let live = 1 - Math.max(slot('title') || !settings.title.enabled ? 0 : titleCoverOf(time, settings.title), endOpacity, cover, stageOpacity)
+  let live =
+    1 - Math.max(slot('title') || !settings.title.enabled ? 0 : titleCoverOf(time, settings.title, animation), coverOf(endMotion), cover, coverOf(stageMotion))
   // a widget with its own colours or fonts draws with its own theme
   const of = (key: StyledWidget): Painter =>
     settings[key].overrides ? { ...p, theme: resolveOverlayTheme(settings.style, widgetOverrides(settings, key)) } : p
@@ -292,15 +311,26 @@ export function drawOverlay(
     return w && { ...w, id: key === 'logo' ? `logo${index}` : key, ...(free && { offset: { x: free.x * safe.w, y: free.y * safe.h } }) }
   }
   if (settings.enabled)
-    structure = styleStructure({ p, of, frame, settings, slot, live, weatherOpacity: weatherO, titleOpacity, endOpacity, markerColor: extras.markerColor })
-  // the widgets of the settings, given to `put`, with the opening card, the closing card and the live widgets at these opacities
-  const collect = (put: (w: Widget | null) => void, titleO: number, endO: number, liveO: number, onRoll?: (card: Widget, credits: string[]) => void) => {
-    if (titleO > 0 && !slot('title')) put(placed('title', titleWidget(of('title'), frame, settings, titleO, assets)))
-    if (endO > 0 && !slot('end')) {
-      const card = endWidget(of('end'), frame, settings, endO, assets)
+    structure = styleStructure({
+      p,
+      of,
+      frame,
+      settings,
+      slot,
+      live,
+      weatherOpacity: weatherO,
+      titleMotion,
+      endCover: coverOf(endMotion),
+      markerColor: extras.markerColor,
+    })
+  // the widgets of the settings, given to `put`: the cards as far as these motions have them, the live widgets at this opacity
+  const collect = (put: (w: Widget | null) => void, title: TextMotion, end: TextMotion, liveO: number, onRoll?: (card: Widget, credits: string[]) => void) => {
+    if (title.opacity > 0 && !slot('title')) put(placed('title', { ...titleWidget(of('title'), frame, settings, title.opacity, assets), motion: title }))
+    if (end.opacity > 0 && !slot('end')) {
+      const card = endWidget(of('end'), frame, settings, end.opacity, assets)
       const credits = creditLines(settings.end.credits)
       // with credits, the card heads a roll drawn over the other widgets instead of being laid out with them
-      if (credits.length === 0) put(placed('end', card))
+      if (credits.length === 0) put(placed('end', { ...card, motion: end }))
       else onRoll?.(card, credits)
     }
     if (settings.enabled) {
@@ -318,17 +348,21 @@ export function drawOverlay(
       })
     }
   }
-  collect(add, titleOpacity, endOpacity, live, (card, lines) => {
+  collect(add, titleMotion, endMotion, live, (card, lines) => {
     roll = () => {
-      sourcesCover = drawCreditsRoll(of('end'), card, lines, settings.end.size, creditsRollProgress(time, settings.end.start, settings.end.window), sources)
+      const progress = creditsRollProgress(time, settings.end.start, settings.end.window)
+      // the card and the lines under it come and go as one, across the frame
+      withMotion(p, endMotion, { x: 0, y: 0, w: size.width, h: size.height }, () => {
+        sourcesCover = drawCreditsRoll(of('end'), card, lines, settings.end.size, progress, sources)
+      })
     }
   })
   weatherShown =
     widgets.some((w) => w.id === 'weather') || (slot('weather') && settings.weather.enabled && frame.weather !== undefined && live * weatherO > 0.001)
   // texts of the timeline inside their window, overlay on or off
   for (const item of extras.texts ?? []) {
-    const opacity = filmTextOpacity(item, time.timeS)
-    if (opacity > 0.001) texts.push({ item, opacity, hit: `text:${item.id}` })
+    const motion = filmTextMotion(item, time.timeS, animation)
+    if (motion.opacity > 0.001) texts.push({ item, motion, hit: `text:${item.id}` })
   }
   // the legend of the track colouring follows the colouring, overlay on or off
   if (live > 0) {
@@ -344,7 +378,7 @@ export function drawOverlay(
     if (item.layout === 'carte') {
       const card = photoCardWidget(p, item, image, opacity)
       add(card && { ...card, hit: `media:${item.id}`, ...(item.free && { offset: { x: item.free.x * safe.w, y: item.free.y * safe.h } }) })
-    } else if (caption) texts.push({ item: { ...item, text: caption, free: undefined }, opacity })
+    } else if (caption) texts.push({ item: { ...item, text: caption, free: undefined }, motion: { ...SHOWN, opacity } })
   }
   // texts after the widgets of their anchor
   // a text at a free position leaves its anchor's stack: it neither narrows the others nor is narrowed by them
@@ -355,10 +389,10 @@ export function drawOverlay(
     textWidth,
     2 * p.u,
   )
-  texts.forEach(({ item, opacity, hit }) => {
+  texts.forEach(({ item, motion, hit }) => {
     const { free } = item
-    const widget = filmTextWidget(p, item, opacity, free ? textWidth : maxWidths[stacked.findIndex((s) => s.item === item)])
-    add(widget && { ...widget, hit, ...(free && { offset: { x: free.x * safe.w, y: free.y * safe.h } }) })
+    const widget = filmTextWidget(p, item, motion.opacity, free ? textWidth : maxWidths[stacked.findIndex((s) => s.item === item)])
+    add(widget && { ...widget, motion, hit, ...(free && { offset: { x: free.x * safe.w, y: free.y * safe.h } }) })
   })
 
   // inside the safe area (what the style's structure leaves of it), and in the vertical formats clear of the platforms' interface
@@ -372,7 +406,7 @@ export function drawOverlay(
     widgets,
     () => {
       const every: Widget[] = []
-      collect((w) => w && every.push(w), settings.title.enabled ? 1 : 0, settings.end.enabled ? 1 : 0, 1)
+      collect((w) => w && every.push(w), settings.title.enabled ? SHOWN : HIDDEN, settings.end.enabled ? SHOWN : HIDDEN, 1)
       return every
     },
     size,
@@ -383,52 +417,36 @@ export function drawOverlay(
   const boxes = widgets.map((w, i): Fit => (w.id ? fits.get(w.id) : undefined) ?? { ...positions[i], scale: 1 })
   // the structure of the style (bars, sheet, band and what sits in them) under the other widgets
   structure?.draw()
-  widgets.forEach((widget, i) => {
-    const { x, y, scale } = boxes[i]
-    ctx.save()
-    ctx.globalAlpha = widget.opacity
-    if (scale < 1) {
-      ctx.translate(x, y)
-      ctx.scale(scale, scale)
-      widget.draw(0, 0)
-    } else widget.draw(x, y)
-    ctx.restore()
-  })
+  widgets.forEach((widget, i) => drawWidget(p, widget, boxes[i]))
   roll?.()
   if (dip) drawDip(p, dip)
   // the card of a stage over the dip, which it lives in: laid out on its own
-  if (stage && stageOpacity > 0.001) {
+  if (stage && stageMotion.opacity > 0.001) {
     const card = stageWidget(
       p,
       stage,
-      stageOpacity,
+      stageMotion.opacity,
       filmTextMaxWidths([stage.anchor], structure ? structure.area.w : size.width * (1 - 2 * p.margin), 2 * p.u)[0],
     )
     if (card && card.opacity > 0.001) {
       const [at] = layoutWidgets([card], size, 2 * p.u, area)
-      ctx.save()
-      ctx.globalAlpha = card.opacity
-      card.draw(at.x, at.y)
-      ctx.restore()
+      drawWidget(p, { ...card, motion: stageMotion }, { ...at, scale: 1 })
     }
   }
   // the card of a day, laid out on its own like a stage's (its box goes to the preview with the widgets')
   const dayBoxes: DrawnWidget[] = []
-  if (day && dayOpacity > 0.001) {
+  if (day && dayMotion.opacity > 0.001) {
     const widget = dayWidget(
       day.overrides ? { ...p, theme: resolveOverlayTheme(settings.style, { ...settings.overrides, ...day.overrides }) } : p,
       day,
-      dayOpacity,
+      dayMotion.opacity,
     )
     const card = day.free ? { ...widget, offset: { x: day.free.x * safe.w, y: day.free.y * safe.h } } : widget
     const [at] = layoutWidgets([card], size, 2 * p.u, area)
-    ctx.save()
-    ctx.globalAlpha = card.opacity
-    card.draw(at.x, at.y)
-    ctx.restore()
+    drawWidget(p, { ...card, motion: dayMotion }, { ...at, scale: 1 })
     dayBoxes.push({ id: 'day', area, x: at.x, y: at.y, w: card.width, h: card.height })
   }
-  if (weatherShown || (endOpacity > 0 && settings.end.showWeather && frame.track.stats.weather)) {
+  if (weatherShown || (endMotion.opacity > 0 && settings.end.showWeather && frame.track.stats.weather)) {
     // required by the Open-Meteo licence: with the other credits (in every mode, even « à la fin seulement »)
     const meteo = mode === 'full' ? openMeteoAttribution() : OPEN_METEO_SHORT
     if (!credits.includes(meteo)) credits.push(meteo)
