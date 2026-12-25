@@ -552,7 +552,7 @@ describe('recordLandmarks', () => {
     expect(list.every((l) => l.kind === 'record' && l.distanceM === 0)).toBe(true)
     expect(list[0].alongM).toBeLessThan(list[1].alongM)
     expect(list[0].text).toMatch(/^Montée la plus raide · /)
-    expect(list[1]).toMatchObject({ name: expect.stringMatching(/^Point le plus haut · 1\D100 m$/), ele: expect.any(Number) })
+    expect(list[1]).toMatchObject({ name: expect.stringMatching(/^Point le plus haut · 1\D100\u00a0m$/), ele: expect.any(Number) })
     // nothing for a flat track
     expect(recordLandmarks(TRACK, [])).toEqual([])
   })
