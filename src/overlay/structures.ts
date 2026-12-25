@@ -6,6 +6,7 @@
  * map, weather, opening and closing cards), and leaves the rest of the frame (`area`) to the ordinary widgets.
  * Every function is pure in the frame, like the rest of the overlay: nothing is kept from one frame to the next.
  */
+import { luminance } from '../scene/markerBadge'
 import { formatDuration, formatNumber } from '../ui/format'
 import type { OverlayFrame } from './data'
 import {
@@ -27,7 +28,7 @@ import {
 import type { Painter, TextMotion, TextStyle, Widget } from './draw'
 import { COUNTER_IDS, cinemaEdgesOf } from './settings'
 import type { CounterId, LaidOutWidget, OverlaySettings, StyledWidget } from './settings'
-import { JOURNAL_PAPER } from './themes'
+import { INK, JOURNAL_PAPER, toHex, withAlpha } from './themes'
 import { t } from '../i18n'
 
 export interface Rect {
@@ -586,6 +587,9 @@ function journal(i: StructureInput): Structure {
 /** Share of the frame height of the band. */
 const TABLEAU_BAND = 0.2
 
+/** Too light for the light text of the style to read on it (its own orange is not). */
+const isLight = (color: string) => luminance(toHex(color)) > 0.3
+
 function tableau(i: StructureInput): Structure {
   const { p, of, frame, settings, slot, live, titleMotion, markerColor } = i
   const { ctx, theme, u, size } = p
@@ -602,7 +606,8 @@ function tableau(i: StructureInput): Structure {
     const box = { x: 0, y: bandY + 3 * u, w: W, h: bandH - 3 * u }
     const look: ProfileLook = {
       fill: pp.theme.profile.area,
-      playedFill: pp.theme.profile.played,
+      // the counters are written over it: a light accent is thinned out
+      playedFill: isLight(pp.theme.profile.played) ? withAlpha(toHex(pp.theme.profile.played), 0.35) : pp.theme.profile.played,
       line: pp.theme.profile.line,
       played: pp.theme.text,
       lineWidth: 0.2 * u,
@@ -663,7 +668,8 @@ function tableau(i: StructureInput): Structure {
       family: pt.theme.titleFamily,
       weight: pt.theme.titleWeight,
       sizePx: 4.6 * u * s,
-      color: pt.theme.text,
+      // on the accent itself: ink on a light one
+      color: isLight(pt.theme.accent) ? INK : pt.theme.text,
       uppercase: pt.theme.titleUppercase,
       tracking: 0.04,
     }

@@ -164,6 +164,8 @@ export interface AppState {
   clearTracks(): void
   /** the colour of a track (`#rrggbb`), nothing else changes */
   setTrackColor(id: string, color: string): void
+  /** the colours of several tracks at once, by id; a track without one keeps its own */
+  setTrackColors(colors: Readonly<Record<string, string>>): void
   /** the figures corrected by hand of a track (`Track.statsOverride`), undefined back to those of the points */
   setTrackStatsOverride(id: string, override: StatsOverride | undefined): void
   /** the track flown over (the first one): `id` moved first, playback back to the start */
@@ -361,9 +363,14 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   setTrackColor(id, color) {
+    get().setTrackColors({ [id]: color })
+  },
+
+  setTrackColors(colors) {
     const tracks = get().tracks
-    if (!tracks.some((t) => t.id === id && t.color !== color)) return
-    set({ tracks: tracks.map((t) => (t.id === id ? { ...t, color } : t)) })
+    const changed = (t: Track) => (colors[t.id] ?? t.color) !== t.color
+    if (!tracks.some(changed)) return
+    set({ tracks: tracks.map((t) => (changed(t) ? { ...t, color: colors[t.id] } : t)) })
   },
 
   setTrackStatsOverride(id, override) {

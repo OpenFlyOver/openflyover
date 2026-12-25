@@ -5,6 +5,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **« Harmonie de couleurs »**, under the style of « Habillage »: eight sets of colours that go together, for the track, its halo,
+  the marker, the labels and the overlay in one click and one undo step. With several tracks or stages, each takes the next
+  line colour of the harmony. The colour of a track can now be undone too.
 - **Texts come in with an animation**: « Animation des textes », under the style, chooses « Aucune », « Fondu », « Fondu et
   glissement » or « Révélation » for the titles, the cards and the texts of the timeline; a text can have its own. A new
   film starts on « Fondu et glissement », a saved one keeps its fade.

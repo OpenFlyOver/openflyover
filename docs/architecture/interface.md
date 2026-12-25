@@ -46,7 +46,7 @@ variable opsz + wght, IBM Plex Sans variable wght, IBM Plex Sans Condensed 500/6
 `src/ui/fonts.css` (imported by `src/main.tsx`); the browser downloads a subset only if a character requires it.
 Sources, versions and licenses: `public/fonts/README.md`. `src/ui/fonts.test.ts` checks that every referenced file exists and
 that every drawn font (UI, overlay, 3D labels) has its face. Text contrast ≥ 4.5:1.
-Track colors (`TRACK_COLORS`) are chosen for legibility over orthophotos, not from the design system.
+Track colors (`TRACK_COLORS`) are chosen for legibility over orthophotos, not from the design system; the other sets are in `src/core/harmonies.ts` (« Harmonie de couleurs », `film.md`).
 
 ## Interface
 
@@ -402,7 +402,7 @@ pointer (`appearance.css`).
   selected, dotted if unavailable) for multiple choices (landmark types, counters); option text at weight 500,
   labels at 600. Météo: weather on two lines (outing; marker instant), tables collapsed under
   "Détails" (details); ghost race synchronization and ranking only once it is enabled. Habillage (`OverlayPanel`)
-  in `PanelSection`: "Habillage" (switch, style, "Couleurs et polices" (colors and fonts) collapsed; the only ↺ "modifié" button,
+  in `PanelSection`: "Habillage" (switch, style, "Harmonie de couleurs", "Couleurs et polices" (colors and fonts) collapsed; the only ↺ "modifié" button,
   for all of `overlay`), "Titres" (titles), "Compteurs" (counters; and "Classement (course fantôme)" (ghost race ranking) from two tracks), "Profil et mini-carte" (profile and mini-map), "Météo, logo et texte" (weather, logo and text; absent when the overlay is off), "Crédits des
   sources" (source credits; always). Each element (`WidgetGroup`) has its switch, then its position (`WidgetPosition`: 3 × 3
   grid `AnchorPicker`, then "Position libre" with two shares in percent of the safe area, labelled from the anchor; `OffsetField` keeps a draft

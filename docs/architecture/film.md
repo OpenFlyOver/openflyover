@@ -870,6 +870,21 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   (`widgetOverrides`, `withWidgetOverrides`); `drawOverlay` draws this element with its own theme; validated by
   `isValidOverlay` (an invalid element rejects the overlay, like the rest). "Couleurs et polices" at the bottom of each
   element of the Habillage tab; "Comme le reste de l'habillage" (like the rest of the overlay) removes its changes.
+- **« Harmonie de couleurs »** (`HarmonyChoice` in `src/ui/OverlayPanel.tsx`, in every mode of the editor): eight rows in
+  `src/core/harmonies.ts` (line colours, halo, marker, then accent, text and background of the overlay). `applyHarmony`
+  (`src/project/harmony.ts`) writes them in one `transaction` over settings that exist: `Track.color`, `trackStyle.glowColor`,
+  the three marker colours, `overlay.overrides` and `overlay.labelColors` (passes, summits, points of interest, ends; water
+  stays blue). Fonts, opacity of the panel, the colours of one widget, text or marker key, and « Colorer selon » stay as they are.
+  - Not saved: `harmonyOf` finds it again from the colours, undefined (« Personnalisée ») once one of them was changed.
+  - Several tracks: the n-th track of the list takes the n-th line colour, then from the first again. A line colour is in one
+    harmony only, so `linesOf(track.color)` gives the palette that « Découper en étapes » and an import go on with;
+    `TRACK_COLORS` is the row « Origine ». Moving, removing or splitting tracks stays in the harmony.
+  - Light panels (« Application », « Journal de bord », `isLightStyle`): text and background swap, and the accent is its dark
+    version. `withStyleLayout` does it when the style changes. The title of « Tableau sportif », written on the accent, is in
+    ink on a light one, and the covered part of its profile, under the counters, is then drawn at 35 %.
+  - To add one: its id in `HarmonyId`, its row, `harmony.<id>` in `src/i18n/<language>/overlay.ts` (five languages).
+    `src/project/harmony.test.ts` checks the contrasts: text and accent 4.5:1 on the panel, lines 3:1 on rock and forest, their
+    dark edging 3:1 on snow and on a map.
 - **Ghost race ranking** (`settings.overlay.leaderboard`, off by default, anchorable, offered from two
   tracks, drawn only when the ghost race is on): `leaderboardRows(raceAt(race, progress), tracks)` (`data.ts`,
   pure) sorts the racers with `rankRacers` and gives rank (ties at the same point and the same gap: 1, 1, 3), name, color
