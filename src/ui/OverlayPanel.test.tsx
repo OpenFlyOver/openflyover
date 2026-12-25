@@ -250,3 +250,25 @@ describe('WidgetStyleOverrides: the fonts a widget reads', () => {
     expect(await labels('text')).toEqual({ title: false, number: false })
   })
 })
+
+describe('« Harmonie de couleurs »', () => {
+  it('shows the harmony of the film, applies the one chosen, and says « Personnalisée » after a colour changed by hand', async () => {
+    useAppStore.setState({ settings: { ...DEFAULT_SETTINGS } })
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => root.render(<OverlayPanel />))
+    const group = host.querySelector('[data-testid="harmony"]')!
+    const name = () => group.querySelector('legend')!.textContent
+    const radio = (id: string) => group.querySelector<HTMLInputElement>(`input[value="${id}"]`)!
+    expect(name()).toBe('Harmonie de couleurs · Origine')
+    await act(async () => radio('glacier').click())
+    expect(name()).toBe('Harmonie de couleurs · Glacier')
+    expect(radio('glacier').checked).toBe(true)
+    const { settings, setSetting } = useAppStore.getState()
+    await act(async () => setSetting('marker', { ...settings.marker, color: '#123456' }))
+    expect(name()).toBe('Harmonie de couleurs · Personnalisée')
+    expect(group.querySelector('input:checked')).toBeNull()
+    act(() => root.unmount())
+    host.remove()
+  })
+})

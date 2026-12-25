@@ -28,7 +28,7 @@ import { filmTrackOf, playsBilan } from '../flyover/sequence'
 import { smoothedTrackPath } from '../flyover/smooth'
 import { junctionBlendAt, nightAt } from '../flyover/sun'
 import { loadOverlayFonts } from '../overlay/assets'
-import { filmTextOpacity, overlayTime, overlayTimedState } from '../overlay/draw'
+import { filmTextMotion, motionState, overlayTime, overlayTimedState } from '../overlay/draw'
 import { loadFrameMedia, overlayExtras, releaseFrameMedia, sceneHiddenAt } from '../overlay/exportOverlay'
 import { filmViewAt } from '../scene/filmView'
 import { adaptiveShutterSamples, sameShot, setShutterSubFrame, shutterSamples } from '../scene/lens'
@@ -921,8 +921,8 @@ async function renderFilm(
     if (!deps.overlay()) return ''
     const time = overlayTime(filmClock, progress, timeS)
     const { dip, stage, texts } = overlayExtras(time, progress)
-    const card = stage ? filmTextOpacity(stage, timeS) : 0
-    return [...overlayTimedState(settings.overlay, texts ?? settings.film.texts, time, settings.film.media, dip?.alpha), card].join()
+    const card = stage ? motionState(filmTextMotion(stage, timeS, settings.overlay.textAnimation)) : []
+    return [...overlayTimedState(settings.overlay, texts ?? settings.film.texts, time, settings.film.media, dip?.alpha), ...card].join()
   }
   /** progress of the renders of the last rendered frame (one, or one per sub-frame of the open shutter) */
   let previous = ''

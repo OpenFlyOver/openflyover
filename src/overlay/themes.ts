@@ -441,13 +441,18 @@ export function toHex(css: string): string {
 }
 
 /** '#rrggbb' at opacity `alpha` -> 'rgba(r, g, b, alpha)'. */
-function withAlpha(hex: string, alpha: number): string {
+export function withAlpha(hex: string, alpha: number): string {
   const { r, g, b } = parseColor(hex) ?? { r: 0, g: 0, b: 0 }
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
 /** Two colours of one hue, whatever their opacity (a glow is the accent, more or less transparent). */
 const sameHue = (a: string, b: string) => toHex(a) === toHex(b)
+
+/** A style that writes in ink on a light panel (« Application », « Journal de bord »); the others write in white, on a dark panel or on the picture. */
+export function isLightStyle(style: OverlayStyleId): boolean {
+  return OVERLAY_THEMES[style].text === INK
+}
 
 /** Colour and opacity of the style's panel, '#rrggbb' and 0–1; null for a style without panel. */
 export function panelColorOf(theme: OverlayTheme): { color: string; opacity: number } | null {

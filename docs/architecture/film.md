@@ -78,8 +78,8 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   receives `[]`, keys saved by « Garder ce cadrage ici » load unchanged);
   `speeds[]` `{ id, fromM, toM, factor (×0.25–×4) }` (sections of the first track, in meters, never overlapping,
   they may touch; `isValidSpeed`, empty by default, a film saved earlier receives `[]` through `withFilmDefaults`);
-  `texts[]` `{ id, startS, durationS, text, subtitle?, anchor, size, color?, font?, stopId? }` (placement of the overlay text widget;
-  own color and font, otherwise those of the overlay) and
+  `texts[]` `{ id, startS, durationS, text, subtitle?, anchor, size, color?, font?, animation?, stopId? }` (placement of the overlay text widget;
+  own color, font and animation, otherwise those of the overlay) and
   `media[]` `{ id, startS, durationS, kind: 'image' | 'video', src, layout: 'plein-ecran' | 'carte', anchor, size, kenBurns,
   caption?, inS?, outS?, muted?, sync?, stopId? }` (`stopId` on a text or a media item: the stop it is attached to, see
   "Attached to a stop"; `isValidFilm` only requires a non-empty string, `withFilmDefaults` loads an item attached to a
@@ -734,6 +734,17 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   the same function: the film shows exactly the preview. The preview canvas takes the 3D view's pixel ratio at most
   (`deviceBudget().maxPixelRatio`: 2; an iPhone's 3 would be 4× the pixels of its 3D view at 1.5, 2.25× those of the capped canvas).
   The export and the still draw at the size of the video and do not depend on it.
+- **Entrance and exit of the texts** (« Animation des textes », `overlay.textAnimation`): one choice for the opening title, the
+  closing card, the cards of the stages and of the days and the texts of the timeline; a text may have its own
+  (`FilmText.animation`). `textMotion(animation, progress)` (`overlay/draw.ts`, pure) gives the opacity, the shift and the share
+  uncovered, with the easings of the keyframes (`keyEase`); `titleCardMotion`, `endCardMotion` and `filmTextMotion` place it on
+  the film time (0.5 s in, 0.3 s out, a third of the block at most) and `withMotion` draws it, for the preview and the export
+  alike. « Fondu » keeps the lengths each kind always had: a file or a preset without the key gets it (`OVERLAY_ADDED`) and
+  stays the same to the pixel, while a new project starts on « Fondu et glissement ». The live widgets give way to a card by
+  `coverOf` (opacity × share uncovered). `motionState` puts the movement in the key by which the export repeats a held frame.
+  The preview blurs the film behind a panel with page elements that no canvas clip cuts: `Painter.uncovered` shortens them
+  during « Révélation ». Captions of full-screen photos fade with their photo, and the title on the sheet of « Journal de
+  bord » stays put.
 - **Styles** (`OVERLAY_STYLES`, `OVERLAY_THEMES`): `editorial`, `broadcast`, `app` and `neon` (« Néon nuit »: deep-blue glass,
   glowing edge in the accent, cyan until « Couleur du néon » changes it: `resolveOverlayTheme` recolours the edge and the glow with the accent) place the widgets at the user's anchors and only differ by colours, fonts and panels. Three styles
   have a structure of their own (`src/overlay/structures.ts`, `styleStructure`, a pure function of the frame like the rest):
@@ -859,6 +870,21 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   (`widgetOverrides`, `withWidgetOverrides`); `drawOverlay` draws this element with its own theme; validated by
   `isValidOverlay` (an invalid element rejects the overlay, like the rest). "Couleurs et polices" at the bottom of each
   element of the Habillage tab; "Comme le reste de l'habillage" (like the rest of the overlay) removes its changes.
+- **« Harmonie de couleurs »** (`HarmonyChoice` in `src/ui/OverlayPanel.tsx`, in every mode of the editor): eight rows in
+  `src/core/harmonies.ts` (line colours, halo, marker, then accent, text and background of the overlay). `applyHarmony`
+  (`src/project/harmony.ts`) writes them in one `transaction` over settings that exist: `Track.color`, `trackStyle.glowColor`,
+  the three marker colours, `overlay.overrides` and `overlay.labelColors` (passes, summits, points of interest, ends; water
+  stays blue). Fonts, opacity of the panel, the colours of one widget, text or marker key, and « Colorer selon » stay as they are.
+  - Not saved: `harmonyOf` finds it again from the colours, undefined (« Personnalisée ») once one of them was changed.
+  - Several tracks: the n-th track of the list takes the n-th line colour, then from the first again. A line colour is in one
+    harmony only, so `linesOf(track.color)` gives the palette that « Découper en étapes » and an import go on with;
+    `TRACK_COLORS` is the row « Origine ». Moving, removing or splitting tracks stays in the harmony.
+  - Light panels (« Application », « Journal de bord », `isLightStyle`): text and background swap, and the accent is its dark
+    version. `withStyleLayout` does it when the style changes. The title of « Tableau sportif », written on the accent, is in
+    ink on a light one, and the covered part of its profile, under the counters, is then drawn at 35 %.
+  - To add one: its id in `HarmonyId`, its row, `harmony.<id>` in `src/i18n/<language>/overlay.ts` (five languages).
+    `src/project/harmony.test.ts` checks the contrasts: text and accent 4.5:1 on the panel, lines 3:1 on rock and forest, their
+    dark edging 3:1 on snow and on a map.
 - **Ghost race ranking** (`settings.overlay.leaderboard`, off by default, anchorable, offered from two
   tracks, drawn only when the ghost race is on): `leaderboardRows(raceAt(race, progress), tracks)` (`data.ts`,
   pure) sorts the racers with `rankRacers` and gives rank (ties at the same point and the same gap: 1, 1, 3), name, color

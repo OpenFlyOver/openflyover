@@ -10,6 +10,7 @@
  */
 import { smoothstep } from '../core/math'
 import type { ClockJunction } from '../film/clock'
+import { keyEase } from '../flyover/cameraKeys'
 import { MISSING_COLOR } from '../flyover/trackColor'
 import type { TrackLegend } from '../flyover/trackColor'
 import { fillTemplate } from '../film/junctions'
@@ -34,6 +35,7 @@ import type {
   OverlayFontId,
   OverlayOverrides,
   OverlaySettings,
+  TextAnimation,
   WidgetOffset,
 } from './settings'
 import { CARD_FADE_OUT, CARD_FIGURES, COUNTER_IDS, BILAN_CARD_FIGURES, DEFAULT_TEXT_BACKING, END_CARD_FIGURES, SAFE_MARGIN, fitWindow } from './settings'
@@ -341,17 +343,6 @@ export function titleCardOpacityOf(time: OverlayTime, card: Pick<TitleCardSettin
 }
 
 /**
- * How much the live widgets give way to the opening card: its opacity, and all of it while a card that opens the film
- * (it starts within the opening shot) fades in, so no widget shows before the title and leaves when it comes.
- */
-export function titleCoverOf(time: OverlayTime, card: Pick<TitleCardSettings, 'end' | 'window'>): number {
-  const startS = card.window ? fitWindow(card.window, time.totalS).startS : 0
-  const endS = card.window ? fitWindow(card.window, time.totalS).endS : time.openingS + card.end * time.flightS
-  const peakS = startS + Math.min(CARD_FADE_IN * time.flightS, (endS - startS) / 4)
-  return startS <= time.openingS && time.timeS < Math.min(peakS, endS) ? 1 : titleCardOpacityOf(time, card)
-}
-
-/**
  * Opacity of the closing card: placed on the timeline (`window`) it fades in and out inside it (it stays to the last
  * frame when its window ends with the film); else as `endCardOpacity`, from `start` of the flight to the end.
  */
@@ -394,6 +385,98 @@ export function endSourcesOpacity(time: OverlayTime): number {
   return ramp(time.timeS - (time.totalS - tailS), Math.min(1, tailS / 2))
 }
 
+/** Where a text is in its entrance or its exit: `HIDDEN` or `SHOWN` at the ends. */
+export interface TextMotion {
+  opacity: number
+  /** how far below its place it is, 0 (in place) to 1 (`TEXT_SLIDE_U`) */
+  offsetY: number
+  /** share of its width uncovered, from the left */
+  reveal: number
+}
+export const HIDDEN: TextMotion = { opacity: 0, offsetY: 0, reveal: 1 }
+export const SHOWN: TextMotion = { opacity: 1, offsetY: 0, reveal: 1 }
+
+/** Entrance and exit of a text (seconds, at most a third of its time on screen each), and how far it slides (u). */
+export const TEXT_IN_S = 0.5
+export const TEXT_OUT_S = 0.3
+const TEXT_SLIDE_U = 2.4
+
+/**
+ * A text at `progress` (0–1) of its entrance, or of what is left of its exit: the exit is the entrance played backwards.
+ * The easings are those of the keyframes (`keyEase`). « Fondu » is not here: it keeps the lengths each kind of text always
+ * had, so an older film stays the same (`titleCardOpacityOf`, `endCardOpacityOf`, `filmTextOpacity`).
+ */
+export function textMotion(animation: Exclude<TextAnimation, 'fondu'>, progress: number): TextMotion {
+  switch (animation) {
+    case 'aucune':
+      return SHOWN
+    case 'fondu-glissement': {
+      const k = keyEase('arrivee-douce', progress)
+      return { ...SHOWN, opacity: k, offsetY: 1 - k }
+    }
+    case 'revelation':
+      return progress <= 0 ? HIDDEN : { ...SHOWN, reveal: keyEase('douce', progress) }
+  }
+}
+
+/** How much of the picture a text takes: the live widgets give way to a card by as much. */
+export const coverOf = (motion: TextMotion): number => motion.opacity * motion.reveal
+
+/** A text shown between two film times; `stays`: to the last frame, without an exit. */
+interface TextSpan {
+  startS: number
+  endS: number
+  stays?: boolean
+}
+
+function motionIn({ startS, endS, stays }: TextSpan, timeS: number, animation: Exclude<TextAnimation, 'fondu'>): TextMotion {
+  if (timeS < startS || (timeS >= endS && !stays)) return HIDDEN
+  const third = (endS - startS) / 3
+  const entrance = (timeS - startS) / Math.min(TEXT_IN_S, third)
+  const exit = stays ? 1 : (endS - timeS) / Math.min(TEXT_OUT_S, third)
+  return textMotion(animation, Math.min(entrance, exit))
+}
+
+const titleSpan = (time: OverlayTime, card: Pick<TitleCardSettings, 'end' | 'window'>): TextSpan =>
+  card.window ? fitWindow(card.window, time.totalS) : { startS: 0, endS: time.openingS + card.end * time.flightS }
+
+function endSpan(time: OverlayTime, card: Pick<EndCardSettings, 'start' | 'window'>): TextSpan {
+  const span = card.window ? fitWindow(card.window, time.totalS) : { startS: time.openingS + card.start * time.flightS, endS: time.totalS }
+  return { ...span, stays: span.endS >= time.totalS }
+}
+
+/** The opening card at film time `time`, in or out of its window. */
+export function titleCardMotion(time: OverlayTime, card: Pick<TitleCardSettings, 'end' | 'window'>, animation: TextAnimation): TextMotion {
+  if (animation === 'fondu') return { ...SHOWN, opacity: titleCardOpacityOf(time, card) }
+  return motionIn(titleSpan(time, card), time.timeS, animation)
+}
+
+/** The closing card at film time `time`, in or out of its window. */
+export function endCardMotion(time: OverlayTime, card: Pick<EndCardSettings, 'start' | 'window'>, animation: TextAnimation): TextMotion {
+  if (animation === 'fondu') return { ...SHOWN, opacity: endCardOpacityOf(time, card) }
+  return motionIn(endSpan(time, card), time.timeS, animation)
+}
+
+/** A text of the timeline, or the card of a stage or of a day, at film time `timeS`: its own animation, else the `common` one. */
+export function filmTextMotion(text: Pick<FilmText, 'startS' | 'durationS' | 'animation'>, timeS: number, common: TextAnimation): TextMotion {
+  const animation = text.animation ?? common
+  if (animation === 'fondu') return { ...SHOWN, opacity: filmTextOpacity(text, timeS) }
+  return motionIn({ startS: text.startS, endS: text.startS + text.durationS }, timeS, animation)
+}
+
+/** What tells two frames of a text apart: its opacity, and how far it is from its place while it moves. */
+export const motionState = ({ opacity, offsetY, reveal }: TextMotion): number[] => (offsetY > 0 || reveal < 1 ? [opacity, offsetY, reveal] : [opacity])
+
+/**
+ * How much the live widgets give way to the opening card: as much as it covers, and all of it while a card that opens the
+ * film (it starts within the opening shot) comes in, so no widget shows before the title and leaves when it comes.
+ */
+export function titleCoverOf(time: OverlayTime, card: Pick<TitleCardSettings, 'end' | 'window'>, animation: TextAnimation): number {
+  const { startS, endS } = titleSpan(time, card)
+  const inS = animation === 'fondu' ? Math.min(CARD_FADE_IN * time.flightS, (endS - startS) / 4) : Math.min(TEXT_IN_S, (endS - startS) / 3)
+  return startS <= time.openingS && time.timeS < Math.min(startS + inS, endS) ? 1 : coverOf(titleCardMotion(time, card, animation))
+}
+
 /**
  * Opacity of the opening or closing card at film time `time` (the larger one), each on its own switch (overlay on or
  * off). Pure function of the time and the settings: the live widgets give way to the cards.
@@ -431,13 +514,21 @@ export function overlayTimedState(
   })
   const dip = dipAlpha > 0 ? [dipAlpha] : []
   // the cards and the timeline texts show with the overlay off too
-  const title = settings.title.enabled ? titleCardOpacityOf(time, settings.title) : 0
-  const end = settings.end.enabled ? endCardOpacityOf(time, settings.end) : 0
+  const title = settings.title.enabled ? titleCardMotion(time, settings.title, settings.textAnimation) : HIDDEN
+  const end = settings.end.enabled ? endCardMotion(time, settings.end, settings.textAnimation) : HIDDEN
   // the rolling credits move while the card is on
-  const roll = end > 0 && creditLines(settings.end.credits).length > 0 ? [creditsRollProgress(time, settings.end.start, settings.end.window)] : []
+  const roll = end.opacity > 0 && creditLines(settings.end.credits).length > 0 ? [creditsRollProgress(time, settings.end.start, settings.end.window)] : []
   // the full credits fade in over the last seconds of the film, unless the roll of the closing card carries them
   const sources = settings.end.enabled && creditLines(settings.end.credits).length > 0 ? 0 : endSourcesOpacity(time)
-  return [title, end, ...(sources > 0 ? [sources] : []), ...roll, ...texts.map((text) => filmTextOpacity(text, time.timeS)), ...photos, ...dip]
+  return [
+    ...motionState(title),
+    ...motionState(end),
+    ...(sources > 0 ? [sources] : []),
+    ...roll,
+    ...texts.flatMap((text) => motionState(filmTextMotion(text, time.timeS, settings.textAnimation))),
+    ...photos,
+    ...dip,
+  ]
 }
 
 /**
@@ -749,6 +840,8 @@ export interface Painter {
   margin: number
   /** `OverlayExtras.frost` */
   frost?: FrostSink
+  /** right edge of what a text being uncovered shows (pixels of the canvas): no clip cuts the blurred elements of the page (`frost`) */
+  uncovered?: { right: number }
 }
 
 /** A glass panel in pixels of the canvas: where the film is blurred behind it, by `blur` pixels, as much as the panel shows (`opacity`). */
@@ -831,7 +924,8 @@ export function frost(p: Painter, x: number, y: number, w: number, h: number, ra
     blur: FROST_BLUR_U * p.u * m.a,
     opacity: ctx.globalAlpha,
   }
-  if (p.frost) p.frost(rect)
+  const uncoveredW = Math.max(0, (p.uncovered?.right ?? Infinity) - rect.x)
+  if (p.frost) p.frost({ ...rect, width: Math.min(rect.width, uncoveredW) })
   else blurBehind(ctx, rect)
 }
 
@@ -940,6 +1034,31 @@ const BACKING_OUTSET_Y = 2
 const BACKING_RADIUS = 1.8
 export const BACKING_FILL = 'rgba(16, 25, 31, 0.42)'
 
+/** Room kept round an uncovered text for its panel and its shadow, which go past its box (u). */
+const REVEAL_ROOM_U = 6
+
+/** `draw`, a text in `box`, as `motion` has it: its opacity, its shift, and only the part uncovered so far. */
+export function withMotion(p: Painter, { opacity, offsetY, reveal }: TextMotion, box: Rect, draw: () => void): void {
+  const { ctx, u, uncovered } = p
+  ctx.save()
+  ctx.globalAlpha *= opacity
+  if (offsetY > 0) ctx.translate(0, offsetY * TEXT_SLIDE_U * u)
+  if (reveal < 1) {
+    const room = REVEAL_ROOM_U * u
+    const right = box.x - BACKING_OUTSET_X * u + (box.w + 2 * BACKING_OUTSET_X * u) * reveal
+    ctx.beginPath()
+    ctx.rect(box.x - room, box.y - room, right - box.x + room, box.h + 2 * room)
+    ctx.clip()
+    if (uncovered) {
+      const m = ctx.getTransform()
+      uncovered.right = m.a * right + m.e
+    }
+  }
+  draw()
+  if (uncovered) uncovered.right = Infinity
+  ctx.restore()
+}
+
 /**
  * Background of a widget: the style's panel (with an accent bar on the `align` side when the style has one),
  * or, for the styles without panel, a light frame of frosted glass that keeps light text readable on snow
@@ -1033,6 +1152,8 @@ export interface Widget extends LayoutItem {
   /** what the preview can pick up and drag (`media:<id>`, `text:<id>`): apart from `id`, which would make the layout pass adapt it */
   hit?: string
   opacity: number
+  /** a text coming or going: its shift and what is uncovered of it, on top of `opacity` */
+  motion?: TextMotion
   draw(x: number, y: number): void
 }
 

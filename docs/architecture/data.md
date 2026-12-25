@@ -66,7 +66,7 @@ The format of the file (document fields, units, what each version introduced, th
   own, `withNightAndRecapOnTheirOwn`; version 7: the pauses of the removed « Ralentir aux temps forts » no longer make
   the automatic stops of the films saved before the timeline, `withoutHighlightPauses`; version 8: the free positions of
   the overlay in shares of the safe area instead of pixels, `withFreePositionsAsShares`).
-- Settings **history** outside the store: subscribed to `useAppStore`, each step keeps only the changed keys; changes to the
+- Settings **history** outside the store: subscribed to `useAppStore`, each step keeps only the changed keys; the colours of the tracks are recorded with them, by track id (`trackColors`); changes to the
   same keys less than 400 ms apart are merged (keyboard), a pointer slider drag = one step from press to release however
   slow it is (`beginGesture`, wired to every `input[type=range]` by `installSliderGestures`), a preset = one step, a timeline gesture = one step; settings changed
   together with the tracks (an import) are not recorded; nothing is recorded during "Un film par trace" (one film per track; `suspend`); opening a project clears the history. Shortcuts Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y (ignored in

@@ -593,7 +593,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <h3 class="sub">Split a long track into stages</h3>
   <ol class="steps">
     <li><div>Click "Outils de la trace…" (track tools) in the card of the track, then "Découper en étapes" (split into stages).</div></li>
-    <li><div>Choose where to cut: "À chaque jour" (each day), "Aux longues pauses" (long pauses, set "Pause d'au moins") or "À la main" (by hand: drag on the profile, then "Couper ici").</div></li>
+    <li><div>Choose the split: "Par jour" (each day), "Par pause" (by pause, set "Durée minimale d'une pause") or "Manuel" (manual: drag on the profile, then "Couper ici").</div></li>
     <li><div>Check the list of stages and their length (the top view shows each in its colour), then click "Appliquer".</div></li>
     <li><div>In the list of tracks, choose for each stage its colour (the dot) and its activity: swimmer, cyclist, runner…</div></li>
   </ol>
@@ -1155,7 +1155,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <thead><tr><th>To add</th><th>How</th></tr></thead>
         <tbody>
           <tr><td>A stop</td><td>The "+" of the "Plans" track, or <kbd>S</kbd>, at the marker.</td></tr>
-          <tr><td>A text</td><td>The "+" of the "Textes" track, or <kbd>T</kbd>, at the playhead. "Couleur et police" gives it its own.</td></tr>
+          <tr><td>A text</td><td>The "+" of the "Textes" track, or <kbd>T</kbd>, at the playhead. "Style du texte" gives it its own.</td></tr>
           <tr><td>A photo, a video</td><td>The "+" of the "Médias" track, or a drop on the timeline.</td></tr>
           <tr><td>A music</td><td>The "+" of the "Musique" track, or a drop of the file.</td></tr>
           <tr><td>A speed section</td><td>The "+" of the "Vitesse" track, or right click on the track › "Accélérer / ralentir ici".</td></tr>
@@ -1332,14 +1332,16 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>The last three styles place the elements themselves. You can move them afterwards.</li>
     <li>Each style also applies to the poster, with its own layout.</li>
+    <li>"Animation des textes" (text animation) sets how the titles, the cards and the texts come in and go out: "Aucune" (none), "Fondu" (fade), "Fondu et glissement" (fade and slide) or "Révélation" (reveal). For a single text, click its block.</li>
   </ul>
   <h3 class="sub">Overlay options</h3>
   <details class="fold">
-    <summary>Show the details (7 rows)</summary>
+    <summary>Show the details (8 rows)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Element</th><th>Settings</th></tr></thead>
         <tbody>
+          <tr><td>"Harmonie de couleurs" (colour harmony)</td><td>Eight sets of matching colours for the track, its glow, the marker, the labels and the overlay. With several tracks or stages, each takes one colour of the harmony, in the order of the list. "Origine" gives back the colours of the style. "Personnalisée" (custom) shows as soon as one of these colours is changed.</td></tr>
           <tr><td>"Compteurs" (counters)</td><td>Distance, elevation, ascent, slope, elapsed time, clock time, speed, pace in min/km, heart rate, power, temperature. The side-by-side ranking is set here.</td></tr>
           <tr><td>Profile, minimap</td><td>The position dot of each has its colour, that of the marker by default.</td></tr>
           <tr><td>Logo</td><td>"Ajouter un logo": up to four. "Opacité" in its "Style" tab. "Supprimer ce logo".</td></tr>
@@ -1884,7 +1886,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td>Météo, Lumière</td><td>Weather of the outing, clouds, snow, sun, days and nights, colours.</td><td>Rain and haze, atmosphere, cloud shadows, night brightness.</td></tr>
         <tr><td>Survol</td><td>Automatic film, motion, height, duration, distance, tilt, transitions.</td><td>Aim, lead, smoothings.</td></tr>
         <tr><td>Objectif</td><td>Hidden.</td><td>The lens effects.</td></tr>
-        <tr><td>Habillage</td><td>Style, titles, counters, profile, minimap, weather, logo, text.</td><td>Forced colours and fonts, credits.</td></tr>
+        <tr><td>Habillage</td><td>Style, colour harmony, titles, counters, profile, minimap, weather, logo, text.</td><td>Forced colours and fonts, credits.</td></tr>
         <tr><td>Timeline</td><td>Texts, media, music, shots, speed, play area.</td><td>Stages, keyframe tracks, marker.</td></tr>
         <tr><td>Export</td><td>Platforms, format, resolution, frames per second, quality, several formats, poster.</td><td>Encoding, PNG sequence, overlay alone, direct writing.</td></tr>
       </tbody>

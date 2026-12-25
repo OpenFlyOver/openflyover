@@ -7,7 +7,10 @@
  * Pure module (no DOM, no React).
  */
 import { isHexColor, isRecord } from '../core/guards'
+import { HARMONIES } from '../core/harmonies'
+import type { Harmony } from '../core/harmonies'
 import { t } from '../i18n'
+import { isLightStyle } from './themes'
 
 export const OVERLAY_STYLES = ['editorial', 'broadcast', 'app', 'neon', 'cinema', 'journal', 'tableau'] as const
 export type OverlayStyleId = (typeof OVERLAY_STYLES)[number]
@@ -79,6 +82,28 @@ export const CINEMA_EDGES_LABELS: Record<CinemaEdges, string> = {
 /** The edges « Cinéma » draws in a frame of this shape: the user's choice, else the fade when it is taller than wide, the bars otherwise. */
 export function cinemaEdgesOf(overlay: Pick<OverlaySettings, 'cinemaEdges'>, width: number, height: number): CinemaEdges {
   return overlay.cinemaEdges ?? (height > width ? 'fade' : 'bars')
+}
+
+/**
+ * How a text of the film comes and goes (`textMotion` in draw.ts). 'fondu' is the only one a film had before the choice
+ * existed: what a saved project without it gets (`OVERLAY_ADDED`).
+ */
+export const TEXT_ANIMATIONS = ['aucune', 'fondu', 'fondu-glissement', 'revelation'] as const
+export type TextAnimation = (typeof TEXT_ANIMATIONS)[number]
+
+export const TEXT_ANIMATION_LABELS: Record<TextAnimation, string> = {
+  get aucune() {
+    return t('overlay.textAnimation.aucune')
+  },
+  get fondu() {
+    return t('overlay.textAnimation.fondu')
+  },
+  get 'fondu-glissement'() {
+    return t('overlay.textAnimation.fondu-glissement')
+  },
+  get revelation() {
+    return t('overlay.textAnimation.revelation')
+  },
 }
 
 /** Kinds of 3D label, each with its own colour (the stripe, the dot and the pin of the label; same ids as `LandmarkKind`). */
@@ -433,6 +458,8 @@ export interface OverlaySettings {
   /** ghost race: tracks ranked at the marker, with their gap to the first (2+ tracks, race on) */
   leaderboard: Sized
   credits: CreditsSettings
+  /** how the titles, the cards and the texts of the timeline come and go; a text may have its own (`FilmText.animation`) */
+  textAnimation: TextAnimation
   /** colours and fonts changed on top of the style; absent = the style as designed */
   overrides?: OverlayOverrides
   /** colour of the 3D labels by kind, on top of the style's; a missing kind keeps the style's */
@@ -474,6 +501,7 @@ export const DEFAULT_OVERLAY: OverlaySettings = {
   minimap: { enabled: false, anchor: 'bottom-right', size: 1, northArrow: true },
   leaderboard: { enabled: false, anchor: 'middle-right', size: 1 },
   credits: { mode: 'short', position: 'bottom-right' },
+  textAnimation: 'fondu-glissement',
 }
 
 /** Widgets a style places: its anchors and sizes are applied when the style is chosen (`withStyleLayout`). */
@@ -546,15 +574,17 @@ const FREE_LAYOUT: StyleLayout = {
  */
 export function withStyleLayout(overlay: OverlaySettings, style: OverlayStyleId): OverlaySettings {
   if (overlay.style === style) return overlay
+  // a harmony has its colours for a light and for a dark panel: those of the new style
+  const harmony = HARMONIES.find((h) => wearsHarmony(overlay, h))
+  const styled = harmony ? withHarmony({ ...overlay, style }, harmony) : { ...overlay, style }
   const layout = STYLE_LAYOUTS[style] ?? (STYLE_LAYOUTS[overlay.style] ? FREE_LAYOUT : undefined)
-  if (!layout) return { ...overlay, style }
+  if (!layout) return styled
   const place = <K extends LaidOutWidget>(key: K): OverlaySettings[K] => {
     const { free: _free, ...rest } = overlay[key]
     return { ...rest, ...layout[key] } as OverlaySettings[K]
   }
   return {
-    ...overlay,
-    style,
+    ...styled,
     title: place('title'),
     end: place('end'),
     counters: place('counters'),
@@ -570,8 +600,13 @@ export function inStyleSlot(overlay: OverlaySettings, key: LaidOutWidget): boole
   return layout !== undefined && !overlay[key].free && layout.slots[key].includes(overlay[key].anchor)
 }
 
-/** Widgets added after the first saved format: missing from older projects and presets. */
-const OVERLAY_ADDED_KEYS: readonly (keyof OverlaySettings)[] = ['minimap', 'credits', 'leaderboard']
+/** What older projects and presets, saved without them, get: the widgets added since, and the texts as they were drawn then. */
+const OVERLAY_ADDED: Partial<OverlaySettings> = {
+  minimap: DEFAULT_OVERLAY.minimap,
+  credits: DEFAULT_OVERLAY.credits,
+  leaderboard: DEFAULT_OVERLAY.leaderboard,
+  textAnimation: 'fondu',
+}
 
 /**
  * Raw overlay settings of an older project or preset with the widgets (and the logo opacity) added since filled in
@@ -582,8 +617,7 @@ const OVERLAY_ADDED_KEYS: readonly (keyof OverlaySettings)[] = ['minimap', 'cred
 export function withOverlayDefaults(saved: unknown): unknown {
   const raw = withFreePositions(saved, { width: 1920, height: 1080 })
   if (!isRecord(raw)) return raw
-  const missing = OVERLAY_ADDED_KEYS.filter((key) => !(key in raw))
-  const filled = missing.length === 0 ? raw : { ...Object.fromEntries(missing.map((key) => [key, DEFAULT_OVERLAY[key]])), ...raw }
+  const filled = Object.keys(OVERLAY_ADDED).every((key) => key in raw) ? raw : { ...OVERLAY_ADDED, ...raw }
   // the credits switch of before: on gave the short form, off the closing lines only
   const credits = raw.credits
   const withCredits =
@@ -615,6 +649,25 @@ export function mergeOverrides(overrides: OverlayOverrides | undefined, patch: O
   const merged = patch === null ? {} : { ...overrides, ...patch }
   const kept: OverlayOverrides = Object.fromEntries(Object.entries(merged).filter(([, v]) => v !== undefined))
   return Object.keys(kept).length > 0 ? kept : undefined
+}
+
+/** The labels in the accent of a harmony; the others keep the style's, blue for water, neutral for places. */
+const HARMONY_LABEL_KINDS = ['pass', 'peak', 'poi', 'endpoint'] as const satisfies readonly LabelKind[]
+
+/** `overlay` in the colours of `harmony` (« Origine »: those of the style); its fonts, the opacity of its panel and the colours of a single widget stay. */
+export function withHarmony(overlay: OverlaySettings, harmony: Harmony): OverlaySettings {
+  const { labelColors: _labelColors, ...rest } = overlay
+  if (!harmony.overlay) return withOverrides(rest, { accent: undefined, text: undefined, panel: undefined })
+  const { accent, accentOnLight, text, background } = harmony.overlay
+  const colors = isLightStyle(overlay.style) ? { accent: accentOnLight, text: background, panel: text } : { accent, text, panel: background }
+  return { ...withOverrides(rest, colors), labelColors: Object.fromEntries(HARMONY_LABEL_KINDS.map((kind) => [kind, colors.accent])) }
+}
+
+/** Does `overlay` have the colours `withHarmony` gives it? */
+export function wearsHarmony(overlay: OverlaySettings, harmony: Harmony): boolean {
+  const colors = ({ overrides, labelColors }: OverlaySettings) =>
+    [overrides?.accent, overrides?.text, overrides?.panel, ...LABEL_KINDS.map((kind) => labelColors?.[kind])].join().toUpperCase()
+  return colors(overlay) === colors(withHarmony(overlay, harmony))
 }
 
 /** Widgets whose colours and fonts can differ from the rest of the overlay (the logo is an image). */
@@ -728,6 +781,8 @@ export function isValidOffset(o: unknown): boolean {
   return isRecord(o) && Object.keys(o).length === 2 && isOffsetValue(o.x) && isOffsetValue(o.y)
 }
 
+export const isTextAnimation = (v: unknown): v is TextAnimation => (TEXT_ANIMATIONS as readonly unknown[]).includes(v)
+
 const isLogoImage = (image: string) => image === '' || /^data:image\/(png|jpeg|webp);base64,/.test(image)
 
 const validExtras = (c: CardExtras) =>
@@ -781,6 +836,7 @@ export function isValidOverlay(o: OverlaySettings): boolean {
     (CREDITS_MODES as readonly string[]).includes(o.credits.mode) &&
     isValidOverrides(o.overrides) &&
     isValidLabelColors(o.labelColors) &&
+    isTextAnimation(o.textAnimation) &&
     (o.cinemaEdges === undefined || (CINEMA_EDGES as readonly unknown[]).includes(o.cinemaEdges)) &&
     STYLED_WIDGETS.every((key) => isValidOverrides(o[key].overrides)) &&
     PLACED_WIDGETS.every((key) => key === 'logo' || isValidOffset(o[key].free))

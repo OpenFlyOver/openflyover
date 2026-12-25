@@ -8,8 +8,9 @@
  * `useAppStore`. (`resetSettings`, which puts a group of settings back to their defaults as one step, is in
  * `scene/usePacing.ts`: it needs the pacing of the film.)
  */
+import type { Track } from '../core/types'
 import { useAppStore } from '../state/store'
-import type { Settings } from '../state/store'
+import type { AppState, Settings } from '../state/store'
 import { applySettings } from './apply'
 
 /** Changes of the same keys closer than this (ms) form a single undo step. */
@@ -188,19 +189,40 @@ export function createHistory<T extends object>(options: HistoryOptions<T>): His
   }
 }
 
+/** What the app's history records: the settings, and the colours of the tracks by id (chosen like a setting, kept in the tracks). */
+type Recorded = Settings & { trackColors: Record<string, string> }
+
+/** The colours of a list of tracks, the same object for the same list: the history compares by identity. */
+const colorsByList = new WeakMap<readonly Track[], Record<string, string>>()
+function trackColorsOf(tracks: readonly Track[]): Record<string, string> {
+  let colors = colorsByList.get(tracks)
+  if (!colors) colorsByList.set(tracks, (colors = Object.fromEntries(tracks.map((track) => [track.id, track.color]))))
+  return colors
+}
+
+const recorded = ({ settings, tracks }: Pick<AppState, 'settings' | 'tracks'>): Recorded => ({ ...settings, trackColors: trackColorsOf(tracks) })
+
+/** Same tracks at the same places, whatever their colours. */
+const sameTracks = (a: readonly Track[], b: readonly Track[]) =>
+  a.length === b.length && a.every((track, i) => track.id === b[i].id && track.segments === b[i].segments)
+
 let appHistory: History | null = null
 
 /** The settings history of the app store (created on first use, lives as long as the page). */
 export function getSettingsHistory(): History {
-  appHistory ??= createHistory<Settings>({
-    get: () => useAppStore.getState().settings,
-    apply: applySettings,
+  appHistory ??= createHistory<Recorded>({
+    get: () => recorded(useAppStore.getState()),
+    apply({ trackColors, ...settings }) {
+      applySettings(settings)
+      useAppStore.getState().setTrackColors(trackColors)
+    },
     subscribe: (listener) =>
       useAppStore.subscribe((state, previous) => {
-        // settings changed together with the tracks are a side effect of the import, not a step
-        if (state.settings !== previous.settings && state.tracks === previous.tracks) {
-          listener(state.settings, previous.settings)
-        }
+        const recoloured = state.tracks !== previous.tracks
+        if (!recoloured && state.settings === previous.settings) return
+        // other tracks, and the settings changed together with them, are a side effect of the import, not a step
+        if (recoloured && !sameTracks(state.tracks, previous.tracks)) return
+        listener(recorded(state), recorded(previous))
       }),
   })
   return appHistory
