@@ -30,6 +30,9 @@ export function NightSettings() {
   const clock = useFilmClock()
   const sequence = useFilmSequence() !== null
   const nights = film.nights
+  const lights = useAppStore((s) => s.settings.nightLights)
+  const atmosphere = useAppStore((s) => s.settings.atmosphere)
+  const setSetting = useAppStore((s) => s.setSetting)
   const days = useMemo(() => (track ? trackDays(trackPathOf(track), track.utcOffsetMin) : []), [track])
   const cards = film.dayCards ?? DEFAULT_DAY_CARDS
   const hasLegacy = film.texts.some(isDayCard)
@@ -47,7 +50,11 @@ export function NightSettings() {
     shown === 0 ? (all.length > 0 ? '' : tr('light.nights.none')) : tr('light.nights.hint', { count: shown, pause: formatSecondsShort(nightPauseS(nights)) })
 
   return (
-    <PanelSection title={tr('light.nights.title')} summary={nights.enabled ? tr('common.on') : tr('common.off')} paths={['film.nights', 'film.dayCards']}>
+    <PanelSection
+      title={tr('light.nights.title')}
+      summary={nights.enabled ? tr('common.on') : tr('common.off')}
+      paths={['nightLights', 'film.nights', 'film.dayCards']}
+    >
       <Switch id={`${id}-nights`} checked={nights.enabled} aria-describedby={`${id}-nights-hint`} onChange={(on) => setNights({ enabled: on })}>
         {tr('light.nights.show')}
       </Switch>
@@ -99,8 +106,23 @@ export function NightSettings() {
           </SettingRow>
         ))}
 
+      <div className="field">
+        <Switch
+          id={`${id}-lights`}
+          checked={lights}
+          disabled={!atmosphere}
+          aria-describedby={`${id}-lights-hint`}
+          onChange={(on) => setSetting('nightLights', on)}
+        >
+          {tr('light.nights.lights')}
+        </Switch>
+        <p id={`${id}-lights-hint`} className="type-hint">
+          {tr('light.nights.lightsHint')}
+        </p>
+      </div>
+
       {!sequence && (
-        <fieldset className="field min-w-0" disabled={days.length < 2}>
+        <fieldset className="field mt-3 min-w-0" disabled={days.length < 2}>
           <legend className="type-label mb-1">{tr('light.days.legend')}</legend>
           <Switch
             id={`${id}-cards`}

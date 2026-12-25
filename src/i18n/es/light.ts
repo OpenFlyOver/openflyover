@@ -36,6 +36,8 @@ const messages: Messages['light'] = {
   'nights.restore': 'Volver todo a automático',
   'nights.instant': 'La noche pasa en un instante entre dos días.',
   'nights.show': 'Mostrar las noches',
+  'nights.lights': 'Luces de noche',
+  'nights.lightsHint': 'Pueblos iluminados al anochecer y de noche.',
   'days.legend': 'Tarjetas de día',
   'days.enable': 'Una tarjeta al inicio de cada día',
   'days.single': 'Para un track grabado en varios días.',

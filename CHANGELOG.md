@@ -5,6 +5,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **Lights at night**: at dusk and at night, the villages within 3 km of the track light up. Saved projects get them too;
+  « Lumières la nuit », in « Jours et nuits », turns them off. Days are unchanged.
 - **Snow shows the relief**: by day the snow is white, no longer a flat pale pink, and its slopes are shaded by the sun, as
   are the glaciers and the frozen lakes. A low sun and the night keep their colours. Saved projects with snow get it too.
 - **« Harmonie de couleurs »**, under the style of « Habillage »: eight sets of colours that go together, for the track, its halo,

@@ -110,6 +110,7 @@ describe('engine options from settings', () => {
     sunFromTrack: true,
     exposureEv: 0,
     nightLightEv: 0,
+    nightLights: true,
     grading: DEFAULT_GRADING,
     lens: DEFAULT_LENS,
     trackColorBy: 'none' as const,

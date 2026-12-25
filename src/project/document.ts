@@ -335,6 +335,7 @@ const SETTING_SECTIONS: Partial<Record<keyof Settings, MessageKey>> = {
   sunFromTrack: 'shell.tab.lumiere',
   exposureEv: 'shell.tab.lumiere',
   nightLightEv: 'shell.tab.lumiere',
+  nightLights: 'shell.tab.lumiere',
   grading: 'shell.tab.lumiere',
   lens: 'shell.tab.objectif',
   camera: 'shell.tab.survol',
