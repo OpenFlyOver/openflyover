@@ -28,6 +28,7 @@ import {
   pullMarkerForward,
   racerMarkerColors,
   releaseMarkerTexture,
+  setMarkerOpacity,
   trackDirection,
 } from './markerSprite'
 import { FIGURE_TURN_S, figureStride } from './markerSettings'
@@ -138,7 +139,7 @@ export function RaceMarkers() {
       }
       placeMarker(marker, position, camera, look, racerMarkerColors(track.color), heading?.facing ?? 1, gain, timeS, heading?.lean)
       pullMarkerForward(marker, camera)
-      marker.material.opacity = markerOpacity
+      setMarkerOpacity(marker, markerOpacity)
       marker.visible = true
     }
   })
@@ -150,6 +151,10 @@ export function RaceMarkers() {
         // over the terrain, under the lead marker (renderOrder 2)
         <sprite key={track.id} name={`race-marker-${track.id}`} visible={false} renderOrder={1.5} ref={markerRefs[i]}>
           <spriteMaterial depthWrite={false} />
+          {/* its shadow on the ground (`placeMarker`) */}
+          <sprite name="marker-shadow" renderOrder={1.4}>
+            <spriteMaterial depthWrite={false} />
+          </sprite>
         </sprite>
       ))}
     </group>

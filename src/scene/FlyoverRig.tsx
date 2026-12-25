@@ -13,7 +13,7 @@
  */
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Color, Vector3, type Group, type Sprite, type SpriteMaterial } from 'three'
+import { Color, Vector3, type Group, type Sprite } from 'three'
 import { markerAt, markerFadeM } from '../film/markerKeys'
 import { pinsMoveWithTime } from '../film/photoPins'
 import { useMediaStore } from '../film/media'
@@ -42,6 +42,7 @@ import {
   MODEL_BALLS,
   MODEL_REST_PHASE,
   markerRadius,
+  setMarkerOpacity,
   setMarkerReferenceDistance,
   setMarkerViewportHeight,
   pullMarkerForward,
@@ -305,11 +306,11 @@ export function FlyoverRig() {
     const past = figure && off < 1 ? filmViewAt(path, clock, clock.progressAtTime(Math.max(0, pastS)), Math.max(0, pastS), frame, engine, aspect, follow) : null
     showPastView(pastS, past)
     const distanceAt = (t: number) => clock.progressAtTime(Math.max(0, t)) * path.lengthM
-    const draw = (sprite: Sprite, look: MarkerSettings, weight: number) => {
+    const draw = (sprite: Sprite, look: MarkerSettings, weight: number): number => {
       const heading = look.kind === 'figurine' ? figureHeading(path, distanceAt, timeS, view.marker, frame, camera, past, settings.exaggeration) : null
       const colors = leadMarkerColors(look, under?.color ?? '#FFFFFF')
       const shown = markerLook(look, under, true, markerImages.get(look.image) ?? null)
-      placeMarker(
+      const heightBalls = placeMarker(
         sprite,
         view.marker,
         camera,
@@ -322,7 +323,8 @@ export function FlyoverRig() {
         shown.animated ? figureMotion(clock, timeS) : undefined,
       )
       pullMarkerForward(sprite, camera)
-      ;(sprite.material as SpriteMaterial).opacity = weight * markerOpacity
+      setMarkerOpacity(sprite, weight * markerOpacity)
+      return heightBalls
     }
     // a change of look: the new one fades in over the old, which stays opaque until it is settled
     leaving.visible = blend.mix < 1 && markerOpacity > 0
@@ -369,12 +371,12 @@ export function FlyoverRig() {
     }
     // the sprite stays hidden while the model stands in for it
     marker.visible = !modelShown && markerOpacity > 0
-    if (marker.visible) draw(marker, blend.to, blend.mix)
-    // where the panel of « Donnée au-dessus du marqueur » stands: above a 3D model, above the stick, or above the ball
+    const drawnBalls = marker.visible ? draw(marker, blend.to, blend.mix) : 1
+    // where the panel of « Donnée au-dessus du marqueur » stands: above a 3D model, or above the ball or the badge
     leadMarkerAnchor.shown = markerOpacity > 0
     leadMarkerAnchor.position.copy(view.marker)
     leadMarkerAnchor.radius = markerRadius(camera, view.marker, blend.to.size)
-    leadMarkerAnchor.heightBalls = modelShown ? MODEL_BALLS : blend.to.stick ? 2.6 : 1
+    leadMarkerAnchor.heightBalls = modelShown ? MODEL_BALLS : drawnBalls
   })
 
   // unlit and drawn over the terrain (cut by the relief in front of it): readable on the track colour and on dark forest alike
@@ -383,9 +385,17 @@ export function FlyoverRig() {
       <group ref={modelGroupRef} name="flyover-marker-model" />
       <sprite ref={fadeRef} name="flyover-marker-from" visible={false} renderOrder={2}>
         <spriteMaterial depthWrite={false} />
+        {/* its shadow on the ground (`placeMarker`) */}
+        <sprite name="marker-shadow" renderOrder={1.9}>
+          <spriteMaterial depthWrite={false} />
+        </sprite>
       </sprite>
       <sprite ref={markerRef} name="flyover-marker" visible={false} renderOrder={2}>
         <spriteMaterial depthWrite={false} />
+        {/* its shadow on the ground (`placeMarker`) */}
+        <sprite name="marker-shadow" renderOrder={1.9}>
+          <spriteMaterial depthWrite={false} />
+        </sprite>
       </sprite>
     </>
   )

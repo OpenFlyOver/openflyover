@@ -17,7 +17,17 @@ import { CAMERA_FOV_DEG } from '../flyover/cameraSettings'
 import { samplePath } from '../flyover/path'
 import type { TrackPath } from '../flyover/path'
 import type { ClearanceAt } from './labelModel'
-import { BADGE_INK, BALL_STYLE_SCALE, drawMarker, loadMarkerImage, markerLabelFont, markerLayout, PIN_HEIGHT, PX_PER_BALL } from './markerBadge'
+import {
+  BADGE_INK,
+  BALL_STYLE_SCALE,
+  drawMarker,
+  drawMarkerShadow,
+  loadMarkerImage,
+  markerLabelFont,
+  markerLayout,
+  PIN_HEIGHT,
+  PX_PER_BALL,
+} from './markerBadge'
 import type { Badge, MarkerDrawing, MarkerLayout } from './markerBadge'
 import { FIGURE_TURN_S, figureOfActivity, MARKER_LABEL_MAX_CHARS, pulsePhase } from './markerSettings'
 import type { MarkerFigure, MarkerSettings } from './markerSettings'
@@ -521,7 +531,7 @@ export function markerRadius(camera: Camera, position: Vector3, size: number): n
 
 /**
  * Where the lead marker stands this frame, set by FlyoverRig for MarkerValue: its point (scene), the radius of its ball,
- * and how high its drawing reaches above the point (ball diameters). `shown` is false when no marker is drawn.
+ * and how high its drawing reaches above the point (ball diameters, from `placeMarker`). `shown` is false when no marker is drawn.
  */
 export const leadMarkerAnchor = { position: new Vector3(), radius: 1, heightBalls: 1, shown: false }
 
@@ -552,6 +562,34 @@ export function trackDirection(path: TrackPath, distanceM: number, at: Vector3, 
   return target.sub(modelBehind).normalize()
 }
 
+/** Least flattening of the shadow (height over width): seen from the height of the ground it stays a thin ellipse. */
+const SHADOW_MIN_FLATTENING = 0.2
+let shadowTexture: CanvasTexture | null = null
+
+/**
+ * The shadow of a marker is the first child of its sprite: it follows its place, its depth and its visibility, and keeps
+ * still on the ground while a figure bounces. `flattening`: the sine of the camera's height above the horizon.
+ */
+function placeShadow(sprite: Sprite, layout: MarkerLayout, flattening: number): void {
+  const shadow = sprite.children[0] as Sprite | undefined
+  if (!shadow) return
+  shadowTexture ??= new CanvasTexture(drawMarkerShadow())
+  if (shadow.material.map !== shadowTexture) {
+    shadow.material.map = shadowTexture
+    shadow.material.needsUpdate = true
+  }
+  // in shares of the marker's own size, which scales its child
+  const width = 2 * layout.shadowRadius
+  shadow.scale.set(width / layout.width, (width * Math.max(SHADOW_MIN_FLATTENING, flattening)) / layout.height, 1)
+}
+
+/** Opacity (0..1) of a marker and of its shadow. */
+export function setMarkerOpacity(sprite: Sprite, opacity: number): void {
+  sprite.material.opacity = opacity
+  const shadow = sprite.children[0] as Sprite | undefined
+  if (shadow) shadow.material.opacity = opacity
+}
+
 const litScratch = new Color()
 
 /** `hex` as the flat colour of a 3D model: divided by the exposure (`gain`) and tinted by the light of the scene, like the sprites. */
@@ -563,7 +601,9 @@ export function litColor(hex: string, gain: number, target = new Color()): Color
 /**
  * Put `sprite` at `position` with the texture of `look` at film time `timeS`, at the size of `markerRadius` times
  * `marker.size`, its colours divided by the exposure (`gain`) like the track lines and tinted by the light of the scene.
- * The track point is the anchor of the texture: the centre of the badge, the tip of a pin or the foot of the stick.
+ * The marker stands on the track point: seen from the side its lowest point is there (the edge of a ball, the feet of a
+ * figure, the tip of a pin, the foot of the stick), seen from above its centre is. Its shadow lies there (`placeShadow`).
+ * Returns how high its drawing reaches above the point (ball diameters).
  * `facing` and `lean` come from `figureHeading`, `motion` (the bounce and sway of a walking figure, `figureMotion`) from the rig.
  */
 export function placeMarker(
@@ -577,7 +617,7 @@ export function placeMarker(
   timeS = 0,
   lean = 0,
   motion = NO_MOTION,
-): void {
+): number {
   const badge = markerBadge(look, colors, facing, timeS)
   if (!badge.pulsing) releaseMarkerTexture(sprite)
   const { texture, layout } = badge.pulsing ? ownTexture(sprite, badge) : badgeTexture(badge)
@@ -586,10 +626,15 @@ export function placeMarker(
   // a stick it only sways
   const bounce = look.animated ? motion : NO_MOTION
   const lift = look.marker.stick ? 0 : bounce.lift * layout.side
-  sprite.center.set(0.5, 1 - (layout.anchorY + lift) / layout.height)
+  // sine of the camera's height above the horizon of the point: 1 right above it
+  const above = Math.min(1, Math.max(0, (camera.position.y - position.y) / Math.max(1e-6, camera.position.distanceTo(position))))
   // a figure alone (no stick, no label drawn with it) also leans with the slope of the track on screen (`lean`)
   const slope = look.marker.kind === 'figurine' && !look.marker.stick && look.label === '' ? lean : 0
   material.rotation = facing * (slope - bounce.tilt)
+  // from its centre down to the ground: a figure alone leans about its feet, a disc turns in place above the point
+  const down = (layout.groundY - layout.anchorY) * Math.sqrt(1 - above * above)
+  const turn = look.marker.shape === 'contour' ? 0 : material.rotation
+  sprite.center.set(0.5 - (down * Math.sin(turn)) / layout.width, 1 - (layout.anchorY + down * Math.cos(turn) + lift) / layout.height)
   if (material.map !== texture) material.map = texture
   material.color.setRGB(gain * markerLight.r, gain * markerLight.g, gain * markerLight.b)
   const radius = markerRadius(camera, position, look.marker.size)
@@ -597,6 +642,8 @@ export function placeMarker(
   const pixel = (2 * radius) / PX_PER_BALL
   sprite.position.copy(position)
   sprite.scale.set(layout.width * pixel, layout.height * pixel, 1)
+  placeShadow(sprite, layout, above)
+  return (layout.anchorY + down) / PX_PER_BALL
 }
 
 const clearanceProbe = new Vector3()

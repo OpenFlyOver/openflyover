@@ -459,9 +459,10 @@ function createFixedView({ request, deps, three, path, width, height }: RunEnv) 
     overview,
     framing,
     place: placeFixedView,
-    hideMarker: () => marker?.layers.set(HIDDEN_LAYER),
+    // its shadow too: a child has its own layers
+    hideMarker: () => marker?.traverse((part) => part.layers.set(HIDDEN_LAYER)),
     restore: (camera: Camera) => {
-      if (marker && markerLayers !== undefined) marker.layers.mask = markerLayers
+      if (markerLayers !== undefined) marker?.traverse((part) => (part.layers.mask = markerLayers))
       if (savedView) {
         camera.position.copy(savedView.position)
         camera.quaternion.copy(savedView.quaternion)

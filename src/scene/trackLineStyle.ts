@@ -21,6 +21,7 @@ import {
   InterleavedBufferAttribute,
   MaxEquation,
   MeshBasicMaterial,
+  MinEquation,
   ShaderMaterial,
   Vector2,
 } from 'three'
@@ -45,6 +46,17 @@ export const TRACK_GLOW_MAX_STRENGTH = 0.8
 export const COMET_WIDTH_SHARE = 12
 /** Strength of the comet at « Intensité » 100 %: above the track glow's, a comet must stand out from the line it follows. */
 export const COMET_MAX_STRENGTH = 1.5
+/** Reach of the dark edging beyond the line on each side, in pixels of a 1080-pixel frame; it is dark at the line and gone at its end. */
+export const CASING_PX = 3
+/** The edging is the line's colour darkened: the share of the (linear) colour kept. */
+export const CASING_SHADE = 0.12
+/**
+ * A line is as deep as its middle, while the ground it covers on its lower side is nearer: on a slope seen at a low angle the
+ * relief ate that side of the line and of its edging. Its depth is brought nearer by this share of the distance, at most
+ * DEPTH_PULL_MAX_M (under the pull of the markers, which stay over the line). A fold of the relief still hides the line.
+ */
+const DEPTH_PULL_SHARE = 0.005
+const DEPTH_PULL_MAX_M = 100
 
 // ---------------------------------------------------------------------------
 // Glow
@@ -86,6 +98,31 @@ export function createGlowMaterial(color: Color, width: number, height: number):
   return material
 }
 
+/**
+ * The edging: the dark tone up to `casingInner` (the edge of the line, as in the glow), then lighter and lighter, past any
+ * snow at the end. With MIN blending it only darkens what is lighter than it: a smooth ramp instead of a band a fraction of
+ * a pixel wide, which the scene (drawn without multisampling) would show here and not there. Overlapping pieces do not add
+ * up, and dark ground stays as it is.
+ */
+const CASING_OUTPUT = `
+  float casingR = abs( vUv.y ) > 1.0 ? length( vec2( vUv.x, abs( vUv.y ) - 1.0 ) ) : abs( vUv.x );
+  float casingX = clamp( ( casingR - casingInner ) / max( 1.0 - casingInner, 1e-3 ), 0.0, 1.0 );
+  gl_FragColor = vec4( diffuseColor.rgb + casingWhite * casingX * casingX / max( 1.0 - casingX, 1e-3 ), 1.0 );
+`
+
+/** Material of the dark edging of a track line, drawn after the terrain and before the line, which covers its middle. */
+export function createCasingMaterial(color: Color, width: number, height: number): LineMaterial {
+  const material = new LineMaterial({ color, worldUnits: false, depthWrite: false, blending: CustomBlending, blendEquation: MinEquation })
+  material.resolution.set(width, height)
+  // set by `applyTrackStyle` and `applyExposure` (the white of the image, before the tone mapping)
+  material.uniforms.casingInner = { value: 0 }
+  material.uniforms.casingWhite = { value: 1 }
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = `uniform float casingInner;\nuniform float casingWhite;\n${shader.fragmentShader.replace(FRAGMENT_OUTPUT, CASING_OUTPUT)}`
+  }
+  return material
+}
+
 // ---------------------------------------------------------------------------
 // Width and dashes
 // ---------------------------------------------------------------------------
@@ -99,6 +136,12 @@ export function setGlow(material: LineMaterial, strength: number, inner: number)
 /** Width in canvas pixels of the line, or of its glow, for this style. */
 export function lineWidthPx(style: TrackStyle, renderScale: number, glow = false): number {
   return (glow ? style.glowWidth : style.width) * renderScale
+}
+
+/** Width in canvas pixels of the edging of the line, and the part of its half-width the line covers (0..1). */
+export function casingWidth(style: TrackStyle, renderScale: number): { widthPx: number; inner: number } {
+  const width = style.width + 2 * CASING_PX
+  return { widthPx: width * renderScale, inner: style.width / width }
 }
 
 /**
@@ -357,7 +400,8 @@ export function setTrackDistances(geometry: LineGeometry, dist: Float64Array): v
  * metric and the dashes stored piece by piece still match. The fade scales the width at each piece end rather than the
  * opacity: the line is opaque, and a translucent one would darken where neighbouring pieces overlap at a joint. The
  * whole cross-section shrinks, so a glow keeps bordering its line. In a flight the same offset also follows the depth
- * (`flightWeight` per piece end, `setFlightWeights`; `flightDepthM` = the distance where the width is the user's). `cacheKey`
+ * (`flightWeight` per piece end, `setFlightWeights`; `flightDepthM` = the distance where the width is the user's). The
+ * depth of the line is brought a little nearer (`DEPTH_PULL_SHARE`). `cacheKey`
  * names the patched program (it must differ from the unpatched material's).
  */
 export function addTrailCut(material: LineMaterial, cacheKey: string): void {
@@ -379,6 +423,13 @@ export function addTrailCut(material: LineMaterial, cacheKey: string): void {
   float flightDepth = ( position.y < 0.5 ) ? clipStart.w : clipEnd.w;
   float flightWidth = ( flightDepthM > 0.0 && flightWeight > 0.0 ) ? mix( 1.0, clamp( flightDepthM / flightDepth, ${FLIGHT_WIDTH_MIN.toFixed(1)}, ${FLIGHT_WIDTH_MAX.toFixed(1)} ), flightWeight ) : 1.0;
   offset *= linewidth * trailWidth * flightWidth;`,
+      )
+      .replace(
+        '#include <logdepthbuf_vertex>',
+        `#include <logdepthbuf_vertex>
+#ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+  vFragDepth -= min( ${DEPTH_PULL_SHARE} * gl_Position.w, ${DEPTH_PULL_MAX_M.toFixed(1)} );
+#endif`,
       )}`
     shader.fragmentShader = `uniform float trailStartM;\nvarying float vTrackM;\n${shader.fragmentShader.replace(
       'void main() {',

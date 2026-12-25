@@ -17,6 +17,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   and a button asks for it again at once, on a computer as on a phone.
 - **The labels have three sizes and a line to the ground**: a town, a large lake or a summit above 3,000 m is written larger, a
   hamlet or a pond smaller, as on a paper map, and a thin line joins each name to its place. « Taille » still sizes them all.
+- **The track stands out on snow, the marker sits on the ground**: the line has a thin edging in a darker tone of its
+  colour, and the ball or badge stands on the track with a soft shadow under it, with or without the stick. Saved projects
+  get both.
 - **Labels no longer blink while the film runs**: a label fades in and out in a third of a second, stays at least two
   seconds once shown, and waits a second before it comes back. A ridge that grazes its line of sight or a neighbour
   that touches it no longer makes it come and go. A label too far to be drawn no longer takes the place of a visible one.
