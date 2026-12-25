@@ -105,6 +105,7 @@ describe('TrackTools', () => {
     const { page, open, pick, button, stop } = await mount(track)
     await open()
     await pick('reverse')
+    expect([...page.querySelectorAll('[data-testid="track-preview-result"]')].map((line) => line.getAttribute('stroke'))).toEqual([track.color])
     await act(async () => button('Appliquer').click())
     const reversed = useAppStore.getState().tracks[0]
     expect(reversed.id).toBe(track.id)
@@ -200,11 +201,15 @@ describe('TrackTools', () => {
     await open()
     await pick('split')
     expect(page.querySelector('[data-testid="stage-list"]')!.textContent).toContain('Raid · 13 juillet')
+    const drawn = [...page.querySelectorAll('[data-testid="track-preview-result"]')].map((line) => line.getAttribute('stroke'))
     await act(async () => button('Appliquer').click())
     const { tracks, settings } = useAppStore.getState()
     expect(page.querySelector('[data-testid="track-tools-window"]')).toBeNull()
     expect(tracks.map((other) => other.name)).toEqual(['Raid · 12 juillet', 'Raid · 13 juillet'])
     expect(settings.race.sequence).toBe(true)
+    // the preview had each stage in the colour it gets
+    expect(drawn).toEqual(tracks.map((other) => other.color))
+    expect(new Set(drawn).size).toBe(2)
     // the step of the night is the only distance gone
     const nightM = lengthM - tracks[0].stats.distanceM - tracks[1].stats.distanceM
     expect(nightM).toBeCloseTo(100, 0)

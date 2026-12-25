@@ -17,6 +17,8 @@ export interface TrackPreviewProps {
   track: Track
   /** the track after the tool; `track.segments` itself when nothing changes */
   next: Segments
+  /** the tracks the tool makes of this one: the result is drawn as each of them, in its colour, instead of `next` */
+  stages?: readonly Track[]
   /** what the tool acts on (the part removed, a pause, a spike): shaded on the profile and drawn on the plan */
   marks?: readonly PointRange[]
   /** the two handles of a range tool: dragged on the profile, or moved by the sliders of the dialog */
@@ -99,10 +101,10 @@ function polyline(segments: Segments, project: Project, from = 0, to = Infinity)
 
 /**
  * The altitude profile and the plan of the track before a tool is applied: the part the tool acts on is shaded on the
- * profile and drawn in the accent colour on the plan, the result is drawn over the old line. Dragging on the profile
+ * profile and drawn in the accent colour on the plan, the result is drawn over the old line in the colour of the track, or of each stage. Dragging on the profile
  * moves the nearer handle of a range tool. No map tiles: nothing to load, the preview is the same offline.
  */
-export function TrackPreview({ track, next, marks = [], handles }: TrackPreviewProps) {
+export function TrackPreview({ track, next, stages, marks = [], handles }: TrackPreviewProps) {
   const t = useT()
   const path = trackPathOf(track)
   const area = useMemo(() => profileArea(path), [path])
@@ -117,7 +119,10 @@ export function TrackPreview({ track, next, marks = [], handles }: TrackPreviewP
     const project: Project = (lon, lat) => [x0 + (lon - west) * k * scale, PLAN_H - (y0 + (lat - south) * scale)]
     return { project, before: polyline(track.segments, project) }
   }, [track])
-  const result = useMemo(() => (next === track.segments ? '' : polyline(next, plan.project)), [next, track, plan])
+  const result = useMemo(() => {
+    const drawn = stages ?? (next === track.segments ? [] : [{ segments: next, color: track.color }])
+    return drawn.map(({ segments, color }) => ({ line: polyline(segments, plan.project), color }))
+  }, [next, stages, track, plan])
   const shaded = useMemo(() => marks.map((m) => polyline(track.segments, plan.project, m.from, m.to)).join(''), [marks, track, plan])
   const along = (i: number) => (path.lengthM > 0 && i >= 0 && i < path.count ? (100 * path.dist[i]) / path.lengthM : 0)
   const at = (e: ReactPointerEvent<HTMLDivElement>): number => {
@@ -179,14 +184,24 @@ export function TrackPreview({ track, next, marks = [], handles }: TrackPreviewP
             d={plan.before}
             className="stroke-edge-strong"
             fill="none"
-            strokeWidth={result ? 2 : 3}
+            strokeWidth={result.length > 0 ? 2 : 3}
             strokeLinejoin="round"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
           />
-          {result && (
-            <path d={result} fill="none" stroke={track.color} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          )}
+          {result.map(({ line, color }, i) => (
+            <path
+              key={i}
+              data-testid="track-preview-result"
+              d={line}
+              fill="none"
+              stroke={color}
+              strokeWidth={3}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
           <path d={shaded} className="stroke-brand" fill="none" strokeWidth={5} strokeOpacity={0.6} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           {marks
             .filter((m) => m.from === m.to && m.from < path.count)

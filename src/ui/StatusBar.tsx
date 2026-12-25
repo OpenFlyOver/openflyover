@@ -26,8 +26,8 @@ const BAR =
   '@container/status chrome-focus flex min-w-0 items-center gap-3 border-t border-ink-soft bg-chrome pr-2 pl-3 text-caption whitespace-nowrap text-glacier tabular-nums phone-any:pb-[env(safe-area-inset-bottom)] phone-any:text-[12px] phone:has-[p:not([hidden])]:h-[calc(var(--statusbar-h)+env(safe-area-inset-bottom))] phone:has-[button]:min-h-[calc(44px+env(safe-area-inset-bottom))]'
 /** The spinner: a ring with its light-accent arc. */
 const SPINNER = 'spin-fast size-2.5 flex-none rounded-full border-2 border-ink-soft border-t-accent-light'
-/** « 1 échec · Réessayer »: a text, 44 px high under a finger; the strip of a phone upright (24 px) grows with it. */
-const RETRY = 'hidden h-[44px] cursor-pointer text-amber-light underline @max-[420px]/status:inline'
+/** « Réessayer », « 1 échec · Réessayer » on a phone upright: there 44 px high under a finger, and the strip (24 px) grows with it. */
+const RETRY = 'h-5 flex-none cursor-pointer underline hover:text-white disabled:cursor-not-allowed disabled:opacity-60 @max-[420px]/status:h-[44px]'
 const CREDIT_LINK = 'text-inherit underline hover:text-white'
 
 /** Asks the failed fetches again now. */
@@ -83,7 +83,7 @@ function ProgressRing({ value }: { value: number }) {
 
 /**
  * Weather, landmarks, region, water, forest and glacier fetches, as chosen in « Réglages »: one indicator for the ones
- * still loading, one for the failed ones (focusable, for their messages); nothing once they are loaded.
+ * still loading, one for the failed ones (focusable, for their messages) with « Réessayer »; nothing once they are loaded.
  */
 function FetchChips() {
   const t = useT()
@@ -155,15 +155,19 @@ function FetchChips() {
       {failed.length > 0 && (
         <>
           <Tip text={failedTips} side="top">
-            <span className="inline-flex min-w-0 items-center gap-1 text-amber-light @max-[420px]/status:hidden" tabIndex={0}>
-              <Icon name="circle-alert" size={12} />
+            <span className="inline-flex min-w-0 items-center gap-1 @max-[420px]/status:hidden" tabIndex={0}>
+              <span className="flex-none text-amber-light">
+                <Icon name="circle-alert" size={12} />
+              </span>
               <span className="truncate">{t('status.layersFailed', { layers: failed.map((chip) => chip.label).join(', ') })}</span>
               <span className="sr-only">{t('status.chipSr', { tip: failedTips })}</span>
             </span>
           </Tip>
-          {/* a phone upright: the count and the way out, one tap */}
-          <button type="button" className={RETRY} onClick={retryNow} title={failedTips}>
-            {t('status.failedRetry', { count: failed.length })}
+          {/* not while a film renders, like the automatic tries */}
+          <button type="button" className={RETRY} onClick={retryNow} disabled={exporting} title={failedTips}>
+            <span className="@max-[420px]/status:hidden">{t('common.retry')}</span>
+            {/* a phone upright: the count and the way out, one tap */}
+            <span className="hidden @max-[420px]/status:inline">{t('status.failedRetry', { count: failed.length })}</span>
             <span className="sr-only">{t('status.chipSr', { tip: failedTips })}</span>
           </button>
         </>

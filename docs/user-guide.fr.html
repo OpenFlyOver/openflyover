@@ -456,7 +456,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td>« Chargement de la carte… 72 % »</td><td>La vue attend des images de carte. Quand il disparaît, l’aperçu se déroule sans zones floues.</td></tr>
         <tr><td>« Chargement : Météo, Repères »</td><td>Des calques arrivent : météo, repères, région, eau, forêts, glaciers.</td></tr>
         <tr><td>« N images de carte en erreur »</td><td>En jaune. Elles sont rechargées automatiquement.</td></tr>
-        <tr><td>« Échec du chargement : Forêts »</td><td>En jaune. Passez dessus pour lire la raison. Le calque est redemandé seul, après 10 s puis de moins en moins souvent, et dès que le réseau revient.</td></tr>
+        <tr><td>« Échec du chargement : Forêts »</td><td>Passez dessus pour lire la raison. « Réessayer » redemande le calque tout de suite. Sinon il est redemandé seul, après 10 s puis de moins en moins souvent, et dès que le réseau revient.</td></tr>
         <tr><td>Crédits, à droite</td><td>Les sources en court. Les licences, la date de l’IGN et les performances sont dans « À propos et mises à jour ».</td></tr>
       </tbody>
     </table>
@@ -525,7 +525,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Corriger les chiffres</h3>
   <ol class="steps">
-    <li><div>Ouvrez « Corriger les chiffres » dans la fiche de la trace.</div></li>
+    <li><div>Ouvrez « Corriger les chiffres » dans la fiche de la trace. Avec plusieurs traces, dépliez d’abord « Chiffres et outils ».</div></li>
     <li><div>Saisissez la distance, le D+, le point le plus haut, la durée (sous la forme 5:30) ou la vitesse maximale.</div></li>
     <li><div>Cliquez sur « Appliquer ».</div></li>
   </ol>
@@ -535,7 +535,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Retoucher la trace</h3>
   <ol class="steps">
-    <li><div>Cliquez sur « Outils de la trace… » dans la fiche de la trace.</div></li>
+    <li><div>Cliquez sur « Outils de la trace… » dans la fiche de la trace. Avec plusieurs traces, dépliez d’abord « Chiffres et outils ».</div></li>
     <li><div>Choisissez un outil à gauche.</div></li>
     <li><div>Réglez-le à droite et lisez l’effet : distance, D+, durée et points avant → après.</div></li>
     <li><div>Cliquez sur « Appliquer ». « Annuler », dans la fenêtre ou dans le message, remet la trace en place.</div></li>
@@ -594,7 +594,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ol class="steps">
     <li><div>Cliquez sur « Outils de la trace… » dans la fiche de la trace, puis sur « Découper en étapes ».</div></li>
     <li><div>Choisissez où couper : « À chaque jour », « Aux longues pauses » (réglez « Pause d’au moins ») ou « À la main » (glissez sur le profil, puis « Couper ici »).</div></li>
-    <li><div>Vérifiez la liste des étapes et leur longueur, puis cliquez sur « Appliquer ».</div></li>
+    <li><div>Vérifiez la liste des étapes et leur longueur (la vue du dessus montre chacune dans sa couleur), puis cliquez sur « Appliquer ».</div></li>
     <li><div>Dans la liste des traces, choisissez pour chaque étape sa couleur (la pastille) et son activité : nageur, cycliste, coureur…</div></li>
   </ol>
   <ul>
@@ -1777,7 +1777,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </details>
     <details>
       <summary>La météo, l’eau, les forêts ou les repères n’apparaissent pas.</summary>
-      <div class="answer"><p>La barre d’état affiche « Échec du chargement » et nomme le calque.</p><p>Il est redemandé tout seul, après 10 s puis de moins en moins souvent, et dès que le réseau revient.</p></div>
+      <div class="answer"><p>La barre d’état affiche « Échec du chargement » et nomme le calque.</p><p>« Réessayer », à côté, le redemande tout de suite. Sinon il est redemandé tout seul, après 10 s puis de moins en moins souvent, et dès que le réseau revient.</p></div>
     </details>
     <details>
       <summary>Ma vidéo n’a pas de son.</summary>

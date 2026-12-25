@@ -123,6 +123,7 @@ const messages: Messages['track'] = {
   'list.sortTip': 'Die Etappen nach Startzeit; die ohne Zeit am Ende',
   'list.sorted': 'Etappen nach Startdatum geordnet',
   'list.sort': 'Nach Datum ordnen',
+  'list.actions': 'Zahlen und Werkzeuge',
   'fix.title': 'Zahlen korrigieren',
   'fix.hint': 'Für Eröffnungstitel, Abschlusskarte und das Poster. Leer = Wert aus dem GPX (grau).',
   'fix.distance': 'Distanz (km)',

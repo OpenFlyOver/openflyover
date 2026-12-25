@@ -6,8 +6,12 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 ## Unreleased
 
 - **Split a long track into stages**: « Découper en étapes », in « Outils de la trace… », cuts a track at each day, at the
-  long pauses or by hand, and the film flies the stages « À la suite ». Each has its colour and, in the list of tracks,
-  its activity, which gives the figure of the marker (swim, bike, run).
+  long pauses or by hand, and the film flies the stages « À la suite ». The top view shows each stage in its colour
+  before « Appliquer ». Each has, in the list of tracks, its activity, which gives the figure of the marker (swim, bike, run).
+- **A shorter list of tracks**: with several tracks, « Corriger les chiffres » and « Outils de la trace… » are folded under
+  « Chiffres et outils » in each card. The name, the figures, the colour and the activity stay in view.
+- **« Réessayer » in the status bar**: when the weather or another layer could not be loaded, the bar says so more quietly
+  and a button asks for it again at once, on a computer as on a phone.
 - **The labels have three sizes and a line to the ground**: a town, a large lake or a summit above 3,000 m is written larger, a
   hamlet or a pond smaller, as on a paper map, and a thin line joins each name to its place. « Taille » still sizes them all.
 - **Labels no longer blink while the film runs**: a label fades in and out in a third of a second, stays at least two

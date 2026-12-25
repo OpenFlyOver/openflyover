@@ -59,7 +59,7 @@ import type { CloseAnswer } from './projectActions'
 import { DrawRouteDialog } from './DrawRouteDialog'
 import { StravaDialog } from './StravaImport'
 import { TrackToolsButton } from './TrackTools'
-import { Button, ColorField, DateField, Menu, Radio, RadioGroup, Select, Slider, Switch, TextField, TimeField, Tip } from './primitives'
+import { Button, ColorField, DateField, Disclosure, Menu, Radio, RadioGroup, Select, Slider, Switch, TextField, TimeField, Tip } from './primitives'
 import { useCoarsePointer } from './primitives/coarse'
 
 /** Progress steps the leaderboard follows: a few renders per second of its own rows, not one per frame. */
@@ -708,6 +708,41 @@ function TrackElevation({ track, busy }: { track: Track; busy: boolean }) {
 /** « Calculer l'altitude » / « Effacer l'altitude » under a track card. */
 const ELEVATION = 'col-span-2 col-start-2 mt-2 flex flex-wrap items-center gap-2'
 
+/**
+ * « Corriger les chiffres » and « Outils de la trace… » of a card. With several tracks they are folded behind one row, so
+ * that the list stays short enough to read; a track alone shows them directly.
+ */
+function TrackActions({ track, busy, folded }: { track: Track; busy: boolean; folded: boolean }) {
+  const t = useT()
+  const rows = (
+    <>
+      <TrackCorrections track={track} busy={busy} />
+      <TrackToolsButton track={track} busy={busy} />
+    </>
+  )
+  if (!folded) return rows
+  return (
+    <Disclosure
+      className="col-span-3 col-start-2 mt-2 border-t border-edge"
+      headClassName="group fold-head w-full p-0"
+      headTestId="track-actions"
+      head={
+        <>
+          <span>
+            {t('track.list.actions')}
+            <span className="sr-only"> · {track.name}</span>
+          </span>
+          <span className="flex flex-none transition-ui group-aria-[expanded=false]:-rotate-90">
+            <Icon name="chevron-down" size={16} />
+          </span>
+        </>
+      }
+    >
+      {rows}
+    </Disclosure>
+  )
+}
+
 /** Touch: the handle is held this long before the card lifts (a shorter touch scrolls the panel). */
 const LONG_PRESS_MS = 350
 /** Travel of the pointer (px) that starts a drag with a mouse, and that cancels a long press on touch. */
@@ -1054,8 +1089,7 @@ export function TrackList() {
               </span>
               {(inSequence || race.enabled) && <TrackActivity track={track} busy={busy} />}
               <TrackElevation track={track} busy={busy} />
-              <TrackCorrections track={track} busy={busy} />
-              <TrackToolsButton track={track} busy={busy} />
+              <TrackActions track={track} busy={busy} folded={tracks.length > 1} />
               {(track.timesEstimated || track.stats.startTime === undefined) && <OutingPlanForm track={track} />}
             </li>
           ))}
