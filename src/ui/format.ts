@@ -85,11 +85,11 @@ export function formatPace(kmh: number | undefined): string | null {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
-/** "12,4 km · D+ 980 m · 4 h 12" (duration omitted when unknown). */
+/** "12,4 km · D+ 980 m · 4 h 12" (duration omitted when unknown), with no-break spaces inside each figure: in a narrow panel a line breaks between two. */
 export function formatTrackSummary(stats: TrackStats): string {
   const parts = [formatDistance(stats.distanceM), t('format.ascent', { value: formatAscent(stats.ascentM) })]
   if (stats.durationS !== undefined && stats.durationS > 0) parts.push(formatDuration(stats.durationS))
-  return parts.join(' · ')
+  return parts.map((part) => part.replaceAll(' ', '\u00a0')).join(' · ')
 }
 
 const MINUS = '−'
