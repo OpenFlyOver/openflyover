@@ -1,6 +1,18 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['light'] = {
+  'looks.title': 'Look',
+  'looks.legend': 'Look del film',
+  'looks.legendCustom': 'Look del film · Personalizzato',
+  'looks.custom': 'Personalizzato',
+  'looks.hint': 'Imposta insieme sole, nuvole, neve, colori, bagliore e riflesso dell’obiettivo. Ogni impostazione resta modificabile.',
+  'looks.keyed': 'Valori con keyframe: cambia solo il keyframe sul marcatore.',
+  'looks.naturel': 'Naturale',
+  'looks.heure-doree': 'Ora d’oro',
+  'looks.matin-doux': 'Mattina dolce',
+  'looks.plein-midi': 'Mezzogiorno',
+  'looks.hiver': 'Inverno',
+  'looks.nuit-claire': 'Notte chiara',
   'grading.title': 'Colori',
   'grading.preset': 'Color grading',
   'grading.custom': 'Scegliere una correzione colore sostituisce tutte le impostazioni qui sotto, tranne l’esposizione.',

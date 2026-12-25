@@ -1,11 +1,9 @@
 import { useId } from 'react'
-import { gradingText, hasGradingKeys, hasParamKeys } from '../film/paramKeys'
-import { addParamKey } from '../film/timeline'
+import { GRADING_PARAMS, gradingText, hasGradingKeys, hasParamKeys } from '../film/paramKeys'
 import { t, useT } from '../i18n'
-import { getSettingsHistory } from '../project/history'
 import { GRADING_PRESETS, GRADING_RANGES, gradingOfPreset, withGradingValue } from '../scene/grading'
 import type { GradingPresetId, GradingValues } from '../scene/grading'
-import { editFilm, getFilmSource, useKeyedValue } from '../scene/usePacing'
+import { applyPreset, useKeyedValue } from '../scene/usePacing'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { PanelKeys } from './KeyControls'
 import { formatEv } from './format'
@@ -89,25 +87,14 @@ const SLIDERS: { key: keyof GradingValues; label: string; tip?: string }[] = [
   },
 ]
 
-/**
- * A grading preset, one undo step: the values of the setting, and, for a value that keys drive (the setting is
- * then ignored), its value on the key at the marker, as its slider does (`useKeyedValue`).
- */
+/** A grading preset, one undo step. */
 function applyGradingPreset(preset: GradingPresetId): void {
-  const values = gradingOfPreset(preset)
-  const { track } = getFilmSource()
-  const atM = Math.round(useAppStore.getState().playback.progress * (track?.stats.distanceM ?? 0))
-  getSettingsHistory().transaction(() => {
-    useAppStore.getState().setSetting('grading', values)
-    editFilm((f) => ({ film: GRADING_KEYS.reduce((film, name) => (hasParamKeys(film, [name]) ? addParamKey(film, atM, name, values[name]).film : film), f) }))
-  })
+  applyPreset({ ...useAppStore.getState().settings, grading: gradingOfPreset(preset) }, GRADING_PARAMS)
 }
 
 const EXPOSURE_EV_MIN = -2
 const EXPOSURE_EV_MAX = 2
 const EXPOSURE_EV_STEP = 0.05
-
-const GRADING_KEYS = SLIDERS.map((slider) => slider.key)
 
 /**
  * « Couleurs » (section of the Lumière tab): colour grading of the image, preview and export alike. Preset chips

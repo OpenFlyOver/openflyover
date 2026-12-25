@@ -136,6 +136,20 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, image
 - **Interface**: "Couleurs" section of the Lumière tab (`src/ui/GradingPanel.tsx`): preset chips (one
   undo step each), the four sliders as rows.
 
+## Looks (« Ambiances »)
+
+- **What it is** (`src/scene/looks.ts`, pure and tested): a look is a named set of values of settings that already exist: atmosphere on, sun, exposure, night light,
+  clouds (mode, cover, base), weather in the scene, snow, colours, bloom and lens flare. It adds no rendering, and no pass or cost beyond that of the settings it turns on.
+  The rest is left alone (wind, cloud quality, sea of clouds, depth of field, motion blur, imagery colours).
+- **To add a look**: one entry in the table `LOOKS`, and its name `looks.<id>` in `src/i18n/<lang>/light.ts` (five languages). Every look gives every value (`NEUTRAL` holds the ones that are
+  mostly 0), so going from one to another leaves nothing of the first behind. `sun` is a moment of the day (`SunChip`), not an hour: it follows the place and the season; noon when
+  the moment does not exist (polar day or night). `grading` is a preset of « Couleurs », which then shows its name too, or its own values.
+- **Nothing is saved**: the current look is the one that would change nothing if it were applied (`matchingLook` compares `withLook(settings, id)` with the settings), null = « Personnalisé ».
+  A project saved before opens on « Naturel » if it kept the defaults, on « Personnalisé » otherwise. Limit: a track without times is lit on today's date, so a look that sets the hour
+  can read « Personnalisé » when the project is opened weeks later (sunset has moved by a quarter of an hour).
+- **Applying** (`applyPreset` in `src/scene/usePacing.ts`, shared with the presets of « Couleurs »): one undo step; a value that keyframes drive takes the look's on the keyframe at the marker.
+- **Interface**: « Ambiance », first section of the Lumière tab (`LooksSection` in `src/ui/SettingsPanel.tsx`).
+
 ## Weather in the scene
 
 - `src/weather/sceneWeather.ts` (pure; `settings.weatherScene { enabled, strength }`, "Météo dans la scène" (weather in the scene) checkbox visible with

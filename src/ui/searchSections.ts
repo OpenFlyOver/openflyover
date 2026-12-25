@@ -34,6 +34,7 @@ const SECTIONS: readonly SectionEntry[] = [
   { tab: 'meteo', title: 'light.weather.clouds' },
   { tab: 'meteo', title: 'light.weather.rainMist', min: 'expert' },
   { tab: 'meteo', title: 'light.weather.snow' },
+  { tab: 'lumiere', title: 'light.looks.title' },
   { tab: 'lumiere', title: 'light.atmosphere.title', min: 'expert' },
   { tab: 'lumiere', title: 'light.atmosphere.sun' },
   { tab: 'lumiere', title: 'light.nights.title' },

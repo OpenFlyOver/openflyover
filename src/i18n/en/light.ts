@@ -1,6 +1,18 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['light'] = {
+  'looks.title': 'Look',
+  'looks.legend': 'Look of the film',
+  'looks.legendCustom': 'Look of the film · Custom',
+  'looks.custom': 'Custom',
+  'looks.hint': 'Sets the sun, the clouds, the snow, the colours, the bloom and the lens flare together. Every setting can still be changed.',
+  'looks.keyed': 'Values with keyframes: only the keyframe at the marker changes.',
+  'looks.naturel': 'Natural',
+  'looks.heure-doree': 'Golden hour',
+  'looks.matin-doux': 'Soft morning',
+  'looks.plein-midi': 'Midday',
+  'looks.hiver': 'Winter',
+  'looks.nuit-claire': 'Clear night',
   'grading.title': 'Colours',
   'grading.preset': 'Grade',
   'grading.custom': 'Choosing a grading replaces all the settings below, except the exposure.',
