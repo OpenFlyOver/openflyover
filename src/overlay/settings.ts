@@ -63,6 +63,24 @@ export const TEXT_BACKING_LABELS: Record<TextBacking, string> = {
   },
 }
 
+/** What « Cinéma » draws along the top and the bottom of the frame: black bars, or the picture darkened behind the figures. */
+export const CINEMA_EDGES = ['bars', 'fade'] as const
+export type CinemaEdges = (typeof CINEMA_EDGES)[number]
+
+export const CINEMA_EDGES_LABELS: Record<CinemaEdges, string> = {
+  get bars() {
+    return t('overlay.cinemaEdges.bars')
+  },
+  get fade() {
+    return t('overlay.cinemaEdges.fade')
+  },
+}
+
+/** The edges « Cinéma » draws in a frame of this shape: the user's choice, else the fade when it is taller than wide, the bars otherwise. */
+export function cinemaEdgesOf(overlay: Pick<OverlaySettings, 'cinemaEdges'>, width: number, height: number): CinemaEdges {
+  return overlay.cinemaEdges ?? (height > width ? 'fade' : 'bars')
+}
+
 /** Kinds of 3D label, each with its own colour (the stripe, the dot and the pin of the label; same ids as `LandmarkKind`). */
 export const LABEL_KINDS = ['climb', 'pass', 'peak', 'waypoint', 'water', 'hut', 'place', 'other', 'poi', 'km', 'endpoint'] as const
 export type LabelKind = (typeof LABEL_KINDS)[number]
@@ -419,6 +437,8 @@ export interface OverlaySettings {
   overrides?: OverlayOverrides
   /** colour of the 3D labels by kind, on top of the style's; a missing kind keeps the style's */
   labelColors?: Partial<Record<LabelKind, string>>
+  /** edges of the « Cinéma » style, in every format; absent = by the shape of the frame (`cinemaEdgesOf`) */
+  cinemaEdges?: CinemaEdges
 }
 
 export const DEFAULT_LOGO: LogoSettings = { enabled: false, anchor: 'bottom-right', size: 1, image: '', opacity: 1 }
@@ -761,6 +781,7 @@ export function isValidOverlay(o: OverlaySettings): boolean {
     (CREDITS_MODES as readonly string[]).includes(o.credits.mode) &&
     isValidOverrides(o.overrides) &&
     isValidLabelColors(o.labelColors) &&
+    (o.cinemaEdges === undefined || (CINEMA_EDGES as readonly unknown[]).includes(o.cinemaEdges)) &&
     STYLED_WIDGETS.every((key) => isValidOverrides(o[key].overrides)) &&
     PLACED_WIDGETS.every((key) => key === 'logo' || isValidOffset(o[key].free))
   )

@@ -5,6 +5,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **« Cinéma » fills a portrait film**: in 9:16 and 4:5 the black bars are gone, the picture takes the whole frame and darkens
+  behind the figures. In every format the line of figures is larger, its units are smaller and its dots evenly spaced.
+  « Bords de l’image », under the style, chooses « Bandes noires » or « Fondu » for every format, 16:9 included.
 - **Split a long track into stages**: « Découper en étapes », in « Outils de la trace… », cuts a track at each day, at the
   long pauses or by hand, and the film flies the stages « À la suite ». The top view shows each stage in its colour
   before « Appliquer ». Each has, in the list of tracks, its activity, which gives the figure of the marker (swim, bike, run).

@@ -693,7 +693,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   « 16:9 YouTube »), the name, the total length as a big figure, then three or four facts with an icon (the camera preset, the
   title and closing card, the stops and slow motion, the counters and cards; `autoFilmFacts`, strings `film.auto.fact.*`), each
   card with an accent of the palette (`ACCENTS`). All three start from the same look: the « Drone haut » camera preset tilted at `AUTO_FILM_PITCH_DEG` (18° in place of its 55°: the relief is seen from the side) and the
-  « Cinéma » overlay style (its figures sit on black bars, so they stay readable on the forest and the snow, unlike the styles
+  « Cinéma » overlay style (its figures sit on black bars, a dark gradient in 9:16, so they stay readable on the forest and the snow, unlike the styles
   drawn straight on the image). Above them one sentence: everything stays editable and « Annuler » reverts.
   The cards stack under 760 px. « Court 30 s » (9:16, 30 s, no stops, closing card of three figures),
   « Standard 1 min » (16:9, 60 s, stops, counters, day or stage cards) and « Long 1 min 30 » (16:9, 90 s,
@@ -738,9 +738,13 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   glowing edge in the accent, cyan until « Couleur du néon » changes it: `resolveOverlayTheme` recolours the edge and the glow with the accent) place the widgets at the user's anchors and only differ by colours, fonts and panels. Three styles
   have a structure of their own (`src/overlay/structures.ts`, `styleStructure`, a pure function of the frame like the rest):
   `cinema` (« Cinéma »: two black letterbox bars of 11 % of the height; the counters as one centred subtitle line in the
-  bottom bar, « 12,4 km · alt. 2 450 m · D+ 980 m · 4 h 12 », widely spaced, thin dots between; the profile as a thin line
+  bottom bar, « 12,4 km · alt. 2 450 m · D+ 980 m · 4 h 12 », the words smaller than the figures (`subtitleRuns`), one cell
+  width for all, so the thin dots sit at a regular step and nothing moves while the digits change; the profile as a thin line
   along the top edge of the bottom bar; weather in the top bar, the map just under it at the right; the opening card centred in light Fraunces
-  capitals with wide letter spacing), `journal` (« Journal de bord »: a full-height cream sheet with a thin ink border on
+  capitals with wide letter spacing; « Bords de l’image », `cinemaEdges`, replaces the bars by a fade in any format: the
+  picture fills the frame, with a dark gradient behind the figures and the profile and another at the top behind the weather,
+  each only while they show, and every widget keeps its place; absent, the shape of the frame decides (`cinemaEdgesOf`): the
+  fade when taller than wide, 9:16 and 4:5, the bars otherwise), `journal` (« Journal de bord »: a full-height cream sheet with a thin ink border on
   the left edge, about 24 % of the width; from the top, the title in italic serif, the counters as a list with dotted
   leaders, the weather, the framed map with its north arrow, the profile as an ink line with altitude ticks; the closing
   card replaces the figures with the totals in the same list; nothing in the right half) and `tableau` (« Tableau sportif »:

@@ -1,6 +1,7 @@
 /**
- * The styles with a structure of their own, beyond colours and fonts: « Cinéma » (letterbox bars), « Journal de
- * bord » (a paper sheet down the left edge) and « Tableau sportif » (a dark band along the bottom). A structure
+ * The styles with a structure of their own, beyond colours and fonts: « Cinéma » (letterbox bars, or
+ * dark gradients), « Journal de bord » (a paper sheet down the left edge) and « Tableau sportif » (a
+ * dark band along the bottom). A structure
  * draws its furniture over the 3D view and the widgets that sit in its slots (`inStyleSlot`: counters, profile,
  * map, weather, opening and closing cards), and leaves the rest of the frame (`area`) to the ordinary widgets.
  * Every function is pure in the frame, like the rest of the overlay: nothing is kept from one frame to the next.
@@ -23,7 +24,7 @@ import {
   wrapLines,
 } from './draw'
 import type { Painter, TextStyle, Widget } from './draw'
-import { COUNTER_IDS } from './settings'
+import { COUNTER_IDS, cinemaEdgesOf } from './settings'
 import type { CounterId, LaidOutWidget, OverlaySettings, StyledWidget } from './settings'
 import { JOURNAL_PAPER } from './themes'
 import { t } from '../i18n'
@@ -226,6 +227,19 @@ const baselineAt = (middle: number, px: number) => middle + px * 0.36
 /** Share of the frame height of each letterbox bar. */
 const CINEMA_BAR = 0.11
 
+/** « Fondu »: how dark the gradient is at the edge of the frame, enough for white text on snow where the figures sit. */
+const CINEMA_SHADE = 0.85
+
+/** Size of the words of the subtitle line (« alt. », « km », « h ») relative to its figures. */
+const SUBTITLE_WORDS = 0.65
+
+/** The figures and the words of a subtitle, in order: « alt. 2 450 m » -> « alt. », « 2 450 », « m » (the words keep their spaces). */
+export function subtitleRuns(text: string): { text: string; figure: boolean }[] {
+  return text
+    .split(/([−-]?\d(?:[\d\s.,:]*\d)?)/)
+    .map((run, k) => ({ text: run, figure: k % 2 === 1 }))
+    .filter((run) => run.text !== '')
+}
 /** A counter as the words of a subtitle: « 12,4 km », « alt. 2 450 m », « D+ 980 m », « 4 h 12 »; null when not recorded. */
 function subtitlePart(id: CounterId, frame: OverlayFrame): string | null {
   if (id === 'time') {
@@ -251,6 +265,20 @@ function cinema(i: StructureInput): Structure {
   const profileH = Math.max(2 * u, settings.profile.height * size.height)
   const profileBox = { x: 0, y: size.height - barH - 0.8 * u - profileH, w: size.width, h: profileH }
   const profileShown = slot('profile') && settings.profile.enabled
+  const countersShown = slot('counters') && settings.counters.enabled
+  const weatherShown = slot('weather') && settings.weather.enabled && frame.weather !== undefined
+  // no bars: the picture fills the frame
+  const fade = cinemaEdgesOf(settings, size.width, size.height) === 'fade'
+
+  /** Darkens the picture from nothing to the edge of the frame at `edgeY` (its top or its bottom), over twice the height of a bar. */
+  const shade = (edgeY: number) => {
+    const fromY = edgeY === 0 ? 2 * barH : edgeY - 2 * barH
+    const dark = ctx.createLinearGradient(0, fromY, 0, edgeY)
+    dark.addColorStop(0, 'rgba(0, 0, 0, 0)')
+    dark.addColorStop(1, `rgba(0, 0, 0, ${CINEMA_SHADE})`)
+    ctx.fillStyle = dark
+    ctx.fillRect(0, Math.min(fromY, edgeY), size.width, 2 * barH)
+  }
 
   const profile = () => {
     const pp = of('profile')
@@ -260,31 +288,37 @@ function cinema(i: StructureInput): Structure {
     drawProfileChart(pp, frame, box, look, settings.profile.markerColor || markerColor || theme.profile.marker)
   }
 
-  // one line, centred in the bottom bar: the counters as a subtitle, thin dots between them
+  // one line, centred at the bottom: the counters as a subtitle, each in a cell of the same width, thin dots between them
   const counters = () => {
     const pc = of('counters')
     const { theme } = pc
-    const s = settings.counters.size
-    const style: TextStyle = { family: theme.bodyFamily, weight: theme.labelWeight, sizePx: 1.9 * u * s, color: theme.text, tracking: 0.2 }
-    const widest = widestFrame(frame)
-    const cells = COUNTER_IDS.flatMap((id) => {
-      const text = settings.counters.fields[id] ? subtitlePart(id, frame) : null
-      if (text === null) return []
-      const template = subtitlePart(id, widest) ?? text
-      return [{ text, width: Math.max(measure(pc, zeros(template), style), measure(pc, zeros(text), style)) }]
+    const figures: TextStyle = { family: theme.bodyFamily, weight: theme.labelWeight, sizePx: 3 * u * settings.counters.size, color: theme.text }
+    const styleOf = (run: { figure: boolean }, scale = 1): TextStyle => ({
+      ...figures,
+      sizePx: figures.sizePx * scale * (run.figure ? 1 : SUBTITLE_WORDS),
     })
-    if (cells.length === 0) return
-    const dot = measure(pc, '·', style)
-    const gap = 1.6 * u * s
-    const total = cells.reduce((sum, c) => sum + c.width, 0) + (cells.length - 1) * (dot + 2 * gap)
+    // the digits counted as zeros, so nothing moves while they change
+    const runWidth = (run: { text: string; figure: boolean }) => measure(pc, zeros(run.text), styleOf(run))
+    const textWidth = (text: string) => subtitleRuns(text).reduce((sum, run) => sum + runWidth(run), 0)
+    const widest = widestFrame(frame)
+    const texts = COUNTER_IDS.flatMap((id) => {
+      const text = settings.counters.fields[id] ? subtitlePart(id, frame) : null
+      return text === null ? [] : [{ text, width: textWidth(text), template: textWidth(subtitlePart(id, widest) ?? text) }]
+    })
+    if (texts.length === 0) return
+    const pitch = Math.max(...texts.flatMap((c) => [c.width, c.template])) + 2.4 * figures.sizePx
+    // many counters: the whole line smaller, so it stays between the margins
+    const scale = Math.min(1, (size.width - 2 * margin) / (texts.length * pitch))
     // a little above the middle of the bar: the credits keep the corner under it
-    const baseline = baselineAt(bottomMiddle - 0.5 * u, style.sizePx)
-    let x = (size.width - total) / 2
-    cells.forEach((cell, k) => {
-      fillText(pc, cell.text, x + cell.width / 2, baseline, style, 'center')
-      x += cell.width
-      if (k < cells.length - 1) fillText(pc, '·', x + gap + dot / 2, baseline, { ...style, color: theme.textSoft }, 'center')
-      if (k < cells.length - 1) x += dot + 2 * gap
+    const baseline = baselineAt(bottomMiddle - 0.5 * u, figures.sizePx * scale)
+    texts.forEach((cell, k) => {
+      const centre = size.width / 2 + (k - (texts.length - 1) / 2) * pitch * scale
+      let x = centre - (cell.width * scale) / 2
+      for (const run of subtitleRuns(cell.text)) {
+        fillText(pc, run.text, x, baseline, styleOf(run, scale))
+        x += runWidth(run) * scale
+      }
+      if (k > 0) fillText(pc, '·', centre - (pitch * scale) / 2, baseline, { ...styleOf({ figure: true }, scale), color: theme.textSoft }, 'center')
     })
   }
 
@@ -316,14 +350,20 @@ function cinema(i: StructureInput): Structure {
     // the profile reaches just above the bottom bar, inside the area
     obstacles: profileShown && live > 0 ? [profileBox] : [],
     draw() {
-      ctx.save()
-      ctx.fillStyle = '#000000'
-      ctx.fillRect(0, 0, size.width, barH)
-      ctx.fillRect(0, size.height - barH, size.width, barH)
-      ctx.restore()
+      if (fade) {
+        // only behind what it makes readable, and it fades with it
+        if (countersShown || profileShown) faded(p, live, () => shade(size.height))
+        if (weatherShown) faded(p, live * weatherOpacity, () => shade(0))
+      } else {
+        ctx.save()
+        ctx.fillStyle = '#000000'
+        ctx.fillRect(0, 0, size.width, barH)
+        ctx.fillRect(0, size.height - barH, size.width, barH)
+        ctx.restore()
+      }
       if (profileShown) faded(p, live, profile)
-      if (slot('counters') && settings.counters.enabled) faded(p, live, counters)
-      if (slot('weather') && settings.weather.enabled && frame.weather) faded(p, live * weatherOpacity, weather)
+      if (countersShown) faded(p, live, counters)
+      if (weatherShown) faded(p, live * weatherOpacity, weather)
       if (slot('minimap') && settings.minimap.enabled) faded(p, live, minimap)
     },
   }

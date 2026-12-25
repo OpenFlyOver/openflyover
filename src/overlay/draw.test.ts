@@ -41,6 +41,7 @@ import type { DayCard, OverlayContext2D, OverlayExtras, StageCard } from './draw
 import { MEDIA_DEFAULTS, STAGE_CARD_FIELDS } from '../film/model'
 import type { FilmMedia, FilmText } from '../film/model'
 import {
+  COUNTER_IDS,
   DEFAULT_LOGO,
   EDGE_MARGIN,
   DEFAULT_OVERLAY,
@@ -53,6 +54,7 @@ import {
   withStyleLayout,
   withWidgetOffset,
 } from './settings'
+import { subtitleRuns } from './structures'
 import type { Rect } from './structures'
 import { migrateProject, sanitizeSettings } from '../project/document'
 import { phoneInterfaceFor } from '../ui/safeZoneLayout'
@@ -116,7 +118,7 @@ function fakeContext() {
       calls.push(`drawImage(${args.length + 1})`)
     },
     createRadialGradient: () => ({ addColorStop: () => {} }),
-    createLinearGradient: () => ({ addColorStop: () => {} }),
+    createLinearGradient: () => ({ addColorStop: () => {}, toString: () => 'gradient' }),
     getTransform: () => ({ a: 2, b: 0 }),
   }
   const ctx = new Proxy(target, {
@@ -1826,17 +1828,20 @@ describe('styles with a structure', () => {
     it('puts the counters on one line in the middle of the bottom bar, widely spaced and separated by dots, not in the corners', () => {
       const { texts } = render(cinema(), 0.5)
       const line = texts.filter(inBottomBar)
+      const dots = line.filter((t) => t.text === '·')
       const parts = line.filter((t) => t.text !== '·')
-      expect(parts.map((t) => t.text)).toEqual([
-        expect.stringMatching(/^\d+,\d km$/),
-        expect.stringMatching(/^alt\. [\d ]+ m$/),
-        expect.stringMatching(/^D\+ [\d ]+ m$/),
-        expect.stringMatching(/^(\d+ h \d\d|\d+ min)$/),
-      ])
-      expect(line.filter((t) => t.text === '·')).toHaveLength(3)
+      expect(parts.map((t) => t.text).join('|')).toMatch(/^\d+,\d\| km\|alt\. \|[\d\s]+\| m\|D\+ \|[\d\s]+\| m\|(\d+\| h \|\d\d|\d+\| min)$/)
+      // the figures in one size, the words around them smaller
+      const sizes = (figure: boolean) => [...new Set(parts.filter((t) => /\d/.test(t.text) === figure).map(px))]
+      expect([sizes(true).length, sizes(false).length]).toEqual([1, 1])
+      expect(sizes(false)[0]).toBeLessThan(sizes(true)[0])
+      // the dots at a regular step, around the middle of the frame
+      expect(dots).toHaveLength(3)
+      expect(dots[1].x).toBeCloseTo(SIZE.width / 2, 6)
+      expect(dots[2].x - dots[1].x).toBeCloseTo(dots[1].x - dots[0].x, 6)
       // one baseline, left to right, centred on the frame
       for (const t of line) expect(t.y).toBeCloseTo(line[0].y, 6)
-      const xs = line.map((t) => t.x)
+      const xs = parts.map((t) => t.x)
       expect(xs).toEqual([...xs].sort((a, b) => a - b))
       expect((xs[0] + xs[xs.length - 1]) / 2).toBeGreaterThan(SIZE.width * 0.4)
       expect((xs[0] + xs[xs.length - 1]) / 2).toBeLessThan(SIZE.width * 0.6)
@@ -1848,14 +1853,75 @@ describe('styles with a structure', () => {
       expect(texts.filter((t) => !inBottomBar(t) && !inTopBar(t))).toEqual([])
     })
 
-    it('keeps the place of each figure of the line while the figures change', () => {
-      const first = render(cinema(), 0.3)
-        .texts.filter(inBottomBar)
-        .filter((t) => t.text !== '·')
-      const second = render(cinema(), 0.7)
-        .texts.filter(inBottomBar)
-        .filter((t) => t.text !== '·')
-      expect(second.map((t) => t.x)).toEqual(first.map((t) => t.x))
+    it('keeps the place of each figure of the line while its digits change, and of the dots always', () => {
+      const line = (progress: number) => render(cinema(), progress).texts.filter(inBottomBar)
+      const [first, second] = [line(0.3), line(0.7)]
+      const dots = (l: TextCall[]) => l.filter((t) => t.text === '·').map((t) => t.x)
+      expect(dots(second)).toEqual(dots(first))
+      const altitude = (l: TextCall[]) => l[l.findIndex((t) => t.text === 'alt. ') + 1]
+      expect(altitude(second).text).not.toBe(altitude(first).text)
+      expect(altitude(second).x).toBe(altitude(first).x)
+    })
+
+    it('keeps every counter of the line between the margins of a portrait frame, however many', () => {
+      const fields = Object.fromEntries(COUNTER_IDS.map((id) => [id, true])) as OverlaySettings['counters']['fields']
+      const result = fakeContext()
+      const size = { width: 1080, height: 1920 }
+      drawOverlay(result.ctx, overlayFrameAt(track, 0.5), cinema({ counters: { ...cinema().counters, fields, size: 2 } }), size)
+      const line = result.texts.filter((t) => t.y > 0.89 * size.height)
+      expect(line.filter((t) => t.text === '·').length).toBeGreaterThan(3)
+      for (const t of line) {
+        expect(t.x).toBeGreaterThanOrEqual(size.width * SAFE_MARGIN)
+        expect(t.x + t.text.length * px(t) * 0.5).toBeLessThanOrEqual(size.width * (1 - SAFE_MARGIN))
+      }
+    })
+
+    it('splits a counter into its figures and its words', () => {
+      const split = (text: string) =>
+        subtitleRuns(text)
+          .map((run) => (run.figure ? `[${run.text}]` : run.text))
+          .join('')
+      expect(split('alt. 2\u202f450 m')).toBe('alt. [2\u202f450] m')
+      expect(split('12,4 km')).toBe('[12,4] km')
+      expect(split('≈ 4 h 12')).toBe('≈ [4] h [12]')
+      expect(split('−8 %')).toBe('[−8] %')
+      expect(split('5:42 min/km')).toBe('[5:42] min/km')
+      expect(split('– min/km')).toBe('– min/km')
+    })
+
+    it('fills a portrait frame with the picture: no bars, a gradient behind the figures only while they show', () => {
+      const rects = (settings: OverlaySettings, progress = 0.5) => {
+        const result = fakeContext()
+        drawOverlay(result.ctx, overlayFrameAt(withWeather, progress), settings, { width: 1080, height: 1920 })
+        return result.rects.filter((r) => r.w === 1080)
+      }
+      const [shade, ...others] = rects(cinema())
+      expect(shade).toMatchObject({ x: 0, h: 0.22 * 1920, fill: 'gradient', alpha: 1 })
+      expect(shade.y + shade.h).toBeCloseTo(1920, 6)
+      expect(others).toEqual([])
+      // the weather sits at the top: a second gradient there
+      expect(rects(cinema({ weather: { ...cinema().weather, enabled: true } })).map((r) => r.y)).toContain(0)
+      // nothing to read, nothing darkened: every widget off, or hidden by the opening card
+      expect(rects(cinema({ counters: off(TITLED.counters), profile: off(TITLED.profile) }))).toEqual([])
+      expect(rects(cinema(), 0.02)).toEqual([])
+    })
+
+    it('draws the bars or the gradient the user chose, whatever the shape of the frame', () => {
+      const fills = (cinemaEdges: OverlaySettings['cinemaEdges'], width: number, height: number) => {
+        const result = fakeContext()
+        drawOverlay(result.ctx, overlayFrameAt(track, 0.5), cinema({ cinemaEdges }), { width, height })
+        return result.rects.filter((r) => r.w === width).map((r) => r.fill)
+      }
+      const [bars, fade] = [['#000000', '#000000'], ['gradient']]
+      for (const [width, height, byShape] of [
+        [1920, 1080, bars],
+        [1080, 1080, bars],
+        [1080, 1920, fade],
+      ] as const) {
+        expect(fills(undefined, width, height)).toEqual(byShape)
+        expect(fills('bars', width, height)).toEqual(bars)
+        expect(fills('fade', width, height)).toEqual(fade)
+      }
     })
 
     it('runs the profile as a thin line along the top edge of the bottom bar, full width, with no area under it', () => {
