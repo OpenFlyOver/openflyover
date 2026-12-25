@@ -541,7 +541,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Cliquez sur « Appliquer ». « Annuler », dans la fenêtre ou dans le message, remet la trace en place.</div></li>
   </ol>
   <details class="fold">
-    <summary>Voir le détail (9 lignes)</summary>
+    <summary>Voir le détail (10 lignes)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Outil</th><th>Ce qu’il fait</th></tr></thead>
@@ -645,6 +645,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td>« Synchronisation »</td><td>Même temps écoulé, même heure ou même distance.</td></tr>
         <tr><td>« Caméra sur »</td><td>La première trace, une autre trace (elle devient la première), « Celle en tête » ou « Toutes les traces ».</td></tr>
         <tr><td>Classement</td><td>Affiché et réglé dans « Habillage » › « Compteurs ». Chaque marqueur garde la couleur de sa trace.</td></tr>
+        <tr><td>Activité</td><td>Choisie pour chaque trace dans la liste des traces, elle donne sa figurine au marqueur.</td></tr>
       </tbody>
     </table>
   </div>
@@ -882,7 +883,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Réglez l’exagération du relief si la sortie paraît plate.</div></li>
   </ol>
   <details class="fold">
-    <summary>Voir le détail (11 lignes)</summary>
+    <summary>Voir le détail (10 lignes)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
@@ -923,7 +924,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
         <tbody>
           <tr><td>« Types »</td><td>Les familles affichées. Les pastilles « Villes », « Villages » et « Hameaux » choisissent les lieux.</td></tr>
-          <tr><td>« Densité »</td><td>« Peu », « Normal » ou « Beaucoup » : combien de repères sont gardés, les plus importants d’abord.</td></tr>
+          <tr><td>« Densité »</td><td>« Peu », « Normal » ou « Beaucoup » : combien de repères sont gardés, les plus importants d’abord. Un lac ou un lieu compte selon sa taille : un village passe avant une mare.</td></tr>
           <tr><td>« Distance à la trace »</td><td>La largeur de la bande où les repères sont cherchés.</td></tr>
           <tr><td>« Auto », « Toujours », « Jamais »</td><td>La densité décide. Ou le repère est toujours gardé : ni le relief ni une autre étiquette ne cache la sienne. Ou il n’a ni étiquette ni arrêt.</td></tr>
           <tr><td>Flèches d’un repère</td><td>Le classent. Le mieux classé garde son étiquette quand deux se chevauchent.</td></tr>
@@ -1022,6 +1023,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </div>
   <ul>
     <li>Avec « À la suite », chaque étape suit sa propre météo. Une trace sans altitude n’a que la limite manuelle.</li>
+    <li>Le jour, la neige est blanche et le soleil ombre ses pentes, comme celles des glaciers.</li>
     <li>Les glaciers d’OpenStreetMap sont toujours blancs, même en été. La barre d’état nomme « Glaciers » pendant leur chargement.</li>
   </ul>
   <h3 class="sub">Choisir l’heure du soleil</h3>
@@ -1166,7 +1168,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <thead><tr><th>Pour ajouter</th><th>Comment</th></tr></thead>
         <tbody>
           <tr><td>Un arrêt</td><td>Le « + » de la piste « Plans », ou <kbd>S</kbd>, au niveau du marqueur.</td></tr>
-          <tr><td>Un texte</td><td>Le « + » de la piste « Textes », ou <kbd>T</kbd>, à la tête de lecture. « Style du texte » lui donne les siennes.</td></tr>
+          <tr><td>Un texte</td><td>Le « + » de la piste « Textes », ou <kbd>T</kbd>, à la tête de lecture. « Style du texte », dans ses réglages, choisit sa couleur et sa police.</td></tr>
           <tr><td>Une photo, une vidéo</td><td>Le « + » de la piste « Médias », ou un dépôt sur la timeline.</td></tr>
           <tr><td>Une musique</td><td>Le « + » de la piste « Musique », ou un dépôt du fichier.</td></tr>
           <tr><td>Une portion de vitesse</td><td>Le « + » de la piste « Vitesse », ou clic droit sur la trace › « Accélérer / ralentir ici ».</td></tr>
@@ -1259,7 +1261,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
-    <li>La valeur passe en douceur d’une image clé à la suivante. « Vers l’image clé suivante », dans le panneau d’une image clé, choisit ce passage, comme pour la <a href="#camera">caméra</a>.</li>
+    <li>La valeur passe en douceur d’une image clé à la suivante. « Interpolation », dans le panneau d’une image clé, choisit ce passage, comme pour la <a href="#camera">caméra</a>.</li>
     <li>Elle tient avant la première et après la dernière, et ne bouge pas pendant un arrêt.</li>
     <li>Dès qu’un réglage a une image clé, son curseur écrit dans l’image clé à la tête de lecture.</li>
     <li>◇ sur une image clé la supprime, <kbd>Suppr</kbd> aussi. La piste disparaît avec sa dernière image clé.</li>
@@ -1396,6 +1398,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>« Bornes kilométriques » ajoute une étiquette à chaque kilomètre.</li>
     <li>La taille va de ×0,6 à ×3 (un nouveau projet part de ×1, ou d’environ ×2,4 sur un téléphone tenu droit ; le chiffre est la taille à l’écran, plus grande dans un film vertical), et la portée se règle.</li>
     <li>Une ville, un grand lac ou un sommet de plus de 3 000 m s’écrit plus gros, un hameau ou une mare plus petit. Un trait fin relie chaque nom à son point au sol.</li>
+    <li>Pendant la lecture, une étiquette apparaît et disparaît en fondu.</li>
     <li>En vertical, les étiquettes sont agrandies d’elles-mêmes : ×1,5 en 9:16, ×1,2 en 4:5.</li>
     <li>« Couleurs des étiquettes » choisit un type d’étiquette, puis sa couleur. Les étiquettes prennent la police et le panneau du style.</li>
     <li>Des images clés les masquent ou les affichent en cours de film : voir <a href="#edit">Monter sur la timeline</a>.</li>
@@ -1451,7 +1454,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Options de la vidéo</h3>
   <details class="fold">
-    <summary>Voir le détail (12 lignes)</summary>
+    <summary>Voir le détail (13 lignes)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
@@ -1592,7 +1595,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
           <tr><td>« Nouveau projet »</td><td>Ferme le projet, puis demande les fichiers de trace à importer.</td></tr>
           <tr><td>« Préréglages »</td><td>Enregistrent sous un nom tous les réglages ou une famille, sans traces ni photos.</td></tr>
           <tr><td>« Exporter les préréglages… », « Importer des préréglages… »</td><td>Passent tous vos préréglages d’un appareil à l’autre dans un fichier <code>.json</code>. Un préréglage importé remplace celui du même nom, « Annuler » le remet.</td></tr>
-          <tr><td>Annuler, rétablir</td><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Maj+Z</kbd> ou <kbd>Ctrl+Y</kbd>, pour tous les réglages. Un glissement de curseur compte pour une étape.</td></tr>
+          <tr><td>Annuler, rétablir</td><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Maj+Z</kbd> ou <kbd>Ctrl+Y</kbd>, pour tous les réglages et la couleur des traces. Un glissement de curseur compte pour une étape.</td></tr>
         </tbody>
       </table>
     </div>

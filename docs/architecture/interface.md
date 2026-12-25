@@ -140,7 +140,7 @@ pointer (`appearance.css`).
   the desktop installers of the latest release (website only) and GitHub. The user guide (published with the site by
   `pages.yml` under `docs/`) is an entry of the OpenFlyover menu.
 - **Rail and panel**: vertical rail of icon + label tabs, five groups on every device (`TAB_GROUPS`: Trace, Scène (Carte, Météo, Lumière), Caméra (Survol, Objectif), Habillage, Projet (Projet, Réglages); a group opens the tab of it last shown, a `ToggleButtonGroup` at the top of the panel, `data-sheet-fixed`, switches between its tabs; Ctrl+K and the saved tab name a tab, its group follows) (64 px; `Tabs` primitive: `tablist`, one tab stop, arrows (up / down in the rail, left / right in the phone's bar) and Home / End, a press on the open tab folds the panel) and a
-  320 px panel, one tab at a time, nine tabs in montage order (`SHELL_TABS`), one question each: **Trace** (track; track list with "+ Ajouter" (add; a menu: « Fichiers GPX ou FIT… », « Activités Strava… »), waiting message without a track, then the « Trace » line settings and « Marqueur », hidden without a track),
+  320 px panel, one tab at a time, nine tabs in montage order (`SHELL_TABS`), one question each: **Trace** (track; track list with "Ajouter" (add; a menu: « Fichiers GPX, FIT, IGC ou KML… », « Activités Strava… », « Tracer sur la carte… »), waiting message without a track, then the « Trace » line settings and « Marqueur », hidden without a track),
   **Carte** (map; base map and water, relief, OSM landmarks and points of interest, 3D labels),
   **Météo** (weather; weather of the outing, clouds, weather in the image), **Lumière** (light; atmosphere, shadows,
   exposure, sun, colour grading), **Survol** (flyover; camera, pacing), **Objectif** (lens effects),
@@ -218,13 +218,13 @@ pointer (`appearance.css`).
   an `error` event without an error object (cross-origin « Script error. », « ResizeObserver loop »); a chunk failure, or
   Vite's `vite:preloadError`, gives the toast « … rechargez la page » › « Recharger ». Nothing reloads by itself (unsaved
   work), and nothing is kept from the console (no `preventDefault`).
-- **Drop anywhere**: `dragover` / `drop` on `window` (`ui/useFileDrop.ts`, called by `App`): `.gpx` / `.fit` files imported, `.opnflvr` (or an older `.json`) opened
-  as a project (`openFiles`, routing `routeOpenedFiles`), full-screen veil "Déposez vos traces GPX ou FIT" (drop your GPX or FIT tracks)
+- **Drop anywhere**: `dragover` / `drop` on `window` (`ui/useFileDrop.ts`, called by `App`): `.gpx`, `.fit`, `.igc`, `.kml` and `.kmz` files imported, `.opnflvr` (or an older `.json`) opened
+  as a project (`openFiles`, routing `routeOpenedFiles`), full-screen veil "Déposez vos traces GPX, FIT, IGC ou KML" (drop your tracks)
   (`pointer-events: none`) during the drag (`isFileDrag`). A drop already handled (`defaultPrevented`: the timeline
   takes photos) is left as is, and the veil fades out over the timeline; nothing is accepted during an export.
 - **Timeline bar**: timecode `formatTimecode` (minutes on two digits) and fixed-width readout values: the bar never
   wraps differently while the film plays, so the view never resizes. The recorded clock time only with the « Réglages »
-  preference. Tool buttons are icons only (tooltip and `aria-label`), « Options » included. During an export the
+  preference. Tool buttons are icons only (tooltip and `aria-label`), « Options du film » included. During an export the
   timeline keeps the playback it had (it does not follow the export's playhead, so it does not re-render per frame).
   While a film plays the timeline does not render at each frame either: it selects only `playing` and `speed`; what
   follows the playhead (readouts, playhead, flown part of the profile, ruler slider, ◀ ◇ ▶ of `KeyGroup`) selects the
@@ -232,7 +232,7 @@ pointer (`appearance.css`).
 - **Status bar** (24 px, below the timeline), calm: it says what loads and what failed, nothing else. Map state of the
   current view (`ui/mapStatus.ts`, pure): a ring and "Chargement de la carte… 72 %" (drawn tiles over drawn + awaited
   ones, `pendingVisibleTiles`; never back during one load, at most 99 % until complete; a load under 0.5 s does not
-  show); nothing once the map is complete; "N tuiles en erreur" (N tiles in error) in yellow with a tip, loaded or not;
+  show); nothing once the map is complete; "N images de carte en erreur" (N map tiles in error) in yellow with a tip, loaded or not;
   nothing before the first tile; not a live region, the ring is a `progressbar`. Import in progress. The other fetches
   (Météo / Repères / Région / Eau / Forêts / Glaciers from `useWeatherStore`, `useLandmarkStore`, `useRegionStore`,
   `useWaterStatusStore` in `scene/waterStatus.ts`, `useForestStatusStore` in `scene/forestStatus.ts`,
@@ -296,11 +296,10 @@ pointer (`appearance.css`).
     bar, the 3D preview (`--phone-preview-h` 42dvh, `Stage.tsx`, only with a track; « Plein écran » in its right-hand column, « Outils de la vue » last,
     `useViewFull`: the stage `fixed` over the screen with its own play and ✕, as Safari on an iPhone has no full screen for
     a page; a turn to landscape while playing takes it, the turn back leaves it, Escape too), the timeline's bar as a
-    slim transport row (play and time, then three named buttons, `data-testid="timeline-tools"`: « Clés » (a sheet with the ◀ ◇ ▶
-    of « Plans » and « Vitesse »), « Ajouter » (a `Menu`: hold, hold at each free highlight, speed portion, text, media, music) and
+    slim transport row (play and time, then three named buttons, `data-testid="timeline-tools"`: « Images clés » (a sheet with the ◀ ◇ ▶
+    of « Plans » and « Vitesse »), « Ajouter » (`AddSheet`: a tile for a stop, a speed portion, a text, a photo and a music, then the suggested stops) and
     « ⋯ » (`FilmOptions` with an `extra` part: playback speed, mute when there is sound, snapping, the ends of the work area at the playhead, export it, clear it); no ■,
-    readout, zoom nor fold), the timeline (`Timeline` `centred`, below; its empty lanes are not drawn, `emptyLanes`, and a dashed
-    « Texte, photo, musique » row under them, sticky to the left, opens the same menu), the bottom tab bar (five groups of tabs,
+    readout, zoom nor fold), the timeline (`Timeline` `centred`, below; its empty lanes are not drawn, `emptyLanes`), the bottom tab bar (five groups of tabs,
     `TAB_GROUPS` in `shell.ts`, a fifth of the width each; the same groups, with the same switch at the top of the panel, in the rail of
     a landscape phone and of a computer),
     the status bar. Panel, export drawer and inspector are half sheets from under the transport row, over the timeline,
@@ -312,7 +311,7 @@ pointer (`appearance.css`).
     side sheet). A selected block (`inspecting`) replaces the tab bar with its actions (`ui/BlockTools.tsx`, drawn by `App`:
     « Terminé » deselects, « Modifier » opens `FilmInspector` in the half sheet (`editing`, `edit` event; ✓ closes it
     and keeps the selection), « Couper » at the playhead for a text or a photo (`splitFilmItem`) and « Dupliquer » for a text or a medium
-    (`duplicateFilmItem`), shown only for the blocks that take them, as X and Ctrl+D; « Supprimer », « Sans plan » for the
+    (`duplicateFilmItem`), shown only for the blocks that take them, as X and Ctrl+D; « Supprimer », « Supprimer le plan » for the
     opening and the closing, `removeFilmItem`).
     Landscape phone: the rail stays on the side, without its fold button; the timeline strip as above.
   - *Centred timeline* (`Timeline` `centred`, portrait phone): the lanes carry half their width of blank at both
@@ -403,13 +402,12 @@ pointer (`appearance.css`).
   labels at 600. Météo: weather on two lines (outing; marker instant), tables collapsed under
   "Détails" (details); ghost race synchronization and ranking only once it is enabled. Habillage (`OverlayPanel`)
   in `PanelSection`: "Habillage" (switch, style, "Harmonie de couleurs", "Couleurs et polices" (colors and fonts) collapsed; the only ↺ "modifié" button,
-  for all of `overlay`), "Titres" (titles), "Compteurs" (counters; and "Classement (course fantôme)" (ghost race ranking) from two tracks), "Profil et mini-carte" (profile and mini-map), "Météo, logo et texte" (weather, logo and text; absent when the overlay is off), "Crédits des
+  for all of `overlay`), "Titres" (titles), "Compteurs" (counters; and "Classement (« En parallèle »)" (ghost race ranking) from two tracks), "Profil et mini-carte" (profile and mini-map), "Météo, logo et texte" (weather, logo and text; absent when the overlay is off), "Crédits des
   sources" (source credits; always). Each element (`WidgetGroup`) has its switch, then its position (`WidgetPosition`: 3 × 3
   grid `AnchorPicker`, then "Position libre" with two shares in percent of the safe area, labelled from the anchor; `OffsetField` keeps a draft
   while focused, one undo step per edit),
-  then up to three tabs, only those it has: "Contenu" (content: `children`), "Style" (`style`: size, the logo's opacity,
-  then its own colors and fonts) and
-  "Visibilité" (visibility: `visibility`, e.g. the display time of the opening card). `PanelSection` accepts sections
+  then up to two tabs, only those it has: "Contenu" (content: `children`) and "Style" (`style`: size, the logo's opacity,
+  then its own colors and fonts). `PanelSection` accepts sections
   without `keys` (no marker). Projet: without presets, one
   line instead of an empty list. Lumière: sunrise / sunset on one line (local time if the track gives its offset,
   otherwise solar time), the matching solar time in the ⓘ of "Heure solaire". ⓘ also on the fine camera

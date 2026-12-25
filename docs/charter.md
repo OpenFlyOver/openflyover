@@ -79,7 +79,7 @@ Les sources sont dans `src-tauri/icons/source/` pour la version pleine et la ver
 
 Le français d'abord, quatre autres langues ensuite. Des phrases courtes, à la voix active, avec le vocabulaire du terrain : trace, survol, arrêt, crête, col, dénivelé. Guillemets français et espaces insécables. Pas de point d'exclamation, pas de promesse : on dit ce que fait le bouton.
 
-- Oui : « Exporter la vidéo », « Ajouter un arrêt à la tête de lecture », « 2 394 m ».
+- Oui : « Exporter la vidéo », « Ajouter un arrêt à la position du marqueur », « 2 394 m ».
 - Non : « Lancez-vous ! », « Super export », « 2394m ».
 
 ## À éviter

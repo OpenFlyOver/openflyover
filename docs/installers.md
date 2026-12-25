@@ -39,7 +39,7 @@ The images and licence pages are build inputs committed in `src-tauri/installer/
    (the two `version` fields at the top), `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the `openflyover` entry of
    `src-tauri/Cargo.lock` (`cargo test --locked` fails if the lock file disagrees). The one in `tauri.conf.json` appears in
    the file names and the update check; the one in `package.json` is shown by the diagnostic report and « À propos et mises à jour » (the OpenFlyover menu).
-2. Rename the `## Unreleased` heading of `CHANGELOG.md` to the version and month (for example « 1.0.0 — December 2026 »), and add the « Nouveautés » entry of the
+2. Rename the `## Unreleased` heading of `CHANGELOG.md` to the version and month (for example `## 1.0.0 (December 2026)`), and add the « Nouveautés » entry of the
    version (`src/ui/whatsNew.ts` and `news.vNN.*` in each `src/i18n/<language>/news.ts`): the handbook's « Release procedure » has the details.
 3. Only if a dependency changed: regenerate the third-party licenses with `npm run notices` (after `npm ci`; a few seconds: the licences already in
    `THIRD_PARTY_NOTICES.md` are reused, only the crates new since then are asked of crates.io, one a second) and commit `THIRD_PARTY_NOTICES.md` and `src-tauri/installer/license.rtf` / `license.txt`: they are shipped with the installers.
@@ -57,11 +57,11 @@ Settings › Actions › General › « Allow GitHub Actions to create and appro
 - After *Run workflow* or a tag: *Actions* › the workflow run › at the bottom, *Artifacts* (one zip file per
   installer, kept 90 days).
 - After a tag, in addition: *Releases*, the release `OpenFlyover v1.0.0` with all the installers, **published
-  automatically** once Windows and Linux are built (public on a public repository). While the builds run, it stays
-  a draft that only the repository owner can see; if Windows or Linux fails, it stays a draft: re-run the failed job
-  (*Re-run failed jobs*), which publishes it at the end, or publish it by hand (*Edit* › *Publish release*). macOS
-  never holds it back (GitHub macOS runners often wait or time out): re-run its job later, it adds the .dmg and its
-  latest.json entry to the same release.
+  automatically** when the three builds have ended, if it holds the Windows and the Linux installers (public on a public
+  repository). Until then it is a draft that only the repository owner can see. If Windows or Linux fails, it stays a
+  draft: re-run the failed job (*Re-run failed jobs*), which publishes it at the end, or publish it by hand (*Edit* ›
+  *Publish release*). A macOS failure does not prevent the publication, but the job waits for the macOS build to end
+  (GitHub macOS runners often wait or time out): re-run it later, it adds the .dmg and its latest.json entry to the same release.
 
 ## Without a certificate (current situation)
 

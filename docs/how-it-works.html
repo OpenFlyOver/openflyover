@@ -331,14 +331,14 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <div class="page">
 
 <header class="masthead">
-  <p class="eyebrow">Knowledge base · checked against the code on 20 October 2026</p>
+  <p class="eyebrow">Knowledge base · checked against the code on 25 December 2026</p>
   <h1>OpenFlyover, <em>explained</em></h1>
   <p class="lede">How a track recorded on a hike or a ride becomes a 3D flyover film, how the code is organized, and where to look when you want to change something. No prior knowledge of web development is assumed.</p>
   <div class="facts">
     <span><b>2</b> targets: static website, desktop app</span>
     <span><b>0</b> servers or API keys shipped</span>
-    <span><b>4,028</b> unit tests in <b>247</b> files</span>
-    <span><b>21</b> end-to-end scenarios</span>
+    <span><b>4,255</b> unit tests in <b>251</b> files</span>
+    <span><b>20</b> end-to-end scenarios</span>
     <span>export up to <b>4K · 60 fps</b></span>
   </div>
 </header>
@@ -481,7 +481,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <article class="term">
         <h4>three.js and react-three-fiber</h4>
         <p>three.js is a library that describes a 3D scene (shapes, materials, lights, a camera) and turns it into WebGL calls. react-three-fiber lets React components describe that scene, so the 3D view is built like the rest of the interface.</p>
-        <p class="here"><b>Here:</b> three.js r186 and fiber 9. The scene root is <code>src/scene/FlyoverCanvas.tsx</code>.</p>
+        <p class="here"><b>Here:</b> three.js r187 and fiber 9. The scene root is <code>src/scene/FlyoverCanvas.tsx</code>.</p>
       </article>
       <article class="term">
         <h4>Mesh and texture</h4>
@@ -549,7 +549,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <article class="term">
         <h4>Bundler and build (Vite)</h4>
         <p>The source code is hundreds of files written for humans. A bundler turns them into a few optimized files the browser can load quickly; this step is the build. During development, the same tool serves the app and reloads it on every change.</p>
-        <p class="here"><b>Here:</b> Vite 8. <code>npm run dev</code> serves the app at <code>http://127.0.0.1:5173</code>; <code>npm run build</code> writes the finished site to <code>dist/</code> (about 18 MB, mostly sky and cloud textures). The first screen loads about 1.5 MB (470 kB compressed); the 3D engine and the rest arrive just after.</p>
+        <p class="here"><b>Here:</b> Vite 8. <code>npm run dev</code> serves the app at <code>http://127.0.0.1:5173</code>; <code>npm run build</code> writes the finished site to <code>dist/</code> (about 21 MB, mostly sky and cloud textures). The first screen loads about 2 MB (600 kB compressed); the 3D engine and the rest arrive just after.</p>
       </article>
       <article class="term">
         <h4>Static website</h4>
@@ -564,7 +564,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <article class="term">
         <h4>Tests and end-to-end tests</h4>
         <p>Tests are small programs that check the code automatically. Unit tests call one module with known inputs and compare the answer. End-to-end (e2e) tests start the real app in a browser without a window and click through it like a user.</p>
-        <p class="here"><b>Here:</b> Vitest runs about 4,000 unit tests in 247 files, in Node, with a simulated browser called jsdom for the files that need one (the interface components included). <code>npm run e2e</code> drives the app in headless Chromium with puppeteer-core, through 21 scenarios. <code>cargo test</code> checks the Rust code.</p>
+        <p class="here"><b>Here:</b> Vitest runs about 4,250 unit tests in 251 files, in Node, with a simulated browser called jsdom for the files that need one (the interface components included). <code>npm run e2e</code> drives the app in headless Chromium with puppeteer-core, through 20 scenarios. <code>cargo test</code> checks the Rust code.</p>
       </article>
       <article class="term">
         <h4>Linting</h4>
@@ -823,7 +823,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <div class="sec-head"><span class="num">04</span><h2>One track, start to finish</h2></div>
   <p>Here is what happens, module by module, when you drop <code>etang-ayguelongue-pic-de-l-homme.gpx</code> (the sample) on the window and end up with an MP4 file. Each step names the file where the work is done.</p>
   <ol class="steps">
-    <li><span><strong>The drop is caught.</strong> The root component listens for files dropped anywhere on the window and asks the platform layer for them. A <code>.gpx</code> or <code>.fit</code> file is sent to the import, a <code>.json</code> file is opened as a project.
+    <li><span><strong>The drop is caught.</strong> The root component listens for files dropped anywhere on the window and asks the platform layer for them. A track (<code>.gpx</code>, <code>.fit</code>, <code>.igc</code>, <code>.kml</code> or <code>.kmz</code>) is sent to the import, an <code>.opnflvr</code> file (or an older <code>.json</code>) is opened as a project.
       <span class="who">src/App.tsx → getPlatform().droppedFiles → src/ui/projectActions.ts (openFiles, importTrackFiles)</span></span></li>
     <li><span><strong>The file is read.</strong> The GPX text is parsed into segments of points (longitude, latitude, height, time, and sensor values when present), plus the named waypoints. For the sample: 2,221 points, with times starting on 2 August 2026.
       <span class="who">src/ui/importFlow.ts → src/import/index.ts (importFile) → src/import/gpx.ts (parseGpx)</span></span></li>
@@ -837,7 +837,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <span class="who">src/scene/TrackLines.tsx</span></span></li>
     <li><span><strong>Weather and landmarks arrive.</strong> One request to Open-Meteo gets the hour-by-hour weather of that day along the track; one request to OpenStreetMap gets the summits, passes, huts and lakes around it. Both are cached.
       <span class="who">src/ui/WeatherPanel.tsx → src/weather/store.ts · src/ui/LandmarkPanel.tsx → src/osm/store.ts</span></span></li>
-    <li><span><strong>The film assembles itself.</strong> Climbs are detected from the recorded heights. A 4-second orbit stop is placed at each pass crossed and each summit near the track ("Arrêts automatiques"); climbs slow the flight down. The "Repères et points d'intérêt" section of the "Carte" tab lists the landmarks with their stops, the same as the timeline (<code>filmStops</code>). The film has an opening shot, the flight and a closing shot.
+    <li><span><strong>The film assembles itself.</strong> The first track of a project gets the automatic film "Standard 1 min": a camera, an opening title, a closing card, counters and the overlay style "Cinéma". One undo removes it. Climbs are detected from the recorded heights. "Arrêts automatiques" (automatic stops), off by default, places stops at the highlights of the track. The "Repères et points d'intérêt" section of the "Carte" tab lists the landmarks with their stops, the same as the timeline (<code>filmStops</code>). The film has an opening shot, the flight and a closing shot.
       <span class="who">src/flyover/climbs.ts · src/film/assemble.ts · src/scene/usePacing.ts</span></span></li>
     <li><span><strong>The film clock is built.</strong> It answers, for any film time, "which phase are we in (opening, flight, stop, closing), and where is the marker?". By default the flight lasts 60 seconds, stops included; the opening and closing shots add a few seconds.
       <span class="who">src/film/clock.ts (buildFilmClock, stateAt)</span></span></li>
@@ -953,7 +953,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <header><h3>Overlay ("Habillage")</h3><span class="where">src/overlay/ · src/ui/OverlayPanel.tsx</span></header>
       <dl>
         <div><dt>Does</dt><dd>Draws what sits on top of the 3D image: opening and closing cards, counters (distance, height, speed, heart rate…), elevation profile, mini-map, weather, logo, free text, timeline texts, photos and videos, ghost-race ranking and source credits.</dd></div>
-        <div><dt>Key idea</dt><dd>The overlay is not made of web page elements. One pure function, <code>drawOverlay</code>, paints it onto a 2D canvas. The preview calls it on a transparent canvas laid over the 3D view; the export calls it on each video frame. Sizes are in units of 1% of the shorter side of the image, so the layout is the same in 720p and 4K. Seven styles ("Éditorial", "Diffusion", "Application", "Néon nuit", "Cinéma", "Journal de bord", "Tableau sportif"), whose colors and fonts can be changed for the whole overlay or per element. The overlay is off by default; the source credits are on.</dd></div>
+        <div><dt>Key idea</dt><dd>The overlay is not made of web page elements. One pure function, <code>drawOverlay</code>, paints it onto a 2D canvas. The preview calls it on a transparent canvas laid over the 3D view; the export calls it on each video frame. Sizes are in units of 1% of the shorter side of the image, so the layout is the same in 720p and 4K. Seven styles ("Éditorial", "Diffusion", "Application", "Néon nuit", "Cinéma", "Journal de bord", "Tableau sportif"), whose colors and fonts can be changed for the whole overlay or per element. "Harmonie de couleurs" (colour harmony) gives matching colours to the overlay, the track, the marker and the labels (<code>src/core/harmonies.ts</code>). The automatic film of the first track turns the overlay on; the source credits are on by default.</dd></div>
         <div><dt>Where</dt><dd><code>draw.ts</code>, <code>data.ts</code> (values along the track), <code>settings.ts</code>, <code>themes.ts</code>, <code>exportOverlay.ts</code> (bridge to the export), <code>OverlayCanvas.tsx</code> (preview).</dd></div>
         <div><dt>Tested</dt><dd><code>src/overlay/*.test.ts</code>.</dd></div>
       </dl>
@@ -963,7 +963,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <header><h3>Labels, landmarks and points of interest</h3><span class="where">src/scene/Labels.tsx · src/osm/ · src/film/pois.ts</span></header>
       <dl>
         <div><dt>Does</dt><dd>Shows names floating over the terrain: tops of climbs, GPX waypoints, OpenStreetMap summits, passes, huts and lakes, kilometer markers, start and finish, your own points of interest ("Pique-nique", "Le chalet de Paul") and photos where they were taken.</dd></div>
-        <div><dt>Key idea</dt><dd>One OpenStreetMap request per track, for the box around it plus 3 km, cached for 30 days. The distance to the track is computed locally, so changing the types or the distance never sends a new request. Each landmark is shown "Auto" (a density, few to many, decides), "Toujours" or "Jamais", and a window with the map and the elevation profile helps to pick them (<code>src/ui/LandmarkMap.tsx</code>). Labels fade when the terrain hides them or when they are far away; when two overlap, the more important one wins. Their opacity depends only on the current view, so the export matches the preview.</dd></div>
+        <div><dt>Key idea</dt><dd>One OpenStreetMap request per track, for the box around it plus 3 km, cached for 30 days. The distance to the track is computed locally, so changing the types or the distance never sends a new request. Each landmark is shown "Auto" (a density, few to many, decides), "Toujours" or "Jamais", and a window with the map and the elevation profile helps to pick them (<code>src/ui/LandmarkMap.tsx</code>). Labels fade when the terrain hides them or when they are far away; when two overlap, the more important one wins. A label fades in and out over the film time and stays a moment before it leaves, so it does not blink. The export follows the same film time, so it matches the preview.</dd></div>
         <div><dt>Where</dt><dd><code>src/osm/overpass.ts</code> (requests), <code>landmarks.ts</code> (filtering, priorities), <code>store.ts</code>; <code>src/scene/Labels.tsx</code>, <code>labelModel.ts</code>, <code>labelSources.ts</code>; panel <code>src/ui/LandmarkPanel.tsx</code>.</dd></div>
         <div><dt>Tested</dt><dd><code>src/osm/*.test.ts</code>, <code>src/scene/labelModel.test.ts</code>, <code>src/film/pois.test.ts</code>.</dd></div>
       </dl>
@@ -972,7 +972,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <article class="part" id="part-light">
       <header><h3>Light, weather and atmosphere</h3><span class="where">src/scene/AtmosphereLayer.tsx · src/weather/ · src/flyover/sun.ts</span></header>
       <dl>
-        <div><dt>Does</dt><dd>Gives the scene a physically based sky and haze, the sun at the real time of the outing, terrain shadows, a starry night, automatic exposure, the historical weather of the day, volumetric clouds (or a sea of clouds filling the valleys), reflective lakes and rivers, color grading ("Couleurs") and lens effects ("Objectif": speed blur, bloom, lens flare, depth of field, all off by default).</dd></div>
+        <div><dt>Does</dt><dd>Gives the scene a physically based sky and haze, the sun at the real time of the outing, terrain shadows, a starry night, the lights of the villages at night ("Lumières la nuit"), automatic exposure, the historical weather of the day, volumetric clouds (or a sea of clouds filling the valleys), reflective lakes and rivers, color grading ("Couleurs") and lens effects ("Objectif": speed blur, bloom, lens flare, depth of field, all off by default).</dd></div>
         <div><dt>Key idea</dt><dd>The Takram libraries model how sunlight scatters in the air. The sun is placed at the time recorded under the marker, so a sunrise outing is lit like a sunrise. In the opening and closing shots, "Accéléré" is a time lapse of the sun: 4 hours by default, 1 to 12 chosen shot by shot. The weather comes from one Open-Meteo request per track (2 to 12 points along it) and drives haze, veiled sun and softer shadows. The shadows of the relief are drawn from the tiles that can shade what the camera sees (a ridge behind the camera counts, a far tile whose shadow falls outside the picture does not). Clouds come from the recorded low, mid and high cloud cover (one station about every 10 km, so the sky changes along the track) and drift with the wind according to the film time; they cast shadows on the terrain ("Ombres des nuages"). In the export, clouds are rendered several times per frame (16, 24 or 32, by quality) so a frame never depends on the previous one. The sea of clouds ("Mer de nuages") can be drawn as volumetric clouds or as a lit surface ("Nappe").</dd></div>
         <div><dt>Where</dt><dd><code>src/scene/AtmosphereLayer.tsx</code>, <code>CloudsLayer.tsx</code>, <code>CloudSeaSurface.tsx</code>, <code>WaterLayer.tsx</code>, <code>weatherEffect.ts</code>, <code>terrainShadow.ts</code>, <code>exposure.ts</code>, <code>grading.ts</code>, <code>lens.ts</code>; <code>src/weather/openMeteo.ts</code>, <code>series.ts</code>, <code>sceneWeather.ts</code>, <code>sceneClouds.ts</code>; <code>src/osm/water.ts</code>.</dd></div>
         <div><dt>Tested</dt><dd><code>src/weather/*.test.ts</code>, <code>src/scene/exposure.test.ts</code>, <code>grading.test.ts</code>, <code>terrainShadow.test.ts</code>, <code>waterMesh.test.ts</code>, <code>src/flyover/sun.test.ts</code>. The look itself is checked by eye (see the manual checks in the <a href="handbook/index.html#manual-checks">developer handbook</a>).</dd></div>
@@ -993,7 +993,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <header><h3>Project file, undo and presets</h3><span class="where">src/project/ · src/platform/projectLibrary.ts</span></header>
       <dl>
         <div><dt>Does</dt><dd>Saves and reopens everything as one file, undoes and redoes setting changes, keeps named presets, and keeps projects inside the app ("Mes projets", my projects).</dd></div>
-        <div><dt>Key idea</dt><dd>Settings are checked <strong>generically</strong> against the default settings, so a new setting needs no extra code to be saved and loaded. A format change raises the version (currently 8) and adds a migration. The undo history keeps only what changed; changes less than 400 ms apart count as one step, and so does a whole slider drag. A preset stores either all settings or one family: "Style de carte" (map style), "Trace, marqueur et étiquettes" (track, marker and labels), "Habillage" (overlay) or "Prise de vue (caméra, cadrage, lumière)" (shot: camera, framing, light). Presets never carry stops, texts or media, which belong to a track. "Mes projets" saves automatically 3 s after the last change.</dd></div>
+        <div><dt>Key idea</dt><dd>Settings are checked <strong>generically</strong> against the default settings, so a new setting needs no extra code to be saved and loaded. A format change raises the version (currently 8) and adds a migration. The undo history keeps only what changed; changes less than 400 ms apart count as one step, and so does a whole slider drag. A preset stores either all settings or one family: "Carte et ambiance" (map and mood), "Trace et marqueur" (track and marker), "Habillage et étiquettes 3D" (overlay and 3D labels) or "Prise de vue" (shot: camera, sun, exposure). Presets never carry stops, texts or media, which belong to a track. "Mes projets" saves automatically 3 s after the last change.</dd></div>
         <div><dt>Where</dt><dd><code>document.ts</code> (file format, checks, migrations), <code>apply.ts</code>, <code>history.ts</code>, <code>presets.ts</code>; <code>src/ui/ProjectPanel.tsx</code>, <code>src/ui/library.ts</code>.</dd></div>
         <div><dt>Tested</dt><dd><code>src/project/*.test.ts</code>, <code>src/ui/library.test.ts</code>; the e2e scenario "projet" saves a project and reopens it in a fresh page.</dd></div>
       </dl>
@@ -1015,7 +1015,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <div><dt>Does</dt><dd>Runs the same site in a native window for Windows, macOS and Linux, with system dialogs, direct file access, ffmpeg encoding on Linux, and batch rendering from a terminal: <code>openflyover --rendu &lt;tracks folder&gt; --sortie &lt;films folder&gt; --prereglage &lt;preset&gt; --formats 16:9@1080p,9:16@1080p</code>.</dd></div>
         <div><dt>Key idea</dt><dd>Everything that differs goes through the platform layer. The Rust side is small and locked down: only listed commands can be called (ten of them: six for the ffmpeg encoder, two for the command line, one for the project files the system opens with the app, one for the load of the machine, plus the plugins for dialogs, files, the Strava sign-in and the system browser, and, in builds made for updates, the updater and process plugins behind « Rechercher une mise à jour »), and the app can read and write only the files you chose, its own <code>tiles/</code> and <code>projects/</code> folders, and the two folders given on the command line. A security policy lists every server the app may contact. The command line writes a report, <code>rendu-en-lot.txt</code>, and exits with 0 (all films done), 1 (a film failed) or 2 (the command could not run). Closing the window first finishes the last write of "Mes projets" and asks before losing unsaved changes; a running ffmpeg is stopped.</dd></div>
         <div><dt>Where</dt><dd><code>src-tauri/src/lib.rs</code> (setup), <code>video.rs</code> (ffmpeg), <code>cli.rs</code> (arguments), <code>opened.rs</code> (project files opened by the system), <code>system.rs</code> (memory and processor load), <code>src-tauri/tauri.conf.json</code> (window, security policy), <code>src-tauri/capabilities/default.json</code> (permissions); <code>src/platform/desktop.ts</code>.</dd></div>
-        <div><dt>Tested</dt><dd><code>cargo test</code> in <code>src-tauri/</code> (20 tests: ffmpeg arguments, command-line parsing, opened files), <code>src/platform/platform.test.ts</code>, <code>src/export/nativeEncoder.test.ts</code> (with a fake Rust bridge), <code>src/export/cliRender.test.ts</code>. The app has been run on Windows; the macOS and Linux installers are built on GitHub but have not been run on a real machine.</dd></div>
+        <div><dt>Tested</dt><dd><code>cargo test</code> in <code>src-tauri/</code> (22 tests: ffmpeg arguments, command-line parsing, opened files, machine load), <code>src/platform/platform.test.ts</code>, <code>src/export/nativeEncoder.test.ts</code> (with a fake Rust bridge), <code>src/export/cliRender.test.ts</code>. The app has been run on Windows; the macOS and Linux installers are built on GitHub but have not been run on a real machine.</dd></div>
       </dl>
     </article>
 
@@ -1025,6 +1025,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <div><dt>Planned outing</dt><dd>A track without times (usually one prepared on Komoot or Visorando) gets "Prévoir la sortie" (plan the outing): date, start time, activity and pace give estimated passing times, so the sun, the counters and the weather (Open-Meteo forecast instead of the archive) follow the planned day. (<code>src/plan/timing.ts</code>).</dd></div>
         <div><dt>Strava import</dt><dd>"Importer depuis Strava" reads your activities through your own Strava application: you create it once on Strava and type its client ID and secret in the app, which keeps them in this browser or on this computer and sends them only to Strava. No key ships with the code and there is no server in between (<code>src/strava/</code>, <code>src/ui/StravaImport.tsx</code>, <code>src/platform/oauthRedirect.ts</code>).</dd></div>
         <div><dt>Chaining</dt><dd>"Enchaîner en une seule trace" merges several tracks (one per day, say) into one route; the jump between days is neither drawn nor counted (<code>src/import/chain.ts</code>).</dd></div>
+        <div><dt>Splitting</dt><dd>"Découper en étapes" (split into stages) does the opposite: it cuts a long track into stages, by day, at each long pause or where you choose, and the film plays them "À la suite" (<code>src/import/tools/splitStages.ts</code>).</dd></div>
         <div><dt>Several tracks</dt><dd>"Plusieurs traces" chooses how the film plays two tracks or more. "En parallèle" is the ghost race: the tracks replayed together, synchronized by elapsed time, clock time or distance, with a live ranking (<code>src/flyover/race.ts</code>, <code>src/scene/RaceMarkers.tsx</code>). "À la suite" flies them one after the other: each track is a stage with its own color, name, figures, sun, clouds and weather, a card and a cut or a fade between stages (<code>src/flyover/sequence.ts</code>, <code>follow.ts</code>). The default, "La première", flies the first track and only draws the others.</dd></div>
       </dl>
     </article>
@@ -1042,7 +1043,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <tbody>
         <tr><td><code>src/core/</code></td><td>shared contracts and small helpers</td><td><code>types.ts</code> (Track, LocalFrame, TileKey…), <code>math.ts</code>, <code>errors.ts</code></td></tr>
         <tr><td><code>src/geo/</code></td><td>coordinates, local frame, tile maths, geoid</td><td><code>ellipsoid.ts</code>, <code>lonLat.ts</code>, <code>mercator.ts</code>, <code>geoid.ts</code></td></tr>
-        <tr><td><code>src/import/</code></td><td>GPX and FIT reading, statistics, chaining</td><td><code>index.ts</code>, <code>gpx.ts</code>, <code>fit.ts</code>, <code>stats.ts</code>, <code>chain.ts</code></td></tr>
+        <tr><td><code>src/import/</code></td><td>GPX, FIT, IGC and KML reading, statistics, chaining, track tools</td><td><code>index.ts</code>, <code>gpx.ts</code>, <code>fit.ts</code>, <code>stats.ts</code>, <code>chain.ts</code></td></tr>
         <tr><td><code>src/terrain/</code></td><td>tile sources, downloads, heights, imagery, detail levels</td><td><code>sources.ts</code>, <code>fetch.ts</code>, <code>dem.ts</code>, <code>mesh.ts</code>, <code>engine.ts</code></td></tr>
         <tr><td><code>src/flyover/</code></td><td>path, camera, pacing, climbs, sun, ghost race</td><td><code>path.ts</code>, <code>camera.ts</code>, <code>filmCamera.ts</code>, <code>pacing.ts</code>, <code>climbs.ts</code></td></tr>
         <tr><td><code>src/film/</code></td><td>the edited film: model, assembly, clock, timeline, sound, media</td><td><code>model.ts</code>, <code>assemble.ts</code>, <code>clock.ts</code>, <code>timeline.ts</code>, <code>audio.ts</code></td></tr>
@@ -1054,7 +1055,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td><code>src/platform/</code></td><td>website or desktop behind one interface</td><td><code>index.ts</code>, <code>platform.ts</code>, <code>web.ts</code>, <code>desktop.ts</code>, <code>tileCache.ts</code>, <code>projectLibrary.ts</code></td></tr>
         <tr><td><code>src/offline/</code></td><td>offline tile packs</td><td><code>plan.ts</code>, <code>policy.ts</code>, <code>download.ts</code>, <code>store.ts</code></td></tr>
         <tr><td><code>src/weather/</code></td><td>historical and forecast weather and its effect on the scene</td><td><code>openMeteo.ts</code>, <code>series.ts</code>, <code>sceneWeather.ts</code>, <code>sceneClouds.ts</code></td></tr>
-        <tr><td><code>src/osm/</code></td><td>OpenStreetMap: landmarks, water</td><td><code>overpass.ts</code>, <code>landmarks.ts</code>, <code>water.ts</code></td></tr>
+        <tr><td><code>src/osm/</code></td><td>OpenStreetMap: landmarks, water, forests, glaciers, regions, boundaries</td><td><code>overpass.ts</code>, <code>landmarks.ts</code>, <code>water.ts</code></td></tr>
         <tr><td><code>src/plan/</code></td><td>planned outing: estimated passing times</td><td><code>timing.ts</code></td></tr>
         <tr><td><code>src/strava/</code></td><td>Strava import through your own Strava application</td><td><code>api.ts</code>, <code>track.ts</code></td></tr>
         <tr><td><code>src/i18n/</code></td><td>texts in five languages, number and date formats</td><td><code>index.ts</code> (<code>t</code>), <code>languages.ts</code>, <code>format.ts</code>, <code>fr/</code>, <code>en/</code>, <code>es/</code>, <code>it/</code>, <code>de/</code></td></tr>
@@ -1115,7 +1116,7 @@ npm run tauri:dev     # desktop app in development mode
 npm run tauri:build   # desktop app and its installers, in src-tauri/target/release/bundle/</code></pre>
   <ul>
     <li><strong>Website</strong>: copy the content of <code>dist/</code> to the root of a domain served over HTTPS. Outside <code>localhost</code>, browsers allow the video encoder and the creation of track identifiers only on HTTPS pages.</li>
-    <li><strong>Desktop installers</strong>: GitHub builds them for the three systems ("Desktop installers" workflow). For a release, set the same version in the five places that carry it (<code>package.json</code> and its lock file, <code>src-tauri/tauri.conf.json</code>, <code>src-tauri/Cargo.toml</code> and its lock file), update the changelog and the « Nouveautés » window, run <code>npm run notices</code> if a dependency changed, then push a tag such as <code>v1.0.0</code> (<code>v*</code>): a release with the installers is published once the three systems are built. Details and signing: <a href="installers.md"><code>docs/installers.md</code></a>.</li>
+    <li><strong>Desktop installers</strong>: GitHub builds them for the three systems ("Desktop installers" workflow). For a release, set the same version in the five places that carry it (<code>package.json</code> and its lock file, <code>src-tauri/tauri.conf.json</code>, <code>src-tauri/Cargo.toml</code> and its lock file), update the changelog and the « Nouveautés » window, run <code>npm run notices</code> if a dependency changed, then merge the pull request of a branch named <code>release/1.7.0</code>: the tag <code>v1.7.0</code> is set by itself, and a release is published when the three builds have ended, if it holds the Windows and Linux installers. Details and signing: <a href="installers.md"><code>docs/installers.md</code></a>.</li>
   </ul>
 
   <h3 class="sub">Conventions</h3>
@@ -1129,7 +1130,7 @@ npm run tauri:build   # desktop app and its installers, in src-tauri/target/rele
     <li><strong>Look</strong>: the « Atelier » charter (<code>docs/charter.md</code>, values in <code>src/ui/theme.css</code>), Tailwind utilities for styling, HeroUI components behind <code>src/ui/primitives/</code> (never imported from a screen), bundled fonts (IBM Plex for the interface, Barlow Semi Condensed and Fraunces for the films), Lucide icons.</li>
     <li><strong>Before each commit</strong>: types, lint and tests green; one commit per feature. Each test file sits next to its module.</li>
   </ul>
-  <p class="note">On the development machines, Node is not on the default path: under WSL, run <code>source ~/.nvm/nvm.sh &amp;&amp; nvm use 24</code> first; on Windows, see the path given in the README.</p>
+  <p class="note">On the development machines, Node is not on the default path: under WSL, run <code>source ~/.nvm/nvm.sh &amp;&amp; nvm use 24</code> first; on Windows, see <code>CONTRIBUTING.md</code>.</p>
 </section>
 
 <!-- ================================================================== 8 -->
@@ -1203,7 +1204,7 @@ npm run tauri:build   # desktop app and its installers, in src-tauri/target/rele
       <summary>Where are my projects stored?</summary>
       <div class="answer">
         <p>"Enregistrer" (save, Ctrl+S) writes a <code>&lt;name&gt;.opnflvr</code> file (compressed; older <code>.json</code> projects still open) wherever you choose (or into your downloads folder); once saved or opened, it rewrites the same file. It contains everything, tracks and media included.</p>
-        <p>"Garder dans Mes projets" (keep in my projects) keeps a copy inside the app, saved automatically: on the website in the browser's Cache Storage (cache <code>openflyover-projects-v1</code>), on the desktop in the <code>projects/</code> folder of the app's data folder. Presets, interface preferences and the weather cache are kept in the browser's local storage (inside the app folder on the desktop).</p>
+        <p>A project with a track is also kept in "Mes projets" (my projects), a copy inside the app saved automatically: on the website in the browser's Cache Storage (cache <code>openflyover-projects-v1</code>), on the desktop in the <code>projects/</code> folder of the app's data folder. Presets, interface preferences and the weather cache are kept in the browser's local storage (inside the app folder on the desktop).</p>
       </div>
     </details>
     <details>
@@ -1242,7 +1243,7 @@ npm run tauri:build   # desktop app and its installers, in src-tauri/target/rele
 </main>
 
 <footer>
-  OpenFlyover · code under the MIT license · this page summarizes <code>README.md</code>, <code>ARCHITECTURE.md</code> and the code as of December 2026, version 1.0.0 (React 19, three.js r186, Vite 8, Tailwind CSS 4, HeroUI 3, Vitest 5, TypeScript 6, Tauri 2, Node 24). When in doubt, the code and <code>ARCHITECTURE.md</code> are authoritative.
+  OpenFlyover · code under the MIT license · this page summarizes <code>README.md</code>, <code>ARCHITECTURE.md</code> and the code as of December 2026, version 1.7.0 (React 19, three.js r187, Vite 8, Tailwind CSS 4, HeroUI 3, Vitest 5, TypeScript 7, Tauri 2, Node 24). When in doubt, the code and <code>ARCHITECTURE.md</code> are authoritative.
 </footer>
 
 </div>
