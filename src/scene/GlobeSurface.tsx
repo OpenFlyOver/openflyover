@@ -17,6 +17,7 @@ import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Matrix4, Mesh, S
 import type { LocalFrame } from '../core/types'
 import { deviceBudget } from '../core/deviceBudget'
 import { mslLocalToEcef } from '../geo/geoid'
+import { backdrop } from './filmView'
 import { wakeScene } from './renderOnDemand'
 
 /** Zoom of the mosaic: 2^3 × 2^3 tiles of 256 px. */
@@ -284,7 +285,7 @@ export function GlobeSurface({ frame, wanted }: { frame: LocalFrame; wanted: boo
 
   useFrame(({ camera, gl }) => {
     // display-referred: the photo's colours reach the screen as they are, whatever the exposure
-    const gain = GLOBE_BRIGHTNESS / gl.toneMappingExposure
+    const gain = (GLOBE_BRIGHTNESS * backdrop.light) / gl.toneMappingExposure
     material.uniforms.gain.value = gain
     cover.uniforms.gain.value = gain
     const high = camera.position.y > GLOBE_MIN_HEIGHT_M

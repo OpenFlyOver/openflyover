@@ -3,6 +3,7 @@ export default {
   'audio.fitted': 'Le film dure maintenant {film} : il finit avec la musique.',
   'card.opening': "Titre d'ouverture",
   'card.closing': 'Carte de clôture',
+  'card.profile': 'Profil',
   'lane.speed': 'Vitesse',
   'lane.exposure': 'Exposition',
   'lane.sunHour': 'Soleil',

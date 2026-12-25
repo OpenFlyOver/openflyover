@@ -323,6 +323,7 @@ function updateLabelSet(
     }
     const distanceM = cameraPosition.distanceTo(sprite.position)
     let opacity = skyline ? summitShown.skylineOpacity : distanceFade(distanceM, look.rangeKm * 1000)
+    opacity *= summitShown.namesOpacity
     if (entry.label.revealAtM !== undefined) opacity *= revealFade(progressM, entry.label.revealAtM)
     const x = ((projected.x + 1) / 2) * size.width
     const y = ((1 - projected.y) / 2) * size.height

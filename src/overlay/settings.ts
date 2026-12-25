@@ -384,7 +384,13 @@ export interface CardExtras {
   showMinimap?: boolean
 }
 
+/** « Fin du film »: the closing card over the last view ('carte'), or the line of the track becoming the elevation profile ('profil'). */
+export const FILM_ENDINGS = ['carte', 'profil'] as const
+export type FilmEnding = (typeof FILM_ENDINGS)[number]
+
 export interface EndCardSettings extends Sized, CardExtras {
+  /** 'profil' uses the title, the line and the figures of the card; the rest is kept for 'carte' */
+  ending: FilmEnding
   /** '' = name of the track */
   title: string
   /** start of the card, fraction of the flight (shown until the end of the film, closing shot included; until its block is placed: `window`) */
@@ -474,7 +480,7 @@ export const DEFAULT_OVERLAY: OverlaySettings = {
   enabled: false,
   style: 'editorial',
   title: { enabled: false, anchor: 'center', size: 1, title: '', subtitle: '', showDate: true, end: 0.1 },
-  end: { enabled: false, anchor: 'center', size: 1, title: '', start: 0.9, showWeather: true },
+  end: { enabled: false, ending: 'profil', anchor: 'center', size: 1, title: '', start: 0.9, showWeather: true },
   counters: {
     enabled: true,
     anchor: 'top-left',
@@ -594,6 +600,29 @@ export function withStyleLayout(overlay: OverlaySettings, style: OverlayStyleId)
   }
 }
 
+const profileEndings = new WeakMap<OverlaySettings, OverlaySettings>()
+
+/**
+ * `overlay` as a film that ends on the profile draws it: the title, the line and the figures of the closing card, above
+ * the profile or where the style has a place for them (the sheet of « Journal de bord »); what else the card holds (place,
+ * size, pictures, credits) belongs to the ending 'carte'. The same object for the same settings (the layout is kept by it).
+ */
+export function withProfileEnding(overlay: OverlaySettings): OverlaySettings {
+  let drawn = profileEndings.get(overlay)
+  if (!drawn) {
+    const { enabled, ending, title, hideTitle, line, figures, overrides, start } = overlay.end
+    const anchor = (overlay.enabled && STYLE_LAYOUTS[overlay.style]?.slots.end[0]) || 'bottom-center'
+    // on the dimmed relief a shadow is enough to read a style without panels: a glass plate would hide the place, unless it is asked for
+    const colors = { textBacking: overlay.overrides?.textBacking ?? 'shadow', ...overrides } as const
+    drawn = { ...overlay, end: { enabled, ending, title, hideTitle, line, figures, overrides: colors, start, anchor, size: 1, showWeather: false } }
+    profileEndings.set(overlay, drawn)
+  }
+  return drawn
+}
+
+/** The film is asked to end on the profile (the film clock tells whether it does: `FilmClock.profileEnding`). */
+export const endsOnProfile = (overlay: OverlaySettings): boolean => overlay.end.enabled && overlay.end.ending === 'profil'
+
 /** Is widget `key` where the structure of the style draws it (a slot of the style, no free position)? Else it is an ordinary widget. */
 export function inStyleSlot(overlay: OverlaySettings, key: LaidOutWidget): boolean {
   const layout = STYLE_LAYOUTS[overlay.style]
@@ -626,7 +655,9 @@ export function withOverlayDefaults(saved: unknown): unknown {
       : filled
   // the single logo of before (without opacity before that) is the first of the list
   const { logo, ...others } = withCredits
-  const withLogo = isRecord(logo) && !('logos' in raw) ? { ...others, logos: [{ opacity: DEFAULT_LOGO.opacity, ...logo }] } : withCredits
+  const withLogos = isRecord(logo) && !('logos' in raw) ? { ...others, logos: [{ opacity: DEFAULT_LOGO.opacity, ...logo }] } : withCredits
+  // the only ending there was
+  const withLogo = isRecord(raw.end) && !('ending' in raw.end) ? { ...withLogos, end: { ending: 'carte', ...raw.end } } : withLogos
   // the counters added since: off
   const counters = raw.counters
   const fields = isRecord(counters) ? counters.fields : undefined
@@ -816,6 +847,7 @@ export function isValidOverlay(o: OverlaySettings): boolean {
     validWindow(o.title.window) &&
     validExtras(o.title) &&
     validSized(o.end) &&
+    (FILM_ENDINGS as readonly string[]).includes(o.end.ending) &&
     within(o.end.start, END_START_MIN, END_START_MAX) &&
     validWindow(o.end.window) &&
     (o.end.credits === undefined || (typeof o.end.credits === 'string' && o.end.credits.length <= END_CREDITS_MAX)) &&

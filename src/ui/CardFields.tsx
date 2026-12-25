@@ -2,16 +2,19 @@ import { useId, useState } from 'react'
 import { TITLE_CARD_ID } from '../film/cards'
 import { useT } from '../i18n'
 import type { CardId } from '../film/cards'
+import { hasProfile } from '../film/clock'
+import { PROFILE_CLOSING_MIN_S } from '../flyover/profileEnding'
 import { playsBilan } from '../flyover/sequence'
 import { fileToLogoDataUrl } from '../overlay/assets'
 import { cardFigureLabel, cardFigures, creditLines } from '../overlay/draw'
 import { CARD_FIGURES, CARD_LINE_MAX, END_CREDITS_MAX } from '../overlay/settings'
-import type { CardExtras, EndCardSettings, TitleCardSettings } from '../overlay/settings'
+import type { CardExtras, EndCardSettings, FilmEnding, TitleCardSettings } from '../overlay/settings'
 import { getPlatform } from '../platform'
+import { useFilmClock, useFilmTrack } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { useWeatherStore } from '../weather/store'
 import { SizeField, WidgetPosition, WidgetStyleOverrides } from './OverlayPanel'
-import { Button, Checkbox, Chip, TextField } from './primitives'
+import { Button, Checkbox, Chip, Radio, RadioGroup, TextField } from './primitives'
 
 /**
  * Settings of the opening title or of the closing card, in the inspector of its block on the timeline: what it says,
@@ -26,6 +29,7 @@ export function CardFields({ card }: { card: CardId }) {
   const trackName = useAppStore((s) => s.tracks[0]?.name)
   const hasTime = useAppStore((s) => s.tracks[0]?.stats.startTime !== undefined)
   const hasWeather = useWeatherStore((s) => s.series !== null)
+  const onProfile = useFilmClock().profileEnding !== null
   const setTitle = (patch: Partial<TitleCardSettings>) => useAppStore.getState().setSetting('overlay', { ...overlay, title: { ...overlay.title, ...patch } })
   const setEnd = (patch: Partial<EndCardSettings>) => useAppStore.getState().setSetting('overlay', { ...overlay, end: { ...overlay.end, ...patch } })
   const cardTitle = (settings: TitleCardSettings | EndCardSettings, set: (patch: { title?: string; hideTitle?: boolean }) => void) => (
@@ -67,6 +71,13 @@ export function CardFields({ card }: { card: CardId }) {
   }
 
   const { end } = overlay
+  if (onProfile)
+    return (
+      <>
+        {cardTitle(end, setEnd)}
+        <CardExtrasFields card="end" textOnly />
+      </>
+    )
   return (
     <>
       {cardTitle(end, setEnd)}
@@ -101,10 +112,43 @@ export function CardFields({ card }: { card: CardId }) {
 }
 
 /**
- * What a card shows besides its title (`CardExtras`): a free line, its figures, the profile and mini-map of the whole
- * track, a logo or picture above the title.
+ * « Fin du film »: the closing card, or the line of the track that becomes the elevation profile. A film that cannot end on
+ * the profile ends on the card, whatever is chosen: « Profil » is then off, with the reason.
  */
-function CardExtrasFields({ card }: { card: 'title' | 'end' }) {
+export function EndingChoice() {
+  const t = useT()
+  const id = useId()
+  const clock = useFilmClock()
+  const track = useFilmTrack()
+  const onProfile = clock.profileEnding !== null
+  const missing =
+    !track || !hasProfile(track) ? t('inspector.ending.noElevation') : clock.closingS < PROFILE_CLOSING_MIN_S ? t('inspector.ending.shortShot') : null
+  const choose = (ending: FilmEnding) => {
+    const { overlay } = useAppStore.getState().settings
+    useAppStore.getState().setSetting('overlay', { ...overlay, end: { ...overlay.end, ending } })
+  }
+  return (
+    <div className="field">
+      <RadioGroup<FilmEnding> value={onProfile ? 'profil' : 'carte'} onChange={choose} aria-label={t('film.snap.filmEnd')} aria-describedby={`${id}-hint`}>
+        <Radio value="carte">{t('inspector.ending.card')}</Radio>
+        <Radio value="profil" disabled={missing !== null}>
+          {t('inspector.ending.profile')}
+        </Radio>
+      </RadioGroup>
+      {(missing || onProfile) && (
+        <p id={`${id}-hint`} className="type-hint">
+          {missing ?? t('inspector.ending.profileHint')}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/**
+ * What a card shows besides its title (`CardExtras`): a free line, its figures, the profile and mini-map of the whole
+ * track, a logo or picture above the title. `textOnly`: the line and the figures.
+ */
+function CardExtrasFields({ card, textOnly }: { card: 'title' | 'end'; textOnly?: boolean }) {
   const t = useT()
   const extras = useAppStore((s) => s.settings.overlay[card])
   const titleDated = useAppStore((s) => s.settings.overlay.title.showDate)
@@ -129,7 +173,7 @@ function CardExtrasFields({ card }: { card: 'title' | 'end' }) {
     }
   }
 
-  return (
+  const text = (
     <>
       <TextField
         label={t('inspector.card.line')}
@@ -154,6 +198,13 @@ function CardExtrasFields({ card }: { card: 'title' | 'end' }) {
         </div>
         <p className="type-hint">{t('inspector.card.figuresHint')}</p>
       </fieldset>
+    </>
+  )
+  if (textOnly) return text
+
+  return (
+    <>
+      {text}
       <Checkbox checked={extras.showProfile ?? false} onChange={(on) => set({ showProfile: on || undefined })}>
         {t('inspector.card.showProfile')}
       </Checkbox>

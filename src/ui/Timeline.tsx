@@ -21,7 +21,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, UIEvent } from 'react'
 import { materializeStops, stopAt, stopCandidates } from '../film/assemble'
 import { isAudioFile, startMusicPreview } from '../film/audio'
-import { CARD_LABELS, TITLE_CARD_ID, cardShown, cardWindow, isCardItem, shownCards } from '../film/cards'
+import { TITLE_CARD_ID, cardLabel, cardShown, cardWindow, isCardItem, shownCards } from '../film/cards'
 import { dayCardId, dayCardIndexOf, dayCardWindow, isDayCardItem } from '../film/days'
 import { isNightItem, nightItemId } from '../flyover/nights'
 import { buildFilmClock, filmClockInputFor } from '../film/clock'
@@ -119,7 +119,7 @@ import { RulerMarks } from './timeline/RulerMarks'
  */
 export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { sheetOpen?: boolean; centred?: boolean; onUnfold?(): void }) {
   const t = useT()
-  const { track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan } = useFilmSource()
+  const { track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding } = useFilmSource()
   const sequence = useFilmSequence()
   const tracks = useAppStore((s) => s.tracks)
   const settingsMarker = useAppStore((s) => s.settings.marker)
@@ -151,8 +151,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
   const path = useMemo(() => (track ? trackPathOf(track) : null), [track])
   const profile = useMemo(() => (path ? elevationProfile(path, PROFILE_SAMPLES) : undefined), [path])
   const clockSource = useMemo<FilmClockFor>(
-    () => ({ track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan }),
-    [track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan],
+    () => ({ track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding }),
+    [track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding],
   )
   const input = useMemo(() => filmClockInputFor(clockSource), [clockSource])
   const candidates = useMemo(() => (track ? stopCandidates({ track, landmarks }) : []), [track, landmarks])
@@ -362,7 +362,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     })
   /** the cards and junctions as blocks, for the targets only the component knows */
   const snapBlocks: SnapBlock[] = [
-    ...shownCards(overlay).map((card) => ({ id: card, ...cardWindow(overlay, card, clock), label: CARD_LABELS[card] })),
+    ...shownCards(overlay).map((card) => ({ id: card, ...cardWindow(overlay, card, clock), label: cardLabel(card, clock) })),
     ...stageCardsOf(clock, film, overlay),
     ...dayCardsOf(clock, film),
     ...clock.nights.map((n, k) => ({ id: nightItemId(n), startS: n.startS, endS: n.endS, label: t('timeline.night.label', { n: k + 1 }) })),

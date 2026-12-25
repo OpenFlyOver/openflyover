@@ -20,6 +20,8 @@ import type { FlightNight } from '../flyover/nights'
 import { flightPacing } from '../flyover/pacing'
 import type { FlightStage, FlightStop, Pacing, PacingPosition, PacingSettings, SpeedCurve } from '../flyover/pacing'
 import { trackPathOf } from '../flyover/path'
+import { profileEndingOf } from '../flyover/profileEnding'
+import type { ProfileEnding } from '../flyover/profileEnding'
 import type { Landmark } from '../osm/landmarks'
 import { filmStops } from './assemble'
 import { bilanInputs, junctionPlan, stageSpansOf } from './junctions'
@@ -153,6 +155,8 @@ export interface FilmClock {
   nights: readonly ClockNight[]
   /** the days of a multi-day track with cards (none by default), in order */
   days: readonly ClockDay[]
+  /** the line becomes the elevation profile at the end of the closing shot (« Profil »); null: it does not */
+  profileEnding: ProfileEnding | null
   /** film length at ×1 (seconds) */
   totalTime(): number
   /** progress at film time `tS` (0 during the opening, 1 during the closing); continuous and non-decreasing */
@@ -196,6 +200,8 @@ export interface FilmClockInput {
   dayView?: boolean
   /** the stages « À la suite » with a flight time of their own (`stageSpansOf`; none by default: the length shares the duration) */
   stages?: readonly FlightStage[]
+  /** the film ends on the profile (`filmClockInputFor`: chosen, and the track has elevations; not by default) */
+  profileEnding?: boolean
   /** length of the first track (metres), 0 without track */
   lengthM: number
   /** `settings.flyoverDurationS` */
@@ -361,6 +367,7 @@ export function buildFilmClock(input: FilmClockInput): FilmClock {
     junctions,
     nights,
     days,
+    profileEnding: input.profileEnding ? profileEndingOf(total, closingS) : null,
     totalTime: () => total,
     progressAtTime,
     timeAtProgress,
@@ -374,6 +381,9 @@ export function buildFilmClock(input: FilmClockInput): FilmClock {
   }
 }
 
+/** The track has what the ending « Profil » draws: a distance and elevations. */
+export const hasProfile = (track: Track): boolean => track.stats.maxEle !== undefined && track.stats.distanceM > 0
+
 export interface FilmClockFor {
   /** first track (none: no stop, a flight of `durationS`) */
   track: Track | undefined
@@ -386,6 +396,8 @@ export interface FilmClockFor {
   cutsM?: readonly number[]
   /** ids of the tracks of the stages when the track is a sequence, in order: the junction k follows the stage k */
   stageIds?: readonly string[]
+  /** « Fin du film » is « Profil » (`overlay.end.ending`, the closing card being on) */
+  profileEnding?: boolean
   /** « Bilan »: the regions of the stages; its junctions and stage times are the chapters' (`bilanInputs`) */
   bilan?: BilanPlan
 }
@@ -427,6 +439,7 @@ export function filmClockInputFor(source: FilmClockFor): FilmClockInput {
     cutsM: track ? cutsM : [],
     ...junctionInputsFor(source),
     ...dayInputsFor(source),
+    profileEnding: source.profileEnding === true && track !== undefined && hasProfile(track),
     lengthM: track?.stats.distanceM ?? 0,
     durationS,
     pacing,

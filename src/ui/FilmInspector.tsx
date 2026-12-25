@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { t, useT } from '../i18n'
 import { formatDate } from '../i18n/format'
 import { DUCK_DB, fitFilmToMusic, musicLengthS, snapFilmToMusic } from '../film/audio'
-import { CARD_LABELS, END_CARD_ID, TITLE_CARD_ID, cardShown, cardWindow, isCardItem, withCardTimes } from '../film/cards'
+import { CARD_LABELS, END_CARD_ID, TITLE_CARD_ID, cardLabel, cardShown, cardWindow, isCardItem, withCardTimes } from '../film/cards'
 import { dayCardIndexOf, isDayCardItem } from '../film/days'
 import { isNightItem, nightItemId, nightPauseS } from '../flyover/nights'
 import {
@@ -124,7 +124,7 @@ import type { OverlayAnchor } from '../overlay/settings'
 import { disableCard, editFilm, useFilmClock, useFilmSequence, useFilmSource } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { AnchorPicker } from './AnchorPicker'
-import { CardFields } from './CardFields'
+import { CardFields, EndingChoice } from './CardFields'
 import { formatDegrees, formatDistance, formatNumber, formatPercent, formatSecondsShort, formatShort } from './format'
 import { Icon } from './icons'
 import { FilmTextStyleFields, FreePosition, TextAnimationField } from './OverlayPanel'
@@ -610,26 +610,30 @@ export function FilmInspector() {
     // shot (overlay.title / overlay.end) and the camera shot (film.opening / film.closing)
     const shot = film[phase]
     const card = phase === 'opening' ? TITLE_CARD_ID : END_CARD_ID
+    // the film ends on the profile: the place of the card on the timeline does not count
+    const onProfile = phase === 'closing' && clock.profileEnding !== null
     title = phase === 'opening' ? t('timeline.shot.opening') : t('timeline.shot.closing')
     const bilanHint = sequence?.bilan ? <p className={HINT}>{t('track.bilan.fixed')}</p> : null
     // each part is removed in its own group: the card by its button, the shot by « Aucune » in its style
     removable = false
     body = (
       <>
-        <InspectorGroup title={CARD_LABELS[card]}>
+        <InspectorGroup title={card === END_CARD_ID ? t('film.snap.filmEnd') : CARD_LABELS[card]}>
           {cardShown(overlay, card) ? (
             <>
-              {(() => {
-                // start and length typed like those of a text (the block can still be dragged)
-                const window = cardWindow(overlay, card, clock)
-                return timing(window.startS, window.endS - window.startS, (patch) =>
-                  useAppStore.getState().setSetting('overlay', withCardTimes(useAppStore.getState().settings.overlay, card, clock, patch)),
-                )
-              })()}
+              {card === END_CARD_ID && <EndingChoice />}
+              {!onProfile &&
+                (() => {
+                  // start and length typed like those of a text (the block can still be dragged)
+                  const window = cardWindow(overlay, card, clock)
+                  return timing(window.startS, window.endS - window.startS, (patch) =>
+                    useAppStore.getState().setSetting('overlay', withCardTimes(useAppStore.getState().settings.overlay, card, clock, patch)),
+                  )
+                })()}
               <CardFields card={card} />
-              <p className={HINT}>{card === TITLE_CARD_ID ? t('inspector.card.hintRight') : t('inspector.card.hintLeft')}</p>
+              {!onProfile && <p className={HINT}>{card === TITLE_CARD_ID ? t('inspector.card.hintRight') : t('inspector.card.hintLeft')}</p>}
               {card === TITLE_CARD_ID && sequence && <p className={HINT}>{t('overlay.card.replacesFirstStage')}</p>}
-              <Button onClick={() => disableCard(card)}>{t('inspector.card.remove', { label: CARD_LABELS[card] })}</Button>
+              <Button onClick={() => disableCard(card)}>{t('inspector.card.remove', { label: cardLabel(card, clock) })}</Button>
             </>
           ) : (
             <p className={HINT}>{t('inspector.shot.cardOff', { label: CARD_LABELS[card] })}</p>

@@ -66,6 +66,8 @@ import {
 import { subtitleRuns } from './structures'
 import type { Rect } from './structures'
 import { migrateProject, sanitizeSettings } from '../project/document'
+import { trackPathOf } from '../flyover/path'
+import { filmProfileOf, profileEndingOf } from '../flyover/profileEnding'
 import { phoneInterfaceFor } from '../ui/safeZoneLayout'
 
 /** The overlay of a new film with its opening title and closing card switched on (they are off by default). */
@@ -976,6 +978,45 @@ describe('closing card contents', () => {
       cardImage: () => picture,
     })
     expect(images).toHaveLength(1)
+  })
+})
+
+describe('film that ends on the profile', () => {
+  const ending = profileEndingOf(60, 7)!
+  const path = trackPathOf(sampleTrack)
+  const endProfile = { profile: filmProfileOf(path)!, lengthM: path.lengthM, cutsM: [path.lengthM / 2] }
+  const at = (timeS: number, style: OverlaySettings['style'], size = SIZE) => {
+    const { ctx, texts } = fakeContext()
+    const settings = enabled({ style, end: { ...TITLED.end, figures: ['distance', 'ascent'], line: 'Merci', credits: 'Musique : Anna' } })
+    const time = { timeS, openingS: 5, flightS: 48, totalS: 60, profileEnding: ending }
+    drawOverlay(ctx, overlayFrameAt(track, 1), settings, size, {}, { time, endProfile, credits: ['© Sources du relief'] })
+    return texts.filter((t) => t.alpha > 0.5)
+  }
+
+  it.each(OVERLAY_STYLES)('%s: title, line and figures above the profile, sources below, nothing outside the frame, in every format', (style) => {
+    for (const size of [SIZE, { width: 1080, height: 1920 }, { width: 1080, height: 1350 }, { width: 1080, height: 1080 }]) {
+      const texts = at(60, style, size)
+      const all = texts
+        .map((t) => t.text)
+        .join(' ')
+        .toLowerCase()
+      for (const shown of ['tour du mont-blanc', 'merci', 'sources du relief']) expect(all.replace(/\s+/g, ' ')).toContain(shown)
+      expect(all).not.toContain('anna')
+      expect(texts.find((t) => t.text.includes('Sources du relief'))!.color).toBe('#FFFFFF')
+      for (const t of texts) {
+        expect(t.y).toBeGreaterThan(0)
+        expect(t.y).toBeLessThan(size.height)
+      }
+    }
+  })
+
+  it('writes nothing over the line while it moves off, and the sources only once the live widgets have left', () => {
+    const words = (timeS: number) =>
+      at(timeS, 'editorial')
+        .map((t) => t.text)
+        .join(' ')
+    expect(words(ending.startS)).not.toContain('Sources')
+    expect(words(ending.startS + 0.3 * ending.moveS)).not.toContain('Merci')
   })
 })
 

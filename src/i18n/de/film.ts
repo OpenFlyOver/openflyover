@@ -5,6 +5,7 @@ const messages: Messages['film'] = {
   'audio.fitted': 'Der Film dauert jetzt {film}: Er endet mit der Musik.',
   'card.opening': 'Eröffnungstitel',
   'card.closing': 'Abschlusskarte',
+  'card.profile': 'Profil',
   'lane.speed': 'Tempo',
   'lane.exposure': 'Belichtung',
   'lane.sunHour': 'Sonne',

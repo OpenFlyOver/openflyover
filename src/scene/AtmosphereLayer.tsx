@@ -20,6 +20,7 @@ import { deviceBudget } from '../core/deviceBudget'
 import { isExportBusy, useExportStore } from '../export/store'
 import type { Track } from '../core/types'
 import { samplePath, trackPathOf, type TrackPath } from '../flyover/path'
+import { backdropLight } from '../flyover/profileEnding'
 import { filmSequenceOf, filmTrackOf, trackUnderMarker } from '../flyover/sequence'
 import { hasParamKeys, paramAt } from '../film/paramKeys'
 import { usesGlobe } from '../film/model'
@@ -42,6 +43,7 @@ import { useGradingEffect } from './GradingComposer'
 import { useEffectPass, useLensEffects } from './useLensEffects'
 import { NEUTRAL_MARKER_LIGHT, markerLight, nightFactor, nightFillIntensity, sceneExposure, starsVisibility, sunElevation } from './exposure'
 import { setMarkerLight } from './markerSprite'
+import { backdrop } from './filmView'
 import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
 import { useFilmClock } from './usePacing'
@@ -171,6 +173,7 @@ export function AtmosphereLayer() {
     const previous = gl.toneMappingExposure
     return () => {
       gl.toneMappingExposure = previous
+      backdrop.light = 1
       setMarkerLight(NEUTRAL_MARKER_LIGHT)
       resetSnowLight()
     }
@@ -235,10 +238,11 @@ export function AtmosphereLayer() {
     }
     weatherRef.current = weather
 
-    gl.toneMappingExposure = sceneExposure(
-      elevation,
-      paramAt(film, settings.exposureEv, 'exposure', playback.progress * lengthM) + weather.exposureCompensationEv,
-    )
+    backdrop.light = backdropLight(clock.profileEnding, timeS)
+    // the profile ending dims the relief through the exposure, set anew at each frame: nothing adds up, and the line, whose
+    // colours are divided by it, keeps its light
+    gl.toneMappingExposure =
+      sceneExposure(elevation, paramAt(film, settings.exposureEv, 'exposure', playback.progress * lengthM) + weather.exposureCompensationEv) * backdrop.light
     nightRef.current = nightFactor(elevation)
     // the markers (unlit, placed after this) take a little of this frame's light
     setMarkerLight(markerLight(elevation, weather))

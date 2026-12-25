@@ -16,6 +16,7 @@ import { captureKey } from '../flyover/cameraKeys'
 import { buildSequence, filmSequenceOf, filmTrackOf, filmTracksOf, orderedTracks, sequenceLandmarks } from '../flyover/sequence'
 import type { Sequence } from '../flyover/sequence'
 import type { Landmark } from '../osm/landmarks'
+import { endsOnProfile } from '../overlay/settings'
 import { useLandmarkStore } from '../osm/store'
 import { applySettings } from '../project/apply'
 import { getSettingsHistory } from '../project/history'
@@ -61,7 +62,8 @@ export function useFilmSource(): FilmClockFor {
   const pacing = useAppStore((s) => s.settings.pacing)
   const film = useAppStore((s) => s.settings.film)
   const landmarks = useLandmarkStore((s) => filmLandmarks(track, sequence, s.landmarks))
-  return { track, film, durationS, pacing, landmarks, cutsM: sequence?.cutsM, stageIds: sequence?.stageIds, bilan: sequence?.bilan?.plan }
+  const profileEnding = useAppStore((s) => endsOnProfile(s.settings.overlay))
+  return { track, film, durationS, pacing, landmarks, cutsM: sequence?.cutsM, stageIds: sequence?.stageIds, bilan: sequence?.bilan?.plan, profileEnding }
 }
 
 /** The film source read from the stores outside React (event handlers, shortcuts). */
@@ -79,6 +81,7 @@ export function getFilmSource(): FilmClockFor {
     cutsM: sequence?.cutsM,
     stageIds: sequence?.stageIds,
     bilan: sequence?.bilan?.plan,
+    profileEnding: endsOnProfile(settings.overlay),
   }
 }
 
@@ -406,10 +409,10 @@ export function followLandmarks(): void {
  * and the panels (film duration).
  */
 export function useFilmClock(): FilmClock {
-  const { track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan } = useFilmSource()
+  const { track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding } = useFilmSource()
   return useMemo(
-    () => filmClockFor({ track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan }),
-    [track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan],
+    () => filmClockFor({ track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding }),
+    [track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding],
   )
 }
 

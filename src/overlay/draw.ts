@@ -8,9 +8,12 @@
  * the film time of the frame (`OverlayTime`); the live values follow the progress (`OverlayFrame`).
  * Photos and video clips of the timeline are drawn even while the rest of the overlay is off.
  */
-import { smoothstep } from '../core/math'
+import { clamp, smoothstep } from '../core/math'
 import type { ClockJunction } from '../film/clock'
 import { keyEase } from '../flyover/cameraKeys'
+import type { ElevationProfile } from '../flyover/path'
+import { besideEndingS, profileSpan, profileTextS } from '../flyover/profileEnding'
+import type { ProfileEnding } from '../flyover/profileEnding'
 import { MISSING_COLOR } from '../flyover/trackColor'
 import type { TrackLegend } from '../flyover/trackColor'
 import { fillTemplate } from '../film/junctions'
@@ -22,7 +25,7 @@ import type { MessageKey } from '../i18n'
 import { formatDate } from '../i18n/format'
 import { formatClock, formatDistance, formatDuration, formatNumber, formatPace } from '../ui/format'
 import type { WeatherSummary } from '../weather/series'
-import type { BilanCumul, LeaderboardRow, OverlayFrame, OverlayTrack } from './data'
+import type { BilanCumul, LeaderboardRow, OverlayFrame, OverlayTrack, OverlayTrackStats } from './data'
 import type {
   CardExtras,
   CardFigure,
@@ -38,7 +41,17 @@ import type {
   TextAnimation,
   WidgetOffset,
 } from './settings'
-import { CARD_FADE_OUT, CARD_FIGURES, COUNTER_IDS, BILAN_CARD_FIGURES, DEFAULT_TEXT_BACKING, END_CARD_FIGURES, SAFE_MARGIN, fitWindow } from './settings'
+import {
+  CARD_FADE_OUT,
+  CARD_FIGURES,
+  COUNTER_IDS,
+  BILAN_CARD_FIGURES,
+  DEFAULT_TEXT_BACKING,
+  END_CARD_FIGURES,
+  SAFE_MARGIN,
+  fitWindow,
+  withProfileEnding,
+} from './settings'
 import { GLASS_SHEEN, GLASS_SPREAD, OVERLAY_FONT_FAMILIES, parseColor, resolveOverlayTheme, softTextOf } from './themes'
 import type { OverlayTheme } from './themes'
 import type { Rect } from './structures'
@@ -85,6 +98,8 @@ export interface OverlayTime {
   junctions?: readonly OverlayJunction[]
   /** film times the cards of the days of a multi-day track appear (`ClockDay.cardS`; none otherwise) */
   dayCardsS?: readonly number[]
+  /** the film ends on the profile (`FilmClock.profileEnding`) */
+  profileEnding?: ProfileEnding
 }
 
 /** What the overlay reads of a junction placed on the clock (`ClockJunction`). */
@@ -99,6 +114,7 @@ export interface OverlayClock {
   cuts?: readonly { timeS: number }[]
   junctions?: readonly OverlayJunction[]
   days?: readonly { cardS: number }[]
+  profileEnding?: ProfileEnding | null
 }
 
 /** Film time of a frame shown at `progress` and film time `timeS` (null: set from the progress, as the playback does). */
@@ -107,6 +123,7 @@ export function overlayTime(clock: OverlayClock, progress: number, timeS: number
   if (clock.cuts && clock.cuts.length > 0) time.cutsS = clock.cuts.map((c) => c.timeS)
   if (clock.junctions && clock.junctions.length > 0) time.junctions = clock.junctions
   if (clock.days && clock.days.length > 0) time.dayCardsS = clock.days.map((d) => d.cardS)
+  if (clock.profileEnding) time.profileEnding = clock.profileEnding
   return time
 }
 
@@ -153,6 +170,15 @@ export interface OverlayExtras {
   ribbonLegend?: OverlayTrackLegend | null
   /** how much of the weather panel shows (the « Météo » keys, 0–1); absent: all of it */
   weatherOpacity?: number
+  /** the whole film's profile, for the film that ends on it (`time.profileEnding`) */
+  endProfile?: EndProfile
+}
+
+/** Profile of the whole film: its cuts between stages (metres) are marked under the line. */
+export interface EndProfile {
+  profile: ElevationProfile
+  lengthM: number
+  cutsM: readonly number[]
 }
 
 /** Legend of the track colouring as the overlay draws it: the values, and the anchor chosen for it. */
@@ -344,9 +370,11 @@ export function titleCardOpacityOf(time: OverlayTime, card: Pick<TitleCardSettin
 
 /**
  * Opacity of the closing card: placed on the timeline (`window`) it fades in and out inside it (it stays to the last
- * frame when its window ends with the film); else as `endCardOpacity`, from `start` of the flight to the end.
+ * frame when its window ends with the film); else as `endCardOpacity`, from `start` of the flight to the end. The title and
+ * the figures of the profile ending come in when the line is nearly in place.
  */
 export function endCardOpacityOf(time: OverlayTime, card: Pick<EndCardSettings, 'start' | 'window'>): number {
+  if (time.profileEnding) return ramp(time.timeS - profileTextS(time.profileEnding), TEXT_IN_S)
   if (!card.window) return endCardOpacity(time, card.start)
   const { startS, endS } = fitWindow(card.window, time.totalS)
   const t = time.timeS
@@ -381,7 +409,8 @@ export const END_SOURCES_S = 5
 
 /** Opacity of the full credits along the bottom edge: they fade in over the last seconds of the film, whatever the closing card's window. */
 export function endSourcesOpacity(time: OverlayTime): number {
-  const tailS = Math.min(END_SOURCES_S, time.totalS / 4)
+  // a film that ends on the profile: once the live widgets have left the bottom of the frame, where the sources go
+  const tailS = time.profileEnding ? time.totalS - besideEndingS(time.profileEnding) : Math.min(END_SOURCES_S, time.totalS / 4)
   return ramp(time.timeS - (time.totalS - tailS), Math.min(1, tailS / 2))
 }
 
@@ -441,7 +470,11 @@ const titleSpan = (time: OverlayTime, card: Pick<TitleCardSettings, 'end' | 'win
   card.window ? fitWindow(card.window, time.totalS) : { startS: 0, endS: time.openingS + card.end * time.flightS }
 
 function endSpan(time: OverlayTime, card: Pick<EndCardSettings, 'start' | 'window'>): TextSpan {
-  const span = card.window ? fitWindow(card.window, time.totalS) : { startS: time.openingS + card.start * time.flightS, endS: time.totalS }
+  const span = time.profileEnding
+    ? { startS: profileTextS(time.profileEnding), endS: time.totalS }
+    : card.window
+      ? fitWindow(card.window, time.totalS)
+      : { startS: time.openingS + card.start * time.flightS, endS: time.totalS }
   return { ...span, stays: span.endS >= time.totalS }
 }
 
@@ -501,12 +534,14 @@ export function filmTextOpacity(text: Pick<FilmText, 'startS' | 'durationS'>, ti
  * two frames of one progress with the same values draw the same overlay, so the export may repeat a held frame.
  */
 export function overlayTimedState(
-  settings: OverlaySettings,
+  chosen: OverlaySettings,
   texts: readonly FilmText[],
   time: OverlayTime,
   media: readonly FilmMedia[] = [],
   dipAlpha = 0,
 ): number[] {
+  const { profileEnding } = time
+  const settings = profileEnding ? withProfileEnding(chosen) : chosen
   const photos = media.flatMap((item) => {
     const opacity = filmTextOpacity(item, time.timeS)
     const moving = item.kind === 'video' || (item.layout === 'plein-ecran' && item.kenBurns)
@@ -525,6 +560,8 @@ export function overlayTimedState(
     ...motionState(end),
     ...(sources > 0 ? [sources] : []),
     ...roll,
+    // the live widgets leave and the profile comes in while the line moves
+    ...(profileEnding && time.timeS > profileEnding.startS ? [Math.min(time.timeS, profileEnding.startS + profileEnding.moveS)] : []),
     ...texts.flatMap((text) => motionState(filmTextMotion(text, time.timeS, settings.textAnimation))),
     ...photos,
     ...dip,
@@ -2047,6 +2084,46 @@ export function endWidget(p: Painter, frame: OverlayFrame, settings: OverlaySett
   const below = cardGraphics(p, frame, settings, e, figuresWidth(p, m, cells, e.size))
   const subtitle = [e.line?.trim() ?? '', e.showWeather ? weatherSummaryLine(s.weather) : ''].filter(Boolean).join('\n')
   return cardWidget(p, { title: cardTitle(frame, e), subtitle, titleScale: 0.6, cells, image, below }, e.anchor, e.size, opacity, m)
+}
+
+/**
+ * What the overlay adds to the line of the track once it is the profile, in `box`: the area under it, a tick at each cut
+ * between two stages, the altitudes and the distance under it. White over the dimmed relief, whatever the style. `mix`:
+ * how far the line is (`profileMix`).
+ */
+export function drawEndProfile(p: Painter, { profile, lengthM, cutsM }: EndProfile, stats: OverlayTrackStats, box: Rect, mix: number): void {
+  const shown = clamp((mix - 0.9) / 0.1, 0, 1)
+  if (shown <= 0) return
+  const { ctx, u, theme } = p
+  const { ele, minEle, maxEle } = profile
+  const { from, to } = profileSpan(minEle, maxEle, lengthM)
+  const yOf = (e: number) => box.y + box.h * (1 - (e - from) / (to - from))
+  const floor = box.y + box.h + 1.2 * u
+  const last = ele.length - 1
+  ctx.save()
+  ctx.globalAlpha *= shown
+  ctx.beginPath()
+  ctx.moveTo(box.x, floor)
+  // a stretch without elevation keeps the last one known, like the line
+  let y = yOf(ele.find((e) => !Number.isNaN(e)) ?? from)
+  for (let i = 0; i <= last; i++) {
+    if (!Number.isNaN(ele[i])) y = yOf(ele[i])
+    ctx.lineTo(box.x + (i / last) * box.w, y)
+  }
+  ctx.lineTo(box.x + box.w, floor)
+  const fill = ctx.createLinearGradient(0, box.y, 0, floor)
+  fill.addColorStop(0, 'rgba(255, 255, 255, 0.34)')
+  fill.addColorStop(1, 'rgba(255, 255, 255, 0.08)')
+  ctx.fillStyle = fill
+  ctx.fill()
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'
+  for (const cutM of cutsM) ctx.fillRect(box.x + (cutM / lengthM) * box.w - 0.1 * u, floor - 0.9 * u, 0.2 * u, 1.8 * u)
+  const style: TextStyle = { family: theme.bodyFamily, weight: 600, sizePx: 2 * u, color: '#FFFFFF' }
+  const shadowed = { ...p, theme: { ...theme, textShadow: { color: 'rgba(0, 0, 0, 0.7)', blur: 0.5 } } }
+  const baseline = floor + 2.8 * u
+  fillText(shadowed, `${formatNumber(stats.minEleM ?? minEle)} – ${formatNumber(stats.maxEleM ?? maxEle)} m`, box.x, baseline, style)
+  fillText(shadowed, formatDistance(stats.distanceM), box.x + box.w, baseline, style, 'right')
+  ctx.restore()
 }
 
 /**

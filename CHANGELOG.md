@@ -3,6 +3,12 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The track becomes the elevation profile at the end of the film**: « Fin du film », at the top of the closing panel, chooses « Carte » or
+  « Profil ». With « Profil », the line leaves the relief and settles as the profile of the outing, under the name and the figures. New films
+  end on it, saved films keep their card.
+
 ## 1.7.0 (December 2026)
 
 - **Split a long track into stages**: « Découper en étapes », in « Outils de la trace… », cuts a track « Par jour »,
