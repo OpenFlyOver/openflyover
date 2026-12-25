@@ -36,6 +36,8 @@ const messages: Messages['light'] = {
   'nights.restore': 'Riporta tutto in automatico',
   'nights.instant': 'La notte passa in un istante tra due giorni.',
   'nights.show': 'Mostra le notti',
+  'nights.lights': 'Luci di notte',
+  'nights.lightsHint': 'Paesi illuminati al crepuscolo e di notte.',
   'days.legend': 'Schede del giorno',
   'days.enable': 'Una scheda al giorno',
   'days.single': 'Per una traccia di più giorni.',

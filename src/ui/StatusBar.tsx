@@ -181,7 +181,7 @@ export function useCreditSources() {
   const terrainSourceId = useAppStore((s) => s.settings.terrainSourceId)
   const imagerySourceId = useAppStore((s) => s.settings.imagerySourceId)
   const weather = useWeatherStore(weatherShown)
-  const landmarks = useLandmarkStore((s) => hasOsmLandmarks(s.landmarks))
+  const landmarks = useLandmarkStore(hasOsmLandmarks)
   // OpenStreetMap is credited for the water, the forests, the boundaries and the highlighted region as well as for the landmarks
   const water = useWaterStore((s) => s.polygons > 0)
   const forests = useForestStore((s) => s.polygons > 0)

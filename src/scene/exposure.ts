@@ -50,10 +50,14 @@ export function sceneExposure(elevationRad: number, compensationEv: number): num
   return DAYLIGHT_EXPOSURE * 2 ** (autoExposureEv(elevationRad) + compensationEv)
 }
 
-/** Night fill light: 0 while the sun is up, full once it is 6° below the horizon; `nightLightEv` stops brighter (« Clarté des nuits »). */
+/** How far the night is in: 0 while the sun is up, 1 once it is 6° below the horizon. The night fill light and the lights of the villages follow it. */
+export function nightFactor(elevationRad: number): number {
+  return Math.min(1, Math.max(0, -(elevationRad * DEG) / 6))
+}
+
+/** Night fill light (`nightFactor`), `nightLightEv` stops brighter (« Clarté des nuits »). */
 export function nightFillIntensity(elevationRad: number, nightLightEv = 0): number {
-  const t = Math.min(1, Math.max(0, -(elevationRad * DEG) / 6))
-  return NIGHT_FILL_INTENSITY * t * 2 ** nightLightEv
+  return NIGHT_FILL_INTENSITY * nightFactor(elevationRad) * 2 ** nightLightEv
 }
 
 /** Stars: absent with the sun above 6° under the horizon (civil dusk), full from 15° under (the sky is dark). */

@@ -76,6 +76,8 @@ export interface Settings {
   exposureEv: number
   /** « Clarté des nuits »: stops added to the faint night light of the relief, 0–4 (atmosphere only) */
   nightLightEv: number
+  /** « Lumières la nuit »: the lights of the villages at dusk and at night (atmosphere only) */
+  nightLights: boolean
   /** colour grading of the final image (« Couleurs »): preset, contrast, saturation, vibrance, warmth, tint, shadows, highlights, vignette (scene/grading.ts) */
   grading: GradingSettings
   /** « Objectif »: motion blur, bloom, lens flare and depth of field, all off by default (scene/lens.ts) */
@@ -243,6 +245,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sunFromTrack: true,
   exposureEv: 0,
   nightLightEv: 0,
+  nightLights: true,
   grading: DEFAULT_GRADING,
   lens: DEFAULT_LENS,
   trackColorBy: 'none',
