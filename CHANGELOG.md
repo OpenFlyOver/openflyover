@@ -3,57 +3,56 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
-## Unreleased
+## 1.7.0 (December 2026)
 
-- **Fixes found by the review before the release**: correcting the figures of a track, or changing its activity, no
-  longer records an undo step that undoes nothing and drops what could be redone; the landmarks already known stay on
-  screen while an answer cached by an older version is asked again; in an export, a label or a day card that was still
-  coming in at the start of a held view finishes coming in, as in the preview; a duration such as « 54 h 38 » no
-  longer breaks across two lines; German, Spanish and Italian use one word for one thing (« Erneut versuchen » for a
-  retry, « Eigene » for a custom harmony, « Meteo » on the day cards).
-- **No word alone on a line**: a record label on the relief keeps its unit with its number (« 300 m »), and the
-  « Cartes de jour » switch and its hint hold on one line in a narrow panel.
-- **Lights at night**: at dusk and at night, the villages within 3 km of the track light up. Saved projects get them too;
-  « Lumières la nuit », in « Jours et nuits », turns them off. Days are unchanged.
-- **Snow shows the relief**: by day the snow is white, no longer a flat pale pink, and its slopes are shaded by the sun, as
-  are the glaciers and the frozen lakes. A low sun and the night keep their colours. Saved projects with snow get it too.
+- **Split a long track into stages**: « Découper en étapes », in « Outils de la trace… », cuts a track « Par jour »,
+  « Par pause » or by hand (« Manuel »), and the film flies the stages « À la suite ». The top view shows each stage in its colour
+  before « Appliquer ». Each has, in the list of tracks, its activity, which gives the figure of the marker (swim, bike, run).
+- **« Ambiance » sets the light, the sky and the colours in one click**: at the top of « Lumière », « Naturel », « Heure dorée », « Matin doux »,
+  « Plein midi », « Hiver » and « Nuit claire » set the sun, the clouds, the snow, the colours and the lens effects together. One undo puts
+  everything back, and each setting can still be changed.
 - **« Harmonie de couleurs »**, under the style of « Habillage »: eight sets of colours that go together, for the track, its halo,
   the marker, the labels and the overlay in one click and one undo step. With several tracks or stages, each takes the next
   line colour of the harmony. The colour of a track can now be undone too.
 - **Texts come in with an animation**: « Animation des textes », under the style, chooses « Aucune », « Fondu », « Fondu et
   glissement » or « Révélation » for the titles, the cards and the texts of the timeline; a text can have its own. A new
   film starts on « Fondu et glissement », a saved one keeps its fade.
-- **Simpler words in « Découper en étapes »**: « Découpage » offers « Par jour », « Par pause » and « Manuel ».
-- **« Ambiance » sets the light, the sky and the colours in one click**: at the top of « Lumière », « Naturel », « Heure dorée », « Matin doux »,
-  « Plein midi », « Hiver » and « Nuit claire » set the sun, the clouds, the snow, the colours and the lens effects together. One undo puts
-  everything back, and each setting can still be changed.
 - **« Cinéma » fills a portrait film**: in 9:16 and 4:5 the black bars are gone, the picture takes the whole frame and darkens
   behind the figures. In every format the line of figures is larger, its units are smaller and its dots evenly spaced.
   « Bords de l’image », under the style, chooses « Bandes noires » or « Fondu » for every format, 16:9 included.
-- **Split a long track into stages**: « Découper en étapes », in « Outils de la trace… », cuts a track at each day, at the
-  long pauses or by hand, and the film flies the stages « À la suite ». The top view shows each stage in its colour
-  before « Appliquer ». Each has, in the list of tracks, its activity, which gives the figure of the marker (swim, bike, run).
-- **A shorter list of tracks**: with several tracks, « Corriger les chiffres » and « Outils de la trace… » are folded under
-  « Chiffres et outils » in each card. The name, the figures, the colour and the activity stay in view.
-- **« Réessayer » in the status bar**: when the weather or another layer could not be loaded, the bar says so more quietly
-  and a button asks for it again at once, on a computer as on a phone.
-- **The labels have three sizes and a line to the ground**: a town, a large lake or a summit above 3,000 m is written larger, a
-  hamlet or a pond smaller, as on a paper map, and a thin line joins each name to its place. « Taille » still sizes them all.
-- **The track stands out on snow, the marker sits on the ground**: the line has a thin edging in a darker tone of its
-  colour, and the ball or badge stands on the track with a soft shadow under it, with or without the stick. Saved projects
-  get both.
 - **Labels no longer blink while the film runs**: a label fades in and out in a third of a second, stays at least two
   seconds once shown, and waits a second before it comes back. A ridge that grazes its line of sight or a neighbour
   that touches it no longer makes it come and go. A label too far to be drawn no longer takes the place of a visible one.
+- **The labels have three sizes and a line to the ground**: a town, a large lake or a summit above 3,000 m is written larger, a
+  hamlet or a pond smaller, as on a paper map, and a thin line joins each name to its place. « Taille » still sizes them all.
+- **A landmark set to « Toujours » keeps its label on screen**: the relief no longer hides it, and it comes before
+  every label that is not « Toujours ». It still fades with the distance (« Portée »).
 - **Villages come before ponds**: a lake now ranks by its size, as a place does by its population. A pond ranks with a
   hamlet, a mountain lake of 400 m stays above the villages, a lake of 3 km stays above a city. Every named water body
   ranked above every place: a film in the plains named « Mare » and « Ballastière 1 », not the villages it crossed.
   A large lake beside the track is kept even when its middle is far.
-- **A landmark set to « Toujours » keeps its label on screen**: the relief no longer hides it, and it comes before
-  every label that is not « Toujours ». It still fades with the distance (« Portée »).
-- **« Nouveautés » lists the versions 1.5 and 1.6**, in the five languages: the window still ended at 1.2.
+- **The track stands out on snow, the marker sits on the ground**: the line has a thin edging in a darker tone of its
+  colour, and the ball or badge stands on the track with a soft shadow under it, with or without the stick. Saved projects
+  get both.
+- **Snow shows the relief**: by day the snow is white, no longer a flat pale pink, and its slopes are shaded by the sun, as
+  are the glaciers and the frozen lakes. A low sun and the night keep their colours. Saved projects with snow get it too.
+- **Lights at night**: at dusk and at night, the villages within 3 km of the track light up. Saved projects get them too;
+  « Lumières la nuit », in « Jours et nuits », turns them off. Days are unchanged.
+- **A shorter list of tracks**: with several tracks, « Corriger les chiffres » and « Outils de la trace… » are folded under
+  « Chiffres et outils » in each card. The name, the figures, the colour and the activity stay in view.
+- **« Réessayer » in the status bar**: when the weather or another layer could not be loaded, the bar says so more quietly
+  and a button asks for it again at once, on a computer as on a phone.
 - **The map of « Limites » shows where the film has relief**: the rest of the map is dimmed. A boundary is only kept
   there, and it looked broken where it left that zone.
+- **« Nouveautés » lists the versions 1.5 and 1.6**, in the five languages: the window still ended at 1.2.
+- **No word alone on a line**: a record label on the relief keeps its unit with its number (« 300 m »), and the
+  « Cartes de jour » switch and its hint hold on one line in a narrow panel.
+- **Fixes found by the review before the release**: correcting the figures of a track, or changing its activity, no
+  longer records an undo step that undoes nothing and drops what could be redone; the landmarks already known stay on
+  screen while an answer cached by an older version is asked again; in an export, a label or a day card that was still
+  coming in at the start of a held view finishes coming in, as in the preview; a duration such as « 54 h 38 » no
+  longer breaks across two lines; German, Spanish and Italian use one word for one thing (« Erneut versuchen » for a
+  retry, « Eigene » for a custom harmony, « Meteo » on the day cards).
 
 ## 1.6.0 (December 2026)
 

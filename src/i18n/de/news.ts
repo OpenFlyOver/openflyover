@@ -5,6 +5,21 @@ const messages: Messages['news'] = {
   badge: 'Neu',
   hint: 'Was sich in OpenFlyover geändert hat, Version für Version.',
   version: 'Version {version}',
+  'v17.stages.title': 'Einen langen Track in Etappen aufteilen',
+  'v17.stages.text':
+    'Unter Track, Track-Werkzeuge teilt „In Etappen aufteilen“ nach Tag, nach Pause oder manuell. Jede Etappe hat ihre Farbe, ihre Aktivität und ihre Karte.',
+  'v17.looks.title': 'Eine Stimmung mit einem Klick',
+  'v17.looks.text':
+    'Oben in Licht legt „Stimmung“ Sonne, Wolken, Schnee und Farben gemeinsam fest: Goldene Stunde, Sanfter Morgen, Mittagssonne, Winter oder Klare Nacht.',
+  'v17.harmony.title': 'Farben, die zusammenpassen',
+  'v17.harmony.text': 'Im Overlay stimmt die „Farbharmonie“ Track, Marker, Beschriftungen und Overlay ab. Acht Harmonien, mit einem Schritt rückgängig.',
+  'v17.texts.title': 'Texte mit Auftritt',
+  'v17.texts.text':
+    '„Animation der Texte“ blendet Titel und Karten ein, lässt sie gleiten oder deckt sie auf. Der Stil Kino füllt das Bild eines Hochformat-Films.',
+  'v17.labels.title': 'Ruhige Beschriftungen',
+  'v17.labels.text': 'Beschriftungen blenden ein und aus und behalten ihren Platz. Es gibt drei Größen, je nach Bedeutung des Ortes.',
+  'v17.scene.title': 'Ein lebendigeres Relief',
+  'v17.scene.text': 'Der Schnee ist weiß und zeigt die Hänge, Dörfer leuchten bei Einbruch der Nacht, und der Track hat einen Rand, der ihn vom Boden abhebt.',
   'v16.extract.title': 'Einen Ausschnitt exportieren',
   'v16.extract.text':
     'Setzen Sie auf der Timeline mit I und O oder im Menü „⋯“ einen Wiedergabebereich. Der Export bietet dann „Wiedergabebereich“ an und rendert nur diesen Teil.',

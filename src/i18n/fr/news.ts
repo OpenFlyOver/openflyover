@@ -3,6 +3,22 @@ export default {
   badge: 'Nouveau',
   hint: 'Ce qui a changé dans OpenFlyover, version après version.',
   version: 'Version {version}',
+  'v17.stages.title': 'Découper une longue trace en étapes',
+  'v17.stages.text':
+    'Dans Trace, Outils de la trace, « Découper en étapes » coupe par jour, par pause ou à la main. Chaque étape a sa couleur, son activité et sa carte.',
+  'v17.looks.title': 'Une ambiance en un clic',
+  'v17.looks.text':
+    'En haut de Lumière, « Ambiance » règle ensemble le soleil, les nuages, la neige et les couleurs : Heure dorée, Matin doux, Plein midi, Hiver ou Nuit claire.',
+  'v17.harmony.title': 'Des couleurs qui vont ensemble',
+  'v17.harmony.text':
+    'Dans Habillage, « Harmonie de couleurs » accorde la trace, le marqueur, les étiquettes et l’habillage. Huit harmonies, annulables d’un geste.',
+  'v17.texts.title': 'Des textes qui entrent en scène',
+  'v17.texts.text':
+    '« Animation des textes » fait arriver titres et cartes par fondu, glissement ou révélation. Le style Cinéma remplit le cadre d’un film vertical.',
+  'v17.labels.title': 'Des étiquettes stables',
+  'v17.labels.text': 'Les étiquettes apparaissent et disparaissent en fondu et gardent leur place. Elles ont trois tailles selon l’importance du lieu.',
+  'v17.scene.title': 'Un relief plus vivant',
+  'v17.scene.text': 'La neige est blanche et montre les pentes, les villages s’éclairent à la nuit tombée, et la trace porte un liseré qui la détache du sol.',
   'v16.extract.title': 'Exporter un extrait',
   'v16.extract.text':
     'Posez une zone de lecture sur la timeline avec I et O, ou depuis le menu « ⋯ ». L’export propose alors « Zone de lecture » et ne rend que ce passage.',
