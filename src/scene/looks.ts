@@ -43,8 +43,19 @@ export const LOOKS = {
     bloom: 0.15,
     flare: 0.3,
   },
-  'matin-doux': { ...NEUTRAL, sun: 'matin', clouds: { coverage: 0.25, altitudeM: 2500 }, snow: 'meteo', grading: 'doux', exposureEv: 0.2, bloom: 0.1 },
-  'plein-midi': { ...NEUTRAL, sun: 'midi', clouds: { coverage: 0.15, altitudeM: 2500 }, snow: 'meteo', grading: 'lumineux' },
+  // the two looks of the day are told apart at a glance: a pale, low-contrast morning under a few clouds, with a
+  // light bloom (its shaded slopes stay dark unless exposure and shadows are opened); a noon with a clear sky, strong
+  // colours and hard shadows
+  'matin-doux': {
+    ...NEUTRAL,
+    sun: 'matin',
+    clouds: { coverage: 0.3, altitudeM: 2500 },
+    snow: 'meteo',
+    grading: { contrast: -0.45, saturation: -0.25, warmth: 0.1, shadows: 0.9, highlights: -0.1 },
+    exposureEv: 0.7,
+    bloom: 0.2,
+  },
+  'plein-midi': { ...NEUTRAL, sun: 'midi', clouds: 'aucun', snow: 'meteo', grading: { contrast: 0.15, saturation: 0.35 }, exposureEv: 0.3 },
   hiver: { ...NEUTRAL, sun: 'matin', clouds: { coverage: 0.15, altitudeM: 2500 }, snow: { lineM: 0 }, grading: 'froid-altitude' },
   // the night fill is green on grass: less saturation and a little magenta make it moonlight
   'nuit-claire': {
