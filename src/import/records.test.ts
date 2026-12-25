@@ -60,7 +60,7 @@ describe('detectRecords', () => {
     expect(r.lengthM).toBeLessThanOrEqual(500)
     expect(Math.abs(r.alongM - 1250)).toBeLessThanOrEqual(100)
     expect(r.lat).toBeCloseTo(45.8 + r.alongM / M_PER_DEG_LAT, 5)
-    expect(recordText(r)).toMatch(/^Montée la plus raide · \d+ % sur [345]00 m$/)
+    expect(recordText(r)).toMatch(/^Montée la plus raide · \d+ % sur [345]00\u00a0m$/)
   })
 
   it('finds the fastest descent: the kilometre going down at the highest mean speed', () => {
@@ -75,7 +75,7 @@ describe('detectRecords', () => {
     expect(r.value).toBeLessThanOrEqual(54.5)
     expect(r.alongM).toBeGreaterThan(1900)
     expect(r.alongM).toBeLessThan(2100)
-    expect(recordText(r)).toMatch(/^Descente la plus rapide · \d+ km\/h sur 1 km$/)
+    expect(recordText(r)).toMatch(/^Descente la plus rapide · \d+ km\/h sur 1\u00a0km$/)
     // walking pace down is not a record
     expect(get(make({ lengthM: 4000, ele: (d) => 1200 - d * 0.1, speed: () => 1.4 }), 'fastestDescent')).toBeUndefined()
     // the same stretch is the fastest kilometre too: one record
@@ -163,7 +163,7 @@ describe('detectRecords', () => {
     const climb = get(track, 'longestClimb')!
     expect(climb.lengthM).toBeGreaterThan(2500)
     expect(climb.gradientPct).toBeGreaterThan(4.5)
-    expect(recordText(climb)).toMatch(/^Plus longue montée · \d,\d km à \d,\d %$/)
+    expect(recordText(climb)).toMatch(/^Plus longue montée · \d,\d\u00a0km à \d,\d %$/)
     // one lone 220 bpm point does not make the peak: it is the best 30 s that counts
     const hr = get(track, 'maxHeartRate')!
     expect(hr.value).toBeLessThan(175)
@@ -246,7 +246,7 @@ describe('records of a track with flights', () => {
   it('finds the greatest height above the ground where the flight measured it', () => {
     const r = get(flown(), 'highestAboveGround')!
     expect(r).toMatchObject({ value: 340, alongM: 3700 })
-    expect(recordText(r)).toBe('Plus haut au-dessus du sol · 340 m')
+    expect(recordText(r)).toBe('Plus haut au-dessus du sol · 340\u00a0m')
     // a flight saved before it was kept has none
     expect(get(flown([{ startM: 2000, endM: 5500, offsetM: 0 }]), 'highestAboveGround')).toBeUndefined()
   })
