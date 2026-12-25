@@ -5,7 +5,7 @@
  * texture, no time: the export draws what the preview shows.
  */
 import { MeshStandardMaterial } from 'three'
-import { SNOW_ALBEDO_GLSL, SNOW_NOISE_GLSL } from '../terrain/snowShader'
+import { SNOW_NOISE_GLSL, snowUniforms } from '../terrain/snowShader'
 
 /** Opacity of the ice on flat ground: the crevasses and the colours of the photo stay faintly visible. */
 const GLACIER_OPACITY = 0.9
@@ -34,6 +34,8 @@ const vertexPosition = /* glsl */ `
 }
 `
 const fragmentHead = /* glsl */ `
+uniform vec3 snowAlbedo;
+uniform vec3 snowBounce;
 varying float vGlacierFade;
 varying float vGlacierUp;
 varying vec2 vGlacierXZ;
@@ -55,12 +57,13 @@ float glacierPatch = smoothstep(0.4, 0.65, snowNoise(vGlacierXZ, 140.0));
 float glacierCracks = max(glacierCrack(vGlacierUV, 5.0), 0.8 * glacierCrack(vGlacierUV + 40.0, 13.0));
 glacierCracks *= glacierPatch * smoothstep(0.995, 0.93, vGlacierUp) * glacierSlope;
 // the albedo of the snow, the grain of the photo's relief not kept: the ice is one white
-diffuseColor.rgb = ${SNOW_ALBEDO_GLSL} * (1.0 - 0.32 * glacierCracks);
+diffuseColor.rgb = snowAlbedo * (1.0 - 0.32 * glacierCracks);
 diffuseColor.a *= glacierOpacity;
 `
-// what the sky lights (the shade) is a little bluer than what the sun lights
+// what the sky lights (the shade) is a little bluer than what the sun lights; the snow around adds its light, as on the terrain
 const fragmentShade = /* glsl */ `
 reflectedLight.indirectDiffuse *= vec3(0.9, 0.97, 1.1);
+reflectedLight.indirectDiffuse += snowBounce * diffuseColor.rgb;
 `
 
 /** Replace `chunk` by itself followed by `code`; throws when three's shader no longer has it. */
@@ -78,6 +81,7 @@ export function createGlacierMaterial(): MeshStandardMaterial {
     depthWrite: false,
   })
   material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, snowUniforms)
     shader.vertexShader =
       vertexHead + after(after(shader.vertexShader, '#include <beginnormal_vertex>', vertexNormal), '#include <begin_vertex>', vertexPosition)
     shader.fragmentShader =

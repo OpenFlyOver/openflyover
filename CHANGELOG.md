@@ -5,6 +5,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **Snow shows the relief**: by day the snow is white, no longer a flat pale pink, and its slopes are shaded by the sun, as
+  are the glaciers and the frozen lakes. A low sun and the night keep their colours. Saved projects with snow get it too.
 - **« Cinéma » fills a portrait film**: in 9:16 and 4:5 the black bars are gone, the picture takes the whole frame and darkens
   behind the figures. In every format the line of figures is larger, its units are smaller and its dots evenly spaced.
   « Bords de l’image », under the style, chooses « Bandes noires » or « Fondu » for every format, 16:9 included.

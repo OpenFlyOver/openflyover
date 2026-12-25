@@ -504,7 +504,7 @@ summer aerial photo. Settings in « Météo » › « Neige » (`settings.snow`)
 - **Shader** (`src/terrain/snowShader.ts`): `createMaterial` of the terrain engine calls `applySnow`, which extends the tile's
   `MeshStandardMaterial` in `onBeforeCompile` (one shared program, `customProgramCacheKey`), the way the water does. The
   vertex shader passes the world position and the cosine of the slope (normal · up); after `map_fragment` the fragment shader
-  blends a snow **albedo** (linear 0.80, 0.83, 0.88 × the luminance of the imagery, so its relief stays faintly visible) over
+  blends a snow **albedo** (`snowAlbedo`, see "Light" below, × the luminance of the imagery, so its relief stays faintly visible) over
   `diffuseColor` where the cover is above 0. Being albedo, the sun, the terrain shadows, the sky light (blue in the shade),
   the exposure and the grading treat it as any ground, and the aerial perspective and the water layer are untouched. Cover =
   `smoothstep` of the altitude across the band, the limit torn by a 3-octave hash noise of the world position (70, 25 and 9 m
@@ -512,6 +512,16 @@ summer aerial photo. Settings in « Météo » › « Neige » (`settings.snow`)
   nothing beyond ~50° (the rock stays), all of it under ~32°. The altitude is `(y + r²/2R) / exaggeration` (`r` the distance to
   the origin of the local frame, `R` the Earth radius: the flat local frame drops away from the ground by ~31 m at 25 km). With no
   snow (`snowLine` = 10⁶ m) a uniform branch skips the whole block.
+- **Light** (`setSnowLight`, called each frame by `AtmosphereLayer` once its lights are updated): the exposure (5) is that of the
+  ground. A true snow albedo (linear 0.80, 0.83, 0.88) came out at 2.3 on a flat ground at noon, and the tone mapping squeezes
+  all that is above 0.76 into the last quarter: every slope ended on the same white. It was pink because the daylight of the
+  model is reddish in linear sRGB (1.69, 1.43, 1.34 on a flat ground at noon). By day the albedo is therefore lowered so that a
+  slope half-way between the flat and one facing the sun comes out at 0.95 (`SNOW_WHITE`; the automatic exposure is used, so « Exposition » still brightens the
+  snow), and balanced so that this daylight is white (`DAYLIGHT_BALANCE`). It turns to the plain albedo between 40° and 10° of sun
+  elevation: a low sun and the night burn little out, and their colour is wanted. `snowBounce` adds, by day too, the light the
+  sunlit snow around sends back (12 % of the sun on a flat ground): the sky of the model alone leaves the shadows almost black next to it.
+  Without the atmosphere the snow keeps its own albedo. The glaciers and the ice of the lakes read the same two uniforms.
+  Cost: one multiply-add per pixel, no texture read, no pass.
 - **Driver** (`src/scene/SnowLayer.tsx`, mounted in `FlyoverCanvas.tsx` as a child of `TerrainLayer`): each frame sets the shared uniforms `snowUniforms` (line, band,
   exaggeration) from the settings, the track under the marker (`trackUnderMarker`, so each stage of « À la suite » follows its
   own weather) and the weather store: a function of the film progress, so the export draws what the preview shows (one
@@ -528,7 +538,7 @@ summer aerial photo. Settings in « Météo » › « Neige » (`settings.snow`)
   OpenStreetMap maps a glacier (see "Glaciers"), not on a snowfield it does not map; the panel describes the first track only; lakes above the line freeze (see "Reflective water": ice, the same band, rivers and the sea stay water); not in the render history (`RenderSettings`).
 - **Tuning**: the physics constants are at the top of `snowLine.ts` (lapse rate, 2 cm and 20 cm thresholds, bands); the look
   is in `snowShader.ts` (`fragmentSnow`: noise cell sizes, slope thresholds, albedo, 0.94 maximum cover).
-  `SNOW_ALBEDO_GLSL` and `SNOW_NOISE_GLSL` (same file) are also used by the glaciers.
+  `snowUniforms` and `SNOW_NOISE_GLSL` (same file) are also used by the glaciers.
 ## Forests (« Forêts »)
 
 Wooded valleys looked flat: the aerial photo shows the trees painted on the ground. Trees are now drawn as simple 3D volumes
@@ -634,7 +644,7 @@ photo. The glaciers mapped by OpenStreetMap are therefore drawn with the snow lo
   ice like the relief. The **flow** of a glacier (downhill, the mean of its normals) is one attribute per glacier. One merged geometry (one draw call), `raycast` off, `depthWrite` off, no polygon offset (it has no effect with
   the logarithmic depth buffer), `renderOrder` −1 (drawn before the water: a glacial lake stays water).
 - **Material** (`src/scene/glacierMaterial.ts`): `MeshStandardMaterial` (roughness 0.85, `receiveShadow`) extended in `onBeforeCompile`, no texture, no time (the export is deterministic).
-  The albedo is that of the snow (`SNOW_ALBEDO_GLSL`, linear 0.80, 0.83, 0.88); the light the sky gives (what the shade receives) is multiplied by (0.9, 0.97, 1.1), so the shade is a little bluer.
+  The albedo is that of the snow (`snowAlbedo`, with `snowBounce`: see "Snow"); the light the sky gives (what the shade receives) is multiplied by (0.9, 0.97, 1.1), so the shade is a little bluer.
   **Crevasses**: thin dark lines (the iso-line of a hash noise, `SNOW_NOISE_GLSL` of `snowShader.ts`) of cells 5 m across and 40 m along the flow of the glacier, a second set of 13 m cells, only in
   patches (a 140 m noise), on slopes (none on a flat névé) and gone where their cells are under ~2 pixels (no shimmer). **Slope**: the opacity falls to 35 % on the steepest faces (seracs keep some rock). **Edge**:
   the opacity follows `fade` (`smoothstep`), so the outline is not a hard cut. Opacity 0.9 on a gentle slope: the photo's own crevasses stay faintly visible.

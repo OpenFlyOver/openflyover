@@ -40,8 +40,8 @@ export const SEA_LIFT_M = 0.5
 const WATER_COLOR = '#1F4252'
 /** Opacity seen from above; grazing angles reflect almost everything (Fresnel). */
 const WATER_OPACITY = 0.82
-/** Albedo of the ice of a frozen lake (linear): the snow's (0.80, 0.83, 0.88) a little bluer. */
-const ICE_ALBEDO = 'vec3(0.78, 0.83, 0.90)'
+/** Albedo of the ice of a frozen lake (linear): the snow's of this frame, a little bluer. */
+const ICE_ALBEDO = 'snowAlbedo * vec3(0.975, 1.0, 1.02)'
 /** A stream is drawn at least this wide on screen, as a fraction of the height of the frame (1.5 pixels of a 1080 p film)... */
 export const MIN_STREAM_FRACTION = 1.5 / 1080
 /** ...but never more than this many times its real width, so a canal does not become a river seen from the orbit. */
@@ -84,6 +84,8 @@ uniform vec3 waterSkyColor;
 uniform float snowLine;
 uniform float snowBand;
 uniform float snowExaggeration;
+uniform vec3 snowAlbedo;
+uniform vec3 snowBounce;
 varying float vWaterFade;
 varying float vWaterSea;
 varying float vWaterLake;
@@ -120,6 +122,7 @@ const fragmentReflection = /* glsl */ `
   // the intensity setting is that of the lakes and rivers: the sea is always drawn in full
   float waterAmount = mix(waterStrength, 1.0, vWaterSea);
   reflectedLight.indirectSpecular += sky * fresnel * waterAmount * (1.0 - waterIce);
+  reflectedLight.indirectDiffuse += waterIce * snowBounce * diffuseColor.rgb;
   diffuseColor.a = mix(vWaterFade * mix(waterOpacity, 1.0, fresnel), 1.0, waterIce) * waterAmount;
 }
 `
