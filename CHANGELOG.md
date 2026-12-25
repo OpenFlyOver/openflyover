@@ -18,6 +18,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   glissement » or « Révélation » for the titles, the cards and the texts of the timeline; a text can have its own. A new
   film starts on « Fondu et glissement », a saved one keeps its fade.
 - **Simpler words in « Découper en étapes »**: « Découpage » offers « Par jour », « Par pause » and « Manuel ».
+- **« Ambiance » sets the light, the sky and the colours in one click**: at the top of « Lumière », « Naturel », « Heure dorée », « Matin doux »,
+  « Plein midi », « Hiver » and « Nuit claire » set the sun, the clouds, the snow, the colours and the lens effects together. One undo puts
+  everything back, and each setting can still be changed.
 - **« Cinéma » fills a portrait film**: in 9:16 and 4:5 the black bars are gone, the picture takes the whole frame and darkens
   behind the figures. In every format the line of figures is larger, its units are smaller and its dots evenly spaced.
   « Bords de l’image », under the style, chooses « Bandes noires » or « Fondu » for every format, 16:9 included.

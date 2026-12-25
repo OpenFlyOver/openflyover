@@ -1,6 +1,18 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['light'] = {
+  'looks.title': 'Stimmung',
+  'looks.legend': 'Stimmung des Films',
+  'looks.legendCustom': 'Stimmung des Films · Eigene',
+  'looks.custom': 'Eigene',
+  'looks.hint': 'Legt Sonne, Wolken, Schnee, Farben, Leuchten und Linsenreflex gemeinsam fest. Jede Einstellung bleibt änderbar.',
+  'looks.keyed': 'Werte mit Keyframes: Nur der Keyframe am Marker ändert sich.',
+  'looks.naturel': 'Natürlich',
+  'looks.heure-doree': 'Goldene Stunde',
+  'looks.matin-doux': 'Sanfter Morgen',
+  'looks.plein-midi': 'Mittagssonne',
+  'looks.hiver': 'Winter',
+  'looks.nuit-claire': 'Klare Nacht',
   'grading.title': 'Farben',
   'grading.preset': 'Farbkorrektur',
   'grading.custom': 'Eine Farbkorrektur zu wählen ersetzt alle Einstellungen unten außer der Belichtung.',

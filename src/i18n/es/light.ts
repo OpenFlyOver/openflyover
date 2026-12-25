@@ -1,6 +1,18 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['light'] = {
+  'looks.title': 'Ambiente',
+  'looks.legend': 'Ambiente visual',
+  'looks.legendCustom': 'Ambiente visual · Personalizado',
+  'looks.custom': 'Personalizado',
+  'looks.hint': 'Ajusta a la vez el sol, las nubes, la nieve, los colores, el halo y el destello de lente. Cada ajuste se puede cambiar después.',
+  'looks.keyed': 'Valores con fotogramas clave: solo cambia el fotograma del marcador.',
+  'looks.naturel': 'Natural',
+  'looks.heure-doree': 'Hora dorada',
+  'looks.matin-doux': 'Mañana suave',
+  'looks.plein-midi': 'Pleno mediodía',
+  'looks.hiver': 'Invierno',
+  'looks.nuit-claire': 'Noche clara',
   'grading.title': 'Colores',
   'grading.preset': 'Etalonaje',
   'grading.custom': 'Elegir un etalonaje sustituye todos los ajustes de abajo, salvo la exposición.',

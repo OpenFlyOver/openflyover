@@ -171,6 +171,21 @@ export function addParamKeyHere(param: FilmParam): void {
 }
 
 /**
+ * A preset, one undo step: the settings `next`, and, for each of `params` that keys drive (its setting is then ignored),
+ * the value of the preset on the key at the marker, as its slider does (`useKeyedValue`).
+ */
+export function applyPreset(next: Settings, params: readonly FilmParam[]): void {
+  const { track } = getFilmSource()
+  const atM = Math.round(useAppStore.getState().playback.progress * (track?.stats.distanceM ?? 0))
+  getSettingsHistory().transaction(() => {
+    applySettings(next)
+    editFilm((f) => ({
+      film: params.reduce((film, name) => (hasParamKeys(film, [name]) ? addParamKey(film, atM, name, paramBase(next, name)).film : film), f),
+    }))
+  })
+}
+
+/**
  * The ◉ of the « Marqueur » section: a marker key at the marker's place holding the look it has there, so nothing
  * changes until the inspector edits it (one undo step, selected).
  */

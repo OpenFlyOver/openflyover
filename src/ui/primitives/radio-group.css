@@ -41,6 +41,12 @@
   padding-inline: 0;
 }
 
+/* names of about the same length (the looks): two equal columns rather than rows of one, two or three */
+.segmented--pairs[data-orientation] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 /* a word on two lines (« Selon l'activité ») must not push the pictures of its row out of line */
 .segmented--grid .segmented__option .radio__content {
   align-items: flex-start;

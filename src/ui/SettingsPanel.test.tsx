@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildTrack } from '../import/stats'
 import { getPlatform } from '../platform'
+import { getSettingsHistory } from '../project/history'
 import { useAppStore } from '../state/store'
 import { findImageryDates } from '../terrain/imageryDates'
 import { GradingPanel } from './GradingPanel'
@@ -106,6 +107,80 @@ describe('« Couleurs »: a grading preset with keys', () => {
   })
 })
 
+describe('« Ambiance »', () => {
+  const initial = useAppStore.getState().settings
+  let host: HTMLElement
+  let root: ReturnType<typeof createRoot>
+  const section = () => host.querySelector<HTMLElement>('details[data-panel-section="Ambiance"]')!
+  const choose = (name: string) =>
+    act(async () => [...section().querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((i) => i.closest('label')?.textContent === name)!.click())
+  const chosen = () => section().querySelector('input[type="radio"]:checked')?.closest('label')?.textContent
+  const settings = () => useAppStore.getState().settings
+
+  beforeEach(async () => {
+    getSettingsHistory().clear()
+    host = document.body.appendChild(document.createElement('div'))
+    root = createRoot(host)
+    await act(async () => root.render(<LightSettings />))
+  })
+  afterEach(() => {
+    act(() => root.unmount())
+    useAppStore.getState().replaceTracks([])
+    useAppStore.setState({ settings: initial })
+    getSettingsHistory().clear()
+    document.body.innerHTML = ''
+  })
+
+  it('a look is one undo step, and undoing it puts every setting back', async () => {
+    expect(chosen()).toBe('Naturel')
+    const before = settings()
+    await choose('Heure dorée')
+    expect(chosen()).toBe('Heure dorée')
+    expect(settings()).toMatchObject({ sunFromTrack: false, exposureEv: 1, weatherScene: { enabled: false } })
+    await act(async () => getSettingsHistory().undo())
+    expect(settings()).toEqual(before)
+    expect(chosen()).toBe('Naturel')
+    expect(getSettingsHistory().getState().canUndo).toBe(false)
+  })
+
+  it('reads « Personnalisé » once one of its settings is changed by hand', async () => {
+    await choose('Hiver')
+    expect(section().querySelector('legend')!.textContent).toBe('Ambiance du film')
+    await act(async () => useAppStore.getState().setSetting('exposureEv', 0.5))
+    expect(chosen()).toBeUndefined()
+    expect(section().querySelector('legend')!.textContent).toBe('Ambiance du film · Personnalisé')
+    expect(section().querySelector('[data-testid="section-summary"]')!.textContent).toBe('Personnalisé')
+  })
+
+  it('a value that keys drive gets the look’s on its key at the marker', async () => {
+    const points = [
+      { lon: 6.86, lat: 45.92 },
+      { lon: 6.87, lat: 45.93 },
+    ]
+    const film = {
+      ...settings().film,
+      paramKeys: [
+        { id: 'param-1', param: 'sunHour' as const, atM: 0, value: 10 },
+        { id: 'param-2', param: 'warmth' as const, atM: 0, value: 0 },
+      ],
+    }
+    await act(async () => {
+      useAppStore.getState().replaceTracks([{ ...buildTrack({ name: 't', source: 'gpx', segments: [{ points }] }), color: '#ff5a36' }])
+      useAppStore.getState().setSetting('film', film)
+      useAppStore.getState().setProgress(0, null)
+    })
+    const keyOf = (param: string) => settings().film.paramKeys.find((k) => k.param === param)?.value
+    await choose('Heure dorée')
+    expect(keyOf('sunHour')).toBe(settings().sunHour)
+    expect(keyOf('warmth')).toBe(0.18)
+    const hour = keyOf('sunHour')
+    // « Heure de la trace » has no hour to put on the key
+    await choose('Naturel')
+    expect(keyOf('sunHour')).toBe(hour)
+    expect(keyOf('warmth')).toBe(0)
+  })
+})
+
 describe('« Couleurs de l’imagerie » and the new colour sliders', () => {
   afterEach(() => {
     document.body.innerHTML = ''
@@ -202,9 +277,9 @@ describe('Modes of the interface', () => {
         <LightSettings />
       </>,
     )
-    expect(sections(host)).toEqual(['Nuages', 'Neige', 'Soleil', 'Jours et nuits'])
+    expect(sections(host)).toEqual(['Nuages', 'Neige', 'Ambiance', 'Soleil', 'Jours et nuits'])
     await act(async () => usePreferences.setState({ uiMode: 'expert' }))
-    expect(sections(host)).toEqual(['Nuages', 'Pluie et brume', 'Neige', 'Atmosphère', 'Soleil', 'Jours et nuits'])
+    expect(sections(host)).toEqual(['Nuages', 'Pluie et brume', 'Neige', 'Ambiance', 'Atmosphère', 'Soleil', 'Jours et nuits'])
     await act(async () => usePreferences.setState({ uiMode: 'confirme' }))
     // the atmosphere switched off is a modified setting: its section stays
     await act(async () => useAppStore.getState().setSetting('atmosphere', false))
