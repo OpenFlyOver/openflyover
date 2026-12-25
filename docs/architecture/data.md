@@ -267,6 +267,15 @@ it, know at what time you will pass each point, where the sun will be and what t
   the row's own stop (`placeStop`: the stop whose `source.ref` is the landmark, else a stop placed by hand within 1 m)
   (`withoutPlaceItems`). Generated stops follow `splitHidden`; a hidden point of interest gets no label. Deleting a point of interest drops its id
   (ids are reused).
+- **Size of a label** (`landmarkSize`, `LABEL_SIZE_FACTORS`): three sizes, ×1.35, ×1 and ×0.85, multiplied by
+  `settings.labels.size`. A place and a lake take theirs from the rank that orders them inside their kind (`placeRank`, `lakeRank`):
+  large from 6 (10 000 inhabitants or a town, 560 m of water), small under 2 (460 inhabitants or a hamlet, 180 m of water). A summit
+  or a pass is large from 3 000 m, a water point is small, everything else is normal. The priority is not used: it compares
+  the kinds and drops with the distance to the track. The size is drawn in the texture (`drawLabelTexture`), whose width and height
+  make the screen rectangle, so the overlaps follow it. A label has one size, so there is still one texture per label at most.
+- **Line to the ground**: every label ends with a thin line and a dot on its point, in the same texture. It fades with the label, is
+  exported with it and costs nothing per frame. Its length (`STEM_H`, 24 px before `settings.labels.size`) is the same for the
+  three sizes and counts in the screen rectangle.
 - **Overlaps on screen** (`updateLabelSet`, `resolveOverlaps`): a free place goes to the label with the higher priority; while
   the film runs, a label on screen keeps its place over one that asks to come in. A
   label under `LABEL_DRAWN_OPACITY` (0.5: too far, or a record not reached yet) is not drawn and asks for no place.

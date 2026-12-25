@@ -541,7 +541,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Cliquez sur « Appliquer ». « Annuler », dans la fenêtre ou dans le message, remet la trace en place.</div></li>
   </ol>
   <details class="fold">
-    <summary>Voir le détail (8 lignes)</summary>
+    <summary>Voir le détail (9 lignes)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Outil</th><th>Ce qu’il fait</th></tr></thead>
@@ -554,6 +554,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
           <tr><td>« Inverser le sens »</td><td>Parcourt la trace à l’envers. Les horaires restent croissants.</td></tr>
           <tr><td>« Décaler l’heure »</td><td>Décale tous les horaires, ou fixe une nouvelle date et heure de départ. La météo et la neige suivent. Demande des horaires.</td></tr>
           <tr><td>« Recaler l’altitude sur le relief »</td><td>Remplace l’altitude enregistrée par celle du relief sous chaque point, quand l’appareil a lu une altitude fausse. Rien à saisir : le dénivelé est recalculé et une trace enregistrée trop haut n’est plus dessinée en l’air. Demande une connexion ou un pack hors ligne.</td></tr>
+          <tr><td>« Découper en étapes »</td><td>Fait plusieurs traces d’une seule : voir <a href="#multi">Plusieurs traces</a>.</td></tr>
           <tr><td>« Exporter la trace en GPX »</td><td>Enregistre la trace retouchée, avec fréquence cardiaque, cadence, puissance et température si elle les avait.</td></tr>
         </tbody>
       </table>
@@ -588,6 +589,20 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>Le survol, la météo, les repères et les montées suivent la première trace.</li>
     <li>La flèche d’une autre trace en fait la première. Sa pastille de couleur change sa couleur.</li>
+  </ul>
+  <h3 class="sub">Découper une longue trace en étapes</h3>
+  <ol class="steps">
+    <li><div>Cliquez sur « Outils de la trace… » dans la fiche de la trace, puis sur « Découper en étapes ».</div></li>
+    <li><div>Choisissez où couper : « À chaque jour », « Aux longues pauses » (réglez « Pause d’au moins ») ou « À la main » (glissez sur le profil, puis « Couper ici »).</div></li>
+    <li><div>Vérifiez la liste des étapes et leur longueur, puis cliquez sur « Appliquer ».</div></li>
+    <li><div>Dans la liste des traces, choisissez pour chaque étape sa couleur (la pastille) et son activité : nageur, cycliste, coureur…</div></li>
+  </ol>
+  <ul>
+    <li>Le film passe « À la suite » : le même vol, avec une carte et une transition entre les étapes.</li>
+    <li>L’activité donne la figurine du marqueur pendant l’étape. En choisir une met le marqueur sur « Figurine ».</li>
+    <li>Les arrêts, les images clés, les textes et les photos restent au même endroit du parcours. Le temps d’une nuit ou d’une pause où l’on coupe n’est plus compté.</li>
+    <li>Les chiffres corrigés à la main sont effacés. Les cartes d’étape remplacent les cartes de jour.</li>
+    <li>« Annuler », dans le message, ou Ctrl+Z remet la trace entière.</li>
   </ul>
   <h3 class="sub">Faire un film par étapes</h3>
   <ol class="steps">
@@ -1367,6 +1382,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>« Étiquettes 3D », dans l’onglet « Carte », choisit ce qui s’affiche : points GPX nommés, départ et arrivée, photos, « Photos sur le relief ».</li>
     <li>« Bornes kilométriques » ajoute une étiquette à chaque kilomètre.</li>
     <li>La taille va de ×0,6 à ×3 (un nouveau projet part de ×1, ou d’environ ×2,4 sur un téléphone tenu droit ; le chiffre est la taille à l’écran, plus grande dans un film vertical), et la portée se règle.</li>
+    <li>Une ville, un grand lac ou un sommet de plus de 3 000 m s’écrit plus gros, un hameau ou une mare plus petit. Un trait fin relie chaque nom à son point au sol.</li>
     <li>En vertical, les étiquettes sont agrandies d’elles-mêmes : ×1,5 en 9:16, ×1,2 en 4:5.</li>
     <li>« Couleurs des étiquettes » choisit un type d’étiquette, puis sa couleur. Les étiquettes prennent la police et le panneau du style.</li>
     <li>Des images clés les masquent ou les affichent en cours de film : voir <a href="#edit">Monter sur la timeline</a>.</li>

@@ -40,6 +40,9 @@ describe('chainName', () => {
     expect(chainName(['Tour du Mont-Blanc J1', 'Tour du Mont-Blanc J2', 'Tour du Mont-Blanc J3'])).toBe('Tour du Mont-Blanc')
     expect(chainName(['tmb-j1', 'tmb-j2'])).toBe('tmb')
     expect(chainName(['Morning Hike', 'Morning Hike (2)'])).toBe('Morning Hike')
+    // the names of « Découper en étapes »
+    expect(chainName(['Raid · étape 1', 'Raid · étape 2'])).toBe('Raid')
+    expect(chainName(['Raid · 12 juillet', 'Raid · 13 juillet'])).toBe('Raid')
   })
 
   it('falls back to « first → last » without a meaningful prefix', () => {

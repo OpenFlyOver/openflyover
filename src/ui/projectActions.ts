@@ -428,13 +428,15 @@ export async function runImport(jobs: ImportJob[]): Promise<void> {
 
 /**
  * Show `toast` until the tracks change: its action is meant for the tracks it was shown with. With `undoKey`, Ctrl/Cmd+Z
- * runs that action for as long, the message itself being gone after a few seconds (a closed project has no other step to undo).
+ * runs that action for as long, the message itself being gone after a few seconds (a closed project has no other step to undo);
+ * with `settingsFirst`, the settings changed since are undone before it.
  */
-export function showUntilTracksChange(toast: ToastInput, undoKey = false): void {
+export function showUntilTracksChange(toast: ToastInput, undoKey = false, settingsFirst = false): void {
   const tracks = useAppStore.getState().tracks
   const id = showToast(toast)
   const onKeyDown = (e: KeyboardEvent) => {
     if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || isTextEntry(e.target) || isModalOpen()) return
+    if (settingsFirst && getSettingsHistory().getState().canUndo) return
     e.preventDefault()
     // not also a step of the settings history
     e.stopImmediatePropagation()

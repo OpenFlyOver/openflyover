@@ -2,7 +2,9 @@ import { createContext, use, useEffect, useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Track } from '../core/types'
+import { dayRuns, localDate } from '../film/days'
 import { trackPathOf } from '../flyover/path'
+import { playsInSequence } from '../flyover/sequence'
 import { computeStats } from '../import/stats'
 import { TOOL_IDS, hasTimes, invalidatedFigures, pointCount } from '../import/tools/common'
 import type { ToolId } from '../import/tools/common'
@@ -11,27 +13,38 @@ import { cutSection } from '../import/tools/cutSection'
 import type { CutMode } from '../import/tools/cutSection'
 import { DEFAULT_PAUSES, PAUSE_DURATION_RANGE, PAUSE_RADIUS_RANGE, findPauses, removePauses } from '../import/tools/removePauses'
 import { DEFAULT_SPIKES, SPIKE_FACTOR_RANGE, findSpikes, removeSpikes } from '../import/tools/removeSpikes'
+import {
+  DEFAULT_STAGE_PAUSE_S,
+  STAGE_PAUSE_RADIUS_M,
+  STAGE_PAUSE_RANGE,
+  pauseCuts,
+  splitStages,
+  stageDistances,
+  stageRanges,
+} from '../import/tools/splitStages'
+import type { StageCut } from '../import/tools/splitStages'
 import { reverse } from '../import/tools/reverse'
 import { groundElevation } from '../import/tools/groundElevation'
 import { clockOf, clockOffsetMin, instantOf, shiftTime } from '../import/tools/shiftTime'
 import { DEFAULT_SIMPLIFY_M, SIMPLIFY_RANGE, SIMPLIFY_WARNING_M, simplify } from '../import/tools/simplify'
 import { trim } from '../import/tools/trim'
 import { t, useT } from '../i18n'
+import { formatDate } from '../i18n/format'
 import { useAppStore } from '../state/store'
 import { loadGroundSampler } from '../terrain/elevation'
 import type { HeightSampler } from '../terrain/elevation'
 import { getTerrainSource } from '../terrain/sources'
-import { formatAscent, formatDistance, formatDuration, formatNumber } from './format'
+import { formatAscent, formatDistance, formatDuration, formatNumber, formatTrackSummary } from './format'
 import { Icon } from './icons'
 import { Button, DateField, Modal, NumberField, Radio, RadioGroup, Slider, TimeField } from './primitives'
 import { TrackPreview } from './TrackPreview'
 import type { PointRange } from './TrackPreview'
-import { appliedText, applyTrackTool, exportTrackGpx } from './applyTrackTool'
+import { appliedText, applyStageSplit, applyTrackTool, exportTrackGpx } from './applyTrackTool'
 import type { AppliedTool } from './applyTrackTool'
 
 /**
  * « Outils de la trace »: one button on the track's card opens a window of its own (the editing interface stays about the
- * film, not the GPX). The window has the track before and after at the top (`TrackPreview`), the eight tools in a list
+ * film, not the GPX). The window has the track before and after at the top (`TrackPreview`), the nine tools in a list
  * on the left, the chosen one's parameters, figures and « Appliquer » (`applyTrackTool`: one step, « Annuler » in the
  * message and in the window) on the right, and « Exporter en GPX » and « Fermer » at the bottom. The tools are pure
  * (`src/import/tools/*`).
@@ -63,6 +76,9 @@ const TOOL_NAMES: Record<ToolId, string> = {
   get altitude() {
     return t('track.tools.altitude.name')
   },
+  get split() {
+    return t('track.tools.split.name')
+  },
 }
 const TOOL_HINTS: Record<ToolId, string> = {
   get trim() {
@@ -89,12 +105,15 @@ const TOOL_HINTS: Record<ToolId, string> = {
   get altitude() {
     return t('track.tools.altitude.hint')
   },
+  get split() {
+    return t('track.tools.split.hint')
+  },
 }
 
 /** Tools that read or move the clock of the points. */
 const NEEDS_TIMES: readonly ToolId[] = ['pauses', 'shift']
 /** Tools that need something to cut: three points at least. */
-const NEEDS_THREE: readonly ToolId[] = ['trim', 'cut']
+const NEEDS_THREE: readonly ToolId[] = ['trim', 'cut', 'split']
 
 const beforeAfter = (before: string, after: string): string => (before === after ? before : `${before} → ${after}`)
 
@@ -102,12 +121,16 @@ interface DialogProps {
   track: Track
   /** the tool was applied: the window offers « Annuler » */
   onApplied(applied: AppliedTool): void
+  /** the track is no longer the one of the window (split into stages): it closes */
+  onClose(): void
 }
 
 /** The place at the top of the window where the preview of the tool in use is drawn. */
 const PreviewSlot = createContext<HTMLElement | null>(null)
 
-interface FrameProps extends DialogProps {
+interface FrameProps extends Omit<DialogProps, 'onClose'> {
+  /** what « Appliquer » does instead of giving the track its new points (`next`) */
+  onApply?(): void
   /** what the tool did to the places of the track, so that what the film anchors there follows (`distanceMap`) */
   anchors?: Anchors
   /** the tool could not do what the controls ask (it would leave no line): said under the controls */
@@ -122,7 +145,7 @@ interface FrameProps extends DialogProps {
 }
 
 /** What every tool shares: its preview (in the slot of the window), its help, the controls, the figures before → after and « Appliquer ». */
-function ToolFrame({ track, tool, next, marks, handles, anchors, refused, onApplied, children }: FrameProps) {
+function ToolFrame({ track, tool, next, marks, handles, anchors, refused, onApplied, onApply, children }: FrameProps) {
   const t = useT()
   const slot = use(PreviewSlot)
   const changed = next !== track.segments
@@ -139,6 +162,7 @@ function ToolFrame({ track, tool, next, marks, handles, anchors, refused, onAppl
   // the figures typed by hand that this tool makes wrong go with it: said before, not after
   const lost = changed ? invalidatedFigures(track, tool).length : 0
   function apply() {
+    if (onApply) return onApply()
     const applied = applyTrackTool(track, next, tool, TOOL_NAMES[tool], anchors)
     if (applied) onApplied(applied)
   }
@@ -460,6 +484,119 @@ function AltitudeDialog({ track, onApplied }: DialogProps) {
   )
 }
 
+type SplitMode = 'days' | 'pauses' | 'hand'
+
+/** « Découper en étapes »: the days, the long pauses or places picked by hand, and the stages they make before « Appliquer ». */
+function SplitDialog({ track, onApplied, onClose }: DialogProps) {
+  const t = useT()
+  const path = trackPathOf(track)
+  const last = pointCount(track.segments) - 1
+  const timed = hasTimes(track.segments)
+  const days = useMemo(() => dayRuns(path), [path])
+  const [mode, setMode] = useState<SplitMode>(days.length > 1 ? 'days' : 'hand')
+  const [minPauseS, setMinPause] = useState(DEFAULT_STAGE_PAUSE_S)
+  const [handCuts, setHandCuts] = useState<readonly StageCut[]>([])
+  const [at, setAt] = useState(Math.round(last / 2))
+  const joinsOthers = useAppStore((s) => s.tracks.length > 1 && !playsInSequence(s.settings.race, s.tracks.length))
+  // found once: the slider of the duration then only chooses among them
+  const pauses = useMemo(
+    () => (mode === 'pauses' ? findPauses(track.segments, { radiusM: STAGE_PAUSE_RADIUS_M, minDurationS: STAGE_PAUSE_RANGE.min }) : []),
+    [track, mode],
+  )
+  const cuts = useMemo(() => {
+    if (mode === 'days') return days.slice(1).map(({ first }) => ({ endsAt: first - 1, startsAt: first }))
+    return mode === 'pauses' ? pauseCuts(track.segments, pauses, minPauseS) : handCuts
+  }, [track, mode, days, pauses, minPauseS, handCuts])
+  const ranges = useMemo(() => stageRanges(track.segments, cuts), [track, cuts])
+  const stages = useMemo(() => {
+    const dayOf = (point: number) => {
+      const { dateMs } = days.findLast((day) => day.first <= point) ?? days[0]
+      return formatDate(new Date(`${localDate(dateMs, track.utcOffsetMin)}T12:00:00Z`), { day: 'numeric', month: 'long', timeZone: 'UTC' })
+    }
+    const names = ranges.map(({ from }, k) =>
+      mode === 'days' ? `${track.name} · ${dayOf(from)}` : t('track.tools.split.stageName', { name: track.name, n: k + 1 }),
+    )
+    return ranges.length > 1 ? splitStages(track, ranges, names) : []
+  }, [track, ranges, mode, days, t])
+  const next = useMemo(() => (stages.length > 0 ? stages.flatMap((stage) => stage.segments) : track.segments), [track, stages])
+  const marks = ranges.slice(1).map(({ from }, k) => ({ from: ranges[k].to, to: from }))
+  const addsStage = stageRanges(track.segments, [...handCuts, { endsAt: at, startsAt: at }]).length > ranges.length
+
+  function chooseMode(chosen: SplitMode) {
+    // by hand: from the cuts just found, to add or remove some
+    if (chosen === 'hand' && handCuts.length === 0) setHandCuts(cuts)
+    setMode(chosen)
+  }
+  function apply() {
+    onClose()
+    applyStageSplit(track, stages, stageDistances(track.segments, ranges))
+  }
+  return (
+    <ToolFrame
+      track={track}
+      tool="split"
+      next={next}
+      marks={marks}
+      handles={mode === 'hand' ? { range: { from: at, to: at }, onChange: ({ from, to }) => setAt(from === at ? to : from) } : undefined}
+      onApplied={onApplied}
+      onApply={apply}
+    >
+      <RadioGroup<SplitMode> wrap aria-label={t('track.tools.split.mode')} value={mode} onChange={chooseMode}>
+        <Radio value="days" disabled={days.length < 2}>
+          {t('track.tools.split.days')}
+        </Radio>
+        <Radio value="pauses" disabled={!timed}>
+          {t('track.tools.split.pauses')}
+        </Radio>
+        <Radio value="hand">{t('track.tools.split.hand')}</Radio>
+      </RadioGroup>
+      {mode === 'pauses' && (
+        <div className="field">
+          <span className="type-label">{t('track.tools.split.minPause')}</span>
+          <Slider aria-label={t('track.tools.split.minPause')} {...STAGE_PAUSE_RANGE} value={minPauseS} onChange={setMinPause} format={formatDuration} />
+          <p className="type-hint">{t('track.tools.split.pausesHint')}</p>
+        </div>
+      )}
+      {mode === 'hand' && (
+        <>
+          <PointSlider label={t('track.tools.split.at')} track={track} value={at} min={0} max={last} onChange={setAt} />
+          <Button disabled={!addsStage} onClick={() => setHandCuts([...handCuts, { endsAt: at, startsAt: at }])}>
+            {t('track.tools.split.add')}
+          </Button>
+          <p className="type-hint">{t('track.tools.split.handHint')}</p>
+        </>
+      )}
+      {stages.length > 0 && (
+        <div className="field">
+          <span className="type-label" role="status">
+            {t('track.tools.split.found', { count: stages.length })}
+          </span>
+          <ol className="max-h-48 overflow-y-auto rounded-sm bg-surface-control p-2 text-hint tabular-nums" data-testid="stage-list">
+            {stages.map((stage, k) => (
+              <li key={ranges[k].from} className="flex items-center gap-2">
+                <span className="size-2.5 shrink-0 rounded-full border border-(--swatch-border)" style={{ background: stage.color }} aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="font-semibold text-text-1">{stage.name}</span> {formatTrackSummary(stage.stats)}
+                </span>
+                {mode === 'hand' && k > 0 && (
+                  <Button
+                    variant="icon"
+                    aria-label={t('track.tools.split.remove', { n: k + 1 })}
+                    onClick={() => setHandCuts(handCuts.filter((cut) => cut.startsAt !== ranges[k].from))}
+                  >
+                    <Icon name="x" size={16} />
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {joinsOthers && <p className="type-hint">{t('track.tools.split.others')}</p>}
+    </ToolFrame>
+  )
+}
+
 const DIALOGS: Record<ToolId, (props: DialogProps) => ReactNode> = {
   trim: TrimDialog,
   cut: CutDialog,
@@ -469,6 +606,7 @@ const DIALOGS: Record<ToolId, (props: DialogProps) => ReactNode> = {
   reverse: ReverseDialog,
   shift: ShiftDialog,
   altitude: AltitudeDialog,
+  split: SplitDialog,
 }
 
 /** « Outils de la trace… »: the one line of the track's card; the tools themselves are in the window it opens. */
@@ -537,7 +675,7 @@ function TrackToolsWindow({ track, onClose }: { track: Track; onClose(): void })
             })}
           </div>
           <div className="flex flex-col gap-3">
-            <PreviewSlot value={slot}>{Panel && <Panel key={`${tool}:${version}`} track={track} onApplied={setApplied} />}</PreviewSlot>
+            <PreviewSlot value={slot}>{Panel && <Panel key={`${tool}:${version}`} track={track} onApplied={setApplied} onClose={onClose} />}</PreviewSlot>
             {applied && applied.segments === track.segments && (
               <p
                 className="flex items-center justify-between gap-2 rounded-sm bg-surface-card p-2 font-semibold text-text-1"

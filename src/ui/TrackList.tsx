@@ -41,12 +41,15 @@ import {
   withoutTimes,
 } from '../plan/timing'
 import type { PlanActivity } from '../plan/timing'
+import { FIGURE_ACTIVITIES, MARKER_FIGURES, MARKER_FIGURE_LABELS, figureOfActivity } from '../scene/markerSettings'
+import type { MarkerFigure } from '../scene/markerSettings'
 import { useRace } from '../scene/useRace'
 import { useAppStore } from '../state/store'
 import { usePlayheadStep } from './playhead'
 import { canClearTerrainElevation, computeTrackElevation, hasMissingElevation, withoutTerrainElevation } from '../terrain/elevation'
 import { getTerrainSource } from '../terrain/sources'
 import { formatClock, formatDistance, formatDistanceGap, formatNumber, formatSecondsShort, formatTimeGap, formatTrackSummary } from './format'
+import { FigureIcon } from './FigureIcon'
 import { Icon } from './icons'
 import { JunctionTransitionFields, StageCardFields } from './JunctionFields'
 import { unsavedChangesText } from './library'
@@ -378,6 +381,43 @@ function ChainTracks({ tracks }: { tracks: readonly Track[] }) {
 function replaceTrack(next: Track): void {
   const { tracks, replaceTracks } = useAppStore.getState()
   replaceTracks(tracks.map((t) => (t.id === next.id ? next : t)))
+}
+
+/**
+ * The figure of the marker while `id` is flown, stored as the activity of the track (`FIGURE_ACTIVITIES`). The marker
+ * becomes a figure that follows the activity of each track; the figure it had for all of them stays on the others.
+ */
+function chooseTrackFigure(id: string, figure: MarkerFigure): void {
+  const { tracks, settings, setSetting } = useAppStore.getState()
+  const { marker } = settings
+  const shared = marker.kind === 'figurine' && marker.figure !== 'auto' ? marker.figure : null
+  useAppStore.setState({
+    tracks: tracks.map((track) => {
+      const chosen = track.id === id ? figure : shared
+      return chosen ? { ...track, activityType: FIGURE_ACTIVITIES[chosen] } : track
+    }),
+  })
+  setSetting('marker', { ...marker, kind: 'figurine', figure: 'auto' })
+}
+
+/** The activity of a track, with its figure: the marker's while the film flies it. */
+function TrackActivity({ track, busy }: { track: Track; busy: boolean }) {
+  const t = useT()
+  const marker = useAppStore((s) => s.settings.marker)
+  const figure = marker.kind === 'figurine' && marker.figure !== 'auto' ? marker.figure : figureOfActivity(track.activityType)
+  return (
+    <div className="col-span-3 col-start-2 mt-2 flex items-center gap-2" data-testid="track-activity">
+      <FigureIcon figure={figure} />
+      <Select<MarkerFigure>
+        className="flex-1"
+        aria-label={t('track.list.activityAria', { name: track.name })}
+        value={figure}
+        disabled={busy}
+        options={MARKER_FIGURES.map((f) => ({ value: f, label: MARKER_FIGURE_LABELS[f] }))}
+        onChange={(chosen) => chooseTrackFigure(track.id, chosen)}
+      />
+    </div>
+  )
 }
 
 /** Departure shown when the form opens: the estimated one, else tomorrow at 8 h. */
@@ -1012,6 +1052,7 @@ export function TrackList() {
                   </span>
                 )}
               </span>
+              {(inSequence || race.enabled) && <TrackActivity track={track} busy={busy} />}
               <TrackElevation track={track} busy={busy} />
               <TrackCorrections track={track} busy={busy} />
               <TrackToolsButton track={track} busy={busy} />

@@ -116,14 +116,16 @@ export function buildSequence(tracks: readonly Track[]): Sequence {
 let last: { tracks: readonly Track[]; sequence: Sequence } | null = null
 
 /**
- * `buildSequence`, kept while the tracks keep their ids, points and names (a colour change does not rebuild it: the
+ * `buildSequence`, kept while the tracks keep their ids, points, names and activities (a colour change does not rebuild it: the
  * stages read their colour from the store's tracks).
  */
 export function sequenceOf(tracks: readonly Track[]): Sequence {
   const same =
     last !== null &&
     last.tracks.length === tracks.length &&
-    last.tracks.every((t, i) => t.id === tracks[i].id && t.segments === tracks[i].segments && t.name === tracks[i].name)
+    last.tracks.every(
+      (t, i) => t.id === tracks[i].id && t.segments === tracks[i].segments && t.name === tracks[i].name && t.activityType === tracks[i].activityType,
+    )
   if (!same || !last) last = { tracks, sequence: buildSequence(tracks) }
   return last.sequence
 }

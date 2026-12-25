@@ -540,6 +540,8 @@ describe('removeTrackOrCloseProject', () => {
     const before = useAppStore.getState()
     await removeTrackOrCloseProject(before.tracks[0].id, answering('close'))
     useToastStore.setState({ toasts: [] })
+    // even after a setting changed on the empty project
+    useAppStore.getState().setSetting('exaggeration', 2)
     const key = { ctrlKey: true, key: 'z', target: null, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() }
     for (const fn of listeners) fn(key as unknown as KeyboardEvent)
     expect(useAppStore.getState().tracks).toBe(before.tracks)

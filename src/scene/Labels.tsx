@@ -3,6 +3,7 @@
  * GPX waypoints, points of interest (`film.pois`), the sources registered in `labelSources.ts` and the distant summits of the 'sommet'
  * stops, asked for here (`syncSkylines`) and shown during their stop alone.
  * The start and the finish of every track always have a flag pin.
+ * A thin line, drawn in the texture of the label, joins it to its point on the ground.
  *
  * Each label is a Sprite (sizeAttenuation off: constant screen size). Sprites skip the depth test; instead, every frame,
  * a label is hidden when its line of sight passes under the relief and fades out when it is far away, and colliding labels are
@@ -41,6 +42,7 @@ import {
   entersFrame,
   LABEL_ENTER_GAP_PX,
   LABEL_LEAVE_FRAME,
+  LABEL_SIZE_FACTORS,
   newLabelPresence,
   poiLabels,
   portraitLabelBoost,
@@ -54,6 +56,7 @@ import {
   waypointLabels,
   type LandmarkKind,
   type LabelPresence,
+  type LabelSize,
   type LandmarkLabel,
   type OverlapCandidate,
   type ScreenRect,
@@ -70,13 +73,16 @@ import { REDRAPE_DEBOUNCE_MS, REDRAPE_MAX_WAIT_MS, buildDrapeBuffer, computeDrap
 import type { HeightSampler } from '../flyover/flights'
 import { useDebouncedCallback } from './useDebouncedCallback'
 
-/** Label text size and panel geometry (CSS pixels). */
+/** Label text size and panel geometry (CSS pixels, before `LABEL_SIZE_FACTORS`). */
 export const LABEL_FONT_PX = 13
 const PANEL_H = 24
 const PAD_X = 8
 const STRIPE_W = 3
-const STEM_H = 10
-const DOT_R = 4
+/** Line from the panel to the dot on the ground (CSS pixels, the same for every size): the accent, edged with the panel colour. */
+const STEM_H = 24
+const STEM_W = 1.25
+const STEM_EDGE = 1
+const DOT_R = 3
 /** Pictogram of a point of interest (24 × 24 view box), `PIN_PX` wide, `PIN_X` from the left, before the text. */
 const PIN_PX = 14
 const PIN_X = 6
@@ -129,8 +135,16 @@ function wrapLabel(ctx: CanvasRenderingContext2D, text: string, maxPx: number, s
   return [fits(first) ? first : cut(first), fits(rest) ? rest : cut(rest)]
 }
 
-/** Canvas texture of one label, or null where 2D canvases are unavailable (jsdom). */
-function drawLabelTexture(rawText: string, kind: LandmarkKind, icon: PoiIcon, look: LabelStyle, family: string, s: number): LabelTexture | null {
+/** Canvas texture of one label, its line and its dot, or null where 2D canvases are unavailable (jsdom). */
+function drawLabelTexture(
+  rawText: string,
+  kind: LandmarkKind,
+  icon: PoiIcon,
+  size: LabelSize,
+  look: LabelStyle,
+  family: string,
+  s: number,
+): LabelTexture | null {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
@@ -143,10 +157,14 @@ function drawLabelTexture(rawText: string, kind: LandmarkKind, icon: PoiIcon, lo
   // without text, a square panel around the pin
   const width = pin && lines.length === 0 ? 2 * PIN_X + PIN_PX : Math.ceil(lead + PAD_X + textW)
   const panelH = PANEL_H + Math.max(0, lines.length - 1) * LINE_H
-  const height = panelH + STEM_H + 2 * DOT_R + 2
-  canvas.width = width * s
+  // the panel and its text take the size of the label, the line and the dot do not
+  const factor = LABEL_SIZE_FACTORS[size]
+  const outerW = Math.ceil(width * factor)
+  const outerPanelH = panelH * factor
+  const height = Math.ceil(outerPanelH + STEM_H + 2 * DOT_R + 2)
+  canvas.width = outerW * s
   canvas.height = height * s
-  ctx.scale(s, s)
+  ctx.scale(s * factor, s * factor)
   const accent = look.accents[kind]
 
   ctx.save()
@@ -168,26 +186,32 @@ function drawLabelTexture(rawText: string, kind: LandmarkKind, icon: PoiIcon, lo
   const firstY = panelH / 2 - ((lines.length - 1) * LINE_H) / 2 + 0.5
   lines.forEach((line, i) => ctx.fillText(line, lead, firstY + i * LINE_H))
 
-  const cx = width / 2
-  const dotY = panelH + STEM_H + 1 + DOT_R
-  ctx.strokeStyle = look.panel
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.moveTo(cx, panelH)
-  ctx.lineTo(cx, dotY)
-  ctx.stroke()
+  ctx.setTransform(s, 0, 0, s, 0, 0)
+  const cx = outerW / 2
+  const dotY = height - DOT_R - 1
+  const line = (color: string, lineWidth: number) => {
+    ctx.strokeStyle = color
+    ctx.lineWidth = lineWidth
+    ctx.beginPath()
+    ctx.moveTo(cx, outerPanelH)
+    ctx.lineTo(cx, dotY)
+    ctx.stroke()
+  }
+  line(look.panel, STEM_W + 2 * STEM_EDGE)
+  line(accent, STEM_W)
   ctx.beginPath()
   ctx.arc(cx, dotY, DOT_R, 0, Math.PI * 2)
   ctx.fillStyle = accent
   ctx.fill()
-  ctx.lineWidth = 1.5
+  ctx.strokeStyle = look.panel
+  ctx.lineWidth = STEM_EDGE
   ctx.stroke()
 
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace
   texture.minFilter = LinearFilter
   texture.generateMipmaps = false
-  return { texture, width, height, anchorY: (DOT_R + 1) / height }
+  return { texture, width: outerW, height, anchorY: (DOT_R + 1) / height }
 }
 
 /** The pictogram of a point of interest, its top left corner at (x, y). */
@@ -439,7 +463,7 @@ export function Labels() {
     wakeScene()
   }, [])
 
-  // Build the sprites (textures are cached by kind and text, redrawn when the web font arrives), then drape them.
+  // Build the sprites (textures are cached by kind, size and text, redrawn when the web font arrives), then drape them.
   useEffect(() => {
     const group = groupRef.current
     if (!group) return
@@ -459,10 +483,11 @@ export function Labels() {
     const entries: LabelEntry[] = []
     if (frame) {
       for (const label of labels) {
-        const key = `${label.kind}\n${label.icon ?? ''}\n${label.text}`
+        const size = label.size ?? 'normal'
+        const key = `${label.kind}\n${label.icon ?? ''}\n${size}\n${label.text}`
         let tex = textures.get(key)
         if (!tex) {
-          tex = drawLabelTexture(label.text, label.kind, label.icon ?? 'epingle', look, family, texScale) ?? undefined
+          tex = drawLabelTexture(label.text, label.kind, label.icon ?? 'epingle', size, look, family, texScale) ?? undefined
           if (!tex) continue
           textures.set(key, tex)
         }

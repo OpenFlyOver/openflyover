@@ -14,7 +14,7 @@ import type { LonLatBounds, Track } from '../core/types'
 import type { TrackPath } from '../flyover/path'
 import { recordText, recordsOf } from '../import/records'
 import type { RecordKind } from '../import/records'
-import type { LandmarkKind as LabelKind, LandmarkLabel } from '../scene/labelModel'
+import type { LabelSize, LandmarkKind as LabelKind, LandmarkLabel } from '../scene/labelModel'
 import { formatNumber } from '../ui/format'
 import { MAX_LANDMARK_DISTANCE_M, M_PER_DEG, planarDistanceM, type OsmFeature, type OsmKind } from './overpass'
 import { t } from '../i18n'
@@ -361,6 +361,8 @@ export interface Landmark {
   /** position of the nearest point of the track, from its start (metres) */
   alongM: number
   priority: number
+  /** size of its label on the relief (`landmarkSize`); absent = 'normal' */
+  size?: LabelSize
   /** French label: « Col de Voza · 1 653 m », « Refuge du Nid d'Aigle » */
   text: string
 }
@@ -506,6 +508,27 @@ export function landmarkPriority(kind: OsmKind, ele: number | undefined, distanc
   return Math.min(49.9, Math.max(0, p))
 }
 
+/** A place or a lake is large from this rank (10 000 inhabitants, a town; 560 m of water), small under `SMALL_RANK`. */
+export const LARGE_RANK = 6
+/** A place or a lake is small under this rank (460 inhabitants, a hamlet; 180 m of water, a pond). */
+export const SMALL_RANK = 2
+/** A summit or a pass is large from this elevation (metres). */
+export const LARGE_ELE_M = 3000
+
+/**
+ * Size of the label of a landmark, from what ranks it inside its kind: the population of a place, the size of a lake, the
+ * elevation of a summit or a pass. Not from its priority, which compares the kinds and drops with the distance to the
+ * track: a town 3 km away stays a town.
+ */
+export function landmarkSize(kind: OsmKind, ele: number | undefined, detail?: string, population?: number, sizeM?: number): LabelSize {
+  if (kind === 'waterPoint') return 'small'
+  if (kind === 'peak' || kind === 'pass') return ele !== undefined && ele >= LARGE_ELE_M ? 'large' : 'normal'
+  if (kind !== 'place' && kind !== 'lake') return 'normal'
+  const rank = kind === 'place' ? placeRank(detail, population) : lakeRank(sizeM)
+  if (rank >= LARGE_RANK) return 'large'
+  return rank < SMALL_RANK ? 'small' : 'normal'
+}
+
 /** « Col de Voza · 1 653 m » for summits and passes with an elevation, the name alone otherwise. */
 export function landmarkText(kind: OsmKind, name: string, ele: number | undefined): string {
   if ((kind === 'peak' || kind === 'pass') && ele !== undefined) return `${name} · ${formatNumber(ele)} m`
@@ -622,6 +645,8 @@ export function buildLandmarks(
     const { distanceM, alongM } = placementOf(path, f)
     if (!(distanceM <= settings.maxDistanceM)) continue
     const ele = parseEle(f.ele)
+    const population = parsePopulation(f.population)
+    const sizeM = f.kind === 'lake' ? boxSizeM(f.area) : undefined
     const landmark: Landmark = {
       id: f.id,
       kind: f.kind,
@@ -630,7 +655,8 @@ export function buildLandmarks(
       lat: f.lat,
       distanceM,
       alongM,
-      priority: landmarkPriority(f.kind, ele, distanceM, f.detail, parsePopulation(f.population), f.kind === 'lake' ? boxSizeM(f.area) : undefined),
+      priority: landmarkPriority(f.kind, ele, distanceM, f.detail, population, sizeM),
+      size: landmarkSize(f.kind, ele, f.detail, population, sizeM),
       // read when shown: the elevation follows the number format of the language
       get text() {
         return landmarkText(f.kind, f.name, ele)
@@ -774,6 +800,7 @@ export function landmarkLabels(perTrack: readonly (readonly Landmark[])[], maxCo
       }
       if (l.kind === 'record') label.icon = 'trophee'
       if (l.ele !== undefined) label.ele = l.ele
+      if (l.size) label.size = l.size
       if (pinned.has(l.id)) label.always = true
       return label
     })

@@ -9,18 +9,20 @@
 import { errorMessage } from '../core/errors'
 import type { Track } from '../core/types'
 import { filmClockFor } from '../film/clock'
-import type { Film } from '../film/model'
 import { remapFilm } from '../film/remap'
+import { withStageDuration } from '../film/junctions'
 import { followStops } from '../film/timeline'
+import { playsInSequence } from '../flyover/sequence'
 import { withSegments } from '../import/tools/common'
 import type { Segments, ToolId } from '../import/tools/common'
 import { distanceMap } from '../import/tools/distanceMap'
-import type { Anchors } from '../import/tools/distanceMap'
+import type { Anchors, DistanceMap } from '../import/tools/distanceMap'
 import { gpxFileName, trackToGpx } from '../import/tools/exportGpx'
 import { getPlatform } from '../platform'
 import { getSettingsHistory } from '../project/history'
 import { filmSpans, getFilmSource } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
+import type { Settings } from '../state/store'
 import { t } from '../i18n'
 import { showUntilTracksChange } from './projectActions'
 import { showToast } from './toast'
@@ -41,11 +43,11 @@ export function appliedText(applied: Pick<AppliedTool, 'tool' | 'dropped'>, name
   return applied.dropped > 0 ? `${done} ${t('track.tools.dropped', { count: applied.dropped })}` : done
 }
 
-/** Replace the film without a settings step of its own: the tool's « Annuler » puts it back (Ctrl+Z would leave the track as it is). */
-function setFilmQuietly(film: Film): void {
+/** Replace a setting without a settings step of its own: the tool's « Annuler » puts it back (Ctrl+Z would leave the track as it is). */
+function setQuietly<K extends 'film' | 'race'>(key: K, value: Settings[K]): void {
   const resume = getSettingsHistory().suspend()
   try {
-    useAppStore.getState().setSetting('film', film)
+    useAppStore.getState().setSetting(key, value)
   } finally {
     resume()
   }
@@ -80,7 +82,7 @@ export function applyTrackTool(track: Track, segments: Segments, tool: ToolId, t
       (f) => filmClockFor({ ...sourceAfter, film: f }),
       (f) => filmClockFor({ ...sourceBefore, film: f }),
     )
-    setFilmQuietly(filmAfter)
+    setQuietly('film', filmAfter)
   }
   getSettingsHistory().clear()
 
@@ -90,12 +92,77 @@ export function applyTrackTool(track: Track, segments: Segments, tool: ToolId, t
     // another change of this track since (or the track gone) is not ours to undo; a colour or a name changed since is kept
     if (!current || current.segments !== next.segments) return
     state.replaceTracks(state.tracks.map((other) => (other === current ? { ...track, color: current.color, name: current.name } : other)))
-    if (filmAfter !== filmBefore && useAppStore.getState().settings.film === filmAfter) setFilmQuietly(filmBefore)
+    if (filmAfter !== filmBefore && useAppStore.getState().settings.film === filmAfter) setQuietly('film', filmBefore)
     getSettingsHistory().clear()
   }
   const applied: AppliedTool = { tool: toolName, segments: next.segments, dropped: remapped.dropped, undo }
   showUntilTracksChange({ kind: 'success', text: appliedText(applied, next.name), action: { label: t('common.undo'), run: undo } })
   return applied
+}
+
+/**
+ * « Découper en étapes »: `stages` (the tracks `splitStages` made of `track`, the last one with its id) take its place in
+ * the list and are flown « À la suite », switched on when it was off. The film follows the places it was set on
+ * (`distances`), the flight time set for `track` is shared between the stages. The message carries « Annuler », which puts
+ * the track and the film back (Ctrl+Z too), until the tracks change.
+ */
+export function applyStageSplit(track: Track, stages: readonly Track[], distances: DistanceMap): void {
+  const { tracks, settings, replaceTracks } = useAppStore.getState()
+  if (!tracks.includes(track)) return
+  const filmBefore = settings.film
+  const raceBefore = settings.race
+  const sourceBefore = getFilmSource()
+  const spansBefore = filmSpans(tracks, raceBefore)
+  const ids = stages.map((stage) => stage.id)
+  const { order, ...race } = raceBefore
+  const inSequence = playsInSequence(raceBefore, tracks.length)
+  setQuietly(
+    'race',
+    inSequence
+      ? { ...raceBefore, ...(order && { order: order.flatMap((id) => (id === track.id ? ids : [id])) }) }
+      : { ...race, enabled: false, sequence: true },
+  )
+  replaceTracks(tracks.flatMap((other) => (other === track ? stages : [other])))
+
+  const now = useAppStore.getState()
+  const spans = filmSpans(now.tracks, now.settings.race)
+  const ofTrack = spans.filter((span) => ids.includes(span.trackId))
+  // the stages together stand where the track was
+  const whole = { trackId: track.id, startM: ofTrack[0].startM, endM: ofTrack[ofTrack.length - 1].endM }
+  let film = remapFilm(filmBefore, spansBefore, [...spans.filter((span) => !ofTrack.includes(span)), whole], track.id, distances).film
+  const stageS = film.stageDurations?.[track.id]
+  if (stageS !== undefined) {
+    const lengthM = whole.endM - whole.startM
+    film = ofTrack.reduce((f, span) => withStageDuration(f, span.trackId, (stageS * (span.endM - span.startM)) / lengthM), film)
+  }
+  // a place of the film track, as a progress: the steps between the stages are gone, and the other tracks may follow
+  const old = spansBefore.find((span) => span.trackId === track.id)
+  const progressOf = (progress: number) => {
+    const atM = progress * spansBefore[spansBefore.length - 1].endM
+    const nowM = !old || atM <= old.startM ? atM : atM >= old.endM ? atM - old.endM + whole.endM : old.startM + distances.map(atM - old.startM)
+    return nowM / spans[spans.length - 1].endM
+  }
+  // the landmarks of the new tracks are not there yet: the generated stops are those of the landmarks of the track
+  const sourceAfter = { ...getFilmSource(), landmarks: sourceBefore.landmarks }
+  const filmAfter = followStops(
+    filmBefore,
+    film,
+    (f) => filmClockFor({ ...sourceAfter, film: f }),
+    (f) => filmClockFor({ ...sourceBefore, film: f }),
+    progressOf,
+  )
+  setQuietly('film', filmAfter)
+  getSettingsHistory().clear()
+
+  const undo = () => {
+    const state = useAppStore.getState()
+    state.replaceTracks(tracks)
+    setQuietly('race', raceBefore)
+    if (state.settings.film === filmAfter) setQuietly('film', filmBefore)
+    getSettingsHistory().clear()
+  }
+  const text = t('track.tools.split.done', { name: track.name, count: stages.length })
+  showUntilTracksChange({ kind: 'success', text, action: { label: t('common.undo'), run: undo } }, true, true)
 }
 
 /** « Exporter la trace en GPX »: the track as it is now, through the platform's save dialog. */
