@@ -40,7 +40,7 @@ The terrain engine: elevation and imagery tiles, levels of detail, the mesh and 
    `max-age` of 21 days): a sub-tile that still fails makes its terrain tile's imagery incomplete (next item). Before the
    network, the copy from an offline pack when a pack contains the URL's source (see "Offline packs").
    **Per-server cap in the live fetcher**: its queue skips a request whose server already has `maxRequestsFor(url)` requests in flight (Esri 6, OpenTopoMap 2 to each of its three names; the dated Wayback server is not known to it) and starts the next one of another server, so a busy server no longer takes the 12 slots; never more connections than before. **Exaggeration change**: the meshes are made again in the tile workers (`buildMeshOffThread`, from the grid the node keeps), 8 at a time, and the page only attaches the buffers; without workers (or after one fails) the page rebuilds 4 a frame as before. A mesh that comes back after the exaggeration changed again is dropped and made again.
-   **One fetcher for the session** (`TerrainLayer`, `sharedFetcher`): the engine is rebuilt when the tracks or the
+   **One fetcher for the session** (`sessionTileFetcher`, `terrain/fetch.ts`, used by `TerrainLayer`): the engine is rebuilt when the tracks or the
    « Depuis la région » shot change, and the decoded tiles outlive it; emptied when no track is left. The export uses
    the preview's engine, so it starts from the tiles the preview loaded (only the finer levels of a film taller than the
    preview canvas are new). Below it, the browser's HTTP cache under each server's rules (Mapterhorn and OpenTopoMap
@@ -136,8 +136,8 @@ The terrain engine: elevation and imagery tiles, levels of detail, the mesh and 
      export without a new try). **A network outage does not use up the attempts**: while `navigator.onLine === false`, a failure that is not an answer of the server (not a `TileFetchError`,
      not an abort) leaves `failedAttempts` as it was and tries the tile again after `exportRetryDelayMs`, at once on the
      browser's `online` event (`onOnline`). Nothing waits for ever: the frame's own timeout (`DEFAULT_SETTLE`, 5 min in
-     `export/capture.ts`) ends the wait with « délai dépassé » and the tiles still pending, so a long outage fails the export
-     with that message instead of « tuiles abandonnées ». Each failed node keeps why (`node.failure`:
+     `export/capture.ts`) ends the wait with « Images de carte toujours en chargement après {min} min… » and the tiles still pending, so a long outage
+     fails the export with that message instead of « Images de carte introuvables… ». Each failed node keeps why (`node.failure`:
      host, layer relief / imagerie, cause such as « HTTP 503 », « erreur réseau (…) », « imagerie incomplète »); the
      selection lists the visible nodes given up on (`missing`) and those still retried (`retrying`), read by
      `viewTileFailures(engine)` for the export's error. A visible tile given up on (or drawn with imagery missing) is

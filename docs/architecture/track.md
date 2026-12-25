@@ -273,7 +273,7 @@ default 'aucune'; checked by `isValidMarkerValue`; in « Marqueur » › « Plus
   first track's flight view moved to the centre of all the racers and pulled back until their spread fits the frame
   (`framedGroup`, × `GROUP_FRAMING_MARGIN` = 1.4, never nearer than the flight view: continuous). Another track chosen
   in the list is made the first one (`flyTrack`). The film's marker stays on the first track
-  (`FollowedFlight.markerOnFilm`). « Classement à l'image » toggles the overlay's leaderboard widget.
+  (`FollowedFlight.markerOnFilm`). « Classement (« En parallèle ») », in « Compteurs », toggles the overlay's leaderboard widget.
 - Synchronization: `elapsed` (same time elapsed since each start), `clock` (same recorded time; waiting at the start,
   stopped at the finish), `distance` (same fraction of each track). The first two require timestamps on all the
   tracks, otherwise fall back to `distance`.
@@ -421,7 +421,7 @@ default 'aucune'; checked by `isValidMarkerValue`; in « Marqueur » › « Plus
   hold changed, `DragContext.clockOfFilm`, so the film ripples), arrows ±1 s (Shift ±0.1 s), Delete goes back to the default
   transition. The cards are blocks of « Textes » (`card-stage-<trackId>`, `card-stage-first`; their right edge sets
   `durationS`, Delete switches the card off; the first one is not shown while the opening title is). Inspector
-  (`FilmInspector`, `JunctionFields.tsx`): transition and « Durée », « Appliquer à toutes les jonctions »
+  (`FilmInspector`, `JunctionFields.tsx`): transition and « Durée », « Utiliser pour toutes les transitions »
   (`applyToAllJunctions`), the card (« Contenu » automatic or « Mon texte », position, size, colours, duration); the stage:
   colour, « Aller au début ». The panel « Plusieurs traces » (`StageDefaults`) sets the default transition and cards.
   Edits are `editFilm` calls: one undo step, texts attached to a stop follow a changed hold (`followStops`).

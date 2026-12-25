@@ -541,7 +541,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Click "Appliquer". "Annuler", in the window or in the message, puts the track back.</div></li>
   </ol>
   <details class="fold">
-    <summary>Show the details (9 rows)</summary>
+    <summary>Show the details (10 rows)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
@@ -645,6 +645,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td>"Synchronisation"</td><td>Same elapsed time, same clock time or same distance.</td></tr>
         <tr><td>"Caméra sur" (camera on)</td><td>The first track, another track (it becomes the first), "Celle en tête" (the leader) or "Toutes les traces" (all of them).</td></tr>
         <tr><td>Ranking</td><td>Shown and set in "Habillage" › "Compteurs". Each marker keeps the colour of its track.</td></tr>
+        <tr><td>Activity</td><td>Chosen for each track in the list of tracks, it gives the marker its figure.</td></tr>
       </tbody>
     </table>
   </div>
@@ -882,7 +883,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li><div>Set the terrain exaggeration if the outing looks flat.</div></li>
   </ol>
   <details class="fold">
-    <summary>Show the details (11 rows)</summary>
+    <summary>Show the details (10 rows)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
@@ -923,7 +924,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
         <tbody>
           <tr><td>"Types"</td><td>The families shown. The "Villes", "Villages" and "Hameaux" chips choose the places.</td></tr>
-          <tr><td>"Densité"</td><td>"Peu" (few), "Normal" or "Beaucoup" (many): how many landmarks are kept, the most important first.</td></tr>
+          <tr><td>"Densité"</td><td>"Peu" (few), "Normal" or "Beaucoup" (many): how many landmarks are kept, the most important first. A lake or a place counts by its size: a village comes before a pond.</td></tr>
           <tr><td>"Distance à la trace"</td><td>The width of the band where landmarks are searched.</td></tr>
           <tr><td>"Auto", "Toujours", "Jamais"</td><td>The density decides. Or the landmark is always kept: neither the relief nor another label hides its label. Or it has neither label nor stop.</td></tr>
           <tr><td>Arrows of a landmark</td><td>Rank it. The best ranked keeps its label when two overlap.</td></tr>
@@ -1012,6 +1013,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </div>
   <ul>
     <li>With "À la suite", each stage follows its own weather. A track with no elevation has the manual line only.</li>
+    <li>By day, the snow is white and the sun shades its slopes, as those of the glaciers.</li>
     <li>The glaciers of OpenStreetMap are always white, even in summer. The status bar names "Glaciers" while they load.</li>
   </ul>
   <h3 class="sub">Choose the time of the sun</h3>
@@ -1156,7 +1158,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <thead><tr><th>To add</th><th>How</th></tr></thead>
         <tbody>
           <tr><td>A stop</td><td>The "+" of the "Plans" track, or <kbd>S</kbd>, at the marker.</td></tr>
-          <tr><td>A text</td><td>The "+" of the "Textes" track, or <kbd>T</kbd>, at the playhead. "Style du texte" gives it its own.</td></tr>
+          <tr><td>A text</td><td>The "+" of the "Textes" track, or <kbd>T</kbd>, at the playhead. "Style du texte" (text style), in its settings, chooses its colour and its font.</td></tr>
           <tr><td>A photo, a video</td><td>The "+" of the "Médias" track, or a drop on the timeline.</td></tr>
           <tr><td>A music</td><td>The "+" of the "Musique" track, or a drop of the file.</td></tr>
           <tr><td>A speed section</td><td>The "+" of the "Vitesse" track, or right click on the track › "Accélérer / ralentir ici".</td></tr>
@@ -1249,7 +1251,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
-    <li>The value glides from one keyframe to the next. "Vers l’image clé suivante" (to the next keyframe), in the panel of a keyframe, picks how, as for the <a href="#camera">camera</a>.</li>
+    <li>The value glides from one keyframe to the next. "Interpolation", in the panel of a keyframe, picks how, as for the <a href="#camera">camera</a>.</li>
     <li>It holds before the first and after the last, and does not move during a stop.</li>
     <li>Once a setting has a keyframe, its slider writes into the keyframe at the playhead.</li>
     <li>◇ on a keyframe deletes it, and so does <kbd>Del</kbd>. The track disappears with its last keyframe.</li>
@@ -1386,6 +1388,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>"Bornes kilométriques" adds a label at each kilometre.</li>
     <li>The size goes from ×0.6 to ×3 (a new project starts at ×1, or about ×2.4 on a phone held upright; the figure is the size on screen, larger in a vertical film), and the range is adjustable.</li>
     <li>A town, a large lake or a summit above 3,000 m is written larger, a hamlet or a pond smaller. A thin line joins each name to its point on the ground.</li>
+    <li>During playback, a label fades in and fades out.</li>
     <li>In vertical formats, labels are enlarged by themselves: ×1.5 in 9:16, ×1.2 in 4:5.</li>
     <li>"Couleurs des étiquettes" chooses a kind of label, then its colour. Labels take the font and the panel of the style.</li>
     <li>Keyframes hide or show them during the film: see <a href="#edit">Edit on the timeline</a>.</li>
@@ -1441,7 +1444,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ul>
   <h3 class="sub">Video options</h3>
   <details class="fold">
-    <summary>Show the details (12 rows)</summary>
+    <summary>Show the details (13 rows)</summary>
     <div class="table-wrap">
       <table class="wide">
         <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
@@ -1582,7 +1585,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
           <tr><td>"Nouveau projet"</td><td>Closes the project, then asks for the track files to import.</td></tr>
           <tr><td>"Préréglages" (presets)</td><td>Save under a name all the settings or one family, with no tracks or photos.</td></tr>
           <tr><td>"Exporter les préréglages…", "Importer des préréglages…"</td><td>Take all your presets from one device to another in a <code>.json</code> file. An imported preset replaces the one with the same name, "Annuler" puts it back.</td></tr>
-          <tr><td>Undo, redo</td><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd>, for every setting. One slider drag counts as one step.</td></tr>
+          <tr><td>Undo, redo</td><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd>, for every setting and the colour of the tracks. One slider drag counts as one step.</td></tr>
         </tbody>
       </table>
     </div>
