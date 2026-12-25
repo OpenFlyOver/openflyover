@@ -25,6 +25,12 @@ import { t } from '../i18n'
  */
 export type LandmarkKind = 'climb' | 'waypoint' | 'peak' | 'pass' | 'hut' | 'water' | 'place' | 'other' | 'poi' | 'km' | 'endpoint'
 
+/** Importance of a label, as on a paper map: a city, a village, a hamlet (`landmarkSize`, osm/landmarks.ts). */
+export type LabelSize = 'large' | 'normal' | 'small'
+
+/** Size of the panel and text of a label by importance, before the common size (`settings.labels.size`). */
+export const LABEL_SIZE_FACTORS: Readonly<Record<LabelSize, number>> = { large: 1.35, normal: 1, small: 0.85 }
+
 export interface LandmarkLabel {
   /** unique across every source (prefix it with the source id) */
   id: string
@@ -36,6 +42,8 @@ export interface LandmarkLabel {
   kind: LandmarkKind
   /** when labels collide on screen, the highest priority is shown */
   priority: number
+  /** importance of a landmark; absent = 'normal' */
+  size?: LabelSize
   /** pictogram of a point of interest (kind 'poi') */
   icon?: PoiIcon
   /** distance along the film track (metres) where the marker reaches it: hidden before (`revealFade`), a record of the outing */

@@ -19,6 +19,7 @@ import {
   buildLandmarks,
   landmarkLabels,
   landmarkPriority,
+  landmarkSize,
   landmarkText,
   PINNED_LABEL_BOOST,
   RECORD_LABEL_DROP,
@@ -308,6 +309,36 @@ describe('buildLandmarks', () => {
     expect(out).toHaveLength(8)
     // fewer places than the share: the other kinds take the rest
     expect(buildLandmarks([...peaks, places[0]], PATH, { ...settings, maxCount: 8 }).filter((l) => l.kind === 'peak')).toHaveLength(7)
+  })
+})
+
+describe('landmarkSize', () => {
+  it('gives a town, a village and a hamlet three sizes, from the population when known', () => {
+    expect(landmarkSize('place', undefined, 'city')).toBe('large')
+    expect(landmarkSize('place', undefined, 'town')).toBe('large')
+    expect(landmarkSize('place', undefined, 'village')).toBe('normal')
+    expect(landmarkSize('place', undefined, 'hamlet')).toBe('small')
+    expect(landmarkSize('place', undefined, 'village', 14_000)).toBe('large')
+    expect(landmarkSize('place', undefined, 'village', 120)).toBe('small')
+  })
+
+  it('sizes a lake by its extent, a summit and a pass by their elevation, and leaves the other kinds normal', () => {
+    expect(landmarkSize('lake', undefined, undefined, undefined, 100)).toBe('small')
+    expect(landmarkSize('lake', undefined)).toBe('small')
+    expect(landmarkSize('lake', undefined, undefined, undefined, 400)).toBe('normal')
+    expect(landmarkSize('lake', undefined, undefined, undefined, 3000)).toBe('large')
+    expect(landmarkSize('peak', 3298)).toBe('large')
+    expect(landmarkSize('peak', 900)).toBe('normal')
+    expect(landmarkSize('pass', undefined)).toBe('normal')
+    expect(landmarkSize('hut', 3200)).toBe('normal')
+    expect(landmarkSize('waterPoint', undefined)).toBe('small')
+  })
+
+  it('does not depend on the distance to the track, and reaches the 3D label', () => {
+    const town = feature({ kind: 'place', name: 'Ville', detail: 'town', lon: 6.8 })
+    const [landmark] = buildLandmarks([town], PATH, { ...DEFAULT_LANDMARK_SETTINGS, maxDistanceM: 3000 })
+    expect(landmark.distanceM).toBeGreaterThan(1000)
+    expect(landmarkLabels([[landmark]])[0].size).toBe('large')
   })
 })
 
