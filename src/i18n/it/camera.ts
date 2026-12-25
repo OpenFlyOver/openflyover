@@ -1,11 +1,11 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['camera'] = {
-  'region.idle': 'Scurisce i dintorni della regione dell’uscita (parco, isola, massiccio…) secondo OpenStreetMap e la inquadra per intero.',
+  'region.idle': 'Scurisce i dintorni della regione.',
   'region.loading': 'Ricerca della regione…',
-  'region.ready': 'i dintorni sono oscurati, la vista inquadra l’intera regione.',
-  'region.none': 'Nessuna regione (parco, isola, massiccio…) contiene tutta la traccia: l’inquadratura resta senza evidenza.',
-  'region.error': 'Regione non disponibile per ora (offline?): l’inquadratura resta senza evidenza.',
+  'region.ready': 'dintorni oscurati.',
+  'region.none': 'Nessuna regione contiene tutta la traccia.',
+  'region.error': 'Regione non disponibile (offline?).',
   'region.named': '{name}: {hint}',
   'styleHint.chase': 'Dietro il marcatore, nella direzione di marcia.',
   'styleHint.sway': 'Oscilla verso l’esterno delle curve, come un elicottero.',

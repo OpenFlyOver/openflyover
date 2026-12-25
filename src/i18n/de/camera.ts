@@ -1,11 +1,11 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['camera'] = {
-  'region.idle': 'Dunkelt die Umgebung der Region der Tour (Park, Insel, Massiv…) nach OpenStreetMap ab und zeigt sie ganz.',
+  'region.idle': 'Dunkelt die Umgebung der Region ab.',
   'region.loading': 'Region wird gesucht…',
-  'region.ready': 'die Umgebung ist abgedunkelt, die Ansicht zeigt die ganze Region.',
-  'region.none': 'Keine Region (Park, Insel, Massiv…) enthält den ganzen Track: Die Einstellung bleibt ohne Hervorhebung.',
-  'region.error': 'Region zurzeit nicht verfügbar (offline?): Die Einstellung bleibt ohne Hervorhebung.',
+  'region.ready': 'Umgebung abgedunkelt.',
+  'region.none': 'Keine Region enthält den ganzen Track.',
+  'region.error': 'Region nicht verfügbar (offline?).',
   'region.named': '{name}: {hint}',
   'styleHint.chase': 'Hinter dem Marker, in Fahrtrichtung.',
   'styleHint.sway': 'Schwenkt wie ein Hubschrauber zur Kurvenaußenseite.',

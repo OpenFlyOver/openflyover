@@ -20,6 +20,7 @@ import {
   CREDITS_POSITIONS,
   OFFSET_MAX,
   OVERLAY_FONT_IDS,
+  OVERLAY_ANCHOR_LABELS,
   OVERLAY_FONT_LABELS,
   OVERLAY_STYLES,
   OVERLAY_STYLE_LABELS,
@@ -224,6 +225,16 @@ export function FreePosition({ anchor, free, onChange }: { anchor: OverlayAnchor
         </>
       )}
     </>
+  )
+}
+
+/** « Apparence » of a card, folded: its position (said on the row), then its size, colours… (`children`). */
+export function AppearanceRow({ anchor, free, children }: { anchor: OverlayAnchor; free?: WidgetOffset; children: ReactNode }) {
+  const t = useT()
+  return (
+    <SettingRow label={t('inspector.card.appearance')} value={free ? t('overlay.freePosition') : OVERLAY_ANCHOR_LABELS[anchor]}>
+      {children}
+    </SettingRow>
   )
 }
 
