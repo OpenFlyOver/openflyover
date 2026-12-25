@@ -120,6 +120,7 @@ export default {
   'list.sortTip': 'Les étapes par heure de départ ; celles sans horaire à la fin',
   'list.sorted': 'Étapes ordonnées par date de départ',
   'list.sort': 'Ordonner par date',
+  'list.actions': 'Chiffres et outils',
   'fix.title': 'Corriger les chiffres',
   'fix.hint': 'Pour le titre d’ouverture, la carte de clôture et l’affiche. Vide = chiffre du GPX (en gris).',
   'fix.distance': 'Distance (km)',

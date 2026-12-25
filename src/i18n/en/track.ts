@@ -122,6 +122,7 @@ const messages: Messages['track'] = {
   'list.sortTip': 'The stages by start time; those with no time at the end',
   'list.sorted': 'Stages sorted by start date',
   'list.sort': 'Sort by date',
+  'list.actions': 'Figures and tools',
   'fix.title': 'Correct the figures',
   'fix.hint': 'For the opening title, the closing card and the poster. Empty = GPX figure (in grey).',
   'fix.distance': 'Distance (km)',

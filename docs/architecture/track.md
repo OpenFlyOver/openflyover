@@ -482,7 +482,7 @@ default 'aucune'; checked by `isValidMarkerValue`; in « Marqueur » › « Plus
 
 ## Track tools (« Outils de la trace »)
 
-Nine tools on the points of a loaded track and the export of the track as GPX, in a window of their own (`src/ui/TrackTools.tsx`) opened by one line of the track's card in the « Trace » tab, « Outils de la trace… » (`TrackToolsButton`): the editing interface is about the film, not about managing a GPX, so nothing else of it carries the tools. They act on the track in memory, never on the file.
+Nine tools on the points of a loaded track and the export of the track as GPX, in a window of their own (`src/ui/TrackTools.tsx`) opened by one line of the track's card in the « Trace » tab, « Outils de la trace… » (`TrackToolsButton`; from two tracks, this line and « Corriger les chiffres » are folded under « Chiffres et outils », `TrackActions` in `TrackList.tsx`, so the list stays short): the editing interface is about the film, not about managing a GPX, so nothing else of it carries the tools. They act on the track in memory, never on the file.
 
 - **Pure tools** (`src/import/tools/<tool>.ts`, tested together in `tools.test.ts`): each takes `Segments` (`TrackSegment[]`; the points are addressed by one running index over every segment) and its options and returns new segments, or **the same array** when it has nothing to do (`next === segments`: the dialog says « Rien à modifier » and « Appliquer » stays off, no step is made). Points are shared with the old track (only the changed ones are copied), so a tool costs one pass.
   - `trim(segments, first, last)`: the points `first..last` stay, times untouched; fewer than two points left is refused (unchanged).

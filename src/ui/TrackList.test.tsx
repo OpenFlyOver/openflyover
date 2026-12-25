@@ -128,6 +128,29 @@ describe('TrackList, « Corriger les chiffres »', () => {
   })
 })
 
+describe('TrackList, « Chiffres et outils »', () => {
+  afterEach(() => {
+    resetAppStore()
+    document.body.innerHTML = ''
+  })
+
+  it('folds the corrections and the tools of each card with several tracks, not with one', async () => {
+    const { host, root } = await mount(drawnTrack())
+    expect(host.querySelector('[data-testid="track-actions"]')).toBeNull()
+    expect(host.querySelector('[data-testid="track-tools-open"]')).not.toBeNull()
+    await act(async () => useAppStore.getState().replaceTracks([drawnTrack(), { ...drawnTrack(), id: 'other', name: 'Autre' }]))
+    const heads = [...host.querySelectorAll<HTMLButtonElement>('button[data-testid="track-actions"]')]
+    expect(heads.map((head) => head.textContent)).toEqual(['Chiffres et outils · Tracé', 'Chiffres et outils · Autre'])
+    expect(heads.map((head) => head.getAttribute('aria-expanded'))).toEqual(['false', 'false'])
+    const hidden = () => [...host.querySelectorAll('[data-testid="track-tools-open"]')].map((row) => row.closest('[hidden]') !== null)
+    expect(hidden()).toEqual([true, true])
+    await act(async () => heads[1].click())
+    expect(heads[1].getAttribute('aria-expanded')).toBe('true')
+    expect(hidden()).toEqual([true, false])
+    act(() => root.unmount())
+  })
+})
+
 describe('TrackList, ordering the stages « À la suite »', () => {
   /** a short northward track recorded on `day` of July 2026 */
   const day = (name: string, n: number, d: number): Track => ({

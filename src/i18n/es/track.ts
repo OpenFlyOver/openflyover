@@ -122,6 +122,7 @@ const messages: Messages['track'] = {
   'list.sortTip': 'Las etapas por hora de salida; las que no tienen horario, al final',
   'list.sorted': 'Etapas ordenadas por fecha de salida',
   'list.sort': 'Ordenar por fecha',
+  'list.actions': 'Cifras y herramientas',
   'fix.title': 'Corregir las cifras',
   'fix.hint': 'Para el título de apertura, la tarjeta de cierre y el póster. Vacío = cifra del GPX (en gris).',
   'fix.distance': 'Distancia (km)',
