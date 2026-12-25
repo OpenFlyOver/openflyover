@@ -1,4 +1,4 @@
-//! Load of the machine for the status bar of the desktop app (src/ui/StatusBar.tsx, « Performances »): memory in use
+//! Load of the machine for « À propos et mises à jour » of the desktop app (src/ui/AboutDialog.tsx): memory in use
 //! and processor activity, which a webview cannot read. One `System` is kept between calls: the processor usage is
 //! the activity since the previous reading (the first one says 0). None when the system cannot be read (sysinfo ≥ 0.40
 //! says so instead of panicking): `system_stats` then answers an error, which the app reads as « not available ».
