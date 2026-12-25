@@ -1188,6 +1188,8 @@ const SCENARIOS = [
       await chooser.accept([file.path])
       await page.waitForSelector('[data-testid="toast"]::-p-text(» ouvert)', { visible: true, timeout: STEP_MS })
       await until(page, () => (document.querySelector('[role="group"][aria-label="Plans"]')?.textContent ?? '').includes('Survol'))
+      // the message of the first opening can still be on screen: wait for the saved exposure itself
+      for (const end = Date.now() + STEP_MS; Date.now() < end && (await exposure()).startsWith('+');) await new Promise((resolve) => setTimeout(resolve, 250))
       const after = { exposure: await exposure(), texts: await laneCount(page, 'Textes'), stops: await stopCount(page) }
       assert(
         !after.exposure.startsWith('+') && after.texts === before.texts && after.stops === before.stops,
