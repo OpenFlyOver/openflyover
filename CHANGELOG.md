@@ -9,6 +9,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   « Apparence », « Cadrage » and « Soleil » unfold when needed, and a setting that has no effect is no longer shown.
 - **Truer colours for the IGN photos**: they lose their grey veil. Woods and parks are green instead of almost black, scree is
   beige, snow stays white. Saved projects get it too, unless you had moved the colour sliders of « Fond de carte ».
+- **A truer distance**: far ranges fade into the colour of the sky behind them, more in the valleys than on the summits, and the blue band
+  under the horizon is gone. Nothing changes within 5 km of the camera, nor at night. Existing projects get it too.
 
 ## 1.7.0 (December 2026)
 
