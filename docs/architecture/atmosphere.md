@@ -31,7 +31,7 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, image
   the sun date from the flight's sun to sunset + 1 h (dusk), to sunrise − 1 h (night), then to the flight's sun (dawn),
   linearly over parts proportional to their seconds: continuous, never backwards, a pure function of the film time. The
   export re-renders those frames (`nightAt` in the held-frame test). **Across a fade between two stages « À la suite »** (a junction `fondu-noir` / `fondu-blanc` with a hold; `junctionSunDate`, applied by `AtmosphereLayer` after the nights): over the whole pause of the junction (`startS` to `endS`, the same window as its dip) the sun date runs from the end of the stage before (`sunAt` just short of the cut) to the start of the next, with `blendSunDates`: the time of day runs the way the film goes (forward when the next stage is later, so an evening into a morning passes dusk, night and dawn; backward when it is earlier), eased by `smootherstep`, and the whole days between are taken at once half-way, under the dip. Both ends are the stages' own suns, so nothing jumps; the same sun on both sides (« Heure fixe », or one day) stays still. Keys on the sun hour (`sunKeyed`) replace the blend, a `nuit` junction keeps its own `nightSunDate`, a cut has no pause. A pure function of the film time; the export's held-frame test also re-renders the frames of the blend (`junctionBlendAt`). Clouds, weather and the sun-less settings still switch at the cut, under the dip. **Days and their cards** (`src/film/days.ts`, `film.dayCards`: `FilmDayCards`, optional, absent = off): `trackDays` splits the
-  track in the middle of every night of rest (`trackNights` with less than `REST_NIGHT_M`, 1 km, covered between sunset and sunrise: a watch left recording at the hut) and at every recording gap of 4 h (`DAY_GAP_MS`; times that go back are ignored, so a night ride across midnight stays one day), each day dated by the local date of its first point (recording clock when `utcOffsetMin` is known, device clock
+  track in the middle of every night, ridden or spent resting (`trackNights`), and at every recording gap of 4 h (`DAY_GAP_MS`) over a sunrise (`dayRuns`; times that go back are ignored, and a ride from 22:00 to 3:00 stays one day), each day dated by the local date of the sunrise that opens it, the first one by its first point (recording clock when `utcOffsetMin` is known, device clock
   otherwise); `dayFigures` gives each day its distance, climb (the cumulative ascent between its first and last point),
   first recorded time, time to its last point and, with weather loaded, its weather (`summarizeOuting` over the day's
   stretch). The clock keeps the days (`clock.days`: `startM`, `endM`, the night pause that leads into the day, `cardS`, `view`;
@@ -198,7 +198,7 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, image
   « Fine » at « Standard »). The sub-frame cap has no setting of its own: it comes from the tier and only ever lowers the 8 of
   `SHUTTER_SUBFRAMES`, so a tier never raises anything above the full quality of before. Not a write-through: `'auto'` is what keeps
   the export-time override out of the project (a project saved before keeps its `'medium'`, i.e. the same film as before, shown as
-  « Personnalisé »; « Revenir au préréglage » sets `'auto'`).
+  « Personnalisé »; « Revenir à « Selon la qualité de l’export » » sets `'auto'`).
 - **Where it applies**: `CloudsLayer` reads `effectiveRender(request.quality, …)` while an export runs (`useExportStore`, so web, desktop and
   the `--rendu` batch, which all go through the export store, use the same tiers); `ExportController` passes `maxSubFrames` to
   `adaptiveShutterSamples(…, max)` (and `subFrameCount(spanPx, max)`: window = max / (max − 1) of the span, still ≤ `SHUTTER_STEP_PX`
@@ -211,7 +211,7 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, image
 - **Badges** (`presetBadge`, `PresetBadge` in `PanelSection.tsx`, `preset` prop of `SettingRow` / `RangeField`): « Imposé par Haute » (glacier
   pill after the weight pictogram) on the clouds quality row (Météo) while it is `'auto'`, and on the motion blur slider (Objectif) only
   when the tier lowers its 8 (Standard); « Personnalisé » (light amber pill) on the clouds row once chosen by hand, with the row's
-  « Revenir au préréglage » button. The « Qualité » row of the export drawer then reads « Haute · Personnalisé » (`isCustomised`), lists
+  « Revenir à « Selon la qualité de l’export » » button. The quality row of the export drawer then reads « Qualité de rendu · Personnalisé » (`isCustomised`), lists
   what the quality drives and repeats the button. Depth of field has no lever of its own (see below), only the repetition at each
   sub-frame, which its pictogram counts.
 - **History**: the entry's `RenderSettings.clouds.quality` is the quality the export used, and `tier: { subFrames, cloudsByHand }` records

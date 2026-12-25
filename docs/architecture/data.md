@@ -72,9 +72,9 @@ The format of the file (document fields, units, what each version introduced, th
   together with the tracks (an import) are not recorded; nothing is recorded during "Un film par trace" (one film per track; `suspend`); opening a project clears the history. Shortcuts Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y (ignored in
   text fields), installed once by `App`. The project name, save and open are in the top bar
   (with Ctrl/Cmd+S, Ctrl/Cmd+O); the "Projet" panel is the complete place for project actions: a « Projet » section
-  (« Nouveau projet », « Ouvrir… », « Enregistrer », « Enregistrer sous… », « Fermer le projet »), then "Mes projets" and the presets.
-- **Closing the project / a new one** (`closeProject`, `newProject` in `ui/projectActions.ts`, « Projet » section of
-  `ProjectPanel.tsx`): through `confirmClose` like the desktop window: the change waiting for the autosave is written
+  (« Nouveau projet », « Ouvrir… », « Enregistrer », « Enregistrer sous… »), then "Mes projets" and the presets.
+- **Closing the project / a new one** (`closeProject`, « Mes projets » of the OpenFlyover menu, `AppMenu.tsx`; `newProject`, « Nouveau projet » of the « Projet »
+  section, `ProjectPanel.tsx`; both in `ui/projectActions.ts`): through `confirmClose` like the desktop window: the change waiting for the autosave is written
   first (`flushAutosave`), then a question only when changes would still be lost (`projectCloseLoss` in `ui/library.ts`:
   a project with a track still « Modifié »; a project emptied of its tracks loses nothing). The question is shown in
   place in the section on both targets (« Fermer sans enregistrer ? », `unsavedChangesText`: « Enregistrer » / « Fermer
@@ -83,7 +83,7 @@ The format of the file (document fields, units, what each version introduced, th
   speed, no block selected), history cleared,
   name emptied, marked saved, no open entry (`setOpenEntry(null)`, which forgets the remembered last project): the home
   screen appears by itself, the closed project among its « Récents ». « Nouveau projet » then opens the GPX / FIT
-  picker. Disabled during an export; « Fermer le projet » also when nothing is open. Removing the last track (the ✕ of its
+  picker. Disabled during an export; « Mes projets » also when nothing is open. Removing the last track (the ✕ of its
   card, `removeTrackOrCloseProject`; the other tracks go through `removeTrack` of the store) closes the project through
   the same `closeOpenProject` (same question, shown in place in the track list; disabled during an export or a batch /
   render queue): the home screen and the quit guard then find an empty, unmodified project. « Annuler » in the message
@@ -145,7 +145,7 @@ The format of the file (document fields, units, what each version introduced, th
   the name of the open project; its document follows at the next save); deleting asks for an inline confirmation, and the open project stays open without an entry.
 - **Presets** in `getPlatform().storage` (`openflyover.presets.v1`, in-memory fallback); a key missing from a preset keeps its
   current value. A preset keeps every setting or one family (`Preset.scope`, `PRESET_SCOPES`: "Carte et ambiance (fond, relief, nuages, couleurs, objectif)",
-  "Trace, marqueur et étiquettes", "Habillage", "Prise de vue (caméra, soleil, exposition)"): `save(name, settings, scope)`
+  "Trace et marqueur", "Habillage et étiquettes 3D", "Prise de vue (caméra, soleil, exposition)"): `save(name, settings, scope)`
   stores only the keys of `PRESET_SCOPE_KEYS[scope]`, so applying it changes nothing else; a stored preset with an
   unknown family is dropped on reading. `save` returns false when the storage refuses (full or blocked): the preset remains usable for the
   session and the panel shows "Préréglage non enregistré : stockage du navigateur plein"; the weather cache, on the other hand, stays
@@ -243,7 +243,7 @@ it, know at what time you will pass each point, where the sun will be and what t
   (`buildLandmarks` leaves it out after the cap and the deduplication, so it frees no slot and no other landmark pops up in its place; a row has no cross of its own); « Relancer la recherche » empties `dismissedIds` and calls
   `syncLandmarks(…, { refresh: true })`, which asks Overpass again for every track (the known landmarks stay until the answer, and if it fails; « Réessayer » does the same; `fetchTrackFeatures(…, refresh)`
   skips the memory and the persistent cache, then caches the answer). `withLandmarkDefaults` gives `[]` to both lists.
-- **Density**: `settings.landmarks.density` (`few` / `normal` / `many`, « Peu / Normal / Beaucoup », default `normal`)
+- **Density**: `settings.landmarks.density` (`few` / `normal` / `many`, « Peu », « Normal », « Beaucoup », default `normal`)
   replaces the former raw `maxCount`: `LANDMARK_DENSITY_COUNTS` (15 / `MAX_LANDMARKS` = 40 / 80) is the cap of each track in
   `buildLandmarks` (which still takes a `maxCount`, computed by `publish`) and, globally over the tracks, of the 3D labels in
   `landmarkLabels`. The landmarks kept are the most important ones (`landmarkPriority`: kind, elevation, closeness to the
@@ -442,7 +442,7 @@ The landmarks stop at 3 km from the track. For a « Vue du sommet » stop, `src/
 
 ## Strava import
 
-"Importer depuis Strava" (import from Strava; « + Ajouter » › « Activités Strava… » in the track list, "Importer depuis
+"Importer depuis Strava" (import from Strava; « Ajouter » › « Activités Strava… » in the track list, "Importer depuis
 Strava" on the home screen; `src/ui/StravaImport.tsx`: `StravaDialog`, `StravaImport`): OAuth connection to Strava, list of the athlete's activities, import of the
 ticked ones.
 
@@ -487,11 +487,11 @@ ticked ones.
 
 ## Drawn route
 
-« + Ajouter » › « Tracer sur la carte… » (`src/ui/DrawRouteDialog.tsx`: `DrawRouteDialog`, a body mounted while open only, and `DrawMap`; the routing is `src/import/routing.ts`, pure). A tile map (the `opentopomap` source, 30 tiles at most, pan by dragging, wheel and buttons to zoom, the framing of the project's tracks or France) where each click lays a point.
+« Ajouter » › « Tracer sur la carte… » (`src/ui/DrawRouteDialog.tsx`: `DrawRouteDialog`, a body mounted while open only, and `DrawMap`; the routing is `src/import/routing.ts`, pure). A tile map (the `opentopomap` source, 30 tiles at most, pan by dragging, wheel and buttons to zoom, the framing of the project's tracks or France) where each click lays a point.
 
 - **Legs**: the line between two points is a leg. `routeLeg(from, to, profile, fetchJson, signal)` asks the IGN Géoplateforme route service (`https://data.geopf.fr/navigation/itineraire`, resource `bdtopo-pgr`, `profile=pedestrian`, `optimization=shortest`, `geometryFormat=geojson`; answer `geometry`, a GeoJSON LineString) for a walker whose two points are in its box (`ignCovers`), then the FOSSGIS OSRM server of the profile (`https://routing.openstreetmap.de/routed-foot` or `routed-bike`, `overview=full&geometries=geojson`; answer `routes[0].geometry`). `null` when no service finds a line: the leg then stays straight and the window says so. A leg drawn in « Ligne droite » mode makes no request. One request per click, as the FOSSGIS policy asks (one per second at most); an undo aborts the leg still asked for, and so does closing the window.
 - **Activities**: « Randonnée » and « Trail » (profile `foot`), « Vélo » (profile `bike`, OpenStreetMap only: the IGN service has no bike profile). The choice is the track's `activityType`, so the figure of the film follows.
-- **The track**: `joinLegs` puts the legs end to end (a point repeated at a junction is kept once; a straight leg is its two points). « Créer la trace » builds the track with `buildTrack` (source `gpx`, no time, no elevation) and imports it through `runImport`, like a Strava activity: `completeImportedElevations` reads the elevation from the terrain, and « Sortie prévue » can give it a date and a pace.
+- **The track**: `joinLegs` puts the legs end to end (a point repeated at a junction is kept once; a straight leg is its two points). « Créer la trace » builds the track with `buildTrack` (source `gpx`, no time, no elevation) and imports it through `runImport`, like a Strava activity: `completeImportedElevations` reads the elevation from the terrain, and « Prévoir la sortie » can give it a date and a pace.
 - **Hosts**: `routing.openstreetmap.de` is in the desktop CSP (`connect-src`); `data.geopf.fr` already was. Both answer cross-origin requests from the website.
 - **Not done**: a search for a place to centre the map, moving or inserting a point, an elevation profile while drawing, a keyboard way to lay a point.
 

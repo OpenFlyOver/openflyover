@@ -482,13 +482,13 @@ details.callout[open] > summary { margin-bottom: 6px; }
 <div class="page">
 
 <header class="masthead">
-  <p class="eyebrow">Developer handbook, checked at version 1.6.0, December 2026</p>
+  <p class="eyebrow">Developer handbook, checked at version 1.7.0, December 2026</p>
   <h1>OpenFlyover, <em>from the inside</em></h1>
   <p class="lede">How the project is built, how it works, and how to change and release it. For a developer who has never written web code. Each notion is explained at first use, then located in this repository.</p>
   <div class="facts">
-    <span>v<b>1.6.0</b></span>
+    <span>v<b>1.7.0</b></span>
     <span>about <b>850</b> TypeScript files in <b>20</b> folders</span>
-    <span>about <b>4,000</b> unit tests in about <b>250</b> files</span>
+    <span>about <b>4,300</b> unit tests in about <b>250</b> files</span>
     <span><b>22</b> Rust tests</span>
     <span><b>20</b> end-to-end scenarios</span>
   </div>
@@ -497,7 +497,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
 <nav class="toc" aria-label="Contents">
 <details id="toc-details" open>
 <summary>Contents</summary>
-<ol><li><a href="#about">How to use this handbook</a><ol><li><a href="#other-docs">The other documents, and what each is for</a></li></ol></li><li><a href="#genesis">What the app is made of</a><ol><li><a href="#phases">The feature areas</a></li><li><a href="#decisions">Key decisions, and the reason the repository gives for each</a></li></ol></li><li><a href="#mental-model">The web notions this project uses</a><ol><li><a href="#runtime">What a web app is</a></li><li><a href="#languages">HTML, CSS, JavaScript, TypeScript</a></li><li><a href="#git">Git and GitHub in this project</a></li><li><a href="#npm-vite">npm, package.json, Vite: the build chain</a></li><li><a href="#react">React: components, props, state, hooks, effects</a></li><li><a href="#state">State management: one store, selectors, pure modules</a></li><li><a href="#three">Three.js, react-three-fiber, WebGL, the render loop</a></li><li><a href="#canvas2d">Canvas 2D and OffscreenCanvas</a></li><li><a href="#workers">Web Workers: the tile pool and a timer</a></li><li><a href="#storage">Storage in the browser, and what replaces it on the desktop</a></li><li><a href="#service-worker">The service worker (website only)</a></li><li><a href="#webcodecs">WebCodecs, mediabunny and the audio pipeline</a></li><li><a href="#ui-layer">The UI layer: Tailwind, HeroUI and React Aria</a></li></ol></li><li><a href="#rust-tauri">The Rust and Tauri part</a><ol><li><a href="#tauri-concepts">What Tauri does</a></li><li><a href="#rust-contents">What is in <code>src-tauri/</code></a></li><li><a href="#platform-abstraction">How the web code talks to it: the platform layer</a></li><li><a href="#rust-commands">The ten commands, and who calls them</a></li><li><a href="#rust-security">Security model</a></li><li><a href="#rust-build">Building, testing, shipping the desktop app</a></li></ol></li><li><a href="#repo-tour">Repository tour</a><ol><li><a href="#tree">The top level</a></li><li><a href="#module-map">The layers of src/</a></li><li><a href="#module-table">The import rule between folders</a></li><li><a href="#module-files">The folders of src/</a></li><li><a href="#contracts">The shared types: src/core/types.ts</a></li><li><a href="#coordinates">Coordinates and units</a></li><li><a href="#data-flow">From a track file to a film</a></li></ol></li><li><a href="#domains">Core domains, one by one</a><ol><li><a href="#d-import">Track and import</a></li><li><a href="#d-terrain">Terrain and imagery</a></li><li><a href="#d-data">Landmarks, boundaries and weather</a></li><li><a href="#d-film">The film and its clock</a></li><li><a href="#d-flyover">Camera</a></li><li><a href="#d-scene">3D scene and labels</a></li><li><a href="#d-overlay">Overlay</a></li><li><a href="#d-export">Export pipeline</a></li><li><a href="#d-project">Project file and « Mes projets »</a></li><li><a href="#d-state">Settings and undo</a></li><li><a href="#d-platform">Platform: web and desktop</a></li><li><a href="#d-i18n">Translations</a></li><li><a href="#d-errors">Errors, time limits and retries</a></li></ol></li><li><a href="#day-to-day">Day-to-day: install, run, test, release, debug</a><ol><li><a href="#install">Install the prerequisites</a></li><li><a href="#commands">The commands</a></li><li><a href="#unit-tests">Unit tests (Vitest)</a></li><li><a href="#e2e">End-to-end tests</a></li><li><a href="#manual-checks">Manual checks on a real machine</a></li><li><a href="#ci">Continuous integration</a></li><li><a href="#release">Release procedure</a></li><li><a href="#undo-deployment">Undo a bad deployment</a></li><li><a href="#secrets">Accounts and secrets</a></li><li><a href="#maintenance">Maintenance calendar</a></li><li><a href="#security-alerts">Security alerts</a></li><li><a href="#debug">Debugging and performance</a></li><li><a href="#issue-to-pr">From an issue to a pull request</a></li><li><a href="#git-recovery">Recover with Git</a></li><li><a href="#pitfalls">Common pitfalls</a></li></ol></li><li><a href="#recipes">Recipes</a><ol><li><a href="#first-change">A first guided change</a></li><li><a href="#recipe-setting">Add a setting, end to end</a></li><li><a href="#recipe-key">Add a keyframed setting</a></li><li><a href="#recipe-tab">Add a rail panel or tab</a></li><li><a href="#recipe-i18n">Add a translation key, or a language</a></li><li><a href="#recipe-primitive">Add a UI primitive (wrap a HeroUI component)</a></li><li><a href="#recipe-palette">Change the colour palette or the spacing scale</a></li><li><a href="#recipe-widget">Add a film widget (an element of the overlay)</a></li><li><a href="#recipe-export">Add an export format</a></li><li><a href="#recipe-source">Add a data source (tiles, weather, landmarks)</a></li><li><a href="#recipe-e2e">Add an end-to-end scenario</a></li><li><a href="#recipe-upgrade">Upgrade a dependency</a></li></ol></li><li><a href="#glossary">Glossary</a><ol><li><a href="#gl-project">Project vocabulary (English, with the French UI word)</a></li><li><a href="#unknowns">What the repository does not say</a></li></ol></li></ol>
+<ol><li><a href="#about">How to use this handbook</a><ol><li><a href="#other-docs">The other documents, and what each is for</a></li></ol></li><li><a href="#genesis">What the app is made of</a><ol><li><a href="#phases">The feature areas</a></li><li><a href="#decisions">Key decisions, and the reason the repository gives for each</a></li></ol></li><li><a href="#mental-model">The web notions this project uses</a><ol><li><a href="#runtime">What a web app is</a></li><li><a href="#languages">HTML, CSS, JavaScript, TypeScript</a></li><li><a href="#git">Git and GitHub in this project</a></li><li><a href="#npm-vite">npm, package.json, Vite: the build chain</a></li><li><a href="#react">React: components, props, state, hooks, effects</a></li><li><a href="#state">State management: one store, selectors, pure modules</a></li><li><a href="#three">Three.js, react-three-fiber, WebGL, the render loop</a></li><li><a href="#canvas2d">Canvas 2D and OffscreenCanvas</a></li><li><a href="#workers">Web Workers: the tile pool and a timer</a></li><li><a href="#storage">Storage in the browser, and what replaces it on the desktop</a></li><li><a href="#service-worker">The service worker (website only)</a></li><li><a href="#webcodecs">WebCodecs, mediabunny and the audio pipeline</a></li><li><a href="#ui-layer">The UI layer: Tailwind, HeroUI and React Aria</a></li></ol></li><li><a href="#rust-tauri">The Rust and Tauri part</a><ol><li><a href="#tauri-concepts">What Tauri does</a></li><li><a href="#rust-contents">What is in <code>src-tauri/</code></a></li><li><a href="#platform-abstraction">How the web code talks to it: the platform layer</a></li><li><a href="#rust-commands">The ten commands, and who calls them</a></li><li><a href="#rust-security">Security model</a></li><li><a href="#rust-build">Building, testing, shipping the desktop app</a></li></ol></li><li><a href="#repo-tour">Repository tour</a><ol><li><a href="#tree">The top level</a></li><li><a href="#module-map">The layers of src/</a></li><li><a href="#module-table">The import rule between folders</a></li><li><a href="#module-files">The folders of src/</a></li><li><a href="#contracts">The shared types: src/core/types.ts</a></li><li><a href="#coordinates">Coordinates and units</a></li><li><a href="#data-flow">From a track file to a film</a></li></ol></li><li><a href="#domains">Core domains, one by one</a><ol><li><a href="#d-import">Track and import</a></li><li><a href="#d-terrain">Terrain and imagery</a></li><li><a href="#d-data">Landmarks, boundaries and weather</a></li><li><a href="#d-film">The film and its clock</a></li><li><a href="#d-flyover">Camera</a></li><li><a href="#d-scene">3D scene and labels</a></li><li><a href="#d-overlay">Overlay</a></li><li><a href="#d-export">Export pipeline</a></li><li><a href="#d-project">Project file and « Mes projets »</a></li><li><a href="#d-state">Settings and undo</a></li><li><a href="#d-platform">Platform: web and desktop</a></li><li><a href="#d-i18n">Translations</a></li><li><a href="#d-errors">Errors, time limits and retries</a></li></ol></li><li><a href="#day-to-day">Day-to-day: install, run, test, release, debug</a><ol><li><a href="#install">Install the prerequisites</a></li><li><a href="#commands">The commands</a></li><li><a href="#unit-tests">Unit tests (Vitest)</a></li><li><a href="#e2e">End-to-end tests</a></li><li><a href="#manual-checks">Manual checks on a real machine</a></li><li><a href="#ci">Continuous integration</a></li><li><a href="#release">Release procedure</a></li><li><a href="#undo-deployment">Undo a bad deployment</a></li><li><a href="#secrets">Accounts and secrets</a></li><li><a href="#maintenance">Maintenance calendar</a></li><li><a href="#security-alerts">Security alerts</a></li><li><a href="#debug">Debugging and performance</a></li><li><a href="#issue-to-pr">From an issue to a pull request</a></li><li><a href="#git-recovery">Recover with Git</a></li><li><a href="#pitfalls">Common pitfalls</a></li></ol></li><li><a href="#recipes">Recipes</a><ol><li><a href="#first-change">A first guided change</a></li><li><a href="#recipe-setting">Add a setting, end to end</a></li><li><a href="#recipe-key">Add a keyframed setting</a></li><li><a href="#recipe-tab">Add a rail panel or tab</a></li><li><a href="#recipe-i18n">Add a translation key, or a language</a></li><li><a href="#recipe-primitive">Add a UI primitive (wrap a HeroUI component)</a></li><li><a href="#recipe-palette">Change the colour palette or the spacing scale</a></li><li><a href="#recipe-widget">Add a film widget (an element of the overlay)</a></li><li><a href="#recipe-look">Add a look or a colour harmony</a></li><li><a href="#recipe-tool">Add a track tool</a></li><li><a href="#recipe-export">Add an export format</a></li><li><a href="#recipe-source">Add a data source (tiles, weather, landmarks)</a></li><li><a href="#recipe-e2e">Add an end-to-end scenario</a></li><li><a href="#recipe-upgrade">Upgrade a dependency</a></li></ol></li><li><a href="#glossary">Glossary</a><ol><li><a href="#gl-project">Project vocabulary (English, with the French UI word)</a></li><li><a href="#unknowns">What the repository does not say</a></li></ol></li></ol>
 </details>
 </nav>
 
@@ -548,7 +548,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
   <h3 class="sub" id="phases">The feature areas</h3>
   <ul>
     <li><strong>Tracks</strong>: files, or activities fetched from Strava.</li>
-    <li><strong>Scene</strong>: relief, water, snow, forests, sky, clouds, and the names of places.</li>
+    <li><strong>Scene</strong>: relief, water, snow, forests, sky, clouds, village lights, and the names of places.</li>
     <li><strong>Film</strong>: camera, speed, texts, photos, music and keyframes. A keyframe is a value set at one point of the track.</li>
     <li><strong>Overlay</strong>: counters, titles and mini-map over the 3D image.</li>
     <li><strong>Projects</strong>: saved files, undo, and presets, which are named sets of settings.</li>
@@ -563,7 +563,7 @@ details.callout[open] > summary { margin-bottom: 6px; }
       <tr><td data-label="Decision">No application server</td><td data-label="Reason">A server costs money, must be secured and would see the tracks (<a href="../how-it-works.html">how-it-works.html</a>).</td><td data-label="Consequence for you">The website is a folder of files. There is no database and no server code to run.</td></tr>
       <tr><td data-label="Decision">Open sources without a key</td><td data-label="Reason">Project rule (<a href="../../CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>).</td><td data-label="Consequence for you">Follow the <a href="#recipe-source">recipe</a> to add a source.</td></tr>
       <tr><td data-label="Decision">One code base for website and desktop</td><td data-label="Reason">Both must always work (<code>CONTRIBUTING.md</code>), and both load the same <code>dist/</code> folder, which <a href="#npm-vite">the build</a> produces.</td><td data-label="Consequence for you">Files and storage go through <code>getPlatform()</code> (<a href="#platform-abstraction">part 4</a>).</td></tr>
-      <tr><td data-label="Decision">Each film frame depends only on the progress along the track and the film time</td><td data-label="Reason">The export can render any frame alone, and it matches the preview.</td><td data-label="Consequence for you">Keep no state between frames in <code>src/flyover/</code>, <code>src/overlay/draw.ts</code> or <code>src/film/clock.ts</code>.</td></tr>
+      <tr><td data-label="Decision">Each film frame depends only on the progress along the track and the film time</td><td data-label="Reason">The export can render any frame alone, and it matches the preview. Only the fade of the <a href="#d-scene">labels</a> looks back.</td><td data-label="Consequence for you">Keep no state between frames in <code>src/flyover/</code>, <code>src/overlay/draw.ts</code> or <code>src/film/clock.ts</code>.</td></tr>
       <tr><td data-label="Decision">FIT files read by our own code</td><td data-label="Reason">The licence of Garmin's own library forbids redistribution (<a href="../sources.md"><code>docs/sources.md</code></a>).</td><td data-label="Consequence for you"><code>src/import/fit.ts</code> is ours to maintain.</td></tr>
       <tr><td data-label="Decision">Settings saved generically</td><td data-label="Reason">The save code goes through the list of all settings. A new one is saved and reloaded without any change to <code>src/project/document.ts</code>.</td><td data-label="Consequence for you">A new setting needs a type, a default and a control (<a href="#recipe-setting">recipe</a>).</td></tr>
     </tbody>
@@ -680,7 +680,7 @@ if (!Array.isArray(doc.tracks)) throw new Error(t('project.doc.tracksMissing'))<
     <li><strong>Push</strong>: to send your commits to GitHub.</li>
     <li><strong>Pull request</strong>: a page on GitHub that proposes to add a branch to <code>master</code>. It shows the changes and the results of the checks.</li>
     <li><strong>Merge</strong>: to add the changes of a branch to another one. <code>CONTRIBUTING.md</code> asks for a squash merge, which turns the pull request into a single commit. The history also holds merge commits, which keep each commit of the branch.</li>
-    <li><strong>Tag</strong>: a permanent name for one commit. <code>v1.6.0</code> names the commit of version 1.6.0.</li>
+    <li><strong>Tag</strong>: a permanent name for one commit. <code>v1.7.0</code> names the commit of version 1.7.0.</li>
   </ul>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Command</th><th>What it does</th></tr></thead>
@@ -865,7 +865,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)
       <line class="d-arrow" x1="750" y1="160" x2="810" y2="160" marker-end="url(#ah)"/>
       <rect class="d-box" x="814" y="14" width="156" height="60" rx="8"/><text class="d-title" x="826" y="38">Screen</text><text class="d-text" x="826" y="56">overlay over 3D</text>
       <rect class="d-box-key" x="814" y="130" width="156" height="90" rx="8"/><text class="d-title" x="826" y="152">Export</text><text class="d-text" x="826" y="170">compose → encoder</text><text class="d-text" x="826" y="186">waits for tiles first</text><text class="d-text" x="826" y="202">(renderSettledFrame)</text>
-      <rect class="d-band" x="10" y="236" width="960" height="58" rx="8"/><text class="d-label" x="22" y="254">the rule</text><text class="d-text" x="22" y="270">preview and export call the same functions with the same two numbers:</text><text class="d-text" x="22" y="284">no exported frame depends on the one rendered before it.</text>
+      <rect class="d-band" x="10" y="236" width="960" height="58" rx="8"/><text class="d-label" x="22" y="254">the rule</text><text class="d-text" x="22" y="270">preview and export call the same functions with the same two numbers:</text><text class="d-text" x="22" y="284">no exported frame depends on the one rendered before it, except for the fade of the labels.</text>
     </svg>
     </div>
     <figcaption>One frame. The preview and the export compute the image the same way. The export also waits for the terrain and encodes the result. <span class="scroll-hint">Scroll the diagram sideways to see all of it.</span></figcaption>
@@ -1182,7 +1182,7 @@ pub async fn video_available() -&gt; bool {
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Folder</th><th>Role</th><th>Open first</th></tr></thead>
     <tbody>
-      <tr><td data-label="Folder"><code>core</code></td><td data-label="Role">Shared types, number helpers, error messages, limits per device.</td><td data-label="Open first"><code>types.ts</code>, <code>deviceBudget.ts</code>, <code>math.ts</code></td></tr>
+      <tr><td data-label="Folder"><code>core</code></td><td data-label="Role">Shared types, number helpers, error messages, limits per device, colour harmonies.</td><td data-label="Open first"><code>types.ts</code>, <code>deviceBudget.ts</code>, <code>harmonies.ts</code></td></tr>
       <tr><td data-label="Folder"><code>import</code></td><td data-label="Role">Reads a track file and computes its figures. <code>tools/</code> holds the track tools.</td><td data-label="Open first"><code>index.ts</code>, <code>gpx.ts</code>, <code>stats.ts</code></td></tr>
       <tr><td data-label="Folder"><code>geo</code></td><td data-label="Role">Converts between degrees, Earth-centred metres, local metres and tiles.</td><td data-label="Open first"><code>ellipsoid.ts</code>, <code>mercator.ts</code>, <code>lonLat.ts</code></td></tr>
       <tr><td data-label="Folder"><code>terrain</code></td><td data-label="Role">Lists the tile servers, fetches the tiles, chooses their detail and builds the relief.</td><td data-label="Open first"><code>sources.ts</code>, <code>engine.ts</code>, <code>fetch.ts</code></td></tr>
@@ -1190,13 +1190,13 @@ pub async fn video_available() -&gt; bool {
       <tr><td data-label="Folder"><code>weather</code></td><td data-label="Role">Weather of the outing, and its effect on the scene: haze, clouds, snow.</td><td data-label="Open first"><code>openMeteo.ts</code>, <code>store.ts</code>, <code>sceneWeather.ts</code></td></tr>
       <tr><td data-label="Folder"><code>flyover</code></td><td data-label="Role">Path of the marker, speed along the track, camera, sun, nights, climbs, race.</td><td data-label="Open first"><code>camera.ts</code>, <code>filmCamera.ts</code>, <code>pacing.ts</code></td></tr>
       <tr><td data-label="Folder"><code>film</code></td><td data-label="Role">The film model, its clock, the edits of the timeline, photos, videos and sound.</td><td data-label="Open first"><code>model.ts</code>, <code>clock.ts</code>, <code>timeline.ts</code></td></tr>
-      <tr><td data-label="Folder"><code>scene</code></td><td data-label="Role">The 3D view: relief, track, marker, labels, sky, clouds.</td><td data-label="Open first"><code>FlyoverCanvas.tsx</code>, <code>TerrainLayer.tsx</code>, <code>FlyoverRig.tsx</code></td></tr>
+      <tr><td data-label="Folder"><code>scene</code></td><td data-label="Role">The 3D view: relief, track, marker, labels, sky, clouds, looks.</td><td data-label="Open first"><code>FlyoverCanvas.tsx</code>, <code>TerrainLayer.tsx</code>, <code>FlyoverRig.tsx</code></td></tr>
       <tr><td data-label="Folder"><code>overlay</code></td><td data-label="Role">Titles, counters, profile, map and photos drawn in 2D over the film.</td><td data-label="Open first"><code>compose.ts</code>, <code>settings.ts</code>, <code>themes.ts</code></td></tr>
       <tr><td data-label="Folder"><code>export</code></td><td data-label="Role">Turns the project into a video, images or a queue of films.</td><td data-label="Open first"><code>ExportController.tsx</code>, <code>schedule.ts</code>, <code>encoder.ts</code></td></tr>
       <tr><td data-label="Folder"><code>poster</code></td><td data-label="Role">A printable image of the outing.</td><td data-label="Open first"><code>layout.ts</code>, <code>draw.ts</code>, <code>PosterPanel.tsx</code></td></tr>
       <tr><td data-label="Folder"><code>plan</code></td><td data-label="Role">Estimated times for a route with no recorded time.</td><td data-label="Open first"><code>timing.ts</code></td></tr>
       <tr><td data-label="Folder"><code>offline</code></td><td data-label="Role">Selects and downloads the tiles of an area for use without network.</td><td data-label="Open first"><code>plan.ts</code>, <code>policy.ts</code>, <code>download.ts</code></td></tr>
-      <tr><td data-label="Folder"><code>project</code></td><td data-label="Role">Project file, its migrations, presets and undo.</td><td data-label="Open first"><code>document.ts</code>, <code>apply.ts</code>, <code>history.ts</code></td></tr>
+      <tr><td data-label="Folder"><code>project</code></td><td data-label="Role">Project file, its migrations, presets, harmonies and undo.</td><td data-label="Open first"><code>document.ts</code>, <code>apply.ts</code>, <code>history.ts</code></td></tr>
       <tr><td data-label="Folder"><code>platform</code></td><td data-label="Role">Files, storage and windows, for the browser and for the desktop.</td><td data-label="Open first"><code>platform.ts</code>, <code>web.ts</code>, <code>desktop.ts</code></td></tr>
       <tr><td data-label="Folder"><code>state</code></td><td data-label="Role">The main store, and the wait between two attempts of a request.</td><td data-label="Open first"><code>store.ts</code>, <code>retry.ts</code></td></tr>
       <tr><td data-label="Folder"><code>strava</code></td><td data-label="Role">Connection to Strava and conversion of an activity to a track.</td><td data-label="Open first"><code>api.ts</code>, <code>track.ts</code></td></tr>
@@ -1283,7 +1283,7 @@ pub async fn video_available() -&gt; bool {
     <li>The scene draws the 3D image. <code>drawOverlay</code> (<code>src/overlay/compose.ts</code>) draws the 2D layer.</li>
     <li>The export repeats steps 4 to 6 for each frame and sends the image to the video encoder.</li>
   </ol>
-  <div class="callout tip"><b>Rule</b><p>Steps 4 to 6 compute an image from the film time and the settings, never from the previous image. The preview and the export then match.</p></div>
+  <div class="callout tip"><b>Rule</b><p>Steps 4 to 6 compute an image from the film time and the settings, never from the previous image. The preview and the export then match. The one exception is the fade of the <a href="#d-scene">labels</a>.</p></div>
 </section>
 
 <section>
@@ -1300,7 +1300,7 @@ pub async fn video_available() -&gt; bool {
     <li><code>removeSpikes.ts</code>, <code>removePauses.ts</code> and <code>simplify.ts</code> remove points.</li>
     <li><code>reverse.ts</code> and <code>shiftTime.ts</code> change the direction and the time.</li>
     <li><code>groundElevation.ts</code> takes the height of the relief.</li>
-    <li><code>splitStages.ts</code> (« Découper en étapes ») makes several tracks of one. <code>applyStageSplit</code> puts them in the project, flown « À la suite ».</li>
+    <li><code>splitStages.ts</code> (« Découper en étapes ») makes several tracks of one. <code>applyStageSplit</code> (<code>src/ui/applyTrackTool.ts</code>) puts them in the project, flown « À la suite ».</li>
   </ul>
   <p>A tool can change the distance at which a point sits. <code>src/ui/applyTrackTool.ts</code> therefore calls <code>remapFilm</code> (<code>src/film/remap.ts</code>), which moves the stops and keyframes of the film.</p>
   <div class="callout tip"><b>Rule</b><p>A track tool returns the same array when it changes nothing. The app then records no undo step.</p></div>
@@ -1314,6 +1314,7 @@ pub async fn video_available() -&gt; bool {
   </div>
   <div class="howto"><b>How to modify</b>
     <ul>
+      <li>For a new tool, follow <a href="#recipe-tool">Add a track tool</a>.</li>
       <li>For a new file format, write a parser, then add its extension to <code>SupportedExtension</code> and <code>importFile</code> in <code>src/import/index.ts</code>.</li>
       <li>Run <code>grep -rn igc src</code> to find the other places that list the formats: file dialog, messages, system file types.</li>
     </ul>
@@ -1369,8 +1370,10 @@ pub async fn video_available() -&gt; bool {
   <p>« Limites sur le relief » draws countries, regions, departments, parks and protected areas. <code>src/osm/boundarySearch.ts</code> finds them by place or by name, or reads them from a file (GPX, KML or GeoJSON, a text format for map shapes). It keeps the part within 20 km of the track. <code>src/scene/BoundaryLayer.tsx</code> drapes each line: it gives every point the height of the ground below it. The label system shows its name.</p>
   <p><code>settings.boundaries</code> holds at most 8 boundaries, with their points. They are part of the project, so an export needs no search. Presets leave them alone.</p>
   <h4 class="mini" id="d-weather">Weather, light and snow</h4>
-  <p><code>syncWeather</code> (<code>src/weather/store.ts</code>) asks Open-Meteo for the hours of the outing: past weather, or a forecast up to 16 days ahead. <code>sceneWeather.ts</code>, <code>sceneClouds.ts</code> and <code>snowLine.ts</code> turn it into haze, clouds and a snow line.</p>
+  <p><code>syncWeather</code> (<code>src/weather/store.ts</code>) asks Open-Meteo for the hours of the outing: past weather, or a forecast up to 16 days ahead. <code>sceneWeather.ts</code>, <code>sceneClouds.ts</code> and <code>snowLine.ts</code> turn it into haze, clouds and a snow line. <code>src/terrain/snowShader.ts</code> paints the snow on the relief, shaded by the sun.</p>
   <p>The sun takes the recorded time of the point under the marker (<code>sunDateAt</code>, <code>src/flyover/sun.ts</code>). A track without times uses the hour chosen in the settings. <code>src/flyover/nights.ts</code> handles the nights of a trip of several days.</p>
+  <p>At night, <code>src/scene/villageLightPoints.ts</code> computes the lights of the villages from the landmarks already loaded, and <code>src/scene/VillageLights.tsx</code> draws them.</p>
+  <p>« Ambiance », at the top of « Lumière », sets the sun, the sky, the snow and the colours in one click. Each look is a row of <code>LOOKS</code> (<code>src/scene/looks.ts</code>). It only writes existing settings.</p>
   <div class="callout tip"><b>Rule</b><p>A data service may fail without stopping the app. The film plays without its data, and the status bar offers « Réessayer ».</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
@@ -1384,6 +1387,7 @@ pub async fn video_available() -&gt; bool {
   <div class="howto"><b>How to modify</b>
     <ul>
       <li>To add or replace an Overpass server, edit <code>OVERPASS_ENDPOINTS</code>, then add it to the CSP (see <a href="#rust-security">Security model</a>).</li>
+      <li>For a new look, follow <a href="#recipe-look">Add a look or a colour harmony</a>.</li>
       <li>To add a kind of landmark, start from <code>OsmKind</code> in <code>overpass.ts</code>. The type check then lists the places to complete.</li>
     </ul>
   </div>
@@ -1466,14 +1470,16 @@ pub async fn video_available() -&gt; bool {
   <p>The scene is a tree of <a href="#three">react-three-fiber</a> components. <code>FlyoverCanvas</code> creates the 3D view. <code>TerrainLayer</code> runs the terrain engine and gives the relief to its children: track, marker, water, snow, forests, glaciers, boundaries, labels, photos and sky.</p>
   <p><code>FlyoverRig</code> runs before each frame. It advances the film during playback and applies the camera.</p>
   <p>The scene draws on demand. <code>wakeScene</code> (<code>src/scene/renderOnDemand.ts</code>) draws 30 frames after a change of the stores. Playback and loading tiles keep it drawing.</p>
-  <p><code>Labels.tsx</code> draws the names: climbs, waypoints, landmarks, boundaries, summits. A source outside the scene publishes its list with <code>setLabelSource</code>. For each frame, <code>labelModel.ts</code> computes the opacity of a label from its distance and from the relief in front of it. <code>resolveOverlaps</code> hides the less important of two labels that overlap.</p>
-  <div class="callout tip"><b>Rule</b><p>Compute the opacity of a label from the current view alone. To cure a flicker, change that function. Do not smooth over time.</p></div>
+  <p><code>Labels.tsx</code> draws the names: climbs, waypoints, landmarks, boundaries, summits. A source outside the scene publishes its list with <code>setLabelSource</code>. For each frame, <code>labelModel.ts</code> decides which ones show, from their distance and from the relief in front of them. <code>resolveOverlaps</code> gives a free place to the most important label. One already on screen keeps its place.</p>
+  <p>While the film runs, <code>stepPresence</code> fades each label in and out. It also keeps a label from blinking. On pause or after a jump, the current view alone decides.</p>
+  <div class="callout tip"><b>Rule</b><p>Count in film seconds everything that a label remembers (<code>labelStepS</code>), never in real time or in frames. Otherwise the export differs from the preview. To cure a flicker, change the constants of « Stability in time » in <code>labelModel.ts</code>.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
-      <li><code>src/scene/TrackLines.tsx</code> and <code>src/scene/trackLineSet.ts</code>, the lines of the track.</li>
+      <li><code>src/scene/TrackLines.tsx</code>, <code>src/scene/trackLineSet.ts</code> and <code>src/scene/trackLineStyle.ts</code>, the lines of the track, their edging and their halo.</li>
+      <li><code>src/scene/markerSprite.ts</code> and <code>src/scene/markerBadge.ts</code>, the marker and its shadow.</li>
       <li><code>src/scene/labelSources.ts</code>, the registry of label sources.</li>
       <li><code>src/scene/PhotoPins.tsx</code>, the photos placed on the relief.</li>
-      <li>Design notes: <a href="../architecture/overview.md#on-demand-rendering">On-demand rendering</a>, <a href="../architecture/track.md#climbs-and-labels">Climbs and labels</a>.</li>
+      <li>Design notes: <a href="../architecture/overview.md#on-demand-rendering">On-demand rendering</a>, <a href="../architecture/track.md#track-and-marker">Track and marker</a>, <a href="../architecture/data.md#openstreetmap-landmarks">Labels</a>.</li>
     </ul>
   </div>
   <div class="howto"><b>How to modify</b>
@@ -1487,6 +1493,12 @@ pub async fn video_available() -&gt; bool {
   <h3 class="sub" id="d-overlay">Overlay</h3>
   <p>The overlay is the 2D layer of the film. Its elements, such as the counters or the elevation profile, are widgets. <code>drawOverlay</code> (<code>src/overlay/compose.ts</code>) paints one frame on a <a href="#canvas2d">canvas</a>. The preview (<code>OverlayCanvas.tsx</code>) and the export (<code>exportOverlay.ts</code>) both call it.</p>
   <p><code>prepareOverlayFilm</code> (<code>src/overlay/data.ts</code>) computes once what does not change during the film. <code>overlayFilmFrameAt</code> gives the figures of one frame. A style from <code>themes.ts</code> sets the fonts and the colours. A widget sits at an anchor, such as a corner, or at a position set by hand. That position is a share of the frame without its margins.</p>
+  <p>Three choices are wider than one widget:</p>
+  <ul>
+    <li><strong>« Harmonie de couleurs »</strong> colours the tracks, the marker, the labels and the overlay together. See <code>src/core/harmonies.ts</code> and <code>applyHarmony</code> (<code>src/project/harmony.ts</code>).</li>
+    <li><strong>« Animation des textes »</strong> sets how the texts come in and go out. <code>textMotion</code> (<code>src/overlay/draw.ts</code>) computes the movement.</li>
+    <li><strong>« Bords de l’image »</strong> exists for the style « Cinéma » only: black bars or a fade. <code>cinemaEdgesOf</code> gives the default: the fade in portrait, the bars otherwise.</li>
+  </ul>
   <div class="callout tip"><b>Rule</b><p>Give sizes in units of 1% of the shorter side of the frame, never in pixels. Keep the credits of the map sources: their licences require them.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
@@ -1499,6 +1511,7 @@ pub async fn video_available() -&gt; bool {
   <div class="howto"><b>How to modify</b>
     <ul>
       <li>For a new widget, follow <a href="#recipe-widget">Add a film widget</a>.</li>
+      <li>For a new harmony, follow <a href="#recipe-look">Add a look or a colour harmony</a>.</li>
     </ul>
   </div>
 
@@ -1569,9 +1582,9 @@ pub async fn video_available() -&gt; bool {
   </div>
 
   <h3 class="sub" id="d-state">Settings and undo</h3>
-<a href="#state">State management</a> explains the store and <code>setSetting</code>.
+  <p><a href="#state">State management</a> explains the store and <code>setSetting</code>.</p>
   <p><code>src/project/history.ts</code> records the undo steps, 100 at most. Changes of the same setting less than 400 ms apart form one step. <code>beginGesture</code> groups a whole drag, and <code>transaction</code> groups several changes made by the code.</p>
-  <p>It covers the settings, not the tracks or the play area. Closing a project has its own « Annuler », in <code>src/ui/projectActions.ts</code>.</p>
+  <p>It covers the settings and the colours of the tracks. It leaves out the points of the tracks and the play area. A track tool and the closing of a project have their own « Annuler », in the message they show (<code>src/ui/applyTrackTool.ts</code>, <code>src/ui/projectActions.ts</code>).</p>
   <p>Two signs show a change:</p>
   <ul>
     <li><strong>Unsaved changes</strong>: the dot on the save button. <code>isProjectDirty</code> (<code>src/ui/shell.ts</code>) compares the project with <code>savedProject</code> in the store, by reference.</li>
@@ -1586,7 +1599,7 @@ pub async fn video_available() -&gt; bool {
   </div>
 
   <h3 class="sub" id="d-platform">Platform: web and desktop</h3>
-<a href="#platform-abstraction">The platform layer</a> explains <code>getPlatform()</code> and its two implementations. Test that an optional member of <code>Platform</code> exists before you call it.
+  <p><a href="#platform-abstraction">The platform layer</a> explains <code>getPlatform()</code> and its two implementations. Test that an optional member of <code>Platform</code> exists before you call it.</p>
   <div class="callout tip"><b>Rule</b><p>Use <code>getPlatform()</code> for files and storage. The exceptions are the few files that exist for the desktop alone.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
@@ -1707,11 +1720,11 @@ node scripts/check-bundle-size.mjs    <span class="why"># reads the result of th
   <p>If you changed <code>src-tauri/</code>, also run <code>cargo test --locked</code> in that folder, after the build. On a small machine, replace <code>npm test</code> with <code>npx vitest run --maxWorkers=1</code>.</p>
   <h4 class="mini">Read a type error</h4>
   <p>This output comes from a setting <code>demoFlag</code> added to <code>src/state/store.ts</code> only:</p>
-  <div class="code"><figcaption>npm run typecheck, shortened</figcaption><pre><code>src/scene/TerrainLayer.test.tsx(181,47): error TS2741: Property 'demoFlag' is missing
+  <div class="code"><figcaption>npm run typecheck, shortened</figcaption><pre><code>src/scene/TerrainLayer.test.tsx(182,47): error TS2741: Property 'demoFlag' is missing
   in type '{ terrainSourceId: string; … }' but required in type 'Settings'.</code></pre></div>
   <ol>
-    <li>Read the place: the file, then the line and the column, here 181 and 47.</li>
-    <li>Read the message from its end. The type <code>Settings</code> requires a field, and the object at line 181 lacks it.</li>
+    <li>Read the place: the file, then the line and the column, here 182 and 47.</li>
+    <li>Read the message from its end. The type <code>Settings</code> requires a field, and the object at line 182 lacks it.</li>
     <li>Correct the first error, then run the command again: one mistake often gives several errors.</li>
   </ol>
 
@@ -1789,7 +1802,7 @@ npx vitest src/state/store.test.ts            <span class="why"># runs again at 
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Workflow</th><th>When</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td data-label="Workflow"><code>ci.yml</code> « CI »</td><td data-label="When">each pull request, each push to <code>master</code></td><td data-label="What it does">Jobs <code>lint</code> (also format, cited paths, user guides), <code>test</code>, <code>build</code> (also the size budget) and <code>webkit</code>. <code>types-os</code> builds the types on Windows. <code>rust</code> runs <code>cargo test</code> when <code>src-tauri/</code> changed.</td></tr>
+      <tr><td data-label="Workflow"><code>ci.yml</code> « CI »</td><td data-label="When">each pull request, each push to <code>master</code></td><td data-label="What it does">Jobs <code>lint</code> (also format, file names, cited paths, user guides), <code>test</code>, <code>build</code> (also the size budget) and <code>webkit</code>. <code>types-os</code> builds the types on Windows. <code>rust</code> runs <code>cargo test</code> when <code>src-tauri/</code> changed.</td></tr>
       <tr><td data-label="Workflow"><code>e2e.yml</code> « E2E »</td><td data-label="When">each pull request, by hand</td><td data-label="What it does">The e2e suite. The video export runs only for a <code>release/</code> branch or a manual run. The screenshots of a failure are attached to the run.</td></tr>
       <tr><td data-label="Workflow"><code>security.yml</code> « Security »</td><td data-label="When">each pull request, each push to <code>master</code>, weekly</td><td data-label="What it does">Code scan, known flaws in the Rust crates, flaws and licences of new dependencies.</td></tr>
       <tr><td data-label="Workflow"><code>pages.yml</code> « Website »</td><td data-label="When">each push to <code>master</code></td><td data-label="What it does">Tests, builds and publishes the website.</td></tr>
@@ -1802,29 +1815,42 @@ npx vitest src/state/store.test.ts            <span class="why"># runs again at 
     </tbody>
   </table></div>
   <p><strong>Required before a merge:</strong> <code>lint</code>, <code>test</code>, <code>build</code> and <code>rust</code>. This rule is a GitHub setting, not a file: read it in <em>Settings</em> › <em>Rules</em> or <em>Settings</em> › <em>Branches</em>. Read the other checks too, above all <code>webkit</code> and the e2e suite. They depend on public map servers and can fail without a fault in the code.</p>
+  <h4 class="mini" id="ci-fails">When a check fails</h4>
+  <p>Run the same command on your computer, correct, commit and push. If the log shows a network error, click <em>Re-run failed jobs</em> instead.</p>
+  <div class="table-wrap"><table class="wide">
+    <thead><tr><th>Red job</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Red job"><code>lint</code></td><td data-label="What to do">Read which step is red. For <code>format:check</code>, run <code>npm run format</code>. For the others, see <a href="#before-push">Before each push</a>.</td></tr>
+      <tr><td data-label="Red job"><code>test</code></td><td data-label="What to do">Run the file named after <code>FAIL</code> with <code>npx vitest run &lt;file&gt;</code>.</td></tr>
+      <tr><td data-label="Red job"><code>build</code></td><td data-label="What to do">A type error, or a first screen over its budget. For the budget, load the new code with <code>import()</code> (<a href="#npm-vite">chunks</a>).</td></tr>
+      <tr><td data-label="Red job"><code>types-os</code> alone</td><td data-label="What to do">Often two names that differ only by capitals, such as <code>VillageLights.tsx</code> and <code>villageLights.ts</code>. Windows confuses them. Rename one with <code>git mv</code>. <code>lint</code> finds only the pairs with the same extension.</td></tr>
+      <tr><td data-label="Red job"><code>rust</code></td><td data-label="What to do">Run <code>cargo test --locked</code> in <code>src-tauri/</code>.</td></tr>
+      <tr><td data-label="Red job"><code>webkit</code>, <code>e2e</code></td><td data-label="What to do">Run the job again once. If the same scenario fails, look at the screenshots of the e2e run, then run that scenario alone (<a href="#e2e">End-to-end tests</a>).</td></tr>
+    </tbody>
+  </table></div>
 
   <h3 class="sub" id="release">Release procedure</h3>
   <p>The website follows <code>master</code>. A release adds a version number, a tag and the desktop installers. <a href="../installers.md#building-the-installers">docs/installers.md</a> is the reference.</p>
-  <p>A version number has three parts, X.Y.Z. A new patch version (Z) only corrects. A new minor version (Y) adds functions. A new major version (X) can break what worked before. The example below releases 1.7.0.</p>
+  <p>A version number has three parts, X.Y.Z. A new patch version (Z) only corrects. A new minor version (Y) adds functions. A new major version (X) can break what worked before. The example below releases 1.8.0.</p>
   <ol class="recipe-steps">
     <li><div class="stack">
       <p><strong>Start from an up-to-date <code>master</code> whose checks are green.</strong></p>
       <div class="code"><figcaption>terminal</figcaption><pre><code>git switch master
 git pull
 npm ci
-git switch -c release/1.7.0</code></pre></div>
+git switch -c release/1.8.0</code></pre></div>
       <p>The name must be <code>release/X.Y.Z</code>. With another name, no tag is created.</p>
     </div></li>
     <li><div class="stack">
-      <p><strong>Put the new number in the five files.</strong> <code>npm version 1.7.0 --no-git-tag-version</code> changes <code>package.json</code> and <code>package-lock.json</code>. Edit the other three by hand: <code>src-tauri/tauri.conf.json</code>, <code>src-tauri/Cargo.toml</code>, and the <code>openflyover</code> entry of <code>src-tauri/Cargo.lock</code>.</p>
+      <p><strong>Put the new number in the five files.</strong> <code>npm version 1.8.0 --no-git-tag-version</code> changes <code>package.json</code> and <code>package-lock.json</code>. Edit the other three by hand: <code>src-tauri/tauri.conf.json</code>, <code>src-tauri/Cargo.toml</code>, and the <code>openflyover</code> entry of <code>src-tauri/Cargo.lock</code>.</p>
       <p>No check compares the five files. List the places that hold the new number:</p>
-      <div class="code"><figcaption>terminal</figcaption><pre><code>git grep -n "1\.7\.0" -- package.json package-lock.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock</code></pre></div>
+      <div class="code"><figcaption>terminal</figcaption><pre><code>git grep -n "1\.8\.0" -- package.json package-lock.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock</code></pre></div>
       <p>Each of the five files must appear, <code>package-lock.json</code> twice at its top. Other lines are packages that have the same number. Then run <code>cargo tree --locked</code> in <code>src-tauri/</code>. It fails if <code>Cargo.lock</code> and <code>Cargo.toml</code> disagree. Without Rust, the <code>rust</code> job of the pull request finds the same fault.</p>
     </div></li>
-    <li><div><strong>Name the version in <code>CHANGELOG.md</code>.</strong> Rename <code>## Unreleased</code> to <code>## 1.7.0 (January 2027)</code>, with the current month.</div></li>
+    <li><div><strong>Name the version in <code>CHANGELOG.md</code>.</strong> Rename <code>## Unreleased</code> to <code>## 1.8.0 (March 2027)</code>, with the current month.</div></li>
     <li><div class="stack">
-      <p><strong>Write the « Nouveautés » entry</strong>, the window that presents a new version inside the app. Add a block at the top of <code>WHATS_NEW</code> in <code>src/ui/whatsNew.ts</code>, copied from the previous one. Set its <code>version</code> to <code>'1.7'</code>.</p>
-      <p>Name the texts after the version without its dot: <code>v17.&lt;topic&gt;.title</code> and <code>v17.&lt;topic&gt;.text</code>. Write them in the five <code>src/i18n/&lt;lang&gt;/news.ts</code>. The block reads them as <code>t('news.v17.&lt;topic&gt;.title')</code>.</p>
+      <p><strong>Write the « Nouveautés » entry</strong>, the window that presents a new version inside the app. Add a block at the top of <code>WHATS_NEW</code> in <code>src/ui/whatsNew.ts</code>, copied from the previous one. Set its <code>version</code> to <code>'1.8'</code>.</p>
+      <p>Name the texts after the version without its dot: <code>v18.&lt;topic&gt;.title</code> and <code>v18.&lt;topic&gt;.text</code>. Write them in the five <code>src/i18n/&lt;lang&gt;/news.ts</code>. The block reads them as <code>t('news.v18.&lt;topic&gt;.title')</code>.</p>
       <p>Nothing reminds you of this step. Skip it for a version with corrections only.</p>
       <p>Verify: <code>npm run typecheck</code>, then <code>npx vitest run src/ui/WhatsNewDialog.test.tsx</code>.</p>
     </div></li>
@@ -1834,15 +1860,15 @@ git switch -c release/1.7.0</code></pre></div>
       <p><strong>Push and open the pull request.</strong></p>
       <div class="code"><figcaption>terminal</figcaption><pre><code>git status                                <span class="why"># lists the changed files: only those of the steps above</span>
 git add -A                                <span class="why"># selects them all for the commit</span>
-git commit -m "chore(release): 1.7.0"
-git push -u origin release/1.7.0
-gh pr create --title "chore(release): 1.7.0" --body "Release 1.7.0"</code></pre></div>
+git commit -m "chore(release): 1.8.0"
+git push -u origin release/1.8.0
+gh pr create --title "chore(release): 1.8.0" --body "Release 1.8.0"</code></pre></div>
       <p>The e2e suite exports a real video on this branch. Wait for it.</p>
     </div></li>
-    <li><div><strong>Merge the pull request.</strong> « Release tag » creates <code>v1.7.0</code>. « Desktop installers » then creates a draft release and builds.</div></li>
+    <li><div><strong>Merge the pull request.</strong> « Release tag » creates <code>v1.8.0</code>. « Desktop installers » then creates a draft release and builds.</div></li>
     <li><div class="stack">
       <p><strong>Wait 15 to 30 minutes, then open the <em>Releases</em> page.</strong> The workflow publishes the release once it holds an <code>.exe</code> file (Windows) and an <code>.AppImage</code> file (Linux). It does not wait for macOS.</p>
-      <p>If a build fails, open its run and click <em>Re-run failed jobs</em>. The macOS job adds its file to the release already published.</p>
+      <p>If the Windows or Linux build fails, the release stays a draft. Open the run and click <em>Re-run failed jobs</em>. The macOS job, run again, adds its file to the release already published.</p>
       <p>Verify: the release holds the <code>.exe</code>, <code>.msi</code>, <code>.AppImage</code>, <code>.deb</code> and <code>.dmg</code> files. With the update key set, it also holds <code>.sig</code> files and <code>latest.json</code>.</p>
     </div></li>
   </ol>
@@ -1852,7 +1878,7 @@ gh pr create --title "chore(release): 1.7.0" --body "Release 1.7.0"</code></pre>
   <ul>
     <li><strong>Small updates</strong> (minor and patch) merge by themselves when the required checks pass.</li>
     <li><strong>Major versions and the <code>rendering</code> group</strong> wait for you. The group holds three.js, the libraries around it and mediabunny. Check them as below, then merge.</li>
-    <li><strong>The patch release</strong> follows. When a shipped package changed, « Release pull request » opens or updates a <code>release/X.Y.Z</code> pull request. Its version, changelog and licences are ready. Its checks do not start by themselves: close and reopen the pull request to start them, then merge.</li>
+    <li><strong>The patch release</strong> follows. When a shipped package changed, « Release pull request » opens or updates a <code>release/X.Y.Z</code> pull request. Its version, changelog and licences are ready. It releases everything on <code>master</code>: with new functions there, make a minor version by hand instead. Its checks do not start by themselves: close and reopen the pull request to start them, then merge.</li>
   </ul>
   <p>« Release pull request » needs a setting of the repository: <em>Settings</em> › <em>Actions</em> › <em>General</em> › <em>Allow GitHub Actions to create and approve pull requests</em>.</p>
   <p>To check an update that waits for you:</p>
@@ -1886,7 +1912,7 @@ gh pr create --title "fix: undo 1a2b3c4" --body "Cancels 1a2b3c4, which broke th
   <ol>
     <li>Open the release on GitHub, click <em>Edit</em>, tick <em>Set as a pre-release</em> and save. The app no longer offers it.</li>
     <li>Correct the fault on <code>master</code>.</li>
-    <li>Release the next patch version, for example 1.7.1, with the procedure above. It reaches the copies already on the faulty version.</li>
+    <li>Release the next patch version, for example 1.8.1, with the procedure above. It reaches the copies already on the faulty version.</li>
   </ol>
 
   <h3 class="sub" id="secrets">Accounts and secrets</h3>
@@ -2097,7 +2123,7 @@ git branch -D &lt;branch&gt;</code></pre></div>
       <p><strong>Declare it</strong> in <code>src/state/store.ts</code>: its type in the interface, its default in the constant.</p>
       <div class="code"><figcaption>src/state/store.ts, the type</figcaption><pre><code>export interface Settings {
   …
-  <span class="why">/** cast shadows of the clouds on the terrain */</span>
+  <span class="why">/** cast shadows of the clouds on the terrain (atmosphere and weather or manual clouds only) */</span>
   cloudShadows: boolean
   …
 }</code></pre></div>
@@ -2128,7 +2154,7 @@ git branch -D &lt;branch&gt;</code></pre></div>
         <li><code>SETTING_CHECKS</code>: only if a value of the right type can still be wrong, a number out of range for example. Example: <code>exposureEv: (v) =&gt; v &gt;= -4 &amp;&amp; v &lt;= 4</code>.</li>
         <li><code>SETTING_UPGRADES</code>: only if you add a field to a setting that is already an object. It fills the field in older files.</li>
       </ul>
-      <p>An older project without the setting takes the default. Leave <code>PROJECT_VERSION</code> as it is.</p>
+      <p>An older project without the setting takes the default. Leave <code>PROJECT_VERSION</code> as it is. If the new default changes the picture of older films, give the old value in <code>withLookOfItsTime</code>, in the same file.</p>
     </div></li>
     <li><div class="stack">
       <p><strong>Write its label in the five languages</strong>, in <code>src/i18n/&lt;lang&gt;/light.ts</code>:</p>
@@ -2157,9 +2183,9 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)</code></pre></div>
         <li>Search: add the label key to <code>also</code> in the section's entry of <code>src/ui/searchSections.ts</code>, so that Ctrl+K finds it.</li>
       </ul>
     </div></li>
+    <li><div><strong>Document it.</strong> Add the name to the table « Settings » of <a href="../project-format.md#settings">docs/project-format.md</a> and a line to the page of <code>docs/architecture/</code> for its domain. The user guides and the changelog are in the <a href="#recipes">five checks</a> above.</div></li>
   </ol>
   <p><strong>Verify.</strong> Run <code>npx vitest run src/state src/project src/i18n src/scene/TerrainLayer.test.tsx</code>. In the app, change the setting and see its effect. Press Ctrl+Z: the previous value returns. Save the project, reload the page, open the file: the value is kept.</p>
-  <p><strong>To change the default of an existing setting</strong>, also read <code>withLookOfItsTime</code> in <code>src/project/document.ts</code>. It keeps the look of older projects.</p>
   <p><strong>To rename a setting or change its type</strong>, follow <a href="../project-format.md#changing-the-format">docs/project-format.md</a>: older files need a conversion, called a migration.</p>
 
   <h3 class="sub" id="recipe-key">Add a keyframed setting</h3>
@@ -2247,7 +2273,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)</code></pre></div>
       <ul>
         <li>an interface that extends <code>Sized</code>, which brings <code>enabled</code>, the anchor and the size;</li>
         <li>its key in <code>OverlaySettings</code> and its default in <code>DEFAULT_OVERLAY</code>, with <code>enabled: false</code>;</li>
-        <li>its key in <code>OVERLAY_ADDED_KEYS</code>, so that older projects load with the default;</li>
+        <li>its key in <code>OVERLAY_ADDED</code>, with the value that older projects get;</li>
         <li>its key in <code>PLACED_WIDGETS</code> (it can be moved) and <code>STYLED_WIDGETS</code> (it can have its own colours);</li>
         <li>its check in <code>isValidOverlay</code>.</li>
       </ul>
@@ -2257,10 +2283,37 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)</code></pre></div>
     <li><div><strong>Call it</strong> in <code>collect</code>, inside <code>drawOverlay</code> (<code>src/overlay/compose.ts</code>), beside the line of the mini-map. The styles with a fixed layout draw their widgets in <code>src/overlay/structures.ts</code>. A new widget works in them without a change there.</div></li>
     <li><div><strong>Add its group</strong> to <code>src/ui/OverlayPanel.tsx</code>: copy the <code>WidgetGroup</code> of the mini-map. Complete <code>WIDGET_FONTS</code> in the same file.</div></li>
     <li><div><strong>Add its texts</strong> to the five <code>src/i18n/&lt;lang&gt;/overlay.ts</code>.</div></li>
-    <li><div><strong>Declare its movement</strong>, only if it moves while the film is stopped: add its state to <code>overlayKey</code> in <code>src/export/ExportController.tsx</code>. Otherwise the export repeats the same image.</div></li>
+    <li><div><strong>Declare its movement</strong>, only if it moves while the film is stopped: add its state to <code>overlayTimedState</code> in <code>src/overlay/draw.ts</code>. Otherwise the export repeats the same image.</div></li>
     <li><div><strong>Extend the tests</strong> <code>src/overlay/draw.test.ts</code> and <code>src/overlay/settings.test.ts</code>. Then rewrite the reference projects as in step 3 of <a href="#recipe-setting">Add a setting</a>.</div></li>
   </ol>
   <p><strong>Verify.</strong> Run <code>npx vitest run src/overlay src/project</code>. Turn the widget on in « Habillage ». Look at it in 16:9 and 9:16, in two styles, at its smallest and largest size. Open an older project: it loads without a warning. Export and compare with the preview.</p>
+
+  <h3 class="sub" id="recipe-look">Add a look or a colour harmony</h3>
+  <p>Both are a row in a table. The panel shows it by itself, and the project file does not change.</p>
+  <h4 class="mini">A look (« Ambiance »)</h4>
+  <ol>
+    <li>Add an entry to <code>LOOKS</code> in <code>src/scene/looks.ts</code>. Start from <code>...NEUTRAL</code> and give the sun, the clouds, the snow and the colours. <code>sun</code> is a moment of the day, not an hour.</li>
+    <li>Add its name, <code>looks.&lt;id&gt;</code>, to the five <code>src/i18n/&lt;lang&gt;/light.ts</code>.</li>
+  </ol>
+  <p><strong>Verify.</strong> Run <code>npx vitest run src/scene/looks.test.ts</code>. Apply the look in summer and in winter: the track stays readable.</p>
+  <h4 class="mini">A harmony (« Harmonie de couleurs »)</h4>
+  <ol>
+    <li>In <code>src/core/harmonies.ts</code>, add the id to <code>HarmonyId</code> and a row to <code>HARMONIES</code>: six line colours, the halo, the marker and the overlay. A line colour belongs to one harmony only, because <code>linesOf</code> finds the harmony from it.</li>
+    <li>Add its name, <code>harmony.&lt;id&gt;</code>, to the five <code>src/i18n/&lt;lang&gt;/overlay.ts</code>.</li>
+  </ol>
+  <p><strong>Verify.</strong> Run <code>npx vitest run src/project/harmony.test.ts</code>. It checks the contrasts.</p>
+
+  <h3 class="sub" id="recipe-tool">Add a track tool</h3>
+  <p>A tool is a <a href="#state">pure function</a> and a panel. The model is <code>simplify</code>.</p>
+  <ol>
+    <li>Write the function in <code>src/import/tools/&lt;name&gt;.ts</code>. It receives the segments of the track and returns new ones, or the same array when it has nothing to do. Never modify a point: copy it.</li>
+    <li>Add the id to <code>TOOL_IDS</code> in <code>src/import/tools/common.ts</code>. Then <code>npm run typecheck</code> lists the tables to complete, there and in <code>src/ui/TrackTools.tsx</code>. <code>INVALIDATED</code> names the figures corrected by hand that the tool makes wrong.</li>
+    <li>Write the panel in <code>src/ui/TrackTools.tsx</code>, around <code>ToolFrame</code>. Copy <code>SimplifyDialog</code>. <code>ToolFrame</code> brings the preview, the figures and « Appliquer ».</li>
+    <li>If the tool removes a stretch or reverses the track, say so in <code>anchors</code>, so that the film follows. If it reads the times, add it to <code>NEEDS_TIMES</code>.</li>
+    <li>Add <code>tools.&lt;id&gt;.name</code> and <code>tools.&lt;id&gt;.hint</code> to the five <code>src/i18n/&lt;lang&gt;/track.ts</code>.</li>
+    <li>Extend <code>src/import/tools/tools.test.ts</code>, and the list of ids in <code>src/ui/TrackTools.test.tsx</code>.</li>
+  </ol>
+  <p><strong>Verify.</strong> Run <code>npx vitest run src/import src/ui/TrackTools.test.tsx</code>. Apply the tool to a film with a stop: the stop keeps its place on the ground.</p>
 
   <h3 class="sub" id="recipe-export">Add an export format</h3>
   <h4 class="mini">A ratio or a platform</h4>
@@ -2381,6 +2434,9 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)</code></pre></div>
       <div class="term"><h4>Label</h4><p>« Étiquette »: the name drawn in the 3D view beside a landmark.</p></div>
       <div class="term"><h4>Overlay</h4><p>« Habillage »: everything drawn over the 3D view.</p></div>
       <div class="term"><h4>Widget</h4><p>One element of the overlay: counters, profile, mini-map.</p></div>
+      <div class="term"><h4>Look</h4><p>« Ambiance »: a set of values for the light, the sky and the colours.</p></div>
+      <div class="term"><h4>Harmony</h4><p>« Harmonie de couleurs »: a set of colours for the tracks, the marker, the labels and the overlay.</p></div>
+      <div class="term"><h4>Stage</h4><p>« Étape »: one of several tracks flown one after the other.</p></div>
       <div class="term"><h4>Preset</h4><p>« Préréglage »: a saved group of settings to apply to another project.</p></div>
       <div class="term"><h4>Project</h4><p>« Projet »: the tracks, the settings and the film, in an <code>.opnflvr</code> file.</p></div>
       <div class="term"><h4>Offline pack</h4><p>« Hors ligne »: the tiles around a track, downloaded in advance.</p></div>
@@ -2399,7 +2455,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)</code></pre></div>
 
 </main>
 
-<footer>OpenFlyover developer handbook. Code under the MIT license. Checked against the repository at version 1.6.0 in December 2026 (React 19, three.js 0.187, Vite 8, Vitest 5, TypeScript 7, Tauri 2, Node 24). Where this page and the code disagree, the code wins: fix the page.</footer>
+<footer>OpenFlyover developer handbook. Code under the MIT licence. Checked against the repository at version 1.7.0 in December 2026 (React 19, three.js 0.187, Vite 8, Vitest 5, TypeScript 7, Tauri 2, Node 24). Where this page and the code disagree, the code wins: fix the page.</footer>
 </div>
 <script>
 // Contents: open on a wide screen, folded on a phone; the section in view is highlighted; a link closes the panel on a phone.

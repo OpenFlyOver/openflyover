@@ -46,7 +46,7 @@ The CI runs the same checks on each pull request, plus `cargo test` when `src-ta
 - No API key and no paid service: open sources only, cached, with their terms of use respected.
 - Strict TypeScript, with `import type` and no `enum`.
 - Interface in French, English, Spanish, Italian and German (`src/i18n`, see "Internationalisation" in [`docs/architecture/interface.md`](docs/architecture/interface.md#internationalisation)): no text in the code, every string goes through `t('domain.key')` and has a message in each language.
-- Visual identity in [`src/ui/theme.css`](src/ui/theme.css). Styling in Tailwind utilities (shared `@utility` classes in `src/ui/utilities.css`), interactive components on HeroUI behind the wrappers of `src/ui/primitives/` (screens never import `@heroui/react`): see "Primitives" and "Styling" in [`ARCHITECTURE.md`](ARCHITECTURE.md).
+- Visual identity in [`src/ui/theme.css`](src/ui/theme.css). Styling in Tailwind utilities (shared `@utility` classes in `src/ui/utilities.css`), interactive components on HeroUI behind the wrappers of `src/ui/primitives/` (screens never import `@heroui/react`): see "Primitives" and "Styling" in [`docs/architecture/interface.md`](docs/architecture/interface.md).
 - Open, keyless sources only; any new source goes into `src/terrain/sources.ts` and `docs/sources.md`.
 - The documentation (README, `ARCHITECTURE.md`, `docs/`) is written in English; interface labels quoted from the app stay in French.
 - Types, lint and tests green before each commit, one commit per feature (`npm run typecheck`, `npm run lint`, `npx vitest run --maxWorkers=1`).

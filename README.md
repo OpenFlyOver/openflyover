@@ -39,13 +39,15 @@ terrain, imagery, weather and landmarks all come from services that need no key.
 ## What you can do
 
 - **Import** GPX, FIT, IGC and KML files, several tracks at once, Strava activities, or a route drawn on the map along
-  the paths. Heart rate, cadence, power and temperature are used when the file has them.
+  the paths. Heart rate, cadence, power and temperature are used when the file has them. A long
+  track can be split into stages, by day, by pause or by hand.
 - **Fly over the terrain.** Six camera styles, opening and closing shots, stops and speed sections on the timeline,
   and keyframes on the camera and on most sliders.
-- **Set the light and the weather.** Sun at the real time of the outing, terrain shadows, a starry night, and the
-  historical weather of the day (or the forecast) with clouds that follow it.
+- **Set the light and the weather.** Sun at the real time of the outing, terrain shadows, a starry night with the
+  lights of the villages, and the historical weather of the day (or the forecast) with clouds that follow it.
 - **Add landmarks and an overlay.** Summits, passes, huts and lakes from OpenStreetMap, plus titles, counters, a
-  profile, a mini-map, your own texts, photos and videos burned into the film.
+  profile, a mini-map, your own texts, photos and videos burned into the film. A colour
+  harmony matches the track, the marker, the labels and the overlay in one click.
 - **Add music**, mixed into the exported video.
 - **Export** MP4 or WebM in 16:9, 9:16, 1:1, 4:5 or 21:9, from 720p to 4K, or a PNG or JPEG still image.
 - **Print a poster** of the outing in A4, A3 or square.

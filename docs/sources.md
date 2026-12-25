@@ -24,7 +24,7 @@ sources were checked.
 | USGS The National Map | aerial photos of the United States | `basemap.nationalmap.gov` | "USDA, USGS The National Map: Orthoimagery" |
 | OpenTopoMap | world topographic map | `tile.opentopomap.org` | "Données : © contributeurs OpenStreetMap, SRTM \| Rendu : © OpenTopoMap (CC BY-SA)" |
 | Open-Meteo | historical weather, forecast for an upcoming outing | `archive-api.open-meteo.com`, `api.open-meteo.com` | "Données météo : Open-Meteo.com (CC BY 4.0)" |
-| OpenStreetMap (Overpass API) | landmarks, summits on the horizon, water (the sea, lakes, rivers and streams, reflective), boundaries of the « Limites » tab | `overpass-api.de`, fallback `maps.mail.ru` | "© contributeurs OpenStreetMap (ODbL)" |
+| OpenStreetMap (Overpass API) | landmarks, lights of the villages at night (from the same answer), summits on the horizon, water (the sea, lakes, rivers and streams, reflective), boundaries of the « Limites » tab | `overpass-api.de`, fallback `maps.mail.ru` | "© contributeurs OpenStreetMap (ODbL)" |
 | OpenStreetMap (Nominatim) | the region highlighted by a « Situation » shot, a boundary searched by its name; summits on the horizon of a « Vue du sommet » stop | `nominatim.openstreetmap.org`, fallback Overpass | "© contributeurs OpenStreetMap (ODbL)" |
 | IGN Géoplateforme, BD TOPO (WFS) | summits on the horizon of a « Vue du sommet » stop, in France | `data.geopf.fr/wfs/ows` (`BDTOPO_V3:detail_orographique`) | "Sommets lointains : © IGN (BD TOPO, licence ouverte Etalab 2.0)" |
 | IGN Géoplateforme, route service | route drawn by hand along the paths, walkers in France | `data.geopf.fr/navigation/itineraire` (`bdtopo-pgr`, pedestrian) | "Sentiers : IGN (BD TOPO) en France, OpenStreetMap ailleurs." |
@@ -714,7 +714,8 @@ server is overloaded (HTML body "Dispatcher_Client::request_read_and_idx::timeou
 identical requests, sweeping boxes to scrape the planet, a production application using it as its backbone. Hence, here: **a single
 request per track** (all types, 3 km corridor), sent alone (queue), cached 30 days in `localStorage` by
 request fingerprint (3 million characters at most in all, the oldest entries dropped first; a full storage drops this cache before it loses the preferences), at most two requests to a server for one query: a busy one (429 / 502 / 503 / 504, or a 200 whose `remark` reports a runtime error) is asked once more, after the other instance and not before its `Retry-After` (otherwise 15 s); one that does not answer is left out for 5 minutes. Changing the types or the
-distance does not send a new request (local filtering).
+distance does not send a new request (local filtering). The request asks for `out tags bb qt`: the box of a lake gives its size.
+An answer cached by version 1.6 or earlier, without these boxes, is asked again once.
 
 | Item checked | Result |
 |---|---|
@@ -728,7 +729,7 @@ distance does not send a new request (local filtering).
 | `overpass.kumi.systems`, `overpass.private.coffee`, `overpass.osm.jp` | unreachable from this network (60 s timeout / connection refused): not kept (tried again on 2026-12-22, next section) |
 | Useful tags | `ele` as free text ("1650", "1969.1"; elsewhere "1 653 m", "1,653", feet) → `parseEle`; `name:fr` rare in France (fallback `name`); unnamed peaks (e.g. 2,303 m) → `["name"]` filter in the request; lakes as ways / relations → `out center`; the Col de Voza has `natural=saddle` + `mountain_pass=yes`, `ele=1650` (1,653 m in the sample GPX); 81 hamlets within 3 km of 20 km of track → places disabled by default |
 
-**Water bodies (2026-10-08)**: a second request per track, only if "Lacs et rivières reflétants" (reflective lakes and rivers) is checked:
+**Water bodies (2026-10-08)**: a second request per track, only if « Reflets sur les lacs et rivières » (reflections on lakes and rivers) is checked:
 `way` / `relation` (multipolygons) `natural=water`, `waterway=riverbank`, `water=*` in the track corridor widened to
 **8 km**, `out geom qt` (full geometry). Same queue, same 30-day cache (for the reduced result: polygons simplified to
 4 m, at most 300, coordinates to 1e-6°), same retry policy. Measurement (curl, box 45.81–45.98 N × 6.66–6.90 E around the
