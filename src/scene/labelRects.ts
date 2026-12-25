@@ -10,3 +10,12 @@ export function setShownLabelRects(rects: readonly ScreenRect[]): void {
 export function getShownLabelRects(): readonly ScreenRect[] {
   return shown
 }
+
+let fading = false
+
+/** A label drawn in the last frame was coming in or going out: a still view is not still yet (video export). */
+export function setLabelsFading(value: boolean): void {
+  fading = value
+}
+
+export const labelsFading = (): boolean => fading
