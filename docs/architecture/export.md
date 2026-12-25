@@ -387,8 +387,8 @@ The video export (encoders, render queue, quality) and the poster.
   `MAX_STORED_CHARS` (3 M) in all; the others come back as failed (« projet trop gros pour être gardé »). **The folder**
   (`chooseQueueFolder`): on the web it is asked at each « Lancer la file » / « Reprendre » (a handle cannot be stored). On
   the desktop its path (`WritableFolder.path`) is kept under `openflyover.renderQueue.folder` and reused (`reuseFolder`: the
-  Tauri `exists` check) when it is still there; the fs scope given by the dialog is not persisted across launches (no
-  persisted-scope plugin), so after a restart `exists` is refused and the dialog opens again, in the old folder
+  Tauri `exists` check) when it is still there; the fs scope given by the dialog is kept across launches (`tauri-plugin-persisted-scope`,
+  `src-tauri/src/lib.rs`). When `exists` is refused all the same, the dialog opens again, in the old folder
   (`pickFolder(…, startIn)`). « Changer de dossier » forgets the path.
 - **Desktop: rendered in a window of its own** (`src/export/renderWindow.ts`, `src/ui/RenderWindowBar.tsx`). « Lancer la
   file » picks or reuses the folder (its path is then in the app's fs scope, shared by every window), waits for the
