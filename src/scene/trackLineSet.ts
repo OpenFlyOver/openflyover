@@ -1,5 +1,5 @@
 /**
- * The track lines drawn by `TrackLines`, as plain three.js objects: one Line2 per segment (and its glow) draped on the
+ * The track lines drawn by `TrackLines`, as plain three.js objects: one Line2 per segment (with its dark edging and its glow) draped on the
  * terrain, their colours, styles and « trace qui se dessine » cut. No React here (the component is in TrackLines.tsx).
  *
  * Re-draping is cheap: each densified point stores its local position at height 0 and its local "up" vector, so it is
@@ -37,8 +37,11 @@ import { cumulativeDistances } from '../geo/lonLat'
 import {
   addTrailCut,
   applyDash,
+  CASING_SHADE,
   COMET_MAX_STRENGTH,
   COMET_WIDTH_SHARE,
+  casingWidth,
+  createCasingMaterial,
   createCurtainMaterial,
   createGlowMaterial,
   createShadowMaterial,
@@ -384,6 +387,8 @@ export interface SegmentLines extends CuttableLine {
   positions: Float32Array
   geometry: LineGeometry
   solid: Line2
+  /** soft dark edging around the line, under it */
+  casing: Line2
   /** wider soft halo, shown with `trackStyle.glow` */
   glow: Line2
   /** luminous trail behind the marker, shown with `trackStyle.comet` */
@@ -402,6 +407,7 @@ export interface TrackLineSet {
   object: Group
   segments: SegmentLines[]
   solidMaterial: LineMaterial
+  casingMaterial: LineMaterial
   glowMaterial: LineMaterial
   cometMaterial: LineMaterial
   curtainMaterial: MeshBasicMaterial
@@ -414,24 +420,30 @@ export interface TrackLineSet {
   dim: number
 }
 
-function createLineMaterials(color: string, width: number, height: number): { solid: LineMaterial; glow: LineMaterial; comet: LineMaterial } {
+function createLineMaterials(
+  color: string,
+  width: number,
+  height: number,
+): { solid: LineMaterial; casing: LineMaterial; glow: LineMaterial; comet: LineMaterial } {
   const solid = new LineMaterial({
     color: new Color(color),
     linewidth: LINE_WIDTH_PX,
     worldUnits: false,
   })
   solid.resolution.set(width, height)
+  const casing = createCasingMaterial(new Color(color), width, height)
   const glow = createGlowMaterial(new Color(color), width, height)
   // in the opaque pass (still MAX-blended), after the terrain and before the line: the line covers the glow under it
   glow.transparent = false
   // each track its own trail: the materials belong to its set
   addTrailCut(solid, 'track-line-trail')
+  addTrailCut(casing, 'track-casing-trail')
   addTrailCut(glow, 'track-glow-trail')
   // a halo like the glow, cut to the stretch behind the marker (same program, own uniforms)
   const comet = createGlowMaterial(new Color(color), width, height)
   comet.transparent = false
   addTrailCut(comet, 'track-glow-trail')
-  return { solid, glow, comet }
+  return { solid, casing, glow, comet }
 }
 
 export function buildTrackLineSet(track: Track, frame: LocalFrame, width: number, height: number, smoothingM = 0): TrackLineSet {
@@ -467,6 +479,10 @@ export function buildTrackLineSet(track: Track, frame: LocalFrame, width: number
     const solid = new Line2(geometry, materials.solid)
     solid.name = 'track-line'
     solid.renderOrder = 2
+    const casing = new Line2(geometry, materials.casing)
+    casing.name = 'track-line-casing'
+    // over the glow, under every line: where the track crosses itself the line stays whole
+    casing.renderOrder = 1.5
     const glow = new Line2(geometry, materials.glow)
     glow.name = 'track-line-glow'
     glow.renderOrder = 1
@@ -475,9 +491,9 @@ export function buildTrackLineSet(track: Track, frame: LocalFrame, width: number
     comet.name = 'track-line-comet'
     comet.renderOrder = 1
     comet.visible = false
-    object.add(solid, glow, comet)
+    object.add(solid, casing, glow, comet)
     for (const piece of flights) object.add(piece.curtain, piece.shadow)
-    segments.push({ index, source, points, buffer, positions, dist, shortened: -1, geometry, solid, glow, comet, flights })
+    segments.push({ index, source, points, buffer, positions, dist, shortened: -1, geometry, solid, casing, glow, comet, flights })
   }
 
   return {
@@ -487,6 +503,7 @@ export function buildTrackLineSet(track: Track, frame: LocalFrame, width: number
     object,
     segments,
     solidMaterial: materials.solid,
+    casingMaterial: materials.casing,
     glowMaterial: materials.glow,
     cometMaterial: materials.comet,
     curtainMaterial,
@@ -498,7 +515,7 @@ export function buildTrackLineSet(track: Track, frame: LocalFrame, width: number
 }
 
 function materialsOf(set: TrackLineSet): LineMaterial[] {
-  return [set.solidMaterial, set.glowMaterial, set.cometMaterial]
+  return [set.solidMaterial, set.casingMaterial, set.glowMaterial, set.cometMaterial]
 }
 
 export function disposeTrackLineSet(set: TrackLineSet): void {
@@ -544,6 +561,8 @@ export function applyExposure(sets: Iterable<TrackLineSet>, exposure: number, gl
     // with vertex colours the material colour is a plain multiplier
     const base = set.solidMaterial.vertexColors ? '#ffffff' : set.track.color
     set.solidMaterial.color.set(base).multiplyScalar(set.dim / exposure)
+    set.casingMaterial.color.set(base).multiplyScalar((CASING_SHADE * set.dim) / exposure)
+    set.casingMaterial.uniforms.casingWhite.value = 1 / exposure
     const glowVertexColors = set.solidMaterial.vertexColors && glowColor === ''
     for (const material of [set.glowMaterial, set.cometMaterial]) {
       if (material.vertexColors !== glowVertexColors) {
@@ -625,19 +644,22 @@ export function applyFlightDepth(sets: Iterable<TrackLineSet>, depthM: number): 
 }
 
 /**
- * Width, glow, dashes and flight extras of `style`. Widths are in pixels of the canvas times the export render scale, so a 4K
+ * Width, edging, glow, dashes and flight extras of `style`. Widths are in pixels of the canvas times the export render scale, so a 4K
  * video looks like the 1080p one; `pixelSize` is the world length of a pixel for the dashes (`quantizedPixelSize`).
  */
 export function applyTrackStyle(sets: Iterable<TrackLineSet>, style: TrackStyle, renderScale: number, pixelSize: number): void {
   for (const set of sets) {
     set.solidMaterial.linewidth = lineWidthPx(style, renderScale)
+    const casing = casingWidth(style, renderScale)
+    set.casingMaterial.linewidth = casing.widthPx
+    set.casingMaterial.uniforms.casingInner.value = casing.inner
     set.glowMaterial.linewidth = lineWidthPx(style, renderScale, true)
     // the halo starts at the edge of the line
     setGlow(set.glowMaterial, style.glowIntensity * TRACK_GLOW_MAX_STRENGTH, Math.min(1, style.width / style.glowWidth))
     // the comet is wider and smooth: the halo of a dashed line is dashed, the comet is not
     set.cometMaterial.linewidth = style.width * COMET_WIDTH_SHARE * renderScale
     setGlow(set.cometMaterial, style.cometIntensity * COMET_MAX_STRENGTH, 1 / COMET_WIDTH_SHARE)
-    for (const material of [set.solidMaterial, set.glowMaterial]) applyDash(material, style, renderScale, pixelSize)
+    for (const material of [set.solidMaterial, set.casingMaterial, set.glowMaterial]) applyDash(material, style, renderScale, pixelSize)
     set.shadowMaterial.uniforms.widthPx.value = style.width * SHADOW_WIDTH_SHARE * renderScale
     for (const segment of set.segments) {
       segment.glow.visible = style.glow
@@ -663,7 +685,7 @@ export function cutTrackLineSet(set: TrackLineSet, distanceM: number, trailM = I
   const trail = Number.isFinite(distanceM) && Number.isFinite(trailM)
   const startM = trail ? distanceM - trailM : NO_TRAIL
   const fadeM = trail ? trailM * TRAIL_FADE_SHARE : 0
-  for (const material of [set.solidMaterial, set.glowMaterial]) setTrailStart(material, startM, fadeM)
+  for (const material of [set.solidMaterial, set.casingMaterial, set.glowMaterial]) setTrailStart(material, startM, fadeM)
   // the comet: the last `cometM` metres behind the marker, thinning out to nothing at its tail (0 or a track drawn whole: nothing)
   if (cometM > 0 && Number.isFinite(distanceM)) setTrailStart(set.cometMaterial, distanceM - cometM, cometM)
   else setTrailStart(set.cometMaterial, NO_COMET, 0)

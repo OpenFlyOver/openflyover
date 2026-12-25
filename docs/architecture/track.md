@@ -40,7 +40,7 @@ The track and its marker: colour, figures and elevation, climbs, several tracks,
   per track (each racer, each stage « À la suite »; kite → paraglider; unknown → hiker); 17 figures (+ traileur, vae, ski-rando, nageur,
   kayak, cavalier). `shape`: `rond`, `epingle` (map pin, anchored at its tip), `carre` (rounded square), `contour`
   (figure alone with an outline). `label`: `aucune` / `nom` (track name) / `texte` (`labelText`, 40 characters, lead only;
-  racers show their track name). `stick`: badge raised on a stick with a soft ground shadow, anchored at its foot (bounce
+  racers show their track name). `stick`: badge raised on a stick, anchored at its foot (bounce
   off, sway kept). One sprite and one texture per marker (`markerLayout` / `drawMarker`: badge, stick, label;
   `sprite.center` = anchor); texture cache of 48 textures and 8 Mpx. glTF models evaluated, not done (licensing,
   lighting parity, poster overview hiding); « Modèle 3D » draws the figure as a small procedural 3D model instead
@@ -66,6 +66,16 @@ The track and its marker: colour, figures and elevation, climbs, several tracks,
   opaque pass (`transparent: false`, renderOrder 1) after the terrain and before the line (renderOrder 2), which
   covers it: the line keeps its colour. Depth-tested like the line. Colour: `glowColor` ('#rrggbb'), '' = the track
   colour or its per-vertex colours; divided by the exposure like the line (`applyExposure`).
+- **Edging**: a `Line2` (`casing`) on the same geometry, reaching `CASING_PX` (3 px of a 1080 px image) past the line on each
+  side: dark at the line (its colour × `CASING_SHADE`, per-vertex colours too), gone at the end. The line keeps its width and
+  stands out on snow and light rock, where the halo cannot show. A smooth ramp, not a plain band: the scene is drawn without
+  multisampling, and a band under a pixel wide showed on some stretches and not on others. **MIN** blending, the halo's
+  counterpart: overlapping pieces do not add up, dark ground is left alone. renderOrder 1.5: over the halo, under every line,
+  so a track that crosses itself stays whole. Cut, thinned and dashed like the line. No setting: every project has it, saved
+  ones included, since it overrides no choice of the user. Cost: one draw call per segment, 6 triangles per piece, no buffer.
+- **Depth of the line** (`DEPTH_PULL_SHARE`, in `addTrailCut`): the line, its edging and its halo are brought nearer by 0.5 %
+  of the distance (100 m at most). They are flat to the screen: on a slope seen at a low angle the ground in front ate
+  their lower side. Where the track goes down behind a fold of the relief, the line is still hidden: a gap there is right.
 - **Smoothing** (`smoothingM`, 0–300 m, 0 = « Auto », the default; `src/flyover/smooth.ts`, pure): the film applies
   `appliedSmoothingM`: the chosen distance, or in « Auto » the distance the film flies in `AUTO_SMOOTHING_S` (0.45 s,
   `autoSmoothingM`: track length / flight duration, by steps of 10 m, at most 300 m), so a fast film rounds the bends the
@@ -125,6 +135,13 @@ The track and its marker: colour, figures and elevation, climbs, several tracks,
   edged in ink (race), ink or white stroke depending on luminance. Image: round photo, white edge; racers
   keep their ball. Badge diameter: 2.2 times the ball. Constant screen size: radius = max(1, distance × 0.007)
   × `size`. Colors divided by the exposure, like the lines.
+- **Standing on the ground** (`placeMarker`): seen from the side, the lowest point of the drawing (`layout.groundY`) is on the
+  track point; seen from above, its centre (`anchorY`) is; between the two, by the height of the camera. A disc that leans
+  turns in place above the point, a figure alone about its feet. The **shadow** is a child sprite (`marker-shadow`, one soft
+  black texture for all, drawn once) of the ball and the badge, with or without the stick, the racers' too: same place, depth
+  and visibility as its marker, still while the figure bounces, flattened by the height of the camera (flat ground assumed,
+  not the slope). A 3D model has none. Cost: one draw call, 2 triangles per marker. A still without marker hides the child
+  too (`hideMarker`: layers are not inherited).
 - **Direction** (`figureHeading`, stateless: same image in preview and export): the figurine faces the side the track runs
   to on screen, with the lean of its slope (`screenHeading`). The side (`sideAt`) is read from the track behind the
   marker, each place seen as if the marker stood there: the signed runs (sine of the angle from the vertical, one per
@@ -242,7 +259,7 @@ default 'aucune'; checked by `isValidMarkerValue`; in « Marqueur » › « Plus
 - **Size on a small view**: `markerRadius` takes the larger of `MARKER_SCREEN_FACTOR` (0.007 of the view's height) and `MARKER_MIN_RADIUS_PX` (5 px) over the view's height, which FlyoverRig sets each frame (`setMarkerViewportHeight`): on a phone's preview the ball, and with it the figure above (sized in balls), keeps a readable size. A view of 714 px or more is unchanged, an export too.
 - **A real size** (`setMarkerReferenceDistance`, set by FlyoverRig each frame from `flightDistanceM(path, camera)`, the distance the flight camera stands from its aim before the ground lifts it): the ball has the radius the formula above gives at that distance, one world size for the whole film, so the perspective does the rest. In the flight the camera stays about that far and the marker keeps about its apparent size (on the sample film, 4.4 to 5.7 px of radius against 5.4 px before, within ±5 % over a steady stretch; it shrinks a little where the ground lifts the camera); in the opening and closing shots, the stops, the high views of the nights and the keyframes, where the camera comes closer or goes away, it grows or shrinks with the relief like a real object instead of swelling against it (the 3D models, the badges, the stick, the ghost racers and the value label derive from the same radius). It is never under `MARKER_MIN_REAL_RADIUS_PX` (1.5 px) on the screen, so it stays a dot at the top of an overview. The reference follows the device by the same formula: a phone's marker is bigger in the world than a computer's, as it is on screen.
 - **Place**: `scene/MarkerValueLabel.tsx` (a `Sprite`, after `FlyoverRig`) stands above `leadMarkerAnchor` (point, ball radius and
-  height of the drawing in ball diameters, set by FlyoverRig: 1 for a ball, 2.6 on a stick, `MODEL_BALLS` for a 3D model),
+  height of the drawing in ball diameters, set by FlyoverRig: what `placeMarker` returns, `MODEL_BALLS` for a 3D model),
   pulled towards the camera like the marker (`pullMarkerForward`). Colours divided by the exposure, like the marker's.
 - **Left out**: the racers' panels (the lead marker only), and the 3D ribbon of the same figure.
 

@@ -8,7 +8,7 @@ import { buildSequence } from '../flyover/sequence'
 import { createLocalFrame } from '../geo/ellipsoid'
 import { DEFAULT_TRACK_STYLE, TRACK_CURTAIN_RANGE } from './markerSettings'
 import { RIBBON_MIN_SHARE, applyTrackRibbon } from './trackRibbon'
-import { CURTAIN_TOP_ALPHA, NO_TRAIL, SHADOW_WIDTH_SHARE, TRACK_GLOW_MAX_STRENGTH } from './trackLineStyle'
+import { CASING_PX, CASING_SHADE, CURTAIN_TOP_ALPHA, NO_TRAIL, SHADOW_WIDTH_SHARE, TRACK_GLOW_MAX_STRENGTH } from './trackLineStyle'
 import type { TrackLineSet } from './trackLineSet'
 
 vi.mock('@react-three/fiber', () => ({ useFrame: vi.fn(), useThree: vi.fn() }))
@@ -230,7 +230,7 @@ describe('syncTrackLineSets', () => {
     set.object.traverse((object) => {
       if (object instanceof Line2) expect(object.material.depthTest).toBe(true)
     })
-    expect(set.object.children).toHaveLength(3 * set.segments.length)
+    expect(set.object.children).toHaveLength(4 * set.segments.length)
 
     syncTrackLineSets(group, sets, [], frame, 800, 600)
   })
@@ -342,6 +342,10 @@ describe('applyExposure', () => {
     applyExposure(sets.values(), 10)
     expect(set.solidMaterial.color.r).toBeCloseTo(0.1, 6)
     expect(set.glowMaterial.color.equals(set.solidMaterial.color)).toBe(true)
+    // the edging: the same colour, darker
+    expect(set.casingMaterial.color.r).toBeCloseTo(0.1 * CASING_SHADE, 6)
+    expect(set.casingMaterial.color.g).toBe(0)
+    expect(set.casingMaterial.uniforms.casingWhite.value).toBeCloseTo(0.1, 6)
     applyExposure(sets.values(), 1)
     expect(set.solidMaterial.color.getHexString()).toBe('ff0000')
   })
@@ -495,6 +499,10 @@ describe('applyTrackStyle', () => {
     const style = { ...DEFAULT_TRACK_STYLE, width: 6, dash: 'tirets', glow: true, glowWidth: 30, glowIntensity: 0.5 } as const
     applyTrackStyle(sets.values(), style, 2, 0.5)
     expect(set.solidMaterial.linewidth).toBe(12)
+    // the edging goes past the line on both sides, and starts at its edge
+    expect(set.casingMaterial.linewidth).toBe(12 + 4 * CASING_PX)
+    expect(set.casingMaterial.uniforms.casingInner.value).toBeCloseTo(12 / (12 + 4 * CASING_PX), 6)
+    expect(set.casingMaterial.dashed).toBe(true)
     expect(set.glowMaterial.linewidth).toBe(60)
     expect(set.segments[0].glow.visible).toBe(true)
     // the halo starts at the edge of the line (6 of 30 px), at half the full strength
@@ -556,24 +564,24 @@ describe('draw-on (« trace qui se dessine »)', () => {
     syncTrackLineSets(new Group(), sets, [makeTrack('a', [segmentA])], frame, 800, 600)
     const set = sets.get('a')!
     drapeTrackLineSet(set, null, 1)
-    const trailStart = () => [set.solidMaterial, set.glowMaterial].map((m) => m.uniforms.trailStartM.value as number)
+    const trailStart = () => [set.solidMaterial, set.casingMaterial, set.glowMaterial].map((m) => m.uniforms.trailStartM.value as number)
 
     cutTrackLineSet(set, 500, 200)
-    expect(trailStart()).toEqual([300, 300])
-    const trailFade = () => [set.solidMaterial, set.glowMaterial].map((m) => m.uniforms.trailFadeM.value as number)
+    expect(trailStart()).toEqual([300, 300, 300])
+    const trailFade = () => [set.solidMaterial, set.casingMaterial, set.glowMaterial].map((m) => m.uniforms.trailFadeM.value as number)
     // the oldest half thins out
-    expect(trailFade()).toEqual([100, 100])
+    expect(trailFade()).toEqual([100, 100, 100])
     const drawn = set.segments[0].geometry.instanceCount
     // paused (the marker has not moved): a new length still applies
     cutTrackLineSet(set, 500, 400)
-    expect(trailStart()).toEqual([100, 100])
+    expect(trailStart()).toEqual([100, 100, 100])
     expect(set.segments[0].geometry.instanceCount).toBe(drawn)
     // whole, or no trail: nothing skipped
     cutTrackLineSet(set, Infinity, 200)
-    expect(trailStart()).toEqual([NO_TRAIL, NO_TRAIL])
+    expect(trailStart()).toEqual([NO_TRAIL, NO_TRAIL, NO_TRAIL])
     cutTrackLineSet(set, 500)
-    expect(trailStart()).toEqual([NO_TRAIL, NO_TRAIL])
-    expect(trailFade()).toEqual([0, 0])
+    expect(trailStart()).toEqual([NO_TRAIL, NO_TRAIL, NO_TRAIL])
+    expect(trailFade()).toEqual([0, 0, 0])
   })
 })
 

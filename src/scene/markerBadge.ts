@@ -250,7 +250,7 @@ function badgeBottom(badge: Badge): number {
 // Badge with its stick and label (one texture per marker)
 // ---------------------------------------------------------------------------
 
-/** A badge and what may go with it: a stick down to the track with its shadow, a label under it. */
+/** A badge and what may go with it: a stick down to the track, a label under it. */
 export interface MarkerDrawing {
   badge: Badge
   /** side of the badge's square, in ball diameters */
@@ -265,8 +265,13 @@ export const PX_PER_BALL = 128
 /** Visible length of the stick under the badge and its width, in ball diameters. */
 const STICK_BALLS = 1.6
 const STICK_WIDTH_BALLS = 0.14
-/** Half axes of the shadow at the foot of the stick, in ball diameters. */
-const SHADOW_BALLS = { x: 0.55, y: 0.18 }
+/** Radius of the shadow at the foot of a stick or the tip of a pin, in ball diameters, and the room kept for it above a label. */
+const POINT_SHADOW_BALLS = 0.7
+const SHADOW_ROOM_BALLS = 0.18
+/** Radius of the shadow of a marker standing on its edge or feet, in radii of what it draws: wide enough to show on both sides. */
+const SHADOW_SPREAD = 1.8
+/** Side of the shadow's texture (pixels): a blur needs no more. */
+const SHADOW_TEXTURE_PX = 64
 /** Height of the label text and gap above its panel, in ball diameters. */
 const LABEL_FONT_BALLS = 0.8
 const LABEL_GAP_BALLS = 0.15
@@ -283,8 +288,12 @@ export interface MarkerLayout {
   /** the badge's square: side and left edge (its top is at 0) */
   side: number
   badgeX: number
-  /** the point on the track */
+  /** the point on the track, for a camera right above it */
   anchorY: number
+  /** the point on the track, for a camera at the height of the ground: the lowest point of the drawing, so the marker stands on it */
+  groundY: number
+  /** radius of its shadow on the ground */
+  shadowRadius: number
   /** foot of the stick, null without */
   footY: number | null
   label: { top: number; width: number; height: number; fontPx: number } | null
@@ -299,24 +308,26 @@ export function markerLayout(drawing: MarkerDrawing, measure: TextMeasure): Mark
   const bottom = side * badgeBottom(drawing.badge)
   const footY = drawing.stick ? bottom + STICK_BALLS * PX_PER_BALL : null
   let width = side
-  let height = footY === null ? side : Math.max(side, footY + SHADOW_BALLS.y * PX_PER_BALL)
-  if (footY !== null) width = Math.max(width, 2 * SHADOW_BALLS.x * PX_PER_BALL)
+  let height = footY === null ? side : Math.max(side, footY + SHADOW_ROOM_BALLS * PX_PER_BALL)
   let label: MarkerLayout['label'] = null
   if (drawing.label) {
     const fontPx = LABEL_FONT_BALLS * PX_PER_BALL
-    const top = (footY === null ? bottom : footY + SHADOW_BALLS.y * PX_PER_BALL) + LABEL_GAP_BALLS * PX_PER_BALL
+    const top = (footY === null ? bottom : footY + SHADOW_ROOM_BALLS * PX_PER_BALL) + LABEL_GAP_BALLS * PX_PER_BALL
     label = { top, width: measure(drawing.label, markerLabelFont(fontPx)) + fontPx, height: 1.45 * fontPx, fontPx }
     // one pixel of margin around the panel
     width = Math.max(width, label.width + 2)
     height = top + label.height + 1
   }
   width = Math.ceil(width)
+  const onPoint = footY !== null || badgeAnchor(drawing.badge) === 1
   return {
     width,
     height: Math.ceil(height),
     side,
     badgeX: (width - side) / 2,
     anchorY: footY ?? side * badgeAnchor(drawing.badge),
+    groundY: footY ?? bottom,
+    shadowRadius: onPoint ? POINT_SHADOW_BALLS * PX_PER_BALL : SHADOW_SPREAD * (bottom - side / 2),
     footY,
     label,
   }
@@ -327,19 +338,7 @@ export function drawMarker(ctx: CanvasRenderingContext2D, layout: MarkerLayout, 
   const cx = layout.width / 2
   ctx.clearRect(0, 0, layout.width, layout.height)
   if (layout.footY !== null) {
-    // soft shadow on the ground, then the stick (ink edged in white, readable on any ground) from under the badge
-    const rx = SHADOW_BALLS.x * PX_PER_BALL
-    ctx.save()
-    ctx.translate(cx, layout.footY)
-    ctx.scale(1, SHADOW_BALLS.y / SHADOW_BALLS.x)
-    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, rx)
-    shadow.addColorStop(0, 'rgba(0,0,0,0.5)')
-    shadow.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.beginPath()
-    ctx.arc(0, 0, rx, 0, Math.PI * 2)
-    ctx.fillStyle = shadow
-    ctx.fill()
-    ctx.restore()
+    // the stick (ink edged in white, readable on any ground) from under the badge
     const width = STICK_WIDTH_BALLS * PX_PER_BALL
     const top = layout.side * badgeBottom(drawing.badge) - width
     ctx.lineCap = 'round'
@@ -372,6 +371,25 @@ export function drawMarker(ctx: CanvasRenderingContext2D, layout: MarkerLayout, 
     ctx.fillStyle = BADGE_WHITE
     ctx.fillText(drawing.label, cx, label.top + label.height / 2)
   }
+}
+
+/** Canvas of the soft shadow under a marker: a black disc fading out to its edge, flattened when it is placed (`placeMarker`). */
+export function drawMarkerShadow(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.width = SHADOW_TEXTURE_PX
+  canvas.height = SHADOW_TEXTURE_PX
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return canvas
+  const radius = SHADOW_TEXTURE_PX / 2
+  const shadow = ctx.createRadialGradient(radius, radius, 0, radius, radius, radius)
+  // dark well past the middle, which the marker hides, then a soft edge: a plain fade could not be seen on snow
+  shadow.addColorStop(0, 'rgba(0,0,0,0.85)')
+  shadow.addColorStop(0.5, 'rgba(0,0,0,0.65)')
+  shadow.addColorStop(0.75, 'rgba(0,0,0,0.25)')
+  shadow.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.fillStyle = shadow
+  ctx.fillRect(0, 0, SHADOW_TEXTURE_PX, SHADOW_TEXTURE_PX)
+  return canvas
 }
 
 /** Decode a picture (the data URL of `settings.marker.image`, or an object URL). */

@@ -108,7 +108,7 @@ describe('marker badge', () => {
     expect(early.calls).toContain('strokeStyle=rgba(91,192,235,0.85)')
   })
 
-  it('draws the stick, its shadow and the label around the badge', () => {
+  it('draws the stick and the label around the badge', () => {
     const drawing = { badge: { kind: 'disc', fill: BADGE_WHITE } as const, diameter: 1, stick: true, label: 'Moi' }
     const layout = markerLayout(drawing, (text) => text.length * 40)
     const { ctx, calls } = recordingContext()
@@ -118,6 +118,9 @@ describe('marker badge', () => {
     expect(calls).toContain(`fillText(Moi,${layout.width / 2},${(layout.label?.top ?? 0) + (layout.label?.height ?? 0) / 2})`)
     // without extras: just the badge, on a canvas of its size
     const plain = markerLayout({ ...drawing, stick: false, label: '' }, () => 0)
-    expect(plain).toMatchObject({ width: 128, height: 128, anchorY: 64, footY: null, label: null })
+    expect(plain).toMatchObject({ width: 128, height: 128, anchorY: 64, groundY: 128, footY: null, label: null })
+    // the shadow shows on both sides of what stands on it, small under a stick
+    expect(plain.shadowRadius).toBeGreaterThan(64)
+    expect(markerLayout({ ...drawing, diameter: 2.2 }, () => 0).shadowRadius).toBeLessThan(plain.shadowRadius)
   })
 })

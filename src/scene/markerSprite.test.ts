@@ -27,6 +27,7 @@ import {
   MARKER_DEPTH_PULL_M,
   pullMarkerForward,
   placeMarker,
+  setMarkerOpacity,
   RACE_HALO_SCALE,
   racerMarkerColors,
 } from './markerSprite'
@@ -170,6 +171,35 @@ describe('placeMarker', () => {
     // 7 world units of ball radius at 1 km
     expect(sprite.scale.x).toBeCloseTo((expected.width * 14) / PX_PER_BALL, 6)
     expect(sprite.center.y).toBeCloseTo(1 - expected.anchorY / expected.height, 6)
+  })
+
+  it('stands on the track point seen from the side, is centred on it from above, with a shadow that flattens with the view', () => {
+    vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => null }) })
+    const sprite = new Sprite()
+    const shadow = new Sprite()
+    sprite.add(shadow)
+    const camera = new PerspectiveCamera()
+    const placedFrom = (x: number, y: number, z: number, kind: 'boule' | 'figurine' = 'boule', lean = 0) => {
+      camera.position.set(x, y, z)
+      return placeMarker(sprite, new Vector3(), camera, look(kind), LEAD, 1, 1, 0, lean)
+    }
+    // from the side: its lowest point on the track, the whole ball above it
+    expect(placedFrom(0, 0, 1000)).toBeCloseTo(1, 6)
+    expect(sprite.center.y).toBeCloseTo(0, 6)
+    const flat = shadow.scale.y
+    expect(flat).toBeLessThan(shadow.scale.x)
+    // from above: centred, its shadow round
+    expect(placedFrom(0, 1000, 0)).toBeCloseTo(0.5, 6)
+    expect(sprite.center.y).toBeCloseTo(0.5, 6)
+    expect(shadow.scale.y).toBeCloseTo(shadow.scale.x, 6)
+    // a badge leaning with the slope turns in place: its centre stays right above the point
+    placedFrom(0, 0, 1000, 'figurine', 0.4)
+    const fromCentre = Math.hypot(0.5 - sprite.center.x, 0.5 - sprite.center.y)
+    expect(fromCentre).toBeCloseTo(0.5, 2)
+    expect(Math.atan2(0.5 - sprite.center.x, 0.5 - sprite.center.y)).toBeCloseTo(0.4, 2)
+    setMarkerOpacity(sprite, 0.3)
+    expect([sprite.material.opacity, shadow.material.opacity]).toEqual([0.3, 0.3])
+    vi.unstubAllGlobals()
   })
 })
 
