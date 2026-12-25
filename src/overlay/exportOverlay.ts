@@ -117,7 +117,7 @@ export function currentCreditSources(): CreditSources {
     imagerySourceId: settings.imagerySourceId,
     weather: weatherShown(useWeatherStore.getState()),
     landmarks:
-      hasOsmLandmarks(useLandmarkStore.getState().landmarks) ||
+      hasOsmLandmarks(useLandmarkStore.getState()) ||
       water ||
       forests ||
       glaciers ||

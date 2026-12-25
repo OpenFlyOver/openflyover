@@ -6,6 +6,7 @@ import {
   MARKER_LIGHT_FLOOR,
   markerLight,
   NEUTRAL_MARKER_LIGHT,
+  nightFactor,
   nightFillIntensity,
   NIGHT_FILL_INTENSITY,
   sceneExposure,
@@ -51,6 +52,15 @@ describe('sceneExposure', () => {
     expect(sceneExposure(deg(40), 1)).toBe(DAYLIGHT_EXPOSURE * 2)
     expect(sceneExposure(deg(40), -2)).toBe(DAYLIGHT_EXPOSURE / 4)
     expect(sceneExposure(deg(-18), 0)).toBe(DAYLIGHT_EXPOSURE * 64)
+  })
+})
+
+describe('nightFactor', () => {
+  it('is exactly 0 while the sun is up, grows through dusk and is 1 from civil dusk on', () => {
+    for (const d of [90, 10, 0.1, 0]) expect(nightFactor(deg(d))).toBe(0)
+    expect(nightFactor(deg(-3))).toBeCloseTo(0.5, 9)
+    expect(nightFactor(deg(-6))).toBeCloseTo(1, 9)
+    expect(nightFactor(deg(-40))).toBe(1)
   })
 })
 

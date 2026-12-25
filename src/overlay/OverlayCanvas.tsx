@@ -369,7 +369,7 @@ function OverlayPreview() {
       if (state.series !== prev.series || state.status !== prev.status || state.stages !== prev.stages) schedule()
     })
     const unsubscribeLandmarks = useLandmarkStore.subscribe((state, prev) => {
-      if (state.landmarks !== prev.landmarks) schedule()
+      if (state.landmarks !== prev.landmarks || state.lights !== prev.lights) schedule()
     })
     // the OpenStreetMap credit also follows the water, forest and glacier polygons and the highlighted region
     const unsubscribeWater = useWaterStore.subscribe((state, prev) => {

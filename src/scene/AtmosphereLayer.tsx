@@ -40,12 +40,13 @@ import { CloudsLayer } from './CloudsLayer'
 import { DEFAULT_GROUND_HEIGHT_M } from './CameraRig'
 import { useGradingEffect } from './GradingComposer'
 import { useEffectPass, useLensEffects } from './useLensEffects'
-import { NEUTRAL_MARKER_LIGHT, markerLight, nightFillIntensity, sceneExposure, starsVisibility, sunElevation } from './exposure'
+import { NEUTRAL_MARKER_LIGHT, markerLight, nightFactor, nightFillIntensity, sceneExposure, starsVisibility, sunElevation } from './exposure'
 import { setMarkerLight } from './markerSprite'
 import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
 import { useFilmClock } from './usePacing'
 import { TerrainShadow } from './terrainShadow'
+import { VillageLights } from './VillageLights'
 import { WeatherEffect } from './weatherEffect'
 
 /** Directory of the precomputed atmosphere textures (EXR) and of the star catalogue. */
@@ -124,6 +125,9 @@ export function AtmosphereLayer() {
   const cloudShadowRef = useRef(new Uniform(0))
   const aerialStrengthRef = useRef(new Uniform(1))
   const nightFillRef = useRef<HemisphereLight>(null)
+  const nightLights = useAppStore((s) => s.settings.nightLights)
+  /** `nightFactor` of the current frame, read by the lights of the villages */
+  const nightRef = useRef(0)
   const starsRef = useRef<StarsImpl>(null)
   /** frames drawn at rung 2: one in two draws the shadow map */
   const shadowFrame = useRef(0)
@@ -235,6 +239,7 @@ export function AtmosphereLayer() {
       elevation,
       paramAt(film, settings.exposureEv, 'exposure', playback.progress * lengthM) + weather.exposureCompensationEv,
     )
+    nightRef.current = nightFactor(elevation)
     // the markers (unlit, placed after this) take a little of this frame's light
     setMarkerLight(markerLight(elevation, weather))
     if (nightFillRef.current) nightFillRef.current.intensity = nightFillIntensity(elevation, settings.nightLightEv)
@@ -360,6 +365,7 @@ export function AtmosphereLayer() {
         <SunLight ref={setSun} />
       </group>
       <GlobeSurface frame={frame} wanted={globe} />
+      {nightLights && <VillageLights night={nightRef} />}
       {seaSurface && <CloudSeaSurface sun={sun} sky={skyLightRef} nightFill={nightFillRef} marker={markerRef} />}
       <EffectComposer multisampling={0}>
         {cloudsOn && !aboveClouds && <CloudsLayer date={dateRef} marker={markerRef} nightFill={nightFillRef} noise={noise} />}

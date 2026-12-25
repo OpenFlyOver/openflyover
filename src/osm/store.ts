@@ -29,9 +29,11 @@ export interface LandmarkState {
   landmarks: Readonly<Record<string, readonly Landmark[]>>
   /** landmarks hidden one by one by the user (`settings.hiddenIds`), per track id, ordered along the track */
   hidden: Readonly<Record<string, readonly Landmark[]>>
+  /** the lights of the places are on screen (scene/VillageLights.tsx): OpenStreetMap is credited, even without a label */
+  lights: boolean
 }
 
-const INITIAL: LandmarkState = { status: 'idle', message: null, features: {}, landmarks: {}, hidden: {} }
+const INITIAL: LandmarkState = { status: 'idle', message: null, features: {}, landmarks: {}, hidden: {}, lights: false }
 
 export const useLandmarkStore = create<LandmarkState>()(() => ({ ...INITIAL }))
 
@@ -153,9 +155,9 @@ export function resetLandmarkStore(): void {
   if (useLabelSources.getState().sources.osm) setLabelSource('osm', [])
 }
 
-/** Whether some of `landmarks` (per track) come from OpenStreetMap, which then is credited: the records come from the track. */
-export function hasOsmLandmarks(landmarks: Readonly<Record<string, readonly Landmark[]>>): boolean {
-  return Object.values(landmarks).some((list) => list.some((l) => l.kind !== 'record'))
+/** Whether landmarks of OpenStreetMap, or the lights of its places, are shown: it is then credited. The records come from the track. */
+export function hasOsmLandmarks({ landmarks, lights }: Pick<LandmarkState, 'landmarks' | 'lights'>): boolean {
+  return lights || Object.values(landmarks).some((list) => list.some((l) => l.kind !== 'record'))
 }
 
 /** Water polygons of OpenStreetMap shown in the scene (scene/WaterLayer.tsx), for the source credits. */

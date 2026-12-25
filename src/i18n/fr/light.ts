@@ -34,6 +34,8 @@ export default {
   'nights.restore': 'Tout remettre en automatique',
   'nights.instant': 'La nuit passe en un instant entre deux jours.',
   'nights.show': 'Montrer les nuits',
+  'nights.lights': 'Lumières la nuit',
+  'nights.lightsHint': 'Villages éclairés au crépuscule et la nuit.',
   'days.legend': 'Cartes de jour',
   'days.enable': 'Une carte au début de chaque jour',
   'days.single': 'Pour une trace enregistrée sur plusieurs jours.',

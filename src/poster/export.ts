@@ -83,7 +83,7 @@ export function currentPosterContent(): PosterContent | null {
       weather: series !== null,
       // OpenStreetMap credited for its landmarks and, on the 3D view, its lakes, rivers, forests, glaciers and boundaries
       landmarks:
-        hasOsmLandmarks(useLandmarkStore.getState().landmarks) ||
+        hasOsmLandmarks(useLandmarkStore.getState()) ||
         boundaries ||
         (!settings.poster.flat && (useWaterStore.getState().polygons > 0 || useForestStore.getState().polygons > 0 || useGlacierStore.getState().polygons > 0)),
       water: !settings.poster.flat && useWaterStore.getState().polygons > 0,
