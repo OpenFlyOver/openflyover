@@ -78,8 +78,8 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   receives `[]`, keys saved by « Garder ce cadrage ici » load unchanged);
   `speeds[]` `{ id, fromM, toM, factor (×0.25–×4) }` (sections of the first track, in meters, never overlapping,
   they may touch; `isValidSpeed`, empty by default, a film saved earlier receives `[]` through `withFilmDefaults`);
-  `texts[]` `{ id, startS, durationS, text, subtitle?, anchor, size, color?, font?, stopId? }` (placement of the overlay text widget;
-  own color and font, otherwise those of the overlay) and
+  `texts[]` `{ id, startS, durationS, text, subtitle?, anchor, size, color?, font?, animation?, stopId? }` (placement of the overlay text widget;
+  own color, font and animation, otherwise those of the overlay) and
   `media[]` `{ id, startS, durationS, kind: 'image' | 'video', src, layout: 'plein-ecran' | 'carte', anchor, size, kenBurns,
   caption?, inS?, outS?, muted?, sync?, stopId? }` (`stopId` on a text or a media item: the stop it is attached to, see
   "Attached to a stop"; `isValidFilm` only requires a non-empty string, `withFilmDefaults` loads an item attached to a
@@ -734,6 +734,17 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   the same function: the film shows exactly the preview. The preview canvas takes the 3D view's pixel ratio at most
   (`deviceBudget().maxPixelRatio`: 2; an iPhone's 3 would be 4× the pixels of its 3D view at 1.5, 2.25× those of the capped canvas).
   The export and the still draw at the size of the video and do not depend on it.
+- **Entrance and exit of the texts** (« Animation des textes », `overlay.textAnimation`): one choice for the opening title, the
+  closing card, the cards of the stages and of the days and the texts of the timeline; a text may have its own
+  (`FilmText.animation`). `textMotion(animation, progress)` (`overlay/draw.ts`, pure) gives the opacity, the shift and the share
+  uncovered, with the easings of the keyframes (`keyEase`); `titleCardMotion`, `endCardMotion` and `filmTextMotion` place it on
+  the film time (0.5 s in, 0.3 s out, a third of the block at most) and `withMotion` draws it, for the preview and the export
+  alike. « Fondu » keeps the lengths each kind always had: a file or a preset without the key gets it (`OVERLAY_ADDED`) and
+  stays the same to the pixel, while a new project starts on « Fondu et glissement ». The live widgets give way to a card by
+  `coverOf` (opacity × share uncovered). `motionState` puts the movement in the key by which the export repeats a held frame.
+  The preview blurs the film behind a panel with page elements that no canvas clip cuts: `Painter.uncovered` shortens them
+  during « Révélation ». Captions of full-screen photos fade with their photo, and the title on the sheet of « Journal de
+  bord » stays put.
 - **Styles** (`OVERLAY_STYLES`, `OVERLAY_THEMES`): `editorial`, `broadcast`, `app` and `neon` (« Néon nuit »: deep-blue glass,
   glowing edge in the accent, cyan until « Couleur du néon » changes it: `resolveOverlayTheme` recolours the edge and the glow with the accent) place the widgets at the user's anchors and only differ by colours, fonts and panels. Three styles
   have a structure of their own (`src/overlay/structures.ts`, `styleStructure`, a pure function of the frame like the rest):
