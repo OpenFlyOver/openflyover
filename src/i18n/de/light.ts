@@ -46,7 +46,7 @@ const messages: Messages['light'] = {
   'days.fields': 'Angaben',
   'days.field.date': 'Datum',
   'days.field.distance': 'Distanz',
-  'days.field.ascent': 'Anstieg',
+  'days.field.ascent': 'Aufstieg',
   'days.field.duration': 'Dauer',
   'days.field.start': 'Start',
   'days.field.weather': 'Wetter',

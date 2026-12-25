@@ -49,7 +49,7 @@ const messages: Messages['light'] = {
   'days.field.ascent': 'Desnivel +',
   'days.field.duration': 'Duración',
   'days.field.start': 'Inicio',
-  'days.field.weather': 'Tiempo',
+  'days.field.weather': 'Meteo',
   'days.title': 'Título',
   'days.titlePlaceholder': 'Día {n}',
   'days.titleHint': 'Variables: {n} (número del día), {count} (número de días), {date}.',

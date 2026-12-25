@@ -12,7 +12,7 @@ const messages: Messages['status'] = {
   perfTitle: 'Leistung',
   layersLoading: 'Wird geladen: {layers}',
   layersFailed: 'Laden fehlgeschlagen: {layers}',
-  failedRetry: { one: '{count} Fehler · Wiederholen', other: '{count} Fehler · Wiederholen' },
+  failedRetry: { one: '{count} Fehler · Erneut versuchen', other: '{count} Fehler · Erneut versuchen' },
   creditSources: 'Quellen {name}',
   about: 'Info und Updates',
   sourcesTitle: 'Quellen und Lizenzen',

@@ -145,7 +145,7 @@ const messages: Messages['overlay'] = {
   'overrides.restOfOverlay': 'Wie der Rest des Overlays',
   'overrides.backToStyle': 'Zurück zum Stil',
   'harmony.title': 'Farbharmonie',
-  'harmony.custom': 'Angepasst',
+  'harmony.custom': 'Eigene',
   'harmony.hint': 'Abgestimmte Farben für Track, Leuchten, Marker, Beschriftungen und Overlay. Eine eigene Farbe für jeden Track.',
   'harmony.origine': 'Original',
   'harmony.soir': 'Abend',
