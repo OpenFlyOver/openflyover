@@ -21,6 +21,65 @@ export interface NewsVersion {
 
 export const WHATS_NEW: readonly NewsVersion[] = [
   {
+    version: '1.7',
+    items: [
+      {
+        icon: 'route',
+        get title() {
+          return t('news.v17.stages.title')
+        },
+        get text() {
+          return t('news.v17.stages.text')
+        },
+      },
+      {
+        icon: 'sun',
+        get title() {
+          return t('news.v17.looks.title')
+        },
+        get text() {
+          return t('news.v17.looks.text')
+        },
+      },
+      {
+        icon: 'sparkles',
+        get title() {
+          return t('news.v17.harmony.title')
+        },
+        get text() {
+          return t('news.v17.harmony.text')
+        },
+      },
+      {
+        icon: 'type',
+        get title() {
+          return t('news.v17.texts.title')
+        },
+        get text() {
+          return t('news.v17.texts.text')
+        },
+      },
+      {
+        icon: 'map-pin',
+        get title() {
+          return t('news.v17.labels.title')
+        },
+        get text() {
+          return t('news.v17.labels.text')
+        },
+      },
+      {
+        icon: 'mountain',
+        get title() {
+          return t('news.v17.scene.title')
+        },
+        get text() {
+          return t('news.v17.scene.text')
+        },
+      },
+    ],
+  },
+  {
     version: '1.6',
     items: [
       {

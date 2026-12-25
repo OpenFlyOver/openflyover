@@ -5,6 +5,20 @@ const messages: Messages['news'] = {
   badge: 'Nuovo',
   hint: 'Cosa è cambiato in OpenFlyover, versione dopo versione.',
   version: 'Versione {version}',
+  'v17.stages.title': 'Dividere una traccia lunga in tappe',
+  'v17.stages.text':
+    'In Traccia, Strumenti della traccia, «Dividere in tappe» taglia per giorno, per pausa o a mano. Ogni tappa ha il suo colore, la sua attività e la sua scheda.',
+  'v17.looks.title': 'Un look in un clic',
+  'v17.looks.text': 'In alto in Luce, «Look» imposta insieme sole, nuvole, neve e colori: Ora d’oro, Mattina dolce, Mezzogiorno, Inverno o Notte chiara.',
+  'v17.harmony.title': 'Colori che stanno bene insieme',
+  'v17.harmony.text': 'In Overlay, «Armonia dei colori» accorda traccia, marcatore, etichette e overlay. Otto armonie, annullabili in un passo.',
+  'v17.texts.title': 'Testi che entrano in scena',
+  'v17.texts.text':
+    '«Animazione dei testi» fa arrivare titoli e schede con dissolvenza, scorrimento o rivelazione. Lo stile Cinema riempie l’inquadratura di un film verticale.',
+  'v17.labels.title': 'Etichette stabili',
+  'v17.labels.text': 'Le etichette compaiono e scompaiono in dissolvenza e mantengono il loro posto. Hanno tre dimensioni secondo l’importanza del luogo.',
+  'v17.scene.title': 'Un rilievo più vivo',
+  'v17.scene.text': 'La neve è bianca e mostra i pendii, i paesi si illuminano al calar della notte e la traccia ha un bordo che la stacca dal suolo.',
   'v16.extract.title': 'Esportare un estratto',
   'v16.extract.text':
     'Imposta un’area di riproduzione sulla timeline con I e O, o dal menu «⋯». L’esportazione propone allora «Area di riproduzione» e produce solo quel tratto.',

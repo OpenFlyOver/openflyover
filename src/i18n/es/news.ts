@@ -5,6 +5,22 @@ const messages: Messages['news'] = {
   badge: 'Nuevo',
   hint: 'Lo que ha cambiado en OpenFlyover, versión tras versión.',
   version: 'Versión {version}',
+  'v17.stages.title': 'Dividir un track largo en etapas',
+  'v17.stages.text':
+    'En Track, Herramientas del track, «Dividir en etapas» corta por día, por pausa o a mano. Cada etapa tiene su color, su actividad y su tarjeta.',
+  'v17.looks.title': 'Un ambiente en un clic',
+  'v17.looks.text':
+    'Arriba en Luz, «Ambiente» ajusta a la vez el sol, las nubes, la nieve y los colores: Hora dorada, Mañana suave, Pleno mediodía, Invierno o Noche clara.',
+  'v17.harmony.title': 'Colores que combinan',
+  'v17.harmony.text':
+    'En Gráficos, «Armonía de colores» combina el track, el marcador, las etiquetas y los gráficos. Ocho armonías, que se deshacen en un paso.',
+  'v17.texts.title': 'Textos que entran en escena',
+  'v17.texts.text':
+    '«Animación de los textos» hace llegar títulos y tarjetas con fundido, deslizamiento o revelado. El estilo Cine llena el encuadre de un vídeo vertical.',
+  'v17.labels.title': 'Etiquetas estables',
+  'v17.labels.text': 'Las etiquetas aparecen y desaparecen con un fundido y conservan su sitio. Tienen tres tamaños según la importancia del lugar.',
+  'v17.scene.title': 'Un relieve más vivo',
+  'v17.scene.text': 'La nieve es blanca y muestra las pendientes, los pueblos se iluminan al anochecer y el track lleva un borde que lo separa del suelo.',
   'v16.extract.title': 'Exportar un extracto',
   'v16.extract.text':
     'Marque una zona de reproducción en la línea de tiempo con I y O, o desde el menú «⋯». La exportación ofrece entonces «Zona de reproducción» y solo genera ese tramo.',

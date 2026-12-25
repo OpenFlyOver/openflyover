@@ -56,7 +56,7 @@ Settings › Actions › General › « Allow GitHub Actions to create and appro
 
 - After *Run workflow* or a tag: *Actions* › the workflow run › at the bottom, *Artifacts* (one zip file per
   installer, kept 90 days).
-- After a tag, in addition: *Releases*, the release `OpenFlyover v1.0.0` with all the installers, **published
+- After a tag, in addition: *Releases*, the release `OpenFlyover v1.0.0` with all the installers and, as its notes, the section of the version in `CHANGELOG.md`, **published
   automatically** when the three builds have ended, if it holds the Windows and the Linux installers (public on a public
   repository). Until then it is a draft that only the repository owner can see. If Windows or Linux fails, it stays a
   draft: re-run the failed job (*Re-run failed jobs*), which publishes it at the end, or publish it by hand (*Edit* ›
