@@ -138,6 +138,8 @@ interface FrameProps extends Omit<DialogProps, 'onClose'> {
   tool: ToolId
   /** the points after the tool: `track.segments` itself when it does nothing */
   next: Track['segments']
+  /** the tracks the tool makes of this one, each drawn in its colour */
+  stages?: readonly Track[]
   marks?: readonly PointRange[]
   handles?: { range: PointRange; onChange(range: PointRange): void }
   /** what the dialog says under the controls (the count of spikes, the pauses found…) */
@@ -145,7 +147,7 @@ interface FrameProps extends Omit<DialogProps, 'onClose'> {
 }
 
 /** What every tool shares: its preview (in the slot of the window), its help, the controls, the figures before → after and « Appliquer ». */
-function ToolFrame({ track, tool, next, marks, handles, anchors, refused, onApplied, onApply, children }: FrameProps) {
+function ToolFrame({ track, tool, next, stages, marks, handles, anchors, refused, onApplied, onApply, children }: FrameProps) {
   const t = useT()
   const slot = use(PreviewSlot)
   const changed = next !== track.segments
@@ -168,7 +170,7 @@ function ToolFrame({ track, tool, next, marks, handles, anchors, refused, onAppl
   }
   return (
     <>
-      {slot && createPortal(<TrackPreview track={track} next={next} marks={marks} handles={handles} />, slot)}
+      {slot && createPortal(<TrackPreview track={track} next={next} stages={stages} marks={marks} handles={handles} />, slot)}
       <div className="flex flex-col gap-3" data-testid="track-tool-dialog" data-tool={tool}>
         <p className="type-hint">{TOOL_HINTS[tool]}</p>
         {children}
@@ -536,6 +538,7 @@ function SplitDialog({ track, onApplied, onClose }: DialogProps) {
       track={track}
       tool="split"
       next={next}
+      stages={stages}
       marks={marks}
       handles={mode === 'hand' ? { range: { from: at, to: at }, onChange: ({ from, to }) => setAt(from === at ? to : from) } : undefined}
       onApplied={onApplied}

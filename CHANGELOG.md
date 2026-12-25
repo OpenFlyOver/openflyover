@@ -6,8 +6,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 ## Unreleased
 
 - **Split a long track into stages**: « Découper en étapes », in « Outils de la trace… », cuts a track at each day, at the
-  long pauses or by hand, and the film flies the stages « À la suite ». Each has its colour and, in the list of tracks,
-  its activity, which gives the figure of the marker (swim, bike, run).
+  long pauses or by hand, and the film flies the stages « À la suite ». The top view shows each stage in its colour
+  before « Appliquer ». Each has, in the list of tracks, its activity, which gives the figure of the marker (swim, bike, run).
 - **A shorter list of tracks**: with several tracks, « Corriger les chiffres » and « Outils de la trace… » are folded under
   « Chiffres et outils » in each card. The name, the figures, the colour and the activity stay in view.
 - **« Réessayer » in the status bar**: when the weather or another layer could not be loaded, the bar says so more quietly
