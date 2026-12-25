@@ -254,8 +254,9 @@ it, know at what time you will pass each point, where the sun will be and what t
   `hiddenIds` = Jamais, `pinnedIds` = Toujours, neither = Auto (a landmark has one mode: `withMode` removes it from the other
   list; `withLandmarkDefaults` drops from `pinnedIds` an id that an old project also hid, hidden wins). **Toujours**: the
   landmark is exempt from the cap and from the name deduplication (it wins over an unpinned duplicate), counts in the cap, the others
-  share what is left; a pinned id absent from the Overpass answer is ignored; its 3D label gets `PINNED_LABEL_BOOST` (+100) so
-  it wins every overlap over the other landmarks, the waypoints and the kilometres (ranked among the pinned ones by the arrows).
+  share what is left; a pinned id absent from the Overpass answer is ignored; its 3D label is `always`
+  (`LandmarkLabel.always`): in range and on screen it is drawn, the relief does not hide it, and it is placed before every label
+  that is not « Toujours » (two « Toujours » that overlap: the priority decides, ranked by the arrows).
   The summary line reads « 14 affichés · 3 toujours · 2 jamais » (Toujours counted among the shown ones); « Tout remettre en auto »
   empties `hiddenIds` and `pinnedIds` (one undo step); « Tout masquer » sets every shown label to Jamais.
   « Garder les « Toujours » » (`withPinnedOnly`, one undo step with the stops of the shown ones) dismisses every landmark of
@@ -266,9 +267,15 @@ it, know at what time you will pass each point, where the sun will be and what t
   the row's own stop (`placeStop`: the stop whose `source.ref` is the landmark, else a stop placed by hand within 1 m)
   (`withoutPlaceItems`). Generated stops follow `splitHidden`; a hidden point of interest gets no label. Deleting a point of interest drops its id
   (ids are reused).
-- **Overlaps on screen** (`updateLabelSet`, `resolveOverlaps`): the label with the higher priority is drawn, the other is not; a
-  label too transparent to read (`FAINT_OPACITY` 0.35: far away or half hidden by the relief) is visited after all the others, so a ghost
-  never takes the place of a clear label.
+- **Overlaps on screen** (`updateLabelSet`, `resolveOverlaps`): a free place goes to the label with the higher priority; while
+  the film runs, a label on screen keeps its place over one that asks to come in. A
+  label under `LABEL_DRAWN_OPACITY` (0.5: too far, or a record not reached yet) is not drawn and asks for no place.
+- **Stability in time** (`labelModel.ts`, "Stability in time"): while the film runs, each label keeps a `LabelPresence` (on
+  screen or not, since when, how far its fade is) from one frame to the next. It fades over `LABEL_FADE_S` (0.35 s of film).
+  Once in, it is placed before the other labels on screen for `LABEL_HOLD_S` (2 s); once out, it stays out for `LABEL_REST_S` (1 s). A
+  label on screen leaves only when its line of sight is a margin under the relief (`sightClear`: 0.4 % of the distance, 5 m at
+  least; it comes back as soon as the relief lets it be seen) and a newcomer needs `LABEL_ENTER_GAP_PX` of free space, inside the frame (`entersFrame`). The clock is the film time (`labelStepS`), so the video
+  export gives what the preview showed. A pause, a seek and a still image keep no memory: the view alone decides, as before.
 - **« Arrêt »**: `addStop` (landmark: label = name, source `{ kind: 'landmark', ref }`; point of interest: name, nearest
   point of the track); duration with `updateStop`; through `editFilm({ stops: true })`, so the first edit writes the
   generated stops out.
@@ -368,8 +375,12 @@ it, know at what time you will pass each point, where the sun will be and what t
   (`settings.landmarks`, default summits + passes + huts + lakes + places (cities, villages, hamlets) within 1.5 km;
   `settings.landmarks.places { city, village, hamlet }` filters the places, « Villes » = city + town), elevation from `ele`
   (free formats), priority in [0, 50) below waypoints and climbs (pass crossed > high and nearby summit > neighboring pass > hut >
-  lake > waterfall / viewpoint / glacier > place). A place mapped as an area is measured to its bounding box (0 when crossed);
-  places rank by `population` when tagged (3·log10 − 6, in [0, 10]), else city 9 > town 6 > village 3 > hamlet 0.
+  waterfall / viewpoint / glacier > lake and place, both by size). A place or a lake mapped as an area is measured to its bounding
+  box (0 when crossed); places rank by `population` when tagged (3·log10 − 6, in [0, 10]), else city 9 > town 6 > village 3 >
+  hamlet 0. A lake ranks by the diagonal of its box (`lakeRank`, in [0, 12]: 100 m → 0, 1 km → 8, 3 km → 12): a pond ranks
+  with a hamlet, a lake of 400 m above a village, a lake of 3 km above a city. Until 1.6 every named water body ranked
+  above every place, so a film in the plains named its ponds and not its villages. An answer cached without the boxes is
+  asked again once (`fetchTrackFeatures`).
   Deduplication by name within 1 km or inside the other's box, cap of the density's count (15 by default, « Peu », see "Density") with `PLACE_SHARE` (25 %) of them kept for
   places when there are enough (also for the 3D labels), label "Nom · 1 653 m" for summits and passes.
 - **State** (`src/osm/store.ts`): `useLandmarkStore` driven by `syncLandmarks` from `LandmarkPanel`; the landmarks of all

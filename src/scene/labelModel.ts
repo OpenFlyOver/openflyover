@@ -40,6 +40,8 @@ export interface LandmarkLabel {
   icon?: PoiIcon
   /** distance along the film track (metres) where the marker reaches it: hidden before (`revealFade`), a record of the outing */
   revealAtM?: number
+  /** « Toujours »: on screen whenever its anchor is in range, in front of the relief and of every label that is not « Toujours » */
+  always?: boolean
   /** the 'sommet' stop a distant summit is named for: shown during the look around of this stop alone (osm/skyline.ts) */
   skylineOf?: string
 }
@@ -430,25 +432,137 @@ export interface ScreenRect {
   bottom: number
 }
 
-/** Below this opacity (far away or half hidden by the relief) a label is a ghost: it does not take the place of a clearer one. */
-export const FAINT_OPACITY = 0.35
+/** A label up for a place on screen (`resolveOverlaps`). */
+export interface OverlapCandidate {
+  rect: ScreenRect
+  priority: number
+  /** already on screen: placed before every newcomer, whatever its priority, and needs no free gap around it */
+  on?: boolean
+  /** came in a moment ago (`isHeld`): placed before the other labels on screen, the time to read it */
+  held?: boolean
+  /** « Toujours » (`LandmarkLabel.always`): placed before every label that is not */
+  always?: boolean
+}
 
 /**
- * Greedy de-cluttering: visit the candidates by decreasing priority (stable for ties), the faint ones (`faint`: too
- * transparent to read) after all the others, and keep each one whose rectangle does not intersect an already kept one.
+ * Greedy de-cluttering: visit the candidates in order and keep each one whose rectangle does not intersect an already
+ * kept one. The order: the « Toujours » ones, then the ones on screen (the held ones first), then the newcomers; inside
+ * each group by decreasing priority, then the order given. A label on screen is thus never pushed out by one that asks
+ * to come in: the priority decides who takes a free place, not who keeps it.
+ * One that is not on screen yet needs `enterGapPx` of free space around it: two labels that touch do not take turns.
  * Returns one flag per candidate.
  */
-export function resolveOverlaps(candidates: readonly { rect: ScreenRect; priority: number; faint?: boolean }[]): boolean[] {
+export function resolveOverlaps(candidates: readonly OverlapCandidate[], enterGapPx = 0): boolean[] {
   const order = candidates
     .map((_, i) => i)
-    .sort((a, b) => Number(candidates[a].faint ?? false) - Number(candidates[b].faint ?? false) || candidates[b].priority - candidates[a].priority || a - b)
+    .sort(
+      (a, b) =>
+        Number(candidates[b].always ?? false) - Number(candidates[a].always ?? false) ||
+        Number(candidates[b].on ?? false) - Number(candidates[a].on ?? false) ||
+        Number(candidates[b].held ?? false) - Number(candidates[a].held ?? false) ||
+        candidates[b].priority - candidates[a].priority ||
+        a - b,
+    )
   const kept: ScreenRect[] = []
   const visible = new Array<boolean>(candidates.length).fill(false)
   for (const i of order) {
     const r = candidates[i].rect
-    if (kept.some((k) => r.left < k.right && r.right > k.left && r.top < k.bottom && r.bottom > k.top)) continue
+    const gap = candidates[i].on ? 0 : enterGapPx
+    if (kept.some((k) => r.left - gap < k.right && r.right + gap > k.left && r.top - gap < k.bottom && r.bottom + gap > k.top)) continue
     kept.push(r)
     visible[i] = true
   }
   return visible
+}
+
+// ---------------------------------------------------------------------------
+// Stability in time
+// ---------------------------------------------------------------------------
+//
+// While the film runs, a label comes in or goes out once, and slowly. Every duration is in film seconds, so a video
+// export shows what the preview showed:
+//  - a label fades in and out over LABEL_FADE_S instead of popping;
+//  - one that has just come in keeps its place over its neighbours for LABEL_HOLD_S (the time to read it), and one that
+//    has just gone out stays out for LABEL_REST_S (it never blinks);
+//  - a label on screen keeps its place: a newcomer takes free space only, with a gap from its neighbours
+//    (`resolveOverlaps`, LABEL_ENTER_GAP_PX), and comes in inside the frame, not as it leaves it (`entersFrame`);
+//  - the relief needs a margin to hide a label on screen (`sightClear`).
+// Without a step of the film (pause, seek, still image) nothing is remembered: the view alone decides (`labelStepS`).
+
+/** Film seconds a label takes to fade in or out. */
+export const LABEL_FADE_S = 0.35
+/** Film seconds a label that has just come in keeps its place over its neighbours, whatever their priority. */
+export const LABEL_HOLD_S = 2
+/** Film seconds a label that has just gone out stays out. */
+export const LABEL_REST_S = 1
+/** A longer step of the film than this (a seek, a jump of the playhead) is not a step: the labels are set at once. */
+export const LABEL_MAX_STEP_S = 0.5
+/** Free space (CSS pixels, before the size of the labels) a label needs around it to come in. */
+export const LABEL_ENTER_GAP_PX = 6
+/** A newcomer comes in this far from the centre of the frame at most (1 = its edge); one on screen stays until `LABEL_LEAVE_FRAME`. */
+export const LABEL_ENTER_FRAME = 0.9
+/** Past this, the anchor of a label is too far outside the frame for any of its text to show. */
+export const LABEL_LEAVE_FRAME = 1.2
+/** Under this opacity (far away, or a record not reached yet) a label is not drawn: the `alphaTest` of its material. */
+export const LABEL_DRAWN_OPACITY = 0.5
+/** Margin of a line of sight: this share of the distance to the label, `SIGHT_MARGIN_MIN_M` at least. */
+export const SIGHT_MARGIN_RATIO = 0.004
+export const SIGHT_MARGIN_MIN_M = 5
+
+/** What is remembered of a label from one frame of the film to the next. */
+export interface LabelPresence {
+  /** it has a place on screen (it may still be fading in) */
+  on: boolean
+  /** film seconds since `on` last changed, Infinity when nothing is remembered */
+  sinceS: number
+  /** 0 (gone) to 1 (whole): the fade */
+  shown: number
+}
+
+export const newLabelPresence = (): LabelPresence => ({ on: false, sinceS: Infinity, shown: 0 })
+
+/**
+ * Film seconds from the last frame (`lastS`) to this one (`nowS`), null when the labels must be set at once with no
+ * memory: no film time, a jump, or the same instant drawn again. The one exception is a video export, which draws a
+ * frame several times while its tiles load: 0 then, and the labels stay as the first drawing set them.
+ */
+export function labelStepS(lastS: number | null, nowS: number | null, exportingVideo: boolean): number | null {
+  if (lastS === null || nowS === null) return null
+  const stepS = nowS - lastS
+  if (stepS > 0 && stepS <= LABEL_MAX_STEP_S) return stepS
+  return stepS === 0 && exportingVideo ? 0 : null
+}
+
+/** Moves `presence` by `stepS` film seconds towards `wanted`; null sets it at once and forgets its history. */
+export function stepPresence(presence: LabelPresence, wanted: boolean, stepS: number | null): void {
+  if (stepS === null) {
+    presence.on = wanted
+    presence.sinceS = Infinity
+    presence.shown = wanted ? 1 : 0
+    return
+  }
+  if (wanted !== presence.on) {
+    presence.on = wanted
+    presence.sinceS = 0
+  } else presence.sinceS += stepS
+  presence.shown = Math.min(1, Math.max(0, presence.shown + (presence.on ? stepS : -stepS) / LABEL_FADE_S))
+}
+
+/** Whether a label that is not on screen may come in at `x`, `y` (frame coordinates, -1 to 1): near an edge it would leave at once. */
+export const entersFrame = (x: number, y: number): boolean => Math.abs(x) <= LABEL_ENTER_FRAME && Math.abs(y) <= LABEL_ENTER_FRAME
+
+/** Just come in: it keeps its place over its neighbours. */
+export const isHeld = (presence: LabelPresence): boolean => presence.on && presence.sinceS < LABEL_HOLD_S
+/** Just gone out: it does not come back yet. */
+export const isResting = (presence: LabelPresence): boolean => !presence.on && presence.sinceS < LABEL_REST_S
+
+/**
+ * Whether the relief lets a label `distanceM` away be seen, from the clearance of its line of sight (metres, unknown
+ * terrain hides nothing). `wasOn` is what the last frame showed: a label on screen stays until its line of sight is a
+ * margin under the relief. A hidden one comes in as soon as the relief lets it be seen: a margin there too kept the
+ * labels of flat ground hidden for most of a film. Undefined (no memory): above the relief or not.
+ */
+export function sightClear(clearanceM: number, distanceM: number, wasOn?: boolean): boolean {
+  const marginM = wasOn ? Math.max(SIGHT_MARGIN_MIN_M, distanceM * SIGHT_MARGIN_RATIO) : 0
+  return !(clearanceM < -marginM)
 }

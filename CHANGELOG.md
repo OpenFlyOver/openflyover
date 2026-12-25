@@ -8,6 +8,18 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **Split a long track into stages**: « Découper en étapes », in « Outils de la trace… », cuts a track at each day, at the
   long pauses or by hand, and the film flies the stages « À la suite ». Each has its colour and, in the list of tracks,
   its activity, which gives the figure of the marker (swim, bike, run).
+- **Labels no longer blink while the film runs**: a label fades in and out in a third of a second, stays at least two
+  seconds once shown, and waits a second before it comes back. A ridge that grazes its line of sight or a neighbour
+  that touches it no longer makes it come and go. A label too far to be drawn no longer takes the place of a visible one.
+- **Villages come before ponds**: a lake now ranks by its size, as a place does by its population. A pond ranks with a
+  hamlet, a mountain lake of 400 m stays above the villages, a lake of 3 km stays above a city. Every named water body
+  ranked above every place: a film in the plains named « Mare » and « Ballastière 1 », not the villages it crossed.
+  A large lake beside the track is kept even when its middle is far.
+- **A landmark set to « Toujours » keeps its label on screen**: the relief no longer hides it, and it comes before
+  every label that is not « Toujours ». It still fades with the distance (« Portée »).
+- **« Nouveautés » lists the versions 1.5 and 1.6**, in the five languages: the window still ended at 1.2.
+- **The map of « Limites » shows where the film has relief**: the rest of the map is dimmed. A boundary is only kept
+  there, and it looked broken where it left that zone.
 
 ## 1.6.0 (December 2026)
 
@@ -61,9 +73,6 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   « Aucun ».
 - **« Rechercher un réglage » finds more**: the language, the mode of the interface, the versions, the presets, « Film
   automatique », « Plusieurs traces » and the settings of the export panel, which it opens.
-- **« Nouveautés » lists the versions 1.5 and 1.6**, in the five languages: the window still ended at 1.2.
-- **The map of « Limites » shows where the film has relief**: the rest of the map is dimmed. A boundary is only kept
-  there, and it looked broken where it left that zone.
 
 ## 1.5.0 (December 2026)
 

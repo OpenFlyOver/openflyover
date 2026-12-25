@@ -64,7 +64,7 @@ export default {
   'mode.always': 'Toujours',
   'mode.never': 'Jamais',
   modeAria: '« {name} » : {mode}. Changer',
-  modeTip: 'Auto : selon la densité · Toujours : gardé et prioritaire · Jamais : masqué',
+  modeTip: 'Auto : selon la densité · Toujours : étiquette toujours affichée · Jamais : masqué',
   'status.off': 'Repères désactivés : aucune demande envoyée.',
   'status.loading': 'Recherche des repères…',
   'status.none': 'Aucun repère de ces types près de la trace.',

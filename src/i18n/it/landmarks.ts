@@ -66,7 +66,7 @@ const messages: Messages['landmarks'] = {
   'mode.always': 'Sempre',
   'mode.never': 'Mai',
   modeAria: '«{name}»: {mode}. Cambia',
-  modeTip: 'Auto: secondo la densità · Sempre: mantenuto e prioritario · Mai: nascosto',
+  modeTip: 'Auto: secondo la densità · Sempre: etichetta sempre visibile · Mai: nascosto',
   'status.off': 'Riferimenti disattivati: nessuna richiesta inviata.',
   'status.loading': 'Ricerca dei riferimenti…',
   'status.none': 'Nessun riferimento di questi tipi vicino alla traccia.',
