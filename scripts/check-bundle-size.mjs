@@ -11,8 +11,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-/** kB, gzipped (1 kB = 1000 bytes): about 604 measured, French and the stylesheet included (the other languages load on demand). */
-const FIRST_SCREEN_GZIP_KB = 605
+/**
+ * kB, gzipped (1 kB = 1000 bytes): about 605 measured, French and the stylesheet included (the other languages load on
+ * demand). Raised from 605 to 615 with the looks, the harmonies, the text animation and the night lights of 1.7: their
+ * controls and French texts are in the first screen.
+ */
+const FIRST_SCREEN_GZIP_KB = 615
 
 const dist = resolve(process.argv[2] ?? 'dist')
 const html = readFileSync(resolve(dist, 'index.html'), 'utf8')

@@ -147,8 +147,8 @@ broke the rule when it came are listed there with their reason, each allowed onl
 ## Loading (bundle splitting)
 
 The first screen (shell, panels, welcome card) loads the app, React and the HeroUI / React Aria primitives, without three.js:
-1.9 MB, about 604 kB gzip over 22 files, stylesheet included (the app 441 kB, `primitives` 291 kB, React 219 kB,
-French and the i18n code 177 kB, the React Aria code they share in chunks of their own). The CI fails above a budget of 605 kB
+1.9 MB, about 605 kB gzip over 21 files, stylesheet included (the app 441 kB, `primitives` 291 kB, React 219 kB,
+French and the i18n code 177 kB, the React Aria code they share in chunks of their own). The CI fails above a budget of 615 kB
 gzip (`scripts/check-bundle-size.mjs`, after the build): raise it on purpose, with the reason, in the pull request that needs it
 (new texts in the French catalogue, new first-screen features, dependency updates). The « Nouveautés » are in the
 French catalogue, about 13 kB gzip; a chunk of their own for the older ones would give that room back.
