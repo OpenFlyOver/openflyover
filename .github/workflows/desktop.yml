@@ -1,5 +1,6 @@
 # Desktop installers (Tauri) for Windows, macOS and Linux.
-# Manual run: installers as workflow artifacts. Tag v*: the same, plus a GitHub Release published once Windows and Linux
+# Manual run: installers as workflow artifacts. Tag v*: the same, plus a GitHub Release (its notes: the section of the
+# version in CHANGELOG.md) published once Windows and Linux
 # are built (created as a draft first, so the jobs upload to one release and it never shows half empty); macOS does not
 # hold it back.
 # Signing is optional: without the secrets (see docs/installers.md) the installers are built unsigned.
@@ -9,7 +10,7 @@ name: Desktop installers
 
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -25,13 +26,24 @@ jobs:
     outputs:
       id: ${{ steps.create.outputs.id }}
     steps:
+      - uses: actions/checkout@v7
       - id: create
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # the notes of the release: the section of this version in CHANGELOG.md (from its « ## X.Y.Z » heading to the
+          # next one), then where to find the installers' instructions; the link alone when the section is missing.
+          # The changelog is wrapped and a release shows each line break: a continuation line joins the one above.
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="$version" '
+            /^## / { on = index($0, "## " v " ") == 1 || $0 == "## " v; next }
+            !on || (!started && /^$/) { next }
+            /^  [^ ]/ { sub(/^  /, " "); printf "%s", $0; next }
+            { if (started) printf "\n"; printf "%s", $0; started = 1 }
+            END { if (started) printf "\n" }' CHANGELOG.md > notes.md
+          { [ -s notes.md ] && echo; echo "Desktop installers: see [docs/installers.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/installers.md) to install them. Every version: [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md)."; } >> notes.md
           id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$GITHUB_REF_NAME" \
-            -f name="OpenFlyover $GITHUB_REF_NAME" -f body="Desktop installers: see docs/installers.md to install them. Changes: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md" \
-            -F draft=true --jq .id)
+            -f name="OpenFlyover $GITHUB_REF_NAME" -F body=@notes.md -F draft=true --jq .id)
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
   build:
@@ -43,13 +55,13 @@ jobs:
       matrix:
         include:
           - platform: windows-latest # .exe (NSIS) and .msi
-            args: ''
+            args: ""
           # macos-15-intel: the Apple Silicon labels (macos-latest, macos-26, macos-15) get no runner for this repository;
           # the universal build compiles both architectures on either
           - platform: macos-15-intel # one .dmg for Apple Silicon and Intel
-            args: '--target universal-apple-darwin'
+            args: "--target universal-apple-darwin"
           - platform: ubuntu-22.04 # oldest Ubuntu with webkit2gtk-4.1
-            args: '--bundles appimage,deb'
+            args: "--bundles appimage,deb"
 
     runs-on: ${{ matrix.platform }}
     timeout-minutes: 60
@@ -80,7 +92,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: './src-tauri -> target'
+          workspaces: "./src-tauri -> target"
 
       - run: npm ci
 
