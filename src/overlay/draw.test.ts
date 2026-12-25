@@ -6,17 +6,23 @@ import { trackLegend } from '../flyover/trackColor'
 import { OPEN_METEO_SHORT, overlayFrameAt, prepareOverlayTrack, recordedAtProgress } from './data'
 import { drawOverlay } from './compose'
 import {
+  HIDDEN,
   SAFE_MARGIN,
+  SHOWN,
+  TEXT_IN_S,
+  TEXT_OUT_S,
   cardOpacityAt,
   cardStats,
   counterText,
   drawValueTag,
+  endCardMotion,
   endCardOpacity,
   endCardOpacityOf,
   creditLines,
   creditsRollProgress,
   formatLongDate,
   filmTextMaxWidths,
+  filmTextMotion,
   filmTextOpacity,
   formatElapsed,
   kenBurnsCrop,
@@ -28,6 +34,8 @@ import {
   overlayTimedState,
   mediaCoversFrame,
   progressTime,
+  textMotion,
+  titleCardMotion,
   titleCardOpacity,
   titleCardOpacityOf,
   BACKING_OUTSET_X,
@@ -37,7 +45,7 @@ import {
 } from './draw'
 import { OVERLAY_THEMES } from './themes'
 import type { OverlayStyleId } from './settings'
-import type { DayCard, OverlayContext2D, OverlayExtras, StageCard } from './draw'
+import type { DayCard, OverlayContext2D, OverlayExtras, OverlayTime, StageCard } from './draw'
 import { MEDIA_DEFAULTS, STAGE_CARD_FIELDS } from '../film/model'
 import type { FilmMedia, FilmText } from '../film/model'
 import {
@@ -49,6 +57,7 @@ import {
   OVERLAY_ANCHORS,
   OVERLAY_STYLES,
   STYLE_LAYOUTS,
+  TEXT_ANIMATIONS,
   TEXT_BACKINGS,
   inStyleSlot,
   withStyleLayout,
@@ -61,7 +70,7 @@ import { phoneInterfaceFor } from '../ui/safeZoneLayout'
 
 /** The overlay of a new film with its opening title and closing card switched on (they are off by default). */
 const TITLED = { ...DEFAULT_OVERLAY, title: { ...DEFAULT_OVERLAY.title, enabled: true }, end: { ...DEFAULT_OVERLAY.end, enabled: true } }
-import type { OverlaySettings } from './settings'
+import type { OverlaySettings, TextAnimation } from './settings'
 import { OVERLAY_FONT_FAMILIES } from './themes'
 import { openMeteoAttribution } from '../weather/openMeteo'
 import { WEATHER_VARIABLES } from '../weather/series'
@@ -1226,6 +1235,75 @@ describe('leaderboard', () => {
   })
 })
 
+describe('entrance and exit of the texts', () => {
+  const item = { startS: 10, durationS: 4 }
+  const ANIMATED = ['aucune', 'fondu-glissement', 'revelation'] as const
+
+  it('goes from hidden to in place, never back', () => {
+    for (const animation of ANIMATED) {
+      expect(textMotion(animation, 1)).toEqual(SHOWN)
+      const steps = Array.from({ length: 21 }, (_, i) => textMotion(animation, i / 20))
+      const cover = steps.map((m) => m.opacity * m.reveal)
+      expect(cover).toEqual([...cover].sort((a, b) => a - b))
+      expect(steps.map((m) => m.offsetY)).toEqual(steps.map((m) => m.offsetY).sort((a, b) => b - a))
+    }
+    expect(textMotion('fondu-glissement', 0)).toEqual({ opacity: 0, offsetY: 1, reveal: 1 })
+    expect(textMotion('revelation', 0)).toEqual(HIDDEN)
+    expect(textMotion('aucune', 0)).toEqual(SHOWN)
+  })
+
+  it('comes in over half a second, goes out faster, at most a third of its time each', () => {
+    const at = (timeS: number, durationS = 4) => filmTextMotion({ startS: 10, durationS }, timeS, 'fondu-glissement')
+    expect(at(10.4).offsetY).toBeGreaterThan(0)
+    expect(at(10 + TEXT_IN_S)).toEqual(SHOWN)
+    expect(at(14 - TEXT_OUT_S - 0.01)).toEqual(SHOWN)
+    expect(at(13.9).opacity).toBeLessThan(1)
+    expect(at(9.99)).toEqual(HIDDEN)
+    expect(at(14)).toEqual(HIDDEN)
+    // 0.6 s on screen: 0.2 s in, 0.2 s whole, 0.2 s out
+    expect(at(10.21, 0.6).opacity).toBe(1)
+    expect(at(10.39, 0.6).opacity).toBe(1)
+  })
+
+  it('« Fondu » is the fade of the films made before the choice, for every kind of text', () => {
+    const film = (timeS: number): OverlayTime => ({ timeS, openingS: 6, flightS: 60, totalS: 72 })
+    const title = { end: 0.1 }
+    const end = { start: 0.9, window: { startS: 55, endS: 70 } }
+    for (let timeS = 0; timeS <= 72; timeS += 0.1) {
+      expect(filmTextMotion(item, timeS, 'fondu')).toEqual({ ...SHOWN, opacity: filmTextOpacity(item, timeS) })
+      expect(titleCardMotion(film(timeS), title, 'fondu')).toEqual({ ...SHOWN, opacity: titleCardOpacityOf(film(timeS), title) })
+      expect(endCardMotion(film(timeS), end, 'fondu')).toEqual({ ...SHOWN, opacity: endCardOpacityOf(film(timeS), end) })
+    }
+  })
+
+  it('a text follows the film unless it has its own; a closing card that ends the film stays', () => {
+    expect(filmTextMotion({ ...item, animation: 'aucune' }, 10.1, 'fondu-glissement')).toEqual(SHOWN)
+    const time = { timeS: 71.99, openingS: 6, flightS: 60, totalS: 72 }
+    expect(endCardMotion(time, { start: 0.9 }, 'fondu-glissement')).toEqual(SHOWN)
+    expect(endCardMotion(time, { start: 0.9, window: { startS: 60, endS: 72 } }, 'revelation')).toEqual(SHOWN)
+  })
+
+  it('is drawn: shifted down while it slides, clipped while it is uncovered, untouched once in place', () => {
+    const at = (textAnimation: TextAnimation, timeS: number) => {
+      const { ctx, texts, calls } = fakeContext()
+      const settings = { ...DEFAULT_OVERLAY, textAnimation }
+      drawOverlay(ctx, overlayFrameAt(track, 0.5), settings, SIZE, {}, { time: { ...progressTime(0.5), timeS }, texts: [FILM_TEXT] })
+      return { alpha: texts[0].alpha, moved: calls.filter((call) => call.startsWith('translate')).length, cut: calls.includes('rect(4)') }
+    }
+    expect(at('fondu-glissement', 0.2)).toMatchObject({ moved: 1, cut: false })
+    expect(at('fondu-glissement', 0.2).alpha).toBeLessThan(1)
+    expect(at('revelation', 0.2)).toEqual({ alpha: 1, moved: 0, cut: true })
+    for (const animation of TEXT_ANIMATIONS) expect(at(animation, 2)).toEqual({ alpha: 1, moved: 0, cut: false })
+  })
+
+  it('moves on every frame of an export: two frames of an entrance are never taken for the same', () => {
+    const state = (textAnimation: TextAnimation, timeS: number) =>
+      overlayTimedState({ ...DEFAULT_OVERLAY, textAnimation }, [FILM_TEXT], { ...progressTime(0), timeS, totalS: 60 })
+    for (const animation of ['fondu', 'fondu-glissement', 'revelation'] as const) expect(state(animation, 0.2)).not.toEqual(state(animation, 0.22))
+    expect(state('fondu-glissement', 2)).toEqual(state('fondu-glissement', 2.5))
+  })
+})
+
 describe('timeline texts', () => {
   const texts: FilmText[] = [
     { ...FILM_TEXT, startS: 0.4, durationS: 0.4, subtitle: 'Frontière' },
@@ -2268,12 +2346,12 @@ describe('cards placed on the timeline', () => {
 
   it('the live widgets wait behind a card that opens the film: covered from the first frame, not only once it has faded in', () => {
     expect(titleCardOpacityOf(at(0), { end: 0.1 })).toBe(0)
-    expect(titleCoverOf(at(0), { end: 0.1 })).toBe(1)
-    expect(titleCoverOf(at(0.2), { end: 0.1, window: { startS: 2, endS: 12 } })).toBe(1)
-    expect(titleCoverOf(at(8), { end: 0.1 })).toBe(titleCardOpacityOf(at(8), { end: 0.1 }))
-    expect(titleCoverOf(at(20), { end: 0.1 })).toBe(0)
+    expect(titleCoverOf(at(0), { end: 0.1 }, 'fondu')).toBe(1)
+    expect(titleCoverOf(at(0.2), { end: 0.1, window: { startS: 2, endS: 12 } }, 'fondu')).toBe(1)
+    expect(titleCoverOf(at(8), { end: 0.1 }, 'fondu')).toBe(titleCardOpacityOf(at(8), { end: 0.1 }))
+    expect(titleCoverOf(at(20), { end: 0.1 }, 'fondu')).toBe(0)
     // a card placed later in the film leaves the widgets on before it
-    expect(titleCoverOf(at(9.9), { end: 0.1, window: { startS: 10, endS: 20 } })).toBe(0)
+    expect(titleCoverOf(at(9.9), { end: 0.1, window: { startS: 10, endS: 20 } }, 'fondu')).toBe(0)
   })
 
   it('closing card: from its start to the end of its window; to the last frame it stays whole', () => {

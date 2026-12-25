@@ -25,6 +25,8 @@ import {
   LABEL_KINDS,
   LOGOS_MAX,
   LABEL_KIND_LABELS,
+  TEXT_ANIMATIONS,
+  TEXT_ANIMATION_LABELS,
   TEXT_BACKINGS,
   TEXT_BACKING_LABELS,
   cinemaEdgesOf,
@@ -54,6 +56,7 @@ import type {
   OverlayStyleId,
   PlacedWidget,
   StyledWidget,
+  TextAnimation,
   WidgetOffset,
 } from '../overlay/settings'
 import { showToast } from './toast'
@@ -119,7 +122,7 @@ const COUNTER_LABELS: Record<CounterId, string> = {
   },
 }
 
-type WidgetKey = Exclude<keyof OverlaySettings, 'enabled' | 'style' | 'overrides' | 'cinemaEdges' | 'logos'>
+type WidgetKey = Exclude<keyof OverlaySettings, 'enabled' | 'style' | 'overrides' | 'cinemaEdges' | 'textAnimation' | 'logos'>
 
 const percent = formatPercent
 
@@ -468,8 +471,37 @@ function FontField({
   )
 }
 
+/** « Animation des textes »: the one of the whole film, or the `own` one of a text of the timeline, which follows the film's until chosen. */
+export function TextAnimationField({ own }: { own?: { value: TextAnimation | undefined; onChange(v: TextAnimation | undefined): void } }) {
+  const t = useT()
+  const id = useId()
+  const overlay = useAppStore((s) => s.settings.overlay)
+  const setSetting = useAppStore((s) => s.setSetting)
+  const options = TEXT_ANIMATIONS.map((value) => ({ value, label: TEXT_ANIMATION_LABELS[value] }))
+  return (
+    <div className="field">
+      <label className="type-label" htmlFor={id}>
+        {own ? t('overlay.textAnimation.own') : t('overlay.textAnimation.label')}
+      </label>
+      {own ? (
+        <Select
+          id={id}
+          value={own.value ?? ''}
+          options={[{ value: '', label: t('overlay.sameAsOverlay') }, ...options]}
+          onChange={(value) => own.onChange(value || undefined)}
+        />
+      ) : (
+        <>
+          <Select id={id} value={overlay.textAnimation} options={options} onChange={(textAnimation) => setSetting('overlay', { ...overlay, textAnimation })} />
+          <p className="type-hint">{t('overlay.textAnimation.hint')}</p>
+        </>
+      )}
+    </div>
+  )
+}
+
 /**
- * « Couleur et police » of one text of the timeline: the overlay's until changed (the picker shows the colour drawn),
+ * « Style du texte » of one text of the timeline: the overlay's until changed (the picker shows the colour drawn),
  * « Comme l'habillage » drops both.
  */
 export function FilmTextStyleFields({
@@ -752,6 +784,7 @@ export function OverlayPanel() {
             <p className="type-hint">{t('overlay.panel.cinemaEdgesHint')}</p>
           </fieldset>
         )}
+        <TextAnimationField />
         <ModeGate min="expert" paths={['overlay.overrides']}>
           <StyleOverrides overlay={overlay} accent={overlay.style !== 'neon'} onChange={(patch) => setSetting('overlay', withOverrides(overlay, patch))} />
         </ModeGate>

@@ -52,9 +52,10 @@ describe('frozen project files, one per format version', () => {
     }
   })
 
-  it('every version: the film keeps the look of its time, ungraded and without a halo on its line', () => {
+  it('every version: the film keeps the look of its time, ungraded, without a halo on its line, its texts fading', () => {
     for (const { version, text } of frozen) {
       const { settings } = parseProject(text)
+      expect(settings.overlay.textAnimation, `v${version}`).toBe('fondu')
       expect(settings.grading, `v${version}`).toEqual({
         preset: 'naturel',
         contrast: 0,
