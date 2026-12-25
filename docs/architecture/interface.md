@@ -238,8 +238,9 @@ pointer (`appearance.css`).
   `useWaterStatusStore` in `scene/waterStatus.ts`, `useForestStatusStore` in `scene/forestStatus.ts`,
   `useGlacierStatusStore` in `scene/glacierStatus.ts`) are summed up by `layerNotices` (`mapStatus.ts`, from `fetchChip`):
   one indicator "Chargement : Météo, Eau" for those loading (`queued` « en attente » counts as loading: the request
-  waits for the Overpass queue, `onStart` of `cachedOverpassQuery`), one yellow "Échec du chargement : Forêts" for those
-  in error (tip: their store messages); loaded and « nothing here » (`unavailable`, `none`) say nothing.
+  waits for the Overpass queue, `onStart` of `cachedOverpassQuery`), one "Échec du chargement : Forêts" for those
+  in error (the text of the bar, only its icon in yellow; tip: their store messages), followed by « Réessayer » (`retryNow`: a new
+  try of every failed layer now; disabled while a film renders; « 1 échec · Réessayer » on a phone upright); loaded and « nothing here » (`unavailable`, `none`) say nothing.
   **Failed fetches** do not stay failed: while a layer is in error and none is loading, `FetchChips` counts a new try
   (`useRetryStore.tries`, `state/retry.ts`) after `retryDelayMs` (10 s, 30 s, 60 s, then every 5 min; back to 10 s once
   nothing is failed), at once on the `online` event, never while a film renders. What loads a layer listens to the count

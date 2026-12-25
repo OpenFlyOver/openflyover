@@ -75,6 +75,16 @@ describe('StatusBar', () => {
     expect(bar()).toContain('Échec du chargement\u202f: Forêts')
   })
 
+  it('« Réessayer » asks the failed layers again at once', async () => {
+    await change(() => setForestStatus('error'), 0)
+    const before = useRetryStore.getState().tries
+    const retry = [...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Réessayer'))!
+    await change(() => retry.click(), 0)
+    expect(useRetryStore.getState().tries).toBe(before + 1)
+    await change(() => setForestStatus('ready'), 0)
+    expect(host.querySelector('button')).toBeNull()
+  })
+
   it('asks again for a failed layer after a growing wait, not while a try is on its way', async () => {
     const tries = () => useRetryStore.getState().tries
     const before = tries()
