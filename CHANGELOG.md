@@ -12,6 +12,10 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   « Chiffres et outils » in each card. The name, the figures, the colour and the activity stay in view.
 - **« Réessayer » in the status bar**: when the weather or another layer could not be loaded, the bar says so more quietly
   and a button asks for it again at once, on a computer as on a phone.
+  long pauses or by hand, and the film flies the stages « À la suite ». Each has its colour and, in the list of tracks,
+  its activity, which gives the figure of the marker (swim, bike, run).
+- **The labels have three sizes and a line to the ground**: a town, a large lake or a summit above 3,000 m is written larger, a
+  hamlet or a pond smaller, as on a paper map, and a thin line joins each name to its place. « Taille » still sizes them all.
 - **Labels no longer blink while the film runs**: a label fades in and out in a third of a second, stays at least two
   seconds once shown, and waits a second before it comes back. A ridge that grazes its line of sight or a neighbour
   that touches it no longer makes it come and go. A label too far to be drawn no longer takes the place of a visible one.
