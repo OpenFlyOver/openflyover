@@ -74,7 +74,7 @@ adding a setting needs no new version. The blocks, with their units:
 | `labels`, `landmarks`, `race` | 3D labels (`kmStep` in km, `rangeKm` in km from the camera), OpenStreetMap landmarks (`maxDistanceM` in metres), ghost race and stages |
 | `boundaries` | boundaries drawn on the relief, at most 8: `id` (OpenStreetMap `relation/…` or `way/…`, or `file/…`), `name`, `color`, `dash` (`tirets` or `plein`), `lines` (parts of `[lon, lat]` points, at most 1,000 points per boundary) |
 | `weather`, `weatherScene`, `clouds`, `water`, `snow`, `forest` | weather and its scene (strengths from 0 to 1), clouds, water, snow line, trees |
-| `overlay`, `video`, `poster` | the film's overlay and its widgets (free positions as a share of the safe area, sizes as a multiplier), `textAnimation` (`aucune`, `fondu`, `fondu-glissement` or `revelation`; a text of `film.texts` may have its own `animation`), `cinemaEdges` (`bars` or `fade`, the edges of the « Cinéma » style; absent = by the shape of the frame), the export (aspect, resolution, frame rate, quality), the poster |
+| `overlay`, `video`, `poster`, `loop` | the film's overlay and its widgets (free positions as a share of the safe area, sizes as a multiplier), `textAnimation` (`aucune`, `fondu`, `fondu-glissement` or `revelation`; a text of `film.texts` may have its own `animation`), `cinemaEdges` (`bars` or `fade`, the edges of the « Cinéma » style; absent = by the shape of the frame), the export (aspect, resolution, frame rate, quality), the poster, the framing of « Boucle » (`distance`: a multiple of the automatic one, 0.3 to 4; `pitchDeg`: degrees above the horizon, 5 to 85, 0 = automatic) |
 
 The film (`settings.film`) is the one block with its own lists, all positions along the track in metres of distance
 (`atM`, `fromM`, `toM`) and all durations in seconds (`durationS`, `startS`): `stops`, `speeds`, `texts`, `cameraKeys`,
@@ -96,7 +96,7 @@ The film (`settings.film`) is the one block with its own lists, all positions al
 
 Many things were added between these versions without a new version, because a missing key takes its default and a
 grown block is completed by its `SETTING_UPGRADES` line: the overlay widgets, the camera options, the lens, clouds,
-snow, forest, poster, landmark density, `labels`, `trackStyle`, `marker`, `nightLights`, the text animation, the `ease` of a camera or parameter key, the `cut` of a marker key. Removed options follow the same
+snow, forest, poster, `loop`, landmark density, `labels`, `trackStyle`, `marker`, `nightLights`, the text animation, the `ease` of a camera or parameter key, the `cut` of a marker key. Removed options follow the same
 rule (`landmarkTitles`, `contours` and `camera.focalMm` simply go, a file that had a focal length other than 26 mm opens with the message
 `project.doc.focalRemoved`; a removed imagery source opens in its successor).
 

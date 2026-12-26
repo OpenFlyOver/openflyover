@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { buildFilmClock } from '../film/clock'
+import { useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
 import { smoothedTrackPath } from '../flyover/smooth'
 import { DEFAULT_PACING } from '../flyover/pacing'
 import { buildTrack } from '../import/stats'
 import { resetAppStore, useAppStore } from '../state/store'
-import { filmPins } from './filmView'
+import { filmPins, sceneEnding, showSummit, summitShown } from './filmView'
 
 const track = buildTrack({
   name: 't',
@@ -35,5 +36,19 @@ describe('filmPins', () => {
     // another smoothing is another line: the pins are made again
     useAppStore.getState().setSetting('trackStyle', { ...useAppStore.getState().settings.trackStyle, smoothingM: 60 })
     expect(filmPins(smoothedTrackPath(track, 60), clock)).not.toBe(first)
+  })
+})
+
+describe('the profile ending', () => {
+  it('leaves the scene of a poster or a « Boucle » alone, wherever the playhead stands', () => {
+    const clock = { profileEnding: { startS: 50, moveS: 4 } }
+    const names = () => {
+      showSummit({ namesOpacity: 0 } as never)
+      return summitShown.namesOpacity
+    }
+    expect([sceneEnding(clock), names()]).toEqual([clock.profileEnding, 0])
+    useExportStore.setState({ previewsLoop: true })
+    expect([sceneEnding(clock), names()]).toEqual([null, 1])
+    useExportStore.setState({ previewsLoop: false })
   })
 })

@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AlwaysDepth, CanvasTexture, Group, LinearFilter, SRGBColorSpace, Sprite, SpriteMaterial, Vector3 } from 'three'
 import { smoothstep } from '../core/math'
-import { useExportStore } from '../export/store'
+import { showsWholeTrack, useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
 import { photoPins, pinLit, type PhotoPin } from '../film/photoPins'
 import { pinLocalPosition } from '../flyover/pinAim'
@@ -269,8 +269,8 @@ export function PhotoPins() {
     for (const entry of entries) entry.card.visible = entry.post.visible = entry.foot.visible = false
     if (entries.length === 0 || !shared || !frame || size.height <= 0) return
     const { playback, settings } = useAppStore.getState()
-    // the poster is a still of the whole outing: no pins on it
-    if (useExportStore.getState().request?.still?.compose) return
+    // the poster and the loop show the whole outing: no pins on them
+    if (showsWholeTrack(useExportStore.getState())) return
     const timeS = playback.timeS ?? clock.timeAtProgress(playback.progress)
     camera.getWorldPosition(cameraPosition)
     const clearanceAt = reliefClearance(engine, frame, settings.exaggeration)

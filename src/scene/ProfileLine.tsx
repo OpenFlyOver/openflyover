@@ -37,7 +37,7 @@ import { appliedSmoothingM, smoothedTrackPath } from '../flyover/smooth'
 import { TRACK_METRICS, colorizeValues, metricRange, trackMetricValues, type TrackColorBy } from '../flyover/trackColor'
 import { closingProfileBox } from '../overlay/compose'
 import { useAppStore } from '../state/store'
-import { terrainVersion } from './filmView'
+import { sceneEnding, terrainVersion } from './filmView'
 import type { TrackStyle } from './markerSettings'
 import { useTerrainContext } from './terrainContext'
 import { buildDrapeBuffer, computeDrapedPositions, type DrapeBuffer } from './trackLineSet'
@@ -283,7 +283,7 @@ export function ProfileLine() {
 
   // after FlyoverRig, which places the camera (mounted before it): the line is placed for this very view
   useFrame(({ gl, camera, size }) => {
-    const { profileEnding: ending } = clock
+    const ending = sceneEnding(clock)
     if (!line) return
     const { playback, settings } = useAppStore.getState()
     const timeS = playback.timeS ?? clock.timeAtProgress(playback.progress)

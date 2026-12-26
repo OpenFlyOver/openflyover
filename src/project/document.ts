@@ -20,7 +20,7 @@ import { isValidRace } from '../flyover/race'
 import { isSunDate } from '../flyover/sun'
 import { TRACK_COLORS } from '../import'
 import { buildTrack, isUtcOffsetMin, statsOverrideOf } from '../import/stats'
-import { isValidVideoSettings, videoSize, withVideoDefaults } from '../export/schedule'
+import { isValidLoop, isValidVideoSettings, videoSize, withVideoDefaults } from '../export/schedule'
 import type { VideoAspect, VideoResolution } from '../export/schedule'
 import { isValidBoundaries } from '../osm/boundaries'
 import { isValidForest } from '../osm/forest'
@@ -163,6 +163,7 @@ export const SETTING_CHECKS: { [K in keyof Settings]?: (value: Settings[K]) => b
   overlay: isValidOverlay,
   video: isValidVideoSettings,
   poster: isValidPoster,
+  loop: isValidLoop,
   landmarks: (v) =>
     v.maxDistanceM >= LANDMARK_DISTANCE_RANGE.min &&
     v.maxDistanceM <= LANDMARK_DISTANCE_RANGE.max &&
@@ -346,6 +347,7 @@ const SETTING_SECTIONS: Partial<Record<keyof Settings, MessageKey>> = {
   film: 'settings.preferences.timeline.title',
   video: 'export.panel.title',
   poster: 'export.panel.title',
+  loop: 'export.panel.title',
 }
 
 function settingSectionName(key: string): string {

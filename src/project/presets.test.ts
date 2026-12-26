@@ -220,7 +220,8 @@ describe('presetSettings', () => {
     store.save('Affiche', { ...DEFAULT_SETTINGS, poster: { ...DEFAULT_SETTINGS.poster, style: 'broadcast', title: 'Autre sortie', format: 'square' } })
     expect(store.list()[0].settings.poster).toEqual({ style: 'broadcast' })
 
-    const base = { ...DEFAULT_SETTINGS, poster: { ...DEFAULT_SETTINGS.poster, title: 'Ce projet' } }
+    const base = { ...DEFAULT_SETTINGS, poster: { ...DEFAULT_SETTINGS.poster, title: 'Ce projet' }, loop: { distance: 0.5, pitchDeg: 20 } }
+    expect(presetSettings(store.list()[0], base).loop).toEqual(base.loop)
     expect(presetSettings(store.list()[0], base).poster).toEqual({ ...base.poster, style: 'broadcast' })
     expect(presetSettings({ name: 'bad', settings: { poster: { style: 'nope' } } as never }, base).poster).toBe(base.poster)
   })

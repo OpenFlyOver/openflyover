@@ -13,6 +13,7 @@ import { junctionsDipAt } from '../film/junctions'
 import { clipTimeS, transitionDipAt, usesGlobe } from '../film/model'
 import type { FilmMedia, TransitionDip } from '../film/model'
 import type { DrawOverlay } from '../export/capture'
+import { useExportStore } from '../export/store'
 import { getMediaBitmaps, mediaToLoad, useMediaStore } from '../film/media'
 import { createExportVideos } from '../film/video'
 import type { ExportVideos } from '../film/video'
@@ -51,7 +52,8 @@ import { modelCreditsInUse, needsAttribution } from '../scene/modelCredits'
 import type { CreditSources, LeaderboardRow, OverlayFilm } from './data'
 import { drawOverlay } from './compose'
 import { bilanStampAt, mediaCoversFrame } from './draw'
-import type { OverlayAssets, OverlayExtras, OverlayTime, OverlayTrackLegend } from './draw'
+import type { OverlayAssets, OverlayExtras, OverlaySize, OverlayTime, OverlayTrackLegend } from './draw'
+import type { OverlaySettings } from './settings'
 
 /** Leaderboard of the ghost race at `progress`, while the race and its widget are on (2+ tracks). */
 function leaderboardAt(progress: number): LeaderboardRow[] | undefined {
@@ -265,6 +267,22 @@ export function createOverlayFilmCache(): () => OverlayFilm | null {
   }
 }
 
+/**
+ * « Boucle » shows its sources alone, the same on every frame: the title, the live figures and the texts belong to the
+ * film. The licences ask for them, so « à la fin seulement » gives the short form: a loop has no end.
+ */
+function drawLoopCredits(ctx: Parameters<DrawOverlay>[0], data: OverlayFilm, overlay: OverlaySettings, size: OverlaySize, extras: OverlayExtras): void {
+  const { margins, credits, shortCredits, permanentCredits } = extras
+  const settings: OverlaySettings = {
+    ...overlay,
+    enabled: false,
+    title: { ...overlay.title, enabled: false },
+    end: { ...overlay.end, enabled: false },
+    credits: { ...overlay.credits, mode: overlay.credits.mode === 'full' ? 'full' : 'short' },
+  }
+  drawOverlay(ctx, overlayFilmFrameAt(data, 0), settings, size, {}, { margins, credits, shortCredits, permanentCredits })
+}
+
 export function createOverlayDrawer(): OverlayDrawer {
   const film = createOverlayFilmCache()
   const logos = createLogos()
@@ -284,6 +302,7 @@ export function createOverlayDrawer(): OverlayDrawer {
       const data = film()
       if (!data) return
       const { settings } = useAppStore.getState()
+      if (useExportStore.getState().request?.loop) return drawLoopCredits(ctx, data, settings.overlay, { width, height }, overlayExtras(at.time, 0))
       const video = (item: FilmMedia, clipS: number) => exportVideos?.get(item, clipS)
       drawOverlay(
         ctx,

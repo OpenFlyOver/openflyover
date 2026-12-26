@@ -120,12 +120,13 @@ export function presetSettings(preset: Preset, base: Settings): Settings {
   // only the style: the format, title and figures stay those of `base`
   if (poster !== null && typeof poster === 'object') raw.poster = { ...base.poster, style: (poster as Partial<PosterSettings>).style }
   const sanitized = sanitizeSettings(raw, base).settings
-  // about one outing, not a look: the date of the sun, the landmarks hidden or pinned one by one and the boundaries stay those of `base`
+  // about one outing, not a look: the date of the sun, the landmarks hidden or pinned one by one, the boundaries and the framing of « Boucle » stay those of `base`
   const settings = {
     ...sanitized,
     sunDate: base.sunDate,
     landmarks: { ...sanitized.landmarks, hiddenIds: base.landmarks.hiddenIds, pinnedIds: base.landmarks.pinnedIds },
     boundaries: base.boundaries,
+    loop: base.loop,
   }
   // the overlay's look, not the words and pictures of the project: its titles, lines, credits and logo images stay those of `base`
   return 'overlay' in raw ? { ...settings, overlay: withOverlayContentOf(settings.overlay, base.overlay) } : settings

@@ -305,7 +305,7 @@ export function RegionHighlight() {
     // the share of the image the video gives them (`exportRenderScale`): the preview shows them as the film will
     const renderScale = exportRenderScale(size.width, size.height)
     const c = clockRef.current
-    const poster = isExportBusy(phase) && request?.still?.overview === true
+    const poster = isExportBusy(phase) && (request?.still?.overview === true || request?.loop !== undefined)
     const timeS = playback.timeS ?? c.timeAtProgress(playback.progress)
     const opacity = built && !poster ? regionHighlightOpacity(c, timeS) : 0
     group.visible = opacity > MIN_OPACITY

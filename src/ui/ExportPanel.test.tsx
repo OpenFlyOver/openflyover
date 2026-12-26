@@ -5,7 +5,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import type { VideoEncoderKind } from '../platform/platform'
 import type { CodecCandidate } from '../export/encoder'
 import { withPlatformPreset } from '../export/schedule'
-import { useExportStore } from '../export/store'
+import { registerLoopPreview, useExportStore } from '../export/store'
+import { buildTrack } from '../import/stats'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { ExportPanel } from './ExportPanel'
 import { setPreferences } from './preferences'
@@ -231,5 +232,42 @@ describe('ExportPanel, « Plusieurs formats »', () => {
     const batch = host.querySelector<HTMLElement>('section:not([hidden])')!
     expect(radio('Un film par trace', batch)!.disabled).toBe(true)
     expect(batch.textContent).toContain('Un film par trace » écrit dans un dossier')
+  })
+})
+
+describe('ExportPanel, « Boucle »', () => {
+  it('frames the turn: automatic by default, within what the relief allows, shown in the preview, the film again after', async () => {
+    const preview = { show: vi.fn(async () => ({ pitchDeg: 28, minPitchDeg: 12, maxDistance: 1.2 })), hide: vi.fn() }
+    const unregister = registerLoopPreview(preview)
+    const point = (lon: number) => ({ lon, lat: 45.5, ele: 1000 })
+    useAppStore.setState({ tracks: [buildTrack({ name: 'T', segments: [{ points: [point(6.5), point(6.52)] }], waypoints: [] } as never)] })
+    const { video, radio } = await mount()
+    expect(preview.show).not.toHaveBeenCalled()
+    await act(async () => radio('Boucle')!.click())
+    expect(preview.show).toHaveBeenCalledTimes(1)
+    const [distance, pitch] = video().querySelectorAll<HTMLInputElement>('input[type="range"]')
+    expect([distance.max, pitch.min, pitch.value]).toEqual(['1.2', '12', '28'])
+    expect(video().textContent).toContain('Auto · 28°')
+    await act(async () => useAppStore.getState().setSetting('loop', { distance: 0.5, pitchDeg: 18 }))
+    expect(preview.show).toHaveBeenCalledTimes(2)
+    expect(video().textContent).toContain('×0,5')
+    expect(video().textContent).toContain('18°')
+    expect(preview.hide).not.toHaveBeenCalled()
+    await act(async () => radio('Vidéo')!.click())
+    expect(preview.hide).toHaveBeenCalledTimes(1)
+    unregister()
+    useAppStore.setState({ tracks: [] })
+  })
+
+  it('takes the format of « Vidéo », 12 s, and has one button; it says why when there is no sun to show', async () => {
+    const { video, radio } = await mount()
+    await act(async () => radio('Boucle')!.click())
+    expect(video().textContent).toContain('12 s · ')
+    expect(video().textContent).toContain('Exporter la boucle')
+    // the switch between the modes alone
+    expect(video().querySelectorAll('[role="radiogroup"]')).toHaveLength(1)
+    await act(async () => useAppStore.getState().setSetting('atmosphere', false))
+    expect(video().textContent).toContain('Activez l’atmosphère')
+    expect([...video().querySelectorAll('button')].find((b) => b.textContent === 'Exporter la boucle')!.disabled).toBe(true)
   })
 })
