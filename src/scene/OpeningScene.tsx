@@ -29,6 +29,7 @@ import { VIDEO_ASPECTS } from '../export/schedule'
 import { useAppStore } from '../state/store'
 import { TITLE_WIDTH, isPortrait, prepareOpening, releaseMap, titleLines } from './openingPlan'
 import { SPREAD_GRID, chosenOpening, useOpeningStore, type MapSheet } from './openingStore'
+import { sceneOpening } from './filmView'
 import { litColor } from './markerSprite'
 import { wakeScene } from './renderOnDemand'
 import { useFilmClock, useFilmTrack } from './usePacing'
@@ -183,7 +184,7 @@ function HorizonTitle({ plan }: { plan: HorizonPlan }) {
     const { playback } = useAppStore.getState()
     const timeS = playback.timeS ?? clock.timeAtProgress(playback.progress)
     const { letters } = mesh
-    const up = showsHorizon(clock, timeS) ? titleUp(timeS, clock.openingS) : 0
+    const up = showsHorizon(sceneOpening(clock), timeS) ? titleUp(timeS, clock.openingS) : 0
     letters.visible = picture !== null && up > 0
     if (!picture || !letters.visible) return
     // unlit: the colours are divided by the exposure, like the marker's
@@ -274,7 +275,7 @@ function OpeningMap({ sheet }: { sheet: MapSheet }) {
   useFrame(({ gl }) => {
     const { playback } = useAppStore.getState()
     const timeS = playback.timeS ?? clock.timeAtProgress(playback.progress)
-    const photo = showsMap(clock, timeS) ? photoShare(timeS, clock.openingS) : 1
+    const photo = showsMap(sceneOpening(clock), timeS) ? photoShare(timeS, clock.openingS) : 1
     map.mesh.visible = photo < 1
     map.uniforms.photo.value = photo
     // display-referred: the colours of the map reach the screen as they are, whatever the exposure

@@ -36,7 +36,7 @@ const FLATTEST = 0.002
 /** While the relief is flat, what lies on it is told apart by height alone (metres over the ground): the water and the glaciers, the map over them, the track over the map. */
 export const FLAT_LIFT_M = { draped: 4, map: 8, track: 12 } as const
 
-type OpeningClock = Pick<FilmClock, 'openingStyle' | 'openingS'>
+export type OpeningClock = Pick<FilmClock, 'openingStyle' | 'openingS'>
 
 const during = (clock: OpeningClock, style: FilmOpening, timeS: number) => clock.openingStyle === style && timeS < clock.openingS
 /** Progress (0 to 1, eased) of a move of the opening at film time `timeS`. */

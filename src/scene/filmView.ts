@@ -2,13 +2,14 @@ import { appliedSmoothingM } from '../flyover/smooth'
 import type { Vector3 } from 'three'
 import type { LocalFrame, TerrainEngine } from '../core/types'
 import type { FilmClock } from '../film/clock'
+import { showsWholeTrack, useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
 import { photoPins, type PhotoPin } from '../film/photoPins'
 import type { KeyFraming } from '../flyover/cameraKeys'
 import { stampSampler } from '../flyover/camera'
 import { computeFilmView, keyFramingAt, type FilmView, type FilmViewOptions } from '../flyover/filmCamera'
 import { filmFollowOf, type FollowFlight } from '../flyover/follow'
-import { besideOpening, horizonView, mapView, reliefShare, showsHorizon, showsMap } from '../flyover/openingStyle'
+import { besideOpening, horizonView, mapView, reliefShare, showsHorizon, showsMap, type OpeningClock } from '../flyover/openingStyle'
 import type { TrackPath } from '../flyover/path'
 import { useRegionStore } from '../osm/region'
 import { useAppStore } from '../state/store'
@@ -49,10 +50,22 @@ export const summitShown = { markerOpacity: 1, namesOpacity: 1, skylineOf: '', s
 /** Light the relief keeps behind the profile ending in this frame (`backdropLight`), for what is drawn at its own light, whatever the exposure. Set by AtmosphereLayer, before the layers. */
 export const backdrop = { light: 1 }
 
+/**
+ * The profile ending as the scene shows it: none on a poster or a « Boucle », which show the outing whatever the film time.
+ * Without this, one made with the playhead at the end of the film would have a dimmed relief and no track.
+ */
+export const sceneEnding = (clock: Pick<FilmClock, 'profileEnding'>): FilmClock['profileEnding'] =>
+  showsWholeTrack(useExportStore.getState()) ? null : clock.profileEnding
+
+const NO_OPENING: OpeningClock = { openingStyle: 'carte', openingS: 0 }
+
+/** « Début du film » as the scene shows it: none on a poster or a « Boucle », as above. Without this, the relief of one made with the playhead at the start would be flat, under the map. */
+export const sceneOpening = (clock: OpeningClock): OpeningClock => (showsWholeTrack(useExportStore.getState()) ? NO_OPENING : clock)
+
 /** The film shows `view` (null: no film). */
 export function showSummit(view: Pick<FilmView, 'markerOpacity' | 'namesOpacity' | 'skylineOf' | 'skylineOpacity'> | null): void {
   summitShown.markerOpacity = view?.markerOpacity ?? 1
-  summitShown.namesOpacity = view?.namesOpacity ?? 1
+  summitShown.namesOpacity = showsWholeTrack(useExportStore.getState()) ? 1 : (view?.namesOpacity ?? 1)
   summitShown.skylineOf = view?.skylineOf ?? ''
   summitShown.skylineOpacity = view?.skylineOpacity ?? 0
 }
@@ -113,13 +126,14 @@ export function filmViewAt(
   // « Début du film »: from the title or the map to the view the flight starts from
   const { horizon, relief } = useOpeningStore.getState()
   const { openingS } = clock
-  if (horizon.plan && showsHorizon(clock, at)) {
-    const namesOpacity = besideOpening(clock, at)
+  const opening = sceneOpening(clock)
+  if (horizon.plan && showsHorizon(opening, at)) {
+    const namesOpacity = besideOpening(opening, at)
     return { ...horizonView(horizon.plan, at, openingS, view(openingS), frame, sampler, options.exaggeration), namesOpacity }
   }
-  if (relief.plan && showsMap(clock, at)) {
-    const namesOpacity = besideOpening(clock, at)
-    return { ...mapView(relief.plan, at, openingS, reliefShare(clock, at), view(openingS), frame, options.exaggeration), namesOpacity }
+  if (relief.plan && showsMap(opening, at)) {
+    const namesOpacity = besideOpening(opening, at)
+    return { ...mapView(relief.plan, at, openingS, reliefShare(opening, at), view(openingS), frame, options.exaggeration), namesOpacity }
   }
   return view(at)
 }

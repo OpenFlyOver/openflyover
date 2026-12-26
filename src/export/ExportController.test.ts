@@ -4,12 +4,12 @@ import { PerspectiveCamera } from 'three'
 import { EffectComposer } from 'postprocessing'
 import { DESKTOP_BUDGET, budgetFor } from '../core/deviceBudget'
 import { DEFAULT_FILM } from '../film/model'
+import { createLocalFrame } from '../geo/ellipsoid'
+import { buildTrack } from '../import/stats'
 import { filmClockFor } from '../film/clock'
 import { DEFAULT_PACING } from '../flyover/pacing'
 import type { WritableFile } from '../platform/platform'
 import type { TerrainEngine } from '../core/types'
-import { createLocalFrame } from '../geo/ellipsoid'
-import { buildTrack } from '../import/stats'
 import { useAppStore } from '../state/store'
 import { runExport } from './ExportController'
 import { GPU_WAIT_KEY, NO_ENCODING_KEY } from './diagnostic'
@@ -212,6 +212,37 @@ describe('runExport', () => {
       expect(useExportStore.getState().phase).toBe('canceled')
       expect(exportSunHour()).toBeNull()
     })
+  })
+
+  it('« Boucle »: each frame in its own light, drawn twice where the evening dissolves into the dawn, then the sun of the film', async () => {
+    const seen: (number | null)[] = []
+    vi.mocked(renderSettledFrame).mockImplementation(async (_progress, deps) => {
+      deps.advance(true)
+      seen.push(exportSunHour())
+      return 'complete'
+    })
+    const track = buildTrack({
+      name: 'T',
+      segments: [
+        {
+          points: [
+            { lon: 6.5, lat: 45.5, ele: 1000 },
+            { lon: 6.52, lat: 45.52, ele: 1500 },
+          ],
+        },
+      ],
+      waypoints: [],
+    } as never)
+    useAppStore.setState({ tracks: [track] })
+    const loop = (u: number) => ({ hour: Math.round(6 + 12 * u), over: u >= 0.5 ? { hour: 20, weight: 0.5 } : null })
+    await exportFilm(destination(), { frame: () => createLocalFrame(6.5, 45.5) }, { durationS: 0.4, holdStartS: 0, holdEndS: 0, loop })
+    useAppStore.setState({ tracks: [] })
+    vi.mocked(renderSettledFrame).mockImplementation(async () => 'complete')
+    expect(useExportStore.getState().error).toBeNull()
+    // the first render is the overview, which loads the relief the turn is chosen on
+    expect(seen).toEqual([null, 6, 9, 12, 20, 15, 20])
+    expect(session.addFrame).toHaveBeenCalledTimes(4)
+    expect(exportSunHour()).toBeNull()
   })
 
   it('encodes every scheduled frame, then restores the renderer', async () => {

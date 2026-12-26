@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { LonLatBounds } from '../core/types'
-import { DEFAULT_VIDEO_SETTINGS } from '../export/schedule'
+import { DEFAULT_LOOP, DEFAULT_VIDEO_SETTINGS } from '../export/schedule'
 import { DEFAULT_FILM } from '../film/model'
 import { DEFAULT_OVERLAY } from '../overlay/settings'
 import { DEFAULT_POSTER } from '../poster/settings'
@@ -158,6 +158,7 @@ describe('engine options from settings', () => {
     overlay: DEFAULT_OVERLAY,
     video: { ...DEFAULT_VIDEO_SETTINGS, aspect: '16:9' as const, resolution: '1080p' as const, fps: 30 as const, quality: 'high' as const },
     poster: DEFAULT_POSTER,
+    loop: DEFAULT_LOOP,
     boundaries: [],
     landmarks: {
       enabled: true,

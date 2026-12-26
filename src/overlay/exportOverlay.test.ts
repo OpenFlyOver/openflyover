@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TrackPoint } from '../core/types'
 import { buildTrack } from '../import/stats'
+import { resetExportStore, useExportStore } from '../export/store'
 import { resetAppStore, useAppStore } from '../state/store'
 
 vi.mock('./compose', async (importOriginal) => {
@@ -54,6 +55,22 @@ describe('createOverlayDrawer', () => {
     expect(extras?.texts).toBe(useAppStore.getState().settings.film.texts)
     expect(extras?.credits?.[0]).toMatch(/^Relief : /)
     expect(extras?.credits?.[1]).toMatch(/^Imagerie : /)
+    drawer.dispose()
+  })
+
+  it('draws the sources alone over a « Boucle », even when the film keeps them for its end', () => {
+    useAppStore.getState().addTracks([track])
+    const { settings, setSetting } = useAppStore.getState()
+    setSetting('overlay', { ...settings.overlay, enabled: true, credits: { ...settings.overlay.credits, mode: 'end' } })
+    useExportStore.getState().start({ loop: () => ({ hour: 12, over: null }) } as never)
+    const drawer = createOverlayDrawer()
+    drawer.draw(ctx, at(1), 1920, 1080)
+    resetExportStore()
+    const [, frame, overlay, , , extras] = vi.mocked(drawOverlay).mock.lastCall!
+    expect(frame.progress).toBe(0)
+    expect([overlay.enabled, overlay.title.enabled, overlay.end.enabled, overlay.credits.mode]).toEqual([false, false, false, 'short'])
+    expect(extras?.shortCredits?.length).toBeGreaterThan(0)
+    expect(extras?.texts).toBeUndefined()
     drawer.dispose()
   })
 

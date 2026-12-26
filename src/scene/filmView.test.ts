@@ -1,14 +1,16 @@
 import { Vector3 } from 'three'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { buildFilmClock } from '../film/clock'
+import { useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
 import { trackPathOf } from '../flyover/path'
+import { reliefShare } from '../flyover/openingStyle'
 import { smoothedTrackPath } from '../flyover/smooth'
 import { DEFAULT_PACING } from '../flyover/pacing'
 import { createLocalFrame } from '../geo/ellipsoid'
 import { buildTrack } from '../import/stats'
 import { resetAppStore, useAppStore } from '../state/store'
-import { filmPins } from './filmView'
+import { filmPins, sceneEnding, sceneOpening, showSummit, summitShown } from './filmView'
 import { findCrest, mapCovers, titleLines } from './openingPlan'
 
 const track = buildTrack({
@@ -70,5 +72,22 @@ describe('« Début du film »', () => {
     const path = (...lons: number[]) => trackPathOf(buildTrack({ name: 'x', source: 'gpx', segments: [{ points: lons.map((lon) => ({ lon, lat: 46.0 })) }] }))
     expect(mapCovers(path(6.6, 6.62, 6.64))).toBe(true)
     expect(mapCovers(path(6.9, 7.2, 7.5))).toBe(false)
+  })
+})
+
+describe('the start and the ending of the film', () => {
+  it('leaves the scene of a poster or a « Boucle » alone, wherever the playhead stands', () => {
+    const clock = { profileEnding: { startS: 50, moveS: 4 } }
+    const opening = { openingStyle: 'relief', openingS: 7 } as const
+    const names = () => {
+      showSummit({ namesOpacity: 0 } as never)
+      return summitShown.namesOpacity
+    }
+    const relief = () => reliefShare(sceneOpening(opening), 1)
+    expect([sceneEnding(clock), names()]).toEqual([clock.profileEnding, 0])
+    expect(relief()).toBeLessThan(0.01)
+    useExportStore.setState({ previewsLoop: true })
+    expect([sceneEnding(clock), names(), relief()]).toEqual([null, 1, 1])
+    useExportStore.setState({ previewsLoop: false })
   })
 })

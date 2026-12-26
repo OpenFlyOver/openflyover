@@ -51,9 +51,20 @@ import { CloudsLayer } from './CloudsLayer'
 import { DEFAULT_GROUND_HEIGHT_M } from './CameraRig'
 import { useGradingEffect } from './GradingComposer'
 import { useEffectPass, useLensEffects } from './useLensEffects'
-import { fullDayEv, NEUTRAL_MARKER_LIGHT, markerLight, nightFactor, nightFillIntensity, sceneExposure, starsVisibility, sunElevation } from './exposure'
+import {
+  FULL_DAY_EV,
+  fullDayEv,
+  LOOP_EV,
+  NEUTRAL_MARKER_LIGHT,
+  markerLight,
+  nightFactor,
+  nightFillIntensity,
+  sceneExposure,
+  starsVisibility,
+  sunElevation,
+} from './exposure'
 import { setMarkerLight } from './markerSprite'
-import { backdrop } from './filmView'
+import { backdrop, sceneEnding, sceneOpening } from './filmView'
 import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
 import { useFilmClock } from './usePacing'
@@ -252,7 +263,7 @@ export function AtmosphereLayer() {
     }
     weatherRef.current = weather
 
-    backdrop.light = backdropLight(clock.profileEnding, timeS)
+    backdrop.light = backdropLight(sceneEnding(clock), timeS)
     // the profile ending dims the relief through the exposure, set anew at each frame: nothing adds up, and the line, whose
     // colours are divided by it, keeps its light
     gl.toneMappingExposure =
@@ -260,7 +271,7 @@ export function AtmosphereLayer() {
         elevation,
         paramAt(film, settings.exposureEv, 'exposure', playback.progress * lengthM) +
           weather.exposureCompensationEv +
-          (hour === null ? 0 : fullDayEv(elevation)),
+          (hour === null ? 0 : fullDayEv(elevation, useExportStore.getState().request?.loop ? LOOP_EV : FULL_DAY_EV)),
       ) * backdrop.light
     nightRef.current = nightFactor(elevation)
     // the markers (unlit, placed after this) take a little of this frame's light
@@ -290,7 +301,7 @@ export function AtmosphereLayer() {
     aerialStrengthRef.current.value = aerialStrengthAt(camera.position.y)
     // the haze of a clear day in the distance (`patchAerosolHaze`)
     aerosolRef.current.value = aerosolExtinctionAt(elevation, camera.position.y)
-    const highFade = cloudFadeAt(camera.position.y) * besideOpening(clock, timeS)
+    const highFade = cloudFadeAt(camera.position.y) * besideOpening(sceneOpening(clock), timeS)
     // clear air while the film starts with its title or its map; and gone with the clouds seen from very high (`cloudFadeAt`): their dithered shadow taps would only add grain
     cloudShadowRef.current.value = cloudsOn && settings.cloudShadows ? weather.shadowStrength * highFade : 0
     // the export renders the same dither for the same frame, whatever the number of renders before it

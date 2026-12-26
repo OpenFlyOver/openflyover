@@ -21,7 +21,7 @@ import { filmSequenceOf, orderedTracks } from '../flyover/sequence'
 import { useAppStore } from '../state/store'
 import type { TrackStyle } from './markerSettings'
 import { useTerrainContext } from './terrainContext'
-import { backdrop } from './filmView'
+import { backdrop, sceneEnding } from './filmView'
 import { wakeScene } from './renderOnDemand'
 import { quantizedPixelSize, viewDistance } from './trackLineStyle'
 import { useDebouncedCallback } from './useDebouncedCallback'
@@ -121,9 +121,8 @@ export function TrackLines() {
     // « Comète »: only with the draw-on, like the trail
     const { comet, cometLengthM } = settings.trackStyle
     const cometM = distances && comet && !bilan ? cometLengthM : 0
-    const { profileEnding, timeAtProgress } = clockRef.current
     // once covered by the line that becomes the profile (`ProfileLine`), nothing stays on the relief
-    const cover = coverOpacity(profileEnding, playback.timeS ?? timeAtProgress(playback.progress))
+    const cover = coverOpacity(sceneEnding(clockRef.current), playback.timeS ?? clockRef.current.timeAtProgress(playback.progress))
     if (groupRef.current) groupRef.current.visible = cover < 1
     flown.forEach((track, i) => {
       const set = setsRef.current.get(track.id)

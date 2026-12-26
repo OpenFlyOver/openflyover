@@ -49,6 +49,7 @@ import {
   terrainGridCentres,
   type TerrainBox,
 } from './cloudSea'
+import { sceneOpening } from './filmView'
 import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
 import { REDRAPE_DEBOUNCE_MS, REDRAPE_MAX_WAIT_MS } from './trackLineSet'
@@ -353,7 +354,7 @@ export function CloudSeaSurface({ sun, sky, nightFill, marker }: CloudSeaSurface
     u.seaDrift.value.set(unitDrift.east * t, -unitDrift.north * t)
     u.seaBase.value = seaBaseAltitude(settings.clouds.seaTopM, settings.exaggeration)
     // the title or the map the film starts with is not behind clouds
-    u.seaOpacity.value = besideOpening(clock, t)
+    u.seaOpacity.value = besideOpening(sceneOpening(clock), t)
     mesh.visible = u.seaOpacity.value > 0
     u.seaEdgeFade.value = EDGE_FADE_M * settings.exaggeration
     const sunIrradiance = u.seaSunIrradiance.value

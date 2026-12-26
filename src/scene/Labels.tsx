@@ -17,7 +17,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { AlwaysDepth, CanvasTexture, Group, type Camera, LinearFilter, SRGBColorSpace, Sprite, SpriteMaterial, Vector3 } from 'three'
 import type { LocalFrame, TerrainEngine } from '../core/types'
-import { exportRenderScale, isExportBusy, registerDrapeFlush, drapesHeld, useExportStore } from '../export/store'
+import { LOOP_CLOSING_S, LOOP_S } from '../export/dayLoop'
+import { exportLoopTime, exportRenderScale, isExportBusy, registerDrapeFlush, drapesHeld, useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
 import { paramAt } from '../film/paramKeys'
 import { trackPathOf } from '../flyover/path'
@@ -234,6 +235,8 @@ interface LabelEntry {
   tex: LabelTexture
   /** whether it is on screen and how far its fade is, from one frame of the film to the next */
   presence: LabelPresence
+  /** on screen when the labels were last set at once: on the first frame of a « Boucle », which its last one joins */
+  opening?: boolean
 }
 
 interface LabelSet {
@@ -286,6 +289,8 @@ function updateLabelSet(
   progressM = Infinity,
   /** film seconds since the last frame (`labelStepS`): null sets the labels at once, 0 leaves them as they are */
   stepS: number | null = null,
+  /** end of a « Boucle »: the labels go back to those of its first frame */
+  closing = false,
 ): void {
   if (keyOpacity < MIN_OPACITY) {
     for (const entry of set.entries) entry.sprite.visible = false
@@ -334,6 +339,10 @@ function updateLabelSet(
     // on screen: drawn while its fade lasts, even once it has lost its place
     drawn.push({ entry, rect, opacity })
     if (decided) continue
+    if (closing) {
+      stepPresence(presence, entry.opening === true, stepS)
+      continue
+    }
     // « Toujours »: the relief does not hide it, and it does not wait to come back
     const always = entry.label.always === true
     const comesIn = remembers && !presence.on && !always
@@ -359,6 +368,7 @@ function updateLabelSet(
     const kept = resolveOverlaps(candidates, remembers ? LABEL_ENTER_GAP_PX * scale : 0)
     asking.forEach((entry, i) => stepPresence(entry.presence, kept[i], stepS))
   }
+  if (!remembers) for (const entry of set.entries) entry.opening = entry.presence.on
   setShownLabelRects(drawn.filter(({ entry }) => entry.presence.on).map(({ rect }) => rect))
   setLabelsFading(drawn.some(({ entry }) => entry.presence.shown > 0 && entry.presence.shown < 1))
   for (const { entry, opacity } of drawn) {
@@ -578,8 +588,10 @@ export function Labels() {
     const keyOpacity = paramAt(settings.film, 1, 'labels', progressM)
     // the labels come in and go out in film time: the step since the last frame, null when there is none to remember
     const exportState = useExportStore.getState()
-    const stepS = labelStepS(setRef.current.timeS, playback.timeS, isExportBusy(exportState.phase) && !exportState.request?.still)
-    setRef.current.timeS = playback.timeS
+    const loopS = exportLoopTime()
+    const timeS = loopS ?? playback.timeS
+    const stepS = loopS === 0 ? null : labelStepS(setRef.current.timeS, timeS, isExportBusy(exportState.phase) && !exportState.request?.still)
+    setRef.current.timeS = timeS
     updateLabelSet(
       setRef.current,
       camera,
@@ -591,8 +603,10 @@ export function Labels() {
       keyOpacity,
       renderScale,
       settings.labels,
-      progressM,
+      // the records of the outing wait for the marker: a loop has none
+      loopS === null ? progressM : 0,
       stepS,
+      loopS !== null && loopS > LOOP_S - LOOP_CLOSING_S,
     )
   })
 

@@ -54,6 +54,7 @@ import {
 } from '../weather/sceneClouds'
 import type { MarkerTrack } from './AtmosphereLayer'
 import { cloudFadeAt, patchRegionalCoverage } from './cloudShaders'
+import { sceneOpening } from './filmView'
 import { shutterSubFrame, subFrameSlices } from './lens'
 import { usePreviewBudget } from './previewQuality'
 import { previewCloudPass } from './renderOnDemand'
@@ -315,7 +316,7 @@ export function CloudsLayer({ date, marker, nightFill, noise }: CloudsLayerProps
       target.regionalFrame.value.set(field?.centre[0] ?? 0, field?.centre[1] ?? 0, field?.invSpan ?? 0)
       target.regionalAmount.value = field && clouds ? 1 : 0
       // no cloud before the title or the map the film starts with
-      target.coverageFade.value = cloudFadeAt(camera.position.y) * besideOpening(clock, playback.timeS ?? clock.timeAtProgress(playback.progress))
+      target.coverageFade.value = cloudFadeAt(camera.position.y) * besideOpening(sceneOpening(clock), playback.timeS ?? clock.timeAtProgress(playback.progress))
     }
     effect.coverage = clouds?.coverage ?? 0
     // the « Météo » keys thin the clouds of the weather out (0: none), anchored in metres along the film track

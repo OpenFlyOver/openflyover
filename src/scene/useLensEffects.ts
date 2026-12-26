@@ -9,7 +9,7 @@ import { besideOpening } from '../flyover/openingStyle'
 import { besideEnding } from '../flyover/profileEnding'
 import { smoothedTrackPath, appliedSmoothingM } from '../flyover/smooth'
 import { useAppStore } from '../state/store'
-import { filmViewAt } from './filmView'
+import { filmViewAt, sceneOpening } from './filmView'
 import { FlareEffect } from './flareEffect'
 import { BLOOM_SMOOTHING, BLOOM_THRESHOLD, bloomParams, depthOfFieldParams, radialBlurLength } from './lens'
 import { ShutterEffect } from './shutterEffect'
@@ -121,7 +121,7 @@ export function useLensEffects(atmosphere?: RefObject<AtmosphereApi | null>): Le
         depth.cocMaterial.focusRange = params.focusRange
         // the title or the map the film starts with is far from the marker, the line that becomes the profile stands close to the camera: no blur then
         const timeS = playback.timeS ?? clock.timeAtProgress(playback.progress)
-        depth.bokehScale = params.bokehScale * pixelScale * besideOpening(clock, timeS) * besideEnding(clock.profileEnding, timeS)
+        depth.bokehScale = params.bokehScale * pixelScale * besideOpening(sceneOpening(clock), timeS) * besideEnding(clock.profileEnding, timeS)
       }
       const api = atmosphere?.current
       if (flare && api && camera instanceof PerspectiveCamera) {

@@ -7,8 +7,8 @@
 import { create } from 'zustand'
 import { deviceBudget } from '../core/deviceBudget'
 import type { DemCleanOptions, LonLat, LonLatBounds, StatsOverride, TerrainStats, Track } from '../core/types'
-import { DEFAULT_VIDEO_SETTINGS } from '../export/schedule'
-import type { VideoSettings } from '../export/schedule'
+import { DEFAULT_LOOP, DEFAULT_VIDEO_SETTINGS } from '../export/schedule'
+import type { LoopSettings, VideoSettings } from '../export/schedule'
 import { DEFAULT_CAMERA, DEFAULT_FLYOVER_DURATION_S } from '../flyover/cameraSettings'
 import type { CameraSettings } from '../flyover/cameraSettings'
 import { DEFAULT_FILM } from '../film/model'
@@ -131,6 +131,8 @@ export interface Settings {
   video: VideoSettings
   /** printable poster of the outing (« Affiche »): format, style, title, figures (see poster/settings.ts) */
   poster: PosterSettings
+  /** « Boucle »: distance and tilt of the camera (see export/dayLoop.ts) */
+  loop: LoopSettings
   /** OpenStreetMap landmarks along the tracks (Overpass API, network): kinds shown and corridor width */
   landmarks: LandmarkSettings
   /** « Limites »: the boundaries drawn on the relief, their geometry included (see osm/boundaries.ts) */
@@ -271,6 +273,7 @@ export const DEFAULT_SETTINGS: Settings = {
   overlay: DEFAULT_OVERLAY,
   video: DEFAULT_VIDEO_SETTINGS,
   poster: DEFAULT_POSTER,
+  loop: DEFAULT_LOOP,
   landmarks: DEFAULT_LANDMARK_SETTINGS,
   boundaries: [],
   race: DEFAULT_RACE,

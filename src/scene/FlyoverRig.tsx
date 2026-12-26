@@ -28,7 +28,7 @@ import { registerFramingCapture, useRegionStore } from '../osm/region'
 import { getSettingsHistory } from '../project/history'
 import { useAppStore } from '../state/store'
 import { MAX_POLAR_ANGLE_RAD } from './CameraRig'
-import { filmFollow, filmViewAt, keyFramingOfView, showSummit } from './filmView'
+import { filmFollow, filmViewAt, keyFramingOfView, sceneOpening, showSummit } from './filmView'
 import { useOpeningStore } from './openingStore'
 import { useTerrainContext } from './terrainContext'
 import { useHandViewStore } from './handView'
@@ -280,14 +280,14 @@ export function FlyoverRig({ lines, draped }: { lines: RefObject<Group | null>; 
     marker.visible = true
     const markerOpacity = view.markerOpacity ?? 1
     showSummit(view)
-    const relief = reliefShare(clock, timeS)
+    const relief = reliefShare(sceneOpening(clock), timeS)
     const flatY = useOpeningStore.getState().relief.plan?.view.target.y ?? 0
     flatten(engine?.group, relief, flatY)
     flatten(draped.current, relief, flatY, FLAT_LIFT_M.draped)
     flatten(lines.current, relief, flatY, FLAT_LIFT_M.track)
     // the look around the horizon, or up at the title behind the mountains, is lower than the free camera may go: its limit
     // would move the paused view off the film's
-    if (orbitControls) orbitControls.maxPolarAngle = view.skylineOf || showsHorizon(clock, timeS) ? Math.PI : MAX_POLAR_ANGLE_RAD
+    if (orbitControls) orbitControls.maxPolarAngle = view.skylineOf || showsHorizon(sceneOpening(clock), timeS) ? Math.PI : MAX_POLAR_ANGLE_RAD
 
     const applied = appliedSettingsRef.current
     const cameraChanged =
