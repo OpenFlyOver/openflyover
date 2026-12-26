@@ -50,6 +50,8 @@ export interface ExportRequest {
     marker?: boolean
     /** what the overview frames (default: the first track) */
     framing?: TrackPath
+    /** « Journée entière »: the view rendered at each of these solar hours, mixed from left to right; the overview is then seen from the north */
+    hours?: readonly number[]
     /**
      * the view drawn without the scene (flat map poster), in place of a 3D render: `progress` follows its tiles; it
      * resolves with the tiles that never came (grey there)
@@ -471,6 +473,21 @@ export function registerDrapeFlush(flush: DrapeFlush): () => void {
     drapeFlushes.delete(flush)
   }
 }
+
+/**
+ * A full day is being rendered: under a clear sky, whatever the weather. The clouds of one hour would show through those
+ * of the next, over the track and its labels, and an overcast day has no light to show.
+ */
+export function showsFullDay({ request }: Pick<ExportState, 'request'>): boolean {
+  return request?.still?.hours !== undefined
+}
+
+let sunHour: number | null = null
+/** Solar hour the scene is lit at for one render of a full day, in place of the sun of the film; null: the film's. */
+export function setExportSunHour(hour: number | null): void {
+  sunHour = hour
+}
+export const exportSunHour = (): number | null => sunHour
 
 let drapesOnHold = false
 /** A video export holds the timed re-drapes (`DebounceOptions.hold`): they run once per frame, at `flushDrapes`. */

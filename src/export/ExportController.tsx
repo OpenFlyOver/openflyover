@@ -16,7 +16,7 @@ import { errorMessage } from '../core/errors'
 import { useEffect, useRef } from 'react'
 import { useThree, type RootState } from '@react-three/fiber'
 import { PerspectiveCamera, Vector3 } from 'three'
-import type { Camera, WebGLRenderer } from 'three'
+import type { Camera, Quaternion, WebGLRenderer } from 'three'
 import { EffectComposer } from 'postprocessing'
 import type { LocalFrame, TerrainEngine } from '../core/types'
 import { filmSoundtrack } from './soundtrack'
@@ -32,6 +32,7 @@ import { filmTextMotion, motionState, overlayTime, overlayTimedState } from '../
 import { loadFrameMedia, overlayExtras, releaseFrameMedia, sceneHiddenAt } from '../overlay/exportOverlay'
 import { filmViewAt } from '../scene/filmView'
 import { labelsFading } from '../scene/labelRects'
+import { reliefClearance } from '../scene/markerSprite'
 import { adaptiveShutterSamples, sameShot, setShutterSubFrame, shutterSamples } from '../scene/lens'
 import { markerKeysMoveWithTime } from '../film/markerKeys'
 import { globePending } from '../scene/GlobeSurface'
@@ -96,7 +97,10 @@ import {
   type ExportRequest,
   type ExportTimings,
   holdDrapes,
+  setExportSunHour,
 } from './store'
+import { DayMix } from './dayMix'
+import { posterDayView } from './dayView'
 import { t } from '../i18n'
 
 export interface ExportControllerProps {
@@ -436,8 +440,14 @@ function createFixedView({ request, deps, three, path, width, height }: RunEnv) 
   const marker = fixedView && request.still?.marker !== true ? three.scene.getObjectByName('flyover-marker') : undefined
   const markerLayers = marker?.layers.mask
   const framing = request.still?.framing ?? path
+  let held: { position: Vector3; quaternion: Quaternion } | null = null
   const placeFixedView = () => {
     const { camera } = deps.get()
+    if (held) {
+      camera.position.copy(held.position)
+      camera.quaternion.copy(held.quaternion)
+      return
+    }
     if (!overview) {
       if (savedView) {
         camera.position.copy(savedView.position)
@@ -450,7 +460,9 @@ function createFixedView({ request, deps, three, path, width, height }: RunEnv) 
     if (!framing || framing.count === 0 || !frame) return
     const sampler: HeightSampler | null = engine ? (lon, lat) => engine.sampleHeight(lon, lat) : null
     const { exaggeration } = useAppStore.getState().settings
-    const view = overviewView(framing, frame, sampler, exaggeration, width / height, FROM_SOUTH)
+    const view = request.still?.hours
+      ? posterDayView({ path: framing, frame, sample: sampler, exaggeration, clearanceAt: reliefClearance(engine, frame, exaggeration) }, width / height)
+      : overviewView(framing, frame, sampler, exaggeration, width / height, FROM_SOUTH)
     camera.position.copy(view.position)
     lookAtView(camera, view)
     controlsTarget()?.copy(view.target)
@@ -460,6 +472,11 @@ function createFixedView({ request, deps, three, path, width, height }: RunEnv) 
     overview,
     framing,
     place: placeFixedView,
+    /** the next renders keep this exact view, whatever finer relief comes in: they are mixed with the first one */
+    hold: () => {
+      const { camera } = deps.get()
+      held = { position: camera.position.clone(), quaternion: camera.quaternion.clone() }
+    },
     // its shadow too: a child has its own layers
     hideMarker: () => marker?.traverse((part) => part.layers.set(HIDDEN_LAYER)),
     restore: (camera: Camera) => {
@@ -639,7 +656,14 @@ function createFrameDriver(env: RunEnv, fixed: FixedView) {
 }
 
 /** One still image: its media, the frame once its tiles are in, then the file. */
-async function renderStill(env: RunEnv, driver: FrameDriver, still: Still, compositor: OffscreenCanvas, ctx: OffscreenCanvasRenderingContext2D) {
+async function renderStill(
+  env: RunEnv,
+  driver: FrameDriver,
+  fixed: FixedView,
+  still: Still,
+  compositor: OffscreenCanvas,
+  ctx: OffscreenCanvasRenderingContext2D,
+) {
   const { request, deps, schedule, width, height, filmClock, canvas, saved, isCanceled } = env
   const { live, frameDeps, tilesFailed } = driver
   const exportStore = useExportStore.getState
@@ -647,12 +671,32 @@ async function renderStill(env: RunEnv, driver: FrameDriver, still: Still, compo
   const time = overlayTime(filmClock, progress, saved.timeS)
   // pictures and video frames decoded before the render: composing must follow it in the same task
   if (!compose) await within(loadFrameMedia(time.timeS, progress), STEP_LIMIT_MS.assets, () => t('export.controller.stalledMedia', { frame: 1 }), isCanceled)
-  const outcome = await renderSettledFrame(schedule[0], frameDeps)
-  if (outcome !== 'complete') throw tilesFailed(outcome, 1)
-  // a composed still (poster) draws its own text instead of the film overlay
-  composeFrame(ctx, canvas, { progress, time }, width, height, compose ? undefined : deps.overlay())
-  exportStore().reportTiles(live.peakPending, live.peakPending)
-  exportStore().reportFrame(1, performance.now())
+  const { hours } = still
+  const mix = hours && new DayMix(width, height, hours.length)
+  if (hours) useExportStore.setState({ frameCount: hours.length })
+  try {
+    for (let k = 0; k < (hours?.length ?? 1); k++) {
+      if (hours) {
+        // the page paints the progress and takes a click on « Annuler »: with its tiles in, a render never waits
+        await yieldToEventLoop()
+        if (isCanceled()) throw new ExportCanceledError()
+        setExportSunHour(hours[k])
+      }
+      const outcome = await renderSettledFrame(schedule[0], frameDeps)
+      if (outcome !== 'complete') throw tilesFailed(outcome, 1)
+      if (mix) {
+        mix.add(canvas, k)
+        fixed.hold()
+      }
+      // a composed still (poster) draws its own text instead of the film overlay
+      else composeFrame(ctx, canvas, { progress, time }, width, height, compose ? undefined : deps.overlay())
+      exportStore().reportTiles(live.peakPending, live.peakPending)
+      exportStore().reportFrame(k + 1, performance.now())
+    }
+  } finally {
+    setExportSunHour(null)
+  }
+  mix?.write(ctx)
   await finishStill(request, still, compositor)
 }
 
@@ -1238,7 +1282,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     if (deps.overlay()) await within(loadOverlayFonts(), STEP_LIMIT_MS.assets, () => t('export.controller.stalledFonts'), isCanceled)
 
     if (request.still) {
-      await renderStill(env, driver, request.still, compositor, ctx)
+      await renderStill(env, driver, fixed, request.still, compositor, ctx)
       return
     }
 

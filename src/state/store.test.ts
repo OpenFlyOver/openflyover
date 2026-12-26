@@ -320,6 +320,7 @@ describe('settings and misc', () => {
         weather: true,
         flat: false,
         view: 'overview',
+        fullDay: false,
         type: 'image/png',
       },
       boundaries: [],

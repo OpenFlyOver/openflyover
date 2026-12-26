@@ -45,6 +45,18 @@ export function autoExposureEv(elevationRad: number): number {
   return last[1]
 }
 
+/** Stops of `fullDayEv` with a high sun, those added with the sun on the horizon, and the elevation (degrees) they start from. */
+const FULL_DAY_EV = { high: 1.3, low: 0.9, fromDeg: 25 }
+
+/**
+ * Stops added to the renders of a full day (« Journée entière »): seen towards the sun the relief shows its
+ * shaded side, and the first and last hours have to stay as clear as noon beside them.
+ */
+export function fullDayEv(elevationRad: number): number {
+  const { high, low, fromDeg } = FULL_DAY_EV
+  return high + low * Math.min(1, Math.max(0, 1 - (elevationRad * DEG) / fromDeg))
+}
+
 /** Renderer exposure for the sun elevation and the user compensation (stops). */
 export function sceneExposure(elevationRad: number, compensationEv: number): number {
   return DAYLIGHT_EXPOSURE * 2 ** (autoExposureEv(elevationRad) + compensationEv)

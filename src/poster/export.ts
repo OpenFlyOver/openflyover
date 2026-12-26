@@ -9,8 +9,10 @@ import { create } from 'zustand'
 import type { TileFetcher, Track } from '../core/types'
 import { videoSize } from '../export/schedule'
 import { stillBaseName, useExportStore } from '../export/store'
+import { fullDayHours } from '../export/dayMix'
 import { climbsOf } from '../flyover/climbs'
 import { trackPathOf } from '../flyover/path'
+import { solarDay, sunDayMs, type SolarDay } from '../flyover/sun'
 import { hasOsmBoundaries } from '../osm/boundaries'
 import { hasOsmLandmarks, useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { loadOverlayFonts } from '../overlay/assets'
@@ -94,14 +96,23 @@ export function currentPosterContent(): PosterContent | null {
   })
 }
 
+/**
+ * The day « Journée entière » runs over, null without a place or without the atmosphere: that of the film's first
+ * track, or the one chosen in « Lumière ».
+ */
+export function posterDay({ tracks, settings, frameOrigin }: Pick<AppState, 'tracks' | 'settings' | 'frameOrigin'>): SolarDay | null {
+  if (!frameOrigin || !settings.atmosphere) return null
+  return solarDay(frameOrigin.lat, frameOrigin.lon, sunDayMs(settings.sunDate, tracks[0]?.stats.startTime, Date.now()))
+}
+
 export interface PosterPreviewState {
   /** last rendered view, scaled down, and what it shows (`previewKey`) */
   view: { key: string; image: ImageBitmap; width: number; height: number } | null
 }
 
 /** What a rendered view shows: these tracks, as a flat map, the 3D overview or the camera's view. */
-export function previewKey(tracks: readonly Track[], poster: Pick<PosterSettings, 'flat' | 'view'>): string {
-  return `${poster.flat ? 'plat' : poster.view === 'camera' ? 'camera' : '3d'}:${tracks.map((t) => t.id).join(',')}`
+export function previewKey(tracks: readonly Track[], poster: Pick<PosterSettings, 'flat' | 'view' | 'fullDay'>): string {
+  return `${poster.flat ? 'plat' : `${poster.view === 'camera' ? 'camera' : '3d'}${poster.fullDay ? '-jour' : ''}`}:${tracks.map((t) => t.id).join(',')}`
 }
 
 export const usePosterPreview = create<PosterPreviewState>()(() => ({ view: null }))
@@ -180,6 +191,8 @@ export async function startPoster(): Promise<boolean> {
   const { format, style, flat, view: shot, type } = settings.poster
   const { width, height } = posterSize(format)
   const layout = posterLayout(width, height, style, posterRows(content))
+  const day = settings.poster.fullDay && !flat ? posterDay(state) : null
+  const hours = day ? fullDayHours(day) : []
   useExportStore.getState().start({
     width: layout.view.w,
     height: layout.view.h,
@@ -193,6 +206,7 @@ export async function startPoster(): Promise<boolean> {
       progress: playback.progress,
       type,
       ...(shot === 'camera' ? { camera: true } : { overview: true, framing: framingPath(tracks) }),
+      ...(hours.length > 0 && { hours }),
       drawView: flat ? (signal, progress) => drawFlatView(layout.view, state, signal, progress) : undefined,
       async compose(view) {
         const poster = new OffscreenCanvas(width, height)
