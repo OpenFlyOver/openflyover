@@ -457,7 +457,7 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
 }
 
 /** Font of the titles or figures: the style's own, or one of the short list. */
-function FontField({
+export function FontField({
   label,
   value,
   inherit,
