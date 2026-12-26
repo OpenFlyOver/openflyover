@@ -334,7 +334,13 @@ export function fitWindow(window: CardWindow, totalS: number): CardWindow {
   return { startS: totalS - length, endS: totalS }
 }
 
+/** « Début du film »: the title card ('carte'), the title behind the mountains ('horizon'), or a map that becomes the relief ('relief'). */
+export const FILM_OPENINGS = ['carte', 'horizon', 'relief'] as const
+export type FilmOpening = (typeof FILM_OPENINGS)[number]
+
 export interface TitleCardSettings extends Sized, CardExtras {
+  /** absent = 'carte'; the other two draw no card, whether it is on or not */
+  opening?: FilmOpening
   /** '' = name of the track */
   title: string
   subtitle: string
@@ -623,6 +629,15 @@ export function withProfileEnding(overlay: OverlaySettings): OverlaySettings {
 /** The film is asked to end on the profile (the film clock tells whether it does: `FilmClock.profileEnding`). */
 export const endsOnProfile = (overlay: OverlaySettings): boolean => overlay.end.enabled && overlay.end.ending === 'profil'
 
+const untitled = new WeakMap<OverlaySettings, OverlaySettings>()
+
+/** `overlay` without its title card, for a film that starts in another way. The same object for the same settings (the layout is kept by it). */
+export function withoutTitleCard(overlay: OverlaySettings): OverlaySettings {
+  const drawn = untitled.get(overlay) ?? { ...overlay, title: { ...overlay.title, enabled: false } }
+  untitled.set(overlay, drawn)
+  return drawn
+}
+
 /** Is widget `key` where the structure of the style draws it (a slot of the style, no free position)? Else it is an ordinary widget. */
 export function inStyleSlot(overlay: OverlaySettings, key: LaidOutWidget): boolean {
   const layout = STYLE_LAYOUTS[overlay.style]
@@ -845,6 +860,7 @@ export function isValidOverlay(o: OverlaySettings): boolean {
     validSized(o.title) &&
     within(o.title.end, TITLE_END_MIN, TITLE_END_MAX) &&
     validWindow(o.title.window) &&
+    (o.title.opening === undefined || (FILM_OPENINGS as readonly unknown[]).includes(o.title.opening)) &&
     validExtras(o.title) &&
     validSized(o.end) &&
     (FILM_ENDINGS as readonly string[]).includes(o.end.ending) &&

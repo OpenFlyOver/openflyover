@@ -48,6 +48,7 @@ import {
   recordedAtProgress,
   stageCardAt,
 } from './data'
+import { chosenOpening, playedOpening, useOpeningStore } from '../scene/openingStore'
 import { modelCreditsInUse, needsAttribution } from '../scene/modelCredits'
 import type { CreditSources, LeaderboardRow, OverlayFilm } from './data'
 import { drawOverlay } from './compose'
@@ -134,6 +135,7 @@ export function currentCreditSources(): CreditSources {
     boundaries,
     models: modelCreditsInUse(settings.marker, useAppStore.getState().tracks).map((credit) => ({ ...credit, required: needsAttribution(credit) })),
     globe: usesGlobe(settings.film),
+    openingMap: playedOpening(chosenOpening(useAppStore.getState()), useOpeningStore.getState()) === 'relief',
   }
 }
 

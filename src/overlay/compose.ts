@@ -12,7 +12,7 @@ import { openMeteoAttribution } from '../weather/openMeteo'
 import { OPEN_METEO_SHORT, recordedAtProgress } from './data'
 import type { OverlayFrame } from './data'
 import type { CreditsPosition, LaidOutWidget, LogoSettings, OverlaySettings, PlacedWidget, StyledWidget } from './settings'
-import { EDGE_MARGIN, SAFE_MARGIN, inStyleSlot, placedSettings, widgetOverrides, withProfileEnding } from './settings'
+import { EDGE_MARGIN, SAFE_MARGIN, inStyleSlot, placedSettings, widgetOverrides, withProfileEnding, withoutTitleCard } from './settings'
 import { resolveOverlayTheme } from './themes'
 import {
   VERTICAL_CREDITS_RATIO,
@@ -242,8 +242,9 @@ export function drawOverlay(
 ): DrawnWidget[] {
   if (size.width <= 0 || size.height <= 0) return []
   const time = extras.time ?? progressTime(frame.progress)
-  const { profileEnding } = time
-  const settings = profileEnding ? withProfileEnding(chosen) : chosen
+  const { profileEnding, besideOpening } = time
+  const given = besideOpening === undefined ? chosen : withoutTitleCard(chosen)
+  const settings = profileEnding ? withProfileEnding(given) : given
   const mode = settings.credits.mode
   const credits = mode === 'full' ? [...(extras.credits ?? [])] : [...(mode === 'short' ? (extras.shortCredits ?? []) : (extras.permanentCredits ?? []))]
   // photos and clips inside their window whose picture or frame is loaded (a clip following the flight: its frame
@@ -331,8 +332,8 @@ export function drawOverlay(
   // structure, a header or a stripe, leaves them as they are)
   let live =
     1 - Math.max(slot('title') || !settings.title.enabled ? 0 : titleCoverOf(time, settings.title, animation), coverOf(endMotion), cover, coverOf(stageMotion))
-  // ... and to the line that becomes the profile
-  live = Math.min(live, liveBesideEnding(time))
+  // ... to the line that becomes the profile, and to the title or the map the film starts with
+  live = Math.min(live, liveBesideEnding(time), time.besideOpening ?? 1)
   // a widget with its own colours or fonts draws with its own theme
   const of = (key: StyledWidget): Painter =>
     settings[key].overrides ? { ...p, theme: resolveOverlayTheme(settings.style, widgetOverrides(settings, key)) } : p

@@ -987,7 +987,7 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
   function update(camera: PerspectiveCamera, viewportHeightPx: number): void {
     if (disposed) return
     frame++
-    updateCameraState(cameraState, camera, viewportHeightPx)
+    updateCameraState(cameraState, camera, viewportHeightPx, group.matrixWorld)
     selectionParams.maxZoom = opts.maxZoom
     selectionParams.detailArea = opts.detailArea
     selectionParams.frame = frame
@@ -1061,7 +1061,7 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
 
   function prefetch(camera: PerspectiveCamera, viewportHeightPx: number, atFrame?: number): number {
     if (disposed) return 0
-    updateCameraState(prefetchCameraState, camera, viewportHeightPx)
+    updateCameraState(prefetchCameraState, camera, viewportHeightPx, group.matrixWorld)
     selectionParams.errorTargetPx = errorTarget()
     selectionParams.maxZoom = opts.maxZoom
     selectionParams.detailArea = opts.detailArea

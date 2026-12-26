@@ -78,8 +78,8 @@ export function RaceMarkers() {
     const group = groupRef.current
     if (!group) return
     group.visible = enabled && race !== null && frame !== null
-    // gone during the view from a summit, like the lead marker
-    const { markerOpacity } = summitShown
+    // gone during the view from a summit, like the lead marker, and on the map the film may start with
+    const markerOpacity = summitShown.markerOpacity * summitShown.namesOpacity
     if (markerOpacity <= 0) group.visible = false
     if (!group.visible || !race || !frame) return
     const { playback, settings } = useAppStore.getState()
