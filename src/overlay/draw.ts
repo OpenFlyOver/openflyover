@@ -12,7 +12,7 @@ import { clamp, smoothstep } from '../core/math'
 import type { ClockJunction } from '../film/clock'
 import { keyEase } from '../flyover/cameraKeys'
 import type { ElevationProfile } from '../flyover/path'
-import { besideEndingS, profileSpan, profileTextS } from '../flyover/profileEnding'
+import { profileSpan, profileTextS } from '../flyover/profileEnding'
 import type { ProfileEnding } from '../flyover/profileEnding'
 import { MISSING_COLOR } from '../flyover/trackColor'
 import type { TrackLegend } from '../flyover/trackColor'
@@ -407,11 +407,25 @@ export function creditsRollProgress(time: OverlayTime, start: number, window?: C
 /** Seconds at the end of the film that carry the full credits when no roll does (at most a quarter of the film). */
 export const END_SOURCES_S = 5
 
+/** Film time the full credits start to come in. */
+const endSourcesS = (time: OverlayTime): number => time.totalS - Math.min(END_SOURCES_S, time.totalS / 4)
+
 /** Opacity of the full credits along the bottom edge: they fade in over the last seconds of the film, whatever the closing card's window. */
 export function endSourcesOpacity(time: OverlayTime): number {
-  // a film that ends on the profile: once the live widgets have left the bottom of the frame, where the sources go
-  const tailS = time.profileEnding ? time.totalS - besideEndingS(time.profileEnding) : Math.min(END_SOURCES_S, time.totalS / 4)
-  return ramp(time.timeS - (time.totalS - tailS), Math.min(1, tailS / 2))
+  const startS = endSourcesS(time)
+  return ramp(time.timeS - startS, Math.min(1, (time.totalS - startS) / 2))
+}
+
+/** Seconds the live widgets take to leave a film that ends on the profile. */
+const LIVE_OUT_S = 0.6
+
+/**
+ * Opacity of the live widgets of a film that ends on the profile: gone when the line leaves the relief, and when the full
+ * credits come in, whichever is first (a closing shot shorter than the credits).
+ */
+export function liveBesideEnding(time: OverlayTime): number {
+  if (!time.profileEnding) return 1
+  return 1 - ramp(time.timeS - (Math.min(time.profileEnding.startS, endSourcesS(time)) - LIVE_OUT_S), LIVE_OUT_S)
 }
 
 /** Where a text is in its entrance or its exit: `HIDDEN` or `SHOWN` at the ends. */
@@ -559,6 +573,7 @@ export function overlayTimedState(
     ...motionState(title),
     ...motionState(end),
     ...(sources > 0 ? [sources] : []),
+    ...(profileEnding ? [liveBesideEnding(time)] : []),
     ...roll,
     // the live widgets leave and the profile comes in while the line moves
     ...(profileEnding && time.timeS > profileEnding.startS ? [Math.min(time.timeS, profileEnding.startS + profileEnding.moveS)] : []),

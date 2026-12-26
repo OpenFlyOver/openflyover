@@ -15,7 +15,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Group, Vector3 } from 'three'
 import type { TerrainEngine } from '../core/types'
 import { exportRenderScale, registerDrapeFlush, drapesHeld } from '../export/store'
-import { besideEnding } from '../flyover/profileEnding'
+import { coverOpacity } from '../flyover/profileEnding'
 import { filmSequenceOf, orderedTracks } from '../flyover/sequence'
 import { useAppStore } from '../state/store'
 import type { TrackStyle } from './markerSettings'
@@ -51,8 +51,6 @@ import { applyTrackRibbon } from './trackRibbon'
 
 /** Share of its colours an outing already drawn keeps in a « Bilan ». */
 const BILAN_DIM = 0.45
-/** ... and every line left on the relief, once the line that becomes the profile has risen from it (`ProfileLine`). */
-const GHOST_DIM = 0.22
 
 /** What the default controls (drei OrbitControls) expose here: the point the camera looks at. */
 interface DefaultControls {
@@ -117,14 +115,16 @@ export function TrackLines() {
     const { comet, cometLengthM } = settings.trackStyle
     const cometM = distances && comet && !bilan ? cometLengthM : 0
     const { profileEnding, timeAtProgress } = clockRef.current
-    const left = 1 - (1 - GHOST_DIM) * (1 - besideEnding(profileEnding, playback.timeS ?? timeAtProgress(playback.progress)))
+    // once covered by the line that becomes the profile (`ProfileLine`), nothing stays on the relief
+    const cover = coverOpacity(profileEnding, playback.timeS ?? timeAtProgress(playback.progress))
+    if (groupRef.current) groupRef.current.visible = cover < 1
     flown.forEach((track, i) => {
       const set = setsRef.current.get(track.id)
       if (!set) return
       cutTrackLineSet(set, distances?.[i] ?? Infinity, trailM, cometM)
       const stage = sequence?.stages[i]
       const drawn = bilan && stage && i < flown.length - 1 && (distances?.[i] ?? 0) >= stage.endM - stage.startM ? BILAN_DIM : 1
-      dimTrackLineSet(set, Math.min(drawn, left))
+      dimTrackLineSet(set, drawn)
     })
   }, [])
 

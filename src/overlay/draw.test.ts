@@ -4,7 +4,7 @@ import sampleGpx from '../import/__fixtures__/tour-du-mont-blanc-j1.gpx?raw'
 import { parseGpx } from '../import/gpx'
 import { trackLegend } from '../flyover/trackColor'
 import { OPEN_METEO_SHORT, overlayFrameAt, prepareOverlayTrack, recordedAtProgress } from './data'
-import { drawOverlay } from './compose'
+import { closingProfileBox, drawOverlay } from './compose'
 import {
   HIDDEN,
   SAFE_MARGIN,
@@ -1007,6 +1007,17 @@ describe('film that ends on the profile', () => {
         expect(t.y).toBeGreaterThan(0)
         expect(t.y).toBeLessThan(size.height)
       }
+      // the highest point of a profile touches the top of its box: the figures stay their own height above it
+      const { y: top } = closingProfileBox(enabled({ style }), size)
+      const figure = (6 * Math.min(size.width, size.height)) / 100
+      const above = texts.filter((t) => t.y < top)
+      expect(
+        above
+          .map((t) => t.text)
+          .join(' ')
+          .toLowerCase(),
+      ).toContain('merci')
+      for (const t of above) expect(top - t.y).toBeGreaterThan(figure)
     }
   })
 

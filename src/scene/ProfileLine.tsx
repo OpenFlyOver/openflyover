@@ -13,18 +13,19 @@ import { Color, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
+import { smootherstep } from '../core/math'
 import type { LocalFrame, Track } from '../core/types'
 import { exportRenderScale } from '../export/store'
 import { flightOffsetAt } from '../flyover/flights'
 import { trackPathOf } from '../flyover/path'
 import {
   backdropLight,
-  besideEnding,
   filmProfileOf,
-  lineMove,
-  moveLinePoint,
+  coverOpacity,
+  createLineMove,
+  moveShare,
+  openLine,
   profileLinePoints,
-  profileMix,
   profileSpan,
   steepnessColors,
   valuesAlong,
@@ -53,7 +54,6 @@ const ORDER = 30
 
 const _color = new Color()
 const _v = new Vector3()
-const _at = { x: 0, y: 0 }
 
 interface Line {
   object: Group
@@ -78,6 +78,8 @@ interface Line {
   end: Float64Array
   depth: Float64Array
   now: Float32Array
+  /** place on the screen now */
+  seen: Float64Array
   move: LineMove
   /** what `ground` was computed with */
   drapedWith: string
@@ -178,7 +180,8 @@ function buildLine(
     end: new Float64Array(count * 2),
     depth: new Float64Array(count),
     now: new Float32Array(count * 3),
-    move: { fromX: 0, fromY: 0, toX: 0, toY: 0, turnRad: 0 },
+    move: createLineMove(count),
+    seen: new Float64Array(count * 2),
     drapedWith: '',
   }
 }
@@ -190,10 +193,11 @@ function disposeLine(line: Line): void {
   for (const material of [line.solid, line.casing, line.glow, line.veil.material]) material.dispose()
 }
 
-/** Place the points `mix` of the way from the relief to the profile, a box of the screen in tangents (`left`, `bottom`, `w`, `h`). */
-function placeLine(line: Line, camera: PerspectiveCamera, mix: number, box: { left: number; bottom: number; w: number; h: number }): void {
-  const { buffer, pieces, ground, start, end, depth, now, from, to, move } = line
+/** Place the points at `share` of the move from the relief to the profile, a box of the screen in tangents (`left`, `bottom`, `w`, `h`). */
+function placeLine(line: Line, camera: PerspectiveCamera, share: number, box: { left: number; bottom: number; w: number; h: number }): void {
+  const { buffer, pieces, ground, start, end, depth, now, seen, from, to, move } = line
   const { count } = buffer
+  const mix = smootherstep(share)
   let nearest = Infinity
   for (let i = 0; i < count; i++) {
     _v.fromArray(ground, i * 3).applyMatrix4(camera.matrixWorldInverse)
@@ -205,14 +209,13 @@ function placeLine(line: Line, camera: PerspectiveCamera, mix: number, box: { le
     end[2 * i] = box.left + box.w * line.along[i]
     end[2 * i + 1] = box.bottom + box.h * line.up[i]
   }
-  lineMove(start, end, count, move)
   const plane = Math.max(2 * camera.near, Math.min(PLANE_M, PLANE_SHARE * nearest))
   const halfHeight = Math.tan((camera.fov * Math.PI) / 360)
+  openLine(move, start, end, count, share, halfHeight * camera.aspect, halfHeight, box.bottom, seen)
   for (let i = 0; i < count; i++) {
-    moveLinePoint(move, start[2 * i], start[2 * i + 1], end[2 * i], end[2 * i + 1], mix, halfHeight, _at)
     // even on the screen: it is the inverse of the distance that goes at a constant pace
     const z = 1 / ((1 - mix) / (depth[i] * NEARER) + mix / plane)
-    _v.set(_at.x * z, _at.y * z, -z)
+    _v.set(seen[2 * i] * z, seen[2 * i + 1] * z, -z)
       .applyMatrix4(camera.matrixWorld)
       .toArray(now, i * 3)
   }
@@ -288,14 +291,14 @@ export function ProfileLine() {
     const halfH = Math.tan((camera.fov * Math.PI) / 360)
     const halfW = halfH * camera.aspect
     const box = closingProfileBox(settings.overlay, size, settings.video.margins)
-    placeLine(line, camera, profileMix(ending, timeS), {
+    placeLine(line, camera, moveShare(ending, timeS), {
       left: ((2 * box.x) / size.width - 1) * halfW,
       bottom: (1 - (2 * (box.y + box.h)) / size.height) * halfH,
       w: ((2 * box.w) / size.width) * halfW,
       h: ((2 * box.h) / size.height) * halfH,
     })
-    // it comes over the line it leaves: at once the whole track, even when only its tail was drawn
-    applyLook(line, settings.trackStyle, exportRenderScale(size.width, size.height), gl.toneMappingExposure, 1 - besideEnding(ending, timeS))
+    // at once the whole track, even when only its tail was drawn
+    applyLook(line, settings.trackStyle, exportRenderScale(size.width, size.height), gl.toneMappingExposure, coverOpacity(ending, timeS))
 
     // without the atmosphere there is no exposure to lower: a veil over the scene, just behind the line
     const { veil } = line

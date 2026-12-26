@@ -47,7 +47,7 @@ export const AUTO_FILM_TEMPLATES: Record<AutoFilmId, AutoFilmTemplate> = {
   reel: {
     totalS: 30,
     openingS: 3,
-    closingS: 5,
+    closingS: 6,
     platform: 'vertical',
     camera: 'high-drone',
     style: 'cinema',
@@ -58,7 +58,7 @@ export const AUTO_FILM_TEMPLATES: Record<AutoFilmId, AutoFilmTemplate> = {
   resume: {
     totalS: 60,
     openingS: 5,
-    closingS: 7,
+    closingS: 8,
     platform: 'youtube',
     camera: 'high-drone',
     style: 'cinema',
@@ -69,7 +69,7 @@ export const AUTO_FILM_TEMPLATES: Record<AutoFilmId, AutoFilmTemplate> = {
   souvenir: {
     totalS: 90,
     openingS: 6,
-    closingS: 7,
+    closingS: 8,
     platform: 'youtube',
     camera: 'high-drone',
     style: 'cinema',

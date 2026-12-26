@@ -5,7 +5,7 @@
  */
 import { clipTimeS } from '../film/model'
 import type { FilmText, TransitionDip } from '../film/model'
-import { besideEnding, profileBoxIn, profileMix } from '../flyover/profileEnding'
+import { profileBoxIn, profileMix } from '../flyover/profileEnding'
 import { getLanguage } from '../i18n'
 import { phoneInterfaceFor } from '../ui/safeZoneLayout'
 import { openMeteoAttribution } from '../weather/openMeteo'
@@ -32,6 +32,7 @@ import {
   drawShortCredits,
   endCardMotion,
   endSourcesOpacity,
+  liveBesideEnding,
   endWidget,
   filmTextMaxWidths,
   filmTextMotion,
@@ -137,6 +138,8 @@ function clearOfInterface(area: Rect, size: OverlaySize): { area: Rect; avoid: R
 /** Room (u) under the profile that ends the film: its labels, then the sources, longer in a narrow frame. */
 const PROFILE_LABELS_U = 4.8
 const PROFILE_SOURCES_U = { wide: 8, tall: 14 }
+/** Room (u) between the top of the profile and the figures over it: about the height of a figure. */
+const END_CARD_GAP_U = 6.5
 /** `Widget.hit` of the title and figures over that profile. */
 const END_OVER_PROFILE = 'end-profile'
 
@@ -329,7 +332,7 @@ export function drawOverlay(
   let live =
     1 - Math.max(slot('title') || !settings.title.enabled ? 0 : titleCoverOf(time, settings.title, animation), coverOf(endMotion), cover, coverOf(stageMotion))
   // ... and to the line that becomes the profile
-  live = Math.min(live, besideEnding(profileEnding, time.timeS))
+  live = Math.min(live, liveBesideEnding(time))
   // a widget with its own colours or fonts draws with its own theme
   const of = (key: StyledWidget): Painter =>
     settings[key].overrides ? { ...p, theme: resolveOverlayTheme(settings.style, widgetOverrides(settings, key)) } : p
@@ -448,7 +451,7 @@ export function drawOverlay(
   const profileBox = profileEnding ? closingProfileBox(settings, size, extras.margins) : undefined
   const boxes = widgets.map((w, i): Fit => {
     if (w.hit === END_OVER_PROFILE && profileBox) {
-      const above = { x: profileBox.x + 2 * p.u, y: clear.area.y, w: profileBox.w - 4 * p.u, h: profileBox.y - 3 * p.u - clear.area.y }
+      const above = { x: profileBox.x + 2 * p.u, y: clear.area.y, w: profileBox.w - 4 * p.u, h: profileBox.y - END_CARD_GAP_U * p.u - clear.area.y }
       // the free text and the logos stay to the end
       const stays = [...fits].flatMap(([id, at]) => {
         const kept = id === 'text' || id.startsWith('logo') ? widgets.find((other) => other.id === id) : undefined

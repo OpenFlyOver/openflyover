@@ -5,8 +5,9 @@ import {
   PROFILE_BACKDROP,
   backdropLight,
   closingShotTime,
-  lineMove,
-  moveLinePoint,
+  createLineMove,
+  knots,
+  openLine,
   profileBoxIn,
   profileEndingOf,
   profileLinePoints,
@@ -38,7 +39,7 @@ describe('time of the ending', () => {
     expect(profileMix(ending, ending.startS + ending.moveS)).toBeCloseTo(1, 9)
     expect(ending.startS + ending.moveS).toBeLessThan(59)
     // a long shot is not filled by it
-    expect(profileEndingOf(60, 30)!.startS).toBe(55)
+    expect(profileEndingOf(60, 30)!.startS).toBe(54)
     expect(profileEndingOf(60, 2.9)).toBeNull()
   })
 
@@ -113,36 +114,42 @@ describe('points of the line', () => {
 })
 
 describe('move of the line', () => {
-  const move = { fromX: 0, fromY: 0, toX: 0, toY: 0, turnRad: 0 }
-  const out = { x: 0, y: 0 }
-
-  it('starts on the track and ends on the profile, to the point', () => {
-    const from = Float64Array.from([0, 0, 1, 2, 3, 1, 2, -1])
-    const to = Float64Array.from([-2, -1, -1, 0, 1, 0.5, 2, -1])
-    lineMove(from, to, 4, move)
-    for (let i = 0; i < 4; i++) {
-      moveLinePoint(move, from[2 * i], from[2 * i + 1], to[2 * i], to[2 * i + 1], 0, 1, out)
-      expect(out.x).toBeCloseTo(from[2 * i], 9)
-      expect(out.y).toBeCloseTo(from[2 * i + 1], 9)
-      moveLinePoint(move, from[2 * i], from[2 * i + 1], to[2 * i], to[2 * i + 1], 1, 1, out)
-      expect(out.x).toBeCloseTo(to[2 * i], 9)
-      expect(out.y).toBeCloseTo(to[2 * i + 1], 9)
-    }
-  })
-
-  it('turns a track that runs the other way instead of folding it: half-way, no point is on another', () => {
-    const n = 11
+  const [halfW, halfH, floor] = [0.9, 0.5, -0.35]
+  /** an out-and-back seen from the side, its two halves apart by `gap`, and its profile */
+  const outAndBack = (n: number, gap: number) => {
     const from = new Float64Array(2 * n)
     const to = new Float64Array(2 * n)
     for (let i = 0; i < n; i++) {
-      from[2 * i] = 1 - i / 5
-      to[2 * i] = i / 5 - 1
+      const out = 1 - Math.abs((2 * i) / (n - 1) - 1)
+      from.set([-0.3 + 0.6 * out, 0.1 * Math.sin(5 * out) + (i > n / 2 ? gap : 0)], 2 * i)
+      to.set([-0.7 + (1.4 * i) / (n - 1), floor + 0.2 * out], 2 * i)
     }
-    lineMove(from, to, n, move)
-    const half = Array.from({ length: n }, (_, i) => {
-      moveLinePoint(move, from[2 * i], from[2 * i + 1], to[2 * i], to[2 * i + 1], 0.5, 1, out)
-      return [out.x, out.y]
-    })
-    expect(Math.hypot(half[0][0] - half[n - 1][0], half[0][1] - half[n - 1][1])).toBeCloseTo(2, 6)
+    return { from, to }
+  }
+  const n = 201
+  const at = (from: Float64Array, to: Float64Array, share: number) => {
+    const out = new Float64Array(2 * n)
+    openLine(createLineMove(n), from, to, n, share, halfW, halfH, floor, out)
+    return out
+  }
+
+  it('starts on the track and ends on the profile, to the point', () => {
+    const { from, to } = outAndBack(n, 0.02)
+    at(from, to, 0).forEach((v, i) => expect(v).toBeCloseTo(from[i], 9))
+    at(from, to, 1).forEach((v, i) => expect(v).toBeCloseTo(to[i], 9))
+  })
+
+  it('opens an out-and-back without ever crossing itself, inside the frame', () => {
+    for (const gap of [0.02, -0.02]) {
+      const { from, to } = outAndBack(n, gap)
+      for (let share = 0; share <= 1; share += 0.02) {
+        const line = at(from, to, share)
+        expect(knots(line, n)).toBe(0)
+        for (let i = 0; i < n; i++) {
+          expect(Math.abs(line[2 * i])).toBeLessThan(halfW)
+          expect(Math.abs(line[2 * i + 1])).toBeLessThan(halfH)
+        }
+      }
+    }
   })
 })
