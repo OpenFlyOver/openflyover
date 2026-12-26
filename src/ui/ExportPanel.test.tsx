@@ -233,3 +233,17 @@ describe('ExportPanel, « Plusieurs formats »', () => {
     expect(batch.textContent).toContain('Un film par trace » écrit dans un dossier')
   })
 })
+
+describe('ExportPanel, « Boucle »', () => {
+  it('has nothing to set: the format of « Vidéo », 12 s, and one button; it says why when there is no sun to show', async () => {
+    const { video, radio } = await mount()
+    await act(async () => radio('Boucle')!.click())
+    expect(video().textContent).toContain('12 s · ')
+    expect(video().textContent).toContain('Exporter la boucle')
+    // the switch between the modes alone
+    expect(video().querySelectorAll('[role="radiogroup"]')).toHaveLength(1)
+    await act(async () => useAppStore.getState().setSetting('atmosphere', false))
+    expect(video().textContent).toContain('Activez l’atmosphère')
+    expect([...video().querySelectorAll('button')].find((b) => b.textContent === 'Exporter la boucle')!.disabled).toBe(true)
+  })
+})

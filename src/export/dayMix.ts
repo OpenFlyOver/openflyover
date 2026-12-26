@@ -12,11 +12,17 @@ const EDGE_SHARE = 0.05
 /** Half of the daylight drawn when the sun never sets. */
 const POLAR_HALF_DAY_H = 9
 
+/** First and last solar hours of daylight, null when the sun never rises. */
+export function daylightSpan(day: SolarDay): [number, number] | null {
+  if (day.polar === 'night') return null
+  return [day.sunrise ?? day.noon - POLAR_HALF_DAY_H, day.sunset ?? day.noon + POLAR_HALF_DAY_H]
+}
+
 /** Solar hours of the renders, from left to right; none for a day without daylight (polar night). */
 export function fullDayHours(day: SolarDay, n = RENDERS): number[] {
-  if (day.polar === 'night') return []
-  const sunrise = day.sunrise ?? day.noon - POLAR_HALF_DAY_H
-  const sunset = day.sunset ?? day.noon + POLAR_HALF_DAY_H
+  const span = daylightSpan(day)
+  if (!span) return []
+  const [sunrise, sunset] = span
   const edge = Math.min(EDGE_H, EDGE_SHARE * (sunset - sunrise))
   return Array.from({ length: n }, (_, i) => sunrise + edge + ((sunset - sunrise - 2 * edge) * i) / (n - 1))
 }

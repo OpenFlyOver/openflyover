@@ -22,6 +22,7 @@ import type { LocalFrame, TerrainEngine } from '../core/types'
 import { filmSoundtrack } from './soundtrack'
 import type { FilmClock } from '../film/clock'
 import { pinsMoveWithTime } from '../film/photoPins'
+import type { CameraView } from '../flyover/camera'
 import { CAMERA_FOV_DEG } from '../flyover/cameraSettings'
 import { lookAtView, overviewView, viewMovesWithTime } from '../flyover/filmCamera'
 import { filmTrackOf, playsBilan } from '../flyover/sequence'
@@ -97,10 +98,12 @@ import {
   type ExportRequest,
   type ExportTimings,
   holdDrapes,
+  setExportLoopTime,
   setExportSunHour,
 } from './store'
 import { DayMix } from './dayMix'
-import { posterDayView } from './dayView'
+import { loopView, type LoopOrbit } from './dayLoop'
+import { loopOrbit, posterDayView, type DayScene } from './dayView'
 import { t } from '../i18n'
 
 export interface ExportControllerProps {
@@ -164,6 +167,9 @@ function withoutDrawing(gl: WebGLRenderer, run: () => void): void {
   }
 }
 
+/** One frame in this many is enough for the labels of a resumed « Boucle » (a tenth of a second at 30 fps). */
+const RESUMED_LABELS_EVERY = 3
+
 const direction = new Vector3()
 const toTarget = new Vector3()
 
@@ -204,9 +210,9 @@ async function abandon(
 }
 
 /** The frame a stored export of the project now open would resume from, null when there is none. */
-async function storedResumeFrame(): Promise<number | null> {
+async function storedResumeFrame(key: string): Promise<number | null> {
   const manifest = await (await openStorage())?.readManifest().catch(() => null)
-  if (!manifest || manifest.key !== projectKey() || manifest.frames <= 0 || manifest.frames >= manifest.frameCount) return null
+  if (!manifest || manifest.key !== key || manifest.frames <= 0 || manifest.frames >= manifest.frameCount) return null
   return manifest.frames
 }
 
@@ -426,13 +432,15 @@ function prepareRun(request: ExportRequest, deps: RunDeps, schedule: number[], t
 }
 
 /**
- * Stills of a fixed view: the overview (poster) or the camera as it is now (`on`). The progress, hence the rig, stays put;
+ * Views the film does not place: the overview (poster) or the camera as it is now (stills), the turn of « Boucle »
+ * (`viewAt`). The progress, hence the rig, stays put (`on`);
  * the camera is placed before every render (`place`) and put back afterwards (`restore`), the progress marker hidden
  * meanwhile (`hideMarker`).
  */
 function createFixedView({ request, deps, three, path, width, height }: RunEnv) {
   const overview = request.still?.overview === true
-  const fixedView = overview || request.still?.camera === true
+  const { loop, durationS } = request
+  const fixedView = overview || request.still?.camera === true || loop !== undefined
   const controlsTarget = () => (deps.get().controls as unknown as { target?: Vector3 } | null)?.target
   const savedView = fixedView
     ? { position: three.camera.position.clone(), quaternion: three.camera.quaternion.clone(), target: controlsTarget()?.clone() }
@@ -440,37 +448,63 @@ function createFixedView({ request, deps, three, path, width, height }: RunEnv) 
   const marker = fixedView && request.still?.marker !== true ? three.scene.getObjectByName('flyover-marker') : undefined
   const markerLayers = marker?.layers.mask
   const framing = request.still?.framing ?? path
+  const dayScene = (): DayScene | null => {
+    const frame = deps.frame()
+    const engine = deps.engine()
+    if (!framing || framing.count === 0 || !frame) return null
+    const { exaggeration } = useAppStore.getState().settings
+    const sample: HeightSampler | null = engine ? (lon, lat) => engine.sampleHeight(lon, lat) : null
+    return { path: framing, frame, sample, exaggeration, clearanceAt: reliefClearance(engine, frame, exaggeration) }
+  }
+  let orbit: LoopOrbit | null = null
+  const viewAt = (timeS: number) => orbit && loopView(orbit, timeS / durationS)
   let held: { position: Vector3; quaternion: Quaternion } | null = null
-  const placeFixedView = () => {
+  const placeFixedView = (timeS: number | null, second: boolean) => {
     const { camera } = deps.get()
+    const view = viewAt(timeS ?? 0)
+    if (loop && view) {
+      const light = loop((timeS ?? 0) / durationS)
+      setExportSunHour(second && light.over ? light.over.hour : light.hour)
+      setExportLoopTime(timeS)
+      camera.position.copy(view.position)
+      lookAtView(camera, view)
+      controlsTarget()?.copy(view.target)
+      return
+    }
     if (held) {
       camera.position.copy(held.position)
       camera.quaternion.copy(held.quaternion)
       return
     }
-    if (!overview) {
+    // a « Boucle » whose turn is not chosen yet: the overview, which loads the relief to choose it on
+    if (!overview && !loop) {
       if (savedView) {
         camera.position.copy(savedView.position)
         camera.quaternion.copy(savedView.quaternion)
       }
       return
     }
-    const frame = deps.frame()
-    const engine = deps.engine()
-    if (!framing || framing.count === 0 || !frame) return
-    const sampler: HeightSampler | null = engine ? (lon, lat) => engine.sampleHeight(lon, lat) : null
-    const { exaggeration } = useAppStore.getState().settings
-    const view = request.still?.hours
-      ? posterDayView({ path: framing, frame, sample: sampler, exaggeration, clearanceAt: reliefClearance(engine, frame, exaggeration) }, width / height)
-      : overviewView(framing, frame, sampler, exaggeration, width / height, FROM_SOUTH)
-    camera.position.copy(view.position)
-    lookAtView(camera, view)
-    controlsTarget()?.copy(view.target)
+    const scene = dayScene()
+    if (!scene) return
+    const placed = request.still?.hours
+      ? posterDayView(scene, width / height)
+      : overviewView(scene.path, scene.frame, scene.sample, scene.exaggeration, width / height, FROM_SOUTH)
+    camera.position.copy(placed.position)
+    lookAtView(camera, placed)
+    controlsTarget()?.copy(placed.target)
   }
   return {
     on: fixedView,
     overview,
     framing,
+    viewAt,
+    /** chooses the turn of a « Boucle », once: finer relief coming in would make it jump */
+    chooseTurn: () => {
+      const scene = dayScene()
+      orbit = scene && loopOrbit(scene, width / height)
+    },
+    /** which turn the stored frames of a « Boucle » show: they cannot be continued with another one */
+    key: () => (orbit ? `/boucle ${[...orbit.centre, orbit.radiusM, orbit.heightM].map(Math.round).join(' ')}` : ''),
     place: placeFixedView,
     /** the next renders keep this exact view, whatever finer relief comes in: they are mixed with the first one */
     hold: () => {
@@ -480,6 +514,8 @@ function createFixedView({ request, deps, three, path, width, height }: RunEnv) 
     // its shadow too: a child has its own layers
     hideMarker: () => marker?.traverse((part) => part.layers.set(HIDDEN_LAYER)),
     restore: (camera: Camera) => {
+      setExportSunHour(null)
+      setExportLoopTime(null)
       if (markerLayers !== undefined) marker?.traverse((part) => (part.layers.mask = markerLayers))
       if (savedView) {
         camera.position.copy(savedView.position)
@@ -508,6 +544,8 @@ function createFrameDriver(env: RunEnv, fixed: FixedView) {
     peakPending: 0,
     /** re-drapes that ran since the last breadcrumb */
     drapes: 0,
+    /** « Boucle »: the frame is drawn again in the light that dissolves over the first */
+    secondLight: false,
   }
   // Video size, re-applied before every render: a window resize or a re-render of <Canvas> resets them.
   const applyVideoSize = () => {
@@ -528,7 +566,7 @@ function createFrameDriver(env: RunEnv, fixed: FixedView) {
     if (app.playback.playing) app.setPlaying(false)
     applyVideoSize()
     clock += 1 / fps
-    if (fixed.on) fixed.place()
+    if (fixed.on) fixed.place(live.frameTimeS, live.secondLight)
     if (!final) {
       // the layers update and the terrain selects its tiles; the frame is drawn once they are in (capture.ts)
       withoutDrawing(deps.get().gl, () => deps.get().advance(clock))
@@ -606,7 +644,8 @@ function createFrameDriver(env: RunEnv, fixed: FixedView) {
       if (j >= schedule.length) break
       let view = aheadViews.views.get(j)
       if (!view) {
-        const placed = filmViewAt(path, filmClock, schedule[j], times[j], frame, engine, width / height)
+        const placed: CameraView & { rollRad?: number } =
+          fixed.viewAt(times[j]) ?? filmViewAt(path, filmClock, schedule[j], times[j], frame, engine, width / height)
         view = { position: placed.position.clone(), target: placed.target.clone(), rollRad: placed.rollRad }
         aheadViews.views.set(j, view)
       }
@@ -707,6 +746,7 @@ async function renderStill(
 async function openEncoder(
   env: RunEnv,
   driver: FrameDriver,
+  fixed: FixedView,
   enc: EncoderState,
   settings: Settings,
   compositor: OffscreenCanvas,
@@ -716,9 +756,9 @@ async function openEncoder(
   const { live } = driver
   // the soundtrack from the first frame: film time 0 comes after the frames held at the start; an extract
   // (`request.window`) starts at the film time of its first frame instead
-  // an image sequence has no sound
+  // an image sequence has no sound, nor a loop: the music would be cut at each turn
   const audio =
-    request.sequence || request.probe
+    request.sequence || request.probe || request.loop
       ? null
       : await within(
           filmSoundtrack(
@@ -740,7 +780,7 @@ async function openEncoder(
     const begin = async (): Promise<ResumeRun | null> => {
       const storage = await openStorage()
       if (!storage) return null
-      const job = { key: projectKey(), width, height, fps, frameCount: schedule.length, name: request.baseName }
+      const job = { key: projectKey() + fixed.key(), width, height, fps, frameCount: schedule.length, name: request.baseName }
       const run = await beginRun(storage, job, request.resumeStored === true)
       // a continued export keeps the codec it was begun with (VP8, the fallback, cannot be asked for: start over)
       return run.codec && !VIDEO_CODEC_CHOICES.includes(run.codec as VideoCodecChoice) ? beginRun(storage, job, false) : run
@@ -832,6 +872,13 @@ function startTilePreload(env: RunEnv, driver: FrameDriver, fixed: FixedView, ti
     const regionView = usesRegionView(settings.film) || playsBilan(settings.race, app.tracks.length)
     const exportCamera = deps.get().camera as PerspectiveCamera
     const filmPosesToPreload = (frame: LocalFrame, camera: PerspectiveCamera): FilmPose[] => {
+      if (request.loop)
+        return sampleFilmPoses(
+          times,
+          schedule,
+          (_, timeS) => fixed.viewAt(timeS)!,
+          () => true,
+        )
       if (fixed.on) {
         // a still of the view as it is, or of the overview
         const view = overview && framing && framing.count > 0 ? overviewView(framing, frame, null, settings.exaggeration, aspect, FROM_SOUTH) : null
@@ -972,8 +1019,8 @@ async function renderFilm(
   /** progress of the renders of the last rendered frame (one, or one per sub-frame of the open shutter) */
   let previous = ''
   const shutter = settings.lens.shutter
-  // most renders per frame: lowered by the quality (qualityTier.ts), one for a draft (its motion blur is not looked at)
-  const maxSubFrames = request.draft ? 1 : effectiveRender(request.quality, settings.clouds).maxSubFrames
+  // most renders per frame: lowered by the quality (qualityTier.ts), one for a draft (its motion blur is not looked at) or a slow even turn
+  const maxSubFrames = request.draft || request.loop ? 1 : effectiveRender(request.quality, settings.clouds).maxSubFrames
   /** the view of the last rendered frame moved with time */
   let previousTimed = false
   let previousOverlay = ''
@@ -990,6 +1037,12 @@ async function renderFilm(
     prefetchKeepFrames: Math.max(0, ...exportPrefetchAhead) + 2 * PREFETCH_EVERY,
   }
 
+  // a « Boucle » taken up again: its labels go through the frames already made, undrawn, back to where they were
+  for (let i = 0; request.loop && i < startFrame; i += RESUMED_LABELS_EVERY) {
+    if (isCanceled()) throw new ExportCanceledError()
+    live.frameTimeS = times[i]
+    frameDeps.advance(false)
+  }
   for (let i = startFrame; i < schedule.length; i++) {
     if (isCanceled()) throw new ExportCanceledError()
     // once per frame the page handles its input and paints (the export never waits otherwise when tiles are cached)
@@ -1041,7 +1094,7 @@ async function renderFilm(
       const at = { progress, time: overlayTime(filmClock, progress, live.frameTimeS) }
       const overlay = deps.overlay()
       // a full-screen photo or clip covers the whole frame: the view under it is not rendered (the image is the same)
-      const hidden = overlay !== undefined && sceneHiddenAt(at.time.timeS, progress)
+      const hidden = overlay !== undefined && !request.loop && sceneHiddenAt(at.time.timeS, progress)
       // the same view as the last one, only the overlay changed: composed over the copy kept at the start of the hold
       const reused = !hidden && !sceneChanged && sceneCopyValid && sceneCopy !== null
       if (hidden || reused) {
@@ -1088,7 +1141,19 @@ async function renderFilm(
           timings.encodeMs += waited
         }
         const t0 = performance.now()
-        composeFrame(handover.begin(), canvas, at, width, height, overlay)
+        const second = request.loop?.(times[i] / request.durationS).over
+        const target = handover.begin()
+        composeFrame(target, canvas, at, width, height, second ? undefined : overlay)
+        if (second) {
+          live.secondLight = true
+          const outcome = await renderSettledFrame(progress, frameDeps, DEFAULT_SETTLE)
+          live.secondLight = false
+          if (outcome !== 'complete') throw tilesFailed(outcome, i + 1)
+          target.globalAlpha = second.weight
+          target.drawImage(canvas, 0, 0, width, height)
+          target.globalAlpha = 1
+          overlay?.(target, at, width, height)
+        }
         // a hold starts and its view stays (it does not move with time, or the film time stands still): kept aside for the
         // frames where only the overlay changes
         sceneCopyValid = overlay !== undefined && schedule[i + 1] === progress && ((!timed && !labelsFading()) || times[i + 1] === times[i])
@@ -1173,7 +1238,7 @@ async function finishFilm(env: RunEnv, enc: EncoderState, session: VideoEncodeSe
 }
 
 /** A run that did not end: its timings reported, what was encoded kept to resume it or dropped, and the reason said. */
-async function failRun(error: unknown, env: RunEnv, enc: EncoderState) {
+async function failRun(error: unknown, env: RunEnv, fixed: FixedView, enc: EncoderState) {
   const { request, isCanceled, timings, report, readGpuTimer } = env
   const exportStore = useExportStore.getState
   // the frame in flight is dropped with the session; the history reads the timings of the store
@@ -1183,7 +1248,7 @@ async function failRun(error: unknown, env: RunEnv, enc: EncoderState) {
   // stopped by the person, or a stored export that cannot be continued: nothing is kept; else (a failure) what was encoded stays
   const kept = !isCanceled() && !(error instanceof ExportCanceledError) && !(enc.resumeRun?.prior && !enc.session)
   await (kept ? enc.resumeRun?.recorder.settle() : enc.resumeRun?.recorder.discard())
-  const resumeFrom = kept && enc.resumeRun ? await storedResumeFrame().catch(() => null) : null
+  const resumeFrom = kept && enc.resumeRun ? await storedResumeFrame(projectKey() + fixed.key()).catch(() => null) : null
   await abandon(error, request, enc.session, isCanceled(), resumeFrom)
 }
 
@@ -1286,8 +1351,14 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
       return
     }
 
+    if (request.loop) {
+      const outcome = await renderSettledFrame(schedule[0], driver.frameDeps, DEFAULT_SETTLE)
+      if (outcome !== 'complete') throw driver.tilesFailed(outcome, 1)
+      fixed.chooseTurn()
+    }
+
     const settings = useAppStore.getState().settings
-    const { audio, session, handover } = await openEncoder(env, driver, enc, settings, compositor, ctx)
+    const { audio, session, handover } = await openEncoder(env, driver, fixed, enc, settings, compositor, ctx)
     // read before the wait for the marker models, as the film is about to start
     const sceneMovesWithTime =
       markerKeysMoveWithTime(settings.film, settings.marker) ||
@@ -1305,7 +1376,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     await renderFilm(env, driver, enc, tiles, { settings, session, handover, gpu, localFrame, sceneMovesWithTime })
     await finishFilm(env, enc, session, audio)
   } catch (error) {
-    await failRun(error, env, enc)
+    await failRun(error, env, fixed, enc)
   } finally {
     restoreScene(env, fixed, tiles, gpu)
   }

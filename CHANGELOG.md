@@ -13,6 +13,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   under the horizon is gone. Nothing changes within 5 km of the camera, nor at night. Existing projects get it too.
 - **A poster that shows the whole day**: « Journée entière », in « Affiche », lights one view from dawn on the left to evening on the right.
   « Vue d'ensemble » then looks south, « Vue actuelle de la caméra » keeps your view. Under a clear sky; an export takes two to three times as long.
+- **A loop to share**: « Boucle », in the export panel, makes a 12 s clip that repeats without a cut: one turn around the track, from dawn to
+  evening. The framing is automatic, the format and the resolution are those of « Vidéo ».
 - **A poster shows the whole track**: with « Trace qui se dessine », it stopped at the playback position, so a poster made at the start had no
   track at all.
 

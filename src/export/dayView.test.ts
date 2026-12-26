@@ -3,7 +3,8 @@ import { Vector3 } from 'three'
 import { buildTrackPath } from '../flyover/path'
 import { createLocalFrame } from '../geo/ellipsoid'
 import { buildTrack } from '../import/stats'
-import { posterDayView, reachInFrame, shareInSight, sightPoints, type DayScene } from './dayView'
+import { loopView } from './dayLoop'
+import { loopOrbit, posterDayView, reachInFrame, shareInSight, sightPoints, type DayScene } from './dayView'
 
 const frame = createLocalFrame(6.5, 45.5)
 
@@ -70,5 +71,57 @@ describe('posterDayView', () => {
     expect(pitchOf(over)).toBeGreaterThan(pitchOf(open) + 2)
     const points = sightPoints(scene)
     expect(shareInSight(over.position, points, scene.clearanceAt)).toBeGreaterThan(shareInSight(open.position, points, scene.clearanceAt))
+  })
+})
+
+describe('loopOrbit', () => {
+  const line = (...lonLat: [number, number][]) => lonLat
+  const bearings = Array.from({ length: 36 }, (_, i) => i / 36)
+  const seen = (scene: DayScene, aspect: number) => {
+    const orbit = loopOrbit(scene, aspect)
+    const points = sightPoints(scene)
+    const views = bearings.map((u) => loopView(orbit, u))
+    return { orbit, points, views, inSight: views.map((v) => shareInSight(v.position, points, scene.clearanceAt)) }
+  }
+
+  it.each([
+    ['a loop', line([6.48, 45.48], [6.52, 45.48], [6.52, 45.52], [6.48, 45.52], [6.48, 45.48])],
+    ['an out-and-back', line([6.5, 45.46], [6.51, 45.54], [6.5, 45.46])],
+    ['a traverse', line([6.44, 45.45], [6.5, 45.5], [6.56, 45.55])],
+    ['a short walk', line([6.5, 45.5], [6.503, 45.501])],
+  ])('keeps the whole track and the horizon in the frame for the whole turn: %s', (_, lonLat) => {
+    for (const aspect of [16 / 9, 9 / 16]) {
+      const { orbit, points, views, inSight } = seen(sceneOf(lonLat), aspect)
+      // over flat country, as low as it goes
+      expect((Math.atan2(orbit.heightM, orbit.radiusM) * 180) / Math.PI).toBeCloseTo(16, 3)
+      for (const view of views) {
+        expect(reachInFrame(view, points, aspect)).toBeLessThan(0.95)
+        // the horizon is in the upper half of a frame 50° high
+        expect(pitchOf(view)).toBeLessThan(20.1)
+      }
+      expect(Math.min(...inSight)).toBe(1)
+    }
+  })
+
+  it('rises over the ridges around a valley, the horizon still in the frame', () => {
+    const valley = sceneOf(line([6.47, 45.5], [6.53, 45.5]), (_x, z) => 1000 + Math.min(800, Math.max(0, Math.abs(z) - 500)))
+    const { orbit, views, inSight } = seen(valley, 16 / 9)
+    expect(orbit.heightM / orbit.radiusM).toBeGreaterThan(Math.tan((18 * Math.PI) / 180))
+    expect(inSight.reduce((a, b) => a + b) / inSight.length).toBeGreaterThan(0.75)
+    for (const view of views) expect(pitchOf(view)).toBeLessThan(20.1)
+  })
+
+  it('turns around the high point of a traverse too long for the frame', () => {
+    const scene = sceneOf(line([6.0, 45.5], [6.4, 45.5], [7.0, 45.5]), (x) => 3000 - Math.min(2000, Math.abs(x + 7800) / 10))
+    const { centre, radiusM } = loopOrbit(scene, 9 / 16)
+    expect(centre.x).toBeGreaterThan(-9500)
+    expect(centre.x).toBeLessThan(-6000)
+    expect(radiusM).toBe(30_000)
+  })
+
+  it('flies over the walls of a gorge that always hides some of the track', () => {
+    const gorge = sceneOf(line([6.47, 45.5], [6.53, 45.5]), (_x, z) => (Math.abs(z) < 60 ? 1000 : 2500))
+    const { views } = seen(gorge, 16 / 9)
+    for (const { position } of views) expect(position.y).toBeGreaterThan(2550)
   })
 })

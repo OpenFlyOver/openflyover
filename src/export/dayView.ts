@@ -1,8 +1,8 @@
 /**
- * Where the camera of « Journée entière » stands: a view of the whole track over the relief, with the sky, that no ridge
- * hides. Pure functions of the track and the relief.
+ * Where the camera of « Journée entière » and of « Boucle » stands: views of the whole track over the relief, with the
+ * sky, that no ridge hides. Pure functions of the track and the relief.
  */
-import { PerspectiveCamera, Vector3 } from 'three'
+import { Box3, PerspectiveCamera, Vector3 } from 'three'
 import type { LocalFrame } from '../core/types'
 import type { CameraView } from '../flyover/camera'
 import { CAMERA_FOV_DEG } from '../flyover/cameraSettings'
@@ -10,6 +10,7 @@ import { lookAtView, overviewView } from '../flyover/filmCamera'
 import type { HeightSampler } from '../flyover/flights'
 import { samplePath, type TrackPath } from '../flyover/path'
 import { lineOfSightClearance, type ClearanceAt } from '../scene/labelModel'
+import { loopView, type LoopOrbit } from './dayLoop'
 
 /** Points of the track looked for from a view, and their height over the ground (metres). */
 const SIGHT_POINTS = 48
@@ -79,4 +80,60 @@ export function posterDayView(scene: DayScene, aspect: number): CameraView {
     return { view, inSight: shareInSight(view.position, points, clearanceAt) }
   })
   return (views.find((v) => v.inSight >= ENOUGH_IN_SIGHT) ?? views.reduce((best, v) => (v.inSight > best.inSight ? v : best))).view
+}
+
+/** Elevations of the turn tried (degrees over its centre), the lowest first: it shows the most sky and relief. */
+const LOOP_ELEVATIONS_DEG = [16, 20, 24, 28, 32]
+/** The camera looks down by this much at most, whatever its height: the horizon stays in the frame. */
+const LOOP_LOOK_DOWN_DEG = 20
+/** Bearings looked from around the turn. */
+const LOOP_BEARINGS = 16
+/** Radii tried (metres): each is a tenth more than the one before. Past the last one the haze would hide the track. */
+const LOOP_RADIUS_M = { min: 800, max: 30_000, step: 1.1 }
+/** The camera stays this far over the relief (metres), looked at this many times around the turn. */
+const LOOP_CLEARANCE_M = 80
+const LOOP_CLEARANCE_STEPS = 72
+/** Share of the track to see on average, and at the worst bearing, for an elevation to do. */
+const LOOP_IN_SIGHT = { mean: 0.8, worst: 0.5 }
+
+const radians = (degrees: number) => (degrees * Math.PI) / 180
+
+/**
+ * The turn of « Boucle »: as near as the whole track fits at every bearing, around its high point, its middle or
+ * half-way between them (the one that lets the camera come nearest), and just high enough for the ridges not to hide the
+ * track; when they always do, the turn that shows the most of it.
+ */
+export function loopOrbit(scene: DayScene, aspect: number): LoopOrbit {
+  const points = sightPoints(scene)
+  const { clearanceAt } = scene
+  const top = points.reduce((a, b) => (b.y > a.y ? b : a))
+  const middle = new Box3().setFromPoints(points).getCenter(new Vector3())
+  const bearings = Array.from({ length: LOOP_BEARINGS }, (_, i) => i / LOOP_BEARINGS)
+  const orbitAt = (centre: Vector3, elevationDeg: number, radiusM: number, liftM = 0): LoopOrbit => {
+    const heightM = radiusM * Math.tan(radians(elevationDeg)) + liftM
+    return { centre, radiusM, heightM, aimM: Math.max(0, heightM - radiusM * Math.tan(radians(LOOP_LOOK_DOWN_DEG))) }
+  }
+  /** the least height of the camera over the relief during the turn */
+  const clearanceOf = (orbit: LoopOrbit) =>
+    Array.from({ length: LOOP_CLEARANCE_STEPS }, (_, i) => loopView(orbit, i / LOOP_CLEARANCE_STEPS).position).reduce(
+      (least, { x, y, z }) => Math.min(least, clearanceAt?.(x, y, z) ?? Infinity),
+      Infinity,
+    )
+  const nearest = (centre: Vector3, elevationDeg: number) => {
+    let radiusM = LOOP_RADIUS_M.min
+    const fits = () => bearings.every((u) => reachInFrame(loopView(orbitAt(centre, elevationDeg, radiusM), u), points, aspect) <= MAX_REACH)
+    while (radiusM < LOOP_RADIUS_M.max && !fits()) radiusM *= LOOP_RADIUS_M.step
+    radiusM = Math.min(radiusM, LOOP_RADIUS_M.max)
+    // over a summit in the way, never through it
+    return orbitAt(centre, elevationDeg, radiusM, Math.max(0, LOOP_CLEARANCE_M - clearanceOf(orbitAt(centre, elevationDeg, radiusM))))
+  }
+  let best: { orbit: LoopOrbit; mean: number } | null = null
+  for (const elevationDeg of LOOP_ELEVATIONS_DEG) {
+    const orbit = [0, 0.5, 1].map((t) => nearest(top.clone().lerp(middle, t), elevationDeg)).reduce((a, b) => (b.radiusM < a.radiusM ? b : a))
+    const inSight = bearings.map((u) => shareInSight(loopView(orbit, u).position, points, clearanceAt))
+    const mean = inSight.reduce((sum, share) => sum + share, 0) / inSight.length
+    if (mean >= LOOP_IN_SIGHT.mean && Math.min(...inSight) >= LOOP_IN_SIGHT.worst) return orbit
+    if (!best || mean > best.mean) best = { orbit, mean }
+  }
+  return best!.orbit
 }

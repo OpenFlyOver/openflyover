@@ -24,6 +24,7 @@ import { deviceBitrateCap, targetBitrate, type CodecCandidate } from '../export/
 import { containerFor, encodableCodecs, exportCodec } from '../export/nativeEncoder'
 import { estimateRenderSeconds, lastFilm, layersRatio, rateFromHistory } from '../export/history'
 import { useExportHistory } from '../export/historyStore'
+import { LOOP_MIN_FPS, LOOP_S, loopLight } from '../export/dayLoop'
 import { exceedsTarget, speedUps, targetMinutesPerFilmMinute } from '../export/renderTarget'
 import { getSettingsHistory } from '../project/history'
 import { CLOUD_QUALITY_NAMES, QUALITY_NAMES, effectiveRender, isCustomised } from '../export/qualityTier'
@@ -63,6 +64,7 @@ import {
   draftRequest,
   isExportBusy,
   extractBaseName,
+  loopBaseName,
   overlayBaseName,
   useExportStore,
   videoFileName,
@@ -75,7 +77,7 @@ import { shareSaveLabel } from '../platform/platform'
 import { canPickFolder, pickFolder, pickReadableFolder, type ReadableFolder, type WritableFolder } from '../platform/folder'
 import { creditsDescription } from '../overlay/data'
 import { currentCreditSources } from '../overlay/exportOverlay'
-import { startPoster } from '../poster/export'
+import { posterDay, startPoster } from '../poster/export'
 import { PosterPanel } from '../poster/PosterPanel'
 import { formatFilmTime } from '../film/timeline'
 import { clampWorkArea } from '../film/workArea'
@@ -330,7 +332,8 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
   // only what the panel draws: `cancelRequested`, `request`… changing does not redraw it
   // (the frame counter is not among them: `ExportProgress` reads it, so the whole panel is not drawn again at each report)
   const { phase, result, error, resumeFrom } = useExportStore(
-    useShallow((s) => ({ phase: s.phase, result: s.result, error: s.error, resumeFrom: s.resumeFrom })),
+    // the failure of a « Boucle » is told, and tried again, in its own mode
+    useShallow((s) => ({ phase: s.phase, result: s.result, error: s.request?.loop ? null : s.error, resumeFrom: s.resumeFrom })),
   )
   const id = useId()
   /** « Habillage seul »: the overlay alone, transparent WebM to lay over one's own footage */
@@ -1018,6 +1021,99 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
   )
 }
 
+/** « Boucle » mode: one turn around the outing in the light of a day, in the format of « Vidéo ». Nothing to set, nothing kept in the project. */
+function LoopExportPanel({ onClose, modes, hidden }: Pick<ModePanelProps, 'onClose' | 'modes' | 'hidden'>) {
+  const t = useT()
+  const id = useId()
+  const video = useAppStore((s) => s.settings.video)
+  const atmosphere = useAppStore((s) => s.settings.atmosphere)
+  const trackName = useAppStore((s) => s.tracks[0]?.name)
+  const projectName = useAppStore((s) => s.projectName)
+  const polar = useAppStore((s) => posterDay(s)?.polar)
+  const { phase, result, error, resumeFrom } = useExportStore(
+    useShallow((s) => ({ phase: s.phase, result: s.request?.loop ? s.result : null, error: s.request?.loop ? s.error : null, resumeFrom: s.resumeFrom })),
+  )
+  const busy = isExportBusy(phase)
+  const { width, height } = videoSize(video.aspect, video.resolution)
+  const fps = Math.max(LOOP_MIN_FPS, video.fps)
+  // asked before the click: the save dialog needs the extension within that gesture
+  const [codec, setCodec] = useState<CodecCandidate | null>()
+  useEffect(() => {
+    let alive = true
+    if (!hidden) void exportCodec({ width, height, fps, quality: video.quality, encoding: videoEncoding(video) }).then((found) => alive && setCodec(found))
+    return () => {
+      alive = false
+    }
+  }, [hidden, width, height, fps, video])
+  const unavailable = !atmosphere ? t('poster.panel.fullDayNoSky') : polar === 'night' ? t('poster.panel.fullDayNight') : null
+
+  const start = (resumeStored = false) => {
+    const day = posterDay(useAppStore.getState())
+    const loop = day && loopLight(day)
+    if (!loop || !codec || !trackName) return
+    const baseName = loopBaseName(effectiveProjectName(projectName, trackName))
+    const film = { width, height, fps, quality: video.quality, encoding: videoEncoding(video), durationS: LOOP_S, holdStartS: 0, holdEndS: 0 }
+    void chooseVideoDestination(getPlatform(), videoFileName(baseName, `.${codec.container}`)).then(({ start: go, destination }) => {
+      if (go) useExportStore.getState().start({ ...film, baseName, loop, resumeStored, destination })
+    })
+  }
+
+  return (
+    <section className={PANEL} aria-labelledby={`${id}-title`} aria-busy={busy} hidden={hidden}>
+      <DockHead id={`${id}-title`} busy={busy} onClose={onClose} />
+      {modes}
+      <p className="type-hint">{unavailable ?? t('export.panel.loopHint')}</p>
+      <p className={SUMMARY}>{`${LOOP_S} s · ${t('export.panel.size', { width: formatNumber(width), height: formatNumber(height) })}`}</p>
+      <p className="type-hint">{t('export.panel.loopFormat')}</p>
+      {codec === null && (
+        <p className="type-hint" role="alert">
+          {t('export.panel.noCodecAuto', {
+            width: formatNumber(width),
+            height: formatNumber(height),
+            hint: videoEncoderMissingHint() ?? t('export.panel.noCodecAutoHint'),
+          })}
+        </p>
+      )}
+      {busy ? (
+        <div className="field">
+          <ExportProgress />
+          <Button block onClick={() => useExportStore.getState().cancel()} disabled={phase === 'finalizing'}>
+            {t('export.panel.cancel')}
+          </Button>
+        </div>
+      ) : (
+        <div className="start-actions">
+          <Button variant="primary" onClick={() => start()} disabled={!trackName || !codec || unavailable !== null}>
+            <Icon name="download" size={18} />
+            {t('export.panel.exportLoop')}
+          </Button>
+        </div>
+      )}
+      {phase === 'error' && error && (
+        <div className={`field ${ERROR}`} role="alert">
+          <p className="mb-2 text-hint text-text-1">{t('export.panel.failed', { error })}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="primary" onClick={() => start(resumeFrom !== null)}>
+              {resumeFrom === null ? t('common.retry') : t('export.panel.resume', { frame: resumeFrom + 1 })}
+            </Button>
+            <Button size="sm" onClick={() => showDiagnostic(currentReport())}>
+              {t('export.panel.diagnostic')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {/* downloaded by the « Vidéo » mode, which is always mounted; here to save it again, or to share it on a phone */}
+      {phase === 'done' && result?.url && (
+        <Button size="sm" onClick={() => download(result.url!, result.fileName)}>
+          {sharesFiles()
+            ? t('export.panel.shareFile', { label: shareSaveLabel(), fileName: result.fileName })
+            : t('export.panel.saveFile', { fileName: result.fileName })}
+        </Button>
+      )}
+    </section>
+  )
+}
+
 /**
  * « Copier les crédits »: the sources with their links, to paste in the description of the video. When the browser
  * refuses the clipboard (plain http, some Firefox settings), the text is shown to select and copy by hand.
@@ -1440,10 +1536,10 @@ function BatchExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
   )
 }
 
-type ExportMode = 'video' | 'batch' | 'poster'
+type ExportMode = 'video' | 'loop' | 'batch' | 'poster'
 
 /**
- * "Exporter" drawer in three modes: « Vidéo » (film), « Plusieurs formats » (batch) and « Affiche » (poster and still
+ * "Exporter" drawer in four modes: « Vidéo » (film), « Boucle » (`export/dayLoop.ts`), « Plusieurs formats » (batch) and « Affiche » (poster and still
  * image, src/poster). All stay mounted, so the result of a single export is always handled once, by the video mode
  * (download, toast); a batch saves and announces its own files.
  */
@@ -1475,10 +1571,10 @@ export function ExportPanel({ onClose }: { onClose?: () => void }) {
   const zoneOnly = useAppStore((s) => s.exportWorkArea)
   const setZoneOnly = useAppStore((s) => s.setExportWorkArea)
   const extract = zoneOnly && workArea ? { fromS: workArea.inS, toS: workArea.outS } : undefined
-  // « Exporter l'extrait » of the timeline: the poster has no extract, so the drawer shows the film
+  // « Exporter l'extrait » of the timeline: the poster and the loop have no extract, so the drawer shows the film
   const zoneAsked = useAppStore((s) => s.exportZoneAsked)
   useEffect(() => {
-    if (zoneAsked > 0) setMode((shown) => (shown === 'poster' ? 'video' : shown))
+    if (zoneAsked > 0) setMode((shown) => (shown === 'poster' || shown === 'loop' ? 'video' : shown))
   }, [zoneAsked])
   const exporting = useExportStore((s) => isExportBusy(s.phase))
   const batching = useBatchStore((s) => s.phase === 'running')
@@ -1488,12 +1584,13 @@ export function ExportPanel({ onClose }: { onClose?: () => void }) {
   const modes = more && (
     <fieldset className="field min-w-0" disabled={busy}>
       <legend className="sr-only">{t('export.panel.modeType')}</legend>
-      <RadioGroup aria-label={t('export.panel.modeType')} value={mode} onChange={(next) => setMode(next)}>
+      <RadioGroup wrap aria-label={t('export.panel.modeType')} value={mode} onChange={(next) => setMode(next)}>
         {(
           [
             ['video', t('export.panel.modeVideo')],
-            ['batch', t('export.panel.modeBatch')],
+            ['loop', t('export.panel.modeLoop')],
             ['poster', t('export.panel.modePoster')],
+            ['batch', t('export.panel.modeBatch')],
           ] as const
         ).map(([value, label]) => (
           <Radio key={value} value={value}>
@@ -1522,6 +1619,7 @@ export function ExportPanel({ onClose }: { onClose?: () => void }) {
   return (
     <>
       <VideoExportPanel onClose={onClose} modes={mode === 'video' && modes} hidden={shown !== 'video'} extent={extent} extract={extract} />
+      <LoopExportPanel onClose={onClose} modes={mode === 'loop' && modes} hidden={shown !== 'loop'} />
       <BatchExportPanel onClose={onClose} modes={mode === 'batch' && modes} hidden={shown !== 'batch'} extent={extent} extract={extract} />
       <PosterPanel onClose={onClose} modes={mode === 'poster' && modes} hidden={shown !== 'poster'} />
     </>

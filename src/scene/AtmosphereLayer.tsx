@@ -49,7 +49,18 @@ import { CloudsLayer } from './CloudsLayer'
 import { DEFAULT_GROUND_HEIGHT_M } from './CameraRig'
 import { useGradingEffect } from './GradingComposer'
 import { useEffectPass, useLensEffects } from './useLensEffects'
-import { fullDayEv, NEUTRAL_MARKER_LIGHT, markerLight, nightFactor, nightFillIntensity, sceneExposure, starsVisibility, sunElevation } from './exposure'
+import {
+  FULL_DAY_EV,
+  fullDayEv,
+  LOOP_EV,
+  NEUTRAL_MARKER_LIGHT,
+  markerLight,
+  nightFactor,
+  nightFillIntensity,
+  sceneExposure,
+  starsVisibility,
+  sunElevation,
+} from './exposure'
 import { setMarkerLight } from './markerSprite'
 import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
@@ -250,7 +261,9 @@ export function AtmosphereLayer() {
 
     gl.toneMappingExposure = sceneExposure(
       elevation,
-      paramAt(film, settings.exposureEv, 'exposure', playback.progress * lengthM) + weather.exposureCompensationEv + (hour === null ? 0 : fullDayEv(elevation)),
+      paramAt(film, settings.exposureEv, 'exposure', playback.progress * lengthM) +
+        weather.exposureCompensationEv +
+        (hour === null ? 0 : fullDayEv(elevation, useExportStore.getState().request?.loop ? LOOP_EV : FULL_DAY_EV)),
     )
     nightRef.current = nightFactor(elevation)
     // the markers (unlit, placed after this) take a little of this frame's light

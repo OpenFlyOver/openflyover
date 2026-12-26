@@ -348,6 +348,25 @@ The video export (encoders, render queue, quality) and the poster.
   « Annuler ») puts back the export options and these fields only (the snow's mode, not its manual line; the forests' switch and density),
   ignoring unknown source ids.
 
+### « Boucle »
+
+A 12 s clip that repeats without a cut (`request.loop`, `src/export/dayLoop.ts`): the camera turns once around the outing while the sun goes from dawn
+to evening. It goes through `renderFilm` like a film: progress, cancel, history, frames kept to resume. Nothing is stored in the project.
+
+- **Join**: `buildFrameTimes` with `loop` stops one frame before the end, which is frame 0. `loopLight` and `loopView` are pure functions of the share
+  of the turn, the same at 0 and 1. The evening dissolves into the dawn over 10 % of the turn: those frames are rendered twice, in both lights. The
+  night is left out: a dark hole in the middle. 30 frames per second at least.
+- **Framing** (`loopOrbit`, `src/export/dayView.ts`): around the high point, the middle of the track or half-way, whichever lets the camera come nearest with
+  the whole track in the frame at every bearing; 16° to 32° over it, the lowest that shows 80 % of the track on average and 50 % at worst, and
+  80 m over the relief. The camera never looks down by more than 20°: the horizon stays in. A track too long for the frame (the camera stops at 30 km)
+  is turned around at its high point. Chosen once, after one render of the overview: it loads the relief the lines of sight are read on.
+- **Scene**: clear sky as for « Journée entière » (`showsFullDay`): clouds move with the time of day, would hide the track and would double in the
+  dissolve. Whole track, no marker, no photo pins, no sound; of the overlay, the credits alone (`drawLoopCredits`).
+- **Labels** fade by the time of the turn (`exportLoopTime`). Which names show depends on those before, so over the last second they go back to
+  those of the first frame (`LOOP_CLOSING_S`).
+- **Resume**: the key of the stored frames also holds the turn (`fixed.key`); « Reprendre » is offered in « Boucle » after a failure, not after the app was closed
+  (`ResumeOffer` knows the film alone). « Plusieurs formats » and the queue do not offer the loop.
+
 ### Render queue and rendering in the background
 
 - **In the background** (`wait` in `capture.ts`): the export loop never uses `requestAnimationFrame` (frames are drawn by R3F

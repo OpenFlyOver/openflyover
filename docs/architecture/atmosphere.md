@@ -63,7 +63,7 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, image
   a transition instead (`FilmJunction.recap`): over a night it passes, `ClockJunction.view` and `dayViewAt` frames the stage the
   junction ends (from the cut before it to its `atM`); without a night, see "Stages". Without timestamps or with the option unchecked: fixed solar time. The timeline shows the recorded time at the marker
   (browser time zone).
-- **Exposure** (`src/scene/exposure.ts`): `DAYLIGHT_EXPOSURE` (5) × 2^(automatic + `settings.exposureEv`), plus `fullDayEv` for a poster in « Journée entière » (export.md). The automatic part
+- **Exposure** (`src/scene/exposure.ts`): `DAYLIGHT_EXPOSURE` (5) × 2^(automatic + `settings.exposureEv`), plus `fullDayEv` for a poster in « Journée entière » and, less, for a « Boucle » (`LOOP_EV`, export.md). The automatic part
   opens up as the sun goes down: 0 EV above 10°, +3 EV at civil twilight (−6°), +6 EV at night (−18°). A faint
   night-sky light (`nightFillIntensity`) keeps the terrain readable: the atmosphere only models sunlight.
   Takram's `<Stars>` (catalogue `stars.bin`, one draw call of points) is driven per frame: its intensity follows `starsVisibility`

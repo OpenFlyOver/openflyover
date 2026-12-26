@@ -193,10 +193,10 @@ describe('useExportStore', () => {
 })
 
 describe('showsWholeTrack', () => {
-  it('draws the whole track on a poster only, and only while it renders', () => {
-    const shown = (still?: ExportRequest['still']) => {
+  it('draws the whole track on a poster and a « Boucle » only, and only while they render', () => {
+    const shown = (still?: ExportRequest['still'], loop?: ExportRequest['loop']) => {
       resetExportStore()
-      useExportStore.getState().start({ ...REQUEST, still })
+      useExportStore.getState().start({ ...REQUEST, still, loop })
       return showsWholeTrack(useExportStore.getState())
     }
     const still = { progress: 0, type: 'image/png' } as const
@@ -207,6 +207,7 @@ describe('showsWholeTrack', () => {
     // « Image fixe » and the film show it as far as the marker
     expect(shown(still)).toBe(false)
     expect(shown()).toBe(false)
+    expect(shown(undefined, () => ({ hour: 12, over: null }))).toBe(true)
   })
 })
 

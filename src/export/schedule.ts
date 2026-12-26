@@ -354,6 +354,8 @@ export interface ScheduleOptions {
   holdEndS?: number
   /** only the frames whose film time is in `[fromS, toS]` (an extract, `filmExtent`; the measure of the cost of the layers, `layerCost.ts`) */
   window?: { fromS: number; toS: number }
+  /** the film repeats: the frame after the last one is the first (« Boucle ») */
+  loop?: unknown
 }
 
 /** A part of the film, in film seconds (`ScheduleOptions.window`). */
@@ -371,9 +373,9 @@ export function filmExtent(extract?: FilmWindow): Required<Pick<ScheduleOptions,
 /**
  * Film time of every frame of the film (seconds at ×1). The ramp has `round(durationS × fps)` frames (at least 2),
  * frame k is at `k / (ramp − 1) × durationS`, exactly 0 on its first frame and `durationS` on its last; holds add
- * `round(holdS × fps)` frames at 0 and `durationS`.
+ * `round(holdS × fps)` frames at 0 and `durationS`. A `loop` stops one frame before `durationS`, which is its frame 0.
  */
-export function buildFrameTimes({ durationS, fps, holdStartS = 0, holdEndS = 0, window }: ScheduleOptions): number[] {
+export function buildFrameTimes({ durationS, fps, holdStartS = 0, holdEndS = 0, window, loop }: ScheduleOptions): number[] {
   if (!(fps > 0) || !Number.isFinite(fps)) throw new RangeError(`invalid frame rate: ${fps}`)
   if (!(durationS > 0) || !Number.isFinite(durationS)) throw new RangeError(`invalid duration: ${durationS}`)
   const ramp = Math.max(2, Math.round(durationS * fps))
@@ -383,7 +385,7 @@ export function buildFrameTimes({ durationS, fps, holdStartS = 0, holdEndS = 0, 
   const frames = new Array<number>(before + ramp + after)
   let i = 0
   for (let k = 0; k < before; k++) frames[i++] = 0
-  for (let k = 0; k < ramp; k++) frames[i++] = (k / (ramp - 1)) * durationS
+  for (let k = 0; k < ramp; k++) frames[i++] = (k / (loop ? ramp : ramp - 1)) * durationS
   for (let k = 0; k < after; k++) frames[i++] = durationS
   if (!window) return frames
   const inside = frames.filter((t) => t >= window.fromS && t <= window.toS)
