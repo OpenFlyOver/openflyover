@@ -120,7 +120,9 @@ complete it in its `SETTING_UPGRADES` function (see the recipe "Add a setting, e
 a key renamed or removed, a unit changed, a meaning changed.
 
 A new choice in an existing list needs none either, since every older file stays valid: the stop camera `sommet` and its
-`turnDeg` were added this way. The other direction is not promised: a version that does not know the choice finds the film
+`turnDeg` were added this way, then `fromDeg`: with it, the camera looks at `turnDeg` degrees of the horizon (30 to 360),
+clockwise from the bearing `fromDeg` (degrees from north). Without it, `turnDeg` is 360 (or absent) or 180 and means what it did
+before: a turn from the heading of the flight, or a half turn centred on the direction of travel. The other direction is not promised: a version that does not know the choice finds the film
 invalid, and opens the project with the default film and the usual warning.
 
 Then, for a new version, in the same pull request:

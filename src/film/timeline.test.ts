@@ -86,6 +86,8 @@ import {
   updateShot,
   updateSpeed,
   updateStop,
+  moveSweep,
+  sweepOf,
   updateMedia,
   updateMusic,
   updateText,
@@ -517,6 +519,31 @@ describe('edits', () => {
     expect(hasFilmItem(removeFilmItem(film, 'media-1'), stops, 'media-1')).toBe(false)
     // a generated stop is only in the clock
     expect(hasFilmItem(film, [{ id: 'auto-1500' }], 'auto-1500')).toBe(true)
+  })
+})
+
+describe("sweep of a 'sommet' stop", () => {
+  const sweep = { fromDeg: 45, turnDeg: 140 }
+
+  it('is the one the older choices play: ahead for a half turn, from the direction of travel for a whole one', () => {
+    expect(sweepOf({}, 10)).toEqual({ fromDeg: 10, turnDeg: 360 })
+    expect(sweepOf({ turnDeg: 180 }, 10)).toEqual({ fromDeg: 280, turnDeg: 180 })
+    expect(sweepOf(sweep, 10)).toEqual(sweep)
+  })
+
+  it('moves one end and leaves the other, or turns whole, through north', () => {
+    expect(moveSweep(sweep, 'end', 20)).toEqual({ fromDeg: 45, turnDeg: 160 })
+    expect(moveSweep(sweep, 'start', 20)).toEqual({ fromDeg: 65, turnDeg: 120 })
+    expect(moveSweep(sweep, 'start', -60.4)).toEqual({ fromDeg: 345, turnDeg: 200 })
+    expect(moveSweep(sweep, 'whole', -90)).toEqual({ fromDeg: 315, turnDeg: 140 })
+    expect(moveSweep(sweep, 'whole', 725)).toEqual({ fromDeg: 50, turnDeg: 140 })
+  })
+
+  it('stops at 30° and at the full turn, the other end where it was', () => {
+    expect(moveSweep(sweep, 'end', -500)).toEqual({ fromDeg: 45, turnDeg: 30 })
+    expect(moveSweep(sweep, 'end', 500)).toEqual({ fromDeg: 45, turnDeg: 360 })
+    expect(moveSweep(sweep, 'start', 500)).toEqual({ fromDeg: 155, turnDeg: 30 })
+    expect(moveSweep(sweep, 'start', -500)).toEqual({ fromDeg: 185, turnDeg: 360 })
   })
 })
 

@@ -109,6 +109,13 @@ export default {
   'hold.duration': 'Durée',
   'hold.camera': 'Caméra pendant l’arrêt',
   'hold.turn': 'Tour d’horizon',
+  'hold.turnFull': 'Tour complet',
+  'hold.turnView': 'Vue actuelle',
+  'hold.turnStart': 'Début du tour',
+  'hold.turnEnd': 'Fin du tour',
+  // the eight directions clockwise from north, separated by commas: « 140° · du nord-est au sud »
+  'hold.turnFrom': 'du nord, du nord-est, de l’est, du sud-est, du sud, du sud-ouest, de l’ouest, du nord-ouest',
+  'hold.turnTo': 'au nord, au nord-est, à l’est, au sud-est, au sud, au sud-ouest, à l’ouest, au nord-ouest',
   'hold.tilt': 'Inclinaison',
   'hold.tiltTip': 'Négative : vers l’horizon, les sommets se voient mieux. Positive : vue plus plongeante. 0 : celle du film.',
   'hold.info': 'À {at} sur {length}, de {start} à {end}',

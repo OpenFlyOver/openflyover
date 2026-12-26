@@ -176,7 +176,8 @@ export function FlyoverRig() {
       const { progress, timeS } = useAppStore.getState().playback
       const lookAt = controls?.target ?? camera.getWorldDirection(new Vector3()).add(camera.position)
       const framing = keyFramingOfView(path, clock, progress, timeS, frame, engine, follow, camera.position, lookAt)
-      return { atM: progress * path.lengthM, framing }
+      const ahead = lookAt.clone().sub(camera.position)
+      return { atM: progress * path.lengthM, framing, bearingDeg: (Math.atan2(ahead.x, -ahead.z) * 180) / Math.PI }
     })
   }, [path, frame, engine, camera, controls, clock, follow])
 

@@ -286,8 +286,9 @@ The stop camera `sommet` (`summitView` in `src/flyover/filmCamera.ts`), a pure f
 
 - **Path**: `SUMMIT_MOVE_S` (5 s, a quarter of a short stop at most) along the line of sight down to the eyes, the turn at an
   even pace (`summitTurnShare`), the same time back. The flight's own motions (orbit, cinema) are held meanwhile, as for
-  « Fixe ». « Tour d'horizon »: a full turn starts from the heading of the flight; a half turn (`turnDeg` 180) is centred on
-  the direction of travel (`keyReferenceAt`). « Inclinaison » is hidden and ignored; the free camera ignores the stop.
+  « Fixe ». « Tour d'horizon »: `turnDeg` degrees (30 to 360) clockwise from the bearing `fromDeg`; the way there and the way back
+  take the short side, chosen from the heading of the flight while the marker holds (it still turns as it slows down). Without `fromDeg` (older projects, « Tour complet »): a full turn starts from the heading of the flight, a half turn
+  (`turnDeg` 180) is centred on the direction of travel (`keyReferenceAt`). « Inclinaison » is hidden and ignored; the free camera ignores the stop.
 - **Eyes** `SUMMIT_EYE_M` = 30 m above the ground, looking level. At the height of a person the slope hides half of the
   horizon, since the highest point of a track is often some metres below the ridge, and the aerial photo is a blur so
   close. 30 m is also what the orbit controls keep above the ground (`FREE_CAMERA_CLEARANCE_M`), so the paused view is the
@@ -299,6 +300,9 @@ The stop camera `sommet` (`summitView` in `src/flyover/filmCamera.ts`), a pure f
   « Portée ». The relief hides them as the others, with more samples (`SKYLINE_SAMPLES`), denser towards the camera; the
   eyes being still during the turn, each line of sight is computed once (`createClearanceMemo`). Where the names come
   from: `data.md`, "Summits on the horizon".
+- **Setting**: `SummitDial` (`src/ui/SummitDial.tsx`), a compass in plain SVG; the angles are `sweepOf` and `moveSweep`
+  (`src/film/timeline.ts`). One undo step per drag (`beginGesture`). Its dots are the first twelve summits of `useSkylineStore` for this stop, read
+  as they are: opening the panel asks for nothing. The relief is not checked there, so a dot may be a summit that is hidden in the film.
 
 ## Lens (« Objectif »)
 

@@ -314,6 +314,22 @@ describe('film model', () => {
     const valid = (turnDeg: unknown) => isValidFilm(film({ stops: [stop('stop-1', { camera: 'sommet', turnDeg: turnDeg as FilmStop['turnDeg'] })] }))
     for (const turnDeg of [undefined, 360, 180]) expect(valid(turnDeg)).toBe(true)
     for (const turnDeg of [90, '180', null]) expect(valid(turnDeg)).toBe(false)
+    const sweep = (fromDeg: unknown, turnDeg: unknown) =>
+      isValidFilm(film({ stops: [stop('stop-1', { camera: 'sommet', fromDeg, turnDeg } as Partial<FilmStop>)] }))
+    for (const [fromDeg, turnDeg] of [
+      [0, 30],
+      [45, 140],
+      [359, 360],
+    ])
+      expect(sweep(fromDeg, turnDeg)).toBe(true)
+    for (const [fromDeg, turnDeg] of [
+      [45, undefined],
+      [45, 20],
+      [45, 400],
+      [-10, 140],
+      ['45', 140],
+    ])
+      expect(sweep(fromDeg, turnDeg)).toBe(false)
   })
 
   it('tilt of a stop: optional, within its range', () => {
