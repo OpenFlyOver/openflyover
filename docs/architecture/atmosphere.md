@@ -504,7 +504,7 @@ labels) and cannot fix a yellow image alone. Any imagery source gets it. The ↺
   run by `parseProject` like `withLookOfItsTime`) opens a file that has the key, or has no `imageryGrading`, with
   `FORMER_IGN_SLIDERS` times the old value when its source is the IGN photos (a file without the key had it at 1), else at 0.
   No project version change: the old file is told by its keys.
-- **Values** (`src/terrain/imageryGrading.ts`): the type, the defaults, the IGN look, the ranges and the source rule, without
+- **Values** (`src/terrain/imageryGrading.ts`): the type, the defaults, the start on the IGN photos, the ranges and the source rule, without
   three.js, since the store and the panels read them on the first screen (importing the shader there put three.js in the
   first-screen bundle and broke its size budget).
 - **Shader** (`src/terrain/imageryGradingShader.ts`): `applyImageryGrading(material)` is applied after `applySnow`, so its

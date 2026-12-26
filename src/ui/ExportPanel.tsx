@@ -1025,7 +1025,7 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
   )
 }
 
-/** « Boucle » mode: one turn around the outing in the light of a day, in the format of « Vidéo ». Nothing to set, nothing kept in the project. */
+/** « Boucle » mode: one turn around the outing in the light of a day, in the format of « Vidéo ». The project keeps the framing alone (`settings.loop`). */
 function LoopExportPanel({ onClose, modes, hidden }: Pick<ModePanelProps, 'onClose' | 'modes' | 'hidden'>) {
   const t = useT()
   const id = useId()

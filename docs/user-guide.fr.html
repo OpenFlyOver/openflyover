@@ -714,9 +714,9 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <table class="wide">
       <thead><tr><th>Gabarit</th><th>Format</th><th>Contenu</th></tr></thead>
       <tbody>
-        <tr><td>« Court 30 s »</td><td>9:16, pour Reels, TikTok, Shorts</td><td>Titre avec le nom et la date. Carte de clôture à trois chiffres : distance, dénivelé, point le plus haut.</td></tr>
-        <tr><td>« Standard 1 min »</td><td>16:9, pour YouTube HD</td><td>Titre, compteurs, une carte par jour ou par étape, carte de clôture à quatre chiffres.</td></tr>
-        <tr><td>« Long 1 min 30 »</td><td>16:9, pour YouTube HD</td><td>Titre, compteurs, cartes de jour ou d’étape, carte de clôture.</td></tr>
+        <tr><td>« Court 30 s »</td><td>9:16, pour Reels, TikTok, Shorts</td><td>Titre avec le nom et la date. À la fin, trois chiffres : distance, dénivelé, point le plus haut.</td></tr>
+        <tr><td>« Standard 1 min »</td><td>16:9, pour YouTube HD</td><td>Titre, compteurs, une carte par jour ou par étape, quatre chiffres à la fin.</td></tr>
+        <tr><td>« Long 1 min 30 »</td><td>16:9, pour YouTube HD</td><td>Titre, compteurs, cartes de jour ou d’étape, quatre chiffres à la fin.</td></tr>
       </tbody>
     </table>
   </div>
@@ -1391,7 +1391,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
-    <li>« Fin du film », en haut du panneau « Clôture », choisit « Carte » ou « Profil ». Avec « Profil », la trace quitte le relief et devient le profil d’altitude, sous le nom et les chiffres.</li>
+    <li>« Fin du film », en haut du panneau « Clôture », choisit « Carte » ou « Profil ». Avec « Profil », la trace quitte le relief et devient le profil d’altitude, sous le nom et les chiffres. Le panneau garde alors les textes, les chiffres, les couleurs et les polices ; les autres réglages reviennent avec « Carte ».</li>
     <li>« Profil » demande une trace avec altitude et un plan de clôture de 3 s au moins. Sans cela, le film finit sur la carte. Un film enregistré avant ce réglage garde sa carte.</li>
     <li><kbd>Suppr</kbd> désactive la carte. Son interrupteur dans « Habillage » la fait revenir avec ses réglages.</li>
   </ul>
@@ -1504,7 +1504,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </details>
   <ul>
     <li>Les images gardées restent trois jours dans le stockage privé du navigateur. La reprise repart deux secondes au plus avant l’arrêt.</li>
-    <li>Pas de reprise sans ce stockage, ni pour l’application de bureau avec ffmpeg, la séquence d’images et l’habillage seul.</li>
+    <li>Pas de reprise sans ce stockage, ni pour l’application de bureau avec ffmpeg, la séquence d’images et l’habillage seul. Une « Boucle » reprend après une erreur, pas après une fermeture.</li>
     <li>Après une interruption, le démarrage suivant le signale. « Détails » ouvre le « Rapport de diagnostic ».</li>
   </ul>
   <h3 class="sub">Autres sorties</h3>
@@ -1907,7 +1907,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <tr><td>Objectif</td><td>Masqué.</td><td>Les effets d’objectif.</td></tr>
         <tr><td>Habillage</td><td>Style, harmonie de couleurs, titres, compteurs, profil, mini-carte, météo, logo, texte.</td><td>Couleurs et polices imposées, crédits.</td></tr>
         <tr><td>Timeline</td><td>Textes, médias, musique, plans, vitesse, zone de lecture.</td><td>Étapes, pistes à images clés, marqueur.</td></tr>
-        <tr><td>Export</td><td>Plateformes, format, résolution, images par seconde, qualité, plusieurs formats, affiche.</td><td>Encodage, séquence PNG, habillage seul, enregistrement direct.</td></tr>
+        <tr><td>Export</td><td>Plateformes, format, résolution, images par seconde, qualité, boucle, plusieurs formats, affiche.</td><td>Encodage, séquence PNG, habillage seul, enregistrement direct.</td></tr>
       </tbody>
     </table>
   </div>
@@ -1935,7 +1935,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>Les vidéos, images et affiches exportées portent les crédits des sources.</li>
     <li>« Discrets » : les noms des sources en petites capitales dans un coin. « Complets » : la phrase entière.</li>
     <li>« À la fin seulement » : rien pendant le film, sauf Open-Meteo tant que la météo est affichée, et Esri.</li>
-    <li>Le film finit toujours par les crédits complets, sous la carte de clôture. L’affiche les porte en entier.</li>
+    <li>Le film finit toujours par les crédits complets, sous la carte de clôture ou le profil. L’affiche les porte en entier.</li>
     <li>Mapterhorn et OpenStreetMap demandent un lien vers leur page : « Copier les crédits » le fournit pour la description de la vidéo.</li>
     <li>Sources complètes et licences : « À propos et mises à jour », et les <a href="sources.md#attributions-licenses-and-offline-use">sources de données</a>.</li>
   </ul>

@@ -47,7 +47,7 @@ user; « Complets » shows the full sentence instead; « À la fin seulement » 
 screen: Open-Meteo while the weather shows, and Esri) and the **full form** (the sentences of
 the « Displayed attribution » column above, one per source in use) that always closes the film, whatever the choice: under the
 closing card (at the end of its credits roll, which then stops with the sources on screen; without a roll, along the bottom edge
-over the last seconds of the film, lifted above the closing card or any widget it would cover, whatever the window of the card). The
+over the last seconds of the film, lifted above the closing card or any widget it would cover, whatever the window of the card; below the profile when the film ends on it). The
 poster keeps the full form (print); « À propos et mises à jour » (the OpenFlyover menu) keeps the full text. « Copier les crédits » in the
 export drawer copies the full form with the page that states each attribution, for the description of the video. The short form is
 the name of the holder and nothing more, except where the terms ask for more (read 2026-10-22):
