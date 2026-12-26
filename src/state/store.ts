@@ -234,7 +234,7 @@ export const DEFAULT_SETTINGS: Settings = {
   imagerySourceId: 'ign-ortho',
   imageryDate: '',
   imageryZoomOffset: 1,
-  // the default imagery is the IGN one: its look is the old « Couleurs vives » (addTracks resets it when the country picks another source)
+  // the default imagery is the IGN one: its colours are corrected (addTracks stops it when the country picks another source)
   imageryGrading: IGN_IMAGERY_GRADING,
   exaggeration: 1,
   atmosphere: true,

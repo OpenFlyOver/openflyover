@@ -17,30 +17,31 @@ export interface ImageryGrading {
   tint: number
   /** 0 (unchanged) .. 1 (yellows and beiges turned ~24° towards green), the other hues stay */
   greenery: number
+  /** 1: the grey veil of the IGN photos is taken off before the sliders (`imageryGradingShader.ts`). Not a slider: it follows the source. */
+  ignColours: number
 }
 
-export const DEFAULT_IMAGERY_GRADING: ImageryGrading = { brightness: 0, contrast: 0, saturation: 0, warmth: 0, tint: 0, greenery: 0 }
+export const DEFAULT_IMAGERY_GRADING: ImageryGrading = { brightness: 0, contrast: 0, saturation: 0, warmth: 0, tint: 0, greenery: 0, ignColours: 0 }
 
-const IGN_SOURCE_ID = 'ign-ortho'
+export const IGN_SOURCE_ID = 'ign-ortho'
 
-/**
- * The look a new IGN project starts with, set by eye against Esri World Imagery (darker, more contrast, less yellow). A saved
- * `imageryVivid` v (the former « Couleurs vives ») opens as v times it (`withVividAsGrading`).
- */
-export const IGN_IMAGERY_GRADING: ImageryGrading = { brightness: -0.8, contrast: 0.6, saturation: -0.05, warmth: -0.3, tint: 0.05, greenery: 0.5 }
+/** The start of a project on the IGN photos: sliders at 0, over the colours of the photos corrected. */
+export const IGN_IMAGERY_GRADING: ImageryGrading = { ...DEFAULT_IMAGERY_GRADING, ignColours: 1 }
 
-const sameGrading = (a: ImageryGrading, b: ImageryGrading) => (Object.keys(a) as (keyof ImageryGrading)[]).every((k) => a[k] === b[k])
+/** The sliders an IGN project started with before `ignColours` (up to 1.7), the look of the older « Couleurs vives » too. */
+export const FORMER_IGN_SLIDERS = { brightness: -0.8, contrast: 0.6, saturation: -0.05, warmth: -0.3, tint: 0.05, greenery: 0.5 }
 
-/**
- * The sliders after the imagery source changes from `fromId` to `toId`: to the IGN photos, untouched neutral sliders take the
- * IGN look; away from them, the untouched IGN look goes back to neutral. Sliders the user moved are never rewritten.
- */
+/** Sliders saved before `ignColours`: the former start, never touched, becomes the new one; any others keep their colours. */
+export function withIgnColours(raw: Record<string, unknown>): Record<string, unknown> {
+  if ('ignColours' in raw) return raw
+  const untouched = Object.entries(FORMER_IGN_SLIDERS).every(([key, value]) => raw[key] === value)
+  return untouched ? { ...IGN_IMAGERY_GRADING } : { ...raw, ignColours: 0 }
+}
+
+/** The grading after the imagery source changes from `fromId` to `toId`: the correction follows the IGN photos, the sliders stay. */
 export function imageryGradingForSource(current: ImageryGrading, fromId: string, toId: string): ImageryGrading {
-  const fromIgn = fromId === IGN_SOURCE_ID
   const toIgn = toId === IGN_SOURCE_ID
-  if (toIgn && !fromIgn && sameGrading(current, DEFAULT_IMAGERY_GRADING)) return IGN_IMAGERY_GRADING
-  if (fromIgn && !toIgn && sameGrading(current, IGN_IMAGERY_GRADING)) return DEFAULT_IMAGERY_GRADING
-  return current
+  return (fromId === IGN_SOURCE_ID) === toIgn ? current : { ...current, ignColours: toIgn ? 1 : 0 }
 }
 
 /** Slider bounds of the first five, also the validation of a saved project. */
@@ -48,10 +49,11 @@ export const IMAGERY_GRADING_RANGE = { min: -1, max: 1, step: 0.01 }
 /** « Verdure » only goes one way: 0..1. */
 export const GREENERY_RANGE = { min: 0, max: 1, step: 0.01 }
 
-export function isValidImageryGrading({ greenery, ...signed }: ImageryGrading): boolean {
+export function isValidImageryGrading({ greenery, ignColours, ...signed }: ImageryGrading): boolean {
   return (
     Object.values(signed).every((x) => x >= IMAGERY_GRADING_RANGE.min && x <= IMAGERY_GRADING_RANGE.max) &&
     greenery >= GREENERY_RANGE.min &&
-    greenery <= GREENERY_RANGE.max
+    greenery <= GREENERY_RANGE.max &&
+    (ignColours === 0 || ignColours === 1)
   )
 }

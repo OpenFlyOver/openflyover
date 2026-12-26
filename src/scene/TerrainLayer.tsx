@@ -128,7 +128,7 @@ export function TerrainLayer({ children }: TerrainLayerProps) {
   // Per-frame update + throttled stats (4 Hz, only when values change).
   useFrame(({ camera, size }, delta) => {
     const { settings } = useAppStore.getState()
-    setImageryGradingUniforms(settings.imageryGrading)
+    setImageryGradingUniforms(settings.imageryGrading, settings.imagerySourceId)
     if (!engine) return
     const perspective = camera as PerspectiveCamera
     if (!perspective.isPerspectiveCamera) return
