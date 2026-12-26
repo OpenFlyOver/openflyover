@@ -288,6 +288,8 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 /* the guide in the other languages of the app */
 .langs { position: relative; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-mono); font-size: var(--step--1); }
 .langs a { color: var(--ink-soft); }
+/* the installed app opens the guide in its own window, which has no back button */
+.back { position: relative; display: inline-block; margin-bottom: 12px; font-family: var(--font-mono); font-size: var(--step--1); color: var(--ink-soft); }
 .langs a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
 </style>
 </head>
@@ -295,6 +297,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <div class="page">
 
 <header class="masthead">
+  <a class="back" href="../">← Retour à l’application</a>
   <nav class="langs" aria-label="Langues"><a href="user-guide.html" hreflang="en" lang="en">English</a><a href="user-guide.fr.html" hreflang="fr" lang="fr" aria-current="page">Français</a></nav>
   <p class="eyebrow">Guide d’utilisation, vérifié sur l’application le 18 décembre 2026</p>
   <h1>Faire un <em>film de survol</em></h1>
