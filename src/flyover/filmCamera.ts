@@ -707,7 +707,6 @@ function liftedBlend(
   // never less than this very point's lift
   liftM = Math.max(liftM, shotLift(blended, flight, frame, sample, exaggeration))
   const { position } = liftedOnTheWay(blended, k, liftM)
-  ;(globalThis as unknown as { __trace?: unknown[] }).__trace?.push({ k, liftM, blendedY: blended.position.y, liftedY: position.y })
   const free = blendViews(from, to, k, frame, null, exaggeration, true)
   return { target: blended.target.clone().setY(blended.target.y + (position.y - free.position.y)), position }
 }
