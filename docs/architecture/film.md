@@ -22,8 +22,8 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   « Heure du survol » for the other styles,
   see below);
   `autoStops` (generated stops; off in `DEFAULT_FILM`: « Arrêts automatiques » is a choice of the user) and `autoStopsPlaces?` (absent: no; the generated stops also come at places the track goes through, see "Automatic assembly");
-  `stops[]` `{ id, atM, durationS (0.5–60 s), camera: 'film' | 'orbite' | 'large' | 'fixe' | 'panorama' | 'sommet', tiltDeg?, turnDeg?, label?, source?: { kind, ref? } }`
-  (`STOP_CAMERA_LABELS`: "Comme le film" (like the film), "Tour lent" (slow orbit), "Vue large" (wide view), "Fixe" (fixed), "Panorama 360°", "Vue du sommet" (view from the summit); `turnDeg`: how far around the last one looks, 360 (absent) or 180);
+  `stops[]` `{ id, atM, durationS (0.5–60 s), camera: 'film' | 'orbite' | 'large' | 'fixe' | 'panorama' | 'sommet', tiltDeg?, turnDeg?, fromDeg?, label?, source?: { kind, ref? } }`
+  (`STOP_CAMERA_LABELS`: "Comme le film" (like the film), "Tour lent" (slow orbit), "Vue large" (wide view), "Fixe" (fixed), "Panorama 360°", "Vue du sommet" (view from the summit); `turnDeg` and `fromDeg`: how far around the last one looks and from which bearing, see `flyover-camera.md`);
   `markerKeys[]` `{ id, atM, kind, figure, imageId?, color?, figureColor?, size?, cut? }` (places along the film track where the marker changes its look:
   ball, figure or picture, with its own colours and size; anchored in metres like the camera keys, round dots on the « Marqueur » lane
   (`data-testid="timeline-key"`); added from the « Marqueur » section of the Trace tab with ◀ ◉ ▶, `addMarkerKeyHere`). `markerAt(film, settings.marker, atM, fadeM, imageOf)`, pure: the marker of the settings

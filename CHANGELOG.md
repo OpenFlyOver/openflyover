@@ -20,6 +20,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   evening. The framing is automatic, then « Distance » and « Inclinaison » move it, shown in the preview; the format and the resolution are those of « Vidéo ».
 - **A poster shows the whole track**: with « Trace qui se dessine », it stopped at the playback position, so a poster made at the start had no
   track at all.
+- **Choose what a « Vue du sommet » looks at**: « Tour d'horizon » is now a compass. Drag its sector or its two ends to look at a part of the
+  horizon only, towards the best view, from 30° to the full turn; dots show where the main summits are. Saved films keep their turn.
 - **The title rises behind the mountains**: « Début du film », at the top of the opening panel, offers « Horizon ». The name of the outing comes up
   from behind the skyline under a clear sky, then the camera goes to the start. It needs relief around the start.
 - **The map becomes the relief**: « Relief », in the same place, starts on the IGN map seen from above. The track draws itself, the photo

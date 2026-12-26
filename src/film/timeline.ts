@@ -45,6 +45,7 @@ import {
   SPEED_FACTOR_RANGE,
   STAGE_DURATION_RANGE,
   STOP_DURATION_RANGE,
+  SUMMIT_TURN_RANGE,
   VIDEO_SOUND_DEFAULTS,
   clipTimeS,
   nextFilmId,
@@ -1251,6 +1252,27 @@ export function updateStop(film: Film, id: string, patch: Partial<Omit<FilmStop,
       return { ...next, durationS: stopDuration(next.durationS), atM: Math.max(0, next.atM) }
     }),
   }
+}
+
+/** What a 'sommet' stop looks at: `turnDeg` of the horizon from the bearing `fromDeg`, clockwise. */
+export type SummitSweep = Required<Pick<FilmStop, 'fromDeg' | 'turnDeg'>>
+
+/** A bearing in degrees from north, in [0, 360). */
+export const bearingOf = (deg: number) => ((deg % 360) + 360) % 360
+
+/** The sweep of `stop`, in a film whose direction of travel there is `travelDeg` (what a stop without `fromDeg` goes by). */
+export function sweepOf(stop: Pick<FilmStop, 'fromDeg' | 'turnDeg'>, travelDeg: number): SummitSweep {
+  const turnDeg = stop.turnDeg ?? SUMMIT_TURN_RANGE.max
+  return { fromDeg: bearingOf(stop.fromDeg ?? (turnDeg < 360 ? travelDeg - turnDeg / 2 : travelDeg)), turnDeg }
+}
+
+/** `sweep` with its start, its end or the whole of it moved by `byDeg` clockwise, in whole degrees; the other end stays put. */
+export function moveSweep({ fromDeg, turnDeg }: SummitSweep, part: 'start' | 'end' | 'whole', byDeg: number): SummitSweep {
+  const { min, max } = SUMMIT_TURN_RANGE
+  const wanted = part === 'whole' ? turnDeg : clamp(part === 'end' ? turnDeg + byDeg : turnDeg - byDeg, min, max)
+  const turned = Math.round(wanted)
+  const moved = part === 'whole' ? byDeg : part === 'start' ? turnDeg - turned : 0
+  return { fromDeg: bearingOf(Math.round(fromDeg + moved)), turnDeg: turned }
 }
 
 /** Speed factor clamped to its range, kept at 1/100. */

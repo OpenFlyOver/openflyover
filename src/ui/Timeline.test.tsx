@@ -1396,6 +1396,67 @@ describe('Inspector of a marker key with a 3D model', () => {
   })
 })
 
+describe('Inspector of a « Vue du sommet » stop', () => {
+  it('« Tour d’horizon »: a drag of a handle or of the sector is one undo step, the arrows move a handle, a double click gives the full turn', async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    const segments = [{ points: [45.9, 45.91, 45.92].map((lat, i) => ({ lon: 6.8, lat, ele: 1000 + i * 10 })) }]
+    useAppStore.setState({ tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments })] })
+    const { settings, setSetting, setFilmSelection } = useAppStore.getState()
+    const history = getSettingsHistory()
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => {
+      setSetting('film', { ...DEFAULT_FILM, stops: [{ id: 's', atM: 1000, durationS: 30, camera: 'sommet', fromDeg: 0, turnDeg: 90 }] })
+      setFilmSelection('s')
+    })
+    await act(async () => root.render(<FilmInspector />))
+    const sweep = () => {
+      const { fromDeg, turnDeg } = useAppStore.getState().settings.film.stops[0]
+      return [fromDeg, turnDeg]
+    }
+    const dial = host.querySelector('[data-testid="summit-dial"]')!
+    dial.getBoundingClientRect = () => new DOMRect(0, 0, 192, 192)
+    dial.setPointerCapture = () => {}
+    /** drags through these bearings, on a circle of `radius` px around the centre of the dial */
+    const drag = (bearings: number[], radius: number) =>
+      act(async () => {
+        const event = (type: string, deg: number) => {
+          const a = (deg * Math.PI) / 180
+          dial.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, clientX: 96 + radius * Math.sin(a), clientY: 96 - radius * Math.cos(a) }))
+        }
+        event('pointerdown', bearings[0])
+        for (const deg of bearings.slice(1)) event('pointermove', deg)
+        event('pointerup', bearings.at(-1)!)
+      })
+    history.clear()
+    await drag([90, 120, 140], 76)
+    expect(sweep()).toEqual([0, 140])
+    await drag([70, 50, 30], 30)
+    expect(sweep()).toEqual([320, 140])
+    expect(host.textContent).toContain('140° · du nord-ouest à l’est')
+    // two drags, two steps
+    await act(async () => history.undo())
+    expect(sweep()).toEqual([0, 140])
+    await act(async () => history.undo())
+    expect(sweep()).toEqual([0, 90])
+    expect(history.getState().canUndo).toBe(false)
+    const [start, end] = host.querySelectorAll('[role="slider"][aria-valuetext*="·"]')
+    const press = (handle: Element, key: string, shiftKey = false) =>
+      act(async () => void handle.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true })))
+    await press(end, 'ArrowRight')
+    await press(start, 'ArrowLeft', true)
+    expect(sweep()).toEqual([359, 96])
+    expect(start.getAttribute('aria-valuetext')).toBe('359° · au nord')
+    await act(async () => void dial.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })))
+    expect(sweep()).toEqual([undefined, undefined])
+    act(() => root.unmount())
+    await act(async () => {
+      setFilmSelection(null)
+      setSetting('film', settings.film)
+    })
+  })
+})
+
 describe('Inspector of a marker keyframe', () => {
   it('« Transition »: a cross-fade, not written, or a cut', async () => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true

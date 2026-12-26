@@ -49,6 +49,7 @@ import {
   skylineLabels,
   skylineStops,
   spriteScaleForPixels,
+  summitsInSight,
   waypointLabels,
   type LandmarkLabel,
 } from './labelModel'
@@ -226,6 +227,14 @@ describe('distant summits of a « Vue du sommet »', () => {
     expect(labels.map((l) => l.id)).toEqual(['skyline:stop-1:node/2', 'skyline:stop-1:ign/4'])
     expect(labels.every((l) => l.skylineOf === 'stop-1' && l.kind === 'peak')).toBe(true)
     expect(labels[0].priority).toBeGreaterThan(labels[1].priority)
+  })
+
+  it('keeps for the compass of the stop the summits in sight, not one behind a ridge', () => {
+    // flat ground at 1000 m, but a ridge 1500 m high 5 km to the east
+    const clearanceAt = (x: number, y: number) => y - (Math.abs(x - 5000) < 300 ? 1500 : 1000)
+    const eye = { x: 0, y: 1030, z: 0 }
+    const [behind, above, west] = [1400, 3000, 1400].map((y, i) => ({ x: i === 2 ? -10_000 : 10_000, y, z: 0 }))
+    expect(summitsInSight(eye, [behind, above, west], clearanceAt)).toEqual([false, true, true])
   })
 
   it('asks for the stops with this camera only, none without the landmarks or with the free camera', () => {
