@@ -2,6 +2,7 @@ import { appliedSmoothingM } from '../flyover/smooth'
 import type { Vector3 } from 'three'
 import type { LocalFrame, TerrainEngine } from '../core/types'
 import type { FilmClock } from '../film/clock'
+import { showsWholeTrack, useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
 import { photoPins, type PhotoPin } from '../film/photoPins'
 import type { KeyFraming } from '../flyover/cameraKeys'
@@ -47,10 +48,17 @@ export const summitShown = { markerOpacity: 1, namesOpacity: 1, skylineOf: '', s
 /** Light the relief keeps behind the profile ending in this frame (`backdropLight`), for what is drawn at its own light, whatever the exposure. Set by AtmosphereLayer, before the layers. */
 export const backdrop = { light: 1 }
 
+/**
+ * The profile ending as the scene shows it: none on a poster or a « Boucle », which show the outing whatever the film time.
+ * Without this, one made with the playhead at the end of the film would have a dimmed relief and no track.
+ */
+export const sceneEnding = (clock: Pick<FilmClock, 'profileEnding'>): FilmClock['profileEnding'] =>
+  showsWholeTrack(useExportStore.getState()) ? null : clock.profileEnding
+
 /** The film shows `view` (null: no film). */
 export function showSummit(view: Pick<FilmView, 'markerOpacity' | 'namesOpacity' | 'skylineOf' | 'skylineOpacity'> | null): void {
   summitShown.markerOpacity = view?.markerOpacity ?? 1
-  summitShown.namesOpacity = view?.namesOpacity ?? 1
+  summitShown.namesOpacity = showsWholeTrack(useExportStore.getState()) ? 1 : (view?.namesOpacity ?? 1)
   summitShown.skylineOf = view?.skylineOf ?? ''
   summitShown.skylineOpacity = view?.skylineOpacity ?? 0
 }

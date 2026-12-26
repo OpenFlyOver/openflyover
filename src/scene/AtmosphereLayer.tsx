@@ -63,7 +63,7 @@ import {
   sunElevation,
 } from './exposure'
 import { setMarkerLight } from './markerSprite'
-import { backdrop } from './filmView'
+import { backdrop, sceneEnding } from './filmView'
 import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
 import { useFilmClock } from './usePacing'
@@ -262,7 +262,7 @@ export function AtmosphereLayer() {
     }
     weatherRef.current = weather
 
-    backdrop.light = backdropLight(clock.profileEnding, timeS)
+    backdrop.light = backdropLight(sceneEnding(clock), timeS)
     // the profile ending dims the relief through the exposure, set anew at each frame: nothing adds up, and the line, whose
     // colours are divided by it, keeps its light
     gl.toneMappingExposure =
