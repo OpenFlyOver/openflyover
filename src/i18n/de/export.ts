@@ -328,7 +328,7 @@ const messages: Messages['export'] = {
   'panel.modeType': 'Exporttyp',
   'panel.modeVideo': 'Video',
   'panel.modeLoop': 'Schleife',
-  'panel.loopHint': 'Einmal um den Track, von morgens bis abends.',
+  'panel.loopHint': 'Um den Track, von morgens bis abends.',
   'panel.loopFormat': 'Format und Auflösung aus „Video“.',
   'panel.exportLoop': 'Schleife exportieren',
   'panel.modeBatch': 'Mehrere Formate',

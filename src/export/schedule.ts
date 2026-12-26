@@ -9,6 +9,7 @@
 import { deviceBudget } from '../core/deviceBudget'
 import { isRecord } from '../core/guards'
 import { DEFAULT_LOUDNESS_LUFS, LOUDNESS_TARGETS_LUFS } from '../film/loudness'
+import { CAMERA_RANGES } from '../flyover/cameraSettings'
 import { t } from '../i18n'
 
 /**
@@ -310,6 +311,21 @@ export function isValidVideoSettings(video: VideoSettings): boolean {
     (LOUDNESS_TARGETS_LUFS as readonly number[]).includes(video.loudnessLufs) &&
     typeof video.margins === 'boolean'
   )
+}
+
+/** « Boucle » in the project: the framing alone, the format is that of « Vidéo ». */
+export interface LoopSettings {
+  /** multiple of the automatic distance of the camera (range: `CAMERA_RANGES.distance`) */
+  distance: number
+  /** angle of the camera above the horizon, degrees (`CAMERA_RANGES.pitchDeg`); 0: automatic */
+  pitchDeg: number
+}
+
+export const DEFAULT_LOOP: LoopSettings = { distance: 1, pitchDeg: 0 }
+
+export function isValidLoop({ distance, pitchDeg }: LoopSettings): boolean {
+  const { distance: d, pitchDeg: p } = CAMERA_RANGES
+  return distance >= d.min && distance <= d.max && (pitchDeg === 0 || (pitchDeg >= p.min && pitchDeg <= p.max))
 }
 
 /** Fixed sizes of the first version of the settings (`video.format`), as aspect × resolution. */

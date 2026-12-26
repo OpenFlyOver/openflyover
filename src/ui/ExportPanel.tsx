@@ -25,6 +25,8 @@ import { containerFor, encodableCodecs, exportCodec } from '../export/nativeEnco
 import { estimateRenderSeconds, lastFilm, layersRatio, rateFromHistory } from '../export/history'
 import { useExportHistory } from '../export/historyStore'
 import { LOOP_MIN_FPS, LOOP_S, loopLight } from '../export/dayLoop'
+import type { LoopLimits } from '../export/dayView'
+import { CAMERA_RANGES } from '../flyover/cameraSettings'
 import { exceedsTarget, speedUps, targetMinutesPerFilmMinute } from '../export/renderTarget'
 import { getSettingsHistory } from '../project/history'
 import { CLOUD_QUALITY_NAMES, QUALITY_NAMES, effectiveRender, isCustomised } from '../export/qualityTier'
@@ -58,6 +60,7 @@ import {
   type VideoCodecChoice,
   type VideoQuality,
   type VideoSettings,
+  DEFAULT_LOOP,
 } from '../export/schedule'
 import {
   chooseVideoDestination,
@@ -71,6 +74,7 @@ import {
   warnsInMemory,
   type ExportRequest,
   type ExportResult,
+  currentLoopPreview,
 } from '../export/store'
 import { getPlatform, videoEncoderMissingHint } from '../platform'
 import { shareSaveLabel } from '../platform/platform'
@@ -90,7 +94,7 @@ import { ModifiedMarker } from './ModifiedMarker'
 import { InfoTip, ModeGate, ModeHint, RangeField, SettingRow } from './PanelSection'
 import { useModeShows } from './uiMode'
 import type { SettingPath } from '../project/apply'
-import { formatBytes, formatNumber } from './format'
+import { formatBytes, formatDegrees, formatNumber, formatShort } from './format'
 import { saveExportedFile } from './projectActions'
 import { effectiveProjectName } from './shell'
 import { AspectIcon, Icon } from './icons'
@@ -1029,6 +1033,7 @@ function LoopExportPanel({ onClose, modes, hidden }: Pick<ModePanelProps, 'onClo
   const atmosphere = useAppStore((s) => s.settings.atmosphere)
   const trackName = useAppStore((s) => s.tracks[0]?.name)
   const projectName = useAppStore((s) => s.projectName)
+  const tracks = useAppStore((s) => s.tracks)
   const polar = useAppStore((s) => posterDay(s)?.polar)
   const { phase, result, error, resumeFrom } = useExportStore(
     useShallow((s) => ({ phase: s.phase, result: s.request?.loop ? s.result : null, error: s.request?.loop ? s.error : null, resumeFrom: s.resumeFrom })),
@@ -1045,6 +1050,25 @@ function LoopExportPanel({ onClose, modes, hidden }: Pick<ModePanelProps, 'onClo
       alive = false
     }
   }, [hidden, width, height, fps, video])
+  const framing = useAppStore((s) => s.settings.loop)
+  const setSetting = useAppStore((s) => s.setSetting)
+  // the preview shows the first frame of the loop while this mode is open, the film again as it plays and after
+  const playing = useAppStore((s) => s.playback.playing)
+  const shown = !hidden && !playing && trackName !== undefined
+  const [limits, setLimits] = useState<LoopLimits | null>(null)
+  useEffect(() => {
+    if (!shown) return undefined
+    return () => currentLoopPreview()?.hide()
+  }, [shown])
+  useEffect(() => {
+    if (!shown || busy) return
+    void currentLoopPreview()
+      ?.show(width / height)
+      .then((found) => found !== undefined && setLimits(found))
+  }, [shown, busy, width, height, framing, tracks])
+  // until the turn is known: the middle of the tilts it may choose
+  const autoPitchDeg = limits?.pitchDeg ?? 24
+  const minPitchDeg = limits?.minPitchDeg ?? CAMERA_RANGES.pitchDeg.min
   const unavailable = !atmosphere ? t('poster.panel.fullDayNoSky') : polar === 'night' ? t('poster.panel.fullDayNight') : null
 
   const start = (resumeStored = false) => {
@@ -1060,9 +1084,29 @@ function LoopExportPanel({ onClose, modes, hidden }: Pick<ModePanelProps, 'onClo
 
   return (
     <section className={PANEL} aria-labelledby={`${id}-title`} aria-busy={busy} hidden={hidden}>
-      <DockHead id={`${id}-title`} busy={busy} onClose={onClose} />
+      <DockHead id={`${id}-title`} modified={['loop']} busy={busy} onClose={onClose} />
       {modes}
       <p className="type-hint">{unavailable ?? t('export.panel.loopHint')}</p>
+      <RangeField
+        label={t('camera.slider.distance')}
+        {...CAMERA_RANGES.distance}
+        max={limits?.maxDistance ?? 2}
+        value={Math.min(framing.distance, limits?.maxDistance ?? Infinity)}
+        defaultValue={DEFAULT_LOOP.distance}
+        format={(v) => `×${formatShort(v)}`}
+        disabled={busy}
+        onChange={(distance) => setSetting('loop', { ...framing, distance })}
+      />
+      <RangeField
+        label={t('camera.slider.pitch')}
+        {...CAMERA_RANGES.pitchDeg}
+        min={minPitchDeg}
+        value={framing.pitchDeg === 0 ? autoPitchDeg : Math.max(framing.pitchDeg, minPitchDeg)}
+        defaultValue={autoPitchDeg}
+        format={(v) => (framing.pitchDeg === 0 && v === autoPitchDeg ? `${t('camera.slider.auto')} · ${formatDegrees(v)}` : formatDegrees(v))}
+        disabled={busy}
+        onChange={(v) => setSetting('loop', { ...framing, pitchDeg: v === autoPitchDeg ? DEFAULT_LOOP.pitchDeg : v })}
+      />
       <p className={SUMMARY}>{`${LOOP_S} s · ${t('export.panel.size', { width: formatNumber(width), height: formatNumber(height) })}`}</p>
       <p className="type-hint">{t('export.panel.loopFormat')}</p>
       {codec === null && (

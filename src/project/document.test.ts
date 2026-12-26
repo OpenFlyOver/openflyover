@@ -486,6 +486,14 @@ describe('serializeProject / parseProject', () => {
     expect(sanitizeSettings({ trackColorBy: 'elevation' }).settings).toMatchObject({ trackLegendShown: true, trackLegendFree: null })
   })
 
+  it('keeps the framing of « Boucle », automatic in a project saved before it or with values out of range', () => {
+    const loop = { distance: 0.6, pitchDeg: 18 }
+    expect(sanitizeSettings(JSON.parse(JSON.stringify({ loop })))).toMatchObject({ settings: { loop }, invalid: [] })
+    expect(sanitizeSettings({})).toMatchObject({ settings: { loop: { distance: 1, pitchDeg: 0 } }, invalid: [] })
+    for (const wrong of [{ distance: 0.1, pitchDeg: 0 }, { distance: 1, pitchDeg: 3 }, { distance: 1 }])
+      expect(sanitizeSettings({ loop: wrong })).toMatchObject({ settings: { loop: { distance: 1, pitchDeg: 0 } }, invalid: ['loop'] })
+  })
+
   it('replaces an invalid colour by the palette and a missing name by a label', () => {
     const d = doc()
     const tracks = d.tracks as Record<string, unknown>[]

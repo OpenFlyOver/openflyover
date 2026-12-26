@@ -14,6 +14,7 @@ import type { Platform, WritableFile } from '../platform'
 import type { WritableFolder } from '../platform/folder'
 import { showToast } from '../ui/toast'
 import type { LoopLight } from './dayLoop'
+import type { LoopLimits } from './dayView'
 import type { HandoverMethod } from './handover'
 import type { VideoEncoding, VideoQuality } from './schedule'
 import { t } from '../i18n'
@@ -202,6 +203,8 @@ export interface ExportState {
   secondsPerMegapixel: number | null
   /** « Reprendre l'export » was chosen (ResumeOffer): the export panel starts the film again from where it stopped */
   resumeRequested?: boolean
+  /** the preview shows the first frame of a « Boucle » (`LoopPreview`) */
+  previewsLoop?: boolean
   /** tiles of a still's view loaded / to load (flat map: requests; 3D: the most pending seen so far), null otherwise */
   tiles: { done: number; total: number } | null
 
@@ -228,9 +231,9 @@ export function isExportBusy(phase: ExportPhase): boolean {
   return BUSY_PHASES.includes(phase)
 }
 
-/** A poster or a « Boucle » is being rendered: it shows the whole track, wherever the playback stands (« Trace qui se dessine »). */
-export function showsWholeTrack({ phase, request }: Pick<ExportState, 'phase' | 'request'>): boolean {
-  return isExportBusy(phase) && (request?.still?.compose !== undefined || request?.loop !== undefined)
+/** A poster or a « Boucle » is being rendered, or a « Boucle » framed in the preview: it shows the whole track, wherever the playback stands (« Trace qui se dessine »). */
+export function showsWholeTrack({ phase, request, previewsLoop }: Pick<ExportState, 'phase' | 'request' | 'previewsLoop'>): boolean {
+  return isExportBusy(phase) ? request?.still?.compose !== undefined || request?.loop !== undefined : previewsLoop === true
 }
 
 /**
@@ -503,6 +506,22 @@ export function setExportLoopTime(timeS: number | null): void {
   loopTimeS = timeS
 }
 export const exportLoopTime = (): number | null => loopTimeS
+
+/** « Boucle » in the preview: its first frame, as `settings.loop` frames it. */
+export interface LoopPreview {
+  /** null while the relief it is chosen on loads, or without a track; undefined once another call took over */
+  show(aspect: number): Promise<LoopLimits | null | undefined>
+  hide(): void
+}
+let loopPreview: LoopPreview | null = null
+/** The scene (ExportController) says how to show it, for the export panel outside the canvas; returns the unregistration. */
+export function registerLoopPreview(preview: LoopPreview): () => void {
+  loopPreview = preview
+  return () => {
+    if (loopPreview === preview) loopPreview = null
+  }
+}
+export const currentLoopPreview = (): LoopPreview | null => loopPreview
 
 let drapesOnHold = false
 /** A video export holds the timed re-drapes (`DebounceOptions.hold`): they run once per frame, at `flushDrapes`. */

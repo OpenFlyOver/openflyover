@@ -204,6 +204,9 @@ describe('showsWholeTrack', () => {
     expect(shown({ ...still, camera: true, compose: async (view) => view })).toBe(true)
     useExportStore.getState().complete(RESULT)
     expect(showsWholeTrack(useExportStore.getState())).toBe(false)
+    // the preview of a « Boucle », not the film exported meanwhile
+    expect(showsWholeTrack({ phase: 'idle', request: null, previewsLoop: true })).toBe(true)
+    expect(showsWholeTrack({ phase: 'rendering', request: {} as never, previewsLoop: true })).toBe(false)
     // « Image fixe » and the film show it as far as the marker
     expect(shown(still)).toBe(false)
     expect(shown()).toBe(false)

@@ -4,7 +4,7 @@ import { buildTrackPath } from '../flyover/path'
 import { createLocalFrame } from '../geo/ellipsoid'
 import { buildTrack } from '../import/stats'
 import { loopView } from './dayLoop'
-import { loopOrbit, posterDayView, reachInFrame, shareInSight, sightPoints, type DayScene } from './dayView'
+import { framedLoop, loopOrbit, posterDayView, reachInFrame, shareInSight, sightPoints, type DayScene } from './dayView'
 
 const frame = createLocalFrame(6.5, 45.5)
 
@@ -71,6 +71,57 @@ describe('posterDayView', () => {
     expect(pitchOf(over)).toBeGreaterThan(pitchOf(open) + 2)
     const points = sightPoints(scene)
     expect(shareInSight(over.position, points, scene.clearanceAt)).toBeGreaterThan(shareInSight(open.position, points, scene.clearanceAt))
+  })
+})
+
+describe('framedLoop', () => {
+  // a summit 1500 m high, 3 km east of the track
+  const summit = sceneOf(
+    [
+      [6.48, 45.5],
+      [6.52, 45.5],
+    ],
+    (x, z) => 1000 + Math.max(0, 1500 - Math.hypot(x - 3000, z)),
+  )
+  const auto = loopOrbit(summit, 16 / 9)
+  const set = (distance: number, pitchDeg: number) => framedLoop(auto, { distance, pitchDeg }, summit.clearanceAt)
+  const tiltOf = ({ heightM, radiusM }: typeof auto) => (Math.atan2(heightM, radiusM) * 180) / Math.PI
+  const farOf = ({ heightM, radiusM }: typeof auto) => Math.hypot(heightM, radiusM)
+
+  it('is the automatic turn by default', () => {
+    const { orbit, limits } = set(1, 0)
+    expect(orbit).toBe(auto)
+    expect(limits.pitchDeg).toBe(Math.round(tiltOf(auto)))
+  })
+
+  it('moves the camera along its line of sight, or up and down at the same distance', () => {
+    const near = set(0.8, 0).orbit
+    expect(farOf(near)).toBeCloseTo(0.8 * farOf(auto), 3)
+    const high = set(1, 45).orbit
+    expect(farOf(high)).toBeCloseTo(farOf(auto), 3)
+    expect(tiltOf(high)).toBeCloseTo(45, 3)
+    // the track stays in the frame
+    expect(reachInFrame(loopView(high, 0.3), sightPoints(summit), 16 / 9)).toBeLessThan(1)
+  })
+
+  it('stays over the relief at every bearing, and says the lowest tilt that does', () => {
+    for (const distance of [0.3, 0.5, 0.8, 1]) {
+      const { orbit, limits } = set(distance, 5)
+      expect(tiltOf(orbit)).toBeCloseTo(limits.minPitchDeg, 3)
+      for (let i = 0; i < 72; i++) {
+        const { x, y, z } = loopView(orbit, i / 72).position
+        expect(summit.clearanceAt!(x, y, z)).toBeGreaterThanOrEqual(80)
+      }
+    }
+    expect(set(1, 5).limits.minPitchDeg).toBeGreaterThan(5)
+  })
+
+  it('goes farther only while the edge of the loaded relief stays near the horizon', () => {
+    const { orbit, limits } = set(4, 45)
+    expect(limits.maxDistance).toBeGreaterThanOrEqual(1)
+    expect(limits.maxDistance).toBeLessThan(2)
+    expect(farOf(orbit)).toBeCloseTo(limits.maxDistance * farOf(auto), 3)
+    expect(set(4, 5).limits.maxDistance).toBeGreaterThan(limits.maxDistance)
   })
 })
 

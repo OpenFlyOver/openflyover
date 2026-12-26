@@ -42,6 +42,8 @@ import { whenMarkerModelsLoaded } from '../scene/markerGlbKit'
 import { useTerrainContext } from '../scene/terrainContext'
 import type { HeightSampler } from '../flyover/flights'
 import { useFilmClock } from '../scene/usePacing'
+import { useHandViewStore } from '../scene/handView'
+import { wakeScene } from '../scene/renderOnDemand'
 import { holdRegion } from '../osm/region'
 import { holdSkylines } from '../osm/skyline'
 import { useWaterStore } from '../osm/store'
@@ -93,8 +95,11 @@ import {
   REPORT_INTERVAL_MS,
   flushDrapes,
   throttledReporter,
+  isExportBusy,
+  registerLoopPreview,
   useExportStore,
   videoFileName,
+  type LoopPreview,
   type ExportRequest,
   type ExportTimings,
   holdDrapes,
@@ -103,7 +108,7 @@ import {
 } from './store'
 import { DayMix } from './dayMix'
 import { loopView, type LoopOrbit } from './dayLoop'
-import { loopOrbit, posterDayView, type DayScene } from './dayView'
+import { framedLoop, loopOrbit, posterDayView, type DayScene } from './dayView'
 import { t } from '../i18n'
 
 export interface ExportControllerProps {
@@ -431,6 +436,74 @@ function prepareRun(request: ExportRequest, deps: RunDeps, schedule: number[], t
   }
 }
 
+/** The track on its relief as it is loaded now, null without one. */
+function dayScene(path: DayScene['path'] | null, { frame, engine }: Pick<RunDeps, 'frame' | 'engine'>): DayScene | null {
+  const local = frame()
+  const terrain = engine()
+  if (!path || path.count === 0 || !local) return null
+  const { exaggeration } = useAppStore.getState().settings
+  const sample: HeightSampler | null = terrain ? (lon, lat) => terrain.sampleHeight(lon, lat) : null
+  return { path, frame: local, sample, exaggeration, clearanceAt: reliefClearance(terrain, local, exaggeration) }
+}
+
+const targetOf = (three: RootState) => (three.controls as unknown as { target?: Vector3 } | null)?.target
+
+function placeCamera(three: RootState, view: CameraView): void {
+  three.camera.position.copy(view.position)
+  lookAtView(three.camera, view)
+  targetOf(three)?.copy(view.target)
+}
+
+/** Longest wait of the preview for the relief around the track, and time for the view just placed to ask for it. */
+const PREVIEW_RELIEF_MS = 6000
+const PREVIEW_ASK_MS = 300
+
+/**
+ * « Boucle » in the preview: its first frame, before the export. The automatic turn is chosen as the export does, from the
+ * overview once its relief is there, and kept while the sliders move; the scene keeps its own light.
+ */
+function createLoopPreview(deps: Pick<RunDeps, 'get' | 'frame' | 'engine'>): LoopPreview {
+  let auto: { key: string; orbit: LoopOrbit } | null = null
+  let turn = 0
+  return {
+    show: async (aspect) => {
+      const mine = ++turn
+      const stale = () => mine !== turn || isExportBusy(useExportStore.getState().phase)
+      const { tracks, settings } = useAppStore.getState()
+      const track = filmTrackOf(tracks, settings.race)
+      const path = track ? smoothedTrackPath(track, settings.trackStyle.smoothingM) : null
+      const key = JSON.stringify([tracks.map(({ id }) => id), aspect, settings.exaggeration, settings.trackStyle.smoothingM, settings.race])
+      if (!path) return null
+      if (auto?.key !== key) {
+        const scene = dayScene(path, deps)
+        if (!scene) return null
+        placeCamera(deps.get(), overviewView(path, scene.frame, scene.sample, scene.exaggeration, aspect, FROM_SOUTH))
+        wakeScene()
+        const from = performance.now()
+        do {
+          await wait(PREVIEW_ASK_MS)
+          if (stale()) return undefined
+        } while ((deps.engine()?.stats.pendingTiles ?? 0) > 0 && performance.now() - from < PREVIEW_RELIEF_MS)
+        const loaded = dayScene(path, deps)
+        if (!loaded) return null
+        auto = { key, orbit: loopOrbit(loaded, aspect) }
+      }
+      if (stale()) return undefined
+      const { orbit, limits } = framedLoop(auto.orbit, settings.loop, dayScene(path, deps)?.clearanceAt ?? null)
+      placeCamera(deps.get(), loopView(orbit, 0))
+      useExportStore.setState({ previewsLoop: true })
+      wakeScene()
+      return limits
+    },
+    hide: () => {
+      turn++
+      useExportStore.setState({ previewsLoop: false })
+      // an export places the camera itself, and puts it back
+      if (!isExportBusy(useExportStore.getState().phase)) useHandViewStore.getState().returnToFilm()
+    },
+  }
+}
+
 /**
  * Views the film does not place: the overview (poster) or the camera as it is now (stills), the turn of « Boucle »
  * (`viewAt`). The progress, hence the rig, stays put (`on`);
@@ -441,21 +514,13 @@ function createFixedView({ request, deps, three, path, width, height }: RunEnv) 
   const overview = request.still?.overview === true
   const { loop, durationS } = request
   const fixedView = overview || request.still?.camera === true || loop !== undefined
-  const controlsTarget = () => (deps.get().controls as unknown as { target?: Vector3 } | null)?.target
+  const controlsTarget = () => targetOf(deps.get())
   const savedView = fixedView
     ? { position: three.camera.position.clone(), quaternion: three.camera.quaternion.clone(), target: controlsTarget()?.clone() }
     : null
   const marker = fixedView && request.still?.marker !== true ? three.scene.getObjectByName('flyover-marker') : undefined
   const markerLayers = marker?.layers.mask
   const framing = request.still?.framing ?? path
-  const dayScene = (): DayScene | null => {
-    const frame = deps.frame()
-    const engine = deps.engine()
-    if (!framing || framing.count === 0 || !frame) return null
-    const { exaggeration } = useAppStore.getState().settings
-    const sample: HeightSampler | null = engine ? (lon, lat) => engine.sampleHeight(lon, lat) : null
-    return { path: framing, frame, sample, exaggeration, clearanceAt: reliefClearance(engine, frame, exaggeration) }
-  }
   let orbit: LoopOrbit | null = null
   const viewAt = (timeS: number) => orbit && loopView(orbit, timeS / durationS)
   let held: { position: Vector3; quaternion: Quaternion } | null = null
@@ -466,9 +531,7 @@ function createFixedView({ request, deps, three, path, width, height }: RunEnv) 
       const light = loop((timeS ?? 0) / durationS)
       setExportSunHour(second && light.over ? light.over.hour : light.hour)
       setExportLoopTime(timeS)
-      camera.position.copy(view.position)
-      lookAtView(camera, view)
-      controlsTarget()?.copy(view.target)
+      placeCamera(deps.get(), view)
       return
     }
     if (held) {
@@ -484,14 +547,12 @@ function createFixedView({ request, deps, three, path, width, height }: RunEnv) 
       }
       return
     }
-    const scene = dayScene()
+    const scene = dayScene(framing, deps)
     if (!scene) return
     const placed = request.still?.hours
       ? posterDayView(scene, width / height)
       : overviewView(scene.path, scene.frame, scene.sample, scene.exaggeration, width / height, FROM_SOUTH)
-    camera.position.copy(placed.position)
-    lookAtView(camera, placed)
-    controlsTarget()?.copy(placed.target)
+    placeCamera(deps.get(), placed)
   }
   return {
     on: fixedView,
@@ -500,8 +561,8 @@ function createFixedView({ request, deps, three, path, width, height }: RunEnv) 
     viewAt,
     /** chooses the turn of a « Boucle », once: finer relief coming in would make it jump */
     chooseTurn: () => {
-      const scene = dayScene()
-      orbit = scene && loopOrbit(scene, width / height)
+      const scene = dayScene(framing, deps)
+      orbit = scene && framedLoop(loopOrbit(scene, width / height), useAppStore.getState().settings.loop, scene.clearanceAt).orbit
     },
     /** which turn the stored frames of a « Boucle » show: they cannot be continued with another one */
     key: () => (orbit ? `/boucle ${[...orbit.centre, orbit.radiusM, orbit.heightM].map(Math.round).join(' ')}` : ''),
@@ -1402,6 +1463,8 @@ export function ExportController({ drawOverlay }: ExportControllerProps) {
 
   // the scene is up: an export left unfinished by a locked screen or a closed tab is offered to resume (its own root, once)
   useEffect(mountResumeOffer, [])
+
+  useEffect(() => registerLoopPreview(createLoopPreview({ get, engine: () => engineRef.current, frame: () => frameRef.current })), [get])
 
   useEffect(() => {
     const request = useExportStore.getState().request

@@ -323,6 +323,7 @@ describe('settings and misc', () => {
         fullDay: false,
         type: 'image/png',
       },
+      loop: { distance: 1, pitchDeg: 0 },
       boundaries: [],
       landmarks: {
         enabled: true,

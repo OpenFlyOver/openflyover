@@ -351,7 +351,7 @@ The video export (encoders, render queue, quality) and the poster.
 ### « Boucle »
 
 A 12 s clip that repeats without a cut (`request.loop`, `src/export/dayLoop.ts`): the camera turns once around the outing while the sun goes from dawn
-to evening. It goes through `renderFilm` like a film: progress, cancel, history, frames kept to resume. Nothing is stored in the project.
+to evening. It goes through `renderFilm` like a film: progress, cancel, history, frames kept to resume. The project keeps its framing alone (`settings.loop`; a preset leaves it as it is).
 
 - **Join**: `buildFrameTimes` with `loop` stops one frame before the end, which is frame 0. `loopLight` and `loopView` are pure functions of the share
   of the turn, the same at 0 and 1. The evening dissolves into the dawn over 10 % of the turn: those frames are rendered twice, in both lights. The
@@ -360,6 +360,12 @@ to evening. It goes through `renderFilm` like a film: progress, cancel, history,
   the whole track in the frame at every bearing; 16° to 32° over it, the lowest that shows 80 % of the track on average and 50 % at worst, and
   80 m over the relief. The camera never looks down by more than 20°: the horizon stays in. A track too long for the frame (the camera stops at 30 km)
   is turned around at its high point. Chosen once, after one render of the overview: it loads the relief the lines of sight are read on.
+- **« Distance » and « Inclinaison »** (`framedLoop`): the words, units and ranges of the camera panel. The distance is a multiple of the automatic one, along the
+  line of sight; the tilt is in degrees above the horizon, 0 in the project for automatic. The sliders stop where the turn does (`LoopLimits`): the lowest tilt
+  that clears the relief at every bearing, and the distance (×2 at most) past which the edge of the loaded relief would show more than 8° under the camera.
+- **Preview** (`createLoopPreview`, called by the panel through `currentLoopPreview`): while the mode is open and the film paused, the 3D view shows the first frame
+  of the loop with the whole track, in the light of the film. It is placed once per change, so the view can still be turned by hand. The automatic turn is
+  chosen as in the export, but on the relief the preview has loaded: the two may differ by a step.
 - **Scene**: clear sky as for « Journée entière » (`showsFullDay`): clouds move with the time of day, would hide the track and would double in the
   dissolve. Whole track, no marker, no photo pins, no sound; of the overlay, the credits alone (`drawLoopCredits`).
 - **Labels** fade by the time of the turn (`exportLoopTime`). Which names show depends on those before, so over the last second they go back to
