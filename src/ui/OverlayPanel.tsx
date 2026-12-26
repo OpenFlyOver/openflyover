@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { CARD_LABELS, END_CARD_ID, TITLE_CARD_ID } from '../film/cards'
+import { CARD_LABELS, END_CARD_ID, TITLE_CARD_ID, cardShown } from '../film/cards'
 import { t, useT } from '../i18n'
 import { tRich } from '../i18n/rich'
 import type { CardId } from '../film/cards'
@@ -342,6 +342,8 @@ function CardSwitch({ card, enabled, onToggle }: { card: CardId; enabled: boolea
   // « À la suite », the opening title takes the place of the first stage's card
   const sequence = useAppStore((s) => playsInSequence(s.settings.race, s.tracks.length))
   const label = CARD_LABELS[card]
+  // a film that starts with « Horizon » or « Relief » has no block for its card: the panel of the opening, where that is chosen
+  const edit = () => useAppStore.getState().setFilmSelection(cardShown(useAppStore.getState().settings.overlay, card) ? card : 'opening')
   return (
     <div className={WIDGET} role="group" aria-labelledby={id}>
       <Switch id={id} checked={enabled} onChange={(on) => onToggle(on)}>
@@ -350,7 +352,7 @@ function CardSwitch({ card, enabled, onToggle }: { card: CardId; enabled: boolea
       <p className="type-hint">{t('overlay.card.hint')}</p>
       {card === TITLE_CARD_ID && sequence && <p className="type-hint">{t('overlay.card.replacesFirstStage')}</p>}
       {enabled && (
-        <Button disabled={!hasTrack} aria-label={t('overlay.card.editAria', { label })} onClick={() => useAppStore.getState().setFilmSelection(card)}>
+        <Button disabled={!hasTrack} aria-label={t('overlay.card.editAria', { label })} onClick={edit}>
           {t('overlay.card.edit')}
         </Button>
       )}
@@ -860,7 +862,12 @@ export function OverlayPanel() {
           [overlay.title.enabled && CARD_LABELS[TITLE_CARD_ID], overlay.end.enabled && CARD_LABELS[END_CARD_ID]].filter(Boolean).join(' · ') || t('common.off')
         }
       >
-        <CardSwitch card={TITLE_CARD_ID} enabled={overlay.title.enabled} onToggle={(enabled) => setWidget('title', { enabled })} />
+        <CardSwitch
+          card={TITLE_CARD_ID}
+          enabled={overlay.title.enabled}
+          // switched on, the card is what the film starts with
+          onToggle={(enabled) => setWidget('title', enabled ? { enabled, opening: undefined } : { enabled })}
+        />
         <CardSwitch card={END_CARD_ID} enabled={overlay.end.enabled} onToggle={(enabled) => setWidget('end', { enabled })} />
       </PanelSection>
 

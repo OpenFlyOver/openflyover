@@ -11,9 +11,9 @@
  * moves with time, or the camera and film settings change while paused; otherwise the user orbits freely, and on a
  * camera keyframe the view moved with the mouse is written into the key.
  */
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Color, Vector3, type Group, type Sprite } from 'three'
+import { Color, Vector3, type Group, type Object3D, type Sprite } from 'three'
 import { markerAt, markerFadeM } from '../film/markerKeys'
 import { pinsMoveWithTime } from '../film/photoPins'
 import { useMediaStore } from '../film/media'
@@ -22,12 +22,14 @@ import { flightDistanceM } from '../flyover/camera'
 import { captureKey, registerKeyCapture } from '../flyover/cameraKeys'
 import { clampWorkArea, loopTime } from '../film/workArea'
 import { lookAtView, situationFramingOf, situationTarget, viewMovesWithTime } from '../flyover/filmCamera'
+import { FLAT_LIFT_M, reliefShare, showsHorizon } from '../flyover/openingStyle'
 import { smoothedTrackPath, appliedSmoothingM } from '../flyover/smooth'
 import { registerFramingCapture, useRegionStore } from '../osm/region'
 import { getSettingsHistory } from '../project/history'
 import { useAppStore } from '../state/store'
 import { MAX_POLAR_ANGLE_RAD } from './CameraRig'
 import { filmFollow, filmViewAt, keyFramingOfView, showSummit } from './filmView'
+import { useOpeningStore } from './openingStore'
 import { useTerrainContext } from './terrainContext'
 import { useHandViewStore } from './handView'
 import { frameDelta, wakeScene } from './renderOnDemand'
@@ -82,7 +84,22 @@ const modelAt = new Vector3()
 const HAND_MOVE_SHARE = 0.05
 const HAND_MOVE_MIN_M = 5
 
-export function FlyoverRig() {
+/**
+ * Flattens `object` to `share` of its height around `flatY`, `liftM` higher once flat: scaled as a whole, no tile is built
+ * again. Nothing is done while it does not change (every frame but those of the map a film may start with).
+ */
+function flatten(object: Object3D | null | undefined, share: number, flatY: number, liftM = 0): void {
+  const y = (flatY + liftM) * (1 - share)
+  if (!object || (object.scale.y === share && object.position.y === y)) return
+  object.scale.y = share
+  object.position.y = y
+  // at once: the tiles of this very frame are chosen with it, and the group of the terrain does not update its own
+  object.updateMatrix()
+  object.updateMatrixWorld(true)
+}
+
+/** `lines` (the tracks) and `draped` (the water, the glaciers…): what lies on the terrain, flattened with it on the map a film may start with. */
+export function FlyoverRig({ lines, draped }: { lines: RefObject<Group | null>; draped: RefObject<Group | null> }) {
   const track = useFilmTrack()
   const tracks = useAppStore((s) => s.tracks)
   const race = useAppStore((s) => s.settings.race)
@@ -263,8 +280,14 @@ export function FlyoverRig() {
     marker.visible = true
     const markerOpacity = view.markerOpacity ?? 1
     showSummit(view)
-    // the look around the horizon is lower than the free camera may go: its limit would move the paused view off the film's
-    if (orbitControls) orbitControls.maxPolarAngle = view.skylineOf ? Math.PI : MAX_POLAR_ANGLE_RAD
+    const relief = reliefShare(clock, timeS)
+    const flatY = useOpeningStore.getState().relief.plan?.view.target.y ?? 0
+    flatten(engine?.group, relief, flatY)
+    flatten(draped.current, relief, flatY, FLAT_LIFT_M.draped)
+    flatten(lines.current, relief, flatY, FLAT_LIFT_M.track)
+    // the look around the horizon, or up at the title behind the mountains, is lower than the free camera may go: its limit
+    // would move the paused view off the film's
+    if (orbitControls) orbitControls.maxPolarAngle = view.skylineOf || showsHorizon(clock, timeS) ? Math.PI : MAX_POLAR_ANGLE_RAD
 
     const applied = appliedSettingsRef.current
     const cameraChanged =

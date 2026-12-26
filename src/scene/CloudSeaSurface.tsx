@@ -31,6 +31,7 @@ import {
 import type { SkyLightProbe, SunDirectionalLight } from '@takram/three-atmosphere'
 import type { LocalFrame, LonLatBounds, TerrainEngine } from '../core/types'
 import { registerDrapeFlush, drapesHeld } from '../export/store'
+import { besideOpening } from '../flyover/openingStyle'
 import { samplePath } from '../flyover/path'
 import { expandBounds } from '../geo/lonLat'
 import { useAppStore } from '../state/store'
@@ -123,6 +124,7 @@ uniform sampler2D seaTerrain;
 uniform vec2 seaTerrainMin;
 uniform vec2 seaTerrainSize;
 uniform float seaEdgeFade;
+uniform float seaOpacity;
 varying vec3 vSeaWorld;
 
 // How far the coarse relief at distance s toward the sun rises above the ray from h: 0 lit, 1 shadowed (soft).
@@ -192,6 +194,7 @@ void main() {
   bool inside = all(greaterThanEqual(terrainUv, vec2(0.0))) && all(lessThanEqual(terrainUv, vec2(1.0)));
   float ground = inside ? texture2D(seaTerrain, terrainUv).r : SEA_NO_TERRAIN;
   alpha *= smoothstep(0.0, seaEdgeFade, seaBase + h - ground);
+  alpha *= seaOpacity;
   // nothing drawn, no depth written: the track and the water behind stay visible
   if (alpha < 0.004) discard;
   gl_FragColor = vec4(radiance, alpha);
@@ -215,6 +218,7 @@ function createSeaUniforms(cellRatio: number, terrain: DataTexture) {
     seaTerrainMin: new Uniform(new Vector2()),
     seaTerrainSize: new Uniform(new Vector2(1, 1)),
     seaEdgeFade: new Uniform(EDGE_FADE_M),
+    seaOpacity: new Uniform(1),
   }
 }
 
@@ -348,6 +352,9 @@ export function CloudSeaSurface({ sun, sky, nightFill, marker }: CloudSeaSurface
     // noise point = position − (east, −north) (cloudSea.ts `seaNoisePoint`, +Z south)
     u.seaDrift.value.set(unitDrift.east * t, -unitDrift.north * t)
     u.seaBase.value = seaBaseAltitude(settings.clouds.seaTopM, settings.exaggeration)
+    // the title or the map the film starts with is not behind clouds
+    u.seaOpacity.value = besideOpening(clock, t)
+    mesh.visible = u.seaOpacity.value > 0
     u.seaEdgeFade.value = EDGE_FADE_M * settings.exaggeration
     const sunIrradiance = u.seaSunIrradiance.value
     if (sun) {

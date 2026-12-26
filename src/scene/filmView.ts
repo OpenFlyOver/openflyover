@@ -8,10 +8,12 @@ import type { KeyFraming } from '../flyover/cameraKeys'
 import { stampSampler } from '../flyover/camera'
 import { computeFilmView, keyFramingAt, type FilmView, type FilmViewOptions } from '../flyover/filmCamera'
 import { filmFollowOf, type FollowFlight } from '../flyover/follow'
+import { besideOpening, horizonView, mapView, reliefShare, showsHorizon, showsMap } from '../flyover/openingStyle'
 import type { TrackPath } from '../flyover/path'
 import { useRegionStore } from '../osm/region'
 import { useAppStore } from '../state/store'
 import type { HeightSampler } from '../flyover/flights'
+import { useOpeningStore } from './openingStore'
 import { LINE_LIFT_M } from './trackLineSet'
 
 /**
@@ -39,7 +41,7 @@ export function terrainVersion(engine: TerrainEngine): number {
 
 /**
  * What a 'sommet' stop changes besides the camera, this frame: the opacity of the markers, and the stop whose distant
- * summits are named with the opacity of their names; and what the profile ending takes off the relief (`namesOpacity`).
+ * summits are named with the opacity of their names; and what the start or the end of the film takes off the relief (`namesOpacity`).
  * Set by FlyoverRig for RaceMarkers, Labels and PhotoPins, mounted after it.
  */
 export const summitShown = { markerOpacity: 1, namesOpacity: 1, skylineOf: '', skylineOpacity: 0 }
@@ -106,7 +108,20 @@ export function filmViewAt(
 ): FilmView {
   const { sampler, options } = viewInputs(engine, aspect, follow)
   const pins = useAppStore.getState().settings.labels.photoPins ? filmPins(path, clock) : undefined
-  return computeFilmView(path, clock, timeS ?? clock.timeAtProgress(progress), progress, frame, sampler, { ...options, pins })
+  const at = timeS ?? clock.timeAtProgress(progress)
+  const view = (atS: number) => computeFilmView(path, clock, atS, progress, frame, sampler, { ...options, pins })
+  // « Début du film »: from the title or the map to the view the flight starts from
+  const { horizon, relief } = useOpeningStore.getState()
+  const { openingS } = clock
+  if (horizon.plan && showsHorizon(clock, at)) {
+    const namesOpacity = besideOpening(clock, at)
+    return { ...horizonView(horizon.plan, at, openingS, view(openingS), frame, sampler, options.exaggeration), namesOpacity }
+  }
+  if (relief.plan && showsMap(clock, at)) {
+    const namesOpacity = besideOpening(clock, at)
+    return { ...mapView(relief.plan, at, openingS, reliefShare(clock, at), view(openingS), frame, options.exaggeration), namesOpacity }
+  }
+  return view(at)
 }
 
 /** Keyframe pose of the camera at `position` looking toward `lookAt`, at `progress` and film time `timeS` (`keyFramingAt`). */

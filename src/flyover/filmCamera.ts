@@ -685,7 +685,7 @@ function liftedOnTheWay(view: CameraView, k: number, liftM: number): CameraView 
  * SHOT_LIFT_REACH: a smooth function of `k`. The lifts above the ground raise the camera only: its aim goes up as
  * much, so the tilt eases from one end view's to the other's instead of tipping down at the ground.
  */
-function liftedBlend(
+export function liftedBlend(
   from: CameraView,
   to: CameraView,
   k: number,
@@ -784,7 +784,7 @@ export interface FilmView extends CameraView {
   summitShare?: number
   /** opacity of the markers (1 when absent): they fade away before the camera of a 'sommet' stop comes to its place */
   markerOpacity?: number
-  /** opacity of what is written or pinned on the relief (1 when absent): gone during the profile ending */
+  /** opacity of what is written or pinned on the relief (1 when absent): gone during the profile ending, and while the film starts with its title or its map in the scene */
   namesOpacity?: number
   /** the 'sommet' stop playing, whose distant summits are named (`LandmarkLabel.skylineOf`), and the opacity of their names */
   skylineOf?: string

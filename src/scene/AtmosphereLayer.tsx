@@ -19,6 +19,7 @@ import { AerialPerspective, Atmosphere, Sky, SkyLight, Stars, SunLight, type Atm
 import { deviceBudget } from '../core/deviceBudget'
 import { exportSunHour, isExportBusy, showsFullDay, useExportStore } from '../export/store'
 import type { Track } from '../core/types'
+import { besideOpening } from '../flyover/openingStyle'
 import { samplePath, trackPathOf, type TrackPath } from '../flyover/path'
 import { backdropLight } from '../flyover/profileEnding'
 import { filmSequenceOf, filmTrackOf, trackUnderMarker } from '../flyover/sequence'
@@ -289,11 +290,11 @@ export function AtmosphereLayer() {
     aerialStrengthRef.current.value = aerialStrengthAt(camera.position.y)
     // the haze of a clear day in the distance (`patchAerosolHaze`)
     aerosolRef.current.value = aerosolExtinctionAt(elevation, camera.position.y)
-    // gone with the clouds seen from very high (`cloudFadeAt`): their dithered shadow taps would only add grain
-    cloudShadowRef.current.value = cloudsOn && settings.cloudShadows ? weather.shadowStrength * cloudFadeAt(camera.position.y) : 0
+    const highFade = cloudFadeAt(camera.position.y) * besideOpening(clock, timeS)
+    // clear air while the film starts with its title or its map; and gone with the clouds seen from very high (`cloudFadeAt`): their dithered shadow taps would only add grain
+    cloudShadowRef.current.value = cloudsOn && settings.cloudShadows ? weather.shadowStrength * highFade : 0
     // the export renders the same dither for the same frame, whatever the number of renders before it
     if (aerial && isExportBusy(useExportStore.getState().phase)) aerial.uniforms.get('frame').value = 0
-    const highFade = cloudFadeAt(camera.position.y)
     weatherEffect.setParams({
       // gone with the clouds seen from very high: from space the depth is too coarse for a haze a few hundred metres
       // thick near the ground, it drew a grid over the globe

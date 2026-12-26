@@ -22,6 +22,7 @@ import { applySettings } from '../project/apply'
 import { getSettingsHistory } from '../project/history'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { usePlayheadStep } from '../ui/playhead'
+import { chosenOpening, playedOpening, useOpeningStore } from './openingStore'
 import type { Settings } from '../state/store'
 
 /** The sequence « À la suite » the film flies, null otherwise (flyover/sequence.ts). */
@@ -63,7 +64,20 @@ export function useFilmSource(): FilmClockFor {
   const film = useAppStore((s) => s.settings.film)
   const landmarks = useLandmarkStore((s) => filmLandmarks(track, sequence, s.landmarks))
   const profileEnding = useAppStore((s) => endsOnProfile(s.settings.overlay))
-  return { track, film, durationS, pacing, landmarks, cutsM: sequence?.cutsM, stageIds: sequence?.stageIds, bilan: sequence?.bilan?.plan, profileEnding }
+  const chosen = useAppStore(chosenOpening)
+  const openingStyle = useOpeningStore((s) => playedOpening(chosen, s))
+  return {
+    openingStyle,
+    track,
+    film,
+    durationS,
+    pacing,
+    landmarks,
+    cutsM: sequence?.cutsM,
+    stageIds: sequence?.stageIds,
+    bilan: sequence?.bilan?.plan,
+    profileEnding,
+  }
 }
 
 /** The film source read from the stores outside React (event handlers, shortcuts). */
@@ -73,6 +87,7 @@ export function getFilmSource(): FilmClockFor {
   const track = sequence?.track ?? tracks[0]
   const landmarks = filmLandmarks(track, sequence, useLandmarkStore.getState().landmarks)
   return {
+    openingStyle: playedOpening(chosenOpening({ settings, tracks }), useOpeningStore.getState()),
     track,
     film: settings.film,
     durationS: settings.flyoverDurationS,
@@ -409,10 +424,10 @@ export function followLandmarks(): void {
  * and the panels (film duration).
  */
 export function useFilmClock(): FilmClock {
-  const { track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding } = useFilmSource()
+  const { openingStyle, track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding } = useFilmSource()
   return useMemo(
-    () => filmClockFor({ track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding }),
-    [track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding],
+    () => filmClockFor({ openingStyle, track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding }),
+    [openingStyle, track, film, durationS, pacing, landmarks, cutsM, stageIds, bilan, profileEnding],
   )
 }
 

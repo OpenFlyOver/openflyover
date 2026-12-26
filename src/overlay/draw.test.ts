@@ -1032,6 +1032,23 @@ describe('film that ends on the profile', () => {
   })
 })
 
+describe('film that starts with « Horizon » or « Relief »', () => {
+  const at = (timeS: number, openingStyle: 'carte' | 'horizon') => {
+    const { ctx, texts } = fakeContext()
+    const time = overlayTime({ openingStyle, openingS: 7, flightS: 48, totalTime: () => 60, timeAtProgress: () => 7 }, 0, timeS)
+    drawOverlay(ctx, overlayFrameAt(track, 0), enabled(), SIZE, {}, { time })
+    return texts.filter((t) => t.alpha > 0.5).map((t) => t.text)
+  }
+
+  it('leaves the frame to it: no card, the widgets back with the flight', () => {
+    const name = /tour du mont-blanc/i
+    expect(at(3, 'carte').join(' ')).toMatch(name)
+    expect(at(3, 'horizon').join(' ')).not.toMatch(name)
+    expect(at(3, 'horizon').length).toBeLessThan(at(7.5, 'horizon').length)
+    expect(at(7.5, 'horizon').join(' ')).not.toMatch(name)
+  })
+})
+
 describe('opening card contents', () => {
   const title = (patch: Partial<OverlaySettings['title']>, base = enabled()) => ({ ...base, title: { ...base.title, ...patch } })
 

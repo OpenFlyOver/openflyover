@@ -238,9 +238,11 @@ const DEG = Math.PI / 180
 const viewProjection = new Matrix4()
 
 /** Refresh `state` from a camera whose world matrix is current (updateMatrixWorld is called here). */
-export function updateCameraState(state: CameraState, camera: PerspectiveCamera, viewportHeightPx: number): void {
+export function updateCameraState(state: CameraState, camera: PerspectiveCamera, viewportHeightPx: number, terrain?: Matrix4): void {
   camera.updateMatrixWorld()
   viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+  // a film that starts with a map flattens the relief: the frustum in the coordinates of the tiles
+  if (terrain) viewProjection.multiply(terrain)
   state.frustum.setFromProjectionMatrix(viewProjection)
   state.position.setFromMatrixPosition(camera.matrixWorld)
   state.tanHalfFov = Math.tan(camera.fov * 0.5 * DEG)

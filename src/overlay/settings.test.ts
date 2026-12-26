@@ -121,6 +121,13 @@ describe('overlay settings', () => {
     expect(sanitizeSettings({ overlay: { ...DEFAULT_OVERLAY, end: { ...end, ending: 'autre' } } }).invalid).toEqual(['overlay'])
   })
 
+  it('starts a new or an older film with its card, keeps another start and rejects an unknown one', () => {
+    expect(DEFAULT_OVERLAY.title.opening).toBeUndefined()
+    const starting = (opening: string) => sanitizeSettings({ overlay: { ...DEFAULT_OVERLAY, title: { ...DEFAULT_OVERLAY.title, opening } } })
+    expect(starting('relief').settings.overlay.title.opening).toBe('relief')
+    expect(starting('autre').invalid).toEqual(['overlay'])
+  })
+
   it('validates the credits', () => {
     expect(isValidOverlay(withPatch((o) => (o.credits.position = 'top-left')))).toBe(true)
     expect(isValidOverlay(withPatch((o) => (o.credits.position = 'center' as OverlaySettings['credits']['position'])))).toBe(false)
