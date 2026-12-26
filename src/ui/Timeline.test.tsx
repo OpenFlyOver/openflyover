@@ -12,6 +12,7 @@ import { filmSequenceOf } from '../flyover/sequence'
 import { useLandmarkStore } from '../osm/store'
 import { getSettingsHistory } from '../project/history'
 import { DEFAULT_OVERLAY } from '../overlay/settings'
+import { useOpeningStore } from '../scene/openingStore'
 import { addMarkerKeyHere, addParamKeyHere, getFilmSource } from '../scene/usePacing'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { FilmInspector } from './FilmInspector'
@@ -828,6 +829,39 @@ describe('Timeline', () => {
       expect(useAppStore.getState().filmSelection).toBeNull()
       expect(host.querySelector('[data-testid="film-inspector"]')).toBeNull()
       act(() => root.unmount())
+    })
+
+    it('« Début du film » replaces the opening card: only the settings that act on it, one undo step, off with the reason', async () => {
+      const { host, root, setOverlay, cards } = await setup()
+      const { film } = useAppStore.getState().settings
+      await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, opening: { style: 'saut', durationS: 3 } }))
+      await act(async () => setOverlay({ enabled: true, ...TITLES }))
+      await act(async () => useAppStore.getState().setFilmSelection(TITLE_CARD_ID))
+      const inspector = () => host.querySelector('[data-testid="film-inspector"]')!
+      const radio = (name: string) => inspector().querySelector<HTMLInputElement>(`input[type="radio"][value="${name}"]`)!
+      expect(radio('carte').checked).toBe(true)
+      expect(inspector().textContent).toContain('Sous-titre')
+      getSettingsHistory().clear()
+
+      await act(async () => radio('horizon').click())
+      expect(radio('horizon').checked).toBe(true)
+      expect(useAppStore.getState().settings.film.opening.durationS).toBe(7)
+      expect(cards()).not.toContain("Titre d'ouverture")
+      expect(inspector().textContent).toContain('Titre')
+      for (const gone of ['Sous-titre', 'Informations', 'Apparence', 'Cadrage']) expect(inspector().textContent).not.toContain(gone)
+      await act(async () => getSettingsHistory().undo())
+      expect(radio('carte').checked).toBe(true)
+      expect(useAppStore.getState().settings.film.opening.durationS).toBe(3)
+
+      // flat country, chosen before: the settings of the card, which the film plays
+      await act(async () => radio('horizon').click())
+      await act(async () => useOpeningStore.setState({ horizon: { key: 'x', plan: null, obstacle: 'flat' } }))
+      expect(radio('horizon').disabled).toBe(true)
+      expect(inspector().textContent).toContain('Horizon : terrain trop plat.')
+      expect(inspector().textContent).toContain('Sous-titre')
+      act(() => root.unmount())
+      useOpeningStore.setState({ horizon: { key: '', plan: null, obstacle: null } })
+      useAppStore.getState().setSetting('film', film)
     })
 
     it('« Fin du film » replaces the closing card by the profile: its own block, only the settings that act on it, and back', async () => {

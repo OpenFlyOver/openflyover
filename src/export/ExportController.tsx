@@ -38,6 +38,7 @@ import { adaptiveShutterSamples, sameShot, setShutterSubFrame, shutterSamples } 
 import { markerKeysMoveWithTime } from '../film/markerKeys'
 import { globePending } from '../scene/GlobeSurface'
 import { lastShadowPass, resetShadowPass } from '../scene/terrainShadow'
+import { chosenOpening, openingReady } from '../scene/openingStore'
 import { whenMarkerModelsLoaded } from '../scene/markerGlbKit'
 import { useTerrainContext } from '../scene/terrainContext'
 import type { HeightSampler } from '../flyover/flights'
@@ -1369,6 +1370,13 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
   if (!exportStore().begin(request.id, schedule.length, performance.now())) return
   // film time of every frame: the shots, the orbiting stops and the time-based styles move while the progress holds
   const times = request.still ? [] : buildFrameTimes(request)
+  // « Début du film »: its title or its map is there before the first frame, and the scene has taken it in (a task later).
+  // Without it the film starts with its card; a canceled run stops at its first frame
+  if (!request.still?.drawView && chosenOpening(useAppStore.getState()) !== 'carte') {
+    const isCanceled = () => deps.signal.aborted || exportStore().cancelRequested
+    await within(openingReady(request.width / request.height), STEP_LIMIT_MS.assets, () => '', isCanceled).catch(() => undefined)
+    await yieldToEventLoop()
+  }
   if (request.overlayOnly) return runOverlayOnly(request, deps, schedule, times)
   const drawView = request.still?.drawView
   if (request.still && drawView) return runDrawnStill(request, request.still, drawView, deps.signal)

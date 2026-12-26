@@ -576,6 +576,8 @@ export interface CreditSources {
   boundaries?: boolean
   /** the film starts or ends far enough to see the round Earth, drawn with EOX's mosaic (scene/GlobeSurface.tsx) */
   globe?: boolean
+  /** the film starts with the map of the IGN (`overlay.title.opening`: 'relief') */
+  openingMap?: boolean
   /** the glTF models of the figurines in the film (`scene/modelCredits.ts`); `required`: the licence asks for the credit (CC BY), the others are cited in the end credits and the description only */
   models?: readonly { title: string; author: string; license: string; sourceUrl: string; required: boolean }[]
 }
@@ -635,6 +637,9 @@ export function creditEntries(sources: CreditSources): CreditEntry[] {
     ...(globeCredited(sources)
       ? [{ line: t('overlay.draw.credits.imagery', { source: getImagerySource(GLOBE_SOURCE_ID).attribution }), url: SOURCE_PAGES[GLOBE_SOURCE_ID] }]
       : []),
+    ...(sources.openingMap && imagery.id !== 'ign-plan'
+      ? [{ line: t('overlay.draw.credits.imagery', { source: getImagerySource('ign-plan').attribution }), url: SOURCE_PAGES['ign-plan'] }]
+      : []),
     ...(sources.weather ? [{ line: openMeteoAttribution(), url: OPEN_METEO_PAGE }] : []),
     ...(sources.landmarks ? [{ line: osmCreditLine(sources), url: OSM_PAGE }] : []),
     ...(sources.ignSummits ? [{ line: t('overlay.draw.credits.ignSummits'), url: SOURCE_PAGES['ign-ortho'] }] : []),
@@ -686,6 +691,7 @@ export function overlayShortCredits(sources: CreditSources): string[] {
     SHORT_CREDITS[imagery.id] ?? imagery.attribution,
     SHORT_CREDITS[terrain.id] ?? terrain.attribution,
     ...(globeCredited(sources) ? [getImagerySource(GLOBE_SOURCE_ID).attribution] : []),
+    ...(sources.openingMap ? [SHORT_CREDITS['ign-plan']] : []),
     ...(sources.landmarks ? [OSM_SHORT] : []),
     ...(sources.ignSummits ? [SHORT_CREDITS['ign-ortho']] : []),
     ...(sources.weather ? [OPEN_METEO_SHORT] : []),

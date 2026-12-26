@@ -15,6 +15,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Group, Vector3 } from 'three'
 import type { TerrainEngine } from '../core/types'
 import { exportRenderScale, registerDrapeFlush, drapesHeld, showsWholeTrack, useExportStore } from '../export/store'
+import { mapDrawnShare } from '../flyover/openingStyle'
 import { coverOpacity } from '../flyover/profileEnding'
 import { filmSequenceOf, orderedTracks } from '../flyover/sequence'
 import { useAppStore } from '../state/store'
@@ -109,12 +110,14 @@ export function TrackLines() {
     const sequence = filmSequenceOf(current, settings.race)
     // « Bilan »: the outings draw themselves one after the other whatever the setting, the finished ones dimmer, without a tail
     const bilan = sequence?.bilan !== undefined && !whole.current
+    // on the map a film may start with, the whole track draws itself, then goes back to its start
+    const onMap = mapDrawnShare(clockRef.current, playback.timeS ?? clockRef.current.timeAtProgress(playback.progress))
     const distances =
       (settings.trackStyle.drawOn && !whole.current) || bilan
-        ? drawOnDistances(flown, playback.progress, settings.race.enabled ? raceRef.current : null, sequence)
+        ? drawOnDistances(flown, onMap ?? playback.progress, settings.race.enabled ? raceRef.current : null, sequence)
         : null
     // « Traînée »: only with the draw-on
-    const trailM = distances && settings.trackTail.enabled && !bilan ? settings.trackTail.lengthM : Infinity
+    const trailM = distances && settings.trackTail.enabled && !bilan && onMap === null ? settings.trackTail.lengthM : Infinity
     // « Comète »: only with the draw-on, like the trail
     const { comet, cometLengthM } = settings.trackStyle
     const cometM = distances && comet && !bilan ? cometLengthM : 0

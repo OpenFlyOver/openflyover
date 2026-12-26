@@ -20,6 +20,14 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   « Apparence », « Cadrage » and « Soleil » unfold when needed, and a setting that has no effect is no longer shown.
 - **A poster shows the whole track**: with « Trace qui se dessine », it stopped at the playback position, so a poster made at the start had no
   track at all.
+- **The title rises behind the mountains**: « Début du film », at the top of the opening panel, offers « Horizon ». The name of the outing comes up
+  from behind the skyline under a clear sky, then the camera goes to the start. It needs relief around the start.
+- **The map becomes the relief**: « Relief », in the same place, starts on the IGN map seen from above. The track draws itself, the photo
+  spreads from it and the mountains rise. In France only. New and saved films keep « Carte ».
+- **On a phone, the back gesture no longer leaves a film in progress**: a finger sliding a setting near the edge of the screen made the
+  system's back gesture, and the previous page replaced the app. With a track loaded, back now closes what is open and nothing more. The page
+  no longer zooms either.
+- **A way out of the user guide**: « Retour à l'application » at its top. The installed app opened the guide in a window without a back button.
 
 ## 1.7.0 (December 2026)
 

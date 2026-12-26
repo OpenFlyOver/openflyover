@@ -119,6 +119,21 @@ describe('film clock — « Profil » ending', () => {
   })
 })
 
+describe('film clock — « Début du film »', () => {
+  it('a style with its own camera move keeps the length of the opening shot, not its move', () => {
+    const track = buildTrack({ name: 'Trace', source: 'gpx', segments: [{ points: [0, 1, 2].map((i) => ({ lon: 6 + i * 0.01, lat: 45 })) }] })
+    const film = { ...DEFAULT_FILM, opening: { style: 'situation' as const, durationS: 9, transition: 'fondu-noir' as const } }
+    const source = { track, film, durationS: D, pacing: OFF, landmarks: [] as Landmark[] }
+    const clock = filmClockFor({ ...source, openingStyle: 'horizon' })
+    expect(clock.openingStyle).toBe('horizon')
+    expect(clock.openingS).toBe(9)
+    expect(clock.opening).toMatchObject({ style: 'descente' })
+    expect(clock.opening.transition).toBeUndefined()
+    expect(filmClockFor(source).openingStyle).toBe('carte')
+    expect(filmClockFor(source).opening).toEqual(film.opening)
+  })
+})
+
 describe('film clock — cuts between stages « À la suite »', () => {
   it('places each cut at the film time the marker reaches it, none without a track', () => {
     const clock = clockOf({ cutsM: [6000, 2500] })

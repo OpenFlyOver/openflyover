@@ -9,8 +9,9 @@
  * Photos and video clips of the timeline are drawn even while the rest of the overlay is off.
  */
 import { smoothstep } from '../core/math'
-import type { ClockJunction } from '../film/clock'
+import type { ClockJunction, FilmClock } from '../film/clock'
 import { keyEase } from '../flyover/cameraKeys'
+import { besideOpening } from '../flyover/openingStyle'
 import type { ElevationProfile } from '../flyover/path'
 import { profileSpan, profileTextS } from '../flyover/profileEnding'
 import type { ProfileEnding } from '../flyover/profileEnding'
@@ -92,6 +93,8 @@ export interface OverlayTime {
   openingS: number
   flightS: number
   totalS: number
+  /** the film starts in another way than with its title card: how much of the widgets shows meanwhile (`besideOpening`) */
+  besideOpening?: number
   /** film times of the cuts between stages « À la suite » (none otherwise) */
   cutsS?: readonly number[]
   /** the junctions at those cuts, in the same order: the dip of a held transition, the end of a stage card */
@@ -108,6 +111,7 @@ export type OverlayJunction = Pick<ClockJunction, 'kind' | 'startS' | 'holdStart
 /** What the overlay reads from the film clock (`FilmClock`). */
 export interface OverlayClock {
   openingS: number
+  openingStyle?: FilmClock['openingStyle']
   flightS: number
   totalTime(): number
   timeAtProgress(progress: number): number
@@ -120,6 +124,8 @@ export interface OverlayClock {
 /** Film time of a frame shown at `progress` and film time `timeS` (null: set from the progress, as the playback does). */
 export function overlayTime(clock: OverlayClock, progress: number, timeS: number | null): OverlayTime {
   const time: OverlayTime = { timeS: timeS ?? clock.timeAtProgress(progress), openingS: clock.openingS, flightS: clock.flightS, totalS: clock.totalTime() }
+  const { openingStyle = 'carte', openingS } = clock
+  if (openingStyle !== 'carte') time.besideOpening = besideOpening({ openingStyle, openingS }, time.timeS)
   if (clock.cuts && clock.cuts.length > 0) time.cutsS = clock.cuts.map((c) => c.timeS)
   if (clock.junctions && clock.junctions.length > 0) time.junctions = clock.junctions
   if (clock.days && clock.days.length > 0) time.dayCardsS = clock.days.map((d) => d.cardS)

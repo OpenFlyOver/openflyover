@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { t, useT } from '../i18n'
 import { formatDate } from '../i18n/format'
 import { DUCK_DB, fitFilmToMusic, musicLengthS, snapFilmToMusic } from '../film/audio'
-import { CARD_LABELS, END_CARD_ID, TITLE_CARD_ID, cardShown, cardWindow, isCardItem, withCardTimes } from '../film/cards'
+import { END_CARD_ID, TITLE_CARD_ID, cardShown, cardWindow, isCardItem, withCardTimes } from '../film/cards'
 import { dayCardIndexOf, isDayCardItem } from '../film/days'
 import { isNightItem, nightItemId, nightPauseS } from '../flyover/nights'
 import {
@@ -116,9 +116,11 @@ import { REGION_KIND_LABELS, candidateId, captureFraming, useRegionStore } from 
 import { WIDGET_SIZE_MAX, WIDGET_SIZE_MIN } from '../overlay/settings'
 import type { OverlayAnchor } from '../overlay/settings'
 import { disableCard, editFilm, useFilmClock, useFilmSequence, useFilmSource } from '../scene/usePacing'
+import { chosenOpening, offeredOpening, useOpeningStore } from '../scene/openingStore'
 import { useAppStore } from '../state/store'
 import { AnchorPicker } from './AnchorPicker'
 import { CardFields, EndingChoice } from './CardFields'
+import { OpeningChoice, OpeningTitleField } from './OpeningChoice'
 import { formatDegrees, formatDistance, formatNumber, formatPercent, formatSecondsShort, formatShort } from './format'
 import { Icon } from './icons'
 import { FilmTextStyleFields, FreePosition, TextAnimationField } from './OverlayPanel'
@@ -428,6 +430,8 @@ export function FilmInspector() {
   const { track, film, pacing, stageIds } = useFilmSource()
   const sequence = useFilmSequence()
   const clock = useFilmClock()
+  const chosenStart = useAppStore(chosenOpening)
+  const startStyle = useOpeningStore((s) => offeredOpening(chosenStart, s))
   const path = useMemo(() => (track ? trackPathOf(track) : null), [track])
   const atmosphere = useAppStore((s) => s.settings.atmosphere)
   const marker = useAppStore((s) => s.settings.marker)
@@ -588,9 +592,14 @@ export function FilmInspector() {
     // each part is removed in its own group: the card by its button, the shot by « Aucune » in its style
     removable = false
     const window = cardWindow(overlay, card, clock)
+    // « Horizon » and « Relief » have a camera move of their own: of the card and of the shot, only the title, the length and the light act on them
+    const ownMove = phase === 'opening' && startStyle !== 'carte'
     const cardGroup = (
-      <InspectorGroup title={card === END_CARD_ID ? t('film.snap.filmEnd') : CARD_LABELS[card]}>
-        {cardShown(overlay, card) ? (
+      <InspectorGroup title={card === END_CARD_ID ? t('film.snap.filmEnd') : t('film.snap.filmStart')}>
+        {card === TITLE_CARD_ID && !sequence?.bilan && <OpeningChoice />}
+        {ownMove ? (
+          startStyle === 'horizon' && <OpeningTitleField />
+        ) : (card === TITLE_CARD_ID ? overlay.title.enabled : cardShown(overlay, card)) ? (
           <>
             {card === END_CARD_ID && <EndingChoice />}
             {/* a card each: what one of them keeps while it is open does not pass to the other */}
@@ -614,6 +623,28 @@ export function FilmInspector() {
       survol: t('inspector.shot.sun.flyover'),
       accelere: t('inspector.shot.sun.accelerated', { hours: shotSunHoursOf(shot) }),
     }
+    // without the atmosphere there is no sun to set
+    const sunRow = atmosphere && (
+      <SettingRow label={t('inspector.shot.sun')} value={sunLabels[shotSunOf(shot)]}>
+        <Select
+          aria-label={t('inspector.shot.sun')}
+          value={shotSunOf(shot)}
+          options={SHOT_SUNS.map((sun) => ({ value: sun, label: sunLabels[sun] }))}
+          onChange={(sun) => change((f) => updateShot(f, phase, { sun, moveSun: undefined }), false)}
+        />
+        {shotSunOf(shot) === 'accelere' && (
+          <RangeField
+            label={t('inspector.shot.sunHours')}
+            {...SHOT_SUN_HOURS_RANGE}
+            value={shotSunHoursOf(shot)}
+            format={(hours) => `${hours} h`}
+            onChange={(sunHours) => change((f) => updateShot(f, phase, { sunHours }), false)}
+            wide={false}
+            tip={t('inspector.shot.sunHoursTip')}
+          />
+        )}
+      </SettingRow>
+    )
     const shotGroup = (
       <InspectorGroup title={t('inspector.shot.camera')}>
         {bilanHint}
@@ -677,28 +708,7 @@ export function FilmInspector() {
                 <SituationFramingFields phase={phase} shot={shot} onChange={(patch) => change((f) => updateShot(f, phase, patch), false)} />
               </>
             )}
-            {/* without the atmosphere there is no sun to set */}
-            {atmosphere && (
-              <SettingRow label={t('inspector.shot.sun')} value={sunLabels[shotSunOf(shot)]}>
-                <Select
-                  aria-label={t('inspector.shot.sun')}
-                  value={shotSunOf(shot)}
-                  options={SHOT_SUNS.map((sun) => ({ value: sun, label: sunLabels[sun] }))}
-                  onChange={(sun) => change((f) => updateShot(f, phase, { sun, moveSun: undefined }), false)}
-                />
-                {shotSunOf(shot) === 'accelere' && (
-                  <RangeField
-                    label={t('inspector.shot.sunHours')}
-                    {...SHOT_SUN_HOURS_RANGE}
-                    value={shotSunHoursOf(shot)}
-                    format={(hours) => `${hours} h`}
-                    onChange={(sunHours) => change((f) => updateShot(f, phase, { sunHours }), false)}
-                    wide={false}
-                    tip={t('inspector.shot.sunHoursTip')}
-                  />
-                )}
-              </SettingRow>
-            )}
+            {sunRow}
           </>
         )}
       </InspectorGroup>
@@ -706,7 +716,16 @@ export function FilmInspector() {
     body = (
       <>
         {cardGroup}
-        {shotGroup}
+        {ownMove ? (
+          <InspectorGroup title={t('inspector.shot.camera')}>
+            {range('duration', t('inspector.shot.duration'), shot.durationS, SHOT_DURATION_RANGE, seconds, (durationS) =>
+              change((f) => updateShot(f, phase, { durationS }), false),
+            )}
+            {sunRow}
+          </InspectorGroup>
+        ) : (
+          shotGroup
+        )}
       </>
     )
   } else {
