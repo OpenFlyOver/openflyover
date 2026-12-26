@@ -1158,6 +1158,88 @@ describe("stop camera 'sommet' (« Vue du sommet »)", () => {
     expect(headingDeg(viewOf(clock, s.endS - SUMMIT_MOVE_S))).toBeCloseTo(90, 0)
   })
 
+  it('plays the stops of older projects as before: the headings of the 1.7 formula', () => {
+    // `summitView` as it was before `fromDeg`, frozen here
+    const headingOf17 = (from: number, travel: number, turnDeg: number, localS: number, lengthS: number) => {
+      const moveS = Math.min(5, lengthS / 4)
+      const k = smootherstep(Math.min(1, Math.max(0, Math.min(localS, lengthS - localS) / moveS)))
+      const u = Math.min(1, Math.max(0, (localS - moveS) / (lengthS - 2 * moveS)))
+      const side = Math.min(u, 1 - u)
+      const half = (side < 0.12 ? side ** 2 / 0.24 : side - 0.06) / 0.88
+      const turn = (turnDeg * Math.PI) / 180
+      const whole = turn > Math.PI
+      const start = whole ? 0 : Math.atan2(Math.sin(travel - from), Math.cos(travel - from)) - turn / 2
+      const turned = start + turn * (u < 0.5 ? half : 1 - half)
+      return ((from + (whole ? turned : turned * k)) * 180) / Math.PI
+    }
+    for (const turnDeg of [undefined, 360, 180])
+      for (const durationS of [8, 30])
+        for (const headingOffsetDeg of [0, 70, -170]) {
+          const clock = clockWith({ turnDeg, durationS })
+          const plain = clockWith({ camera: 'film', durationS })
+          const [s] = clock.stops
+          for (let t = s.startS; t < s.endS; t += 0.37) {
+            const from = (headingDeg(viewOf(plain, t, { headingOffsetDeg })) * Math.PI) / 180
+            const before = headingOf17(from, 0, turnDeg ?? 360, t - s.startS, s.endS - s.startS)
+            const now = headingDeg(viewOf(clock, t, { headingOffsetDeg }))
+            expect(Math.abs(((now - before + 540) % 360) - 180)).toBeLessThan(1e-6)
+          }
+        }
+  })
+
+  it('sweeps clockwise from the bearing chosen, and comes and goes by the short side', () => {
+    const near = (a: number, b: number) => Math.abs(((((a - b) % 360) + 540) % 360) - 180)
+    // the flight heads north: a sweep to its right, one through north, one right behind, a whole turn from the south
+    for (const [fromDeg, turnDeg] of [
+      [45, 140],
+      [300, 90],
+      [165, 30],
+      [180, 360],
+    ]) {
+      const clock = clockWith({ fromDeg, turnDeg })
+      const [s] = clock.stops
+      expect(near(headingDeg(viewOf(clock, s.startS + SUMMIT_MOVE_S)), fromDeg)).toBeLessThan(0.01)
+      expect(near(headingDeg(viewOf(clock, (s.startS + s.endS) / 2)), fromDeg + turnDeg / 2)).toBeLessThan(0.01)
+      expect(near(headingDeg(viewOf(clock, s.endS - SUMMIT_MOVE_S)), fromDeg + turnDeg)).toBeLessThan(0.01)
+      const headings: number[] = []
+      for (let t = s.startS; t <= s.endS; t += 0.2) headings.push(headingDeg(viewOf(clock, t)))
+      const steps = headings.slice(1).map((h, i) => ((h - headings[i] + 540) % 360) - 180)
+      expect(Math.max(...steps.map(Math.abs))).toBeLessThan(15)
+      // the way there: half a turn at most
+      const there = steps.slice(0, SUMMIT_MOVE_S * 5).reduce((sum, step) => sum + step, 0)
+      expect(Math.abs(there)).toBeLessThan(180.1)
+    }
+  })
+
+  it('does not jump to the other side when the flight still turns on its way to a sweep right behind it', () => {
+    // a circle of 700 m: the heading of the flight goes past the opposite of some of these sweeps during the first seconds
+    const points = Array.from({ length: 200 }, (_, i) => ({ lon: 6.85 + 0.009 * Math.cos(i / 40), lat: 45.9 + 0.0063 * Math.sin(i / 40), ele: 1000 }))
+    const bend = buildTrackPath(buildTrack({ name: 'b', source: 'gpx', segments: [{ points }] }))
+    const none = { style: 'aucune', durationS: 1 } as const
+    const headingsWith = (patch: Partial<FilmStop>) => {
+      const stop = { id: 's', atM: bend.lengthM / 2, durationS: 30, camera: 'sommet', ...patch } as const
+      const clock = buildFilmClock({
+        opening: none,
+        closing: none,
+        stops: [stop],
+        lengthM: bend.lengthM,
+        durationS: 40,
+        pacing: { ...DEFAULT_PACING, keepDuration: false },
+      })
+      const { startS } = clock.stops[0]
+      return Array.from({ length: 60 }, (_, i) =>
+        headingDeg(computeFilmView(bend, clock, startS + i / 12, clock.progressAtTime(startS + i / 12), frame, flat, options)),
+      )
+    }
+    const flight = headingsWith({ camera: 'film' })
+    expect(Math.abs(flight[59] - flight[0])).toBeGreaterThan(2)
+    for (let deg = -8; deg <= 8; deg++) {
+      const headings = headingsWith({ fromDeg: (flight[0] + 180 + deg + 720) % 360, turnDeg: 90 })
+      const steps = headings.slice(1).map((h, i) => Math.abs(((h - headings[i] + 540) % 360) - 180))
+      expect(Math.max(...steps)).toBeLessThan(7)
+    }
+  })
+
   it('fades the markers out and names the summits of this stop only once there', () => {
     const clock = clockWith()
     const [s] = clock.stops

@@ -127,8 +127,8 @@ export function keyPoseAt(
   return { framing, weight: 1, free: keyFreedom(k, u), turn: blendTurn(turnOf(keys[next - 1]), turnOf(keys[next]), k) }
 }
 
-/** The 3D view as a keyframe at the marker, null when there is no flight to frame. */
-export type KeyCapture = () => { atM: number; framing: KeyFraming } | null
+/** The 3D view as a keyframe at the marker, and its bearing (degrees from north); null when there is no flight to frame. */
+export type KeyCapture = () => { atM: number; framing: KeyFraming; bearingDeg: number } | null
 let keyCapture: KeyCapture | null = null
 
 /**

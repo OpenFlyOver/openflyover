@@ -286,8 +286,9 @@ The stop camera `sommet` (`summitView` in `src/flyover/filmCamera.ts`), a pure f
 
 - **Path**: `SUMMIT_MOVE_S` (5 s, a quarter of a short stop at most) along the line of sight down to the eyes, the turn at an
   even pace (`summitTurnShare`), the same time back. The flight's own motions (orbit, cinema) are held meanwhile, as for
-  « Fixe ». « Tour d'horizon »: a full turn starts from the heading of the flight; a half turn (`turnDeg` 180) is centred on
-  the direction of travel (`keyReferenceAt`). « Inclinaison » is hidden and ignored; the free camera ignores the stop.
+  « Fixe ». « Tour d'horizon »: `turnDeg` degrees (30 to 360) clockwise from the bearing `fromDeg`; the way there and the way back
+  take the short side, chosen from the heading of the flight while the marker holds (it still turns as it slows down). Without `fromDeg` (older projects, « Tour complet »): a full turn starts from the heading of the flight, a half turn
+  (`turnDeg` 180) is centred on the direction of travel (`keyReferenceAt`). « Inclinaison » is hidden and ignored; the free camera ignores the stop.
 - **Eyes** `SUMMIT_EYE_M` = 30 m above the ground, looking level. At the height of a person the slope hides half of the
   horizon, since the highest point of a track is often some metres below the ridge, and the aerial photo is a blur so
   close. 30 m is also what the orbit controls keep above the ground (`FREE_CAMERA_CLEARANCE_M`), so the paused view is the
@@ -299,6 +300,13 @@ The stop camera `sommet` (`summitView` in `src/flyover/filmCamera.ts`), a pure f
   « Portée ». The relief hides them as the others, with more samples (`SKYLINE_SAMPLES`), denser towards the camera; the
   eyes being still during the turn, each line of sight is computed once (`createClearanceMemo`). Where the names come
   from: `data.md`, "Summits on the horizon".
+- **Setting**: `SummitDial` (`src/ui/SummitDial.tsx`), a compass in plain SVG; the angles are `sweepOf` and `moveSweep`
+  (`src/film/timeline.ts`). One undo step per drag (`beginGesture`). Its dots are the first twelve summits of `inSight` in
+  `useSkylineStore`, one per 3°: opening the panel asks for nothing. Only the summits in sight are
+  drawn, with the rule of the labels (`summitsInSight` in `scene/labelModel.ts`): the scene finds them once per stop, when
+  the film stands there with its tiles loaded (`findSummitsInSight` in `scene/Labels.tsx`, about 10 ms), and again when the
+  summits, the relief or the exaggeration change. Until then there is no dot. A label also needs free room in the frame, so
+  a summit with a dot may have no name in the film when a more important one stands in front of it.
 
 ## Lens (« Objectif »)
 

@@ -77,8 +77,7 @@ const messages: Messages['inspector'] = {
   'holdCamera.large': 'The camera pulls back and up for a wide view, then comes back.',
   'holdCamera.fixe': 'The framing stays still during the hold.',
   'holdCamera.panorama': 'The camera makes a full turn around the point, with the chosen labels. Allow 10 s or more.',
-  'holdCamera.sommet':
-    'The camera comes down above the point, looks around the horizon with the names of the summits in view, then resumes the flight. Allow 20 s or more.',
+  'holdCamera.sommet': 'The camera comes down to the point and looks around the horizon, with the summit names. Allow 20 s or more.',
   'layout.plein-ecran': 'Full screen',
   'layout.carte': 'Card',
   'field.start': 'Start (s)',
@@ -119,6 +118,13 @@ const messages: Messages['inspector'] = {
   'hold.duration': 'Duration',
   'hold.camera': 'Camera during the hold',
   'hold.turn': 'Look around',
+  'hold.turnFull': 'Full turn',
+  'hold.turnView': 'Current view',
+  'hold.turnStart': 'Start of the turn',
+  'hold.turnEnd': 'End of the turn',
+  'hold.turnFrom':
+    'from the north, from the north-east, from the east, from the south-east, from the south, from the south-west, from the west, from the north-west',
+  'hold.turnTo': 'to the north, to the north-east, to the east, to the south-east, to the south, to the south-west, to the west, to the north-west',
   'hold.tilt': 'Tilt',
   'hold.tiltTip': 'Negative: toward the horizon, summits show better. Positive: a more downward view. 0: the film’s tilt.',
   'hold.info': 'At {at} of {length}, from {start} to {end}',

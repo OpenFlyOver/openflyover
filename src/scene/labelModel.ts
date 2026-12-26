@@ -318,6 +318,8 @@ export function spriteScaleForPixels(px: number, viewportHeightPx: number, proje
   return (2 * px) / (viewportHeightPx * projectionYY)
 }
 
+type Vec = { x: number; y: number; z: number }
+
 /** Clearance of a point above the relief (metres), undefined where the terrain is unknown. */
 export type ClearanceAt = (x: number, y: number, z: number) => number | undefined
 
@@ -404,6 +406,17 @@ export function lineOfSightClearance(
   return min
 }
 
+/** Same clearance towards a distant summit (`SKYLINE_SAMPLES`). */
+const skylineClearance = (from: Vec, to: Vec, clearanceAt: ClearanceAt) => lineOfSightClearance(from, to, clearanceAt, SKYLINE_SAMPLES, SKYLINE_SPREAD)
+
+/**
+ * Which of `summits` (scene points) the relief lets be seen from `eye`, the eyes of a 'sommet' stop: the rule the labels
+ * follow during the look around, for the compass of the stop (ui/SummitDial.tsx).
+ */
+export function summitsInSight(eye: Vec, summits: readonly Vec[], clearanceAt: ClearanceAt): boolean[] {
+  return summits.map((at) => sightClear(skylineClearance(eye, at, clearanceAt), Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z)))
+}
+
 /**
  * The lines of sight of the labels (or pins) kept from one frame to the next: `begin(stamp)` forgets them unless every
  * item of `stamp` (camera position, terrain, its version, exaggeration…) is the same as at the last frame, and
@@ -423,7 +436,7 @@ export function createClearanceMemo() {
     clearance(i: number, from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }, clearanceAt: ClearanceAt, far = false): number {
       const known = values[i]
       if (known !== undefined && anchors[3 * i] === to.x && anchors[3 * i + 1] === to.y && anchors[3 * i + 2] === to.z) return known
-      const value = far ? lineOfSightClearance(from, to, clearanceAt, SKYLINE_SAMPLES, SKYLINE_SPREAD) : lineOfSightClearance(from, to, clearanceAt)
+      const value = far ? skylineClearance(from, to, clearanceAt) : lineOfSightClearance(from, to, clearanceAt)
       anchors[3 * i] = to.x
       anchors[3 * i + 1] = to.y
       anchors[3 * i + 2] = to.z

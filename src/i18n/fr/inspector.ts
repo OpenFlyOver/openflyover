@@ -75,8 +75,7 @@ export default {
   'holdCamera.large': 'La caméra recule et monte pour une vue large, puis revient.',
   'holdCamera.fixe': 'Le cadrage reste immobile pendant l’arrêt.',
   'holdCamera.panorama': 'La caméra fait un tour complet autour du point, avec les étiquettes choisies. Prévoir 10 s ou plus.',
-  'holdCamera.sommet':
-    'La caméra descend au-dessus du point, parcourt l’horizon avec les noms des sommets en vue, puis reprend le survol. Prévoir 20 s ou plus.',
+  'holdCamera.sommet': 'La caméra descend sur le point et parcourt l’horizon, avec le nom des sommets. Prévoir 20 s ou plus.',
   'layout.plein-ecran': 'Plein écran',
   'layout.carte': 'Carte',
   'field.start': 'Début (s)',
@@ -117,6 +116,13 @@ export default {
   'hold.duration': 'Durée',
   'hold.camera': 'Caméra pendant l’arrêt',
   'hold.turn': 'Tour d’horizon',
+  'hold.turnFull': 'Tour complet',
+  'hold.turnView': 'Vue actuelle',
+  'hold.turnStart': 'Début du tour',
+  'hold.turnEnd': 'Fin du tour',
+  // the eight directions clockwise from north, separated by commas: « 140° · du nord-est au sud »
+  'hold.turnFrom': 'du nord, du nord-est, de l’est, du sud-est, du sud, du sud-ouest, de l’ouest, du nord-ouest',
+  'hold.turnTo': 'au nord, au nord-est, à l’est, au sud-est, au sud, au sud-ouest, à l’ouest, au nord-ouest',
   'hold.tilt': 'Inclinaison',
   'hold.tiltTip': 'Négative : vers l’horizon, les sommets se voient mieux. Positive : vue plus plongeante. 0 : celle du film.',
   'hold.info': 'À {at} sur {length}, de {start} à {end}',

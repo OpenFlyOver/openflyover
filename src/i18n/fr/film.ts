@@ -36,8 +36,6 @@ export default {
   'stopCamera.fixe': 'Fixe',
   'stopCamera.panorama': 'Panorama 360°',
   'stopCamera.sommet': 'Vue du sommet',
-  'summitTurn.full': 'Tour complet',
-  'summitTurn.half': 'Demi-tour',
   'junctionKind.coupe': 'Coupe',
   'junctionKind.fondu-noir': 'Fondu au noir',
   'junctionKind.fondu-blanc': 'Fondu au blanc',

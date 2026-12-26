@@ -237,6 +237,11 @@ const SUMMIT_NAMES_FROM = 0.97
 /** Share of the turn spent getting up to its pace, and as much slowing down: the pace is even between, so the names can be read. */
 const SUMMIT_TURN_EASE = 0.12
 
+/** The heading of a view, radians from north, clockwise. */
+const headingRad = ({ position, target }: CameraView) => Math.atan2(target.x - position.x, position.z - target.z)
+/** `angle` (radians) the short way round. */
+const shortWay = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
+
 /** Share of the turn around the horizon done at `u` (0..1) of its time: an even pace, still at both ends. */
 function summitTurnShare(u: number): number {
   const e = SUMMIT_TURN_EASE
@@ -248,21 +253,29 @@ function summitTurnShare(u: number): number {
 /**
  * View of a 'sommet' stop, written over `flight`: along the line of sight down to the eyes, over the marker, the turn around the horizon, and back the same way. The distance shrinks by a constant share (like a zoom), so
  * the arrival slows down near the ground; the look rises to the horizon on the way. The aim keeps the flight's distance.
- * The whole turn starts from the flight's heading; a half one is centred on `travel`, the direction of travel (radians).
+ * The turn goes clockwise from the bearing `fromDeg`. Without one, a whole turn starts from the flight's heading and a half
+ * one is centred on `travel`, the direction of travel (radians). `heldHeading`: the flight's heading while the marker holds.
  */
-function summitView(flight: FilmView, stop: ClockStop, localS: number, lengthS: number, travel: number, liftM: number): FilmView {
+function summitView(flight: FilmView, stop: ClockStop, localS: number, lengthS: number, travel: number, liftM: number, heldHeading: () => number): FilmView {
   const { position, target, marker } = flight
   const moveS = Math.min(SUMMIT_MOVE_S, lengthS / 4)
   const k = smootherstep(clamp(Math.min(localS, lengthS - localS) / moveS, 0, 1))
   const aimM = position.distanceTo(target)
-  const from = Math.atan2(target.x - position.x, position.z - target.z)
+  const from = headingRad(flight)
   const turn = (stop.turnDeg ?? 360) * DEG
-  const whole = turn > Math.PI
-  // where the turn starts, from the flight's heading: the way there and the way back take the short side
-  const start = whole ? 0 : Math.atan2(Math.sin(travel - from), Math.cos(travel - from)) - turn / 2
-  const turned = start + turn * summitTurnShare(clamp((localS - moveS) / (lengthS - 2 * moveS), 0, 1))
-  // a whole turn ends where it started: nothing to take back
-  const heading = from + (whole ? turned : turned * k)
+  const done = turn * summitTurnShare(clamp((localS - moveS) / (lengthS - 2 * moveS), 0, 1))
+  let heading: number
+  if (stop.fromDeg !== undefined) {
+    // the way there and the way back take the short side. It is chosen from the held heading: the flight still turns a little
+    // as it slows down, and a sweep right behind the camera would jump from one side to the other
+    const held = k < 1 ? heldHeading() : from
+    heading = from + (shortWay(stop.fromDeg * DEG + done - held) + shortWay(held - from)) * k
+  } else if (turn > Math.PI) {
+    // a whole turn ends where it started: nothing to take back
+    heading = from + done
+  } else {
+    heading = from + (shortWay(travel - from) - turn / 2 + done) * k
+  }
   const pitch = Math.asin(clamp((target.y - position.y) / Math.max(1e-3, aimM), -1, 1)) * (1 - k) + SUMMIT_PITCH_DEG * DEG * k
   // the eyes: over the marker, which stands `liftM` above the ground
   const eyeY = marker.y - liftM + SUMMIT_EYE_M
@@ -1265,8 +1278,8 @@ function computeFlownView(
   if (held?.overview) return bilanView(held.overview, held, frame, sample, options)
   const state = shotStateAt(clock, timeS)
   const { aspect, region } = options
-  const flight = options.camera?.style === 'free' ? freeView(path, clock, timeS, progress, frame, sample, options) : keyedFlight()
-  function keyedFlight(): FilmView {
+  const flight = options.camera?.style === 'free' ? freeView(path, clock, timeS, progress, frame, sample, options) : keyedFlight(state, progress)
+  function keyedFlight(state: FilmState, progress: number): FilmView {
     const { flight: filmFlight, base, keyTurn } = flightAt(path, clock, state, progress, frame, sample, options)
     const easeM = cameraKeyEaseM(path.lengthM, options.durationS ?? DEFAULT_FLYOVER_DURATION_S)
     const keyed = keyPoseAt(clock.cameraKeys, progress * path.lengthM, easeM, keyTurn)
@@ -1290,9 +1303,11 @@ function computeFlownView(
     const view = highViewAt(clock, timeS)
     if (!view) {
       // the free camera follows its keyframes alone: a stop does not move it
-      if (state.stop?.camera !== 'sommet' || options.camera?.style === 'free') return flight
+      const { stop } = state
+      if (stop?.camera !== 'sommet' || options.camera?.style === 'free') return flight
       const travel = keyReferenceAt(path, progress * path.lengthM, frame)
-      return summitView(flight, state.stop, state.localS, state.lengthS, Math.atan2(travel.x, -travel.z), options.liftM)
+      const heldHeading = () => headingRad(keyedFlight(clock.stateAt(stop.holdStartS), stop.progress))
+      return summitView(flight, stop, state.localS, state.lengthS, Math.atan2(travel.x, -travel.z), options.liftM, heldHeading)
     }
     // the night before a day (or after a stage): up to a high view of its route, held, and back down to the marker at dawn
     const high = overviewView(path, frame, sample, options.exaggeration, aspect, flight, { fromM: view.fromM, toM: view.toM })

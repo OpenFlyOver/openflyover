@@ -12,6 +12,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **The track becomes the elevation profile at the end of the film**: « Fin du film », at the top of the closing panel, chooses « Carte » or
   « Profil ». With « Profil », the line leaves the relief and settles as the profile of the outing, under the name and the figures. New films
   end on it, saved films keep their card. The automatic films have a closing two or three seconds longer, for the same total length.
+- **Choose what a « Vue du sommet » looks at**: « Tour d'horizon » is now a compass. Drag its sector or its two ends to choose the part of the
+  horizon the camera looks at, clockwise, from 30° to 360°. Dots show the main summits in sight from the stop. « Vue actuelle » turns the sector
+  to where the 3D view looks, « Tour complet » brings the full turn back. Saved films keep their turn.
 - **A loop to share**: « Boucle », in the export panel, makes a 12 s clip that repeats without a cut: one turn around the track, from dawn to
   evening. The framing is automatic, then « Distance » and « Inclinaison » move it, shown in the preview; the format and the resolution are those of « Vidéo ».
 - **A poster that shows the whole day**: « Journée entière », in « Affiche », lights one view from dawn on the left to evening on the right.

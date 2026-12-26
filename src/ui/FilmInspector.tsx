@@ -60,8 +60,6 @@ import {
   PANORAMA_STOP_S,
   STOP_CAMERAS,
   SUMMIT_STOP_S,
-  SUMMIT_TURNS,
-  SUMMIT_TURN_LABELS,
   STOP_CAMERA_LABELS,
   STOP_DURATION_RANGE,
   STOP_TILT_RANGE,
@@ -128,6 +126,7 @@ import { RegionHint } from './CameraPanel'
 import { InfoTip, RangeField, SettingRow } from './PanelSection'
 import { DayCardFields } from './NightSettings'
 import { JunctionTransitionFields, StageCardFields } from './JunctionFields'
+import { SummitDial } from './SummitDial'
 import { showToast } from './toast'
 import { Button, Checkbox, ColorField, NumberField, Radio, RadioGroup, Select, Switch, TextField, Tip } from './primitives'
 
@@ -821,22 +820,7 @@ export function FilmInspector() {
               </div>
               {/* the view from the summit looks at the horizon: how far around, not how low */}
               {stop.camera === 'sommet' ? (
-                <div className={FIELD}>
-                  <span id={`${id}-turn-label`} className="type-label">
-                    {t('inspector.hold.turn')}
-                  </span>
-                  <RadioGroup
-                    aria-labelledby={`${id}-turn-label`}
-                    value={stop.turnDeg ?? 360}
-                    onChange={(turnDeg) => set({ turnDeg: turnDeg === 360 ? undefined : turnDeg })}
-                  >
-                    {SUMMIT_TURNS.map((turn) => (
-                      <Radio key={turn} value={turn}>
-                        {SUMMIT_TURN_LABELS[turn]}
-                      </Radio>
-                    ))}
-                  </RadioGroup>
-                </div>
+                <SummitDial stop={stop} path={path} onChange={set} />
               ) : (
                 <>
                   {range('tilt', t('inspector.hold.tilt'), stop.tiltDeg ?? 0, STOP_TILT_RANGE, formatDegrees, (tiltDeg) => set({ tiltDeg }))}
