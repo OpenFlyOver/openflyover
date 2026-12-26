@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **Shorter settings for the opening title and the closing card**: the texts, what the card shows and its duration come first, « Générique »,
+  « Apparence », « Cadrage » and « Soleil » unfold when needed, and a setting that has no effect is no longer shown.
+
 ## 1.7.0 (December 2026)
 
 - **Split a long track into stages**: « Découper en étapes », in « Outils de la trace… », cuts a track « Par jour »,

@@ -65,7 +65,6 @@ const messages: Messages['light'] = {
   'days.title': 'Título',
   'days.titlePlaceholder': 'Día {n}',
   'days.titleHint': 'Variables: {n} (número del día), {count} (número de días), {date}.',
-  'days.duration': 'Duración de la tarjeta',
   'days.view': 'Vista alta durante la noche',
   'days.viewHint': 'Durante la noche previa a cada día, la cámara sube para mostrar el día que viene y baja de nuevo al amanecer.',
   'days.viewNeedsNights': 'Sin efecto mientras «Mostrar las noches» esté desactivado: no hay noche durante la que subir.',

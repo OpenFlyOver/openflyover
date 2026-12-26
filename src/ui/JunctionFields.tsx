@@ -14,7 +14,7 @@ import { t, useT } from '../i18n'
 import { WIDGET_SIZE_MAX, WIDGET_SIZE_MIN } from '../overlay/settings'
 import { AnchorPicker } from './AnchorPicker'
 import { formatNumber, formatShort } from './format'
-import { FilmTextStyleFields } from './OverlayPanel'
+import { AppearanceRow, FilmTextStyleFields } from './OverlayPanel'
 import { RangeField } from './PanelSection'
 import { Checkbox, Chip, Radio, RadioGroup, Select, TextField } from './primitives'
 
@@ -155,16 +155,6 @@ export function StageCardFields({ card, onChange }: { card: JunctionCard; onChan
           <p className="type-hint">{t('inspector.junction.autoHint')}</p>
         </>
       )}
-      <AnchorPicker label={t('inspector.junction.position')} value={card.anchor} onChange={(anchor) => onChange({ anchor })} />
-      <RangeField
-        label={t('inspector.junction.size')}
-        {...SIZE_RANGE}
-        value={card.size}
-        format={(v) => `×${formatShort(v)}`}
-        onChange={(size) => onChange({ size })}
-        wide={false}
-      />
-      <FilmTextStyleFields color={card.color} font={card.font} onChange={({ color, font }) => onChange({ color, font })} />
       <RangeField
         label={t('inspector.junction.displayDuration')}
         {...JUNCTION_CARD_RANGE}
@@ -173,6 +163,18 @@ export function StageCardFields({ card, onChange }: { card: JunctionCard; onChan
         onChange={(durationS) => onChange({ durationS })}
         wide={false}
       />
+      <AppearanceRow anchor={card.anchor}>
+        <AnchorPicker label={t('inspector.junction.position')} value={card.anchor} onChange={(anchor) => onChange({ anchor })} />
+        <RangeField
+          label={t('inspector.junction.size')}
+          {...SIZE_RANGE}
+          value={card.size}
+          format={(v) => `×${formatShort(v)}`}
+          onChange={(size) => onChange({ size })}
+          wide={false}
+        />
+        <FilmTextStyleFields color={card.color} font={card.font} onChange={({ color, font }) => onChange({ color, font })} />
+      </AppearanceRow>
     </>
   )
 }

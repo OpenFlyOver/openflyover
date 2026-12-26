@@ -65,7 +65,6 @@ const messages: Messages['light'] = {
   'days.title': 'Titolo',
   'days.titlePlaceholder': 'Giorno {n}',
   'days.titleHint': 'Variabili: {n} (numero del giorno), {count} (numero di giorni), {date}.',
-  'days.duration': 'Durata della scheda',
   'days.view': 'Vista alta durante la notte',
   'days.viewHint': 'Durante la notte prima di ogni giorno, la camera sale per mostrare la giornata che verrà, poi ridiscende all’alba.',
   'days.viewNeedsNights': 'Senza effetto finché «Mostra le notti» è spento: non c’è una notte durante cui salire.',

@@ -1,11 +1,11 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['camera'] = {
-  'region.idle': 'Oscurece los alrededores de la región de la salida (parque, isla, macizo…) según OpenStreetMap y la encuadra entero.',
+  'region.idle': 'Oscurece los alrededores de la región.',
   'region.loading': 'Buscando la región…',
-  'region.ready': 'los alrededores se oscurecen, la vista encuadra la región entera.',
-  'region.none': 'Ninguna región (parque, isla, macizo…) contiene todo el track: el plano queda sin resaltar.',
-  'region.error': 'Región no disponible por ahora (¿sin conexión?): el plano queda sin resaltar.',
+  'region.ready': 'alrededores oscurecidos.',
+  'region.none': 'Ninguna región contiene todo el track.',
+  'region.error': 'Región no disponible (¿sin conexión?).',
   'region.named': '{name}: {hint}',
   'styleHint.chase': 'Detrás del marcador, en la dirección del track.',
   'styleHint.sway': 'Se balancea hacia el exterior de las curvas, como un helicóptero.',

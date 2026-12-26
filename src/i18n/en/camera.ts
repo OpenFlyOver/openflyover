@@ -1,11 +1,11 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['camera'] = {
-  'region.idle': 'Darkens the surroundings of the region of the outing (park, island, massif…) from OpenStreetMap and frames all of it.',
+  'region.idle': 'Darkens the surroundings of the region.',
   'region.loading': 'Looking for the region…',
-  'region.ready': 'the surroundings are darkened, the view frames the whole region.',
-  'region.none': 'No region (park, island, massif…) holds the whole track: the shot stays without a highlight.',
-  'region.error': 'Region unavailable for now (offline?): the shot stays without a highlight.',
+  'region.ready': 'surroundings darkened.',
+  'region.none': 'No region contains the whole track.',
+  'region.error': 'Region unavailable (offline?).',
   'region.named': '{name}: {hint}',
   'styleHint.chase': 'Behind the marker, in the direction of travel.',
   'styleHint.sway': 'Swings towards the outside of bends, like a helicopter.',
