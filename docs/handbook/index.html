@@ -482,11 +482,11 @@ details.callout[open] > summary { margin-bottom: 6px; }
 <div class="page">
 
 <header class="masthead">
-  <p class="eyebrow">Developer handbook, checked at version 1.7.0, December 2026</p>
+  <p class="eyebrow">Developer handbook, checked at version 1.8.0, December 2026</p>
   <h1>OpenFlyover, <em>from the inside</em></h1>
   <p class="lede">How the project is built, how it works, and how to change and release it. For a developer who has never written web code. Each notion is explained at first use, then located in this repository.</p>
   <div class="facts">
-    <span>v<b>1.7.0</b></span>
+    <span>v<b>1.8.0</b></span>
     <span>about <b>850</b> TypeScript files in <b>20</b> folders</span>
     <span>about <b>4,300</b> unit tests in about <b>250</b> files</span>
     <span><b>22</b> Rust tests</span>
@@ -680,7 +680,7 @@ if (!Array.isArray(doc.tracks)) throw new Error(t('project.doc.tracksMissing'))<
     <li><strong>Push</strong>: to send your commits to GitHub.</li>
     <li><strong>Pull request</strong>: a page on GitHub that proposes to add a branch to <code>master</code>. It shows the changes and the results of the checks.</li>
     <li><strong>Merge</strong>: to add the changes of a branch to another one. <code>CONTRIBUTING.md</code> asks for a squash merge, which turns the pull request into a single commit. The history also holds merge commits, which keep each commit of the branch.</li>
-    <li><strong>Tag</strong>: a permanent name for one commit. <code>v1.7.0</code> names the commit of version 1.7.0.</li>
+    <li><strong>Tag</strong>: a permanent name for one commit. <code>v1.8.0</code> names the commit of version 1.8.0.</li>
   </ul>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Command</th><th>What it does</th></tr></thead>
@@ -1333,6 +1333,8 @@ pub async fn video_available() -&gt; bool {
     <li>It gives a server 8 seconds to answer and a whole request 30 seconds.</li>
   </ul>
   <p>The browser keeps recent tiles in its own cache. The app stores tiles on the device for an offline pack, a set the user downloads for one area. <code>planOfflineTiles</code> lists the tiles, <code>offlinePolicy</code> applies the limits of each source, and <code>startPackDownload</code> fetches them. The tile fetcher reads the packs before the network.</p>
+  <h4 class="mini" id="d-imagery">Colours of the photos</h4>
+  <p>« Couleurs de l’imagerie » changes the photos only, not the sky or the track. <code>src/terrain/imageryGrading.ts</code> holds the values, <code>src/terrain/imageryGradingShader.ts</code> applies them on the graphics card. The IGN photos lie under a grey veil: <code>imageryIgn</code>, in the second file, takes it off before the sliders.</p>
   <div class="callout tip"><b>Rule</b><p>Every tile request goes through a tile fetcher. A direct <code>fetch</code> ignores the limits, the packs and the retries.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
@@ -1347,6 +1349,7 @@ pub async fn video_available() -&gt; bool {
     <ul>
       <li>For a new source, read its terms of use, then follow <a href="#recipe-source">Add a data source</a>.</li>
       <li>To change the level of detail, start from <code>DEFAULT_ERROR_TARGET_PX</code> in <code>engine.ts</code>. A lower value loads more tiles.</li>
+      <li>To correct the IGN photos again, change the numbers of <code>imageryIgn</code>. The method that gave them is in <a href="../architecture/atmosphere.md#imagery-colours--couleurs-de-limagerie-">Imagery colours</a>.</li>
     </ul>
   </div>
 
@@ -1373,6 +1376,7 @@ pub async fn video_available() -&gt; bool {
   <p><code>syncWeather</code> (<code>src/weather/store.ts</code>) asks Open-Meteo for the hours of the outing: past weather, or a forecast up to 16 days ahead. <code>sceneWeather.ts</code>, <code>sceneClouds.ts</code> and <code>snowLine.ts</code> turn it into haze, clouds and a snow line. <code>src/terrain/snowShader.ts</code> paints the snow on the relief, shaded by the sun.</p>
   <p>The sun takes the recorded time of the point under the marker (<code>sunDateAt</code>, <code>src/flyover/sun.ts</code>). A track without times uses the hour chosen in the settings. <code>src/flyover/nights.ts</code> handles the nights of a trip of several days.</p>
   <p>At night, <code>src/scene/villageLightPoints.ts</code> computes the lights of the villages from the landmarks already loaded, and <code>src/scene/VillageLights.tsx</code> draws them.</p>
+  <p>By day, far ranges fade into the colour of the sky behind them. <code>src/scene/cloudShaders.ts</code> adds this haze to the atmosphere (<code>patchAerosolHaze</code>). It has no setting.</p>
   <p>« Ambiance », at the top of « Lumière », sets the sun, the sky, the snow and the colours in one click. Each look is a row of <code>LOOKS</code> (<code>src/scene/looks.ts</code>). It only writes existing settings.</p>
   <div class="callout tip"><b>Rule</b><p>A data service may fail without stopping the app. The film plays without its data, and the status bar offers « Réessayer ».</p></div>
   <div class="where"><b>Where to look</b>
@@ -1387,6 +1391,7 @@ pub async fn video_available() -&gt; bool {
   <div class="howto"><b>How to modify</b>
     <ul>
       <li>To add or replace an Overpass server, edit <code>OVERPASS_ENDPOINTS</code>, then add it to the CSP (see <a href="#rust-security">Security model</a>).</li>
+      <li>To make the distance clearer or hazier, change <code>AEROSOL_EXTINCTION</code> in <code>cloudShaders.ts</code>.</li>
       <li>For a new look, follow <a href="#recipe-look">Add a look or a colour harmony</a>.</li>
       <li>To add a kind of landmark, start from <code>OsmKind</code> in <code>overpass.ts</code>. The type check then lists the places to complete.</li>
     </ul>
@@ -1423,6 +1428,10 @@ pub async fn video_available() -&gt; bool {
   <h4 class="mini" id="d-extract">Play area and extract</h4>
   <p><code>src/film/workArea.ts</code> defines the play area, « Zone de lecture ». It is not saved with the project.</p>
   <p><code>filmExtent</code> (<code>src/export/schedule.ts</code>) turns it into the interval to export, and <code>buildFrameTimes</code> keeps the frames inside it. <code>filmSoundtrack</code> (<code>src/export/soundtrack.ts</code>) mixes the sound from the start of the film, then cuts it. « Un film par trace » ignores the play area.</p>
+  <h4 class="mini" id="d-opening">The start of the film</h4>
+  <p>« Début du film » chooses the title card, « Horizon » (the title rises behind the mountains) or « Relief » (the IGN map becomes the relief). <code>src/flyover/openingStyle.ts</code> holds the moves. <code>src/scene/openingPlan.ts</code> finds the place of the title and prepares the map, once. <code>src/scene/OpeningScene.tsx</code> draws both. When one cannot be played (flat country, track outside France, map not loaded), the film starts on the card.</p>
+  <h4 class="mini" id="d-ending">The end of the film</h4>
+  <p>« Fin du film » chooses the closing card or « Profil », where the line of the track leaves the relief and becomes the elevation profile. <code>src/flyover/profileEnding.ts</code> says when it plays and where each point of the line goes. <code>src/scene/ProfileLine.tsx</code> draws the line, and the overlay draws the title, the figures and the area under the profile. A track without elevation, or a closing shot under 3 seconds, ends on the card.</p>
   <div class="callout tip"><b>Rule</b><p>Anchor to metres what belongs to a place, and to seconds what belongs to the film. Adding a stop shifts every later time.</p></div>
   <div class="where"><b>Where to look</b>
     <ul>
@@ -1435,6 +1444,8 @@ pub async fn video_available() -&gt; bool {
   <div class="howto"><b>How to modify</b>
     <ul>
       <li>For a new element, add its type and its check to <code>model.ts</code>, its effect to <code>clock.ts</code> and its edits to <code>timeline.ts</code>. Then draw it in <code>src/ui/timeline/</code>.</li>
+      <li>To change the timing of « Horizon » or « Relief », start from the constants at the top of <code>openingStyle.ts</code>, in seconds of a 7-second opening. <code>LOWEST_CREST_DEG</code>, in <code>openingPlan.ts</code>, says how low a skyline may be for « Horizon ».</li>
+      <li>To change the ending « Profil », start from the constants at the top of <code>profileEnding.ts</code>: its length, and <code>PROFILE_BACKDROP</code>, the share of its light the relief keeps behind the profile.</li>
       <li>For a new keyframed setting, follow <a href="#recipe-key">Add a keyframed setting</a>.</li>
     </ul>
   </div>
@@ -1448,7 +1459,8 @@ pub async fn video_available() -&gt; bool {
   </ul>
   <p><code>filmViewAt</code> (<code>src/scene/filmView.ts</code>) reads the settings of the store and calls <code>computeFilmView</code>. The preview and the export both use it.</p>
   <h4 class="mini" id="d-summit">View from the summit</h4>
-  <p>The stop camera <code>sommet</code>, « Vue du sommet », is computed in <code>filmCamera.ts</code> (<code>SUMMIT_EYE_M</code>, <code>SUMMIT_MOVE_S</code>).</p>
+  <p>The stop camera <code>sommet</code>, « Vue du sommet », is computed by <code>summitView</code> in <code>filmCamera.ts</code> (<code>SUMMIT_EYE_M</code>, <code>SUMMIT_MOVE_S</code>).</p>
+  <p>« Tour d’horizon » sets the part of the horizon it looks at: <code>turnDeg</code> degrees clockwise from the bearing <code>fromDeg</code>. <code>src/ui/SummitDial.tsx</code> draws the compass and <code>moveSweep</code> (<code>src/film/timeline.ts</code>) works out the angles. Its dots are the summits in sight: <code>summitsInSight</code> (<code>src/scene/labelModel.ts</code>) applies the rule of the 3D labels, and <code>src/scene/Labels.tsx</code> puts the result in <code>useSkylineStore</code>.</p>
   <p><code>syncSkylines</code> (<code>src/osm/skyline.ts</code>) finds the names of the summits up to 40 km away, from IGN and OpenStreetMap. It caches them for 30 days. The project does not store them, so an export without network may lack them.</p>
   <div class="callout tip"><b>Rule</b><p>Never compute the camera from its previous position. Otherwise the film changes with the frame rate.</p></div>
   <div class="where"><b>Where to look</b>
@@ -1462,6 +1474,7 @@ pub async fn video_available() -&gt; bool {
   <div class="howto"><b>How to modify</b>
     <ul>
       <li>For a new stop camera, add it to <code>STOP_CAMERAS</code>, give its path in <code>filmCamera.ts</code> and its label in <code>src/i18n/</code>.</li>
+      <li>To change the compass, start from the constants at the top of <code>SummitDial.tsx</code>: its size, the number of dots and the angle between them. The smallest and largest sectors are <code>SUMMIT_TURN_RANGE</code> in <code>src/film/model.ts</code>.</li>
       <li>Run <code>npx vitest run src/flyover</code> after any change to the camera. The audit tests replay reference films.</li>
     </ul>
   </div>
@@ -1534,9 +1547,11 @@ pub async fn video_available() -&gt; bool {
   <p><code>renderFilm</code> is the loop that runs steps 5 to 7. <code>STEP_LIMIT_MS</code> holds the time limits of the other waits.</p>
   <h4 class="mini" id="d-encoder">Encoders</h4>
   <p><code>createExportEncoder</code> (<code>src/export/nativeEncoder.ts</code>) picks the encoder. <code>encoder.ts</code> uses <a href="#webcodecs">WebCodecs</a>. <code>nativeEncoder.ts</code> sends the images to ffmpeg, in the desktop app without WebCodecs (Linux). <code>sequenceEncoder.ts</code> writes PNG images. All three offer the same functions.</p>
+  <h4 class="mini" id="d-day">« Boucle » and « Journée entière »</h4>
+  <p>Both show the light of a whole day, under a clear sky. « Boucle » is a clip of 12 seconds that repeats without a cut: <code>src/export/dayLoop.ts</code> gives the light and the camera at each moment, and <code>renderFilm</code> renders it like a film. « Journée entière » is a choice of the poster: the view is rendered at five hours, and <code>src/export/dayMix.ts</code> mixes the images from left to right. <code>src/export/dayView.ts</code> chooses where the camera stands, for both.</p>
   <h4 class="mini" id="d-queue">Resume, series and queue</h4>
   <ul>
-    <li><strong>Resume.</strong> The web export saves the encoded images on the device as it goes (<code>src/export/resume/</code>). After a crash or a closed tab, the app offers to continue within 3 days. Drafts, extracts, PNG images, ffmpeg exports, series and the queue have no resume.</li>
+    <li><strong>Resume.</strong> The web export saves the encoded images on the device as it goes (<code>src/export/resume/</code>). After a crash or a closed tab, the app offers to continue within 3 days. Drafts, extracts, PNG images, ffmpeg exports, series and the queue have no resume. A « Boucle » can resume after an error, not after the app was closed.</li>
     <li><strong>Series.</strong> <code>batch.ts</code> renders several formats, and <code>trackFilms.ts</code> renders one film per track.</li>
     <li><strong>Queue.</strong> <code>queue.ts</code> stores each job with its whole project, so a later change does not alter it. On the desktop, the queue can run in its own window (<code>renderWindow.ts</code>).</li>
   </ul>
@@ -1553,6 +1568,7 @@ pub async fn video_available() -&gt; bool {
   </div>
   <div class="howto"><b>How to modify</b>
     <ul>
+      <li>To change the length of the loop, edit <code>LOOP_S</code> in <code>dayLoop.ts</code>. The heights and distances the camera may take are the constants of <code>dayView.ts</code>. The hours of the poster are in <code>fullDayHours</code> (<code>dayMix.ts</code>).</li>
       <li>For a new format, follow <a href="#recipe-export">Add an export format</a>.</li>
       <li>After a change to <code>renderFilm</code>, export a short film with « Brouillon rapide », then an extract. Then cancel an export.</li>
     </ul>
@@ -1831,26 +1847,26 @@ npx vitest src/state/store.test.ts            <span class="why"># runs again at 
 
   <h3 class="sub" id="release">Release procedure</h3>
   <p>The website follows <code>master</code>. A release adds a version number, a tag and the desktop installers. <a href="../installers.md#building-the-installers">docs/installers.md</a> is the reference.</p>
-  <p>A version number has three parts, X.Y.Z. A new patch version (Z) only corrects. A new minor version (Y) adds functions. A new major version (X) can break what worked before. The example below releases 1.8.0.</p>
+  <p>A version number has three parts, X.Y.Z. A new patch version (Z) only corrects. A new minor version (Y) adds functions. A new major version (X) can break what worked before. The example below releases 1.9.0.</p>
   <ol class="recipe-steps">
     <li><div class="stack">
       <p><strong>Start from an up-to-date <code>master</code> whose checks are green.</strong></p>
       <div class="code"><figcaption>terminal</figcaption><pre><code>git switch master
 git pull
 npm ci
-git switch -c release/1.8.0</code></pre></div>
+git switch -c release/1.9.0</code></pre></div>
       <p>The name must be <code>release/X.Y.Z</code>. With another name, no tag is created.</p>
     </div></li>
     <li><div class="stack">
-      <p><strong>Put the new number in the five files.</strong> <code>npm version 1.8.0 --no-git-tag-version</code> changes <code>package.json</code> and <code>package-lock.json</code>. Edit the other three by hand: <code>src-tauri/tauri.conf.json</code>, <code>src-tauri/Cargo.toml</code>, and the <code>openflyover</code> entry of <code>src-tauri/Cargo.lock</code>.</p>
+      <p><strong>Put the new number in the five files.</strong> <code>npm version 1.9.0 --no-git-tag-version</code> changes <code>package.json</code> and <code>package-lock.json</code>. Edit the other three by hand: <code>src-tauri/tauri.conf.json</code>, <code>src-tauri/Cargo.toml</code>, and the <code>openflyover</code> entry of <code>src-tauri/Cargo.lock</code>.</p>
       <p>No check compares the five files. List the places that hold the new number:</p>
       <div class="code"><figcaption>terminal</figcaption><pre><code>git grep -n "1\.8\.0" -- package.json package-lock.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock</code></pre></div>
       <p>Each of the five files must appear, <code>package-lock.json</code> twice at its top. Other lines are packages that have the same number. Then run <code>cargo tree --locked</code> in <code>src-tauri/</code>. It fails if <code>Cargo.lock</code> and <code>Cargo.toml</code> disagree. Without Rust, the <code>rust</code> job of the pull request finds the same fault.</p>
     </div></li>
-    <li><div><strong>Name the version in <code>CHANGELOG.md</code>.</strong> Rename <code>## Unreleased</code> to <code>## 1.8.0 (March 2027)</code>, with the current month.</div></li>
+    <li><div><strong>Name the version in <code>CHANGELOG.md</code>.</strong> Rename <code>## Unreleased</code> to <code>## 1.9.0 (March 2027)</code>, with the current month.</div></li>
     <li><div class="stack">
-      <p><strong>Write the « Nouveautés » entry</strong>, the window that presents a new version inside the app. Add a block at the top of <code>WHATS_NEW</code> in <code>src/ui/whatsNew.ts</code>, copied from the previous one. Set its <code>version</code> to <code>'1.8'</code>.</p>
-      <p>Name the texts after the version without its dot: <code>v18.&lt;topic&gt;.title</code> and <code>v18.&lt;topic&gt;.text</code>. Write them in the five <code>src/i18n/&lt;lang&gt;/news.ts</code>. The block reads them as <code>t('news.v18.&lt;topic&gt;.title')</code>.</p>
+      <p><strong>Write the « Nouveautés » entry</strong>, the window that presents a new version inside the app. Add a block at the top of <code>WHATS_NEW</code> in <code>src/ui/whatsNew.ts</code>, copied from the previous one. Set its <code>version</code> to <code>'1.9'</code>.</p>
+      <p>Name the texts after the version without its dot: <code>v19.&lt;topic&gt;.title</code> and <code>v19.&lt;topic&gt;.text</code>. Write them in the five <code>src/i18n/&lt;lang&gt;/news.ts</code>. The block reads them as <code>t('news.v19.&lt;topic&gt;.title')</code>.</p>
       <p>Nothing reminds you of this step. Skip it for a version with corrections only.</p>
       <p>Verify: <code>npm run typecheck</code>, then <code>npx vitest run src/ui/WhatsNewDialog.test.tsx</code>.</p>
     </div></li>
@@ -1860,12 +1876,12 @@ git switch -c release/1.8.0</code></pre></div>
       <p><strong>Push and open the pull request.</strong></p>
       <div class="code"><figcaption>terminal</figcaption><pre><code>git status                                <span class="why"># lists the changed files: only those of the steps above</span>
 git add -A                                <span class="why"># selects them all for the commit</span>
-git commit -m "chore(release): 1.8.0"
-git push -u origin release/1.8.0
-gh pr create --title "chore(release): 1.8.0" --body "Release 1.8.0"</code></pre></div>
+git commit -m "chore(release): 1.9.0"
+git push -u origin release/1.9.0
+gh pr create --title "chore(release): 1.9.0" --body "Release 1.9.0"</code></pre></div>
       <p>The e2e suite exports a real video on this branch. Wait for it.</p>
     </div></li>
-    <li><div><strong>Merge the pull request.</strong> « Release tag » creates <code>v1.8.0</code>. « Desktop installers » then creates a draft release and builds.</div></li>
+    <li><div><strong>Merge the pull request.</strong> « Release tag » creates <code>v1.9.0</code>. « Desktop installers » then creates a draft release and builds.</div></li>
     <li><div class="stack">
       <p><strong>Wait 15 to 30 minutes, then open the <em>Releases</em> page.</strong> The workflow publishes the release once it holds an <code>.exe</code> file (Windows) and an <code>.AppImage</code> file (Linux). It does not wait for macOS.</p>
       <p>If the Windows or Linux build fails, the release stays a draft. Open the run and click <em>Re-run failed jobs</em>. The macOS job, run again, adds its file to the release already published.</p>
@@ -1912,7 +1928,7 @@ gh pr create --title "fix: undo 1a2b3c4" --body "Cancels 1a2b3c4, which broke th
   <ol>
     <li>Open the release on GitHub, click <em>Edit</em>, tick <em>Set as a pre-release</em> and save. The app no longer offers it.</li>
     <li>Correct the fault on <code>master</code>.</li>
-    <li>Release the next patch version, for example 1.8.1, with the procedure above. It reaches the copies already on the faulty version.</li>
+    <li>Release the next patch version, for example 1.9.1, with the procedure above. It reaches the copies already on the faulty version.</li>
   </ol>
 
   <h3 class="sub" id="secrets">Accounts and secrets</h3>
@@ -2455,7 +2471,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)</code></pre></div>
 
 </main>
 
-<footer>OpenFlyover developer handbook. Code under the MIT licence. Checked against the repository at version 1.7.0 in December 2026 (React 19, three.js 0.187, Vite 8, Vitest 5, TypeScript 7, Tauri 2, Node 24). Where this page and the code disagree, the code wins: fix the page.</footer>
+<footer>OpenFlyover developer handbook. Code under the MIT licence. Checked against the repository at version 1.8.0 in December 2026 (React 19, three.js 0.187, Vite 8, Vitest 5, TypeScript 7, Tauri 2, Node 24). Where this page and the code disagree, the code wins: fix the page.</footer>
 </div>
 <script>
 // Contents: open on a wide screen, folded on a phone; the section in view is highlighted; a link closes the panel on a phone.

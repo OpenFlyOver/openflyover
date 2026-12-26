@@ -331,13 +331,13 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <div class="page">
 
 <header class="masthead">
-  <p class="eyebrow">Knowledge base · checked against the code on 25 December 2026</p>
+  <p class="eyebrow">Knowledge base · checked against the code on 26 December 2026</p>
   <h1>OpenFlyover, <em>explained</em></h1>
   <p class="lede">How a track recorded on a hike or a ride becomes a 3D flyover film, how the code is organized, and where to look when you want to change something. No prior knowledge of web development is assumed.</p>
   <div class="facts">
     <span><b>2</b> targets: static website, desktop app</span>
     <span><b>0</b> servers or API keys shipped</span>
-    <span><b>4,267</b> unit tests in <b>252</b> files</span>
+    <span><b>4,353</b> unit tests in <b>256</b> files</span>
     <span><b>20</b> end-to-end scenarios</span>
     <span>export up to <b>4K · 60 fps</b></span>
   </div>
@@ -564,7 +564,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <article class="term">
         <h4>Tests and end-to-end tests</h4>
         <p>Tests are small programs that check the code automatically. Unit tests call one module with known inputs and compare the answer. End-to-end (e2e) tests start the real app in a browser without a window and click through it like a user.</p>
-        <p class="here"><b>Here:</b> Vitest runs about 4,270 unit tests in 252 files, in Node, with a simulated browser called jsdom for the files that need one (the interface components included). <code>npm run e2e</code> drives the app in headless Chromium with puppeteer-core, through 20 scenarios. <code>cargo test</code> checks the Rust code.</p>
+        <p class="here"><b>Here:</b> Vitest runs about 4,350 unit tests in 256 files, in Node, with a simulated browser called jsdom for the files that need one (the interface components included). <code>npm run e2e</code> drives the app in headless Chromium with puppeteer-core, through 20 scenarios. <code>cargo test</code> checks the Rust code.</p>
       </article>
       <article class="term">
         <h4>Linting</h4>
@@ -934,7 +934,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <dl>
         <div><dt>Does</dt><dd>Decides where the camera is and where it looks at every instant, and how fast the marker moves along the track.</dd></div>
         <div><dt>Key idea</dt><dd>The camera is a <strong>pure function</strong> of progress, film time, settings and terrain heights; it keeps no memory from one frame to the next. Six styles: chase, sway (helicopter-like swing in bends), orbit, top-down, cinematic and free (the camera follows nothing but the keyframes); two questions in the panel: "Mouvement" (the style, six choices) and "Hauteur" (one slider with six named stops, "Au ras" to "Satellite", each setting the distance and the tilt together); twelve named presets remain in the code (the gabarits of the automatic film use "Cinéma", the tests replay them all). The camera always stays at least 80 m above the ground with a clear view of the marker. The flight lasts 60 s by default (15 s to 10 min), whatever the track length. The camera and its aim point can also be smoothed in film time ("Lissage de la caméra", 3 s by default, "Lissage de la visée", "Fin en douceur"), by averaging the progress, and its heading is averaged over a length of track that grows with the speed of the film, so a long track flown fast stays as calm as a short one; the camera is still a pure function. Over steep mountains the opening and closing shots rise ahead of a ridge or a steep glide instead of jerking over it. A test replays these shots for all twelve presets at 30 images a second on three invented terrains and fails if the camera jolts, skims the ground or loses the marker (<code>filmAudit.ts</code>).</dd></div>
-        <div><dt>Where</dt><dd><code>path.ts</code> (the track as a measurable path), <code>camera.ts</code> and <code>cameraSettings.ts</code> (flight camera), <code>filmCamera.ts</code> (opening and closing shots, stops, framings), <code>pacing.ts</code>, <code>climbs.ts</code> (climbs, categories 4 to HC), <code>filmAudit.ts</code> (replays a film to measure the camera), <code>sun.ts</code>, <code>race.ts</code> (ghost race), <code>trackColor.ts</code> (track colored by speed, slope…).</dd></div>
+        <div><dt>Where</dt><dd><code>path.ts</code> (the track as a measurable path), <code>camera.ts</code> and <code>cameraSettings.ts</code> (flight camera), <code>filmCamera.ts</code> (opening and closing shots, stops, framings), <code>openingStyle.ts</code> (the title behind the mountains, the map that becomes the relief), <code>profileEnding.ts</code> (the track that becomes the elevation profile at the end), <code>pacing.ts</code>, <code>climbs.ts</code> (climbs, categories 4 to HC), <code>filmAudit.ts</code> (replays a film to measure the camera), <code>sun.ts</code>, <code>race.ts</code> (ghost race), <code>trackColor.ts</code> (track colored by speed, slope…).</dd></div>
         <div><dt>Tested</dt><dd><code>src/flyover/*.test.ts</code>, including checks that the camera moves continuously as progress changes.</dd></div>
       </dl>
     </article>
@@ -982,9 +982,9 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <article class="part" id="part-export">
       <header><h3>Export</h3><span class="where">src/export/ · src/poster/ · src/ui/ExportPanel.tsx</span></header>
       <dl>
-        <div><dt>Does</dt><dd>Produces the film (MP4 or WebM in 16:9, 9:16, 1:1, 4:5 or 21:9, from 720p to 4K, at 24, 30 or 60 fps), a still image (PNG or JPEG), the overlay alone on a transparent background, a folder of numbered PNG images (one per frame, for an editing application), several formats in one go, one film per track of a folder, and a printable poster (A4 or A3 at 300 dpi, or square).</dd></div>
+        <div><dt>Does</dt><dd>Produces the film (MP4 or WebM in 16:9, 9:16, 1:1, 4:5 or 21:9, from 720p to 4K, at 24, 30 or 60 fps), a still image (PNG or JPEG), the overlay alone on a transparent background, a folder of numbered PNG images (one per frame, for an editing application), several formats in one go, one film per track of a folder, a 12 s loop around the track from dawn to evening, and a printable poster (A4 or A3 at 300 dpi, or square).</dd></div>
         <div><dt>Key idea</dt><dd>Because every frame is computed from progress and film time, the export simply walks through a list of frames. It never plays in real time: each frame waits for its terrain, so a slow computer gives the same film, only later. Where possible the file is written to disk while it is encoded (Chrome, Edge, desktop), otherwise it is kept in memory and downloaded at the end. The poster reuses the still-image path, then draws text and figures around the view. To save you choices, one click sets the format for a platform (YouTube, Reels / TikTok / Shorts, Instagram / Facebook, square), the file name follows a template (<code>{project}</code>, <code>{track}</code>, <code>{format}</code>…), the time the film will take is estimated from your last render, and on the desktop "Ouvrir le dossier" shows the finished file. The sound can be brought to a standard loudness (-14 LUFS for the web, -16 or -23 for television) with its peaks kept under -1 dB, so the film is neither quieter nor louder than others on a platform. AV1 is offered where the device can encode it. ProRes is not offered: a browser cannot encode it.</dd></div>
-        <div><dt>Where</dt><dd><code>ExportController.tsx</code> (runs a request), <code>schedule.ts</code> (frames, sizes), <code>capture.ts</code> (waiting, composing), <code>encoder.ts</code> (WebCodecs + mediabunny), <code>nativeEncoder.ts</code> (ffmpeg on Linux desktop), <code>store.ts</code>, <code>batch.ts</code> (several formats, one film per track), <code>cliRender.ts</code>, <code>sequenceEncoder.ts</code> (image sequence), <code>history.ts</code> (render times); <code>src/film/loudness.ts</code>; <code>src/poster/</code>.</dd></div>
+        <div><dt>Where</dt><dd><code>ExportController.tsx</code> (runs a request), <code>schedule.ts</code> (frames, sizes), <code>capture.ts</code> (waiting, composing), <code>encoder.ts</code> (WebCodecs + mediabunny), <code>nativeEncoder.ts</code> (ffmpeg on Linux desktop), <code>store.ts</code>, <code>batch.ts</code> (several formats, one film per track), <code>dayLoop.ts</code> (the loop), <code>dayMix.ts</code> (the poster lit from dawn to evening), <code>dayView.ts</code> (the camera of both), <code>cliRender.ts</code>, <code>sequenceEncoder.ts</code> (image sequence), <code>history.ts</code> (render times); <code>src/film/loudness.ts</code>; <code>src/poster/</code>.</dd></div>
         <div><dt>Tested</dt><dd><code>src/export/*.test.ts</code> and <code>src/poster/*.test.ts</code> (the encoder and the network are replaced by fakes); the e2e scenario "export" renders a real 320 × 180 video and a still image.</dd></div>
       </dl>
     </article>
@@ -1243,7 +1243,7 @@ npm run tauri:build   # desktop app and its installers, in src-tauri/target/rele
 </main>
 
 <footer>
-  OpenFlyover · code under the MIT license · this page summarizes <code>README.md</code>, <code>ARCHITECTURE.md</code> and the code as of December 2026, version 1.7.0 (React 19, three.js r187, Vite 8, Tailwind CSS 4, HeroUI 3, Vitest 5, TypeScript 7, Tauri 2, Node 24). When in doubt, the code and <code>ARCHITECTURE.md</code> are authoritative.
+  OpenFlyover · code under the MIT license · this page summarizes <code>README.md</code>, <code>ARCHITECTURE.md</code> and the code as of December 2026, version 1.8.0 (React 19, three.js r187, Vite 8, Tailwind CSS 4, HeroUI 3, Vitest 5, TypeScript 7, Tauri 2, Node 24). When in doubt, the code and <code>ARCHITECTURE.md</code> are authoritative.
 </footer>
 
 </div>

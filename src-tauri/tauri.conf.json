@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "OpenFlyover",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "identifier": "io.github.openflyover.openflyover",
   "build": {
     "beforeDevCommand": "npm run dev -- --strictPort",

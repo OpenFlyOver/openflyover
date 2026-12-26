@@ -3,29 +3,30 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
-## Unreleased
+## 1.8.0 (December 2026)
 
-- **The track becomes the elevation profile at the end of the film**: « Fin du film », at the top of the closing panel, chooses « Carte » or
-  « Profil ». With « Profil », the line leaves the relief and settles as the profile of the outing, under the name and the figures. New films
-  end on it, saved films keep their card.
-- **Shorter settings for the opening title and the closing card**: the texts, what the card shows and its duration come first, « Générique »,
-  « Apparence », « Cadrage » and « Soleil » unfold when needed, and a setting that has no effect is no longer shown.
-- **Truer colours for the IGN photos**: they lose their grey veil. Woods and parks are green instead of almost black, scree is
-  beige, snow stays white. Saved projects get it too, unless you had moved the colour sliders of « Fond de carte ».
-- **A truer distance**: far ranges fade into the colour of the sky behind them, more in the valleys than on the summits, and the blue band
-  under the horizon is gone. Nothing changes within 5 km of the camera, nor at night. Existing projects get it too.
-- **A poster that shows the whole day**: « Journée entière », in « Affiche », lights one view from dawn on the left to evening on the right.
-  « Vue d'ensemble » then looks south, « Vue actuelle de la caméra » keeps your view. Under a clear sky; an export takes two to three times as long.
-- **A loop to share**: « Boucle », in the export panel, makes a 12 s clip that repeats without a cut: one turn around the track, from dawn to
-  evening. The framing is automatic, then « Distance » and « Inclinaison » move it, shown in the preview; the format and the resolution are those of « Vidéo ».
-- **A poster shows the whole track**: with « Trace qui se dessine », it stopped at the playback position, so a poster made at the start had no
-  track at all.
-- **Choose what a « Vue du sommet » looks at**: « Tour d'horizon » is now a compass. Drag its sector or its two ends to look at a part of the
-  horizon only, towards the best view, from 30° to the full turn; dots show where the main summits are. Saved films keep their turn.
 - **The title rises behind the mountains**: « Début du film », at the top of the opening panel, offers « Horizon ». The name of the outing comes up
   from behind the skyline under a clear sky, then the camera goes to the start. It needs relief around the start.
 - **The map becomes the relief**: « Relief », in the same place, starts on the IGN map seen from above. The track draws itself, the photo
   spreads from it and the mountains rise. In France only. New and saved films keep « Carte ».
+- **The track becomes the elevation profile at the end of the film**: « Fin du film », at the top of the closing panel, chooses « Carte » or
+  « Profil ». With « Profil », the line leaves the relief and settles as the profile of the outing, under the name and the figures. New films
+  end on it, saved films keep their card. The automatic films have a closing two or three seconds longer, for the same total length.
+- **Choose what a « Vue du sommet » looks at**: « Tour d'horizon » is now a compass. Drag its sector or its two ends to choose the part of the
+  horizon the camera looks at, clockwise, from 30° to 360°. Dots show the main summits in sight from the stop. « Vue actuelle » turns the sector
+  to where the 3D view looks, « Tour complet » brings the full turn back. Saved films keep their turn.
+- **A loop to share**: « Boucle », in the export panel, makes a 12 s clip that repeats without a cut: one turn around the track, from dawn to
+  evening. The framing is automatic, then « Distance » and « Inclinaison » move it, shown in the preview; the format and the resolution are those of « Vidéo ».
+- **A poster that shows the whole day**: « Journée entière », in « Affiche », lights one view from dawn on the left to evening on the right.
+  « Vue d'ensemble » then looks south, « Vue actuelle de la caméra » keeps your view. Under a clear sky; an export takes two to three times as long.
+- **Truer colours for the IGN photos**: they lose their grey veil. Woods and parks are green instead of almost black, scree is
+  beige, snow stays white. Saved projects get it too, unless you had moved the colour sliders of « Fond de carte ».
+- **A truer distance**: far ranges fade into the colour of the sky behind them, more in the valleys than on the summits, and the blue band
+  under the horizon is gone. Nothing changes within 5 km of the camera, nor at night. Existing projects get it too.
+- **Shorter settings for the opening title and the closing card**: the texts, what the card shows and its duration come first, « Générique »,
+  « Apparence », « Cadrage » and « Soleil » unfold when needed, and a setting that has no effect is no longer shown.
+- **A poster shows the whole track**: with « Trace qui se dessine », it stopped at the playback position, so a poster made at the start had no
+  track at all.
 - **On a phone, the back gesture no longer leaves a film in progress**: a finger sliding a setting near the edge of the screen made the
   system's back gesture, and the previous page replaced the app. With a track loaded, back now closes what is open and nothing more. The page
   no longer zooms either.

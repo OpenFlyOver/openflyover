@@ -21,7 +21,7 @@ export function WhatsNewDialog({ open, onClose }: { open: boolean; onClose(): vo
                   </span>
                   <div className="min-w-0">
                     <p className="font-semibold text-text-1">{item.title}</p>
-                    <p className="text-body text-text-2">{item.text}</p>
+                    <p className="text-body text-pretty text-text-2">{item.text}</p>
                   </div>
                 </li>
               ))}

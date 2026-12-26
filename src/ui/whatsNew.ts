@@ -21,6 +21,65 @@ export interface NewsVersion {
 
 export const WHATS_NEW: readonly NewsVersion[] = [
   {
+    version: '1.8',
+    items: [
+      {
+        icon: 'clapperboard',
+        get title() {
+          return t('news.v18.opening.title')
+        },
+        get text() {
+          return t('news.v18.opening.text')
+        },
+      },
+      {
+        icon: 'spline',
+        get title() {
+          return t('news.v18.ending.title')
+        },
+        get text() {
+          return t('news.v18.ending.text')
+        },
+      },
+      {
+        icon: 'navigation',
+        get title() {
+          return t('news.v18.horizon.title')
+        },
+        get text() {
+          return t('news.v18.horizon.text')
+        },
+      },
+      {
+        icon: 'orbit',
+        get title() {
+          return t('news.v18.loop.title')
+        },
+        get text() {
+          return t('news.v18.loop.text')
+        },
+      },
+      {
+        icon: 'sun',
+        get title() {
+          return t('news.v18.poster.title')
+        },
+        get text() {
+          return t('news.v18.poster.text')
+        },
+      },
+      {
+        icon: 'image',
+        get title() {
+          return t('news.v18.images.title')
+        },
+        get text() {
+          return t('news.v18.images.text')
+        },
+      },
+    ],
+  },
+  {
     version: '1.7',
     items: [
       {

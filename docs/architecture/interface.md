@@ -159,7 +159,7 @@ pointer (`appearance.css`).
   The tab list scrolls when it does not fit (short window; phone bar), and `App` scrolls the open tab into view.
 - **Right dock** (300 px): non-modal export drawer (`ExportPanel`: formats as tiles, resolution, estimate, "Exporter
   la vidéo" (export the video), sections « Image », « Encodage », « Rendu »; summary duration · frames · codec ·
-  size on one line; modes "Vidéo" (video), "Plusieurs formats" (several formats): resolution chips per format, still image, poster,
+  size on one line; modes "Vidéo" (video), "Boucle" (loop), "Plusieurs formats" (several formats): resolution chips per format, still image, poster,
   batch estimate, "Tout exporter" (export all), progress "2 / 4 · 16:9 1080p · 42 %", file list, and "Affiche" (poster));
   otherwise the **inspector** of the block
   selected on the timeline (`FilmInspector`, two `<aside class="dock">` of which only one is visible: selecting a block brings its inspector over the drawer (the

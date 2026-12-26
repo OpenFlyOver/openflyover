@@ -132,7 +132,7 @@ const messages: Messages['film'] = {
   'auto.card.unitSec': 's',
   'auto.card.total': 'duración de la película',
   'auto.fact.camera': 'Cámara: {camera}',
-  'auto.fact.titleEnd': 'Título y fecha al principio, tarjeta de cierre con {figures} cifras',
+  'auto.fact.titleEnd': 'Título y fecha, y {figures} cifras al final',
   'auto.fact.cards': 'Tarjetas de día o de etapa',
   'auto.fact.counters': 'Contadores en directo',
   'auto.fact.countersCards': 'Contadores y tarjetas de día',

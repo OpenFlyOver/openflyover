@@ -726,7 +726,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   drawn straight on the image). Above them one sentence: everything stays editable and « Annuler » reverts.
   The cards stack under 760 px. « Court 30 s » (9:16, 30 s, closing card of three figures, neither counters nor cards),
   « Standard 1 min » (16:9, 60 s) and « Long 1 min 30 » (16:9, 90 s), both with counters, day or stage cards and a closing
-  card of four figures. All three draw the track as the marker goes, with a light glow (`AUTO_FILM_TRACK`). **No music.** A gabarit is a row of `AUTO_FILM_TEMPLATES`
+  card of four figures; with « Fin du film » on « Profil », the start of a new film, the figures stand above the profile. All three draw the track as the marker goes, with a light glow (`AUTO_FILM_TRACK`). **No music.** A gabarit is a row of `AUTO_FILM_TEMPLATES`
   (`src/film/autoFilm.ts`): total length and the length of the opening and closing shots (`settings.flyoverDurationS` = total −
   the two shots, so the length announced is the film's, before the nights and the passages between stages), the platform preset of
   « Vidéo » › « Image » (`withPlatformPreset`: `vertical` or `youtube`), a camera preset (`CAMERA_PRESETS` id), the overlay style,
@@ -978,7 +978,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   the map). **At the end, always**, whatever the mode: the full sentences (`extras.credits`) close the roll of the closing card (`drawCreditsRoll`:
   a small « Sources » title and the sentences after the last line; the roll stops with them on screen instead of leaving the frame, and returns
   how much of them shows), else (a card without roll, or no closing card) `drawEndSources` along the bottom edge over the last seconds of the film
-  (`endSourcesOpacity`, whatever the window of the card), lifted above the widgets it would cover; the corner credits fade out as the sources
+  (`endSourcesOpacity`, whatever the window of the card), lifted above the widgets it would cover, below the profile that ends the film; the corner credits fade out as the sources
   come in (`sourcesCover`), and `overlayTimedState` counts the opacity of the bottom block so the export redraws the fade. The poster keeps the full sentences. Old projects: `withOverlayDefaults`
   turns the former `enabled` switch into `mode` (on: « short », off: « end »). « Copier les crédits » (`CopyCreditsButton` in the
   export drawer, summary and result) copies `creditsDescription` (each sentence then its page) through `copyText`.
