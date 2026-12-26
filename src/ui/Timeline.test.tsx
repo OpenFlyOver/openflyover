@@ -791,6 +791,10 @@ describe('Timeline', () => {
         Array.from(inspector.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')).find((i) => i.closest('label')?.textContent === label)!
       await act(async () => figure('Distance').click())
       expect(useAppStore.getState().settings.overlay.title.figures).toEqual(['distance'])
+      // a track without times: no date nor speed to offer, and the subtitle is the only line under the title
+      expect(figure('Date')).toBeUndefined()
+      expect(figure('Vitesse max')).toBeUndefined()
+      expect(inspector.textContent).not.toContain('Ligne libre')
       // the position, the size and the colours of the card are in the inspector too
       expect(inspector.textContent).toContain('Position')
       expect(inspector.textContent).toContain('Taille')
@@ -813,14 +817,12 @@ describe('Timeline', () => {
         )!
       await act(async () => box('Dénivelé −').click())
       expect(useAppStore.getState().settings.overlay.end.figures).toEqual(['distance', 'ascent', 'descent', 'maxAltitude', 'time', 'maxSpeed'])
-      await act(async () => box('Afficher le titre').click())
+      await act(async () => box('Titre').click())
       expect(useAppStore.getState().settings.overlay.end.hideTitle).toBe(true)
       await act(async () => box('Profil d’altitude').click())
       expect(useAppStore.getState().settings.overlay.end.showProfile).toBe(true)
 
-      const remove = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find(
-        (b) => b.textContent === 'Retirer : Carte de clôture',
-      )!
+      const remove = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-testid="film-inspector"] button')).find((b) => b.textContent === 'Retirer')!
       await act(async () => remove.click())
       expect(useAppStore.getState().settings.overlay.end.enabled).toBe(false)
       expect(useAppStore.getState().filmSelection).toBeNull()
@@ -841,8 +843,8 @@ describe('Timeline', () => {
       await act(async () => radio('profil').click())
       expect(radio('profil').checked).toBe(true)
       expect(cards()).toEqual(["Titre d'ouverture", 'Profil'])
-      for (const kept of ['Afficher le titre', 'Ligne libre', 'Chiffres']) expect(inspector().textContent).toContain(kept)
-      for (const gone of ['Générique', 'Position', 'Taille', 'Mini-carte']) expect(inspector().textContent).not.toContain(gone)
+      for (const kept of ['Titre', 'Sous-titre', 'Informations', 'Couleurs et polices']) expect(inspector().textContent).toContain(kept)
+      for (const gone of ['Éléments', 'Générique', 'Apparence', 'Durée (s)']) expect(inspector().textContent).not.toContain(gone)
 
       // one step of the history, and the settings of the card are kept
       await act(async () => getSettingsHistory().undo())
@@ -855,6 +857,22 @@ describe('Timeline', () => {
       await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, closing: { ...DEFAULT_FILM.closing, durationS: 2 } }))
       expect(radio('profil').disabled).toBe(true)
       expect(inspector().textContent).toContain('Clôture trop courte : 3 s minimum.')
+      act(() => root.unmount())
+    })
+
+    it('one « Date » turns off both dates of a saved opening card, and its second line can still be edited', async () => {
+      const { host, root, setOverlay } = await setup()
+      const { tracks } = useAppStore.getState()
+      await act(async () => useAppStore.setState({ tracks: [{ ...tracks[0], stats: { ...tracks[0].stats, startTime: Date.UTC(2026, 5, 1) } }] }))
+      const title = { ...DEFAULT_OVERLAY.title, enabled: true, showDate: true, figures: ['distance' as const, 'date' as const], line: 'Avec le club' }
+      await act(async () => setOverlay({ title }))
+      await act(async () => useAppStore.getState().setFilmSelection(TITLE_CARD_ID))
+      const inspector = host.querySelector('[data-testid="film-inspector"]')!
+      expect(inspector.textContent).toContain('Ligne libre')
+      const dates = Array.from(inspector.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')).filter((i) => i.closest('label')?.textContent === 'Date')
+      expect(dates).toHaveLength(1)
+      await act(async () => dates[0].click())
+      expect(useAppStore.getState().settings.overlay.title).toEqual({ ...title, showDate: false, figures: ['distance'] })
       act(() => root.unmount())
     })
 

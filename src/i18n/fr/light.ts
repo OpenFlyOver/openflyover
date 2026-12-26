@@ -63,7 +63,6 @@ export default {
   'days.title': 'Titre',
   'days.titlePlaceholder': 'Jour {n}',
   'days.titleHint': 'Variables : {n} (numéro du jour), {count} (nombre de jours), {date}.',
-  'days.duration': 'Durée de la carte',
   'days.view': 'Vue haute pendant la nuit',
   'days.viewHint': 'Pendant la nuit avant chaque jour, la caméra monte pour montrer la journée à venir, puis redescend à l’aube.',
   'days.viewNeedsNights': 'Sans effet tant que « Montrer les nuits » est éteint : il n’y a pas de nuit pendant laquelle monter.',

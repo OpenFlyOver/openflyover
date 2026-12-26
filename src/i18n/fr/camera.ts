@@ -1,9 +1,9 @@
 export default {
-  'region.idle': 'Assombrit les alentours de la région de la sortie (parc, île, massif…) d’après OpenStreetMap et le cadre en entier.',
+  'region.idle': 'Assombrit les alentours de la région.',
   'region.loading': 'Recherche de la région…',
-  'region.ready': 'les alentours sont assombris, la vue cadre la région entière.',
-  'region.none': 'Aucune région (parc, île, massif…) ne contient toute la trace : le plan reste sans mise en avant.',
-  'region.error': 'Région indisponible pour le moment (hors ligne ?) : le plan reste sans mise en avant.',
+  'region.ready': 'alentours assombris.',
+  'region.none': 'Aucune région ne contient toute la trace.',
+  'region.error': 'Région indisponible (hors ligne ?).',
   'region.named': '{name} : {hint}',
   'styleHint.chase': 'Derrière le marqueur, dans la direction de la trace.',
   'styleHint.sway': 'Se balance vers l’extérieur des virages, comme un hélicoptère.',

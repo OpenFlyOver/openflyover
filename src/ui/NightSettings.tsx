@@ -19,7 +19,7 @@ import { editFilm, useFilmClock, useFilmSequence, useFilmSource } from '../scene
 import { useAppStore } from '../state/store'
 import { AnchorPicker } from './AnchorPicker'
 import { formatDistance, formatSecondsShort } from './format'
-import { FreePosition, SizeField, StyleOverrides } from './OverlayPanel'
+import { AppearanceRow, FreePosition, SizeField, StyleOverrides } from './OverlayPanel'
 import { PanelSection, RangeField, SettingRow } from './PanelSection'
 import { Button, Checkbox, Chip, Switch, TextField } from './primitives'
 
@@ -157,6 +157,13 @@ export function DayCardFields() {
     editFilm((f) => ({ film: { ...f, dayCards: { ...(f.dayCards ?? DEFAULT_DAY_CARDS), ...patch } } }), { step })
   return (
     <>
+      <TextField
+        label={tr('light.days.title')}
+        value={cards.title ?? ''}
+        placeholder={tr('light.days.titlePlaceholder', { n: '{n}' })}
+        onChange={(title) => setCards({ title: title === '' ? undefined : title }, false)}
+      />
+      <p className="type-hint">{tr('light.days.titleHint')}</p>
       <fieldset className="field min-w-0">
         <legend className="type-label mb-1">{tr('light.days.fields')}</legend>
         <div className="chips">
@@ -167,30 +174,24 @@ export function DayCardFields() {
           ))}
         </div>
       </fieldset>
-      <TextField
-        label={tr('light.days.title')}
-        value={cards.title ?? ''}
-        placeholder={tr('light.days.titlePlaceholder', { n: '{n}' })}
-        onChange={(title) => setCards({ title: title === '' ? undefined : title }, false)}
+      <RangeField
+        label={tr('inspector.junction.displayDuration')}
+        {...DAY_CARD_DURATION_RANGE}
+        value={cards.durationS}
+        defaultValue={DEFAULT_DAY_CARDS.durationS}
+        format={formatSecondsShort}
+        onChange={(durationS) => setCards({ durationS }, false)}
       />
-      <p className="type-hint">{tr('light.days.titleHint')}</p>
-      <AnchorPicker label={tr('overlay.position')} value={cards.anchor} onChange={(anchor) => setCards({ anchor })} />
-      <FreePosition anchor={cards.anchor} free={cards.free} onChange={(free) => setCards({ free: free ?? undefined }, false)} />
-      <SizeField value={cards.size} onChange={(size) => setCards({ size }, false)} />
-      <StyleOverrides
-        overlay={overlay}
-        own={cards.overrides ?? {}}
-        onChange={(patch) => setCards({ overrides: mergeOverrides(cards.overrides, patch) }, false)}
-      />
-      <SettingRow label={tr('light.days.duration')} value={formatSecondsShort(cards.durationS)} paths={['film.dayCards']}>
-        <RangeField
-          label={tr('light.days.duration')}
-          {...DAY_CARD_DURATION_RANGE}
-          value={cards.durationS}
-          format={formatSecondsShort}
-          onChange={(durationS) => setCards({ durationS }, false)}
+      <AppearanceRow anchor={cards.anchor} free={cards.free}>
+        <AnchorPicker label={tr('overlay.position')} value={cards.anchor} onChange={(anchor) => setCards({ anchor })} />
+        <FreePosition anchor={cards.anchor} free={cards.free} onChange={(free) => setCards({ free: free ?? undefined }, false)} />
+        <SizeField value={cards.size} onChange={(size) => setCards({ size }, false)} />
+        <StyleOverrides
+          overlay={overlay}
+          own={cards.overrides ?? {}}
+          onChange={(patch) => setCards({ overrides: mergeOverrides(cards.overrides, patch) }, false)}
         />
-      </SettingRow>
+      </AppearanceRow>
       {/* a single track: the high view is that of the night pauses, none while they are off */}
       <Switch
         id={`${id}-view`}

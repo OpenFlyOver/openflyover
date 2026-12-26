@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { t, useT } from '../i18n'
 import { formatDate } from '../i18n/format'
 import { DUCK_DB, fitFilmToMusic, musicLengthS, snapFilmToMusic } from '../film/audio'
-import { CARD_LABELS, END_CARD_ID, TITLE_CARD_ID, cardLabel, cardShown, cardWindow, isCardItem, withCardTimes } from '../film/cards'
+import { CARD_LABELS, END_CARD_ID, TITLE_CARD_ID, cardShown, cardWindow, isCardItem, withCardTimes } from '../film/cards'
 import { dayCardIndexOf, isDayCardItem } from '../film/days'
 import { isNightItem, nightItemId, nightPauseS } from '../flyover/nights'
 import {
@@ -49,6 +49,7 @@ import {
   SITUATION_HEADINGS,
   SITUATION_HEADING_LABELS,
   SITUATION_HEADROOM_RANGE,
+  SHOT_SUNS,
   SHOT_SUN_HOURS_RANGE,
   SITUATION_HOLD_RANGE,
   SITUATION_TILT_DEFAULT_DEG,
@@ -69,7 +70,7 @@ import {
   situationTiming,
   shotSunOf,
 } from '../film/model'
-import type { Film, FilmShot, KeyEase, MediaLayout, MediaSync, ShotStyle, ShotSun, ShotTransition, StopCamera } from '../film/model'
+import type { Film, FilmShot, KeyEase, MediaLayout, MediaSync, ShotStyle, ShotSun, StopCamera } from '../film/model'
 import { FILM_PARAMS, PARAM_SPECS, keysOfParam, paramAt, paramBase } from '../film/paramKeys'
 import { getPlatform } from '../platform'
 import { AVATAR_SIZE_PX, fileToAvatarDataUrl } from '../scene/markerBadge'
@@ -111,13 +112,6 @@ import { cameraKeyEaseM, keyedCamera } from '../flyover/cameraKeys'
 import { CAMERA_RANGES } from '../flyover/cameraSettings'
 import { trackPathOf } from '../flyover/path'
 import { shotSunHoursOf } from '../flyover/sun'
-
-/** Hint of each « Soleil » choice, [opening, closing]. */
-const SHOT_SUN_HINTS: Record<ShotSun, (hours: number) => readonly [string, string]> = {
-  jour: () => [t('inspector.shot.sunHint.day.opening'), t('inspector.shot.sunHint.day.closing')] as const,
-  survol: () => [t('inspector.shot.sunHint.flyover.opening'), t('inspector.shot.sunHint.flyover.closing')] as const,
-  accelere: (hours) => [t('inspector.shot.sunHint.accelerated.opening', { hours }), t('inspector.shot.sunHint.accelerated.closing', { hours })] as const,
-}
 import { REGION_KIND_LABELS, candidateId, captureFraming, useRegionStore } from '../osm/region'
 import { WIDGET_SIZE_MAX, WIDGET_SIZE_MIN } from '../overlay/settings'
 import type { OverlayAnchor } from '../overlay/settings'
@@ -177,20 +171,6 @@ const SHOT_HINTS: Record<ShotStyle, string> = {
     return t('inspector.shot.styleHint.balayage')
   },
 }
-const TRANSITION_HINTS: Record<ShotTransition, string> = {
-  get enchaine() {
-    return t('inspector.shot.transitionHint.enchaine')
-  },
-  get coupe() {
-    return t('inspector.shot.transitionHint.coupe')
-  },
-  get 'fondu-noir'() {
-    return t('inspector.shot.transitionHint.fondu-noir')
-  },
-  get 'fondu-blanc'() {
-    return t('inspector.shot.transitionHint.fondu-blanc')
-  },
-}
 const EASE_HINTS: Record<KeyEase, string> = {
   get douce() {
     return t('inspector.field.easeHint.douce')
@@ -209,7 +189,7 @@ const EASE_HINTS: Record<KeyEase, string> = {
   },
 }
 
-/** Titled group of fields of a shot (« Lieu », « Durées », « Cadrage » of a 'situation' shot; « Soleil »). */
+/** Titled group of fields (the card and the camera shot of an end of the film, the whole film of a music). */
 function InspectorGroup({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
   return (
@@ -223,7 +203,7 @@ function InspectorGroup({ title, children }: { title: string; children: ReactNod
 }
 
 /**
- * « Durées » of a 'situation' shot: « Maintien » on the region view, then the move (« Plongée » at the opening,
+ * Durations of a 'situation' shot: « Maintien » on the region view, then the move (« Plongée » at the opening,
  * « Remontée » at the closing, held after it); the shot lasts their sum (`durationS`, read by the clock and the
  * timeline), at most SHOT_DURATION_RANGE.max: a longer move shortens the hold, never the other way.
  */
@@ -247,7 +227,7 @@ function SituationTimings({
     onChange({ durationS: kept + moveS, holdS: kept > 0 ? kept : undefined })
   }
   return (
-    <InspectorGroup title={t('inspector.timings.title')}>
+    <>
       <RangeField
         label={t('inspector.timings.hold')}
         {...SITUATION_HOLD_RANGE}
@@ -255,7 +235,6 @@ function SituationTimings({
         format={seconds}
         onChange={(hold) => set(hold, timing.moveS)}
         wide={false}
-        tip={phase === 'opening' ? t('inspector.timings.holdTipOpening') : t('inspector.timings.holdTipClosing')}
       />
       <RangeField
         label={phase === 'opening' ? t('inspector.timings.moveOpening') : t('inspector.timings.moveClosing')}
@@ -264,22 +243,22 @@ function SituationTimings({
         format={seconds}
         onChange={(move) => set(timing.holdS, move)}
         wide={false}
-        tip={phase === 'opening' ? t('inspector.timings.moveTipOpening') : t('inspector.timings.moveTipClosing')}
       />
-      <p className={HINT}>{t('inspector.timings.shotDuration', { duration: seconds(durationS) })}</p>
-    </InspectorGroup>
+    </>
   )
 }
 
 /**
  * « Cadrage » of the region view of a 'situation' shot: start (end) height, distance (« Auto » at the left of its
- * slider), tilt, heading free or north up with its bearing, « Capturer la vue actuelle »; the headroom in « Plus de
- * réglages ». Every field left at its default keeps the automatic framing.
+ * slider), tilt, heading free or north up with its bearing, headroom, « Capturer la vue actuelle », in a folded row that
+ * says the distance. The height is offered while the distance is automatic: a chosen distance replaces it. Every field
+ * left at its default keeps the automatic framing.
  */
 function SituationFramingFields({ phase, shot, onChange }: { phase: 'opening' | 'closing'; shot: FilmShot; onChange(patch: Partial<FilmShot>): void }) {
   const t = useT()
   const id = useId()
   const heading = shot.heading ?? 'libre'
+  const distanceText = (km: number | undefined) => (km === undefined ? t('inspector.framing.auto') : `${formatNumber(km)} km`)
   const capture = () => {
     const framing = captureFraming(shot.highlight === true)
     if (!framing) return void showToast({ kind: 'error', text: t('inspector.framing.unavailable') })
@@ -287,35 +266,31 @@ function SituationFramingFields({ phase, shot, onChange }: { phase: 'opening' | 
     showToast({ kind: 'success', text: t('inspector.framing.captured') })
   }
   return (
-    <InspectorGroup title={t('inspector.framing.title')}>
-      <div className={FIELD}>
-        <label className="type-label" htmlFor={`${id}-height`}>
-          {phase === 'opening' ? t('inspector.framing.startHeight') : t('inspector.framing.endHeight')}
-        </label>
-        <Select
-          id={`${id}-height`}
-          value={shot.startHeight ?? 'region'}
-          disabled={shot.distanceKm !== undefined}
-          options={START_HEIGHTS.map((height) => ({ value: height, label: START_HEIGHT_LABELS[height] }))}
-          onChange={(startHeight) => onChange({ startHeight })}
-        />
-        {shot.distanceKm !== undefined && <p className={HINT}>{t('inspector.framing.heightByDistance')}</p>}
-      </div>
+    <SettingRow label={t('inspector.framing.title')} value={distanceText(shot.distanceKm)}>
       <RangeField
         label={t('inspector.framing.distance')}
         min={0}
         max={DISTANCE_SLIDER_STEPS}
         step={1}
         value={positionOfDistance(shot.distanceKm)}
-        format={(position) => {
-          const km = distanceAtPosition(position)
-          return km === undefined ? t('inspector.framing.auto') : `${formatNumber(km)} km`
-        }}
+        format={(position) => distanceText(distanceAtPosition(position))}
         onChange={(position) => onChange({ distanceKm: distanceAtPosition(position) })}
-        tip={t('inspector.framing.distanceTip')}
       />
+      {shot.distanceKm === undefined && (
+        <div className={FIELD}>
+          <label className="type-label" htmlFor={`${id}-height`}>
+            {phase === 'opening' ? t('inspector.framing.startHeight') : t('inspector.framing.endHeight')}
+          </label>
+          <Select
+            id={`${id}-height`}
+            value={shot.startHeight ?? 'region'}
+            options={START_HEIGHTS.map((height) => ({ value: height, label: START_HEIGHT_LABELS[height] }))}
+            onChange={(startHeight) => onChange({ startHeight })}
+          />
+        </div>
+      )}
       <RangeField
-        label={t('inspector.framing.tilt')}
+        label={t('inspector.hold.tilt')}
         {...SITUATION_TILT_RANGE}
         value={shot.tiltDeg ?? SITUATION_TILT_DEFAULT_DEG}
         format={formatDegrees}
@@ -349,29 +324,27 @@ function SituationFramingFields({ phase, shot, onChange }: { phase: 'opening' | 
           tip={t('inspector.framing.bearingTip')}
         />
       )}
-      <SettingRow label={t('inspector.framing.headroom')} value={t('inspector.framing.headroomValue', { value: formatNumber(shot.headroomPct ?? 0) })}>
-        <RangeField
-          label={t('inspector.framing.headroom')}
-          {...SITUATION_HEADROOM_RANGE}
-          value={shot.headroomPct ?? 0}
-          format={(pct) => t('inspector.framing.headroomValue', { value: formatNumber(pct) })}
-          onChange={(pct) => onChange({ headroomPct: pct === 0 ? undefined : pct })}
-          wide={false}
-          tip={t('inspector.framing.headroomTip')}
-        />
-      </SettingRow>
+      <RangeField
+        label={t('inspector.framing.headroom')}
+        {...SITUATION_HEADROOM_RANGE}
+        value={shot.headroomPct ?? 0}
+        format={(pct) => t('inspector.framing.headroomValue', { value: formatNumber(pct) })}
+        onChange={(pct) => onChange({ headroomPct: pct === 0 ? undefined : pct })}
+        wide={false}
+        tip={t('inspector.framing.headroomTip')}
+      />
       <Tip text={t('inspector.framing.captureTip')}>
         <Button onClick={capture}>
           <Icon name="crosshair" size={16} />
           {t('inspector.framing.capture')}
         </Button>
       </Tip>
-    </InspectorGroup>
+    </SettingRow>
   )
 }
 
 /**
- * « Lieu »: the place highlighted, among the areas that contain the track (smallest first, osm/region.ts), or the
+ * « Région »: the place highlighted, among the areas that contain the track (smallest first, osm/region.ts), or the
  * automatic administrative region. A place saved but not offered (still loading, or no longer containing the track)
  * stays selected; the highlight then falls back to the automatic one.
  */
@@ -610,85 +583,86 @@ export function FilmInspector() {
     // shot (overlay.title / overlay.end) and the camera shot (film.opening / film.closing)
     const shot = film[phase]
     const card = phase === 'opening' ? TITLE_CARD_ID : END_CARD_ID
-    // the film ends on the profile: the place of the card on the timeline does not count
-    const onProfile = phase === 'closing' && clock.profileEnding !== null
     title = phase === 'opening' ? t('timeline.shot.opening') : t('timeline.shot.closing')
     const bilanHint = sequence?.bilan ? <p className={HINT}>{t('track.bilan.fixed')}</p> : null
     // each part is removed in its own group: the card by its button, the shot by « Aucune » in its style
     removable = false
-    body = (
-      <>
-        <InspectorGroup title={card === END_CARD_ID ? t('film.snap.filmEnd') : CARD_LABELS[card]}>
-          {cardShown(overlay, card) ? (
-            <>
-              {card === END_CARD_ID && <EndingChoice />}
-              {!onProfile &&
-                (() => {
-                  // start and length typed like those of a text (the block can still be dragged)
-                  const window = cardWindow(overlay, card, clock)
-                  return timing(window.startS, window.endS - window.startS, (patch) =>
-                    useAppStore.getState().setSetting('overlay', withCardTimes(useAppStore.getState().settings.overlay, card, clock, patch)),
-                  )
-                })()}
-              <CardFields card={card} />
-              {!onProfile && <p className={HINT}>{card === TITLE_CARD_ID ? t('inspector.card.hintRight') : t('inspector.card.hintLeft')}</p>}
-              {card === TITLE_CARD_ID && sequence && <p className={HINT}>{t('overlay.card.replacesFirstStage')}</p>}
-              <Button onClick={() => disableCard(card)}>{t('inspector.card.remove', { label: cardLabel(card, clock) })}</Button>
-            </>
-          ) : (
-            <p className={HINT}>{t('inspector.shot.cardOff', { label: CARD_LABELS[card] })}</p>
-          )}
-        </InspectorGroup>
-        <InspectorGroup title={t('inspector.shot.camera')}>
-          {bilanHint}
-          <div className={FIELD}>
-            <label className="type-label" htmlFor={`${id}-style`}>
-              {t('inspector.shot.styleLabel')}
-            </label>
-            <Select
-              id={`${id}-style`}
-              value={shot.style}
-              aria-describedby={`${id}-style-hint`}
-              options={SHOT_STYLES.map((style) => ({ value: style, label: SHOT_STYLE_LABELS[style] }))}
-              onChange={(style) => change((f) => updateShot(f, phase, { style }), false)}
-            />
-            <p id={`${id}-style-hint`} className={HINT}>
-              {SHOT_HINTS[shot.style]}
-            </p>
-          </div>
-          {shot.style !== 'situation' &&
-            range(
-              'duration',
-              t('inspector.shot.duration'),
-              shot.durationS,
-              SHOT_DURATION_RANGE,
-              seconds,
-              (durationS) => change((f) => updateShot(f, phase, { durationS }), false),
-              shot.style === 'aucune',
+    const window = cardWindow(overlay, card, clock)
+    const cardGroup = (
+      <InspectorGroup title={card === END_CARD_ID ? t('film.snap.filmEnd') : CARD_LABELS[card]}>
+        {cardShown(overlay, card) ? (
+          <>
+            {card === END_CARD_ID && <EndingChoice />}
+            {/* a card each: what one of them keeps while it is open does not pass to the other */}
+            <CardFields key={card} card={card}>
+              {/* start and length typed like those of a text (the block can still be dragged) */}
+              {!(card === END_CARD_ID && clock.profileEnding) &&
+                timing(window.startS, window.endS - window.startS, (patch) =>
+                  useAppStore.getState().setSetting('overlay', withCardTimes(useAppStore.getState().settings.overlay, card, clock, patch)),
+                )}
+            </CardFields>
+            {card === TITLE_CARD_ID && sequence && <p className={HINT}>{t('overlay.card.replacesFirstStage')}</p>}
+            <Button onClick={() => disableCard(card)}>{t('inspector.card.remove')}</Button>
+          </>
+        ) : (
+          <p className={HINT}>{t('inspector.shot.cardOff')}</p>
+        )}
+      </InspectorGroup>
+    )
+    const sunLabels: Record<ShotSun, string> = {
+      jour: t('inspector.shot.sun.day'),
+      survol: t('inspector.shot.sun.flyover'),
+      accelere: t('inspector.shot.sun.accelerated', { hours: shotSunHoursOf(shot) }),
+    }
+    const shotGroup = (
+      <InspectorGroup title={t('inspector.shot.camera')}>
+        {bilanHint}
+        <div className={FIELD}>
+          <label className="type-label" htmlFor={`${id}-style`}>
+            {t('inspector.shot.styleLabel')}
+          </label>
+          <Select
+            id={`${id}-style`}
+            value={shot.style}
+            aria-describedby={`${id}-style-hint`}
+            options={SHOT_STYLES.map((style) => ({ value: style, label: SHOT_STYLE_LABELS[style] }))}
+            onChange={(style) => change((f) => updateShot(f, phase, { style }), false)}
+          />
+          <p id={`${id}-style-hint`} className={HINT}>
+            {SHOT_HINTS[shot.style]}
+          </p>
+        </div>
+        {shot.style !== 'aucune' && (
+          <>
+            {shot.style === 'situation' ? (
+              <SituationTimings
+                phase={phase}
+                durationS={shot.durationS}
+                holdS={shot.holdS}
+                onChange={(patch) => change((f) => updateShot(f, phase, patch), false)}
+              />
+            ) : (
+              range('duration', t('inspector.shot.duration'), shot.durationS, SHOT_DURATION_RANGE, seconds, (durationS) =>
+                change((f) => updateShot(f, phase, { durationS }), false),
+              )
             )}
-          <div className={FIELD}>
-            <label className="type-label" htmlFor={`${id}-transition`}>
-              {t('inspector.shot.transition')}
-            </label>
-            <Select
-              id={`${id}-transition`}
-              value={shot.transition ?? 'enchaine'}
-              disabled={shot.style === 'aucune'}
-              aria-describedby={`${id}-transition-hint`}
-              options={SHOT_TRANSITIONS.map((transition) => ({ value: transition, label: SHOT_TRANSITION_LABELS[transition] }))}
-              onChange={(transition) => change((f) => updateShot(f, phase, { transition }), false)}
-            />
-            <p id={`${id}-transition-hint`} className={HINT}>
-              {TRANSITION_HINTS[shot.transition ?? 'enchaine']}
-            </p>
-          </div>
-          {shotDipColor(shot) &&
-            range('dip', t('inspector.shot.dipDuration'), shot.dipS ?? DIP_DEFAULT_S, DIP_DURATION_RANGE, seconds, (dipS) =>
-              change((f) => updateShot(f, phase, { dipS }), false),
-            )}
-          {shot.style === 'situation' && (
-            <>
-              <InspectorGroup title={t('inspector.place.label')}>
+            <div className={FIELD}>
+              <label className="type-label" htmlFor={`${id}-transition`}>
+                {t('inspector.shot.transition')}
+              </label>
+              <Select
+                id={`${id}-transition`}
+                value={shot.transition ?? 'enchaine'}
+                options={SHOT_TRANSITIONS.map((transition) => ({ value: transition, label: SHOT_TRANSITION_LABELS[transition] }))}
+                onChange={(transition) => change((f) => updateShot(f, phase, { transition }), false)}
+              />
+            </div>
+            {shotDipColor(shot) &&
+              range('dip', t('inspector.shot.dipDuration'), shot.dipS ?? DIP_DEFAULT_S, DIP_DURATION_RANGE, seconds, (dipS) =>
+                change((f) => updateShot(f, phase, { dipS }), false),
+              )}
+            {shot.style === 'situation' && (
+              <>
                 <Switch
                   checked={shot.highlight === true}
                   aria-describedby={`${id}-highlight-hint`}
@@ -700,50 +674,39 @@ export function FilmInspector() {
                 {shot.highlight === true && (
                   <PlaceSelect value={shot.regionId ?? null} onChange={(regionId) => change((f) => setFilmPlace(f, regionId), false)} />
                 )}
-              </InspectorGroup>
-              <SituationTimings
-                phase={phase}
-                durationS={shot.durationS}
-                holdS={shot.holdS}
-                onChange={(patch) => change((f) => updateShot(f, phase, patch), false)}
-              />
-              <SituationFramingFields phase={phase} shot={shot} onChange={(patch) => change((f) => updateShot(f, phase, patch), false)} />
-            </>
-          )}
-          {shot.style !== 'aucune' && (
-            <InspectorGroup title={t('inspector.shot.sun')}>
-              <Select
-                aria-label={t('inspector.shot.sunOfShot')}
-                aria-describedby={`${id}-sun-hint`}
-                value={shotSunOf(shot)}
-                options={[
-                  { value: 'jour', label: t('inspector.shot.sun.day') },
-                  { value: 'survol', label: t('inspector.shot.sun.flyover') },
-                  { value: 'accelere', label: t('inspector.shot.sun.accelerated', { hours: shotSunHoursOf(shot) }) },
-                ]}
-                onChange={(sun) => change((f) => updateShot(f, phase, { sun, moveSun: undefined }), false)}
-              />
-              {shotSunOf(shot) === 'accelere' && (
-                <RangeField
-                  label={t('inspector.shot.sunHours')}
-                  {...SHOT_SUN_HOURS_RANGE}
-                  value={shotSunHoursOf(shot)}
-                  format={(hours) => `${hours} h`}
-                  onChange={(sunHours) => change((f) => updateShot(f, phase, { sunHours }), false)}
-                  wide={false}
-                  tip={t('inspector.shot.sunHoursTip')}
+                <SituationFramingFields phase={phase} shot={shot} onChange={(patch) => change((f) => updateShot(f, phase, patch), false)} />
+              </>
+            )}
+            {/* without the atmosphere there is no sun to set */}
+            {atmosphere && (
+              <SettingRow label={t('inspector.shot.sun')} value={sunLabels[shotSunOf(shot)]}>
+                <Select
+                  aria-label={t('inspector.shot.sun')}
+                  value={shotSunOf(shot)}
+                  options={SHOT_SUNS.map((sun) => ({ value: sun, label: sunLabels[sun] }))}
+                  onChange={(sun) => change((f) => updateShot(f, phase, { sun, moveSun: undefined }), false)}
                 />
-              )}
-              <p id={`${id}-sun-hint`} className={HINT}>
-                {SHOT_SUN_HINTS[shotSunOf(shot)](shotSunHoursOf(shot))[phase === 'opening' ? 0 : 1]}
-                {!atmosphere && t('inspector.shot.sunNeedsAtmosphere')}
-              </p>
-            </InspectorGroup>
-          )}
-          {shot.style !== 'aucune' && (
-            <Button onClick={() => change((f) => updateShot(f, phase, { style: 'aucune' }), false)}>{t('inspector.shot.remove')}</Button>
-          )}
-        </InspectorGroup>
+                {shotSunOf(shot) === 'accelere' && (
+                  <RangeField
+                    label={t('inspector.shot.sunHours')}
+                    {...SHOT_SUN_HOURS_RANGE}
+                    value={shotSunHoursOf(shot)}
+                    format={(hours) => `${hours} h`}
+                    onChange={(sunHours) => change((f) => updateShot(f, phase, { sunHours }), false)}
+                    wide={false}
+                    tip={t('inspector.shot.sunHoursTip')}
+                  />
+                )}
+              </SettingRow>
+            )}
+          </>
+        )}
+      </InspectorGroup>
+    )
+    body = (
+      <>
+        {cardGroup}
+        {shotGroup}
       </>
     )
   } else {

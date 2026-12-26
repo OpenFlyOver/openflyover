@@ -835,16 +835,16 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
         <tbody>
           <tr><td>Style</td><td>« Depuis la région » part de très haut et plonge vers la trace. « Balayage » fait tourner la vue d’ensemble avant de descendre. « Aucune » retire le plan.</td></tr>
-          <tr><td>« Transition »</td><td>« Enchaîné », « Coupe », « Fondu au noir » ou « Fondu au blanc ».</td></tr>
-          <tr><td>« Hauteur de départ »</td><td>« Région » ou « Pays ».</td></tr>
+          <tr><td>« Transition »</td><td>« Enchaîné », « Coupe », « Fondu au noir » ou « Fondu au blanc ». Sauf avec « Enchaîné », le plan reste fixe.</td></tr>
+          <tr><td>« Hauteur de départ »</td><td>« Région » ou « Pays », tant que « Distance » est sur « Auto ».</td></tr>
           <tr><td>« Mettre en avant la région »</td><td>Cadre la région administrative de la sortie : extérieur assombri, frontière brillante, nom au milieu, point qui pulse sur la sortie.</td></tr>
           <tr><td>« Région »</td><td>Une autre zone qui contient la trace : parc national, aire protégée, parc naturel régional, île, massif, autre niveau administratif. « Automatique » par défaut.</td></tr>
-          <tr><td>« Durées »</td><td>« Maintien » tient la vue immobile, puis « Plongée » (« Remontée » à la clôture) est le mouvement.</td></tr>
+          <tr><td>« Maintien », « Plongée »</td><td>« Maintien » tient la vue immobile, puis « Plongée » (« Remontée » à la clôture) est le mouvement.</td></tr>
           <tr><td>« Distance »</td><td>De « Auto » à 12 000 km. Dès 500 km, la Terre apparaît ronde.</td></tr>
-          <tr><td>« Écart à la verticale », « Marge »</td><td>L’angle de la vue et l’espace au-dessus du lieu.</td></tr>
+          <tr><td>« Inclinaison », « Marge haute »</td><td>L’angle de la vue et l’espace au-dessus du lieu.</td></tr>
           <tr><td>« Cap »</td><td>« Libre » (le côté du vol) ou « Boussole » (le nord en haut, tourné selon « Orientation »).</td></tr>
           <tr><td>« Capturer la vue actuelle »</td><td>Reprend l’inclinaison, la distance et le cap de la vue 3D.</td></tr>
-          <tr><td>« Soleil »</td><td>« Plein jour », « Heure du survol » ou « Accéléré ». « Heures de soleil » : de 1 à 12 h, 4 par défaut.</td></tr>
+          <tr><td>« Soleil »</td><td>« Plein jour », « Heure du survol » ou « Accéléré ». « Heures de soleil » : de 1 à 12 h, 4 par défaut. Affiché avec l’atmosphère seulement.</td></tr>
         </tbody>
       </table>
     </div>
@@ -852,6 +852,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>Le panneau « Ouverture » réunit le titre d’ouverture et le plan de caméra.</li>
     <li>Le panneau « Clôture » réunit la fin du film et le plan de clôture. « Fin du film » choisit entre « Carte » et « Profil » : <a href="#overlay-card-options">voir le détail</a>.</li>
+    <li>« Hauteur », « Distance », « Inclinaison », « Cap », « Marge haute » et la capture sont dans la ligne « Cadrage ».</li>
     <li>« Modifier », dans « Survol » › « Durée et rythme », ouvre le même panneau.</li>
   </ul>
   <h3 class="sub">Ajouter des effets d’objectif</h3>
@@ -1379,12 +1380,12 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <table class="wide">
         <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
         <tbody>
-          <tr><td>Texte, date, météo, crédits</td><td>Ce que la carte écrit. Sa position, sa taille et ses couleurs se règlent au même endroit.</td></tr>
+          <tr><td>« Titre », « Sous-titre »</td><td>Les textes de la carte. Sans titre écrit, le nom de la trace.</td></tr>
+          <tr><td>« Informations »</td><td>Date, distance, D+, D−, altitudes maximale et minimale, durée, vitesses maximale et moyenne, allure. « Météo », sur la carte de clôture, dès que la météo est chargée. Ce que la trace n’enregistre pas n’est pas proposé.</td></tr>
+          <tr><td>« Éléments »</td><td>Le titre, le profil d’altitude et la mini-carte de toute la sortie.</td></tr>
           <tr><td>« Début (s) », « Durée (s) »</td><td>Placent la carte comme un texte. Vous pouvez aussi glisser le bloc ou ses bords.</td></tr>
-          <tr><td>« Chiffres »</td><td>Distance, D+, D−, altitudes maximale et minimale, durée, vitesses maximale et moyenne, date.</td></tr>
-          <tr><td>« Ligne libre »</td><td>Une ligne de votre texte, sous le titre.</td></tr>
-          <tr><td>« Profil d’altitude », « Mini-carte de la trace »</td><td>Le profil et le plan de toute la sortie, sur la carte.</td></tr>
-          <tr><td>« Logo ou image »</td><td>Une image au-dessus du titre.</td></tr>
+          <tr><td>« Générique »</td><td>Sur la carte de clôture : une ligne par nom, qui défile sous la carte.</td></tr>
+          <tr><td>« Apparence »</td><td>Position, taille, image au-dessus du titre, couleurs et polices. Les cartes d’étape et de jour ont la même ligne.</td></tr>
         </tbody>
       </table>
     </div>

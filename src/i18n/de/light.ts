@@ -65,7 +65,6 @@ const messages: Messages['light'] = {
   'days.title': 'Titel',
   'days.titlePlaceholder': 'Tag {n}',
   'days.titleHint': 'Variablen: {n} (Tagesnummer), {count} (Anzahl der Tage), {date}.',
-  'days.duration': 'Dauer der Tageskarte',
   'days.view': 'Hohe Ansicht in der Nacht',
   'days.viewHint': 'In der Nacht vor jedem Tag steigt die Kamera auf, um den kommenden Tag zu zeigen, und sinkt im Morgengrauen wieder ab.',
   'days.viewNeedsNights': 'Ohne Wirkung, solange „Nächte zeigen“ aus ist: es gibt keine Nacht, in der die Kamera aufsteigen kann.',

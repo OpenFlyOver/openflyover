@@ -835,16 +835,16 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
         <tbody>
           <tr><td>Style</td><td>"Depuis la région" starts very high and dives to the track. "Balayage" turns the overview before coming down. "Aucune" removes the shot.</td></tr>
-          <tr><td>"Transition"</td><td>"Enchaîné" (continuous), "Coupe", "Fondu au noir" or "Fondu au blanc".</td></tr>
-          <tr><td>"Hauteur de départ"</td><td>"Région" or "Pays" (country).</td></tr>
+          <tr><td>"Transition"</td><td>"Enchaîné" (continuous), "Coupe", "Fondu au noir" or "Fondu au blanc". Except with "Enchaîné", the shot stays still.</td></tr>
+          <tr><td>"Hauteur de départ"</td><td>"Région" or "Pays" (country), while "Distance" is on "Auto".</td></tr>
           <tr><td>"Mettre en avant la région"</td><td>Frames the administrative region of the outing: outside darkened, border glowing, name in the middle, a dot pulsing on the outing.</td></tr>
           <tr><td>"Région"</td><td>Another area that holds the track: national park, protected area, regional park, island, massif, another administrative level. "Automatique" by default.</td></tr>
-          <tr><td>"Durées"</td><td>"Maintien" holds the view still, then "Plongée" ("Remontée" at the closing) is the move.</td></tr>
+          <tr><td>"Maintien", "Plongée"</td><td>"Maintien" holds the view still, then "Plongée" ("Remontée" at the closing) is the move.</td></tr>
           <tr><td>"Distance"</td><td>From "Auto" to 12,000 km. From 500 km on, the Earth looks round.</td></tr>
-          <tr><td>"Écart à la verticale", "Marge"</td><td>The angle of the view and the room above the place.</td></tr>
+          <tr><td>"Inclinaison" (tilt), "Marge haute" (headroom)</td><td>The angle of the view and the room above the place.</td></tr>
           <tr><td>"Cap" (heading)</td><td>"Libre" (the side of the flight) or "Boussole" (north up, turned by "Orientation").</td></tr>
           <tr><td>"Capturer la vue actuelle"</td><td>Takes the tilt, the distance and the heading of the 3D view.</td></tr>
-          <tr><td>"Soleil" (sun)</td><td>"Plein jour" (full daylight), "Heure du survol" (time of the flyover) or "Accéléré" (time-lapse). "Heures de soleil": 1 to 12 h, 4 by default.</td></tr>
+          <tr><td>"Soleil" (sun)</td><td>"Plein jour" (full daylight), "Heure du survol" (time of the flyover) or "Accéléré" (time-lapse). "Heures de soleil": 1 to 12 h, 4 by default. Shown with the atmosphere only.</td></tr>
         </tbody>
       </table>
     </div>
@@ -852,6 +852,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>The "Ouverture" panel holds the opening title and the camera shot.</li>
     <li>The "Clôture" panel holds the end of the film and the closing shot. "Fin du film" chooses between "Carte" (card) and "Profil" (profile): <a href="#overlay-card-options">see the details</a>.</li>
+    <li>"Hauteur", "Distance", "Inclinaison", "Cap", "Marge haute" and the capture are in the "Cadrage" (framing) row.</li>
     <li>"Modifier", in "Survol" › "Durée et rythme", opens the same panel.</li>
   </ul>
   <h3 class="sub">Add lens effects</h3>
@@ -1379,12 +1380,12 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <table class="wide">
         <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
         <tbody>
-          <tr><td>Text, date, weather, credits</td><td>What the card writes. Its position, its size and its colours are set in the same place.</td></tr>
+          <tr><td>"Titre", "Sous-titre"</td><td>The texts of the card. Without a title of yours, the name of the track.</td></tr>
+          <tr><td>"Informations"</td><td>Date, distance, ascent, descent, highest and lowest elevations, duration, top and average speeds, pace. "Météo" (weather), on the closing card, once the weather is loaded. What the track does not record is not offered.</td></tr>
+          <tr><td>"Éléments"</td><td>The title, the elevation profile and the mini-map of the whole outing.</td></tr>
           <tr><td>"Début (s)", "Durée (s)"</td><td>Place the card like a text. You can also drag the block or its edges.</td></tr>
-          <tr><td>"Chiffres" (figures)</td><td>Distance, ascent, descent, highest and lowest elevations, duration, top and average speeds, date.</td></tr>
-          <tr><td>"Ligne libre"</td><td>A line of your own text, under the title.</td></tr>
-          <tr><td>"Profil d'altitude", "Mini-carte de la trace"</td><td>The profile and the map of the whole outing, on the card.</td></tr>
-          <tr><td>"Logo ou image"</td><td>A picture above the title.</td></tr>
+          <tr><td>"Générique" (credits)</td><td>On the closing card: one line per name, rolling under the card.</td></tr>
+          <tr><td>"Apparence" (appearance)</td><td>Position, size, picture above the title, colours and fonts. The stage and day cards have the same row.</td></tr>
         </tbody>
       </table>
     </div>

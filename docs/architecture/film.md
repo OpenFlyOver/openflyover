@@ -173,18 +173,18 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   of the frame (`groundReach`, flat ground, the film's vertical field of view, 50° by default) stays within 400 km of the track's box
   (`REGION_REACH_M`; the terrain area of a film with a region view reaches 500 km, `REGION_AREA_MARGIN_M`), never
   closer than the overview. A single move (geometric distance, smootherstep), which passes the overview distance on the way
-  without stopping there: no jerk, never backing up. **Hold and push-in** (« Durées » in the inspector: « Maintien »,
+  without stopping there: no jerk, never backing up. **Hold and push-in** (in the inspector: « Maintien »,
   then « Plongée » at the opening, « Remontée » then « Maintien » at the closing): `holdS` of the shot's `durationS`
   is spent still on the region view (`situationTiming`: hold + move = duration, so the clock and the timeline keep
   reading `durationS`; a move made longer than 30 s in all shortens the hold), the smootherstep move takes the rest
   (`shotBlend(…, holdS)`). Without a hold (every film saved before), the move takes the whole shot: exactly the
-  curve of before. **Framing** (« Cadrage », `regionView(…, { framing })`, pure): « Écart à la verticale » `tiltDeg` from the
+  curve of before. **Framing** (« Cadrage », `regionView(…, { framing })`, pure): « Inclinaison » `tiltDeg` from the
   vertical (default 25°, `SITUATION_TILT_DEFAULT_DEG`, = `REGION_PITCH_DEG` 65° above the horizon); « Distance »
   `distanceKm` used as is instead of the automatic distance (« Auto » at the left of the slider; no « Pays » or
-  portrait factor, « Hauteur » greyed out), still within the reach of the terrain for that tilt and never nearer
+  portrait factor, « Hauteur » hidden), still within the reach of the terrain for that tilt and never nearer
   than the overview; « Cap » « Libre » (the overview's side, as before) or « Boussole » (looking toward
-  `bearingDeg`, « Orientation », 0° = north up: camera on the opposite side of the target); « Marge » (`headroomPct`,
-  a row): view and target moved up along the frame's vertical by 2 · h · distance · tan(25°), so the
+  `bearingDeg`, « Orientation », 0° = north up: camera on the opposite side of the target); « Marge haute »
+  (`headroomPct`): view and target moved up along the frame's vertical by 2 · h · distance · tan(25°), so the
   target sits h of the frame height below the middle. « Capturer la vue actuelle »: `FlyoverRig` registers
   (`registerFramingCapture`, `src/osm/region.ts`, so the UI does not import three.js) a reader of its camera around
   `situationTarget` (region centre when the shot highlights and it is loaded, else the track's), and
@@ -857,7 +857,7 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   cards.
   Logo as a PNG data URL of at most 512 px (self-contained projects). Validation: `isValidOverlay` (`SETTING_CHECKS`).
 - **What the cards show** (`CardExtras` on `overlay.title` and `overlay.end`, every key optional and absent in older
-  projects, so no upgrade: the cards are the same): `hideTitle` (« Afficher le titre » off: no title and no rule under
+  projects, so no upgrade: the cards are the same): `hideTitle` (« Titre » off in « Éléments »: no title and no rule under
   it, the typed text is kept), `figures` (ids of `CARD_FIGURES`, drawn in that order; absent =
   `cardFigures`: none on the opening card, `END_CARD_FIGURES`, the five it always showed, on the closing one), `line`
   (≤ `CARD_LINE_MAX` characters, a line of its own: after the date and subtitle line on the opening card, before the
@@ -870,6 +870,12 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   (`cardHasGraphics`), and an opening card with figures or a line, is drawn as a card even in a style that places it in
   its structure, like a closing card with credits; the « Journal de bord » sheet follows the closing card's `figures`
   and `line`.
+- **The settings of a card** (`src/ui/CardFields.tsx`): title and « Sous-titre » (`subtitle` on the opening card, `line` on
+  the closing one), « Informations » (chips: one « Date », which is `showDate` on the opening card and the `date` figure on
+  the closing one, the figures the track records, « Météo » = `showWeather` once the weather is loaded), « Éléments » (chips:
+  title, profile, mini-map), start and length, then two folded rows: « Générique » (closing card) and « Apparence »
+  (`AppearanceRow`: position, size, picture, colours and fonts; the stage and day cards have it too). `line` of an opening
+  card shows (« Ligne libre ») only in a project that already uses it: the subtitle says the same.
 - **Colors and fonts** (`settings.overlay.overrides`, optional, absent by default: old projects and default
   look unchanged): accent, text, panel background (color, opacity) as `#rrggbb`, font for titles and figures
   from a short list (`OVERLAY_FONT_IDS`: bundled Fraunces, IBM Plex Sans and Sans Condensed, Barlow Semi Condensed, Georgia, system

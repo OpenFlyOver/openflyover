@@ -605,16 +605,16 @@ const profileEndings = new WeakMap<OverlaySettings, OverlaySettings>()
 /**
  * `overlay` as a film that ends on the profile draws it: the title, the line and the figures of the closing card, above
  * the profile or where the style has a place for them (the sheet of « Journal de bord »); what else the card holds (place,
- * size, pictures, credits) belongs to the ending 'carte'. The same object for the same settings (the layout is kept by it).
+ * size, pictures, credits, no title) belongs to the ending 'carte'. The same object for the same settings (the layout is kept by it).
  */
 export function withProfileEnding(overlay: OverlaySettings): OverlaySettings {
   let drawn = profileEndings.get(overlay)
   if (!drawn) {
-    const { enabled, ending, title, hideTitle, line, figures, overrides, start } = overlay.end
+    const { enabled, ending, title, line, figures, overrides, start } = overlay.end
     const anchor = (overlay.enabled && STYLE_LAYOUTS[overlay.style]?.slots.end[0]) || 'bottom-center'
     // on the dimmed relief a shadow is enough to read a style without panels: a glass plate would hide the place, unless it is asked for
     const colors = { textBacking: overlay.overrides?.textBacking ?? 'shadow', ...overrides } as const
-    drawn = { ...overlay, end: { enabled, ending, title, hideTitle, line, figures, overrides: colors, start, anchor, size: 1, showWeather: false } }
+    drawn = { ...overlay, end: { enabled, ending, title, line, figures, overrides: colors, start, anchor, size: 1, showWeather: false } }
     profileEndings.set(overlay, drawn)
   }
   return drawn
