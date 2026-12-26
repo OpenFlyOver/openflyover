@@ -43,6 +43,16 @@ describe('poster settings', () => {
     expect(isValidPoster({ ...DEFAULT_POSTER, type: 'image/webp' as PosterSettings['type'] })).toBe(false)
   })
 
+  it('opens a poster saved before « Journée entière » without it, and keeps it once ticked', () => {
+    const older: Partial<PosterSettings> = { ...DEFAULT_POSTER, title: 'Tour' }
+    delete older.fullDay
+    const { settings, invalid } = sanitizeSettings({ poster: older })
+    expect(invalid).toEqual([])
+    expect(settings.poster).toEqual({ ...older, fullDay: false })
+    const ticked = { ...DEFAULT_POSTER, fullDay: true }
+    expect(sanitizeSettings(JSON.parse(JSON.stringify({ poster: ticked }))).settings.poster).toEqual(ticked)
+  })
+
   it('prints at 300 dpi, the long side at most 4960 px', () => {
     expect(posterSize('a4-portrait')).toEqual({ width: 2480, height: 3508 })
     expect(posterSize('a3-landscape')).toEqual({ width: 4960, height: 3508 })

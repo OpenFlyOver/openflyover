@@ -126,6 +126,8 @@ export interface PosterSettings {
   flat: boolean
   /** the 3D view (not the flat map): the overview of every track, or the camera as it is now */
   view: PosterView
+  /** « Journée entière »: the 3D view lit from dawn on the left to evening on the right */
+  fullDay: boolean
   /** PNG (lossless) or JPEG (smaller), for the poster and the still image */
   type: PosterType
 }
@@ -139,6 +141,7 @@ export const DEFAULT_POSTER: PosterSettings = {
   weather: true,
   flat: false,
   view: 'overview',
+  fullDay: false,
   type: 'image/png',
 }
 

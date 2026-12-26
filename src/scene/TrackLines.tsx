@@ -14,7 +14,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Group, Vector3 } from 'three'
 import type { TerrainEngine } from '../core/types'
-import { exportRenderScale, registerDrapeFlush, drapesHeld } from '../export/store'
+import { exportRenderScale, registerDrapeFlush, drapesHeld, showsWholeTrack, useExportStore } from '../export/store'
 import { coverOpacity } from '../flyover/profileEnding'
 import { filmSequenceOf, orderedTracks } from '../flyover/sequence'
 import { useAppStore } from '../state/store'
@@ -89,6 +89,8 @@ export function TrackLines() {
 
   /** the cuts must be set again at the next frame: after a rebuild, a re-drape or a new race (the store's own changes call `refreshDrawOn` by themselves) */
   const drawOnStale = useRef(true)
+  /** the lines are drawn whole for a poster (`showsWholeTrack`) */
+  const whole = useRef(false)
   useEffect(() => {
     raceRef.current = race
     drawOnStale.current = true
@@ -106,9 +108,11 @@ export function TrackLines() {
     const flown = orderedTracks(current, settings.race)
     const sequence = filmSequenceOf(current, settings.race)
     // « Bilan »: the outings draw themselves one after the other whatever the setting, the finished ones dimmer, without a tail
-    const bilan = sequence?.bilan !== undefined
+    const bilan = sequence?.bilan !== undefined && !whole.current
     const distances =
-      settings.trackStyle.drawOn || bilan ? drawOnDistances(flown, playback.progress, settings.race.enabled ? raceRef.current : null, sequence) : null
+      (settings.trackStyle.drawOn && !whole.current) || bilan
+        ? drawOnDistances(flown, playback.progress, settings.race.enabled ? raceRef.current : null, sequence)
+        : null
     // « Traînée »: only with the draw-on
     const trailM = distances && settings.trackTail.enabled && !bilan ? settings.trackTail.lengthM : Infinity
     // « Comète »: only with the draw-on, like the trail
@@ -193,6 +197,11 @@ export function TrackLines() {
     }
     // a flight's width is the user's at the distance the camera looks at (the dashes' scale reference too)
     applyFlightDepth(setsRef.current.values(), viewDistance(camera, controls?.target ?? null))
+    const poster = showsWholeTrack(useExportStore.getState())
+    if (poster !== whole.current) {
+      whole.current = poster
+      drawOnStale.current = true
+    }
     // after a rebuild or a re-drape (the subscription covers the progress and settings, once per change)
     if (drawOnStale.current) refreshDrawOn()
     // dimmed with the relief behind the profile ending

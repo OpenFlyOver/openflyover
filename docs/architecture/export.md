@@ -462,6 +462,17 @@ The video export (encoders, render queue, quality) and the poster.
   the poster, encoded as PNG like a still image; render scale of labels and track = short side of the view
   / 1,080, like a film. The result follows the path of the other exports ("Vidéo" drawer always mounted: download,
   `saveUrl` on the desktop, toast); name "<projet> – affiche.png".
+- **« Journée entière »** (`poster.fullDay`, off by default, missing from an old project: `false`): one view lit from dawn (left) to
+  evening (right). `still.hours` holds the solar hours of the renders (`fullDayHours`, `src/export/dayMix.ts`: 5, from 0.6 h after sunrise to 0.6 h
+  before sunset; 7, 9 and 13 showed no difference). `renderStill` renders the view at each, `setExportSunHour` replacing the sun of the film (read by
+  `AtmosphereLayer`), and `DayMix` adds them up column by column with cubic B-spline shares: in 16 bits then dithered, since blending 8-bit canvases
+  leaves streaks in a clear sky. 6 bytes per pixel of the view, whatever the number of renders. The view is held after the first render
+  (`fixed.hold`): finer relief coming in would shift the next ones. Always under a clear sky (`showsFullDay`: no clouds, no weather veil): the clouds of
+  one hour would show through those of the next, over the track and its labels. « Vue d'ensemble » then stands north of the track, east on the left, 18° to 24° above the
+  horizon: the lowest that shows 80 % of the track, as near as the whole track fits (`posterDayView`, `src/export/dayView.ts`). `fullDayEv` (`src/scene/exposure.ts`) opens the exposure, more for a
+  low sun: towards the sun the relief shows its shaded side. Unavailable on the flat map, without the atmosphere and in a polar night (`posterDay`).
+  A4 in software rendering: 45 s instead of 16; A3: 78 s instead of 35, 11 % more memory at the peak.
+- **Whole track**: the lines are drawn whole for a poster whatever « Trace qui se dessine » (`showsWholeTrack`); « Image fixe » keeps the cut.
 - **Flat map** (`view.ts`): `still.drawView` replaces the 3D render (`runDrawnStill` in `ExportController`: neither
   scene nor camera touched, canceled through `AbortSignal`). Map drawn in 2D, simpler and safer than an
   orthographic camera (tile engine, aerial perspective and haze designed for a perspective camera):
@@ -472,7 +483,7 @@ The video export (encoders, render queue, quality) and the poster.
   none), then each track in its color on an edging in the style's page color, width of the 3D track
   (`trackStyle.width` for 1,080 px).
 - **Preview**: 2D thumbnail (≤ 260 × 220 CSS px) drawn by the same `drawPoster` under a transform, without 3D rendering:
-  the last view rendered for these tracks and this view (`previewKey` includes flat / overview / camera, kept scaled
+  the last view rendered for these tracks and this view (`previewKey` includes flat / overview / camera and the full day, kept scaled
   down to 480 px, `usePosterPreview`), else an approximate flat map at low zoom (`previewMap`, ≤ 360 px, debounced
   400 ms, shared fetcher of 4 requests, 64 tiles), else a sky with the outline of the first track (`miniMapOutline`);
   a hint says the preview is approximate.

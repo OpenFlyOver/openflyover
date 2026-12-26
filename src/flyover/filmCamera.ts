@@ -510,7 +510,7 @@ function viewFromSide(
 
 /**
  * Overview of the whole track (or of its stretch `range`: a day) for a frame of `aspect` (width / height), seen from
- * the side the `joined` flight view looks from.
+ * the side the `joined` flight view looks from, `pitchDeg` above the horizon, at `distance` times its usual one.
  */
 export function overviewView(
   path: TrackPath,
@@ -520,9 +520,11 @@ export function overviewView(
   aspect: number,
   joined: CameraView,
   range?: PathRange,
+  pitchDeg = OVERVIEW_PITCH_DEG,
+  distance = 1,
 ): CameraView {
   const { target, diagonal } = trackFraming(path, frame, sample, exaggeration, range)
-  return viewFromSide(target, sideOf(joined), OVERVIEW_PITCH_DEG, overviewDistanceM(diagonal, aspect), frame, sample, exaggeration)
+  return viewFromSide(target, sideOf(joined), pitchDeg, distance * overviewDistanceM(diagonal, aspect), frame, sample, exaggeration)
 }
 
 /**

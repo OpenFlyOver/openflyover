@@ -3,6 +3,7 @@ import { Vector3 } from 'three'
 import {
   autoExposureEv,
   DAYLIGHT_EXPOSURE,
+  fullDayEv,
   MARKER_LIGHT_FLOOR,
   markerLight,
   NEUTRAL_MARKER_LIGHT,
@@ -22,6 +23,14 @@ describe('sunElevation', () => {
     expect(sunElevation(new Vector3(0, 0, 1), up)).toBeCloseTo(Math.PI / 2, 9)
     expect(sunElevation(new Vector3(1, 0, 0), up)).toBeCloseTo(0, 9)
     expect(sunElevation(new Vector3(Math.cos(deg(30)), 0, -Math.sin(deg(30))), up)).toBeCloseTo(deg(-30), 9)
+  })
+})
+
+describe('fullDayEv', () => {
+  it('opens more for the low sun of the first and last hours than for noon, without a step', () => {
+    expect(fullDayEv(deg(60))).toBe(fullDayEv(deg(25)))
+    expect(fullDayEv(deg(5))).toBeGreaterThan(fullDayEv(deg(15)))
+    expect(fullDayEv(deg(-3))).toBe(fullDayEv(0))
   })
 })
 

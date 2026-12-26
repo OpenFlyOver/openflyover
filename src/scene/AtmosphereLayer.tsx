@@ -17,7 +17,7 @@ import { SMAAEffect, ToneMappingMode } from 'postprocessing'
 import type { AerialPerspectiveEffect, SkyLightProbe, SunDirectionalLight } from '@takram/three-atmosphere'
 import { AerialPerspective, Atmosphere, Sky, SkyLight, Stars, SunLight, type AtmosphereApi, type StarsImpl } from '@takram/three-atmosphere/r3f'
 import { deviceBudget } from '../core/deviceBudget'
-import { isExportBusy, useExportStore } from '../export/store'
+import { exportSunHour, isExportBusy, showsFullDay, useExportStore } from '../export/store'
 import type { Track } from '../core/types'
 import { samplePath, trackPathOf, type TrackPath } from '../flyover/path'
 import { backdropLight } from '../flyover/profileEnding'
@@ -50,7 +50,7 @@ import { CloudsLayer } from './CloudsLayer'
 import { DEFAULT_GROUND_HEIGHT_M } from './CameraRig'
 import { useGradingEffect } from './GradingComposer'
 import { useEffectPass, useLensEffects } from './useLensEffects'
-import { NEUTRAL_MARKER_LIGHT, markerLight, nightFactor, nightFillIntensity, sceneExposure, starsVisibility, sunElevation } from './exposure'
+import { fullDayEv, NEUTRAL_MARKER_LIGHT, markerLight, nightFactor, nightFillIntensity, sceneExposure, starsVisibility, sunElevation } from './exposure'
 import { setMarkerLight } from './markerSprite'
 import { backdrop } from './filmView'
 import { wakeScene } from './renderOnDemand'
@@ -161,8 +161,9 @@ export function AtmosphereLayer() {
   const cloudMode = useAppStore((s) => s.settings.clouds.mode)
   // « À la suite »: some stage's weather (a stage without any gets no clouds)
   const weatherLoaded = useWeatherStore((s) => weatherSeriesOf(s, track) !== null || Object.values(s.stages).some((w) => w.series))
+  const clearSky = useExportStore(showsFullDay)
   const seaSurface = useAppStore((s) => s.settings.clouds.mode === 'mer' && s.settings.clouds.seaRender === 'surface')
-  const cloudsOn = !seaSurface && (cloudMode === 'manuel' || cloudMode === 'mer' || (cloudMode === 'meteo' && weatherLoaded))
+  const cloudsOn = !seaSurface && !clearSky && (cloudMode === 'manuel' || cloudMode === 'mer' || (cloudMode === 'meteo' && weatherLoaded))
   const noise = useMemo(() => createCloudNoiseTexture(), [])
   useEffect(() => () => noise.dispose(), [noise])
   /** local vertical in ECEF, for the sun elevation */
@@ -227,7 +228,8 @@ export function AtmosphereLayer() {
       return from === undefined ? null : { before: sunAt(from - STAGE_EDGE), after: sunAt(from) }
     })
     const daylight = solarHourToDate(dayMs, frame.origin.lon, SHOT_DAYLIGHT_HOUR)
-    const date = shotSunDate(clock, timeS, sunDate, daylight)
+    const hour = exportSunHour()
+    const date = hour === null ? shotSunDate(clock, timeS, sunDate, daylight) : solarHourToDate(dayMs, frame.origin.lon, hour)
     atmosphere.updateByDate(date)
     dateRef.current = date
     const elevation = sunElevation(atmosphere.sunDirection, up)
@@ -235,7 +237,7 @@ export function AtmosphereLayer() {
     // weather under the marker at the sun date; the haze starts from the ground there
     let weather: SceneWeather = CLEAR_SCENE_WEATHER
     let hazeBaseY = 0
-    if (under && under.path.count > 0 && under.series && settings.weatherScene.enabled) {
+    if (under && under.path.count > 0 && under.series && settings.weatherScene.enabled && hour === null) {
       const { path } = under
       const marker = samplePath(path, Math.min(1, Math.max(0, under.progress)) * path.lengthM)
       // the « Météo » keys fade the weather towards a clear sky (0: none of it)
@@ -253,7 +255,12 @@ export function AtmosphereLayer() {
     // the profile ending dims the relief through the exposure, set anew at each frame: nothing adds up, and the line, whose
     // colours are divided by it, keeps its light
     gl.toneMappingExposure =
-      sceneExposure(elevation, paramAt(film, settings.exposureEv, 'exposure', playback.progress * lengthM) + weather.exposureCompensationEv) * backdrop.light
+      sceneExposure(
+        elevation,
+        paramAt(film, settings.exposureEv, 'exposure', playback.progress * lengthM) +
+          weather.exposureCompensationEv +
+          (hour === null ? 0 : fullDayEv(elevation)),
+      ) * backdrop.light
     nightRef.current = nightFactor(elevation)
     // the markers (unlit, placed after this) take a little of this frame's light
     setMarkerLight(markerLight(elevation, weather))
@@ -383,7 +390,7 @@ export function AtmosphereLayer() {
       </group>
       <GlobeSurface frame={frame} wanted={globe} />
       {nightLights && <VillageLights night={nightRef} />}
-      {seaSurface && <CloudSeaSurface sun={sun} sky={skyLightRef} nightFill={nightFillRef} marker={markerRef} />}
+      {seaSurface && !clearSky && <CloudSeaSurface sun={sun} sky={skyLightRef} nightFill={nightFillRef} marker={markerRef} />}
       <EffectComposer multisampling={0}>
         {cloudsOn && !aboveClouds && <CloudsLayer date={dateRef} marker={markerRef} nightFill={nightFillRef} noise={noise} />}
         <AerialPerspective ref={aerialRef} stbnTexture={noise} />
