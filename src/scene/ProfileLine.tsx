@@ -63,6 +63,7 @@ interface Line {
   casing: LineMaterial
   glow: LineMaterial
   glowLine: LineSegments2
+  casingLine: LineSegments2
   buffer: DrapeBuffer
   /** first point of each piece of the line */
   pieces: Uint32Array
@@ -169,6 +170,7 @@ function buildLine(
     casing,
     glow,
     glowLine: layers[0],
+    casingLine: layers[1],
     buffer,
     pieces,
     along: line.dist.map((d) => d / recorded.lengthM),
@@ -241,6 +243,8 @@ function applyLook(line: Line, style: TrackStyle, renderScale: number, exposure:
   solid.color.setScalar(1 / exposure)
   solid.opacity = opacity
   const edge = casingWidth(style, renderScale)
+  // the edging darkens the ground and cannot fade in: it takes over from the one of the line on the relief when that line is hidden
+  line.casingLine.visible = opacity === 1
   casing.linewidth = edge.widthPx
   casing.uniforms.casingInner.value = edge.inner
   casing.uniforms.casingWhite.value = 1 / exposure
