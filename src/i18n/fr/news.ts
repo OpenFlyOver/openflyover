@@ -3,6 +3,8 @@ export default {
   badge: 'Nouveau',
   hint: 'Ce qui a changé dans OpenFlyover, version après version.',
   version: 'Version {version}',
+  'v18.opening.title': 'Deux nouveaux débuts',
+  'v18.opening.text': 'Début du film : « Horizon » lève le titre derrière les montagnes, « Relief » part du plan IGN.',
   'v18.ending.title': 'Finir sur le profil',
   'v18.ending.text': 'Dans Clôture, « Profil » transforme la trace en profil d’altitude, sous le nom et les chiffres.',
   'v18.loop.title': 'Une boucle à partager',

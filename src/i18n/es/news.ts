@@ -5,6 +5,8 @@ const messages: Messages['news'] = {
   badge: 'Nuevo',
   hint: 'Lo que ha cambiado en OpenFlyover, versión tras versión.',
   version: 'Versión {version}',
+  'v18.opening.title': 'Dos nuevos inicios',
+  'v18.opening.text': 'Inicio de la película: en «Horizonte» el título surge tras las montañas, «Relieve» parte del mapa IGN.',
   'v18.ending.title': 'Terminar con el perfil',
   'v18.ending.text': 'En Cierre, «Perfil» convierte el track en el perfil de altitud, bajo el nombre y las cifras.',
   'v18.loop.title': 'Un bucle para compartir',

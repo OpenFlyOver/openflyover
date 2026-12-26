@@ -1428,6 +1428,8 @@ pub async fn video_available() -&gt; bool {
   <h4 class="mini" id="d-extract">Play area and extract</h4>
   <p><code>src/film/workArea.ts</code> defines the play area, « Zone de lecture ». It is not saved with the project.</p>
   <p><code>filmExtent</code> (<code>src/export/schedule.ts</code>) turns it into the interval to export, and <code>buildFrameTimes</code> keeps the frames inside it. <code>filmSoundtrack</code> (<code>src/export/soundtrack.ts</code>) mixes the sound from the start of the film, then cuts it. « Un film par trace » ignores the play area.</p>
+  <h4 class="mini" id="d-opening">The start of the film</h4>
+  <p>« Début du film » chooses the title card, « Horizon » (the title rises behind the mountains) or « Relief » (the IGN map becomes the relief). <code>src/flyover/openingStyle.ts</code> holds the moves. <code>src/scene/openingPlan.ts</code> finds the place of the title and prepares the map, once. <code>src/scene/OpeningScene.tsx</code> draws both. When one cannot be played (flat country, track outside France, map not loaded), the film starts on the card.</p>
   <h4 class="mini" id="d-ending">The end of the film</h4>
   <p>« Fin du film » chooses the closing card or « Profil », where the line of the track leaves the relief and becomes the elevation profile. <code>src/flyover/profileEnding.ts</code> says when it plays and where each point of the line goes. <code>src/scene/ProfileLine.tsx</code> draws the line, and the overlay draws the title, the figures and the area under the profile. A track without elevation, or a closing shot under 3 seconds, ends on the card.</p>
   <div class="callout tip"><b>Rule</b><p>Anchor to metres what belongs to a place, and to seconds what belongs to the film. Adding a stop shifts every later time.</p></div>
@@ -1442,6 +1444,7 @@ pub async fn video_available() -&gt; bool {
   <div class="howto"><b>How to modify</b>
     <ul>
       <li>For a new element, add its type and its check to <code>model.ts</code>, its effect to <code>clock.ts</code> and its edits to <code>timeline.ts</code>. Then draw it in <code>src/ui/timeline/</code>.</li>
+      <li>To change the timing of « Horizon » or « Relief », start from the constants at the top of <code>openingStyle.ts</code>, in seconds of a 7-second opening. <code>LOWEST_CREST_DEG</code>, in <code>openingPlan.ts</code>, says how low a skyline may be for « Horizon ».</li>
       <li>To change the ending « Profil », start from the constants at the top of <code>profileEnding.ts</code>: its length, and <code>PROFILE_BACKDROP</code>, the share of its light the relief keeps behind the profile.</li>
       <li>For a new keyframed setting, follow <a href="#recipe-key">Add a keyframed setting</a>.</li>
     </ul>

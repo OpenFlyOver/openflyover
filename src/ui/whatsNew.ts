@@ -24,6 +24,15 @@ export const WHATS_NEW: readonly NewsVersion[] = [
     version: '1.8',
     items: [
       {
+        icon: 'clapperboard',
+        get title() {
+          return t('news.v18.opening.title')
+        },
+        get text() {
+          return t('news.v18.opening.text')
+        },
+      },
+      {
         icon: 'spline',
         get title() {
           return t('news.v18.ending.title')

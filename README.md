@@ -42,7 +42,8 @@ terrain, imagery, weather and landmarks all come from services that need no key.
   the paths. Heart rate, cadence, power and temperature are used when the file has them. A long
   track can be split into stages, by day, by pause or by hand.
 - **Fly over the terrain.** Six camera styles, opening and closing shots, stops and speed sections on the timeline,
-  and keyframes on the camera and on most sliders. At the end, the track can become its own elevation profile.
+  and keyframes on the camera and on most sliders. At the start, the title can rise behind the mountains, or the IGN
+  map become the relief (in France). At the end, the track can become its own elevation profile.
 - **Set the light and the weather.** Sun at the real time of the outing, terrain shadows, a starry night with the
   lights of the villages, and the historical weather of the day (or the forecast) with clouds that follow it.
 - **Add landmarks and an overlay.** Summits, passes, huts and lakes from OpenStreetMap, plus titles, counters, a
