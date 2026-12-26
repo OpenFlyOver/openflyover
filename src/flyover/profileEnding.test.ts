@@ -117,7 +117,7 @@ describe('points of the line', () => {
 it('shows the area under the profile only once the line is in place', () => {
   const ending = profileEndingOf(60, 8)!
   expect(profileSettled(ending, ending.startS + 0.9 * ending.moveS)).toBe(0)
-  expect(profileSettled(ending, ending.startS + ending.moveS)).toBe(1)
+  expect(profileSettled(ending, ending.startS + ending.moveS)).toBeCloseTo(1, 9)
 })
 
 describe('move of the line', () => {

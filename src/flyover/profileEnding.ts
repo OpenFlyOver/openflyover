@@ -59,8 +59,8 @@ export const besideEnding = (ending: ProfileEnding | null | undefined, timeS: nu
 export const coverOpacity = (ending: ProfileEnding | null | undefined, timeS: number): number =>
   ending ? smootherstep((timeS - ending.startS) / (COVER_SHARE * ending.moveS)) : 0
 
-/** Share of its light the relief keeps behind the profile: dark enough to read the line, light enough to know the place. */
-export const PROFILE_BACKDROP = 0.65
+/** Share of its light the relief keeps behind the profile: dark enough to read white texts over snow, light enough to know the place. */
+export const PROFILE_BACKDROP = 0.35
 /** Light of the relief at film time `timeS`, 1 without the ending. */
 export const backdropLight = (ending: ProfileEnding | null | undefined, timeS: number): number =>
   ending ? 1 - (1 - PROFILE_BACKDROP) * profileMix(ending, timeS) : 1
