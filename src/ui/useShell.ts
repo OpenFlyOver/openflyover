@@ -102,9 +102,9 @@ export function useShell(hasTracks: boolean, express: boolean, phone: boolean) {
 }
 
 /**
- * Portrait phone: the back button or gesture of the system closes what is open over the view (the export drawer, the
- * inspector, a selection, a panel) instead of leaving the app. While something is `open`, the history holds one entry
- * for it. `close` closes the topmost and says whether something is still open.
+ * Phone: the back button or gesture of the system closes what is open over the view (the export drawer, the
+ * inspector, a selection, a panel) instead of leaving the app, and does nothing more while a track is loaded. While
+ * `open`, the history holds one entry for it. `close` closes the topmost and says whether the entry must stay.
  */
 export function useBackCloses(open: boolean, close: () => boolean): void {
   const closeRef = useRef(close)
