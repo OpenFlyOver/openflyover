@@ -10,6 +10,13 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, image
   `SkyLight` placed at the origin, 1000 m): the terrain keeps its `MeshStandardMaterial`. Post-process (`EffectComposer`):
   aerial perspective (haze according to the real distance), **Khronos Neutral** tone mapping (keeps the hues of the
   orthophotos), SMAA, color grading (see "Color grading"). Exposure 5.
+- **Haze of a clear day** (`patchAerosolHaze`, `AEROSOL_SHARE`, `aerosolExtinctionAt` in `src/scene/cloudShaders.ts`; no setting): Takram's
+  air is very clean, so far ranges stayed sharp and the ground at the horizon ended on a blue band. The shader of the aerial perspective
+  is patched: each pixel fades to the colour of the sky at the horizon behind it (the sky itself, read from the same textures, so no line between
+  land and sky, warm towards a low sun). Density e^(−height / 1.3 km), visibility about 90 km at sea level; none in the first
+  5 km from the camera (the track, its labels and its relief keep their contrast), half of it at 19 km. The bare planet beyond the last tile is hazed the same way.
+  The low sky is whitened under a high sun (pink otherwise). All of it down to a sun at −6°, none from −12°; gone from 20 to 50 km of camera height. The haze of the weather
+  (`WeatherEffect`) comes on top. Cost: no pass, 4 texture reads per hazed pixel. To make the distance clearer or hazier, change `AEROSOL_EXTINCTION`.
 - **Precomputed textures**: EXR files from the package (~9.5 MB), served at `/atmosphere/` in dev and copied into the build by a
   `vite.config.ts` plugin — nothing is downloaded from a third party or versioned here. Do not generate them at startup: the
   generation runs in `requestIdleCallback` calls that never fire while the scene keeps the main thread busy,
@@ -476,16 +483,27 @@ greenery }`; the first five centred, −1..+1, « Verdure » (`greenery`) 0..1 f
 They change the aerial and satellite images of the relief only: the film grading above acts on the whole image (sky, track,
 labels) and cannot fix a yellow image alone. Any imagery source gets it. The ↺ of « Fond de carte » resets the six.
 
-- **Defaults**: all 0, except for a new project on the IGN photos (the default source), which starts on `IGN_IMAGERY_GRADING`
-  (brightness −0.13, contrast 0.31, saturation 0.22, greenery 0.35, lowered from 1: too green): the look of the former « Couleurs vives » slider, fitted
-  on the new sliders (see the comment of the constant). When the source changes (the picker through `chooseImagerySource`, in
-  the same undo step, or the first track through `addTracks`), `imageryGradingForSource` moves the untouched sliders: all 0
-  become the IGN look when going to the IGN photos, the IGN look becomes 0 when leaving them. Sliders the user moved are
-  never rewritten.
-- **Old projects**: « Couleurs vives » (`imageryVivid`, 0..1, IGN only) is gone. `withVividAsGrading` (`project/document.ts`,
-  run by `parseProject` like `withLookOfItsTime`) opens a file that has the key, or has no `imageryGrading`, with the sliders
-  of `IGN_IMAGERY_GRADING` times the old value when its source is the IGN photos (a file without the key had it at 1), else
-  at 0. No project version change: the old file is told by its keys.
+- **IGN photos**: from z13 on they lie under a grey veil (darkest areas at 35 to 55 out of 255, Esri's at 0 to 25) with half the
+  saturation of Esri's; the z12 tiles and coarser are another mosaic without it. `ignColours` (0 or 1, in the same setting, not
+  shown) runs `imageryIgn` before the sliders on the tiles from z13: a power per channel and, for vegetation, gains instead,
+  since a power turns the woods black; snow is left as it is. No texture read, one `pow`. The uniform stays 0 with any other source.
+- **Where its numbers come from, and how to fit them again**: Esri World Imagery is the reference. At 26 places in France (towns,
+  woods, meadows, fields, high mountain, lakes, of several regions), take the same 3 × 3 tiles at z15 and z17 from both sources,
+  averaged by blocks of 4 × 4 pixels, and from the infrared layer `ORTHOIMAGERY.ORTHOPHOTOS.IRC`. Its index (NIR − R) / (NIR + R) above
+  0.13 marks vegetation (dark: woods, light: grass), whatever the colours of either photo; brightness and hue tell rock, roofs,
+  streets, snow, water and shadow. Minimise the gap between the average colours **of each kind**, in sRGB, weighted towards woods
+  and grass (least squares over all the pixels paints rock green, `docs/benchmark.md`), then look at a town park, a scree, a
+  river and snow side by side. In 1.7 the average gap was 16.5 out of 255; it is 6.5 with these numbers (woods 12.7 → 1.7, roofs
+  16.5 → 3.7, snow 31.6 → 5.4). What is left is mostly rivers and the lower contrast of the foliage in the IGN photos.
+- **Defaults**: the sliders at 0; `ignColours` 1 with the IGN photos, 0 with any other source. `imageryGradingForSource` sets it when
+  the source changes (the picker through `chooseImagerySource`, in the same undo step, or the first track through `addTracks`);
+  the sliders are never rewritten.
+- **Old projects**: `withIgnColours` (`SETTING_UPGRADES`) reads a grading without `ignColours`: the six values an IGN project
+  started with up to 1.7 (`FORMER_IGN_SLIDERS`), never touched, become the new start; any other values keep `ignColours` 0, so the
+  same picture as before. « Couleurs vives » (`imageryVivid`, 0..1, IGN only) is gone: `withVividAsGrading` (`project/document.ts`,
+  run by `parseProject` like `withLookOfItsTime`) opens a file that has the key, or has no `imageryGrading`, with
+  `FORMER_IGN_SLIDERS` times the old value when its source is the IGN photos (a file without the key had it at 1), else at 0.
+  No project version change: the old file is told by its keys.
 - **Values** (`src/terrain/imageryGrading.ts`): the type, the defaults, the IGN look, the ranges and the source rule, without
   three.js, since the store and the panels read them on the first screen (importing the shader there put three.js in the
   first-screen bundle and broke its size budget).

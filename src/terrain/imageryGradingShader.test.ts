@@ -13,6 +13,7 @@ import {
   setImageryGradingUniforms,
 } from './imageryGradingShader'
 import { applySnow } from './snowShader'
+import { IMAGERY_SOURCES } from './sources'
 
 const luminance = ([r, g, b]: readonly number[]) => LUMA_WEIGHTS[0] * r + LUMA_WEIGHTS[1] * g + LUMA_WEIGHTS[2] * b
 
@@ -99,20 +100,16 @@ describe('greenerColour', () => {
 describe('imageryGradingForSource', () => {
   const moved = { ...DEFAULT_IMAGERY_GRADING, warmth: -0.2 }
 
-  it('gives untouched neutral sliders the IGN look when going to the IGN photos, and takes it back when leaving', () => {
+  it('corrects the IGN photos and them alone, and never rewrites the sliders', () => {
     expect(imageryGradingForSource(DEFAULT_IMAGERY_GRADING, 'arcgis-world-imagery', 'ign-ortho')).toEqual(IGN_IMAGERY_GRADING)
     expect(imageryGradingForSource(IGN_IMAGERY_GRADING, 'ign-ortho', 'arcgis-world-imagery')).toEqual(DEFAULT_IMAGERY_GRADING)
+    expect(imageryGradingForSource(moved, 'arcgis-world-imagery', 'ign-ortho')).toEqual({ ...moved, ignColours: 1 })
   })
 
-  it('never rewrites sliders the user moved', () => {
-    expect(imageryGradingForSource(moved, 'arcgis-world-imagery', 'ign-ortho')).toBe(moved)
-    const tweaked = { ...IGN_IMAGERY_GRADING, greenery: 0.7 }
-    expect(imageryGradingForSource(tweaked, 'ign-ortho', 'swisstopo')).toBe(tweaked)
-  })
-
-  it('leaves the sliders alone between two other sources or when the source stays', () => {
-    expect(imageryGradingForSource(IGN_IMAGERY_GRADING, 'swisstopo', 'arcgis-world-imagery')).toBe(IGN_IMAGERY_GRADING)
-    expect(imageryGradingForSource(DEFAULT_IMAGERY_GRADING, 'ign-ortho', 'ign-ortho')).toBe(DEFAULT_IMAGERY_GRADING)
+  it('leaves the grading alone between two other sources or when the source stays', () => {
+    expect(imageryGradingForSource(moved, 'swisstopo', 'arcgis-world-imagery')).toBe(moved)
+    // an older project whose colours were kept
+    expect(imageryGradingForSource(moved, 'ign-ortho', 'ign-ortho')).toBe(moved)
   })
 })
 
@@ -130,21 +127,34 @@ describe('isValidImageryGrading', () => {
 
 describe('setImageryGradingUniforms', () => {
   it('sets the uniforms of every tile, and switches them off at the identity', () => {
-    setImageryGradingUniforms({ ...DEFAULT_IMAGERY_GRADING, warmth: -1, saturation: 0.5 })
+    setImageryGradingUniforms({ ...DEFAULT_IMAGERY_GRADING, warmth: -1, saturation: 0.5 }, 'ign-ortho')
     expect(imageryGradingUniforms.imageryGradeOn.value).toBe(1)
     expect(imageryGradingUniforms.imageryGradeSaturation.value).toBe(1.5)
-    setImageryGradingUniforms(DEFAULT_IMAGERY_GRADING)
+    expect(imageryGradingUniforms.imageryIgnOn.value).toBe(0)
+    setImageryGradingUniforms(IGN_IMAGERY_GRADING, 'ign-ortho')
+    expect(imageryGradingUniforms.imageryIgnOn.value).toBe(1)
     expect(imageryGradingUniforms.imageryGradeOn.value).toBe(0)
+  })
+
+  it('draws every other source as it is, even with the setting of the IGN photos', () => {
+    const others = IMAGERY_SOURCES.filter((source) => source.id !== 'ign-ortho')
+    expect(others.length).toBeGreaterThan(5)
+    for (const { id } of others) {
+      for (const grading of [IGN_IMAGERY_GRADING, imageryGradingForSource(IGN_IMAGERY_GRADING, 'ign-ortho', id)]) {
+        setImageryGradingUniforms(grading, id)
+        expect([id, imageryGradingUniforms.imageryIgnOn.value, imageryGradingUniforms.imageryGradeOn.value]).toEqual([id, 0, 0])
+      }
+    }
   })
 })
 
 // the patch rewrites the text of three's standard shader: this test fails when an upgrade moves that text
 
 describe('applyImageryGrading', () => {
-  function compile() {
+  function compile(zoom = 13) {
     const material = new MeshStandardMaterial()
     applySnow(material)
-    applyImageryGrading(material)
+    applyImageryGrading(material, zoom)
     const shader = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader }
     material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, null as never)
     return { material, shader }
@@ -160,7 +170,15 @@ describe('applyImageryGrading', () => {
     expect(shader.uniforms).toMatchObject(imageryGradingUniforms)
   })
 
+  it('takes the veil off the tiles from z13 only, before the sliders', () => {
+    const f = compile().shader.fragmentShader
+    expect(f.indexOf('imageryIgn(diffuseColor.rgb)')).toBeGreaterThan(f.indexOf('#include <map_fragment>'))
+    expect(f.indexOf('imageryIgn(diffuseColor.rgb)')).toBeLessThan(f.indexOf('imageryGrade(diffuseColor.rgb)'))
+    expect(compile(13).shader.uniforms).toMatchObject({ imageryVeiled: { value: 1 } })
+    expect(compile(12).shader.uniforms).toMatchObject({ imageryVeiled: { value: 0 } })
+  })
+
   it('keeps the program of the tiles shared', () => {
-    expect(compile().material.customProgramCacheKey()).toBe(compile().material.customProgramCacheKey())
+    expect(compile(12).material.customProgramCacheKey()).toBe(compile().material.customProgramCacheKey())
   })
 })

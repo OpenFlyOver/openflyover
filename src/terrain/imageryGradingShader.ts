@@ -11,7 +11,7 @@ import { Uniform, Vector3 } from 'three'
 import type { MeshStandardMaterial } from 'three'
 import { whiteBalanceGain } from '../core/color'
 import { clamp } from '../core/math'
-import { type ImageryGrading } from './imageryGrading'
+import { IGN_SOURCE_ID, type ImageryGrading } from './imageryGrading'
 
 export * from './imageryGrading'
 
@@ -22,6 +22,9 @@ const CONTRAST_OCTAVES = 1
 /** Hue turned towards green at greenery 1 (degrees), and the saturation gained (share), for the hues it moves. */
 const GREEN_SHIFT_DEG = 24
 const GREEN_SATURATION = 0.3
+
+/** From this zoom on the IGN photos lie under a grey veil; below, another mosaic without it. */
+const IGN_VEIL_MIN_ZOOM = 13
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 
@@ -70,7 +73,7 @@ export interface ShaderParams {
 }
 
 /** The shader parameters of the sliders, or null when they leave the imagery as it is (the patch is then skipped). */
-export function shaderParams(v: ImageryGrading): ShaderParams | null {
+export function shaderParams({ ignColours: _, ...v }: ImageryGrading): ShaderParams | null {
   if (Object.values(v).every((x) => x === 0)) return null
   const exposure = 2 ** (BRIGHTNESS_STOPS * clamp(v.brightness, -1, 1))
   const [r, g, b] = whiteBalanceGain(v.warmth, v.tint)
@@ -84,6 +87,7 @@ export function shaderParams(v: ImageryGrading): ShaderParams | null {
 
 /** One set shared by every tile; `imageryGradeOn` is 0 when there is nothing to do. */
 export const imageryGradingUniforms = {
+  imageryIgnOn: new Uniform(0),
   imageryGradeOn: new Uniform(0),
   imageryGradeGain: new Uniform(new Vector3(1, 1, 1)),
   imageryGradeSaturation: new Uniform(1),
@@ -91,8 +95,9 @@ export const imageryGradingUniforms = {
   imageryGradeGreenery: new Uniform(0),
 }
 
-/** Set the uniforms from the setting. */
-export function setImageryGradingUniforms(v: ImageryGrading): void {
+/** Set the uniforms from the setting. The correction is for the IGN photos alone, whatever a preset or a reset left in the setting. */
+export function setImageryGradingUniforms(v: ImageryGrading, sourceId: string): void {
+  imageryGradingUniforms.imageryIgnOn.value = sourceId === IGN_SOURCE_ID ? v.ignColours : 0
   const grading = shaderParams(v)
   imageryGradingUniforms.imageryGradeOn.value = grading ? 1 : 0
   if (!grading) return
@@ -103,6 +108,8 @@ export function setImageryGradingUniforms(v: ImageryGrading): void {
 }
 
 const fragmentHead = /* glsl */ `
+uniform float imageryIgnOn;
+uniform float imageryVeiled;
 uniform float imageryGradeOn;
 uniform vec3 imageryGradeGain;
 uniform float imageryGradeSaturation;
@@ -141,6 +148,15 @@ vec3 imageryGreener(vec3 c, float s) {
   float w = s * clamp((hsv.y - 0.06) / 0.1, 0.0, 1.0) * clamp(1.0 - max(0.0, abs(hsv.x - 50.0) - 10.0) / 15.0, 0.0, 1.0);
   return imageryRgb(vec3(hsv.x + ${GREEN_SHIFT_DEG.toFixed(1)} * w, min(1.0, hsv.y * (1.0 + ${GREEN_SATURATION.toFixed(1)} * w)), hsv.z));
 }
+// The IGN photos without their veil (c: linear colour), fitted on Esri World Imagery at 26 places in France, by kind of ground.
+// How to fit it again: docs/architecture/atmosphere.md, « Imagery colours ».
+// A power per channel darkens the greys and warms them. Vegetation, told by its green against its red and blue, takes gains
+// instead: the power would turn the woods black. Bright greens (stubble, pale grass) leave the gains, snow keeps its own colour.
+vec3 imageryIgn(vec3 c) {
+  float green = smoothstep(0.82, 1.14, c.g / (0.72 * c.r + 0.28 * c.b + 0.0001)) * clamp(2.0 - c.g / 0.17, 0.0, 1.0);
+  vec3 ground = pow(c, mix(vec3(1.28, 1.28, 1.45), vec3(1.02), green)) * mix(vec3(1.0), vec3(0.43, 0.72, 0.33), green);
+  return mix(ground, c, smoothstep(0.55, 0.8, min(c.r, min(c.g, c.b))));
+}
 // the greenery first, then the order of the film grading: gain, saturation, S curve in sRGB (c: linear colour)
 vec3 imageryGrade(vec3 c) {
   if (imageryGradeGreenery > 0.0) c = imageryToLinear(imageryGreener(imageryToSrgb(clamp(c, 0.0, 1.0)), imageryGradeGreenery));
@@ -152,20 +168,23 @@ vec3 imageryGrade(vec3 c) {
 // the image only (a tile without one keeps its flat colour); nothing runs at 0: the colour is exactly the image's
 const fragmentGrade = /* glsl */ `
 #ifdef USE_MAP
+if (imageryIgnOn * imageryVeiled > 0.0) {
+  diffuseColor.rgb = imageryIgn(diffuseColor.rgb);
+}
 if (imageryGradeOn > 0.0) {
   diffuseColor.rgb = imageryGrade(diffuseColor.rgb);
 }
 #endif
 `
 
-/** Extend the material of a tile after `applySnow` (the later a patch is applied, the nearer to the image it runs); every tile shares one program. */
-export function applyImageryGrading(material: MeshStandardMaterial): void {
+/** Extend the material of a tile after `applySnow` (the later a patch is applied, the nearer to the image it runs); every tile shares one program. `zoom`: of the tile. */
+export function applyImageryGrading(material: MeshStandardMaterial, zoom: number): void {
   const previous = material.onBeforeCompile.bind(material)
   material.onBeforeCompile = (shader, renderer) => {
     previous(shader, renderer)
     const chunk = '#include <map_fragment>'
     if (!shader.fragmentShader.includes(chunk)) throw new Error(`imagery grading shader: ${chunk} not found`)
-    Object.assign(shader.uniforms, imageryGradingUniforms)
+    Object.assign(shader.uniforms, imageryGradingUniforms, { imageryVeiled: new Uniform(zoom >= IGN_VEIL_MIN_ZOOM ? 1 : 0) })
     shader.fragmentShader = fragmentHead + shader.fragmentShader.replace(chunk, `${chunk}\n${fragmentGrade}`)
   }
   material.customProgramCacheKey = () => 'openflyover-terrain-snow-imagery-grading'

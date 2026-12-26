@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { AerialPerspectiveEffect } from '@takram/three-atmosphere'
 import { CloudsEffect } from '@takram/three-clouds'
-import { aerialStrengthAt, cloudFadeAt, patchAerialStrength, patchCloudShadow, patchExactLogDepth, patchRegionalCoverage } from './cloudShaders'
+import {
+  AEROSOL_SHARE,
+  aerialStrengthAt,
+  aerosolExtinctionAt,
+  cloudFadeAt,
+  patchAerialStrength,
+  patchAerosolHaze,
+  patchCloudShadow,
+  patchExactLogDepth,
+  patchRegionalCoverage,
+} from './cloudShaders'
 
 // the patches rewrite the text of the libraries' shaders: these tests fail when an upgrade moves that text
 
@@ -83,5 +93,64 @@ describe('cloudFadeAt', () => {
     expect(cloudFadeAt(450_000)).toBeLessThan(1)
     expect(cloudFadeAt(800_000)).toBe(0)
     expect(cloudFadeAt(12_000_000)).toBe(0)
+  })
+})
+
+describe('patchAerosolHaze', () => {
+  it('hazes the terrain and the bare planet under the horizon, once', () => {
+    const patched = patchAerosolHaze(new AerialPerspectiveEffect().getFragmentShader())
+    expect(patched).toContain('applyAerosolHaze(outputColor.rgb, rayDirection, -1.0)')
+    expect(patched).toContain('applyAerosolHaze(radiance, rayDirection, distance(positionECEF, vCameraPosition))')
+    expect(patchAerosolHaze(patched)).toBe(patched)
+  })
+
+  it('leaves another shader alone', () => {
+    expect(patchAerosolHaze('void main() {}')).toBe('void main() {}')
+  })
+})
+
+describe('AEROSOL_SHARE', () => {
+  // the GLSL of the shader itself, turned into JavaScript: it only uses numbers and three functions
+  const script = AEROSOL_SHARE.replace(/#define (\w+) (\S+)/g, 'const $1 = $2')
+    .replace(/^float (\w+)\(/gm, 'function $1(')
+    .replace(/const float /g, '')
+    .replace(/\bfloat /g, 'let ')
+  type Share = (extinction: number, end: number, h0: number, h1: number, h2: number) => number
+  const share = new Function('exp', 'abs', 'max', `${script}\nreturn aerosolShare`)(Math.exp, Math.abs, Math.max) as Share
+  const day = aerosolExtinctionAt(Math.PI / 4, 2_000)
+  /** at `km`, all along the ray at `heightKm` */
+  const level = (km: number, heightKm: number) => share(day, km, heightKm, heightKm, heightKm)
+
+  it('is none in the first 5 km, then grows with the distance', () => {
+    expect(level(5, 0)).toBe(0)
+    expect(level(10, 1)).toBeGreaterThan(0)
+    for (const km of [10, 20, 50, 100]) expect(level(km * 1.5, 1)).toBeGreaterThan(level(km, 1))
+    expect(level(10, 1)).toBeLessThan(0.05)
+    expect(level(300, 0)).toBeGreaterThan(0.99)
+  })
+
+  it('is thicker in the valleys than over the summits', () => {
+    expect(level(30, 0.5)).toBeGreaterThan(2 * level(30, 2.5))
+    // from a summit, down to a valley or across to another summit
+    expect(share(day, 30, 2.5, 1.5, 0.5)).toBeGreaterThan(level(30, 2.5))
+  })
+
+  it('is none without extinction', () => {
+    expect(share(0, 300, 0, 0, 0)).toBe(0)
+  })
+})
+
+describe('aerosolExtinctionAt', () => {
+  const DEG = Math.PI / 180
+
+  it('lasts through the dusk and is gone at night', () => {
+    expect(aerosolExtinctionAt(-6 * DEG, 2_000)).toBeCloseTo(aerosolExtinctionAt(40 * DEG, 2_000))
+    expect(aerosolExtinctionAt(-9 * DEG, 2_000)).toBeCloseTo(aerosolExtinctionAt(40 * DEG, 2_000) / 2)
+    expect(aerosolExtinctionAt(-12 * DEG, 2_000)).toBe(0)
+  })
+
+  it('is gone seen from very high', () => {
+    expect(aerosolExtinctionAt(40 * DEG, 20_000)).toBe(aerosolExtinctionAt(40 * DEG, 0))
+    expect(aerosolExtinctionAt(40 * DEG, 50_000)).toBe(0)
   })
 })

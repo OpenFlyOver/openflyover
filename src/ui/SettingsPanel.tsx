@@ -725,7 +725,7 @@ function DemCleanControl() {
   )
 }
 
-const IMAGERY_SLIDERS: { key: keyof ImageryGrading; label(): string; tip?(): string; rail?: string }[] = [
+const IMAGERY_SLIDERS: { key: Exclude<keyof ImageryGrading, 'ignColours'>; label(): string; tip?(): string; rail?: string }[] = [
   { key: 'brightness', label: () => t('light.map.brightness'), rail: 'slider--light' },
   { key: 'contrast', label: () => t('light.grading.contrast'), rail: 'slider--contrast' },
   { key: 'saturation', label: () => t('light.grading.saturation'), rail: 'slider--saturation' },

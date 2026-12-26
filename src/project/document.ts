@@ -49,7 +49,7 @@ import { isImageryDate } from '../terrain/imageryDates'
 import { isValidClouds, withCloudDefaults } from '../weather/sceneClouds'
 import { isValidMarkerValue } from '../scene/markerValue'
 import { isValidDemClean, withDemCleanDefaults } from '../terrain/demClean'
-import { IGN_IMAGERY_GRADING, isValidImageryGrading } from '../terrain/imageryGrading'
+import { FORMER_IGN_SLIDERS, isValidImageryGrading, withIgnColours } from '../terrain/imageryGrading'
 import { isValidSnow } from '../weather/snowLine'
 import { PROJECT_EXTENSION } from './file'
 import { t } from '../i18n'
@@ -217,7 +217,7 @@ function withLookOfItsTime(raw: unknown): unknown {
 /**
  * « Couleurs vives » (`imageryVivid`, 0 to 1) became the sliders of « Couleurs de l’imagerie ». A file that still has it, or
  * has no `imageryGrading`, is older: with the IGN photos (the only imagery it livened) the sliders are the vivid look
- * (`IGN_IMAGERY_GRADING`, frozen) times its strength, a file without the key having had it at 1; with any other imagery they
+ * (`FORMER_IGN_SLIDERS`) times its strength, a file without the key having had it at 1; with any other imagery they
  * stay neutral. Added to the sliders the file may already hold. Not a format version: the old file tells itself by its keys.
  */
 function withVividAsGrading(raw: unknown): unknown {
@@ -227,7 +227,7 @@ function withVividAsGrading(raw: unknown): unknown {
   const lit = raw.imagerySourceId === undefined || raw.imagerySourceId === 'ign-ortho'
   const saved = isRecord(raw.imageryGrading) ? raw.imageryGrading : {}
   const imageryGrading = Object.fromEntries(
-    Object.entries(IGN_IMAGERY_GRADING).map(([key, look]) => {
+    Object.entries(FORMER_IGN_SLIDERS).map(([key, look]) => {
       const own = typeof saved[key] === 'number' ? saved[key] : 0
       return [key, clamp(own + (lit ? vivid * look : 0), -1, 1)]
     }),
@@ -242,6 +242,7 @@ function withVividAsGrading(raw: unknown): unknown {
 export const SETTING_UPGRADES: { [K in keyof Settings]?: (raw: unknown) => unknown } = {
   // a removed imagery source opens in its successor: the historical IGN photos in IGN BD ORTHO (Sentinel-2 by EOX came back as the 2016 layer, same id)
   imagerySourceId: (raw) => (typeof raw === 'string' ? (REMOVED_IMAGERY_SOURCES[raw] ?? raw) : raw),
+  imageryGrading: (raw) => (isRecord(raw) ? withIgnColours(raw) : raw),
   camera: withCameraDefaults,
   // a project saved before vibrance, tint, shadows and highlights existed has them at 0
   grading: (raw) => (isRecord(raw) ? withGradingDefaults(raw) : raw),

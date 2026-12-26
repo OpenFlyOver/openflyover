@@ -315,7 +315,7 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
     return buildTileGeometry(node.key, grid, opts.frame, geometryOptions)
   }
 
-  function createMaterial(texture: Texture | undefined): MeshStandardMaterial {
+  function createMaterial(texture: Texture | undefined, zoom: number): MeshStandardMaterial {
     const material = new MeshStandardMaterial({
       map: texture ?? null,
       color: texture ? 0xffffff : NO_IMAGERY_COLOR,
@@ -324,7 +324,7 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
       side: FrontSide,
     })
     applySnow(material)
-    applyImageryGrading(material)
+    applyImageryGrading(material, zoom)
     return material
   }
 
@@ -476,7 +476,7 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
     const current = arrays && geometry.segments === opts.segments && geometry.exaggeration === opts.exaggeration && geometry.skirtDepthM === skirtDepthFor(node)
     const vertices = vertexGrid && vertexGrid.vertices === opts.segments ? vertexGrid : meshVertexGrid(grid, opts.segments)
     const result = current ? geometryFromArrays(arrays) : buildGeometryFor(node, vertices)
-    const mesh = new Mesh(result.geometry, createMaterial(texture))
+    const mesh = new Mesh(result.geometry, createMaterial(texture, node.key.z))
     mesh.name = node.id
     // three culls too: the shadow casters outside the view (see update) must not cost a draw in the main pass
     mesh.frustumCulled = true
