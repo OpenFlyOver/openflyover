@@ -23,6 +23,7 @@ import {
 } from 'three'
 import { TAN_HALF_FOV, photoShare, showsHorizon, showsMap, titleUp, type HorizonPlan } from '../flyover/openingStyle'
 import { loadOverlayFonts } from '../overlay/assets'
+import { widgetOverrides } from '../overlay/settings'
 import { resolveOverlayTheme } from '../overlay/themes'
 import { isExportBusy, useExportStore } from '../export/store'
 import { VIDEO_ASPECTS } from '../export/schedule'
@@ -127,7 +128,10 @@ function drawTitle(text: string, font: string, trackingEm: number, maxWidth: num
 function HorizonTitle({ plan }: { plan: HorizonPlan }) {
   const clock = useFilmClock()
   const name = useFilmTrack()?.name ?? ''
-  const { title, style, overrides } = useAppStore((s) => s.settings.overlay)
+  const overlay = useAppStore((s) => s.settings.overlay)
+  const { title, style } = overlay
+  // the card's own colours and fonts over those of the overlay, as on the title card
+  const overrides = widgetOverrides(overlay, 'title')
   const [fontsReady, setFontsReady] = useState(false)
   useEffect(() => {
     let mounted = true

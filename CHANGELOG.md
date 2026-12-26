@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **A font for the « Horizon » title**: « Police », under the title of the opening. It is the font of the title card.
+- **« Relief » no longer offers « Soleil »**: the opening starts on a map, which no sun lights. The relief comes up under the sun of the flight.
+
 ## 1.8.0 (December 2026)
 
 - **The title rises behind the mountains**: « Début du film », at the top of the opening panel, offers « Horizon ». The name of the outing comes up

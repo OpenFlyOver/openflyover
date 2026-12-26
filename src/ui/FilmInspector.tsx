@@ -720,7 +720,8 @@ export function FilmInspector() {
             {range('duration', t('inspector.shot.duration'), shot.durationS, SHOT_DURATION_RANGE, seconds, (durationS) =>
               change((f) => updateShot(f, phase, { durationS }), false),
             )}
-            {sunRow}
+            {/* « Relief » starts on a map: it takes the sun of the flight (OpeningChoice.tsx) */}
+            {startStyle !== 'relief' && sunRow}
           </InspectorGroup>
         ) : (
           shotGroup

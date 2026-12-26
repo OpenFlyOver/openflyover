@@ -4,11 +4,12 @@ import { updateShot } from '../film/timeline'
 import { OPENING_STYLE_S } from '../flyover/openingStyle'
 import { useT } from '../i18n'
 import { VIDEO_ASPECTS } from '../export/schedule'
-import type { FilmOpening } from '../overlay/settings'
+import { withWidgetOverrides, type FilmOpening } from '../overlay/settings'
 import { getSettingsHistory } from '../project/history'
 import { chosenOpening, useOpeningStore } from '../scene/openingStore'
 import { editFilm, useFilmTrack } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
+import { FontField } from './OverlayPanel'
 import { Radio, RadioGroup, TextField } from './primitives'
 
 const setTitleCard = (patch: { opening?: FilmOpening; title?: string }) => {
@@ -26,7 +27,9 @@ function choose(opening: FilmOpening): void {
     editFilm(
       (film) => {
         const style = film.opening.style === 'aucune' ? 'descente' : film.opening.style
-        return { film: updateShot(film, 'opening', { style, durationS: Math.max(shotDurationS(film.opening), OPENING_STYLE_S) }) }
+        const durationS = Math.max(shotDurationS(film.opening), OPENING_STYLE_S)
+        // 'relief' starts on a map, which no sun lights: the relief comes up under the sun of the flight, and « Soleil » is not offered
+        return { film: updateShot(film, 'opening', opening === 'relief' ? { style, durationS, sun: 'survol', moveSun: undefined } : { style, durationS }) }
       },
       { step: false },
     )
@@ -83,14 +86,23 @@ export function OpeningChoice() {
 /** The title that rises behind the mountains: the one of the card, the name of the track until one is typed. */
 export function OpeningTitleField() {
   const t = useT()
-  const title = useAppStore((s) => s.settings.overlay.title.title)
+  const overlay = useAppStore((s) => s.settings.overlay)
+  const title = overlay.title.title
   const trackName = useAppStore((s) => s.tracks[0]?.name)
   return (
-    <TextField
-      label={t('inspector.card.title')}
-      value={title}
-      placeholder={trackName ?? t('inspector.card.trackName')}
-      onChange={(text) => setTitleCard({ title: text })}
-    />
+    <>
+      <TextField
+        label={t('inspector.card.title')}
+        value={title}
+        placeholder={trackName ?? t('inspector.card.trackName')}
+        onChange={(text) => setTitleCard({ title: text })}
+      />
+      {/* the font of the title card (« Apparence »), which « Horizon » hides with the rest of the card */}
+      <FontField
+        label={t('overlay.font')}
+        value={overlay.title.overrides?.titleFont}
+        onChange={(titleFont) => useAppStore.getState().setSetting('overlay', withWidgetOverrides(overlay, 'title', { titleFont }))}
+      />
+    </>
   )
 }
