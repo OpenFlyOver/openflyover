@@ -204,12 +204,14 @@ export interface SkylineState {
   status: 'idle' | 'loading' | 'ready' | 'error'
   /** the summits named from each stop, by stop id, most important first */
   summits: Readonly<Record<string, readonly Summit[]>>
+  /** those of them the relief lets be seen from the stop, by stop id: set by the scene (scene/Labels.tsx) once its relief is loaded */
+  inSight: Readonly<Record<string, readonly Summit[]>>
   /** whether some come from each source, for the credits */
   osm: boolean
   ign: boolean
 }
 
-const INITIAL: SkylineState = { status: 'idle', summits: {}, osm: false, ign: false }
+const INITIAL: SkylineState = { status: 'idle', summits: {}, inSight: {}, osm: false, ign: false }
 export const useSkylineStore = create<SkylineState>()(() => INITIAL)
 
 /** The summits around each place asked for; `tries`: the automatic try (state/retry.ts) it was asked at. */

@@ -3,8 +3,9 @@
  * the camera looks at. The camera turns clockwise from the start (hollow handle) to the end (full handle, with an arrow).
  * Dragging a handle moves that end, dragging the sector turns it whole, a double click brings the full turn back.
  *
- * The dots around the compass are the main summits known for this stop (osm/skyline.ts, already loaded for the 3D labels:
- * nothing is asked for here); some may be hidden by nearer relief. The angles are worked out in film/timeline.ts (`moveSweep`).
+ * The dots around the compass are the main summits in sight from this stop: the scene finds them with the rule of the 3D
+ * labels once the relief there is loaded (`inSight` in osm/skyline.ts), no dot before. The angles are worked out in
+ * film/timeline.ts (`moveSweep`).
  *
  * Drawn in units of one CSS pixel, from the centre of the compass: x to the east, y to the south.
  */
@@ -37,8 +38,9 @@ const DOT_REACH = 14
 const DEAD_CENTRE = 10
 /** Half the angle kept between the two handles when they meet, at a full turn (degrees). */
 const APART = 7
-/** Summits drawn, the most important ones: more would hide each other. */
+/** Summits drawn, the most important ones, and the angle between two dots that touch (degrees): the film has room for one name there. */
 const MAX_DOTS = 12
+const DOTS_APART = 3
 /** Angle « Vue actuelle » gives to a full turn, which has no direction to centre (degrees). */
 const VIEW_TURN = 180
 
@@ -75,7 +77,7 @@ const NONE: readonly Summit[] = []
 export function SummitDial({ stop, path, onChange }: { stop: FilmStop; path: TrackPath; onChange(patch: Partial<SummitSweep>): void }) {
   const t = useT()
   const id = useId()
-  const summits = useSkylineStore((s) => s.summits[stop.id]) ?? NONE
+  const summits = useSkylineStore((s) => s.inSight[stop.id]) ?? NONE
   const [dragged, setDragged] = useState(false)
   const [named, setNamed] = useState<string | null>(null)
   // the drag under way: what it took, the sweep it began with, the bearing of the pointer, how far it went round
@@ -85,11 +87,13 @@ export function SummitDial({ stop, path, onChange }: { stop: FilmStop; path: Tra
     const here = samplePath(path, stop.atM)
     const frame = createLocalFrame(here.lon, here.lat)
     const travel = keyReferenceAt(path, stop.atM, frame)
-    const shown = summits.slice(0, MAX_DOTS).map(({ id, name, lon, lat }) => {
+    const shown: { id: string; name: string; bearing: number }[] = []
+    for (const { id, name, lon, lat } of summits) {
       const { x, z } = frame.toLocal(lon, lat, 0)
-      return { id, name, bearing: bearingTo(x, z) }
-    })
-    return { travelDeg: bearingTo(travel.x, travel.z), dots: shown }
+      const bearing = bearingTo(x, z)
+      if (!shown.some((dot) => Math.abs(bearingOf(bearing - dot.bearing + 180) - 180) < DOTS_APART)) shown.push({ id, name, bearing })
+    }
+    return { travelDeg: bearingTo(travel.x, travel.z), dots: shown.slice(0, MAX_DOTS) }
   }, [path, stop.atM, summits])
   const sweep = sweepOf(stop, travelDeg)
   const full = sweep.turnDeg === SUMMIT_TURN_RANGE.max

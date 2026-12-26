@@ -21,8 +21,10 @@ import { LOOP_CLOSING_S, LOOP_S } from '../export/dayLoop'
 import { exportLoopTime, exportRenderScale, isExportBusy, registerDrapeFlush, drapesHeld, useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
 import { paramAt } from '../film/paramKeys'
+import { markerAt, SUMMIT_EYE_M } from '../flyover/filmCamera'
 import { trackPathOf } from '../flyover/path'
 import { filmTrackOf, playsBilan } from '../flyover/sequence'
+import { appliedSmoothingM, smoothedTrackPath } from '../flyover/smooth'
 import type { PoiIcon } from '../film/model'
 import { OVERLAY_THEMES, resolveLabelStyle } from '../overlay/themes'
 import type { LabelStyle } from '../overlay/themes'
@@ -53,6 +55,7 @@ import {
   skylineLabels,
   skylineStops,
   spriteScaleForPixels,
+  summitsInSight,
   stepPresence,
   waypointLabels,
   type LandmarkKind,
@@ -261,6 +264,31 @@ function drapeLabelSet(set: LabelSet, engine: TerrainEngine | null, exaggeration
   const sampler: HeightSampler | null = engine ? (lon, lat) => engine.sampleHeight(lon, lat) : null
   computeDrapedPositions(set.buffer, sampler, exaggeration, set.positions)
   set.entries.forEach((entry, i) => entry.sprite.position.fromArray(set.positions, i * 3))
+}
+
+/**
+ * Finds the summits in sight from a 'sommet' stop, for its compass: the test the labels pass during the look around, from
+ * the eyes of the stop. Nothing while the relief around it is loading. About 10 ms.
+ */
+function findSummitsInSight(stopId: string, engine: TerrainEngine, frame: LocalFrame, exaggeration: number): void {
+  const state = useAppStore.getState()
+  const { summits, inSight } = useSkylineStore.getState()
+  const track = filmTrackOf(state.tracks, state.settings.race)
+  const stop = state.settings.film.stops.find((s) => s.id === stopId)
+  const clearanceAt = reliefClearance(engine, frame, exaggeration)
+  if (!track || !stop || !summits[stopId] || !clearanceAt || engine.stats.pendingVisibleTiles) return
+  const path = smoothedTrackPath(track, appliedSmoothingM(state))
+  const sample: HeightSampler = (lon, lat) => engine.sampleHeight(lon, lat)
+  const eye = markerAt(path, stop.atM / path.lengthM, frame, sample, exaggeration, SUMMIT_EYE_M)
+  if (clearanceAt(eye.x, eye.y, eye.z) === undefined) return
+  const named = summits[stopId].filter((s) => !state.settings.landmarks.hiddenIds.includes(s.id))
+  const at = computeDrapedPositions(buildDrapeBuffer(named, frame), sample, exaggeration, new Float32Array(named.length * 3))
+  const seen = summitsInSight(
+    eye,
+    named.map((_, i) => new Vector3().fromArray(at, i * 3)),
+    clearanceAt,
+  )
+  useSkylineStore.setState({ inSight: { ...inSight, [stopId]: named.filter((_, i) => seen[i]) } })
 }
 
 const cameraPosition = new Vector3()
@@ -562,6 +590,25 @@ export function Labels() {
       redrape.cancel()
     }
   }, [engine, exaggeration, redrape])
+
+  // The compass of a 'sommet' stop: its summits in sight are found once, when the film stands there (its relief is loaded
+  // for that view), and again when something they depend on changes.
+  const terrainSource = useAppStore((s) => s.settings.terrainSourceId)
+  const demClean = useAppStore((s) => s.settings.demClean)
+  useEffect(() => {
+    useSkylineStore.setState({ inSight: {} })
+    wakeScene()
+  }, [engine, frame, exaggeration, summits, hiddenIds, terrainSource, demClean])
+  const standsAtRef = useRef('')
+  useFrame(() => {
+    const stopId = summitShown.skylineOf
+    const arrives = stopId !== standsAtRef.current
+    standsAtRef.current = stopId
+    if (!stopId || !engine || !frame || useSkylineStore.getState().inSight[stopId]) return
+    // the terrain has not seen the view of this frame yet: it says on the next one whether tiles are missing
+    if (arrives) wakeScene()
+    else findSummitsInSight(stopId, engine, frame, exaggeration)
+  })
 
   useEffect(
     () => () => {

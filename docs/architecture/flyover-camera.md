@@ -301,8 +301,12 @@ The stop camera `sommet` (`summitView` in `src/flyover/filmCamera.ts`), a pure f
   eyes being still during the turn, each line of sight is computed once (`createClearanceMemo`). Where the names come
   from: `data.md`, "Summits on the horizon".
 - **Setting**: `SummitDial` (`src/ui/SummitDial.tsx`), a compass in plain SVG; the angles are `sweepOf` and `moveSweep`
-  (`src/film/timeline.ts`). One undo step per drag (`beginGesture`). Its dots are the first twelve summits of `useSkylineStore` for this stop, read
-  as they are: opening the panel asks for nothing. The relief is not checked there, so a dot may be a summit that is hidden in the film.
+  (`src/film/timeline.ts`). One undo step per drag (`beginGesture`). Its dots are the first twelve summits of `inSight` in
+  `useSkylineStore`, one per 3°: opening the panel asks for nothing. Only the summits in sight are
+  drawn, with the rule of the labels (`summitsInSight` in `scene/labelModel.ts`): the scene finds them once per stop, when
+  the film stands there with its tiles loaded (`findSummitsInSight` in `scene/Labels.tsx`, about 10 ms), and again when the
+  summits, the relief or the exaggeration change. Until then there is no dot. A label also needs free room in the frame, so
+  a summit with a dot may have no name in the film when a more important one stands in front of it.
 
 ## Lens (« Objectif »)
 
