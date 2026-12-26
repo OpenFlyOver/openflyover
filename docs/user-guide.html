@@ -288,6 +288,8 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 /* the guide in the other languages of the app */
 .langs { position: relative; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-mono); font-size: var(--step--1); }
 .langs a { color: var(--ink-soft); }
+/* the installed app opens the guide in its own window, which has no back button */
+.back { position: relative; display: inline-block; margin-bottom: 12px; font-family: var(--font-mono); font-size: var(--step--1); color: var(--ink-soft); }
 .langs a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
 </style>
 </head>
@@ -295,6 +297,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <div class="page">
 
 <header class="masthead">
+  <a class="back" href="../">← Back to the app</a>
   <nav class="langs" aria-label="Languages"><a href="user-guide.html" hreflang="en" lang="en" aria-current="page">English</a><a href="user-guide.fr.html" hreflang="fr" lang="fr">Français</a></nav>
   <p class="eyebrow">User guide, checked against the app on 18 December 2026</p>
   <h1>Make a <em>flyover film</em></h1>
@@ -850,7 +853,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
-    <li>The "Ouverture" panel holds the opening title and the camera shot.</li>
+    <li>The "Ouverture" panel holds the start of the film, the opening title and the camera shot. "Début du film" chooses between "Carte", "Horizon" and "Relief": <a href="#film-start-options">see the details</a>.</li>
     <li>The "Clôture" panel holds the end of the film and the closing shot. "Fin du film" chooses between "Carte" (card) and "Profil" (profile): <a href="#overlay-card-options">see the details</a>.</li>
     <li>"Hauteur", "Distance", "Inclinaison", "Cap", "Marge haute" and the capture are in the "Cadrage" (framing) row.</li>
     <li>"Modifier", in "Survol" › "Durée et rythme", opens the same panel.</li>
@@ -1372,6 +1375,14 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>The opening title and the closing card show even when the overlay is off. So do the texts and photos of the timeline.</li>
     <li>On the preview, the white dot at the corner of an element changes its size. The profile and the legend have no size.</li>
     <li>An element keeps the same place in every format. The overlay adapts by itself: an element that touches another is shifted, then shrunk.</li>
+  </ul>
+  <h3 class="sub" id="film-start-options">Start of the film</h3>
+  <p>"Début du film" (film start), at the top of the "Ouverture" panel, has three choices.</p>
+  <ul>
+    <li>"Carte" (card): the opening title, over the camera shot of your choice. New and saved films start this way.</li>
+    <li>"Horizon": the title rises behind the mountains, then the camera goes to the start. The sky is clear while the title shows. This needs relief around the start.</li>
+    <li>"Relief": the film starts on the IGN map, seen from above. The track draws itself, the photo replaces the map and the mountains rise. This works for tracks in France.</li>
+    <li>A choice that cannot be used is greyed, with the reason. A film that had it starts with "Carte".</li>
   </ul>
   <h3 class="sub" id="overlay-card-options">Options of the opening title and the closing card</h3>
   <details class="fold">

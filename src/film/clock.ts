@@ -26,7 +26,8 @@ import type { Landmark } from '../osm/landmarks'
 import { filmStops } from './assemble'
 import { bilanInputs, junctionPlan, stageSpansOf } from './junctions'
 import type { JunctionInput } from './junctions'
-import { RECAP_S, shotDurationS } from './model'
+import type { FilmOpening } from '../overlay/settings'
+import { RECAP_S, shotDurationS, shotSunOf } from './model'
 import type { Film, FilmCameraKey, FilmShot, FilmSpeed, FilmStop, JunctionKind } from './model'
 import { sortedParamKeys, valueAtKeys } from './paramKeys'
 import type { FilmParamKey } from './paramKeys'
@@ -136,6 +137,8 @@ export interface FilmClock {
   opening: FilmShot
   closing: FilmShot
   openingS: number
+  /** how the film starts (« Début du film »): 'carte' while another style cannot be played (`playedOpening`) */
+  openingStyle: FilmOpening
   flightS: number
   closingS: number
   stops: readonly ClockStop[]
@@ -175,6 +178,8 @@ export interface FilmClock {
 }
 
 export interface FilmClockInput {
+  /** 'carte' by default */
+  openingStyle?: FilmOpening
   opening: FilmShot
   closing: FilmShot
   stops: readonly FilmStop[]
@@ -356,6 +361,7 @@ export function buildFilmClock(input: FilmClockInput): FilmClock {
     opening: input.opening,
     closing: input.closing,
     openingS,
+    openingStyle: input.openingStyle ?? 'carte',
     flightS,
     closingS,
     stops,
@@ -385,6 +391,8 @@ export function buildFilmClock(input: FilmClockInput): FilmClock {
 export const hasProfile = (track: Track): boolean => track.stats.maxEle !== undefined && track.stats.distanceM > 0
 
 export interface FilmClockFor {
+  /** « Début du film » as it can be played (default 'carte') */
+  openingStyle?: FilmOpening
   /** first track (none: no stop, a flight of `durationS`) */
   track: Track | undefined
   film: Film
@@ -428,8 +436,14 @@ export function dayInputsFor({ track, film, cutsM }: FilmClockFor): Pick<FilmClo
 /** Input of the clock of the film of `track`: generated stops from the landmarks. */
 export function filmClockInputFor(source: FilmClockFor): FilmClockInput {
   const { track, film, durationS, pacing, landmarks = [], cutsM } = source
+  const { openingStyle = 'carte' } = source
   return {
-    opening: film.opening,
+    openingStyle,
+    // 'horizon' and 'relief' have their own camera move: of the shot, they keep the length and the light
+    opening:
+      openingStyle === 'carte'
+        ? film.opening
+        : { style: 'descente', durationS: film.opening.durationS, sun: shotSunOf(film.opening), sunHours: film.opening.sunHours },
     closing: film.closing,
     stops: track ? filmStops(film, { track, landmarks, durationS }) : [],
     speeds: track ? film.speeds : [],

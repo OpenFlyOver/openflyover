@@ -22,6 +22,14 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   track at all.
 - **Choose what a « Vue du sommet » looks at**: « Tour d'horizon » is now a compass. Drag its sector or its two ends to look at a part of the
   horizon only, towards the best view, from 30° to the full turn; dots show where the main summits are. Saved films keep their turn.
+- **The title rises behind the mountains**: « Début du film », at the top of the opening panel, offers « Horizon ». The name of the outing comes up
+  from behind the skyline under a clear sky, then the camera goes to the start. It needs relief around the start.
+- **The map becomes the relief**: « Relief », in the same place, starts on the IGN map seen from above. The track draws itself, the photo
+  spreads from it and the mountains rise. In France only. New and saved films keep « Carte ».
+- **On a phone, the back gesture no longer leaves a film in progress**: a finger sliding a setting near the edge of the screen made the
+  system's back gesture, and the previous page replaced the app. With a track loaded, back now closes what is open and nothing more. The page
+  no longer zooms either.
+- **A way out of the user guide**: « Retour à l'application » at its top. The installed app opened the guide in a window without a back button.
 
 ## 1.7.0 (December 2026)
 

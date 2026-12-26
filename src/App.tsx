@@ -36,7 +36,7 @@ import { ProjectPanel } from './ui/ProjectPanel'
 import { LightSettings, MapSettings, WeatherSettings } from './ui/SettingsPanel'
 import { COMPACT_QUERY, SHELL_TABS, TAB_GROUPS, TAB_GROUP_IDS, groupOf, matchesQuery, openExportDock } from './ui/shell'
 import type { ShellTab, TabGroup } from './ui/shell'
-import { isExporting, isNarrow, renderWindow, usePhone } from './ui/shellEnv'
+import { isExporting, isNarrow, renderWindow, usePhone, usePhoneAny } from './ui/shellEnv'
 import { SheetHandle } from './ui/SheetHandle'
 import { withShortcut } from './ui/shortcuts'
 import { Stage } from './ui/Stage'
@@ -167,6 +167,7 @@ export default function App() {
   const batchRunning = useBatchStore((s) => s.phase === 'running')
   const exporting = exportBusy || batchRunning
   const phone = usePhone()
+  const phoneAny = usePhoneAny()
   // the express mode: its own tab for the film and a playback bar, in place of the editor's tabs and timeline
   const express = usePreferences((s) => s.uiMode === 'debutant')
   // the effects of these hooks run in the order of the calls: the startup first, then the shell (see useShell.ts)
@@ -200,10 +201,13 @@ export default function App() {
     shell.inspecting && (() => useAppStore.getState().setFilmSelection(null)),
     !shell.collapsed && !shell.home && (() => dispatch({ type: 'toggle-panel', narrow: true })),
   ].filter((layer) => layer !== false)
-  useBackCloses(phone && backLayers.length > 0, () => {
-    backLayers[0]?.()
+  // a phone with a track loaded: back never leaves the app, either way up: a finger that slides a setting near the edge of the screen makes the
+  // system's back gesture, and the film in progress was replaced by the previous page
+  const working = phoneAny && !shell.home
+  useBackCloses(working || (phone && backLayers.length > 0), () => {
+    if (phone) backLayers[0]?.()
     // the panel the drawer or the inspector folded comes back when they close (`collapsedByDock`): still one layer
-    return backLayers.length > 1 || (shell.dockOpen && exporting) || shell.collapsedByDock
+    return working || backLayers.length > 1 || (shell.dockOpen && exporting) || shell.collapsedByDock
   })
   const dragging = useFileDrop()
 

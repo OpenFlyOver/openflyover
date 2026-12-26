@@ -10,9 +10,10 @@
  * Shadow maps are enabled (PCF) but only the atmosphere's sun casts them (terrainShadow.ts). Frames are drawn on
  * demand only (`renderOnDemand.ts`).
  */
-import { Suspense, lazy, useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { RootState } from '@react-three/fiber'
+import type { Group } from 'three'
 import { canvasAntialias, deviceBudget } from '../core/deviceBudget'
 import { useAppStore } from '../state/store'
 import { usePreferences } from '../ui/preferences'
@@ -40,6 +41,7 @@ import { HEMISPHERE_GROUND, HEMISPHERE_INTENSITY, HEMISPHERE_SKY, SKY_HORIZON_CO
 import { watchTouchGesture } from './touchGesture'
 import { TerrainLayer } from './TerrainLayer'
 import { TrackLines } from './TrackLines'
+import { chosenOpening } from './openingStore'
 import { MarkerValue } from './MarkerValueLabel'
 import { SnowLayer } from './SnowLayer'
 import { ForestLayer } from './ForestLayer'
@@ -53,6 +55,8 @@ import { t } from '../i18n'
 const AtmosphereLayer = lazy(() => import('./AtmosphereLayer').then((m) => ({ default: m.AtmosphereLayer })))
 // post-processing without the atmosphere: only once a colour grading other than « Naturel » or a lens effect is chosen
 const GradingComposer = lazy(() => import('./GradingComposer').then((m) => ({ default: m.GradingComposer })))
+// the title behind the mountains and the map: only for a film that starts with one of them
+const OpeningScene = lazy(() => import('./OpeningScene'))
 
 /** Camera spot before the first fit (the rig snaps to the tracks as soon as they exist). */
 const CAMERA = { fov: CAMERA_FOV_DEG, near: 1, far: 4e7, position: [0, 2000, 3000] as [number, number, number] }
@@ -162,6 +166,9 @@ export function FlyoverCanvas({ className, style }: FlyoverCanvasProps) {
   // fixed with the context: a phone that starts with the atmosphere keeps its default framebuffer without MSAA
   const [gl] = useState(() => ({ ...GL, antialias: canvasAntialias(BUDGET, useAppStore.getState().settings.atmosphere) }))
   const postProcessed = useAppStore((s) => !isIdentityGrading(s.settings.grading) || hasGradingKeys(s.settings.film) || lensActive(s.settings.lens, false))
+  const opening = useAppStore((s) => chosenOpening(s) !== 'carte')
+  const lines = useRef<Group>(null)
+  const draped = useRef<Group>(null)
   // the video export draws the film overlay through the same code as the preview
   const overlayDrawer = useMemo(() => createOverlayDrawer(), [])
   useEffect(() => () => overlayDrawer.dispose(), [overlayDrawer])
@@ -188,14 +195,24 @@ export function FlyoverCanvas({ className, style }: FlyoverCanvasProps) {
         {hasTracks && (
           <TerrainLayer>
             <RenderOnDemand />
-            <TrackLines />
-            <GlacierLayer />
-            <WaterLayer />
-            <SnowLayer />
-            <BoundaryLayer />
-            <ForestLayer />
+            {/* what lies on the terrain: flattened with it by a film that starts with a map (FlyoverRig) */}
+            <group ref={lines}>
+              <TrackLines />
+            </group>
+            <group ref={draped}>
+              <GlacierLayer />
+              <WaterLayer />
+              <SnowLayer />
+              <BoundaryLayer />
+              <ForestLayer />
+            </group>
             <RegionHighlight />
-            <FlyoverRig />
+            <FlyoverRig lines={lines} draped={draped} />
+            {opening && (
+              <Suspense fallback={null}>
+                <OpeningScene />
+              </Suspense>
+            )}
             <MarkerValue />
             <RaceMarkers />
             <CameraRig />

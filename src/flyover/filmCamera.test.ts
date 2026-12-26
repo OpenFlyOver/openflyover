@@ -5,6 +5,7 @@ import type { FilmClockInput } from '../film/clock'
 import type { FilmCameraKey, FilmShot, FilmStop, SituationFraming } from '../film/model'
 import { KEY_EASES, situationTiming } from '../film/model'
 import { createLocalFrame } from '../geo/ellipsoid'
+import { OPENING_STYLE_S, besideOpening, horizonView, mapDrawnShare, mapView, photoShare, reliefShare, titleUp } from './openingStyle'
 import { keyEase, keyPoseAt } from './cameraKeys'
 import { centroid } from '../geo/lonLat'
 import { buildTrack } from '../import/stats'
@@ -13,6 +14,7 @@ import { computeCameraView, MIN_GROUND_CLEARANCE_M } from './camera'
 import { DEFAULT_CAMERA, type CameraStyle } from './cameraSettings'
 import {
   blendViews,
+  type FilmView,
   computeFilmView,
   dayViewAt,
   lookAtView,
@@ -1585,5 +1587,49 @@ describe('« Espace devant » and « Inclinaison dans les virages » over a film
     cam.updateMatrixWorld()
     const forward = view.target.clone().sub(view.position).normalize()
     expect(cam.getWorldDirection(new Vector3()).distanceTo(forward)).toBeLessThan(1e-9)
+  })
+})
+
+describe('« Début du film »', () => {
+  const flight = { target: new Vector3(0, 1000, 0), position: new Vector3(0, 1600, 1500), marker: new Vector3(0, 1000, 0) } as unknown as FilmView
+  const S = OPENING_STYLE_S
+  const near = (a: Vector3, b: Vector3) => expect(a.distanceTo(b)).toBeLessThan(0.5)
+
+  it('« Horizon »: from the view of the title to the flight without a jump, the title up in between', () => {
+    const view = { position: new Vector3(0, 2500, 3000), target: new Vector3(0, 2600, -3000) }
+    const plan = { view, aspect: 16 / 9, crest: new Vector3(0, 3200, -9000), distanceM: 12000, headingRad: 0, dipM: 100 }
+    const at = (t: number) => horizonView(plan, t, S, flight, frame, null, 1)
+    near(at(0).position, view.position)
+    near(at(S).position, flight.position)
+    let last = at(0).position
+    for (let t = 0.05; t <= S; t += 0.05) {
+      const { position } = at(t)
+      expect(position.distanceTo(last)).toBeLessThan(200)
+      last = position
+    }
+    expect([titleUp(0, S), titleUp(3, S), titleUp(6, S)]).toEqual([0, 1, 0])
+    // a shorter opening plays the same thing faster
+    expect(titleUp(1.5, S / 2)).toBe(1)
+  })
+
+  it('« Relief »: a flat map, then the photo, then the relief, and the flight as it is', () => {
+    const clock = { openingStyle: 'relief' as const, openingS: S }
+    const view = { target: new Vector3(500, 1400, 0), position: new Vector3(500, 9400, 30) }
+    const via = { target: view.target.clone(), position: new Vector3(500, 5000, 5000) }
+    const at = (t: number) => mapView({ view, via, stepBack: 0 }, t, S, reliefShare(clock, t), flight, frame, 1)
+    near(at(0).position, view.position)
+    near(at(S).position, flight.position)
+    expect(at(0).marker.y).toBeCloseTo(1411.2, 1)
+    near(at(S).marker, flight.marker)
+    expect(photoShare(1.4, S)).toBe(0)
+    expect(photoShare(3, S)).toBe(1)
+    expect(reliefShare(clock, 3)).toBeLessThan(0.01)
+    expect(reliefShare(clock, 6)).toBe(1)
+    expect(mapDrawnShare(clock, 1.7)).toBe(1)
+    expect([mapDrawnShare(clock, S), besideOpening(clock, S)]).toEqual([null, 1])
+    expect(besideOpening(clock, 3)).toBe(0)
+    // the film of a card is left as it was
+    const card = { openingStyle: 'carte' as const, openingS: S }
+    expect([reliefShare(card, 1), mapDrawnShare(card, 1), besideOpening(card, 1)]).toEqual([1, null, 1])
   })
 })

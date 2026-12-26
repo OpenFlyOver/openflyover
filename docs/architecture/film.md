@@ -452,6 +452,19 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   `blockClipboard.ts`, not the system clipboard, so a text selected on the page still copies as before), Ctrl / Cmd + V pastes them with their gaps, the earliest at the playhead
   (`pasteBlocks`: own ids, attached to no stop, a medium whose file is gone and a clip synced with the track left out), the pasted ones left picked. Stops, speeds and
   keys are not copied or rippled (their place is by metres: a stop shifts the whole clock).
+- **« Début du film »: the opening card, « Horizon » or « Relief »** (`overlay.title.opening`, `FILM_OPENINGS`, `OpeningChoice` in `src/ui/OpeningChoice.tsx`). Absent reads
+  'carte', so new and saved films keep the card. The two others have a camera move of their own in place of the style of the opening shot, whose length and light they keep
+  (`filmClockInputFor`); choosing one gives the shot at least `OPENING_STYLE_S` = 7 s, and every timing stretches with it.
+  - **Files**: `src/flyover/openingStyle.ts` holds the moves, pure functions of the film time and of a plan. `src/scene/openingPlan.ts` makes the plan from the project
+    and from elevation tiles of a fixed zoom, never from the tiles on screen, so the preview and the export agree. `src/scene/openingStore.ts` holds the plans.
+    `src/scene/OpeningScene.tsx` draws the title and the map. The plan and the scene are loaded with the first film that uses them.
+  - **'horizon'**: `findCrest` looks for a skyline ahead of the flight, about 12 km away, that is high and level under the title. The title (up to three lines, then smaller letters)
+    stands just behind it and the relief hides it through the depth of the scene. No skyline at `LOWEST_CREST_DEG` or more above the camera: the country is too flat.
+  - **'relief'**: the IGN map (`ign-plan`, already a source of the app) lies over the photo, north up. The terrain and what lies on it are scaled in height as a whole (`flatten`
+    in `FlyoverRig.tsx`), so no tile is built again; `updateCameraState` takes that scale into account when it picks the tiles. The whole track must be in France (`mapCovers`).
+  - **What would hide them** leaves and comes back at the end (`besideOpening`): clouds, haze, blur of the lens, names, photo pins, other racers and live widgets.
+  - **When one cannot be played** (`playedOpening`: too flat, abroad, not loaded yet or not at all), the film plays its card and its opening shot, and the panel says why. An export
+    waits for the plan of its own format (`openingReady`). A « Bilan » film keeps its high view.
 - **« Fin du film »: the closing card or the profile** (`overlay.end.ending`, `FILM_ENDINGS`, `EndingChoice` in `src/ui/CardFields.tsx`): with 'profil' the line of the
   track leaves the relief and becomes the elevation profile. New films start on it; a project or a preset saved without the field reads 'carte' (`withOverlayDefaults`).
   - **When** (`src/flyover/profileEnding.ts`, pure): `FilmClock.profileEnding` is the one answer to "does it play, and when"; null (the card plays) without elevation

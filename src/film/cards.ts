@@ -38,9 +38,9 @@ export type CardClock = Pick<FilmClock, 'openingS' | 'flightS' | 'totalTime'> & 
 
 export const isCardItem = (item: string | null | undefined): item is CardId => item === TITLE_CARD_ID || item === END_CARD_ID
 
-/** The card is drawn: its switch is on (it shows with the overlay off too). */
+/** The card is drawn: its switch is on (it shows with the overlay off too), and the film does not start in another way. */
 export function cardShown(overlay: OverlaySettings, card: CardId): boolean {
-  return card === TITLE_CARD_ID ? overlay.title.enabled : overlay.end.enabled
+  return card === TITLE_CARD_ID ? overlay.title.enabled && (overlay.title.opening ?? 'carte') === 'carte' : overlay.end.enabled
 }
 
 /** The cards that have a block on the timeline, in the order of the film. */

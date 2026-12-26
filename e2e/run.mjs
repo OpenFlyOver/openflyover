@@ -1004,10 +1004,10 @@ const SCENARIOS = [
       await until(page, () => document.querySelectorAll('[role="group"][aria-label="Textes"] [data-item^="card-"]').length === 2)
       // the closing card of a new film is its profile ending
       assert((await cards()).join() === "Titre d'ouverture,Profil", `blocs de cartes : ${(await cards()).join()}`)
-      // the title block opens the panel of the start of the film, the title in its first group
+      // the title block opens the panel of the start of the film, with « Début du film » as its first group
       await page.click('[role="group"][aria-label="Textes"] [data-item="card-title"]')
       await page.waitForSelector('[data-testid="film-inspector"]', { visible: true, timeout: STEP_MS })
-      assert((await page.$eval('[data-testid="film-inspector"]', (s) => s.textContent)).includes("Titre d'ouverture"), 'l’inspecteur n’est pas celui du titre')
+      assert((await page.$eval('[data-testid="film-inspector"]', (s) => s.textContent)).includes('Début du film'), 'l’inspecteur n’est pas celui du titre')
       await page.keyboard.press('Delete')
       await until(page, () => document.querySelectorAll('[role="group"][aria-label="Textes"] [data-item^="card-"]').length === 1)
       assert(!(await title.evaluate((el) => el.checked)), 'Suppr n’a pas éteint l’interrupteur du titre')
