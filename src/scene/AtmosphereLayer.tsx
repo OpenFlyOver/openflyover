@@ -33,7 +33,16 @@ import type { WeatherSeries } from '../weather/series'
 import { useWeatherStore, weatherSeriesOf } from '../weather/store'
 import { currentPreviewRung, shadowRefresh, usePreviewBudget, sceneBudget } from './previewQuality'
 import { createCloudNoiseTexture } from './cloudNoise'
-import { CLOUD_FADE_TO_M, aerialStrengthAt, cloudFadeAt, patchAerialStrength, patchCloudShadow, patchExactLogDepth } from './cloudShaders'
+import {
+  CLOUD_FADE_TO_M,
+  aerialStrengthAt,
+  aerosolExtinctionAt,
+  cloudFadeAt,
+  patchAerialStrength,
+  patchAerosolHaze,
+  patchCloudShadow,
+  patchExactLogDepth,
+} from './cloudShaders'
 import { CloudSeaSurface } from './CloudSeaSurface'
 import { GlobeSurface } from './GlobeSurface'
 import { CloudsLayer } from './CloudsLayer'
@@ -77,16 +86,17 @@ const _grey = new Color()
 /**
  * Cloud shadows on the terrain: the aerial perspective already reads the shadow map of the clouds, its shader patched
  * (`patchCloudShadow`) to dim the colour of the terrain by `strength`, and weighted by `aerialStrength` (`patchAerialStrength`).
- * Done on the first frame the effect exists (the
- * composer mounts it after this component).
+ * The same shader draws the haze of a clear day, `aerosol` strong (`patchAerosolHaze`).
+ * Done on the first frame the effect exists (the composer mounts it after this component).
  */
-function addCloudShadow(effect: AerialPerspectiveEffect, strength: Uniform<number>, aerialStrength: Uniform<number>): void {
+function addCloudShadow(effect: AerialPerspectiveEffect, strength: Uniform<number>, aerialStrength: Uniform<number>, aerosol: Uniform<number>): void {
   effect.uniforms.set('cloudShadowStrength', strength)
   effect.uniforms.set('aerialStrength', aerialStrength)
+  effect.uniforms.set('aerosolExtinction', aerosol)
   // 8 taps of the shadow map per pixel on a computer, 4 on a phone or tablet
   effect.shadowSampleCount = deviceBudget().kind === 'desktop' ? 8 : 4
   // setFragmentShader is protected
-  Reflect.set(effect, 'fragmentShader', patchExactLogDepth(patchAerialStrength(patchCloudShadow(effect.getFragmentShader()))))
+  Reflect.set(effect, 'fragmentShader', patchExactLogDepth(patchAerosolHaze(patchAerialStrength(patchCloudShadow(effect.getFragmentShader())))))
   effect.dispatchEvent({ type: 'change' })
 }
 
@@ -124,6 +134,7 @@ export function AtmosphereLayer() {
   /** strength of the cloud shadows on the terrain, a uniform of the aerial perspective (`patchCloudShadow`) */
   const cloudShadowRef = useRef(new Uniform(0))
   const aerialStrengthRef = useRef(new Uniform(1))
+  const aerosolRef = useRef(new Uniform(0))
   const nightFillRef = useRef<HemisphereLight>(null)
   const nightLights = useAppStore((s) => s.settings.nightLights)
   /** `nightFactor` of the current frame, read by the lights of the villages */
@@ -262,9 +273,11 @@ export function AtmosphereLayer() {
     if (skyLightRef.current) skyLightRef.current.intensity = weather.skyScale
     // cloud shadows on the terrain (`cloudShadows` setting): as strong as the weather lets the shadows be
     const aerial = aerialRef.current
-    if (aerial && !aerial.uniforms.has('cloudShadowStrength')) addCloudShadow(aerial, cloudShadowRef.current, aerialStrengthRef.current)
+    if (aerial && !aerial.uniforms.has('cloudShadowStrength')) addCloudShadow(aerial, cloudShadowRef.current, aerialStrengthRef.current, aerosolRef.current)
     // the haze of the whole column of air, thinner seen from very high (`aerialStrengthAt`)
     aerialStrengthRef.current.value = aerialStrengthAt(camera.position.y)
+    // the haze of a clear day in the distance (`patchAerosolHaze`)
+    aerosolRef.current.value = aerosolExtinctionAt(elevation, camera.position.y)
     // gone with the clouds seen from very high (`cloudFadeAt`): their dithered shadow taps would only add grain
     cloudShadowRef.current.value = cloudsOn && settings.cloudShadows ? weather.shadowStrength * cloudFadeAt(camera.position.y) : 0
     // the export renders the same dither for the same frame, whatever the number of renders before it

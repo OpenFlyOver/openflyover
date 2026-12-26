@@ -9,7 +9,9 @@
  * - Cloud shadows on the terrain: the aerial perspective already reads the cloud shadow map, but only to dim its own
  *   post-process lighting, which the app does not use (the terrain is lit by three's lights). The sun's transmittance
  *   through the clouds now dims the colour of the pixel by the share of the sun in its light.
+ * - Haze of a clear day in the distance (`patchAerosolHaze`).
  */
+import { clamp } from '../core/math'
 import { MAX_COVERAGE } from '../weather/sceneClouds'
 
 const LOCAL_WEATHER_OFFSET = 'uniform vec2 localWeatherOffset;'
@@ -102,6 +104,98 @@ export function patchAerialStrength(source: string): string {
     .replace(INSCATTER, 'radiance = radiance + inscatter * aerialStrength;')
 }
 
+const SKY_PIXEL = '#else // SKY\n    outputColor = inputColor;'
+const TERRAIN_PIXEL = 'outputColor = vec4(radiance, inputColor.a);'
+const MAIN = 'void mainImage('
+
+/**
+ * Share of a pixel hidden by the clear-day haze, 0 to 1: `end` km away, on a ray that is `h0`, `h1` and `h2` km above sea
+ * level at the camera, half-way and at the end. Plain numbers only: `cloudShaders.test.ts` runs this very text.
+ */
+export const AEROSOL_SHARE = `#define AEROSOL_HEIGHT 1.3
+#define AEROSOL_NEAR 5.0
+#define AEROSOL_HALF 14.0
+
+// mean density of the haze between two heights: it is divided by e every AEROSOL_HEIGHT km
+float aerosolMean(const float h0, const float h1) {
+  float a = exp(-h0 / AEROSOL_HEIGHT);
+  float b = exp(-h1 / AEROSOL_HEIGHT);
+  return abs(h1 - h0) < 0.02 ? 0.5 * (a + b) : AEROSOL_HEIGHT * (a - b) / (h1 - h0);
+}
+
+float aerosolShare(const float extinction, const float end, const float h0, const float h1, const float h2) {
+  // none up to AEROSOL_NEAR km, so that the track, its labels and its relief keep their contrast; half of it AEROSOL_HALF km further
+  float beyond = max(0.0, end - AEROSOL_NEAR);
+  float fade = beyond * beyond / (beyond * beyond + AEROSOL_HALF * AEROSOL_HALF);
+  // two halves of the ray, for the curve of the Earth
+  float density = 0.5 * (aerosolMean(h0, h1) + aerosolMean(h1, h2));
+  // under 0.4 % nobody sees it: 0 saves the texture reads
+  return max(0.0, 1.0 - exp(-extinction * end * density * fade) - 0.004);
+}`
+
+/**
+ * Haze of a clear day (dust and moisture, thick in the valleys, thin over the summits). Takram's air is very clean:
+ * ranges 50 km away stayed sharp, and the ground at the horizon ended on a blue band under a pale sky. The distance now
+ * fades to the colour of the sky at the horizon behind each pixel, warm towards a low sun and cool on the other side, so
+ * the land and the sky meet without a line. `aerosolExtinctionAt` gives `aerosolExtinction`; at 0 the image is the library's.
+ *
+ * Cost: a few operations per pixel, and 4 texture reads where there is haze.
+ */
+export function patchAerosolHaze(source: string): string {
+  if (!source.includes(SKY_PIXEL) || !source.includes(TERRAIN_PIXEL) || !source.includes(MAIN) || source.includes('aerosolExtinction')) {
+    return source
+  }
+  return source
+    .replace(
+      MAIN,
+      `uniform float aerosolExtinction;
+${AEROSOL_SHARE}
+
+// the low sky with a high sun, whiter: the library computes three wavelengths only, which leaves it pink.
+// In proportion to the haze (three quarters with all of it), so that it goes with it as the camera climbs
+vec3 aerosolWhite(const vec3 sky, const float aboveHorizon, const float sunHeight) {
+  float white = 18.0 * aerosolExtinction * smoothstep(0.2, 0.6, sunHeight) * exp(-aboveHorizon / 0.06);
+  return mix(sky, vec3(dot(sky, vec3(0.2126, 0.7152, 0.0722))), white);
+}
+
+// \`end\`: km to the terrain along the ray, negative for a pixel of the sky; \`mu\`: sine of an angle above the horizontal
+vec3 applyAerosolHaze(const vec3 radiance, const vec3 ray, float end) {
+  float bottom = ATMOSPHERE.bottom_radius;
+  float r = max(length(vCameraPosition), bottom + 0.001);
+  vec3 up = vCameraPosition / r;
+  float mu = dot(ray, up);
+  float muHorizon = -sqrt(1.0 - bottom * bottom / (r * r));
+  float muSun = dot(up, sunDirection);
+  if (end < 0.0) {
+    if (mu > muHorizon) return aerosolWhite(radiance, mu - muHorizon, muSun);
+    // under the horizon beyond the last tile: the bare planet
+    end = -r * mu - sqrt(max(0.0, r * r * (mu * mu - 1.0) + bottom * bottom));
+  }
+  float halfWay = max(0.0, length(vCameraPosition + ray * end * 0.5) - bottom);
+  float atEnd = max(0.0, length(vCameraPosition + ray * end) - bottom);
+  float share = aerosolShare(aerosolExtinction, end, r - bottom, halfWay, atEnd);
+  if (share <= 0.0) return radiance;
+  // thin haze takes its colour higher in the sky: a short way through the air has not turned the light red yet
+  float muSky = max(mu, muHorizon + 0.0005 + 0.12 * pow(1.0 - share, 3.0));
+  vec3 skyRay = normalize(ray - up * mu) * sqrt(1.0 - muSky * muSky) + up * muSky;
+  // the library's GetSkyRadiance without its transmittance (one more read), of no use here
+  float nu = dot(skyRay, sunDirection);
+  vec3 mie;
+  vec3 rayleigh = GetCombinedScattering(ATMOSPHERE, scattering_texture, single_mie_scattering_texture, r, muSky, muSun, nu, false, mie);
+  vec3 sky = rayleigh * RayleighPhaseFunction(nu) + mie * MiePhaseFunction(ATMOSPHERE.mie_phase_function_g, nu);
+  sky *= SKY_SPECTRAL_RADIANCE_TO_LUMINANCE;
+  return mix(radiance, aerosolWhite(sky, muSky - muHorizon, muSun), share);
+}
+
+${MAIN}`,
+    )
+    .replace(SKY_PIXEL, `${SKY_PIXEL}\n    if (aerosolExtinction > 0.0) outputColor.rgb = applyAerosolHaze(outputColor.rgb, rayDirection, -1.0);`)
+    .replace(
+      TERRAIN_PIXEL,
+      `if (aerosolExtinction > 0.0) radiance = applyAerosolHaze(radiance, rayDirection, distance(positionECEF, vCameraPosition));\n  ${TERRAIN_PIXEL}`,
+    )
+}
+
 const LOG_DEPTH_TO_VIEW =
   /depth = reverseLogDepth\(depth, cameraNear, cameraFar\);(\s*\/\/[^\n]*)?\s*vec3 viewPosition = screenToView\(\s*uv,\s*depth,\s*getViewZ\(depth\),\s*projectionMatrix,\s*inverseProjectionMatrix\s*\);/
 
@@ -148,6 +242,20 @@ function logStep(heightM: number, from: number, to: number): number {
 export function aerialStrengthAt(heightM: number): number {
   const high = 1 - (1 - AERIAL_HIGH_SHARE) * logStep(heightM, AERIAL_FULL_M, AERIAL_HIGH_M)
   return high - (AERIAL_HIGH_SHARE - AERIAL_SPACE_SHARE) * logStep(heightM, AERIAL_SPACE_FROM_M, AERIAL_SPACE_M)
+}
+
+/** Extinction of the clear-day haze at sea level (1/km): a visibility of about 90 km there, far more in altitude. */
+const AEROSOL_EXTINCTION = 0.042
+/** No haze seen from there up, under the top of the library's air (60 km): the haze of such views is `aerialStrengthAt`'s. */
+const AEROSOL_GONE_M = 50_000
+
+/**
+ * `aerosolExtinction` under a sun `elevationRad` high, for a camera `heightM` up. All of it down to −6°, none from −12°: the
+ * black sky of the night would put out the land that the night fill keeps readable.
+ */
+export function aerosolExtinctionAt(elevationRad: number, heightM: number): number {
+  const day = clamp((elevationRad * 180) / Math.PI / 6 + 2, 0, 1)
+  return AEROSOL_EXTINCTION * day * (1 - logStep(heightM, AERIAL_FULL_M, AEROSOL_GONE_M))
 }
 
 /**

@@ -10,6 +10,13 @@ The look of the scene: atmosphere, colour grading, weather, clouds, water, image
   `SkyLight` placed at the origin, 1000 m): the terrain keeps its `MeshStandardMaterial`. Post-process (`EffectComposer`):
   aerial perspective (haze according to the real distance), **Khronos Neutral** tone mapping (keeps the hues of the
   orthophotos), SMAA, color grading (see "Color grading"). Exposure 5.
+- **Haze of a clear day** (`patchAerosolHaze`, `AEROSOL_SHARE`, `aerosolExtinctionAt` in `src/scene/cloudShaders.ts`; no setting): Takram's
+  air is very clean, so far ranges stayed sharp and the ground at the horizon ended on a blue band. The shader of the aerial perspective
+  is patched: each pixel fades to the colour of the sky at the horizon behind it (the sky itself, read from the same textures, so no line between
+  land and sky, warm towards a low sun). Density e^(−height / 1.3 km), visibility about 90 km at sea level; none in the first
+  5 km from the camera (the track, its labels and its relief keep their contrast), half of it at 19 km. The bare planet beyond the last tile is hazed the same way.
+  The low sky is whitened under a high sun (pink otherwise). All of it down to a sun at −6°, none from −12°; gone from 20 to 50 km of camera height. The haze of the weather
+  (`WeatherEffect`) comes on top. Cost: no pass, 4 texture reads per hazed pixel. To make the distance clearer or hazier, change `AEROSOL_EXTINCTION`.
 - **Precomputed textures**: EXR files from the package (~9.5 MB), served at `/atmosphere/` in dev and copied into the build by a
   `vite.config.ts` plugin — nothing is downloaded from a third party or versioned here. Do not generate them at startup: the
   generation runs in `requestIdleCallback` calls that never fire while the scene keeps the main thread busy,
