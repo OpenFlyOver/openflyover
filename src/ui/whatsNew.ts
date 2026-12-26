@@ -42,6 +42,15 @@ export const WHATS_NEW: readonly NewsVersion[] = [
         },
       },
       {
+        icon: 'navigation',
+        get title() {
+          return t('news.v18.horizon.title')
+        },
+        get text() {
+          return t('news.v18.horizon.text')
+        },
+      },
+      {
         icon: 'orbit',
         get title() {
           return t('news.v18.loop.title')
@@ -62,19 +71,10 @@ export const WHATS_NEW: readonly NewsVersion[] = [
       {
         icon: 'image',
         get title() {
-          return t('news.v18.photos.title')
+          return t('news.v18.images.title')
         },
         get text() {
-          return t('news.v18.photos.text')
-        },
-      },
-      {
-        icon: 'mountain',
-        get title() {
-          return t('news.v18.distance.title')
-        },
-        get text() {
-          return t('news.v18.distance.text')
+          return t('news.v18.images.text')
         },
       },
     ],

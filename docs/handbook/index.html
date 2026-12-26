@@ -1459,7 +1459,8 @@ pub async fn video_available() -&gt; bool {
   </ul>
   <p><code>filmViewAt</code> (<code>src/scene/filmView.ts</code>) reads the settings of the store and calls <code>computeFilmView</code>. The preview and the export both use it.</p>
   <h4 class="mini" id="d-summit">View from the summit</h4>
-  <p>The stop camera <code>sommet</code>, « Vue du sommet », is computed in <code>filmCamera.ts</code> (<code>SUMMIT_EYE_M</code>, <code>SUMMIT_MOVE_S</code>).</p>
+  <p>The stop camera <code>sommet</code>, « Vue du sommet », is computed by <code>summitView</code> in <code>filmCamera.ts</code> (<code>SUMMIT_EYE_M</code>, <code>SUMMIT_MOVE_S</code>).</p>
+  <p>« Tour d’horizon » sets the part of the horizon it looks at: <code>turnDeg</code> degrees clockwise from the bearing <code>fromDeg</code>. <code>src/ui/SummitDial.tsx</code> draws the compass and <code>moveSweep</code> (<code>src/film/timeline.ts</code>) works out the angles. Its dots are the summits in sight: <code>summitsInSight</code> (<code>src/scene/labelModel.ts</code>) applies the rule of the 3D labels, and <code>src/scene/Labels.tsx</code> puts the result in <code>useSkylineStore</code>.</p>
   <p><code>syncSkylines</code> (<code>src/osm/skyline.ts</code>) finds the names of the summits up to 40 km away, from IGN and OpenStreetMap. It caches them for 30 days. The project does not store them, so an export without network may lack them.</p>
   <div class="callout tip"><b>Rule</b><p>Never compute the camera from its previous position. Otherwise the film changes with the frame rate.</p></div>
   <div class="where"><b>Where to look</b>
@@ -1473,6 +1474,7 @@ pub async fn video_available() -&gt; bool {
   <div class="howto"><b>How to modify</b>
     <ul>
       <li>For a new stop camera, add it to <code>STOP_CAMERAS</code>, give its path in <code>filmCamera.ts</code> and its label in <code>src/i18n/</code>.</li>
+      <li>To change the compass, start from the constants at the top of <code>SummitDial.tsx</code>: its size, the number of dots and the angle between them. The smallest and largest sectors are <code>SUMMIT_TURN_RANGE</code> in <code>src/film/model.ts</code>.</li>
       <li>Run <code>npx vitest run src/flyover</code> after any change to the camera. The audit tests replay reference films.</li>
     </ul>
   </div>
