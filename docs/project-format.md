@@ -107,7 +107,7 @@ with the old look (`withLookOfItsTime`, « Naturel » and a track style with `LE
 the halo fields gets the old ones from `withTrackStyleDefaults`. Both are frozen in the code (they never read today's
 defaults), so `PROJECT_VERSION` stays 8. The same goes for `imageryVivid`, replaced by `imageryGrading`: a file that has the
 key, or no `imageryGrading`, opens with the sliders of the old look times its value when its imagery is the IGN photos, at 0
-otherwise (`withVividAsGrading`, frozen on `IGN_IMAGERY_GRADING`). Only a file read by `parseProject` is filled this way: a preset or a partial
+otherwise (`withVividAsGrading`, frozen on `FORMER_IGN_SLIDERS`). Only a file read by `parseProject` is filled this way: a preset or a partial
 object still completes from the current settings. `frozen.test.ts` and `legacy.test.ts` check it.
 The text animation works the same way: a file without `overlay.textAnimation` opens with `fondu`, a new project has
 `fondu-glissement`. A colour harmony is not stored: the project holds the colours, and the application finds the harmony from them.

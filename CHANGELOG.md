@@ -7,6 +7,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 - **Shorter settings for the opening title and the closing card**: the texts, what the card shows and its duration come first, « Générique »,
   « Apparence », « Cadrage » and « Soleil » unfold when needed, and a setting that has no effect is no longer shown.
+- **Truer colours for the IGN photos**: they lose their grey veil. Woods and parks are green instead of almost black, scree is
+  beige, snow stays white. Saved projects get it too, unless you had moved the colour sliders of « Fond de carte ».
 
 ## 1.7.0 (December 2026)
 

@@ -85,7 +85,7 @@ describe('addTracks', () => {
     useAppStore.getState().setSetting('imageryGrading', moved)
     useAppStore.getState().addTracks([CA])
     await vi.waitFor(() => expect(useAppStore.getState().settings.imagerySourceId).toBe('arcgis-world-imagery'))
-    expect(useAppStore.getState().settings.imageryGrading).toEqual(moved)
+    expect(useAppStore.getState().settings.imageryGrading).toEqual({ ...moved, ignColours: 0 })
   })
 
   it('does not take back a source chosen while the outlines were loading', async () => {
@@ -191,7 +191,7 @@ describe('settings and misc', () => {
       imagerySourceId: 'ign-ortho',
       imageryDate: '',
       imageryZoomOffset: 1,
-      imageryGrading: { brightness: -0.8, contrast: 0.6, saturation: -0.05, warmth: -0.3, tint: 0.05, greenery: 0.5 },
+      imageryGrading: IGN_IMAGERY_GRADING,
       exaggeration: 1.5,
       atmosphere: false,
       shadows: true,
