@@ -77,8 +77,7 @@ const messages: Messages['inspector'] = {
   'holdCamera.large': 'Die Kamera weicht zurück und steigt für eine weite Ansicht, dann kehrt sie zurück.',
   'holdCamera.fixe': 'Der Bildausschnitt bleibt während des Stopps unverändert.',
   'holdCamera.panorama': 'Die Kamera dreht eine volle Runde um den Punkt, mit den gewählten Beschriftungen. Planen Sie 10 s oder mehr ein.',
-  'holdCamera.sommet':
-    'Die Kamera geht über den Punkt hinunter, schaut mit den Namen der sichtbaren Gipfel rundum zum Horizont und fliegt weiter. Planen Sie 20 s oder mehr ein.',
+  'holdCamera.sommet': 'Die Kamera senkt sich auf den Punkt und schwenkt über den Horizont, mit den Gipfelnamen. Planen Sie 20 s oder mehr ein.',
   'layout.plein-ecran': 'Vollbild',
   'layout.carte': 'Karte',
   'field.start': 'Beginn (s)',

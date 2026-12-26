@@ -77,8 +77,7 @@ const messages: Messages['inspector'] = {
   'holdCamera.large': 'The camera pulls back and up for a wide view, then comes back.',
   'holdCamera.fixe': 'The framing stays still during the hold.',
   'holdCamera.panorama': 'The camera makes a full turn around the point, with the chosen labels. Allow 10 s or more.',
-  'holdCamera.sommet':
-    'The camera comes down above the point, looks around the horizon with the names of the summits in view, then resumes the flight. Allow 20 s or more.',
+  'holdCamera.sommet': 'The camera comes down to the point and looks around the horizon, with the summit names. Allow 20 s or more.',
   'layout.plein-ecran': 'Full screen',
   'layout.carte': 'Card',
   'field.start': 'Start (s)',

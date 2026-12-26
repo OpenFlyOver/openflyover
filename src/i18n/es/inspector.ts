@@ -77,7 +77,7 @@ const messages: Messages['inspector'] = {
   'holdCamera.large': 'La cámara retrocede y sube para una vista amplia, y luego vuelve.',
   'holdCamera.fixe': 'El encuadre permanece inmóvil durante la parada.',
   'holdCamera.panorama': 'La cámara da una vuelta completa alrededor del punto, con las etiquetas elegidas. Prevea 10 s o más.',
-  'holdCamera.sommet': 'La cámara baja sobre el punto, recorre el horizonte con los nombres de las cumbres visibles y retoma el vuelo. Prevea 20 s o más.',
+  'holdCamera.sommet': 'La cámara baja al punto y recorre el horizonte, con los nombres de las cumbres. Prevea 20 s o más.',
   'layout.plein-ecran': 'Pantalla completa',
   'layout.carte': 'Tarjeta',
   'field.start': 'Inicio (s)',

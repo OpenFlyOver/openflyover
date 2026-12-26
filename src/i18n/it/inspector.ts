@@ -77,7 +77,7 @@ const messages: Messages['inspector'] = {
   'holdCamera.large': 'La camera arretra e sale per una vista ampia, poi torna.',
   'holdCamera.fixe': 'L’inquadratura resta ferma durante la sosta.',
   'holdCamera.panorama': 'La camera compie un giro completo attorno al punto, con le etichette scelte. Prevedi 10 s o più.',
-  'holdCamera.sommet': 'La camera scende sopra il punto, percorre l’orizzonte con i nomi delle cime in vista, poi riprende il volo. Prevedi 20 s o più.',
+  'holdCamera.sommet': 'La camera scende sul punto e percorre l’orizzonte, con i nomi delle cime. Prevedi 20 s o più.',
   'layout.plein-ecran': 'Schermo intero',
   'layout.carte': 'Riquadro',
   'field.start': 'Inizio (s)',
