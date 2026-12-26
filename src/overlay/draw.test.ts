@@ -989,7 +989,7 @@ describe('film that ends on the profile', () => {
     const { ctx, texts } = fakeContext()
     const settings = enabled({ style, end: { ...TITLED.end, figures: ['distance', 'ascent'], line: 'Merci', credits: 'Musique : Anna' } })
     const time = { timeS, openingS: 5, flightS: 48, totalS: 60, profileEnding: ending }
-    drawOverlay(ctx, overlayFrameAt(track, 1), settings, size, {}, { time, endProfile, credits: ['© Sources du relief'] })
+    drawOverlay(ctx, overlayFrameAt(track, 1), settings, size, {}, { time, endProfile, credits: ['© Sources du relief', '© Imagerie', '© Météo', '© Repères'] })
     return texts.filter((t) => t.alpha > 0.5)
   }
 
@@ -1007,6 +1007,7 @@ describe('film that ends on the profile', () => {
         expect(t.y).toBeGreaterThan(0)
         expect(t.y).toBeLessThan(size.height)
       }
+      expect(texts.find((t) => t.text.includes('Sources du relief'))!.y).toBeGreaterThan(closingProfileBox(enabled({ style }), size).y)
       // the highest point of a profile touches the top of its box: the figures stay their own height above it
       const { y: top } = closingProfileBox(enabled({ style }), size)
       const figure = (6 * Math.min(size.width, size.height)) / 100

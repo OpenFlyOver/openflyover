@@ -137,7 +137,7 @@ function clearOfInterface(area: Rect, size: OverlaySize): { area: Rect; avoid: R
 
 /** Room (u) under the profile that ends the film: its labels, then the sources, longer in a narrow frame. */
 const PROFILE_LABELS_U = 4.8
-const PROFILE_SOURCES_U = { wide: 8, tall: 14 }
+const PROFILE_SOURCES_U = { wide: 10.5, tall: 14 }
 /** Room (u) between the top of the profile and the figures over it: about the height of a figure. */
 const END_CARD_GAP_U = 6.5
 /** `Widget.hit` of the title and figures over that profile. */
@@ -156,7 +156,7 @@ export function closingProfileBox(settings: OverlaySettings, size: OverlaySize, 
   // the buttons on the side: as much left free on the other one, the profile stays in the middle
   const side = Math.max(0, ...avoid.map((zone) => area.x + area.w - zone.x))
   const u = Math.min(size.width, size.height) / 100
-  const below = (PROFILE_LABELS_U + (size.height > size.width ? PROFILE_SOURCES_U.tall : PROFILE_SOURCES_U.wide)) * u
+  const below = (PROFILE_LABELS_U + (size.height >= size.width ? PROFILE_SOURCES_U.tall : PROFILE_SOURCES_U.wide)) * u
   return profileBoxIn({ ...area, x: area.x + side, w: area.w - 2 * side }, size, below)
 }
 
