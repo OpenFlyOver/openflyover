@@ -112,6 +112,15 @@ describe('overlay settings', () => {
     expect(sanitizeSettings({ overlay: { ...old, textAnimation: 'rebond' } }).invalid).toEqual(['overlay'])
   })
 
+  it('keeps the closing card of an older film; a new one ends on the profile; an unknown ending is rejected', () => {
+    const { ending, ...end } = DEFAULT_OVERLAY.end
+    expect(ending).toBe('profil')
+    const { settings, invalid } = sanitizeSettings({ overlay: { ...DEFAULT_OVERLAY, end } })
+    expect(invalid).toEqual([])
+    expect(settings.overlay.end).toEqual({ ...end, ending: 'carte' })
+    expect(sanitizeSettings({ overlay: { ...DEFAULT_OVERLAY, end: { ...end, ending: 'autre' } } }).invalid).toEqual(['overlay'])
+  })
+
   it('validates the credits', () => {
     expect(isValidOverlay(withPatch((o) => (o.credits.position = 'top-left')))).toBe(true)
     expect(isValidOverlay(withPatch((o) => (o.credits.position = 'center' as OverlaySettings['credits']['position'])))).toBe(false)

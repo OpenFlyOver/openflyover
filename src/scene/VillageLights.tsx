@@ -13,6 +13,7 @@ import type { LocalFrame, TerrainEngine } from '../core/types'
 import { drapesHeld, registerDrapeFlush } from '../export/store'
 import { useLandmarkStore } from '../osm/store'
 import { useAppStore } from '../state/store'
+import { backdrop } from './filmView'
 import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
 import { REDRAPE_DEBOUNCE_MS, REDRAPE_MAX_WAIT_MS } from './trackLineSet'
@@ -148,7 +149,7 @@ export function VillageLights({ night }: { night: RefObject<number> }) {
     const height = gl.domElement.height
     const { uniforms } = points.material
     uniforms.night.value = night.current
-    uniforms.gain.value = 1 / gl.toneMappingExposure
+    uniforms.gain.value = backdrop.light / gl.toneMappingExposure
     uniforms.metrePx.value = height / (2 * Math.tan((camera.fov * Math.PI) / 360))
     uniforms.framePx.value = height / 1080
   })

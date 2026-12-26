@@ -29,8 +29,12 @@ export const CARD_LABELS: Record<CardId, string> = {
   },
 }
 
+/** Name of a card on its block: the closing one is « Profil » in a film that ends on the profile. */
+export const cardLabel = (card: CardId, clock: Partial<Pick<FilmClock, 'profileEnding'>>): string =>
+  card === END_CARD_ID && clock.profileEnding ? t('film.card.profile') : CARD_LABELS[card]
+
 /** The part of the film clock the cards are placed on. */
-export type CardClock = Pick<FilmClock, 'openingS' | 'flightS' | 'totalTime'>
+export type CardClock = Pick<FilmClock, 'openingS' | 'flightS' | 'totalTime'> & Partial<Pick<FilmClock, 'profileEnding'>>
 
 export const isCardItem = (item: string | null | undefined): item is CardId => item === TITLE_CARD_ID || item === END_CARD_ID
 
@@ -54,6 +58,8 @@ export const CARD_MIN_S = 0.5
  * included, as `titleCardSpan` and `endCardSpan` do).
  */
 export function cardWindow(overlay: OverlaySettings, card: CardId, clock: CardClock): CardWindow {
+  // the profile ending has its own place, at the end of the closing shot: the card's is kept for the day it comes back
+  if (card === END_CARD_ID && clock.profileEnding) return { startS: clock.profileEnding.startS, endS: clock.totalTime() }
   const placed = card === TITLE_CARD_ID ? overlay.title.window : overlay.end.window
   if (placed) return fitWindow(placed, clock.totalTime())
   if (card === TITLE_CARD_ID) return { startS: 0, endS: clock.openingS + overlay.title.end * clock.flightS }
@@ -63,7 +69,8 @@ export function cardWindow(overlay: OverlaySettings, card: CardId, clock: CardCl
 /**
  * The overlay after dragging `grip` of `card` by `deltaS` seconds from the window it had: the start, the end or (`move`)
  * both together, `snap` applied to the edge that moves (to the start for the whole block); the window stays within the
- * film and at least CARD_MIN_S long. The overlay itself when nothing changes.
+ * film and at least CARD_MIN_S long. The overlay itself when nothing changes, and for the profile ending: it lasts as long
+ * as the closing shot lets it (`profileEndingOf`).
  */
 export function dragCard(
   overlay: OverlaySettings,
@@ -73,6 +80,7 @@ export function dragCard(
   clock: CardClock,
   snap: (timeS: number) => number = (t) => t,
 ): OverlaySettings {
+  if (card === END_CARD_ID && clock.profileEnding) return overlay
   const window = cardWindow(overlay, card, clock)
   const total = Math.min(clock.totalTime(), CARD_WINDOW_MAX_S)
   const length = window.endS - window.startS

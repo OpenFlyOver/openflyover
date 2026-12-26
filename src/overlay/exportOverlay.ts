@@ -26,6 +26,7 @@ import { useWeatherStore, weatherShown, type StageWeather } from '../weather/sto
 import { summarizeOuting } from '../weather/series'
 import type { WeatherSeries, WeatherSummary } from '../weather/series'
 import { trackPathOf } from '../flyover/path'
+import { filmProfileOf } from '../flyover/profileEnding'
 import { buildRace, raceAt, raceTrackOf } from '../flyover/race'
 import { filmSequenceOf, filmTrackOf, trackUnderMarker } from '../flyover/sequence'
 import { trackLegend } from '../flyover/trackColor'
@@ -148,8 +149,10 @@ export function overlayExtras(time: OverlayTime, progress: number): OverlayExtra
   // « Afficher la légende » off: neither legend is drawn
   const legendPlace = settings.trackLegendShown ? { anchor: settings.trackLegendAnchor, free: settings.trackLegendFree ?? undefined } : null
   const flown = filmTrackOf(tracks, settings.race)
+  const endProfile = time.profileEnding && flown ? filmProfileOf(trackPathOf(flown)) : undefined
   return {
     time,
+    ...(flown && endProfile && { endProfile: { profile: endProfile, lengthM: trackPathOf(flown).lengthM, cutsM: sequence?.cutsM ?? [] } }),
     // the « Météo » keys fade the weather panel, anchored in metres along the film track like the other parameter keys
     weatherOpacity: paramAt(settings.film, 1, 'weather', progress * (flown ? trackPathOf(flown).lengthM : 0)),
     leaderboard: leaderboardAt(progress),

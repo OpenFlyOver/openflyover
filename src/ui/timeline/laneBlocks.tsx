@@ -7,7 +7,7 @@ import { Fragment } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { musicLengthS, waveformPath } from '../../film/audio'
 import { beatTicksPath } from '../../film/beats'
-import { CARD_LABELS, cardWindow, shownCards } from '../../film/cards'
+import { END_CARD_ID, cardLabel, cardWindow, shownCards } from '../../film/cards'
 import { nightItemId } from '../../flyover/nights'
 import type { FilmClock } from '../../film/clock'
 import { hasOwnTransition, junctionOf, stageItemId } from '../../film/junctions'
@@ -467,7 +467,10 @@ export function laneBlocks(input: LaneBlocksInput) {
         {/* the opening title and the closing card (overlay settings): placed freely, edges and body */}
         {shownCards(shownOverlay).map((card) => {
           const { startS, endS } = cardWindow(shownOverlay, card, shownClock)
-          return block(card, startS, endS, CARD_LABELS[card], CARD_LABELS[card], BLOCK_KINDS.card, ['start', 'move', 'end'], undefined, 'type')
+          const label = cardLabel(card, shownClock)
+          // the profile ending follows the closing shot: no edge to drag
+          const fixed = card === END_CARD_ID && shownClock.profileEnding
+          return block(card, startS, endS, label, label, BLOCK_KINDS.card, fixed ? [] : ['start', 'move', 'end'], undefined, 'type')
         })}
         {/* the card of each stage « À la suite »: only its end edge moves (its duration) */}
         {stageCardsOf(shownClock, shownFilm, shownOverlay).map((c) =>

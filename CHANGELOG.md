@@ -5,6 +5,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **The track becomes the elevation profile at the end of the film**: « Fin du film », at the top of the closing panel, chooses « Carte » or
+  « Profil ». With « Profil », the line leaves the relief and settles as the profile of the outing, under the name and the figures. New films
+  end on it, saved films keep their card.
 - **Shorter settings for the opening title and the closing card**: the texts, what the card shows and its duration come first, « Générique »,
   « Apparence », « Cadrage » and « Soleil » unfold when needed, and a setting that has no effect is no longer shown.
 - **Truer colours for the IGN photos**: they lose their grey veil. Woods and parks are green instead of almost black, scree is

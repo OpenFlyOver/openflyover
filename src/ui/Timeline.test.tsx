@@ -44,7 +44,7 @@ vi.mock('../film/video', async (importOriginal) => ({
 }))
 
 /** The opening title and the closing card switched on (they are off by default). */
-const TITLES = { title: { ...DEFAULT_OVERLAY.title, enabled: true }, end: { ...DEFAULT_OVERLAY.end, enabled: true } }
+const TITLES = { title: { ...DEFAULT_OVERLAY.title, enabled: true }, end: { ...DEFAULT_OVERLAY.end, enabled: true, ending: 'carte' as const } }
 
 describe('Timeline', () => {
   it('does not render again when the export moves the playhead, and follows it again afterwards', async () => {
@@ -827,6 +827,36 @@ describe('Timeline', () => {
       expect(useAppStore.getState().settings.overlay.end.enabled).toBe(false)
       expect(useAppStore.getState().filmSelection).toBeNull()
       expect(host.querySelector('[data-testid="film-inspector"]')).toBeNull()
+      act(() => root.unmount())
+    })
+
+    it('« Fin du film » replaces the closing card by the profile: its own block, only the settings that act on it, and back', async () => {
+      const { host, root, setOverlay, cards } = await setup()
+      await act(async () => setOverlay({ enabled: true, ...TITLES }))
+      await act(async () => useAppStore.getState().setFilmSelection(END_CARD_ID))
+      const inspector = () => host.querySelector('[data-testid="film-inspector"]')!
+      const radio = (name: string) => inspector().querySelector<HTMLInputElement>(`input[type="radio"][value="${name}"]`)!
+      expect(radio('carte').checked).toBe(true)
+      const card = useAppStore.getState().settings.overlay.end
+      getSettingsHistory().clear()
+
+      await act(async () => radio('profil').click())
+      expect(radio('profil').checked).toBe(true)
+      expect(cards()).toEqual(["Titre d'ouverture", 'Profil'])
+      for (const kept of ['Titre', 'Sous-titre', 'Informations', 'Couleurs et polices']) expect(inspector().textContent).toContain(kept)
+      for (const gone of ['Éléments', 'Générique', 'Apparence', 'Durée (s)']) expect(inspector().textContent).not.toContain(gone)
+
+      // one step of the history, and the settings of the card are kept
+      await act(async () => getSettingsHistory().undo())
+      expect(useAppStore.getState().settings.overlay.end).toEqual(card)
+      await act(async () => radio('profil').click())
+      await act(async () => radio('carte').click())
+      expect(useAppStore.getState().settings.overlay.end).toEqual(card)
+
+      // a closing shot too short for the line to move: the card, and why
+      await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, closing: { ...DEFAULT_FILM.closing, durationS: 2 } }))
+      expect(radio('profil').disabled).toBe(true)
+      expect(inspector().textContent).toContain('Clôture trop courte : 3 s minimum.')
       act(() => root.unmount())
     })
 

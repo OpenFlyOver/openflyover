@@ -5,13 +5,14 @@
  */
 import { clipTimeS } from '../film/model'
 import type { FilmText, TransitionDip } from '../film/model'
+import { profileBoxIn, profileSettled } from '../flyover/profileEnding'
 import { getLanguage } from '../i18n'
 import { phoneInterfaceFor } from '../ui/safeZoneLayout'
 import { openMeteoAttribution } from '../weather/openMeteo'
 import { OPEN_METEO_SHORT, recordedAtProgress } from './data'
 import type { OverlayFrame } from './data'
 import type { CreditsPosition, LaidOutWidget, LogoSettings, OverlaySettings, PlacedWidget, StyledWidget } from './settings'
-import { EDGE_MARGIN, SAFE_MARGIN, inStyleSlot, placedSettings, widgetOverrides } from './settings'
+import { EDGE_MARGIN, SAFE_MARGIN, inStyleSlot, placedSettings, widgetOverrides, withProfileEnding } from './settings'
 import { resolveOverlayTheme } from './themes'
 import {
   VERTICAL_CREDITS_RATIO,
@@ -25,11 +26,13 @@ import {
   drawCornerCredits,
   drawCredits,
   drawCreditsRoll,
+  drawEndProfile,
   drawEndSources,
   drawFullPhoto,
   drawShortCredits,
   endCardMotion,
   endSourcesOpacity,
+  liveBesideEnding,
   endWidget,
   filmTextMaxWidths,
   filmTextMotion,
@@ -55,7 +58,7 @@ import {
   SHOWN,
 } from './draw'
 import type { Fit, OverlayAssets, OverlayContext2D, OverlayExtras, OverlayImage, OverlaySize, Painter, TextMotion, Widget } from './draw'
-import { styleStructure } from './structures'
+import { styleArea, styleStructure } from './structures'
 import type { Rect, Structure } from './structures'
 
 /** `widget` in its place, as far as its entrance or its exit has it. */
@@ -130,6 +133,31 @@ function clearOfInterface(area: Rect, size: OverlaySize): { area: Rect; avoid: R
     bottom,
     vertical: zones.length > 0,
   }
+}
+
+/** Room (u) under the profile that ends the film: its labels, then the sources, longer in a narrow frame. */
+const PROFILE_LABELS_U = 4.8
+const PROFILE_SOURCES_U = { wide: 10.5, tall: 14 }
+/** Room (u) between the top of the profile and the figures over it: about the height of a figure. */
+const END_CARD_GAP_U = 6.5
+/** `Widget.hit` of the title and figures over that profile. */
+const END_OVER_PROFILE = 'end-profile'
+
+/**
+ * Box of the profile that ends the film in a frame of `size`: at the bottom of what the style and, in the vertical
+ * formats, the interface of the feeds leave free. The scene brings the line of the track to it (`ProfileLine`), the overlay
+ * draws the rest around it.
+ */
+export function closingProfileBox(settings: OverlaySettings, size: OverlaySize, margins = true): Rect {
+  const share = margins ? SAFE_MARGIN : EDGE_MARGIN
+  const whole = { x: size.width * share, y: size.height * share, w: size.width * (1 - 2 * share), h: size.height * (1 - 2 * share) }
+  const free = (settings.enabled && styleArea(settings.style, size, share)) || whole
+  const { area, avoid } = margins ? clearOfInterface(free, size) : { area: free, avoid: [] }
+  // the buttons on the side: as much left free on the other one, the profile stays in the middle
+  const side = Math.max(0, ...avoid.map((zone) => area.x + area.w - zone.x))
+  const u = Math.min(size.width, size.height) / 100
+  const below = (PROFILE_LABELS_U + (size.height >= size.width ? PROFILE_SOURCES_U.tall : PROFILE_SOURCES_U.wide)) * u
+  return profileBoxIn({ ...area, x: area.x + side, w: area.w - 2 * side }, size, below)
 }
 
 /** Layout passes kept by settings, then track, then what they were made for (frame size, area, widgets shown): see `adaptedLayout`. */
@@ -207,15 +235,17 @@ export interface DrawnWidget extends Rect {
 export function drawOverlay(
   ctx: OverlayContext2D,
   frame: OverlayFrame,
-  settings: OverlaySettings,
+  chosen: OverlaySettings,
   size: OverlaySize,
   assets: OverlayAssets = {},
   extras: OverlayExtras = {},
 ): DrawnWidget[] {
   if (size.width <= 0 || size.height <= 0) return []
+  const time = extras.time ?? progressTime(frame.progress)
+  const { profileEnding } = time
+  const settings = profileEnding ? withProfileEnding(chosen) : chosen
   const mode = settings.credits.mode
   const credits = mode === 'full' ? [...(extras.credits ?? [])] : [...(mode === 'short' ? (extras.shortCredits ?? []) : (extras.permanentCredits ?? []))]
-  const time = extras.time ?? progressTime(frame.progress)
   // photos and clips inside their window whose picture or frame is loaded (a clip following the flight: its frame
   // recorded under the marker)
   const recordedMs = extras.media?.some((m) => m.sync?.follow) ? recordedAtProgress(frame.track.path, frame.progress) : undefined
@@ -301,6 +331,8 @@ export function drawOverlay(
   // structure, a header or a stripe, leaves them as they are)
   let live =
     1 - Math.max(slot('title') || !settings.title.enabled ? 0 : titleCoverOf(time, settings.title, animation), coverOf(endMotion), cover, coverOf(stageMotion))
+  // ... and to the line that becomes the profile
+  live = Math.min(live, liveBesideEnding(time))
   // a widget with its own colours or fonts draws with its own theme
   const of = (key: StyledWidget): Painter =>
     settings[key].overrides ? { ...p, theme: resolveOverlayTheme(settings.style, widgetOverrides(settings, key)) } : p
@@ -330,7 +362,9 @@ export function drawOverlay(
       const card = endWidget(of('end'), frame, settings, end.opacity, assets)
       const credits = creditLines(settings.end.credits)
       // with credits, the card heads a roll drawn over the other widgets instead of being laid out with them
-      if (credits.length === 0) put(placed('end', { ...card, motion: end }))
+      // over the profile the card has no place of its own: neither laid out with the others nor dragged
+      if (profileEnding) put({ ...card, motion: end, hit: END_OVER_PROFILE })
+      else if (credits.length === 0) put(placed('end', { ...card, motion: end }))
       else onRoll?.(card, credits)
     }
     if (settings.enabled) {
@@ -406,7 +440,7 @@ export function drawOverlay(
     widgets,
     () => {
       const every: Widget[] = []
-      collect((w) => w && every.push(w), settings.title.enabled ? SHOWN : HIDDEN, settings.end.enabled ? SHOWN : HIDDEN, 1)
+      collect((w) => w?.id && every.push(w), settings.title.enabled ? SHOWN : HIDDEN, settings.end.enabled ? SHOWN : HIDDEN, 1)
       return every
     },
     size,
@@ -414,7 +448,21 @@ export function drawOverlay(
     clear.area,
     [...clear.avoid, ...(structure?.obstacles ?? [])],
   )
-  const boxes = widgets.map((w, i): Fit => (w.id ? fits.get(w.id) : undefined) ?? { ...positions[i], scale: 1 })
+  const profileBox = profileEnding ? closingProfileBox(settings, size, extras.margins) : undefined
+  const boxes = widgets.map((w, i): Fit => {
+    if (w.hit === END_OVER_PROFILE && profileBox) {
+      const above = { x: profileBox.x + 2 * p.u, y: clear.area.y, w: profileBox.w - 4 * p.u, h: profileBox.y - END_CARD_GAP_U * p.u - clear.area.y }
+      // the free text and the logos stay to the end
+      const stays = [...fits].flatMap(([id, at]) => {
+        const kept = id === 'text' || id.startsWith('logo') ? widgets.find((other) => other.id === id) : undefined
+        return kept ? [{ x: at.x, y: at.y, w: kept.width * at.scale, h: kept.height * at.scale }] : []
+      })
+      return fitWidgets([w], size, 2 * p.u, above, [...clear.avoid, ...stays])[0]
+    }
+    return (w.id ? fits.get(w.id) : undefined) ?? { ...positions[i], scale: 1 }
+  })
+  if (profileEnding && profileBox && extras.endProfile)
+    drawEndProfile(p, extras.endProfile, frame.track.stats, profileBox, profileSettled(profileEnding, time.timeS))
   // the structure of the style (bars, sheet, band and what sits in them) under the other widgets
   structure?.draw()
   widgets.forEach((widget, i) => drawWidget(p, widget, boxes[i]))
@@ -469,13 +517,19 @@ export function drawOverlay(
     const obstacles = [
       ...widgets.map((w, i) => ({ x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale })),
       ...(structure?.obstacles ?? []),
+      // with its labels
+      ...(profileBox ? [{ ...profileBox, h: profileBox.h + PROFILE_LABELS_U * p.u }] : []),
     ]
-    drawEndSources(p, sources, endSources, clear.vertical ? clear.area : structure?.area, obstacles)
+    // under the profile they are on the dimmed relief in every style, where the dark ink of the light ones would not show
+    const ink = profileEnding ? { ...p, theme: { ...p.theme, text: '#FFFFFF', textShadow: undefined } } : p
+    drawEndSources(ink, sources, endSources, clear.vertical ? clear.area : structure?.area, obstacles)
   }
   ctx.restore()
   return widgets
     .flatMap((w, i) =>
-      w.id || w.hit ? [{ id: (w.id || w.hit)!, area, x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale }] : [],
+      w.hit !== END_OVER_PROFILE && (w.id || w.hit)
+        ? [{ id: (w.id || w.hit)!, area, x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale }]
+        : [],
     )
     .concat(dayBoxes)
 }

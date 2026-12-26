@@ -18,6 +18,7 @@ import type { Boundary } from '../osm/boundaries'
 import { useAppStore } from '../state/store'
 import { LABEL_PANEL_COLOR, boundaryLabels } from './labelModel'
 import { setLabelSource } from './labelSources'
+import { backdrop } from './filmView'
 import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
 import { REDRAPE_DEBOUNCE_MS, REDRAPE_MAX_WAIT_MS, buildDrapeBuffer, computeDrapedPositions } from './trackLineSet'
@@ -132,7 +133,7 @@ function BoundaryLine({ boundary: { lines, color, dash } }: { boundary: Boundary
   useEffect(wakeScene, [applied])
   useFrame(({ gl, camera, size }) => {
     if (!built) return
-    const exposure = gl.toneMappingExposure
+    const exposure = gl.toneMappingExposure / backdrop.light
     const scale = exportRenderScale(size.width, size.height)
     const pixel = quantizedPixelSize(viewDistance(camera, controls?.target ?? null), camera, size.height)
     if (exposure === applied.exposure && scale === applied.scale && pixel === applied.pixel) return

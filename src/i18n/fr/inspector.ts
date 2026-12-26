@@ -1,4 +1,9 @@
 export default {
+  'ending.card': 'Carte',
+  'ending.profile': 'Profil',
+  'ending.profileHint': 'La trace devient le profil d’altitude.',
+  'ending.noElevation': 'Trace sans altitude.',
+  'ending.shortShot': 'Clôture trop courte : 3 s minimum.',
   'card.trackName': 'Nom de la trace',
   'card.title': 'Titre',
   'card.subtitle': 'Sous-titre',

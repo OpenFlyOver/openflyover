@@ -1,6 +1,11 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['inspector'] = {
+  'ending.card': 'Card',
+  'ending.profile': 'Profile',
+  'ending.profileHint': 'The track becomes the elevation profile.',
+  'ending.noElevation': 'Track without elevation.',
+  'ending.shortShot': 'Closing too short: 3 s minimum.',
   'card.trackName': 'Track name',
   'card.title': 'Title',
   'card.subtitle': 'Subtitle',
