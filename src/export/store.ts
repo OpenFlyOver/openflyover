@@ -223,6 +223,11 @@ export function isExportBusy(phase: ExportPhase): boolean {
   return BUSY_PHASES.includes(phase)
 }
 
+/** A poster is being rendered: it shows the whole track, wherever the playback stands (« Trace qui se dessine »). */
+export function showsWholeTrack({ phase, request }: Pick<ExportState, 'phase' | 'request'>): boolean {
+  return isExportBusy(phase) && request?.still?.compose !== undefined
+}
+
 /**
  * Pace (ms per frame) once `frames` more frames took `spentMs`, `done` in all: an average where a frame weighs its rank, so
  * that slow first frames (shaders, cold tiles) fade out of the remaining time while one slow frame barely moves it.

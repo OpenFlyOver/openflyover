@@ -11,6 +11,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   beige, snow stays white. Saved projects get it too, unless you had moved the colour sliders of « Fond de carte ».
 - **A truer distance**: far ranges fade into the colour of the sky behind them, more in the valleys than on the summits, and the blue band
   under the horizon is gone. Nothing changes within 5 km of the camera, nor at night. Existing projects get it too.
+- **A poster shows the whole track**: with « Trace qui se dessine », it stopped at the playback position, so a poster made at the start had no
+  track at all.
 
 ## 1.7.0 (December 2026)
 
