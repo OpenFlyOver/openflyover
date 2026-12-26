@@ -13,6 +13,7 @@ import {
   profileLinePoints,
   profileMix,
   profileSpan,
+  profileSettled,
   steepnessColors,
 } from './profileEnding'
 
@@ -111,6 +112,12 @@ describe('points of the line', () => {
     expect(at(0.15)).not.toEqual(at(0.4))
     at(0.15).forEach((c, i) => expect(c).toBeCloseTo(at(0.85)[i], 1))
   })
+})
+
+it('shows the area under the profile only once the line is in place', () => {
+  const ending = profileEndingOf(60, 8)!
+  expect(profileSettled(ending, ending.startS + 0.9 * ending.moveS)).toBe(0)
+  expect(profileSettled(ending, ending.startS + ending.moveS)).toBe(1)
 })
 
 describe('move of the line', () => {

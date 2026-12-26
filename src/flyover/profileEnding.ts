@@ -25,7 +25,7 @@ const ENDING_MAX_S = 6
 /** Share of the ending the line moves for: the rest is there to read the profile. */
 const MOVE_SHARE = 0.55
 /** The title and the figures come in after this share of the move: the line has then passed under them and settles. */
-const TEXT_SHARE = 0.85
+const TEXT_SHARE = 0.9
 /** What stands on the relief (names, markers, photos) and the live widgets leave over this share of the move. */
 const LEAVE_SHARE = 0.25
 
@@ -47,6 +47,9 @@ export const profileMix = (ending: ProfileEnding, timeS: number): number => smoo
 
 /** When the title and the figures come in. */
 export const profileTextS = (ending: ProfileEnding): number => ending.startS + TEXT_SHARE * ending.moveS
+
+/** Opacity of the area under the profile and its labels: drawn at their final place, they must not show before the line has reached it. */
+export const profileSettled = (ending: ProfileEnding, timeS: number): number => smootherstep((moveShare(ending, timeS) - TEXT_SHARE) / (1 - TEXT_SHARE))
 
 /** Opacity of what gives way to the ending: 1 until it starts, 0 soon after; 1 in a film without it. */
 export const besideEnding = (ending: ProfileEnding | null | undefined, timeS: number): number =>
@@ -205,7 +208,7 @@ export function profileLinePoints(shown: TrackPath, recorded: TrackPath, counts:
 /**
  * Colour of each point of the line (rgb, 0 to 1) on the relief and in the profile. A film of one track in a plain colour
  * becomes the profile of its steepness, up or down alike: a climb and its descent are read the same, and the scale
- * (viridis, readable without telling red from green) starts above its dark end, which would not show on the dimmed relief.
+ * (viridis, readable without telling red from green) starts at its greens: the blues before them would not show on the dimmed relief, a flat ride least of all.
  * Stages keep the colour each has on the relief, and a line already coloured by its data keeps those colours.
  */
 export function steepnessColors(line: ProfileLinePoints, segments: readonly { points: readonly TrackPoint[] }[], recorded: TrackPath): Float32Array {
@@ -215,7 +218,7 @@ export function steepnessColors(line: ProfileLinePoints, segments: readonly { po
     metricValues(points, 'slope').forEach((slope, i) => (steepness[at + i] = Math.abs(slope)))
     at += points.length
   }
-  return colorizeValues(valuesAlong(line, recorded, steepness), robustRange([steepness]) ?? { min: 0, max: 0 }, TRACK_METRICS.slope.colormap.slice(3))
+  return colorizeValues(valuesAlong(line, recorded, steepness), robustRange([steepness]) ?? { min: 0, max: 0 }, TRACK_METRICS.slope.colormap.slice(6))
 }
 
 /** `values` (one per point of `path`) at each point of the line: those of the recorded point at its distance or just before it. */

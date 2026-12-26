@@ -26,6 +26,7 @@ import {
   moveShare,
   openLine,
   profileLinePoints,
+  profileMix,
   profileSpan,
   steepnessColors,
   valuesAlong,
@@ -54,6 +55,9 @@ const ORDER = 30
 
 const _color = new Color()
 const _v = new Vector3()
+
+/** How much wider the line gets as it becomes the profile, which is read from further than a track is followed. */
+const PROFILE_WIDER = 0.6
 
 interface Line {
   object: Group
@@ -301,8 +305,9 @@ export function ProfileLine() {
       w: ((2 * box.w) / size.width) * halfW,
       h: ((2 * box.h) / size.height) * halfH,
     })
+    const style = { ...settings.trackStyle, width: settings.trackStyle.width * (1 + PROFILE_WIDER * profileMix(ending, timeS)) }
     // at once the whole track, even when only its tail was drawn
-    applyLook(line, settings.trackStyle, exportRenderScale(size.width, size.height), gl.toneMappingExposure, coverOpacity(ending, timeS))
+    applyLook(line, style, exportRenderScale(size.width, size.height), gl.toneMappingExposure, coverOpacity(ending, timeS))
 
     // without the atmosphere there is no exposure to lower: a veil over the scene, just behind the line
     const { veil } = line

@@ -8,7 +8,7 @@
  * the film time of the frame (`OverlayTime`); the live values follow the progress (`OverlayFrame`).
  * Photos and video clips of the timeline are drawn even while the rest of the overlay is off.
  */
-import { clamp, smoothstep } from '../core/math'
+import { smoothstep } from '../core/math'
 import type { ClockJunction } from '../film/clock'
 import { keyEase } from '../flyover/cameraKeys'
 import type { ElevationProfile } from '../flyover/path'
@@ -2103,11 +2103,10 @@ export function endWidget(p: Painter, frame: OverlayFrame, settings: OverlaySett
 
 /**
  * What the overlay adds to the line of the track once it is the profile, in `box`: the area under it, a tick at each cut
- * between two stages, the altitudes and the distance under it. White over the dimmed relief, whatever the style. `mix`:
- * how far the line is (`profileMix`).
+ * between two stages, the altitudes and the distance under it. White over the dimmed relief, whatever the style. `shown`:
+ * its opacity (`profileSettled`).
  */
-export function drawEndProfile(p: Painter, { profile, lengthM, cutsM }: EndProfile, stats: OverlayTrackStats, box: Rect, mix: number): void {
-  const shown = clamp((mix - 0.9) / 0.1, 0, 1)
+export function drawEndProfile(p: Painter, { profile, lengthM, cutsM }: EndProfile, stats: OverlayTrackStats, box: Rect, shown: number): void {
   if (shown <= 0) return
   const { ctx, u, theme } = p
   const { ele, minEle, maxEle } = profile

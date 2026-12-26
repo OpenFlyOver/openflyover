@@ -463,11 +463,11 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
     runs) come undone on the way. Nothing is built before the ending comes on screen.
   - **Height**: the profile is 4.5 times as wide as high in every format, flatter in a wide frame (22 % of its height at most). Its height stands for the climb of the outing,
     for no less than 100 m nor 1 % of the distance (`profileSpan`): a flat ride stays flat. The labels give the altitudes and the distance; there is no fixed exaggeration.
-  - **Colours**: a plain line takes those of the steepness, up or down alike (`steepnessColors`, viridis without its dark end); stages keep theirs, a line coloured by its
+  - **Colours**: a plain line takes those of the steepness, up or down alike (`steepnessColors`, the greens to yellow of viridis), and the line gets `PROFILE_WIDER` wider; stages keep theirs, a line coloured by its
     data keeps its colours. The stages follow one another, with a tick at each junction.
   - **The relief** keeps `PROFILE_BACKDROP` of its light (`filmView.backdrop`): the exposure is lowered, or a veil is drawn when the atmosphere is off.
   - **The texts**: the overlay draws the title, the line and the figures of the card with the look of the style (`withProfileEnding`, `closingProfileBox` in
-    `src/overlay/compose.ts`), and the sources along the bottom edge, for as long as with the card. The title and the figures come in once the line has passed below them; the live widgets have then left (`liveBesideEnding`). The title always shows: hiding it belongs to the card. The block « Profil » of the timeline cannot be dragged: it follows the closing shot.
+    `src/overlay/compose.ts`), and the sources along the bottom edge, for as long as with the card. The title, the figures and the area under the profile come in once the line is in place (`profileTextS`, `profileSettled`); the live widgets have then left (`liveBesideEnding`). The title always shows: hiding it belongs to the card. The block « Profil » of the timeline cannot be dragged: it follows the closing shot.
 - **Opening title and closing card on the timeline** (`src/film/cards.ts`): « Textes » carries them while the card's own switch
   (`overlay.title.enabled` / `overlay.end.enabled`) is on, whatever `overlay.enabled` (which only shows the live widgets; the
   cards and the timeline texts are drawn with it off too, as plain cards since the style's structure goes with the live

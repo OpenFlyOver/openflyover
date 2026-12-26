@@ -5,7 +5,7 @@
  */
 import { clipTimeS } from '../film/model'
 import type { FilmText, TransitionDip } from '../film/model'
-import { profileBoxIn, profileMix } from '../flyover/profileEnding'
+import { profileBoxIn, profileSettled } from '../flyover/profileEnding'
 import { getLanguage } from '../i18n'
 import { phoneInterfaceFor } from '../ui/safeZoneLayout'
 import { openMeteoAttribution } from '../weather/openMeteo'
@@ -462,7 +462,7 @@ export function drawOverlay(
     return (w.id ? fits.get(w.id) : undefined) ?? { ...positions[i], scale: 1 }
   })
   if (profileEnding && profileBox && extras.endProfile)
-    drawEndProfile(p, extras.endProfile, frame.track.stats, profileBox, profileMix(profileEnding, time.timeS))
+    drawEndProfile(p, extras.endProfile, frame.track.stats, profileBox, profileSettled(profileEnding, time.timeS))
   // the structure of the style (bars, sheet, band and what sits in them) under the other widgets
   structure?.draw()
   widgets.forEach((widget, i) => drawWidget(p, widget, boxes[i]))
