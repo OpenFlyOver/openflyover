@@ -12,6 +12,7 @@ import {
   isExportBusy,
   registerDrapeFlush,
   resetExportStore,
+  showsWholeTrack,
   overlayBaseName,
   stillBaseName,
   throttledReporter,
@@ -188,6 +189,24 @@ describe('useExportStore', () => {
     expect(store()).toMatchObject({ phase: 'error', error: 'boom', request: null })
     store().reset()
     expect(store()).toMatchObject({ phase: 'idle', error: null })
+  })
+})
+
+describe('showsWholeTrack', () => {
+  it('draws the whole track on a poster only, and only while it renders', () => {
+    const shown = (still?: ExportRequest['still']) => {
+      resetExportStore()
+      useExportStore.getState().start({ ...REQUEST, still })
+      return showsWholeTrack(useExportStore.getState())
+    }
+    const still = { progress: 0, type: 'image/png' } as const
+    expect(shown({ ...still, overview: true, compose: async (view) => view })).toBe(true)
+    expect(shown({ ...still, camera: true, compose: async (view) => view })).toBe(true)
+    useExportStore.getState().complete(RESULT)
+    expect(showsWholeTrack(useExportStore.getState())).toBe(false)
+    // « Image fixe » and the film show it as far as the marker
+    expect(shown(still)).toBe(false)
+    expect(shown()).toBe(false)
   })
 })
 

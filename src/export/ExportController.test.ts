@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RootState } from '@react-three/fiber'
 import { PerspectiveCamera } from 'three'
 import { EffectComposer } from 'postprocessing'
@@ -22,7 +22,7 @@ import { createExportEncoder } from './nativeEncoder'
 import { mixFilmAudio } from '../film/audio'
 import { useBatchStore } from './batch'
 import { buildFrameSchedule } from './schedule'
-import { useExportStore, type ExportRequest } from './store'
+import { exportSunHour, useExportStore, type ExportRequest } from './store'
 
 const session = {
   codec: { container: 'mp4', codec: 'avc' },
@@ -155,6 +155,63 @@ describe('runExport', () => {
     await run
     expect(useExportStore.getState().phase).toBe('canceled')
     expect(file.discard).toHaveBeenCalled()
+  })
+
+  describe('« Journée entière »', () => {
+    const hours = [6, 12, 18]
+    const still = {
+      progress: 0,
+      type: 'image/png',
+      camera: true,
+      hours,
+      compose: async () => ({ convertToBlob: async () => new Blob(['x'], { type: 'image/png' }) }),
+    }
+    const poster = { width: 4, height: 2, still } as unknown as Partial<ExportRequest>
+    beforeEach(() => {
+      URL.createObjectURL = () => 'blob:poster'
+      vi.stubGlobal(
+        'ImageData',
+        class {
+          data = new Uint8ClampedArray(4 * 2 * 4)
+        },
+      )
+      vi.spyOn(OffscreenCanvas.prototype, 'getContext').mockReturnValue({
+        drawImage: () => undefined,
+        getImageData: () => ({ data: new Uint8ClampedArray(4 * 2 * 4) }),
+        putImageData: () => undefined,
+      } as never)
+    })
+    afterEach(() => vi.mocked(OffscreenCanvas.prototype.getContext).mockRestore())
+
+    it('renders the same view at each hour, counts them, then gives the sun back to the film', async () => {
+      const seen: unknown[] = []
+      vi.mocked(renderSettledFrame).mockImplementation(async () => {
+        const { frame, frameCount } = useExportStore.getState()
+        seen.push([exportSunHour(), frame, frameCount])
+        return 'complete'
+      })
+      await exportFilm(destination(), {}, poster)
+      expect(seen).toEqual([
+        [6, 0, 3],
+        [12, 1, 3],
+        [18, 2, 3],
+      ])
+      expect(useExportStore.getState().phase).toBe('done')
+      expect(exportSunHour()).toBeNull()
+    })
+
+    it('stops between two hours on « Annuler »', async () => {
+      const render = vi.mocked(renderSettledFrame)
+      render.mockImplementation(async () => {
+        useExportStore.getState().cancel()
+        return 'complete'
+      })
+      await exportFilm(destination(), {}, poster)
+      render.mockImplementation(async () => 'complete')
+      expect(render).toHaveBeenCalledTimes(1)
+      expect(useExportStore.getState().phase).toBe('canceled')
+      expect(exportSunHour()).toBeNull()
+    })
   })
 
   it('encodes every scheduled frame, then restores the renderer', async () => {

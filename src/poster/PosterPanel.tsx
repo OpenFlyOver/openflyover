@@ -28,7 +28,7 @@ import { showToast } from '../ui/toast'
 import { useWeatherStore } from '../weather/store'
 import { availableFigures, posterStats } from './content'
 import { drawPoster } from './draw'
-import { currentPosterContent, posterRows, previewKey, previewMap, startPoster, startStill, usePosterPreview } from './export'
+import { currentPosterContent, posterDay, posterRows, previewKey, previewMap, startPoster, startStill, usePosterPreview } from './export'
 import { posterLayout } from './layout'
 import { POSTER_FIGURES, POSTER_FIGURE_LABELS, POSTER_FORMATS, POSTER_STYLES, POSTER_VIEWS, POSTER_VIEW_LABELS, posterSize } from './settings'
 import type { PosterSettings, PosterType } from './settings'
@@ -150,11 +150,15 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
   const track = tracks[0]
   const race = useAppStore((s) => s.settings.race.enabled)
   const projectName = useAppStore((s) => s.projectName)
+  const atmosphere = useAppStore((s) => s.settings.atmosphere)
+  const polar = useAppStore((s) => posterDay(s)?.polar)
   // a set of outings is summed: no weather of a single day
   const outings = tracks.length > 1 && !race
   const hasWeather = useWeatherStore((s) => s.status === 'ready' && s.trackId === track?.id) && !outings
   // only what the panel draws: the frames and timings of a film do not redraw it
-  const { phase, result, tiles, still } = useExportStore(useShallow((s) => ({ phase: s.phase, result: s.result, tiles: s.tiles, still: s.request?.still })))
+  const { phase, result, tiles, still, frame, frameCount } = useExportStore(
+    useShallow((s) => ({ phase: s.phase, result: s.result, tiles: s.tiles, still: s.request?.still, frame: s.frame, frameCount: s.frameCount })),
+  )
   const busy = isExportBusy(phase)
   /** the last poster or still image made here (shown while it is still the last export) */
   const [done, setDone] = useState<ExportResult | null>(null)
@@ -198,17 +202,29 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
       .catch((err: unknown) => showToast({ kind: 'error', text: t('poster.saveFailed', { file: r.fileName, error: errorMessage(err) }) }))
   }
 
+  /** why « Journée entière » cannot be ticked, null when it can */
+  const noFullDay = poster.flat
+    ? t('poster.panel.fullDayFlat')
+    : !atmosphere
+      ? t('poster.panel.fullDayNoSky')
+      : polar === 'night'
+        ? t('poster.panel.fullDayNight')
+        : null
+  const fullDay = poster.fullDay && noFullDay === null
+
   const flatMap = Boolean(still?.drawView)
   const progressLabel =
     phase === 'finalizing'
       ? still?.compose
         ? t('poster.progress.compose')
         : t('poster.progress.save')
-      : tiles && tiles.total > 0
-        ? t(flatMap ? 'poster.progress.tilesMap' : 'poster.progress.tiles3d', { done: formatNumber(tiles.done), total: formatNumber(tiles.total) })
-        : flatMap
-          ? t('poster.progress.loadingMap')
-          : t('poster.progress.rendering')
+      : still?.hours && frame > 0
+        ? t('poster.progress.fullDay', { done: formatNumber(frame), total: formatNumber(frameCount) })
+        : tiles && tiles.total > 0
+          ? t(flatMap ? 'poster.progress.tilesMap' : 'poster.progress.tiles3d', { done: formatNumber(tiles.done), total: formatNumber(tiles.total) })
+          : flatMap
+            ? t('poster.progress.loadingMap')
+            : t('poster.progress.rendering')
 
   return (
     <section className="dock-section phone:flex phone:flex-col" aria-labelledby={`${id}-title`} aria-busy={busy} hidden={hidden}>
@@ -318,12 +334,18 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
           </RadioGroup>
         </fieldset>
       )}
+      <Checkbox checked={fullDay} disabled={busy || noFullDay !== null} onChange={(on) => set({ fullDay: on })}>
+        {t('poster.panel.fullDay')}
+      </Checkbox>
+      {(noFullDay ?? fullDay) && <p className="type-hint">{noFullDay ?? t('poster.panel.fullDayHint')}</p>}
       <p className="type-hint">
         {poster.flat
           ? t('poster.panel.flatHint', { scope: tracks.length > 1 ? t('poster.panel.scopeAll') : t('poster.panel.scopeOne') })
           : poster.view === 'camera'
             ? t('poster.panel.cameraHint')
-            : t('poster.panel.overviewHint', { scope: tracks.length > 1 ? t('poster.panel.scopeAll') : t('poster.panel.scopeOne') })}{' '}
+            : t(fullDay ? 'poster.panel.southHint' : 'poster.panel.overviewHint', {
+                scope: tracks.length > 1 ? t('poster.panel.scopeAll') : t('poster.panel.scopeOne'),
+              })}{' '}
         {t('poster.panel.credits')}
       </p>
 
@@ -356,7 +378,9 @@ export function PosterPanel({ modes, onClose, hidden }: { modes: ReactNode; onCl
           <progress
             className="progress-bar"
             aria-label={t('poster.progress.aria')}
-            {...(tiles && tiles.total > 0 && { max: tiles.total, value: phase === 'finalizing' ? tiles.total : tiles.done })}
+            {...(still?.hours && frame > 0
+              ? { max: frameCount, value: frame }
+              : tiles && tiles.total > 0 && { max: tiles.total, value: phase === 'finalizing' ? tiles.total : tiles.done })}
           />
           <p className="type-hint tabular-nums" role="status">
             {progressLabel}
