@@ -25,9 +25,9 @@ import {
   withMotion,
   wrapLines,
 } from './draw'
-import type { Painter, TextMotion, TextStyle, Widget } from './draw'
+import type { OverlaySize, Painter, TextMotion, TextStyle, Widget } from './draw'
 import { COUNTER_IDS, cinemaEdgesOf } from './settings'
-import type { CounterId, LaidOutWidget, OverlaySettings, StyledWidget } from './settings'
+import type { CounterId, LaidOutWidget, OverlaySettings, OverlayStyleId, StyledWidget } from './settings'
 import { INK, JOURNAL_PAPER, toHex, withAlpha } from './themes'
 import { t } from '../i18n'
 
@@ -257,6 +257,33 @@ function subtitlePart(id: CounterId, frame: OverlayFrame): string | null {
   return `${prefix}${text.value} ${text.unit}`.trim()
 }
 
+/** Width of the sheet of « Journal de bord »: about a quarter of the frame, never narrower than a column that holds the list. */
+const sheetWidth = (W: number, u: number) => Math.min(0.45 * W, Math.max(0.24 * W, 30 * u))
+
+/**
+ * What the structure of `style` leaves of a frame to the ordinary widgets, `share` being the part of the frame kept empty
+ * at each edge: between the bars of « Cinéma », beside the sheet of « Journal de bord », above the band of « Tableau
+ * sportif ». Undefined: the style has no structure.
+ */
+export function styleArea(style: OverlayStyleId, { width: W, height: H }: OverlaySize, share: number): Rect | undefined {
+  const u = Math.min(W, H) / 100
+  const margin = W * share
+  switch (style) {
+    case 'cinema': {
+      const barH = CINEMA_BAR * H
+      return { x: margin, y: barH + 1.5 * u, w: W - 2 * margin, h: H - 2 * barH - 3 * u }
+    }
+    case 'journal': {
+      const x = Math.max(margin, sheetWidth(W, u) + 2 * u)
+      return { x, y: H * share, w: W * (1 - share) - x, h: H * (1 - 2 * share) }
+    }
+    case 'tableau':
+      return { x: margin, y: H * share, w: W - 2 * margin, h: H - TABLEAU_BAND * H - 1.5 * u - H * share }
+    default:
+      return undefined
+  }
+}
+
 function cinema(i: StructureInput): Structure {
   const { p, of, frame, settings, slot, live, weatherOpacity, markerColor } = i
   const { ctx, u, size } = p
@@ -349,7 +376,7 @@ function cinema(i: StructureInput): Structure {
   }
 
   return {
-    area: { x: margin, y: barH + 1.5 * u, w: size.width - 2 * margin, h: size.height - 2 * barH - 3 * u },
+    area: styleArea('cinema', size, p.margin)!,
     // the profile reaches just above the bottom bar, inside the area
     obstacles: profileShown && live > 0 ? [profileBox] : [],
     draw() {
@@ -447,12 +474,10 @@ function journal(i: StructureInput): Structure {
   const { ctx, theme, u, size } = p
   const W = size.width
   const H = size.height
-  // about a quarter of the width, never narrower than a column that holds the list
-  const sheetW = Math.min(0.45 * W, Math.max(0.24 * W, 30 * u))
+  const sheetW = sheetWidth(W, u)
   const pad = 2.6 * u
   const x0 = pad
   const innerW = sheetW - 2 * pad
-  const areaX = Math.max(W * p.margin, sheetW + 2 * u)
 
   const ownTitle = slot('title') && settings.title.enabled
   const ownEnd = slot('end') && settings.end.enabled
@@ -561,7 +586,7 @@ function journal(i: StructureInput): Structure {
   }
 
   return {
-    area: { x: areaX, y: H * p.margin, w: W * (1 - p.margin) - areaX, h: H * (1 - 2 * p.margin) },
+    area: styleArea('journal', size, p.margin)!,
     draw() {
       ctx.save()
       ctx.fillStyle = theme.panel?.fill ?? JOURNAL_PAPER
@@ -743,7 +768,7 @@ function tableau(i: StructureInput): Structure {
   }
 
   return {
-    area: { x: margin, y: H * p.margin, w: W - 2 * margin, h: bandY - 1.5 * u - H * p.margin },
+    area: styleArea('tableau', size, p.margin)!,
     draw() {
       ctx.save()
       ctx.fillStyle = bandFill

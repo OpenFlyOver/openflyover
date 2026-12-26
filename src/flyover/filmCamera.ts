@@ -43,6 +43,7 @@ import {
 import { CAMERA_FOV_DEG, DEFAULT_CAMERA, DEFAULT_FLYOVER_DURATION_S, type CameraSettings } from './cameraSettings'
 import { pathHeightM, type HeightSampler } from './flights'
 import { samplePath, type TrackPath } from './path'
+import { besideEnding, closingShotTime } from './profileEnding'
 import { nightAt } from './sun'
 import { cameraKeyEaseM, keyEase, keyFraming, keyFreedom, keyPoseAt, type KeyFraming } from './cameraKeys'
 import { ANTICIPATION_REACH_S, ANTICIPATION_STEP_S, anticipatedRaise, groundSpeedMps, motionShares, smoothsInTime, timeSmoothing } from './timeSmoothing'
@@ -158,6 +159,15 @@ export function shotWeight(shot: FilmShot, phase: 'opening' | 'closing', localS:
   return shotBlend(shot.style, phase, localS, lengthS, shot.holdS)
 }
 
+type ShotClock = Pick<FilmClock, 'stateAt' | 'opening' | 'closing' | 'profileEnding' | 'totalTime'>
+
+/** The state of the film for its camera: the closing shot is flown before the profile ending starts, then held (`closingShotTime`). */
+function shotStateAt(clock: ShotClock, timeS: number): FilmState {
+  const state = clock.stateAt(timeS)
+  if (state.phase !== 'closing' || !clock.profileEnding) return state
+  return { ...state, ...closingShotTime(clock.profileEnding, clock.totalTime(), state.localS, state.lengthS) }
+}
+
 /** Share of the region view in a highlighting 'situation' shot below which its highlight is gone, above which it is whole. */
 export const REGION_HIGHLIGHT_FADE = { from: 0.55, to: 0.85 } as const
 
@@ -166,15 +176,15 @@ export const REGION_HIGHLIGHT_FADE = { from: 0.55, to: 0.85 } as const
  * highlights the region holds its region view, fading out by smootherstep as the camera dives (closing: back in as it
  * climbs), 0 anywhere else. It follows the shot's weight, so a shot that cuts keeps it whole until the cut.
  */
-export function regionHighlightOpacity(clock: Pick<FilmClock, 'stateAt' | 'opening' | 'closing'>, timeS: number): number {
-  const state = clock.stateAt(timeS)
+export function regionHighlightOpacity(clock: ShotClock, timeS: number): number {
+  const state = shotStateAt(clock, timeS)
   if (state.phase !== 'opening' && state.phase !== 'closing') return 0
   const shot = state.phase === 'opening' ? clock.opening : clock.closing
   if (shot.style !== 'situation' || shot.highlight !== true) return 0
   const k = shotWeight(shot, state.phase, state.localS, state.lengthS)
   const wide = state.phase === 'opening' ? 1 - k : k
   const { from, to } = REGION_HIGHLIGHT_FADE
-  return smootherstep((wide - from) / (to - from))
+  return smootherstep((wide - from) / (to - from)) * besideEnding(clock.profileEnding, timeS)
 }
 
 /** Period of the beacon on the highlighted region (scene/RegionHighlight.tsx), seconds of film time. */
@@ -774,6 +784,8 @@ export interface FilmView extends CameraView {
   summitShare?: number
   /** opacity of the markers (1 when absent): they fade away before the camera of a 'sommet' stop comes to its place */
   markerOpacity?: number
+  /** opacity of what is written or pinned on the relief (1 when absent): gone during the profile ending */
+  namesOpacity?: number
   /** the 'sommet' stop playing, whose distant summits are named (`LandmarkLabel.skylineOf`), and the opacity of their names */
   skylineOf?: string
   skylineOpacity?: number
@@ -1188,6 +1200,21 @@ export function computeFilmView(
   sample: HeightSampler | null,
   options: FilmViewOptions,
 ): FilmView {
+  const view = computeAimedView(path, clock, timeS, progress, frame, sample, options)
+  const beside = besideEnding(clock.profileEnding, timeS)
+  // the names, the markers and the photos leave the relief to the line that becomes the profile
+  return beside < 1 ? { ...view, markerOpacity: (view.markerOpacity ?? 1) * beside, namesOpacity: beside } : view
+}
+
+function computeAimedView(
+  path: TrackPath,
+  clock: FilmClock,
+  timeS: number,
+  progress: number,
+  frame: LocalFrame,
+  sample: HeightSampler | null,
+  options: FilmViewOptions,
+): FilmView {
   const { pins } = options
   if (!pins || pins.length === 0) return computeFlownView(path, clock, timeS, progress, frame, sample, options)
   const held = options.follow?.(progress)
@@ -1197,7 +1224,7 @@ export function computeFilmView(
   // of the nights blend it in and out, so the aim never jumps at their edges), and the camera keys
   // and the view from a summit take it away as they take
   // the view over
-  const state = clock.stateAt(timeS)
+  const state = shotStateAt(clock, timeS)
   let flight = 1
   if (state.phase === 'opening' || state.phase === 'closing') {
     const shot = state.phase === 'opening' ? clock.opening : clock.closing
@@ -1237,7 +1264,7 @@ function computeFlownView(
 ): FilmView {
   // « Bilan »: the camera holds the high view of the region whatever the shot, stop or key; the marker is on the outing being drawn
   if (held?.overview) return bilanView(held.overview, held, frame, sample, options)
-  const state = clock.stateAt(timeS)
+  const state = shotStateAt(clock, timeS)
   const { aspect, region } = options
   const flight = options.camera?.style === 'free' ? freeView(path, clock, timeS, progress, frame, sample, options) : keyedFlight()
   function keyedFlight(): FilmView {

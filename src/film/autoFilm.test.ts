@@ -124,7 +124,7 @@ describe('autoFilmSettings', () => {
     }
     const s = autoFilmSettings(none, 'reel', single)
     expect(s.film.opening).toEqual({ style: 'descente', durationS: 3 })
-    expect(s.film.closing).toEqual({ style: 'descente', durationS: 3 })
+    expect(s.film.closing).toEqual({ style: 'descente', durationS: 6 })
   })
 
   it('applied again, or after another gabarit, it replaces its own choices only', () => {

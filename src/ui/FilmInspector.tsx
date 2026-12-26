@@ -118,7 +118,7 @@ import type { OverlayAnchor } from '../overlay/settings'
 import { disableCard, editFilm, useFilmClock, useFilmSequence, useFilmSource } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { AnchorPicker } from './AnchorPicker'
-import { CardFields } from './CardFields'
+import { CardFields, EndingChoice } from './CardFields'
 import { formatDegrees, formatDistance, formatNumber, formatPercent, formatSecondsShort, formatShort } from './format'
 import { Icon } from './icons'
 import { FilmTextStyleFields, FreePosition, TextAnimationField } from './OverlayPanel'
@@ -589,15 +589,17 @@ export function FilmInspector() {
     removable = false
     const window = cardWindow(overlay, card, clock)
     const cardGroup = (
-      <InspectorGroup title={CARD_LABELS[card]}>
+      <InspectorGroup title={card === END_CARD_ID ? t('film.snap.filmEnd') : CARD_LABELS[card]}>
         {cardShown(overlay, card) ? (
           <>
+            {card === END_CARD_ID && <EndingChoice />}
             {/* a card each: what one of them keeps while it is open does not pass to the other */}
             <CardFields key={card} card={card}>
               {/* start and length typed like those of a text (the block can still be dragged) */}
-              {timing(window.startS, window.endS - window.startS, (patch) =>
-                useAppStore.getState().setSetting('overlay', withCardTimes(useAppStore.getState().settings.overlay, card, clock, patch)),
-              )}
+              {!(card === END_CARD_ID && clock.profileEnding) &&
+                timing(window.startS, window.endS - window.startS, (patch) =>
+                  useAppStore.getState().setSetting('overlay', withCardTimes(useAppStore.getState().settings.overlay, card, clock, patch)),
+                )}
             </CardFields>
             {card === TITLE_CARD_ID && sequence && <p className={HINT}>{t('overlay.card.replacesFirstStage')}</p>}
             <Button onClick={() => disableCard(card)}>{t('inspector.card.remove')}</Button>

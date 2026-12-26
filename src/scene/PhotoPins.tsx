@@ -17,7 +17,7 @@ import { photoPins, pinLit, type PhotoPin } from '../film/photoPins'
 import { pinLocalPosition } from '../flyover/pinAim'
 import { smoothedTrackPath, appliedSmoothingM } from '../flyover/smooth'
 import { useAppStore } from '../state/store'
-import { terrainVersion } from './filmView'
+import { summitShown, terrainVersion } from './filmView'
 import { createClearanceMemo, distanceFade, occlusionFade, spriteScaleForPixels } from './labelModel'
 import { getShownLabelRects } from './labelRects'
 import { reliefClearance } from './markerSprite'
@@ -288,7 +288,7 @@ export function PhotoPins() {
       const { pin } = entry
       const position = pinLocalPosition(pin, frame, sample, settings.exaggeration, LINE_LIFT_M, entry.foot.position)
       const distance = cameraPosition.distanceTo(position)
-      let opacity = distanceFade(distance, settings.labels.rangeKm * 1000)
+      let opacity = distanceFade(distance, settings.labels.rangeKm * 1000) * summitShown.namesOpacity
       if (clearanceAt) opacity *= occlusionFade(sightRef.current.clearance(i, cameraPosition, position, clearanceAt))
       if (opacity < 0.02) continue
       projected.copy(position).project(camera)

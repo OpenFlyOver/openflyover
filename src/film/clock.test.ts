@@ -93,6 +93,32 @@ describe('film clock — phases', () => {
   })
 })
 
+describe('film clock — « Profil » ending', () => {
+  const lonLat = (ele?: number) => [0, 1, 2].map((i) => ({ lon: 6 + i * 0.01, lat: 45, ele: ele === undefined ? undefined : ele + 100 * i }))
+  const source = (ele: number | undefined, profileEnding: boolean, closing: FilmShot = CLOSE) => ({
+    track: buildTrack({ name: 'Trace', source: 'gpx', segments: [{ points: lonLat(ele) }] }),
+    film: { ...DEFAULT_FILM, closing },
+    durationS: D,
+    pacing: OFF,
+    landmarks: [] as Landmark[],
+    profileEnding,
+  })
+
+  it('takes the end of the closing shot and does not lengthen the film', () => {
+    const clock = filmClockFor(source(1000, true))
+    expect(clock.profileEnding!.startS).toBeGreaterThan(clock.totalTime() - clock.closingS)
+    expect(clock.profileEnding!.startS + clock.profileEnding!.moveS).toBeLessThan(clock.totalTime())
+    expect(clock.totalTime()).toBe(filmClockFor(source(1000, false)).totalTime())
+  })
+
+  it('gives way to the card when it is not chosen, without elevation, or without time for it', () => {
+    expect(filmClockFor(source(1000, false)).profileEnding).toBeNull()
+    expect(filmClockFor(source(undefined, true)).profileEnding).toBeNull()
+    expect(filmClockFor(source(1000, true, NONE)).profileEnding).toBeNull()
+    expect(filmClockFor(source(1000, true, { ...CLOSE, durationS: 1.5 })).profileEnding).toBeNull()
+  })
+})
+
 describe('film clock — cuts between stages « À la suite »', () => {
   it('places each cut at the film time the marker reaches it, none without a track', () => {
     const clock = clockOf({ cutsM: [6000, 2500] })

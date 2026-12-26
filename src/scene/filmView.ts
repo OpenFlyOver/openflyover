@@ -39,13 +39,18 @@ export function terrainVersion(engine: TerrainEngine): number {
 
 /**
  * What a 'sommet' stop changes besides the camera, this frame: the opacity of the markers, and the stop whose distant
- * summits are named with the opacity of their names. Set by FlyoverRig for RaceMarkers and Labels, mounted after it.
+ * summits are named with the opacity of their names; and what the profile ending takes off the relief (`namesOpacity`).
+ * Set by FlyoverRig for RaceMarkers, Labels and PhotoPins, mounted after it.
  */
-export const summitShown = { markerOpacity: 1, skylineOf: '', skylineOpacity: 0 }
+export const summitShown = { markerOpacity: 1, namesOpacity: 1, skylineOf: '', skylineOpacity: 0 }
+
+/** Light the relief keeps behind the profile ending in this frame (`backdropLight`), for what is drawn at its own light, whatever the exposure. Set by AtmosphereLayer, before the layers. */
+export const backdrop = { light: 1 }
 
 /** The film shows `view` (null: no film). */
-export function showSummit(view: Pick<FilmView, 'markerOpacity' | 'skylineOf' | 'skylineOpacity'> | null): void {
+export function showSummit(view: Pick<FilmView, 'markerOpacity' | 'namesOpacity' | 'skylineOf' | 'skylineOpacity'> | null): void {
   summitShown.markerOpacity = view?.markerOpacity ?? 1
+  summitShown.namesOpacity = view?.namesOpacity ?? 1
   summitShown.skylineOf = view?.skylineOf ?? ''
   summitShown.skylineOpacity = view?.skylineOpacity ?? 0
 }

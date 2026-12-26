@@ -851,7 +851,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </details>
   <ul>
     <li>Le panneau « Ouverture » réunit le titre d’ouverture et le plan de caméra.</li>
-    <li>Le panneau « Clôture » réunit la carte de clôture et le plan de clôture.</li>
+    <li>Le panneau « Clôture » réunit la fin du film et le plan de clôture. « Fin du film » choisit entre « Carte » et « Profil » : <a href="#overlay-card-options">voir le détail</a>.</li>
     <li>« Hauteur », « Distance », « Inclinaison », « Cap », « Marge haute » et la capture sont dans la ligne « Cadrage ».</li>
     <li>« Modifier », dans « Survol » › « Durée et rythme », ouvre le même panneau.</li>
   </ul>
@@ -1373,7 +1373,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>Sur l’aperçu, le rond blanc au coin d’un élément change sa taille. Le profil et la légende n’ont pas de taille.</li>
     <li>Un élément garde la même place dans chaque format. L’habillage s’adapte seul : un élément qui en touche un autre est décalé, puis réduit.</li>
   </ul>
-  <h3 class="sub">Options du titre d’ouverture et de la carte de clôture</h3>
+  <h3 class="sub" id="overlay-card-options">Options du titre d’ouverture et de la carte de clôture</h3>
   <details class="fold">
     <summary>Voir le détail (6 lignes)</summary>
     <div class="table-wrap">
@@ -1391,6 +1391,8 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
+    <li>« Fin du film », en haut du panneau « Clôture », choisit « Carte » ou « Profil ». Avec « Profil », la trace quitte le relief et devient le profil d’altitude, sous le nom et les chiffres.</li>
+    <li>« Profil » demande une trace avec altitude et un plan de clôture de 3 s au moins. Sans cela, le film finit sur la carte. Un film enregistré avant ce réglage garde sa carte.</li>
     <li><kbd>Suppr</kbd> désactive la carte. Son interrupteur dans « Habillage » la fait revenir avec ses réglages.</li>
   </ul>
   <h3 class="sub">Options des étiquettes 3D</h3>

@@ -851,7 +851,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </details>
   <ul>
     <li>The "Ouverture" panel holds the opening title and the camera shot.</li>
-    <li>The "Clôture" panel holds the closing card and the closing shot.</li>
+    <li>The "Clôture" panel holds the end of the film and the closing shot. "Fin du film" chooses between "Carte" (card) and "Profil" (profile): <a href="#overlay-card-options">see the details</a>.</li>
     <li>"Hauteur", "Distance", "Inclinaison", "Cap", "Marge haute" and the capture are in the "Cadrage" (framing) row.</li>
     <li>"Modifier", in "Survol" › "Durée et rythme", opens the same panel.</li>
   </ul>
@@ -1373,7 +1373,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>On the preview, the white dot at the corner of an element changes its size. The profile and the legend have no size.</li>
     <li>An element keeps the same place in every format. The overlay adapts by itself: an element that touches another is shifted, then shrunk.</li>
   </ul>
-  <h3 class="sub">Options of the opening title and the closing card</h3>
+  <h3 class="sub" id="overlay-card-options">Options of the opening title and the closing card</h3>
   <details class="fold">
     <summary>Show the details (6 rows)</summary>
     <div class="table-wrap">
@@ -1391,6 +1391,8 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     </div>
   </details>
   <ul>
+    <li>"Fin du film" (film end), at the top of the "Clôture" panel, chooses "Carte" (card) or "Profil" (profile). With "Profil", the track leaves the relief and becomes the elevation profile, under the name and the figures.</li>
+    <li>"Profil" needs a track with elevation and a closing shot of 3 s or more. Without them, the film ends on the card. A film saved before this setting keeps its card.</li>
     <li><kbd>Del</kbd> turns the card off. Its switch in "Habillage" brings it back with its settings.</li>
   </ul>
   <h3 class="sub">Options of the 3D labels</h3>

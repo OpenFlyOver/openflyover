@@ -452,6 +452,22 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
   `blockClipboard.ts`, not the system clipboard, so a text selected on the page still copies as before), Ctrl / Cmd + V pastes them with their gaps, the earliest at the playhead
   (`pasteBlocks`: own ids, attached to no stop, a medium whose file is gone and a clip synced with the track left out), the pasted ones left picked. Stops, speeds and
   keys are not copied or rippled (their place is by metres: a stop shifts the whole clock).
+- **« Fin du film »: the closing card or the profile** (`overlay.end.ending`, `FILM_ENDINGS`, `EndingChoice` in `src/ui/CardFields.tsx`): with 'profil' the line of the
+  track leaves the relief and becomes the elevation profile. New films start on it; a project or a preset saved without the field reads 'carte' (`withOverlayDefaults`).
+  - **When** (`src/flyover/profileEnding.ts`, pure): `FilmClock.profileEnding` is the one answer to "does it play, and when"; null (the card plays) without elevation
+    (`hasProfile`) or with a closing shot under `PROFILE_CLOSING_MIN_S`. It takes the last 70 % of the closing shot, 6 s at most, and never lengthens the film: the camera
+    flies its whole closing shot before it (`closingShotTime`), then stands still. Everything is a function of the film time, so the preview, a scrub and the export agree.
+  - **The line** (`src/scene/ProfileLine.tsx`): one geometry of about `PROFILE_LINE_POINTS` points for all the stages. Each point goes from its place on the screen to its
+    place on the profile (x = distance, y = altitude). Points sent straight there cross each other, so the line opens like a folding ruler (`openLine`): it rises with its shape
+    kept, its small bends are pulled tight, and each piece turns little by little to its direction in the profile. The crossings the track has on the ground (laps, ski
+    runs) come undone on the way. Nothing is built before the ending comes on screen.
+  - **Height**: the profile is 4.5 times as wide as high in every format, flatter in a wide frame (22 % of its height at most). Its height stands for the climb of the outing,
+    for no less than 100 m nor 1 % of the distance (`profileSpan`): a flat ride stays flat. The labels give the altitudes and the distance; there is no fixed exaggeration.
+  - **Colours**: a plain line takes those of the steepness, up or down alike (`steepnessColors`, the greens to yellow of viridis), and the line gets `PROFILE_WIDER` wider; stages keep theirs, a line coloured by its
+    data keeps its colours. The stages follow one another, with a tick at each junction.
+  - **The relief** keeps `PROFILE_BACKDROP` of its light (`filmView.backdrop`): the exposure is lowered, or a veil is drawn when the atmosphere is off.
+  - **The texts**: the overlay draws the title, the line and the figures of the card with the look of the style (`withProfileEnding`, `closingProfileBox` in
+    `src/overlay/compose.ts`), and the sources along the bottom edge, for as long as with the card. The title, the figures and the area under the profile come in once the line is in place (`profileTextS`, `profileSettled`); the live widgets have then left (`liveBesideEnding`). The title always shows: hiding it belongs to the card. The block « Profil » of the timeline cannot be dragged: it follows the closing shot.
 - **Opening title and closing card on the timeline** (`src/film/cards.ts`): « Textes » carries them while the card's own switch
   (`overlay.title.enabled` / `overlay.end.enabled`) is on, whatever `overlay.enabled` (which only shows the live widgets; the
   cards and the timeline texts are drawn with it off too, as plain cards since the style's structure goes with the live

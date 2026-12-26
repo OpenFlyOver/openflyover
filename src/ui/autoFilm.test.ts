@@ -42,7 +42,7 @@ describe('applyAutoFilm', () => {
     const before = useAppStore.getState().settings
     expect(applyAutoFilm('reel')).toBe(true)
     const { settings } = useAppStore.getState()
-    expect(settings.flyoverDurationS).toBe(24)
+    expect(settings.flyoverDurationS).toBe(21)
     expect(settings.video.aspect).toBe('9:16')
     expect(settings.overlay.title.enabled).toBe(true)
 

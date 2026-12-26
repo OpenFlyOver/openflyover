@@ -1002,7 +1002,8 @@ const SCENARIOS = [
       await title.evaluate((el) => el.click())
       await end.evaluate((el) => el.click())
       await until(page, () => document.querySelectorAll('[role="group"][aria-label="Textes"] [data-item^="card-"]').length === 2)
-      assert((await cards()).join() === "Titre d'ouverture,Carte de clôture", `blocs de cartes : ${(await cards()).join()}`)
+      // the closing card of a new film is its profile ending
+      assert((await cards()).join() === "Titre d'ouverture,Profil", `blocs de cartes : ${(await cards()).join()}`)
       // the title block opens the panel of the start of the film, the title in its first group
       await page.click('[role="group"][aria-label="Textes"] [data-item="card-title"]')
       await page.waitForSelector('[data-testid="film-inspector"]', { visible: true, timeout: STEP_MS })

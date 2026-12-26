@@ -15,13 +15,16 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Group, Vector3 } from 'three'
 import type { TerrainEngine } from '../core/types'
 import { exportRenderScale, registerDrapeFlush, drapesHeld, showsWholeTrack, useExportStore } from '../export/store'
+import { coverOpacity } from '../flyover/profileEnding'
 import { filmSequenceOf, orderedTracks } from '../flyover/sequence'
 import { useAppStore } from '../state/store'
 import type { TrackStyle } from './markerSettings'
 import { useTerrainContext } from './terrainContext'
+import { backdrop } from './filmView'
 import { wakeScene } from './renderOnDemand'
 import { quantizedPixelSize, viewDistance } from './trackLineStyle'
 import { useDebouncedCallback } from './useDebouncedCallback'
+import { useFilmClock } from './usePacing'
 import { useRace } from './useRace'
 import {
   REDRAPE_DEBOUNCE_MS,
@@ -81,6 +84,8 @@ export function TrackLines() {
   /** style the materials were last set for (null = after a rebuild) */
   const styleRef = useRef<AppliedStyle | null>(null)
   const raceRef = useRef(race)
+  const clock = useFilmClock()
+  const clockRef = useRef(clock)
 
   /** the cuts must be set again at the next frame: after a rebuild, a re-drape or a new race (the store's own changes call `refreshDrawOn` by themselves) */
   const drawOnStale = useRef(true)
@@ -90,6 +95,10 @@ export function TrackLines() {
     raceRef.current = race
     drawOnStale.current = true
   }, [race])
+  useEffect(() => {
+    clockRef.current = clock
+    drawOnStale.current = true
+  }, [clock])
 
   // « Trace qui se dessine »: each set cut at its marker (cutTrackLineSet does nothing when unchanged).
   const refreshDrawOn = useCallback(() => {
@@ -109,12 +118,17 @@ export function TrackLines() {
     // « Comète »: only with the draw-on, like the trail
     const { comet, cometLengthM } = settings.trackStyle
     const cometM = distances && comet && !bilan ? cometLengthM : 0
+    const { profileEnding, timeAtProgress } = clockRef.current
+    // once covered by the line that becomes the profile (`ProfileLine`), nothing stays on the relief
+    const cover = coverOpacity(profileEnding, playback.timeS ?? timeAtProgress(playback.progress))
+    if (groupRef.current) groupRef.current.visible = cover < 1
     flown.forEach((track, i) => {
       const set = setsRef.current.get(track.id)
       if (!set) return
       cutTrackLineSet(set, distances?.[i] ?? Infinity, trailM, cometM)
       const stage = sequence?.stages[i]
-      dimTrackLineSet(set, bilan && stage && i < flown.length - 1 && (distances?.[i] ?? 0) >= stage.endM - stage.startM ? BILAN_DIM : 1)
+      const drawn = bilan && stage && i < flown.length - 1 && (distances?.[i] ?? 0) >= stage.endM - stage.startM ? BILAN_DIM : 1
+      dimTrackLineSet(set, drawn)
     })
   }, [])
 
@@ -190,9 +204,11 @@ export function TrackLines() {
     }
     // after a rebuild or a re-drape (the subscription covers the progress and settings, once per change)
     if (drawOnStale.current) refreshDrawOn()
-    if (gl.toneMappingExposure === exposureRef.current) return
-    exposureRef.current = gl.toneMappingExposure
-    applyExposure(setsRef.current.values(), gl.toneMappingExposure, style.glowColor)
+    // dimmed with the relief behind the profile ending
+    const exposure = gl.toneMappingExposure / backdrop.light
+    if (exposure === exposureRef.current) return
+    exposureRef.current = exposure
+    applyExposure(setsRef.current.values(), exposure, style.glowColor)
   })
 
   // Re-drape (debounced, with a bounded wait so a long tile stream cannot starve it) whenever the engine

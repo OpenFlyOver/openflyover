@@ -1,6 +1,11 @@
 import type { Messages } from '../messages'
 
 const messages: Messages['inspector'] = {
+  'ending.card': 'Scheda',
+  'ending.profile': 'Profilo',
+  'ending.profileHint': 'La traccia diventa il profilo altimetrico.',
+  'ending.noElevation': 'Traccia senza altitudine.',
+  'ending.shortShot': 'Chiusura troppo breve: almeno 3 s.',
   'card.trackName': 'Nome della traccia',
   'card.title': 'Titolo',
   'card.subtitle': 'Sottotitolo',

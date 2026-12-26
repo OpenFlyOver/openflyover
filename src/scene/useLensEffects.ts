@@ -5,6 +5,7 @@ import { disposePassWithoutEffects } from '@react-three/postprocessing'
 import { BloomEffect, DepthOfFieldEffect, EffectPass, type Effect } from 'postprocessing'
 import { Matrix4, PerspectiveCamera, Vector2, Vector3, type Camera, type Object3D } from 'three'
 import type { AtmosphereApi } from '@takram/three-atmosphere/r3f'
+import { besideEnding } from '../flyover/profileEnding'
 import { smoothedTrackPath, appliedSmoothingM } from '../flyover/smooth'
 import { useAppStore } from '../state/store'
 import { filmViewAt } from './filmView'
@@ -117,7 +118,8 @@ export function useLensEffects(atmosphere?: RefObject<AtmosphereApi | null>): Le
         const params = depthOfFieldParams(lens.depthOfField, focus)
         depth.cocMaterial.focusDistance = focus
         depth.cocMaterial.focusRange = params.focusRange
-        depth.bokehScale = params.bokehScale * pixelScale
+        // the line that becomes the profile stands close to the camera, over relief that may be out of focus: no blur then
+        depth.bokehScale = params.bokehScale * pixelScale * besideEnding(clock.profileEnding, playback.timeS ?? clock.timeAtProgress(playback.progress))
       }
       const api = atmosphere?.current
       if (flare && api && camera instanceof PerspectiveCamera) {
