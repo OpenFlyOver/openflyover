@@ -601,6 +601,7 @@ const SOURCE_PAGES: Readonly<Record<string, string>> = {
   'nrw-dop': 'https://www.govdata.de/dl-de/zero-2-0',
   'bayern-dop': 'https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html',
   'pnoa-es': 'https://centrodedescargas.cnig.es/CentroDescargas/detalleArchivo?sec=11368953',
+  'mtn-es': 'https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf',
   'cuzk-ortofoto': 'https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx',
   'pdok-luchtfoto': 'https://www.pdok.nl/introductie/-/article/pdok-luchtfoto-rgb-open-',
   'lu-ortho': 'https://data.public.lu/fr/datasets/bd-l-ortho-webservices-wms-et-wmts',

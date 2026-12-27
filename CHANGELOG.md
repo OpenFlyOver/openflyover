@@ -6,6 +6,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 ## Unreleased
 
 - **The IGN photos and Plan IGN in the French overseas territories**: a track in Réunion, Guadeloupe, Martinique, French Guiana, Mayotte, Saint-Pierre-et-Miquelon, Saint-Martin or Saint-Barthélemy starts on the IGN aerial photos, as in mainland France, and « Relief » opens on Plan IGN there. New Caledonia and Wallis and Futuna get the photos (no Plan IGN there). French Polynesia keeps Esri World Imagery: the IGN has no tiles there.
+- **The topographic map of Spain**: « IGN España — carte topographique », among the maps of « Fond de carte » for a track in Spain (the Mapa Topográfico Nacional, CC BY 4.0).
 
 ## 1.8.1 (December 2026)
 

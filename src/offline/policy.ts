@@ -99,6 +99,7 @@ export const OFFLINE_POLICIES: Readonly<Record<string, OfflinePolicy>> = {
   // Spain (CC BY 4.0, « No se aplican condiciones de acceso y uso »), NRW (Datenlizenz Deutschland – Zero: « ohne Einschränkungen oder
   // Bedingungen »), Luxembourg (CC0): no condition of use
   'pnoa-es': openData('pnoa', 15_000),
+  'mtn-es': openData('pnoa', 22_000),
   'nrw-dop': openData('nrw', 25_000),
   'lu-ortho': openData('lu', 25_000),
   'bayern-dop': openDataCareful('bayern', 30_000),

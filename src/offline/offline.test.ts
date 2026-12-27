@@ -66,7 +66,7 @@ describe('offline policy', () => {
   })
 
   it('open orthophotos: no caution where the provider says no condition applies, a low cap where its terms are silent on bulk', () => {
-    for (const id of ['pnoa-es', 'nrw-dop', 'lu-ortho']) {
+    for (const id of ['pnoa-es', 'mtn-es', 'nrw-dop', 'lu-ortho']) {
       expect(offlinePolicy(id)).toMatchObject({ allowed: true, dailyLimit: 20_000 })
       expect(offlinePolicy(id).personalUse, id).toBeUndefined()
     }

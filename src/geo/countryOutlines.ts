@@ -552,7 +552,7 @@ const ringOf = ({ west, south, east, north }: LonLatBounds) =>
 /** France with the overseas territories that have Plan IGN (an island: its box). */
 const FRANCE_AND_OVERSEAS: Outline = [...FRANCE, ...FRENCH_GUIANA, ...FRANCE_ISLANDS.map(ringOf)]
 
-export const COUNTRY_OUTLINES: Readonly<Record<string, Outline>> = {
+const OUTLINES: Readonly<Record<string, Outline>> = {
   // France (the photos reach three more territories than the map), and Switzerland with Liechtenstein: the same outlines for the photos and the maps
   'ign-ortho': [...FRANCE_AND_OVERSEAS, ...FRANCE_ISLANDS_PHOTOS.map(ringOf)],
   'ign-plan': FRANCE_AND_OVERSEAS,
@@ -3022,3 +3022,6 @@ export const COUNTRY_OUTLINES: Readonly<Record<string, Outline>> = {
     ],
   ],
 }
+
+/** The outlines by source id; the map of Spain has the outline of its photos. */
+export const COUNTRY_OUTLINES: Readonly<Record<string, Outline>> = { ...OUTLINES, 'mtn-es': OUTLINES['pnoa-es'] }

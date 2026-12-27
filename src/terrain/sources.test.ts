@@ -206,6 +206,8 @@ describe('catalogue integrity (values verified 2026-10-05, see docs/sources.md)'
       'bayern-dop': 'https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/12/2126/1458',
       'pnoa-es':
         'https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix=12&TileRow=1458&TileCol=2126&format=image/jpeg',
+      'mtn-es':
+        'https://www.ign.es/wmts/mapa-raster?service=WMTS&request=GetTile&version=1.0.0&layer=MTN&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix=12&TileRow=1458&TileCol=2126&format=image/jpeg',
       'cuzk-ortofoto': 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/12/1458/2126',
       'pdok-luchtfoto': 'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/12/2126/1458.jpeg',
       'lu-ortho': 'https://wmts.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/12/2126/1458.jpeg',
@@ -236,6 +238,7 @@ describe('catalogue integrity (values verified 2026-10-05, see docs/sources.md)'
     expect(byId['nrw-dop']).toMatchObject({ minZoom: 5, maxZoom: 20 })
     expect(byId['bayern-dop']).toMatchObject({ minZoom: 0, maxZoom: 19 })
     expect(byId['pnoa-es']).toMatchObject({ minZoom: 0, maxZoom: 19 })
+    expect(byId['mtn-es']).toMatchObject({ minZoom: 0, maxZoom: 17, map: true })
     expect(byId['cuzk-ortofoto']).toMatchObject({ minZoom: 0, maxZoom: 20 })
     expect(byId['pdok-luchtfoto']).toMatchObject({ minZoom: 0, maxZoom: 20 })
     expect(byId['lu-ortho']).toMatchObject({ minZoom: 0, maxZoom: 19 })
@@ -279,7 +282,7 @@ describe('groupImagerySources (the imagery picker)', () => {
         'eox-s2cloudless',
         'arcgis-world-imagery',
       ],
-      maps: ['ign-plan', 'swisstopo-carte', 'opentopomap'],
+      maps: ['ign-plan', 'swisstopo-carte', 'mtn-es', 'opentopomap'],
     })
   })
 
@@ -299,6 +302,7 @@ describe('groupImagerySources (the imagery picker)', () => {
       'gsi-photo',
       'usgs-imagery',
       'swisstopo-carte',
+      'mtn-es',
     ])
   })
 
@@ -309,6 +313,13 @@ describe('groupImagerySources (the imagery picker)', () => {
     const noumea = ids({ lon: 166.45, lat: -22.27 })
     expect(noumea.photos[0]).toBe('ign-ortho')
     expect(noumea.maps).toEqual(['opentopomap'])
+  })
+
+  it('in Spain: the map of the IGN España first, and never the automatic pick (a map)', () => {
+    const aneto = { lon: 0.656, lat: 42.631 }
+    expect(ids(aneto).maps).toEqual(['mtn-es', 'opentopomap'])
+    expect(defaultImageryFor(aneto)).toBe('pnoa-es')
+    expect(ids({ lon: -8.6, lat: 41.15 }).maps).toEqual(['opentopomap']) // Porto
   })
 
   it('in Switzerland: swisstopo first (Geneva, Zermatt)', () => {

@@ -14,6 +14,7 @@ sources were checked.
 | Esri World Imagery | world orthophotos (picked where no open national source covers the track, with a caution in the settings; see § Esri) | `services.arcgisonline.com` | "Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community" |
 | EOX Sentinel-2 cloudless 2016 | world satellite photos, 10 m (chosen by hand, for distant views; never picked by the import; see § EOX) | `tiles.maps.eox.at` | "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)" |
 | PNOA (IGN Spain) | aerial photos of Spain | `www.ign.es` | "PNOA © Instituto Geográfico Nacional de España (CC BY 4.0 scne.es)" |
+| IGN Spain, Mapa Topográfico Nacional | topographic map of Spain | `www.ign.es` | "Mapa Topográfico Nacional © Instituto Geográfico Nacional de España (CC BY 4.0 ign.es)" |
 | ČÚZK | aerial photos of Czechia | `ags.cuzk.gov.cz` | "© ČÚZK, 2025 (Ortofoto ČR, CC BY 4.0)" |
 | PDOK, Beeldmateriaal Nederland | aerial photos of the Netherlands | `service.pdok.nl` | "Luchtfoto: Beeldmateriaal Nederland, PDOK (CC BY 4.0)" |
 | Administration du cadastre et de la topographie | aerial photos of Luxembourg | `wmts.geoportail.lu` | "Administration du cadastre et de la topographie, Luxembourg (CC0)" |
@@ -105,6 +106,7 @@ data is the user's own, kept on their device and shown only to them, as with a G
 | USGS The National Map | public domain (USGS-authored data; the NAIP photos are USDA) | credit "USDA, USGS The National Map"; the 10 m SPOT imagery of Alaska is **viewable only** (its licence forbids downloading it from The National Map) |
 | EOX Sentinel-2 cloudless **2016** | CC BY 4.0 (the 2018–2025 layers are CC BY-NC-SA and are not used) | the FAQ allows commercial apps on the 2016 endpoint "provided traffic is reasonable", no uptime guarantee; § EOX |
 | PNOA (IGN Spain) | CC BY 4.0 scne.es | "No se aplican condiciones de acceso y uso"; credit "PNOA … CC-BY 4.0 scne.es"; § PNOA |
+| IGN Spain, map (MTN) | CC BY 4.0 ign.es | "No se aplican condiciones" (`Fees` of the service); credit the formula of its `AccessConstraints`, "CC BY 4.0 ign.es"; § IGN Spain, topographic map |
 | ČÚZK | CC BY 4.0 | free of charge; the viewing services must credit "ČÚZK, [year]"; § ČÚZK |
 | PDOK, Beeldmateriaal Nederland | CC BY 4.0 | free "voor alle toepassingen"; Beeldmateriaal asks to refer to beeldmateriaal.nl; § PDOK |
 | Luxembourg (ACT) | CC0 (the service says "CC0 ou CC-BY selon la couche") | credit given anyway; § Luxembourg |
@@ -127,7 +129,7 @@ OpenFlyover is a personal, non-commercial project: all sources can go into an of
 | GSI Japan | yes, personal use, 10,000 tiles / day | Public Data License 1.0 allows copying with credit; no rule on bulk downloads is published ([terms](https://www.gsi.go.jp/ENGLISH/page_e30286.html)): keep the corridor short |
 | USGS The National Map | yes, personal use, 10,000 tiles / day | public domain for the NAIP photos; the 10 m Alaska imagery is viewable only: avoid packing Alaska |
 | EOX Sentinel-2 cloudless 2016 | yes, personal use, 5,000 tiles / day | CC BY 4.0; the FAQ says "cache tiles on your own CDN or device" but also "spread out your requests rather than sending large batches all at once", no numeric limit: low cap |
-| PNOA, Geobasis NRW, Luxembourg | yes, 20,000 tiles per day | the providers state that no condition of use applies (PNOA "No se aplican condiciones de acceso y uso", NRW "ohne Einschränkungen oder Bedingungen", CC0) |
+| PNOA and the map of the IGN Spain (one limit for both), Geobasis NRW, Luxembourg | yes, 20,000 tiles per day | the providers state that no condition of use applies (PNOA "No se aplican condiciones de acceso y uso", NRW "ohne Einschränkungen oder Bedingungen", CC0) |
 | Bavaria (LDBV), ČÚZK, PDOK | yes, personal use, 10,000 tiles / day | open licences allow copying; their terms say nothing about bulk downloads (PDOK's data portal: "voor het downloaden van grotere hoeveelheden data"): kept low, said in the panel |
 | Esri World Imagery | **no**: the imagery stays online, the pack holds the terrain only | basemap tiles may only be taken offline with Esri Content Packages and Esri software; systematic harvesting is prohibited ([terms summary](https://downloads2.esri.com/arcgisonline/docs/tou_summary.pdf)) |
 | OpenTopoMap | yes, personal use, 2,000 tiles / day | volunteer-run server that asks to avoid bulk downloads ([about](https://opentopomap.org/about)) |
@@ -152,7 +154,7 @@ The track itself is never sent. These services receive only an approximate posit
 points rounded to 1 km with their dates for the weather, the rectangle around the track for the landmarks.
 
 Verification date: **2026-10-05** (independent review the same day: extra probes at the borders, § "Border probes");
-dated topographic maps checked on **2026-10-07** (§ "Old maps and photos"); basemap.at, GSI and USGS checked on **2026-10-15**; EOX Sentinel-2 cloudless 2016, PNOA, ČÚZK, PDOK, Luxembourg, NRW and Bavaria checked on **2026-12-10**; every national source is picked by the country of the track (§ Outlines). Tools: `curl.exe` with the header `Origin: http://127.0.0.1:5173`
+dated topographic maps checked on **2026-10-07** (§ "Old maps and photos"); basemap.at, GSI and USGS checked on **2026-10-15**; EOX Sentinel-2 cloudless 2016, PNOA, ČÚZK, PDOK, Luxembourg, NRW and Bavaria checked on **2026-12-10**; the IGN overseas and the map of the IGN Spain on **2026-12-27** (Origin `https://example.org`); every national source is picked by the country of the track (§ Outlines). Tools: `curl.exe` with the header `Origin: http://127.0.0.1:5173`
 (status, `content-type`, `access-control-allow-origin`), reading of image headers (IHDR / SOF / VP8L)
 and minimal PNG decoding in Node (zlib) for the Terrarium check, providers' GetCapabilities documents.
 `src/terrain/sources.ts` is the only source of truth for the code; this document justifies it.
@@ -181,6 +183,7 @@ Zermatt (7.75, 46.02) → z12 = 2136/1456, z20 = 546861/372959; New York (−74.
 | `gsi-photo` | `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg` | 2–18 (z0, z1, z19 → 404; GSI documents z14–18 as the photo, coarser levels are a mosaic) | 256 px | JPEG | `*` | Japan (404 outside, no blank tile) | Public Data License 1.0 | `Source: GSI Japan (Geospatial Information Authority of Japan), GSI Tiles` |
 | `usgs-imagery` | `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}` | 0–16 (z17 → 404) | 256 px | JPEG (PNG at some low levels) | `*` | the States, Alaska (10 m SPOT), Hawaii, Puerto Rico; Canada answers with a near-blank 200 tile | public domain | `USDA, USGS The National Map: Orthoimagery` |
 | `ign-plan` | `https://data.geopf.fr/wmts?…LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&…&FORMAT=image/png` | 0–19 (`PM_0_19`) | 256 px | RGB PNG | `*` | France (same box as `ign-ortho`) and eight boxes overseas (not Wallis and Futuna nor New Caledonia; z18 in Saint-Pierre-et-Miquelon); 404 outside France from z13 | Etalab Open Licence 2.0 | `© IGN — Géoplateforme (Plan IGN)` |
+| `mtn-es` | `https://www.ign.es/wmts/mapa-raster?service=WMTS&request=GetTile&version=1.0.0&layer=MTN&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}&format=image/jpeg` | 0–17 (z18–z20 served, z17 enlarged; z21 → 400) | 256 px | JPEG | `*` | Spain (outline of `pnoa-es`); outside: flat tan 200 tile | CC BY 4.0 ign.es | `Mapa Topográfico Nacional © Instituto Geográfico Nacional de España (CC BY 4.0 ign.es)` |
 | `swisstopo-carte` | `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg` | 0–19 (`3857_19`) | 256 px | JPEG | `*` | swisstopo box; outside Switzerland + border strip, **white tile** (668 B) from z16 | swisstopo OGD, "fair use" | `© swisstopo` |
 | `opentopomap` | `https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png` (`{s}` = a, b, c) | 0–17 (z18: "max zoom layer = 17" image without CORS) | 256 px | palette PNG | `*` | worldwide | ODbL data (OSM) + SRTM, rendering **CC BY-SA**; volunteer-run server, no bulk downloading | `Kartendaten: © OpenStreetMap-Mitwirkende, SRTM \| Kartendarstellung: © OpenTopoMap (CC-BY-SA)` (translated in the UI) |
 
@@ -554,6 +557,26 @@ Not sources of their own: a setting of `ign-ortho` and `arcgis-world-imagery` (`
 - Chamonix: z12 and z15 = real map (the Swiss map spills over onto the Chamonix valley), **z17 and z19 = white JPEG of 668 B** (z16 too).
   Good source for Switzerland, not for France beyond z15.
 - Same terms as SWISSIMAGE (OGD, free of charge, fair use, credit "© swisstopo").
+
+### IGN Spain, topographic map (added 2026-12-27)
+
+- Layer `MTN` of `https://www.ign.es/wmts/mapa-raster` ("Cartografía Ráster de España del IGN"). GetCapabilities, read on 27 December 2026: `Fees: No se aplican condiciones`,
+  `AccessConstraints: CC BY 4.0 ign.es`; formats `image/jpeg` and `image/png`, TileMatrixSet `GoogleMapsCompatible` (21 levels). Its abstract gives the map drawn at each
+  scale: the Atlas Nacional and the maps of Spain at the small scales, the Mapa Provincial 1:200,000 "hasta una resolución de 14,28 m/píxel", the Mapa Topográfico Nacional
+  1:50,000 "hasta una resolución de 5,04 m/píxel", then the 1:25,000 and "el Mapa Topográfico Nacional Alta Resolución a partir de una resolución de 1.4 m/pixel".
+- Licence of the IGN ([Condiciones_licenciaUso_IGN.pdf](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf), read the same day): the use of its products and
+  services "conlleva la aceptación por el usuario de una licencia CC-BY 4.0"; for a service used as it is, the credit is "la fórmula que esté incluida en la autodescripción del
+  servicio original, en la etiqueta <AccessConstraints>", shown "visible junto con los datos". The catalogue credits "Mapa Topográfico Nacional © Instituto Geográfico Nacional
+  de España (CC BY 4.0 ign.es)". The same server and the same statement of no condition as PNOA: offline packs allowed, one daily limit for both (`provider: 'pnoa'`).
+- Tiles (Origin `https://example.org`, every answer with `access-control-allow-origin: *`), `TileRow` before `TileCol`, JPEG 256 px: Aneto 15/16443/12086 200 `image/jpeg`
+  22,682 B, 17/65774/48345 200 16,155 B; Madrid z15 200 29,011 B, z17 200 20,178 B; Teide (Canaries) z15 and z17 200; Palma, Ceuta and Melilla z15 and z17 200;
+  z5 to z20 200 at Aneto and Madrid, z21 → 400. **z17 is the last level with a drawing of its own**: each tile from z14 to z17 differs from its parent
+  enlarged (mean difference of 16 to 65 grey levels out of 255 at Aneto, Madrid and Teide; z17 is the high-resolution raster, with new contour lines), each tile from z18 to
+  z20 is its parent enlarged (3 to 10 levels, the JPEG noise; blurred to the eye): capped at z17.
+- Outside Spain the server answers 200 with the sea-floor background, then a flat tan tile: Chamonix z12 3,730 B, z15 1,350 B, z17 911 B; Porto z15 1,297 B; Perpignan z15 1,693 B.
+  Andorra is drawn (z15 25,078 B). Hence the same box and the same outline as `pnoa-es` (`COUNTRY_OUTLINES['mtn-es']`).
+- A map (`map: true`): listed under the maps of the picker for a track in Spain, never picked by the import. « Relief » still opens on Plan IGN only (`MAP_SOURCE_ID` of
+  `src/scene/openingPlan.ts`).
 
 ### OpenTopoMap
 

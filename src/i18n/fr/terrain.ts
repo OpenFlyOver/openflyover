@@ -27,6 +27,7 @@ export default {
   'sources.ign-plan.name': 'IGN — carte Plan IGN (France)',
   'sources.ign-plan.attribution': '© IGN — Géoplateforme (Plan IGN, licence ouverte Etalab 2.0)',
   'sources.swisstopo-carte.name': 'swisstopo — carte nationale (Suisse)',
+  'sources.mtn-es.name': 'IGN España — carte topographique (Espagne)',
   'sources.opentopomap.name': 'OpenTopoMap — carte topo (mondial)',
   'sources.opentopomap.attribution': 'Données : © contributeurs OpenStreetMap, SRTM | Rendu : © OpenTopoMap (CC BY-SA)',
 }

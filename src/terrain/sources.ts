@@ -320,6 +320,25 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
   },
   {
     kind: 'imagery',
+    id: 'mtn-es',
+    map: true,
+    get name() {
+      return t('terrain.sources.mtn-es.name')
+    },
+    // IGN Spain, layer MTN of the same server as pnoa-es (TileRow before TileCol, JPEG 256 px, CORS `*`; checked 2026-12-27): the
+    // national topographic map, 1:25,000 from z15 and its high-resolution raster at z17, the last level with a drawing of its own
+    // (z18 to z20 answer 200 with z17 enlarged, z21 -> 400). Outside Spain: a flat tan tile (911 B at Chamonix z17), 200.
+    urlTemplate:
+      'https://www.ign.es/wmts/mapa-raster?service=WMTS&request=GetTile&version=1.0.0&layer=MTN&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}&format=image/jpeg',
+    minZoom: 0,
+    maxZoom: 17,
+    tileSize: 256,
+    attribution: 'Mapa Topográfico Nacional © Instituto Geográfico Nacional de España (CC BY 4.0 ign.es)',
+    // Same box and outline as pnoa-es
+    coverage: { west: -18.4, south: 27.5, east: 4.5, north: 43.9 },
+  },
+  {
+    kind: 'imagery',
     id: 'opentopomap',
     map: true,
     get name() {
