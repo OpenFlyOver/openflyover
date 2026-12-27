@@ -11,6 +11,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   « __proto__ », in a file written by another tool, was taken for a file that exists. Such a medium is now dropped with the usual warning.
 - **Landmarks load for a track named like an internal word**: a project file whose track identifier was « constructor » or « toString »
   opened without its landmarks. The track gets a new identifier when the project opens.
+- **A project file that inflates without end is refused**: a `.opnflvr` of a few kilobytes could fill the memory and freeze the page. Past
+  1 GB once decompressed, the opening stops and says the project is too big.
 
 ## 1.8.1 (December 2026)
 

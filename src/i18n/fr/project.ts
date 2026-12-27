@@ -40,6 +40,7 @@ export default {
   'file.newer': "Ce projet a été enregistré par une version plus récente d'OpenFlyover : mettez l'application à jour pour l'ouvrir.",
   'file.noDecompress': "Ce navigateur ne sait pas décompresser les projets : ouvrez-le dans un navigateur récent ou dans l'application.",
   'file.damaged': 'Fichier de projet endommagé : les données compressées sont illisibles.',
+  'file.tooBig': 'Projet trop gros : une fois décompressé, il dépasse {max} Mo.',
   'actions.filterProject': 'Projet OpenFlyover',
   'actions.filterTracks': 'Traces GPX, FIT, IGC ou KML',
   'actions.filterBoth': 'Traces et projets',
