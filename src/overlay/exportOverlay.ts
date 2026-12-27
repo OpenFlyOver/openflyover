@@ -239,6 +239,8 @@ export function releaseFrameMedia(): void {
 
 export interface OverlayDrawer {
   draw: DrawOverlay
+  /** Resolves once the logos and the card pictures of the settings are decoded: awaited by the export before its first frame. */
+  ready(): Promise<void>
   dispose(): void
 }
 
@@ -291,12 +293,15 @@ export function createOverlayDrawer(): OverlayDrawer {
   const cardImage = createCardImages()
 
   const syncLogos = () => logos.sync(useAppStore.getState().settings.overlay.logos.map((logo) => logo.image))
-  syncLogos()
   // decoded before the first frame that shows it
-  for (const card of ['title', 'end'] as const) {
-    const picture = useAppStore.getState().settings.overlay[card].image
-    if (picture) cardImage(picture)
+  const askPictures = () => {
+    for (const card of ['title', 'end'] as const) {
+      const picture = useAppStore.getState().settings.overlay[card].image
+      if (picture) cardImage(picture)
+    }
   }
+  syncLogos()
+  askPictures()
   const unsubscribe = useAppStore.subscribe(syncLogos)
 
   return {
@@ -314,6 +319,11 @@ export function createOverlayDrawer(): OverlayDrawer {
         { logos: logos.logos(), ...photoAssets(), video, cardImage },
         overlayExtras(at.time, at.progress),
       )
+    },
+    async ready() {
+      // a picture chosen since the drawer was made is asked for here
+      askPictures()
+      await Promise.all([logos.ready(), cardImage.ready()])
     },
     dispose() {
       logos.dispose()

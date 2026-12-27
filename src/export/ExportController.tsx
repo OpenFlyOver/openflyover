@@ -115,6 +115,8 @@ import { t } from '../i18n'
 export interface ExportControllerProps {
   /** 2D overlay drawn over every frame (titles, widgets) */
   drawOverlay?: DrawOverlay
+  /** the logos and card pictures of the overlay are decoded (`OverlayDrawer.ready`) */
+  overlayReady?: () => Promise<void>
 }
 
 /** Upcoming frames are prefetched (offsets in the device budget) every PREFETCH_EVERY rendered frames. */
@@ -142,6 +144,8 @@ interface RunDeps {
   engine: () => TerrainEngine | null
   frame: () => LocalFrame | null
   overlay: () => DrawOverlay | undefined
+  /** the logos and card pictures of the overlay are decoded: awaited before the first frame */
+  overlayReady?: () => Promise<void>
   /** film clock of the preview (the request's schedule was built from it) */
   clock: () => FilmClock
   signal: AbortSignal
@@ -201,6 +205,16 @@ export const STEP_LIMIT_MS = {
  * End of a failed or canceled export: nothing written is kept (the destination file is removed). `resumeFrom`: the
  * frames kept on the device for « Reprendre » (export/resume), offered at once with the error.
  */
+/** The faces, the logos and the card pictures of the overlay, before the first frame. A picture that does not come is drawn without. */
+async function overlayAssetsReady(deps: RunDeps, isCanceled: () => boolean): Promise<void> {
+  if (!deps.overlay()) return
+  // a canvas never downloads web fonts by itself
+  await within(loadOverlayFonts(), STEP_LIMIT_MS.assets, () => t('export.controller.stalledFonts'), isCanceled)
+  await within(deps.overlayReady?.() ?? Promise.resolve(), STEP_LIMIT_MS.assets, () => '', isCanceled).catch((error: unknown) => {
+    if (error instanceof ExportCanceledError) throw error
+  })
+}
+
 async function abandon(
   error: unknown,
   request: ExportRequest,
@@ -278,7 +292,7 @@ async function runOverlayOnly(request: ExportRequest, deps: RunDeps, schedule: n
     const compositor = new OffscreenCanvas(width, height)
     const ctx = compositor.getContext('2d', compositorAttributes())
     if (!ctx) throw new Error(t('export.controller.noCompositor'))
-    if (drawOverlay) await within(loadOverlayFonts(), STEP_LIMIT_MS.assets, () => t('export.controller.stalledFonts'), isCanceled)
+    await overlayAssetsReady(deps, isCanceled)
     session = await within(
       createExportEncoder(compositor, { ...request, transparent: true }),
       STEP_LIMIT_MS.encoder,
@@ -1412,8 +1426,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     const compositor = new OffscreenCanvas(width, height)
     const ctx = compositor.getContext('2d', { alpha: false, ...compositorAttributes() })
     if (!ctx) throw new Error(t('export.controller.noCompositor'))
-    // a canvas never downloads web fonts by itself: the overlay faces must be ready before the first frame
-    if (deps.overlay()) await within(loadOverlayFonts(), STEP_LIMIT_MS.assets, () => t('export.controller.stalledFonts'), isCanceled)
+    await overlayAssetsReady(deps, isCanceled)
 
     if (request.still) {
       await renderStill(env, driver, fixed, request.still, compositor, ctx)
@@ -1451,7 +1464,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
   }
 }
 
-export function ExportController({ drawOverlay }: ExportControllerProps) {
+export function ExportController({ drawOverlay, overlayReady }: ExportControllerProps) {
   const { engine, frame } = useTerrainContext()
   const get = useThree((s) => s.get)
   const requestId = useExportStore((s) => s.request?.id)
@@ -1461,11 +1474,13 @@ export function ExportController({ drawOverlay }: ExportControllerProps) {
   const engineRef = useRef(engine)
   const frameRef = useRef(frame)
   const overlayRef = useRef(drawOverlay)
+  const overlayReadyRef = useRef(overlayReady)
   const clockRef = useRef(clock)
   useEffect(() => {
     engineRef.current = engine
     frameRef.current = frame
     overlayRef.current = drawOverlay
+    overlayReadyRef.current = overlayReady
     clockRef.current = clock
   })
 
@@ -1485,6 +1500,7 @@ export function ExportController({ drawOverlay }: ExportControllerProps) {
         engine: () => engineRef.current,
         frame: () => frameRef.current,
         overlay: () => overlayRef.current,
+        overlayReady: () => overlayReadyRef.current?.() ?? Promise.resolve(),
         clock: () => clockRef.current,
         signal: abort.signal,
       })

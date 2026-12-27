@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The picture of a card is there from the first frame**: a picture chosen for the opening or the closing card during the session could be missing
+  from an « Image fixe » and from the first frames of the film. The export now waits for it, and for the logos.
+
 ## 1.8.1 (December 2026)
 
 - **A font for the « Horizon » title**: « Police », under the title of the opening. It is the font of the title card.
