@@ -11,6 +11,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   the map. « Continuer le tracé » keeps the drawing.
 - **An offline pack is no longer deleted in one click**: « Supprimer », in « Hors ligne », asks « Supprimer définitivement » or « Annuler ».
   A deletion that fails says so, and the pack stays in the list.
+- **The keyboard keeps its place when a deletion asks to confirm**: in « Mes projets » and « Historique des exports », the focus goes to « Annuler ».
 
 ## 1.8.1 (December 2026)
 
