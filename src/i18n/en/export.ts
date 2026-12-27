@@ -150,7 +150,6 @@ const messages: Messages['export'] = {
   'history.reuseHint': 'Restores the format, quality and scene settings of this export. “Undo” in the message goes back.',
   'history.delete': 'Delete',
   'history.title': 'Export history',
-  'history.empty': 'No export yet. Exported films (succeeded, cancelled or failed) will appear here with their duration and settings.',
   'history.privacy': 'Kept on this device: durations and settings, no track, no location, no video.',
   'history.clearConfirm': 'Clear permanently',
   'history.clear': 'Clear the history',

@@ -153,7 +153,6 @@ const messages: Messages['export'] = {
   'history.reuseHint': 'Stellt Format, Qualität und Szeneneinstellungen dieses Exports wieder her. „Rückgängig“ in der Meldung nimmt es zurück.',
   'history.delete': 'Löschen',
   'history.title': 'Export-Verlauf',
-  'history.empty': 'Noch kein Export. Exportierte Filme (erfolgreich, abgebrochen oder fehlgeschlagen) erscheinen hier mit Dauer und Einstellungen.',
   'history.privacy': 'Auf diesem Gerät gespeichert: Dauer und Einstellungen, weder Track noch Position noch Video.',
   'history.clearConfirm': 'Endgültig leeren',
   'history.clear': 'Verlauf leeren',

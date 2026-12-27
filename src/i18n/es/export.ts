@@ -152,8 +152,6 @@ const messages: Messages['export'] = {
   'history.reuseHint': 'Restablece el formato, la calidad y los ajustes de la escena de esta exportación. «Deshacer» en el mensaje lo revierte.',
   'history.delete': 'Eliminar',
   'history.title': 'Historial de exportaciones',
-  'history.empty':
-    'Todavía no hay ninguna exportación. Las películas exportadas (completadas, canceladas o fallidas) aparecerán aquí con su duración y sus ajustes.',
   'history.privacy': 'Se guarda en este dispositivo: duraciones y ajustes, sin track, sin posición, sin vídeo.',
   'history.clearConfirm': 'Vaciar definitivamente',
   'history.clear': 'Vaciar el historial',

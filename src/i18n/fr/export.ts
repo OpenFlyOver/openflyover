@@ -148,7 +148,6 @@ export default {
   'history.reuseHint': 'Remet le format, la qualité et les réglages de la scène de cet export. « Annuler » revient en arrière.',
   'history.delete': 'Supprimer',
   'history.title': 'Historique des exports',
-  'history.empty': 'Aucun export pour l’instant. Les films exportés (réussis, annulés ou échoués) apparaîtront ici avec leur durée et leurs réglages.',
   'history.privacy': 'Gardé sur cet appareil : durées et réglages, ni trace, ni position, ni vidéo.',
   'history.clearConfirm': 'Vider définitivement',
   'history.clear': 'Vider l’historique',
