@@ -165,7 +165,8 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
     },
     // PNOA (IGN Spain), layer OI.OrthoimageCoverage, TileMatrixSet GoogleMapsCompatible: TileRow before TileCol. 25-50 cm orthophotos
     // (Sentinel-2 below about 1:70,000), z0-z20 answer 200 and z21 -> 400; z19 is the native level, z20 is upsampled. Outside Spain
-    // the server answers 200 with a flat grey tile (928 B at Chamonix z16). HTTP/2, CORS `*`.
+    // the server answers 200 with its coarse mosaic of the world enlarged, about 1 kB and nearly one colour per tile (1,181 B at
+    // Chamonix z16, checked 2026-12-27), or a flat tile farther away (white, 1,651 B at New York z16). HTTP/2, CORS `*`.
     urlTemplate:
       'https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}&format=image/jpeg',
     minZoom: 0,
