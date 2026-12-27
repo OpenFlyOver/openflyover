@@ -168,6 +168,7 @@ vi.mock('mediabunny', () => {
 })
 
 import { DESKTOP_BUDGET, budgetFor } from '../core/deviceBudget'
+import { DEFAULT_ENCODING } from './schedule'
 import {
   ALPHA_CANDIDATES,
   AUDIO_LEAD_S,
@@ -180,6 +181,7 @@ import {
   candidatesFor,
   createVideoEncoder,
   pickAudioCodec,
+  soundCodecFor,
   pickCodec,
   deviceBitrateCap,
   targetBitrate,
@@ -559,6 +561,20 @@ describe('soundtrack', () => {
     const canEncode = supporting('opus') as unknown as CanEncodeAudio & ReturnType<typeof vi.fn>
     await pickAudioCodec('webm', audio, canEncode)
     expect(canEncode.mock.calls[0][1]).toMatchObject({ numberOfChannels: 2, sampleRate: 10 })
+  })
+
+  it('tells before the export whether the soundtrack of a film can be encoded', async () => {
+    const mix = { sampleRate: 48000, channels: 2 }
+    const none = supporting() as unknown as CanEncodeAudio
+    // no audio encoder in this browser: the film would come out silent
+    expect(await soundCodecFor('mp4', mix, undefined, none, false)).toBeNull()
+    const opus = supporting('opus') as unknown as CanEncodeAudio & ReturnType<typeof vi.fn>
+    expect(await soundCodecFor('mp4', mix, { ...DEFAULT_ENCODING, audioKbps: 128 }, opus, false)).toBe('opus')
+    // asked with the format of the mix and the bitrate of « Encodage »
+    expect(opus.mock.calls[0][1]).toMatchObject({ numberOfChannels: 2, sampleRate: 48000, quality: { options: { bitrate: 128_000 } } })
+    // ffmpeg always encodes the sound
+    expect(await soundCodecFor('mp4', mix, undefined, none, true)).toBe('aac')
+    expect(await soundCodecFor('webm', mix, undefined, none, true)).toBe('opus')
   })
 
   it('hands the sound over along the frames, about a second ahead, then the rest at the end', async () => {

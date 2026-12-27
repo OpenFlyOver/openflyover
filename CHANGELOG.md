@@ -7,6 +7,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 - **The picture of a card is there from the first frame**: a picture chosen for the opening or the closing card during the session could be missing
   from an « Image fixe » and from the first frames of the film. The export now waits for it, and for the logos.
+- **A film that would lose its sound says so before the render**: in a browser that cannot encode the music or the sound of the clips, the
+  export panel now warns under the settings. Until now the film was rendered in full, then announced « sans le son ».
 
 ## 1.8.1 (December 2026)
 

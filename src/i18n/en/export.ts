@@ -230,6 +230,7 @@ const messages: Messages['export'] = {
   'panel.noCodecAuto': 'This browser cannot encode a video of {width} × {height} pixels: {hint}',
   'panel.noCodecAutoHint': 'choose a smaller resolution.',
   'panel.noCodecChosen': 'This device cannot encode in {codec} at {width} × {height} pixels: choose the “Automatic” codec.',
+  'panel.noSoundCodec': 'The film will be exported without sound: this browser cannot encode it.',
   'panel.exportOverlay': 'Export the overlay',
   'panel.exportVideo': 'Export the video',
   'panel.exportImages': 'Export the images',
