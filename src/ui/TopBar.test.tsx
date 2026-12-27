@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { buildTrack } from '../import/stats'
 import type { WindowControls } from '../platform'
+import { useExportStore } from '../export/store'
 import { useAppStore } from '../state/store'
 import { guideUrl } from './AppMenu'
 import { setPreferences } from './preferences'
@@ -61,6 +62,30 @@ describe('TopBar: the save icon', () => {
     await act(async () => void vi.advanceTimersByTime(3100))
     expect(save().dataset.saveState).toBeUndefined()
     act(() => root.unmount())
+  })
+})
+
+describe('TopBar: « Annuler » while a film is exported', () => {
+  it("asks « Annuler l'export ? » at the first click, cancels at the second, and forgets the first after a few seconds", async () => {
+    vi.useFakeTimers()
+    useExportStore.setState({ phase: 'rendering', frame: 42, frameCount: 100, cancelRequested: false })
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => root.render(<TopBar onOpen={() => {}} exportOpen={false} onToggleExport={() => {}} onHelp={() => {}} />))
+    const cancel = () => host.querySelector<HTMLButtonElement>('[data-testid="topbar-export"]')!
+    expect(cancel().textContent).toBe('42 % · Annuler')
+
+    await act(async () => cancel().click())
+    expect(cancel().textContent).toBe("Annuler l'export ?")
+    expect(useExportStore.getState().cancelRequested).toBe(false)
+    await act(async () => void vi.advanceTimersByTime(4100))
+    expect(cancel().textContent).toBe('42 % · Annuler')
+
+    await act(async () => cancel().click())
+    await act(async () => cancel().click())
+    expect(useExportStore.getState().cancelRequested).toBe(true)
+    act(() => root.unmount())
+    useExportStore.setState({ phase: 'idle', frame: 0, frameCount: 0, cancelRequested: false })
   })
 })
 
