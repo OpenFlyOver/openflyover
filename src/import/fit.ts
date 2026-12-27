@@ -180,7 +180,9 @@ function decodeFit(buffer: ArrayBuffer): { messages: FitMessages; error?: string
   try {
     while (pos < view.byteLength) {
       if (!isFitHeader(view, pos)) throw new Error(t('imports.fit.noHeader'))
-      const end = pos + view.getUint8(pos) + view.getUint32(pos + 4, true)
+      // a recording that was never closed (dead battery, crash) has no data size: its messages go to the end of the file
+      const dataSize = view.getUint32(pos + 4, true)
+      const end = dataSize === 0 ? view.byteLength : pos + view.getUint8(pos) + dataSize
       pos += view.getUint8(pos)
       const definitions: Definition[] = []
       let lastTimestamp = 0

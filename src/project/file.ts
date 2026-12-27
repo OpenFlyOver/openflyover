@@ -17,6 +17,16 @@ export const FILE_VERSION_GZIP = 1
 /** Version byte after the signature: JSON text, not compressed (no CompressionStream here). */
 export const FILE_VERSION_PLAIN = 2
 
+/**
+ * Longest project text read once inflated (bytes). A project carries its clips (50 MB each) and its music (30 MB each)
+ * in base64, so hundreds of MB are real; 1 GiB is the longest text Chromium (about 512 MB) and Firefox can hold at all,
+ * so no project they can open is refused, and a few kB that inflate to gigabytes are not read to the end.
+ */
+export const MAX_PROJECT_BYTES = 1024 ** 3
+
+/** The inflated project is over the limit (`decodeProjectFile` says so instead of « damaged »). */
+class TooBigError extends Error {}
+
 const HEADER_LENGTH = PROJECT_SIGNATURE.length + 1
 /** characters encoded and compressed per step: the text is never copied to bytes as a whole */
 const CHUNK_CHARS = 1 << 20
@@ -64,12 +74,19 @@ function blobStream(blob: Blob): ReadableStream<Uint8Array> {
   })
 }
 
-async function drain(stream: ReadableStream<Uint8Array>): Promise<Uint8Array[]> {
+/** The pieces of `stream`; stopped with a `TooBigError` once they make more than `maxBytes`. */
+async function drain(stream: ReadableStream<Uint8Array>, maxBytes = Infinity): Promise<Uint8Array[]> {
   const chunks: Uint8Array[] = []
   const reader = stream.getReader()
+  let length = 0
   for (;;) {
     const { done, value } = await reader.read()
     if (done) return chunks
+    length += value.length
+    if (length > maxBytes) {
+      await reader.cancel()
+      throw new TooBigError()
+    }
     chunks.push(value)
   }
 }
@@ -86,8 +103,11 @@ function hasSignature(head: Uint8Array): boolean {
   return head.length >= HEADER_LENGTH && [...PROJECT_SIGNATURE].every((c, i) => head[i] === c.charCodeAt(0))
 }
 
-/** JSON text of a project file; throws an Error with a French message when `file` is not a project. */
-export async function decodeProjectFile(file: Blob, scope: CompressionScope = globalThis): Promise<string> {
+/**
+ * JSON text of a project file; throws an Error with a French message when `file` is not a project, or when it inflates
+ * to more than `maxBytes`.
+ */
+export async function decodeProjectFile(file: Blob, scope: CompressionScope = globalThis, maxBytes = MAX_PROJECT_BYTES): Promise<string> {
   if (file.size === 0) throw new Error(t('project.file.empty'))
   const head = new Uint8Array(await file.slice(0, HEADER_LENGTH).arrayBuffer())
   if (!hasSignature(head)) {
@@ -104,12 +124,16 @@ export async function decodeProjectFile(file: Blob, scope: CompressionScope = gl
   const decompress = scope.DecompressionStream
   if (typeof decompress !== 'function') throw new Error(t('project.file.noDecompress'))
   try {
-    const chunks = await drain(blobStream(file.slice(HEADER_LENGTH)).pipeThrough(new decompress('gzip') as ReadableWritablePair<Uint8Array, Uint8Array>))
+    const chunks = await drain(
+      blobStream(file.slice(HEADER_LENGTH)).pipeThrough(new decompress('gzip') as ReadableWritablePair<Uint8Array, Uint8Array>),
+      maxBytes,
+    )
     const decoder = new TextDecoder()
     let text = ''
     for (const chunk of chunks) text += decoder.decode(chunk, { stream: true })
     return text + decoder.decode()
-  } catch {
+  } catch (error) {
+    if (error instanceof TooBigError) throw new Error(t('project.file.tooBig', { max: Math.floor(maxBytes / (1024 * 1024)) }))
     throw new Error(t('project.file.damaged'))
   }
 }

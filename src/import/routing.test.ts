@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { OSRM_MIN_GAP_MS, RouteHttpError, ignCovers, ignUrl, joinLegs, osmUrl, pacedFetchJson, parseRoute, routeLeg } from './routing'
+import { OSRM_MIN_GAP_MS, ROUTE_REQUEST_TIMEOUT_MS, RouteHttpError, ignCovers, ignUrl, joinLegs, osmUrl, pacedFetchJson, parseRoute, routeLeg } from './routing'
 
 const A = { lon: 6.8652, lat: 45.8326 }
 const B = { lon: 6.88, lat: 45.85 }
@@ -130,6 +130,22 @@ describe('429 and pacing', () => {
     const fetchJson = vi.fn(async () => ({}))
     await expect(pacedFetchJson(fetchJson)(osmUrl('bike', a, b), ctrl.signal)).rejects.toBeDefined()
     expect(fetchJson).not.toHaveBeenCalled()
+  })
+
+  it('cuts a request that never answers, and sends the next one', async () => {
+    vi.useFakeTimers()
+    try {
+      const never = (_url: string, signal?: AbortSignal) => new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(signal.reason)))
+      const fetchJson = vi.fn<(url: string, signal?: AbortSignal) => Promise<unknown>>(async () => osrm).mockImplementationOnce(never)
+      const paced = pacedFetchJson(fetchJson)
+      const hung = paced(ignUrl(a, b)).catch((error: unknown) => error)
+      const next = paced(ignUrl(b, a))
+      await vi.advanceTimersByTimeAsync(ROUTE_REQUEST_TIMEOUT_MS)
+      expect(await hung).toBeInstanceOf(Error)
+      expect(await next).toBe(osrm)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

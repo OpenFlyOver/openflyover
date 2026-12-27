@@ -9,7 +9,8 @@ The format of the file (document fields, units, what each version introduced, th
 - The project file is `<name>.opnflvr` (MIME `application/x-opnflvr`, `src/project/file.ts`): the ASCII signature `OPNFLVR`, a
   version byte (1 = gzip of the JSON text, 2 = uncompressed JSON where `CompressionStream` is missing), then the exact text
   produced by `serializeProject`. The reader detects the signature; otherwise it parses plain JSON (older `.openflyover.json`
-  projects and the « Mes projets » documents); anything else gives an error in the interface language.
+  projects and the « Mes projets » documents); anything else gives an error in the interface language. The gzip stream is
+  read up to `MAX_PROJECT_BYTES` (1 GiB of text), then refused as too big.
 - **Save in place**: `Platform.saveDocument(produce, { target, ask })` returns an opaque `FileTarget`: on the website the
   `FileSystemFileHandle` (Chromium, `showSaveFilePicker` / `showOpenFilePicker` with `rewritable`; write permission is requested
   when needed, a refused permission or a vanished file falls back to the picker, other errors throw); on the desktop the path (in the
