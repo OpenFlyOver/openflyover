@@ -478,6 +478,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ol>
   <ul>
     <li>Formats : <code>.gpx</code>, <code>.fit</code>, <code>.igc</code>, <code>.kml</code>, <code>.kmz</code>. Un fichier de plus de 64 Mo est refusé avec un message.</li>
+    <li>Un ancien fichier GPX ou KML garde ses accents : il est lu dans l’encodage qu’il annonce. Un enregistrement FIT que la montre n’a jamais fermé, par exemple faute de batterie, est lu jusqu’au bout.</li>
     <li>« Ouvrir » (<kbd>Ctrl+O</kbd>) accepte une trace ou un projet enregistré.</li>
     <li>Avec un projet ouvert, « Que faire de ce fichier ? » propose « Ajouter la trace à ce projet », « Commencer un nouveau projet » ou « Annuler ».</li>
     <li>L’écran d’accueil, « Votre sortie, vue du ciel », propose aussi « Ouvrir un projet… », « Récents » et « Nouveau en … », qui ouvre « Nouveautés ».</li>
@@ -505,6 +506,8 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ol>
   <ul>
     <li>Glissez pour déplacer la carte, la molette zoome. « Annuler le dernier point » et « Tout effacer » corrigent le tracé.</li>
+    <li>Dès qu’un point est sur la carte, fermer la fenêtre demande « Abandonner le tracé ? ». « Continuer le tracé » garde le dessin.</li>
+    <li>Un service d’itinéraire qui ne répond pas en 15 s laisse une ligne droite, et les points suivants sont encore reliés par les chemins.</li>
     <li>L’altitude est lue sur le terrain. La trace n’a pas d’horaires : <a href="#plan">« Prévoir la sortie »</a> lui en donne.</li>
   </ul>
 </section>
@@ -892,7 +895,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <table class="wide">
         <thead><tr><th>Réglage</th><th>Ce qu’il change</th></tr></thead>
         <tbody>
-          <tr><td>Fond choisi à l’import</td><td>Les photos ouvertes du pays de la trace : IGN (France), swisstopo (Suisse), PNOA (Espagne), Tchéquie, Pays-Bas, Luxembourg, Rhénanie-du-Nord-Westphalie, Bavière, Autriche, Japon, États-Unis.</td></tr>
+          <tr><td>Fond choisi à l’import</td><td>Les photos ouvertes du pays de la trace : IGN (France, avec l’outre-mer sauf la Polynésie française), swisstopo (Suisse), PNOA (Espagne), Tchéquie, Pays-Bas, Luxembourg, Rhénanie-du-Nord-Westphalie, Bavière, Autriche, Japon, États-Unis. Pour une trace en Espagne, « Cartes » propose aussi « IGN España — carte topographique ».</td></tr>
           <tr><td>Esri World Imagery</td><td>Le fond ailleurs dans le monde. Un avertissement rappelle que les conditions d’Esri réservent ses photos à ses clients.</td></tr>
           <tr><td>Sentinel-2 2016 (EOX)</td><td>Pour les vues lointaines. Flou de près : le choisir met la caméra sur « Satellite ».</td></tr>
           <tr><td>« Ne couvrent pas la trace »</td><td>Les sources nationales qui ne montrent rien là où se trouve la trace.</td></tr>
@@ -1359,7 +1362,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
         <thead><tr><th>Élément</th><th>Réglages</th></tr></thead>
         <tbody>
           <tr><td>« Harmonie de couleurs »</td><td>Huit jeux de couleurs accordées pour la trace, son halo, le marqueur, les étiquettes et l’habillage. Avec plusieurs traces ou étapes, chacune prend une couleur de l’harmonie, dans l’ordre de la liste. « Origine » rend les couleurs du style. « Personnalisée » s’affiche dès qu’une de ces couleurs est modifiée.</td></tr>
-          <tr><td>« Compteurs »</td><td>Distance, altitude, D+, pente, temps écoulé, heure, vitesse, allure en min/km, fréquence cardiaque, puissance, température. Le classement en parallèle s’y règle.</td></tr>
+          <tr><td>« Compteurs »</td><td>Distance, altitude, D+, pente, temps écoulé, heure, vitesse, allure en min/km, fréquence cardiaque, puissance, température. L’heure, comme les dates et les heures de départ des cartes, est l’heure locale de la sortie quand le fichier donne son fuseau horaire, sinon celle de cet appareil. Le classement en parallèle s’y règle.</td></tr>
           <tr><td>Profil, mini-carte</td><td>Le point de position de chacun a sa couleur, celle du marqueur par défaut.</td></tr>
           <tr><td>Logo</td><td>« Ajouter un logo » : jusqu’à quatre. « Opacité » dans son onglet « Style ». « Supprimer ce logo ».</td></tr>
           <tr><td>« Fond du texte »</td><td>Pour les styles sans panneau : « Cadre en verre dépoli », « Ombre du texte seulement », « Contour du texte seulement ».</td></tr>
@@ -1381,7 +1384,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <ul>
     <li>« Carte » : le titre d’ouverture, sur le plan de caméra de votre choix. Les films nouveaux et enregistrés commencent ainsi.</li>
     <li>« Horizon » : le titre se lève derrière les montagnes, puis la caméra rejoint le départ. Le ciel reste dégagé pendant le titre. « Police » choisit la police du titre. Il faut du relief autour du départ.</li>
-    <li>« Relief » : le film commence sur le plan IGN, vu de dessus. La trace se dessine, la photo remplace le plan et les montagnes se lèvent, sous le soleil du survol. Ce choix vaut pour les traces en France.</li>
+    <li>« Relief » : le film commence sur le plan IGN, vu de dessus. La trace se dessine, la photo remplace le plan et les montagnes se lèvent, sous le soleil du survol. Ce choix vaut pour les traces en France, et outre-mer là où le Plan IGN existe (pas en Nouvelle-Calédonie, à Wallis-et-Futuna ni en Polynésie française).</li>
     <li>Un choix impossible est grisé, avec la raison. Un film qui l’avait commence par « Carte ».</li>
   </ul>
   <h3 class="sub" id="overlay-card-options">Options du titre d’ouverture et de la carte de clôture</h3>
@@ -1463,7 +1466,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   </ol>
   <ul>
     <li>Gardez l’onglet ouvert. Pendant l’export, les panneaux et la timeline sont grisés et verrouillés, et l’aperçu reste figé.</li>
-    <li>Le bouton du haut montre la progression, par exemple « 42 % · Annuler ». Un clic arrête l’export.</li>
+    <li>Le bouton du haut montre la progression, par exemple « 42 % · Annuler ». Un clic demande « Annuler l’export ? », un second clic dans les quatre secondes arrête l’export.</li>
     <li>« Partager » existe là où le navigateur sait partager un fichier : Chrome et Edge sur Android et Windows, Safari.</li>
   </ul>
   <h3 class="sub">Options de la vidéo</h3>
@@ -1584,7 +1587,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>Relancer « Préparer hors ligne » avec les mêmes réglages termine un pack incomplet.</li>
     <li>Avec une « Date des photos » ancienne de l’IGN, le pack garde les photos de cette année.</li>
     <li>Là où elle manque, les plus récentes demandent une connexion.</li>
-    <li>Les photos Esri ne sont jamais gardées. « Supprimer » libère la place.</li>
+    <li>Les photos Esri ne sont jamais gardées. « Supprimer », puis « Supprimer définitivement », libère la place.</li>
     <li>Certaines sources limitent les téléchargements par jour : voir les <a href="sources.md#attributions-licenses-and-offline-use">sources de données</a>.</li>
   </ul>
 </section>
@@ -1659,7 +1662,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
     <li>La vue 3D est plus légère : nuages plus grossiers, « Nappe » pour la mer de nuages, imagerie jusqu’à « Fin », netteté complète à l’arrêt.</li>
     <li>Les films sortent en 1080p au plus sur téléphone, 1440p sur tablette. Un choix plus grand sort à cette taille.</li>
     <li>L’export économise la mémoire : forêts moins denses, ombres et relief un peu moins fins. Le tiroir d’export le dit.</li>
-    <li>Sur iPhone et iPad, le son demande Safari 26. Avant, le film sort « sans le son ».</li>
+    <li>Sur iPhone et iPad, le son demande Safari 26. Avant, le film sort « sans le son ». Le volet d’export le dit sous les réglages, avant le rendu.</li>
     <li>Firefox pour Android n’exporte pas de vidéo : utilisez Chrome. L’image fixe marche partout.</li>
     <li>Gardez l’écran allumé et l’application au premier plan pendant un export.</li>
     <li>L’application vise Safari sur iOS 16.4 ou plus récent et Chrome sur Android.</li>
@@ -1877,7 +1880,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <thead><tr><th>Objet</th><th>Formats</th><th>Limite</th></tr></thead>
       <tbody>
         <tr><td>Trace</td><td>GPX, FIT, IGC, KML, KMZ</td><td>64 Mo par fichier.</td></tr>
-        <tr><td>Projet</td><td><code>.opnflvr</code>, anciens <code>.json</code></td><td>Un seul projet ouvert à la fois.</td></tr>
+        <tr><td>Projet</td><td><code>.opnflvr</code>, anciens <code>.json</code></td><td>Un seul projet ouvert à la fois. 1 Go une fois décompressé.</td></tr>
         <tr><td>Photo, logo</td><td>JPEG, PNG, WebP</td><td>Quatre logos au plus.</td></tr>
         <tr><td>Vidéo ajoutée</td><td>MP4, WebM, MOV</td><td>50 Mo par fichier.</td></tr>
         <tr><td>Musique</td><td>MP3, M4A, AAC, OGG, Opus, WAV, FLAC</td><td>30 Mo par fichier.</td></tr>

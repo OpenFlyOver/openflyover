@@ -113,7 +113,8 @@ The video export (encoders, render queue, quality) and the poster.
   (`AudioSampleSource`) and feeds it samples as the frames go, 1 s ahead (`AUDIO_LEAD_S`, chunks of at most
   1 s, separate `f32-planar` planes) so the two tracks interleave, the rest at the end; same path in memory and
   on disk. No audio codec: silent film, `audioCodec` null and note "sans le son : ce navigateur ne sait pas
-  l'encoder" next to the result (`ExportResult.note`, "avec le son (AAC)" otherwise). Drift between picture and sound:
+  l'encoder" next to the result (`ExportResult.note`, "avec le son (AAC)" otherwise). The panel says it before the render, under its settings, when the film has music or a clip with sound
+  (`soundCodecFor`, the same question as the encoder; « Le film sera exporté sans le son »). Drift between picture and sound:
   at most one and a half frames at the end of the film (the ramp has `round(duration × fps)` frames). Memory: about 23 MB per minute
   of film for the mix, plus the decoded sound of the heard videos (about 23 MB per minute of video in 48 kHz stereo).
 - Everything is restored at the end of the export, on error or on cancel (size, pixel ratio, frameloop, pointer,
