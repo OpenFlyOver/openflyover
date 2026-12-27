@@ -17,6 +17,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   and a UTF-16 file is no longer refused as damaged. The encoding the file announces is followed.
 - **KML written with a blank after the commas**: « 6.1, 45.2, 100 » gave points on the equator and a track across half the globe. The
   line is now read where it is.
+- **A FIT recording that was never closed opens**: a watch that ran out of battery leaves a file without its length. It was refused
+  as invalid; its points are now read to the end of the file.
 
 ## 1.8.1 (December 2026)
 
