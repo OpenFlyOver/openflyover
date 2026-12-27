@@ -306,6 +306,13 @@ describe('screen-space rules', () => {
     // the slope right under the label (last 150 m) never hides it
     expect(lineOfSightClearance({ x: 0, y: 50, z: 0 }, { x: 500, y: 50, z: 0 }, clearance, 48)).toBeGreaterThan(0)
     expect(lineOfSightClearance({ x: 0, y: 0, z: 0 }, { x: 10, y: 0, z: 0 }, () => undefined)).toBe(Infinity)
+    // a line keeps nothing of the one measured before it, longer or over another relief
+    const from = { x: 0, y: 120, z: 0 }
+    const to = { x: 1000, y: 120, z: 0 }
+    const alone = lineOfSightClearance(from, to, clearance)
+    lineOfSightClearance({ x: 0, y: 10, z: 0 }, { x: 1000, y: 10, z: 0 }, (_x, y) => y - 500, 96, 2)
+    expect(lineOfSightClearance(from, to, clearance)).toBe(alone)
+    expect(alone).toBeCloseTo(20, 9)
   })
 
   it('sees the slope next to the eyes hide a summit 40 km away', () => {
