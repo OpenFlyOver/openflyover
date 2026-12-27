@@ -125,13 +125,13 @@ function withoutBadPosition(asset: unknown): unknown {
   return rest
 }
 
-/** Valid pictures of a loaded media table (the others are left out). */
+/** Valid pictures of a loaded media table (the others are left out, and an id named like a member of every object: « __proto__ » would replace the table's own). */
 export function sanitizeMediaTable(raw: unknown): MediaTable {
   const media: MediaTable = {}
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return media
   for (const [id, asset] of Object.entries(raw)) {
     const entry = withoutBadPosition(withoutBadBeats(asset))
-    if (id && isValidMediaAsset(entry)) media[id] = entry
+    if (id && !(id in Object.prototype) && isValidMediaAsset(entry)) media[id] = entry
   }
   return media
 }
@@ -144,7 +144,7 @@ export function usedMedia(film: Pick<Film, 'media'> & Partial<Pick<Film, 'audio'
     ...(film.audio ?? []).map((a) => a.src),
     ...(film.markerKeys ?? []).flatMap((k) => (k.imageId ? [k.imageId] : [])),
   ]
-  for (const id of ids) if (table[id]) out[id] = table[id]
+  for (const id of ids) if (Object.hasOwn(table, id)) out[id] = table[id]
   return out
 }
 

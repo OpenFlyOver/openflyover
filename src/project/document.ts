@@ -761,12 +761,12 @@ function decodeTrack(raw: unknown, index: number): Track {
 
 /** The film without the photos, clips and music whose file is missing or unreadable; a warning for each kind dropped. */
 function dropMissingMedia(film: Settings['film'], media: MediaTable, warnings: string[]): Settings['film'] {
-  const kept = film.media.filter((m) => media[m.src])
+  const kept = film.media.filter((m) => Object.hasOwn(media, m.src))
   const removed = film.media.length - kept.length
   if (removed > 0) {
     warnings.push(t('project.doc.mediaDropped', { count: removed }))
   }
-  const music = film.audio.filter((a) => media[a.src])
+  const music = film.audio.filter((a) => Object.hasOwn(media, a.src))
   const silenced = film.audio.length - music.length
   if (silenced > 0) {
     warnings.push(t('project.doc.musicDropped', { count: silenced }))

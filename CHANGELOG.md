@@ -7,6 +7,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 - **A route service that stops answering no longer blocks the drawing**: in « Tracer un itinéraire », a leg waits 15 s at most, then goes to
   the other service or stays a straight line, and the next legs are drawn.
+- **A project with a photo or a music named like an internal word opens and saves**: a media identifier such as « constructor » or
+  « __proto__ », in a file written by another tool, was taken for a file that exists. Such a medium is now dropped with the usual warning.
 
 ## 1.8.1 (December 2026)
 
