@@ -754,7 +754,8 @@ function decodeTrack(raw: unknown, index: number): Track {
   }
   const statsOverride = statsOverrideOf(raw.statsOverride)
   if (statsOverride) track.statsOverride = statsOverride
-  track.id = raw.id
+  // an identifier named like a member of every object (« constructor ») would read that member in the tables keyed by track: the new one is kept
+  if (!(raw.id in Object.prototype)) track.id = raw.id
   track.color = typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color : TRACK_COLORS[index % TRACK_COLORS.length]
   return track
 }
