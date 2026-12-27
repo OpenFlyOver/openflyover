@@ -1,13 +1,13 @@
-import { createContext, use, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, use, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { presetBadge } from '../export/qualityTier'
-import { useT } from '../i18n'
+import { useLanguage, useT, withLanguage } from '../i18n'
 import type { MessageKey } from '../i18n'
 import type { PresetKnob } from '../export/qualityTier'
 import { getPlatform } from '../platform'
 import { defaultAt, modifiedPaths } from '../project/apply'
 import type { SettingPath } from '../project/apply'
-import { useAppStore } from '../state/store'
+import { settingsSelector, useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
 import { Icon } from './icons'
 import { ModifiedMarker } from './ModifiedMarker'
@@ -129,9 +129,11 @@ export function PanelSection({
  * the name instead of after it.
  */
 export function PresetBadge({ knob, stacked = false }: { knob: PresetKnob; stacked?: boolean }) {
-  useT()
-  const kind = useAppStore((s) => presetBadge(s.settings, knob)?.kind)
-  const text = useAppStore((s) => presetBadge(s.settings, knob)?.text)
+  // the text of the badge is worded in the language: worked out again when it changes
+  const language = useLanguage()
+  const badge = useMemo(() => settingsSelector((settings) => withLanguage(language, () => presetBadge(settings, knob))), [knob, language])
+  const kind = useAppStore((s) => badge(s)?.kind)
+  const text = useAppStore((s) => badge(s)?.text)
   if (!kind) return null
   return (
     <span
@@ -191,7 +193,7 @@ export function SettingRow({
   const t = useT()
   const [open, setOpen] = useState(false)
   const body = useRef<HTMLDivElement>(null)
-  const modified = useAppStore((s) => modifiedPaths(s.settings, paths).length > 0)
+  const modified = useAppStore(useMemo(() => settingsSelector((settings) => modifiedPaths(settings, paths).length > 0), [paths]))
   // once the control shows (not on mount): it takes the focus
   useEffect(() => {
     if (!open) return
