@@ -1,5 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest'
+import website from '../../docs/deploying.md?raw'
+import tauriConf from '../../src-tauri/tauri.conf.json?raw'
 import type { ImagerySource, TileSourceBase } from '../core/types'
+import { OFFLINE_POLICIES } from '../offline/policy'
+import { creditEntries } from '../overlay/data'
+import { SOURCE_CREDITS } from '../ui/mapStatus'
 import {
   IMAGERY_SOURCES,
   TERRAIN_SOURCES,
@@ -352,5 +357,40 @@ describe('defaultImageryFor (the photos picked for the country of the track)', (
         .sources.map((s) => s.id)
     expect(photos(at(7.209, 50.666))).toEqual(['nrw-dop', 'eox-s2cloudless', 'arcgis-world-imagery'])
     expect(photos(at(15.74, 50.736))).toEqual(['cuzk-ortofoto', 'eox-s2cloudless', 'arcgis-world-imagery'])
+  })
+})
+
+describe('every source is declared wherever a source must be (the recipe « Add a data source » of the handbook)', () => {
+  const all = [...TERRAIN_SOURCES, ...IMAGERY_SOURCES]
+  const key = { z: 12, x: 2126, y: 1458 }
+  /** The entries of a directive of a content security policy that are addresses. */
+  const addresses = (policy: string) => policy.split(/[\s;]+/).filter((entry) => entry.startsWith('https://'))
+  /** True when `url` is allowed by `entry`: the same host (`*.` for any name in front) and, when the entry has one, the start of the path. */
+  const allows = (entry: string, url: string) => {
+    const [, host, path] = /^https:\/\/([^/]+)(\/.*)?$/.exec(entry)!
+    const at = new URL(url)
+    const hostOk = host.startsWith('*.') ? at.hostname.endsWith(host.slice(1)) : at.hostname === host
+    return hostOk && (!path || at.pathname.startsWith(path))
+  }
+  const desktop = (JSON.parse(tauriConf) as { app: { security: { csp: Record<string, string> } } }).app.security.csp
+  const websiteDirective = (name: string) => new RegExp(`^\\s*${name} (.*)$`, 'm').exec(website)![1]
+
+  it.each(all.map((s) => [s.id, s] as const))('%s', (id, s) => {
+    const url = buildTileUrl(s, key)
+    for (const directive of ['img-src', 'connect-src']) {
+      expect(
+        addresses(desktop[directive]).some((entry) => allows(entry, url)),
+        `${directive} of src-tauri/tauri.conf.json`,
+      ).toBe(true)
+      expect(
+        addresses(websiteDirective(directive)).some((entry) => allows(entry, url)),
+        `${directive} of docs/deploying.md`,
+      ).toBe(true)
+    }
+    expect(OFFLINE_POLICIES[id], 'OFFLINE_POLICIES (src/offline/policy.ts)').toBeDefined()
+    expect(SOURCE_CREDITS[id]?.length, 'SOURCE_CREDITS (src/ui/mapStatus.ts)').toBeGreaterThan(0)
+    const ids = s.kind === 'terrain' ? { terrainSourceId: id, imagerySourceId: WORLD_IMAGERY_ID } : { terrainSourceId: 'mapterhorn', imagerySourceId: id }
+    const page = creditEntries({ ...ids, weather: false, landmarks: false })[s.kind === 'terrain' ? 0 : 1].url
+    expect(page, 'SOURCE_PAGES (src/overlay/data.ts)').toMatch(/^https:\/\//)
   })
 })
