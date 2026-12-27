@@ -146,8 +146,8 @@ function ConnectForm({ notice, onConnected }: { notice: string | null; onConnect
         <li>{t(capabilities.isDesktop ? 'strava.step3Browser' : 'strava.step3Window')}</li>
         <li>{t('strava.step4')}</li>
       </ol>
-      <TextField label="Client ID" inputMode="numeric" autoComplete="off" value={clientId} disabled={waiting} onChange={setClientId} />
-      <TextField label="Client Secret" type="password" autoComplete="off" value={clientSecret} disabled={waiting} onChange={setClientSecret} />
+      <TextField label={t('strava.clientId')} inputMode="numeric" autoComplete="off" value={clientId} disabled={waiting} onChange={setClientId} />
+      <TextField label={t('strava.clientSecret')} type="password" autoComplete="off" value={clientSecret} disabled={waiting} onChange={setClientSecret} />
       <p className="type-hint">{t('strava.privacy')}</p>
       <p className="type-hint">Powered by Strava</p>
       {error && (

@@ -34,11 +34,15 @@ export class RouteHttpError extends Error {
 /** Least time between two requests to the FOSSGIS servers (their usage policy: one request per second, docs/sources.md). */
 export const OSRM_MIN_GAP_MS = 1000
 
+/** Longest wait for the answer of a routing service: past it the request is cut and the leg goes to the next service, or stays straight. */
+export const ROUTE_REQUEST_TIMEOUT_MS = 15_000
+
 const isOsrmUrl = (url: string) => url.startsWith('https://routing.openstreetmap.de/')
 
 /**
  * `fetchJson` made polite: the requests go one at a time in the order asked, and two requests to the FOSSGIS servers
  * are at least `OSRM_MIN_GAP_MS` apart (the clicks of a drawing come faster). An aborted request leaves the line without being sent.
+ * A server that never answers must not hold the line for ever: its request is cut after `ROUTE_REQUEST_TIMEOUT_MS`.
  */
 export function pacedFetchJson(
   fetchJson: FetchJson,
@@ -64,7 +68,16 @@ export function pacedFetchJson(
         if (wait > 0) await clock.sleep(wait, signal)
         lastOsrmAt = clock.now()
       }
-      return fetchJson(url, signal)
+      const hung = new AbortController()
+      const timer = setTimeout(() => hung.abort(), ROUTE_REQUEST_TIMEOUT_MS)
+      const onAbort = () => hung.abort(signal?.reason)
+      signal?.addEventListener('abort', onAbort, { once: true })
+      try {
+        return await fetchJson(url, hung.signal)
+      } finally {
+        clearTimeout(timer)
+        signal?.removeEventListener('abort', onAbort)
+      }
     }
     const result = tail.then(run, run)
     tail = result.catch(() => undefined)

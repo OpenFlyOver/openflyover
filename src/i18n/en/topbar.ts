@@ -27,6 +27,7 @@ const messages: Messages['topbar'] = {
   finalizingAria: 'Finalizing the file',
   finalizing: 'Finalizing…',
   cancelExport: '{percent}% · Cancel',
+  cancelExportConfirm: 'Cancel the export?',
   exportTip: 'Export a video or an image',
   export: 'Export',
   'language.label': 'Language',

@@ -33,6 +33,14 @@ export function formatDate(value: Date | number, options: Intl.DateTimeFormatOpt
   return cached('d', options, (locale) => new Intl.DateTimeFormat(locale, options)).format(value)
 }
 
+/**
+ * `formatDate` on the clock of a recording `utcOffsetMin` minutes ahead of UTC (`Track.utcOffsetMin`), so that an outing
+ * reads the same on every device; without it, the browser's time zone.
+ */
+export function formatTrackDate(ms: number, options: Intl.DateTimeFormatOptions, utcOffsetMin?: number): string {
+  return utcOffsetMin === undefined ? formatDate(ms, options) : formatDate(ms + utcOffsetMin * 60_000, { ...options, timeZone: 'UTC' })
+}
+
 /** « a, b et c » / « a, b and c » */
 export function formatList(items: readonly string[], type: 'conjunction' | 'disjunction' = 'conjunction'): string {
   const options = { style: 'long' as const, type }

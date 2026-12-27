@@ -187,7 +187,7 @@ the next. Lazy files over 500 kB (three + fiber, Takram, mediabunny) are expecte
 The scene is drawn only when something changes (`frameloop="demand"`, `src/scene/renderOnDemand.ts`): when
 idle, no more frames. A frame is requested on every frame while the film plays, while tiles load
 (`engine.stats.pendingTiles`) or while a reframing animates (`CameraRig`); then `WAKE_FRAMES` = 30 frames after any
-change in the stores read by the scene (application except `terrainStats` and `loading`, weather, highlighted region,
+change in the stores read by the scene (application except `terrainStats`, `loading` and what only the panels read, `QUIET_KEYS`; weather, highlighted region,
 labels, export), after
 a drape (track, water, labels), the loading of the label font or the marker image, and for each
 texture from the three loaders (sky, clouds): the time for the temporal upsampling of the clouds to fill

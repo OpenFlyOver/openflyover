@@ -231,7 +231,7 @@ export function FlyoverCanvas({ className, style }: FlyoverCanvasProps) {
                 <GradingComposer skyTop={SKY_TOP_COLOR} skyHorizon={SKY_HORIZON_COLOR} />
               </Suspense>
             )}
-            <ExportController drawOverlay={overlayDrawer.draw} />
+            <ExportController drawOverlay={overlayDrawer.draw} overlayReady={overlayDrawer.ready} />
           </TerrainLayer>
         )}
       </Canvas>

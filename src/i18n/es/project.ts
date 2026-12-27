@@ -42,6 +42,7 @@ const messages: Messages['project'] = {
   'file.newer': 'Este proyecto lo guardó una versión más reciente de OpenFlyover: actualiza la aplicación para abrirlo.',
   'file.noDecompress': 'Este navegador no puede descomprimir proyectos: ábrelo en un navegador reciente o en la aplicación.',
   'file.damaged': 'Archivo de proyecto dañado: los datos comprimidos son ilegibles.',
+  'file.tooBig': 'Proyecto demasiado grande: una vez descomprimido, supera los {max} MB.',
   'actions.filterProject': 'Proyecto OpenFlyover',
   'actions.filterTracks': 'Tracks GPX, FIT, IGC o KML',
   'actions.filterBoth': 'Tracks y proyectos',

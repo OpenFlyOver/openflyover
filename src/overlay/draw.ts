@@ -23,7 +23,7 @@ import type { Sequence } from '../flyover/sequence'
 import type { DayFigures } from '../film/days'
 import { getLanguage, t } from '../i18n'
 import type { MessageKey } from '../i18n'
-import { formatDate } from '../i18n/format'
+import { formatTrackDate } from '../i18n/format'
 import { formatClock, formatDistance, formatDuration, formatNumber, formatPace } from '../ui/format'
 import type { WeatherSummary } from '../weather/series'
 import type { BilanCumul, LeaderboardRow, OverlayFrame, OverlayTrack, OverlayTrackStats } from './data'
@@ -198,14 +198,17 @@ export interface OverlayTrackLegend extends TrackLegend {
 function figureCells(
   p: Painter,
   m: ReturnType<typeof cellMetrics>,
-  figures: { distanceM: number; ascentM?: number; durationS?: number; startTime?: number },
+  figures: { distanceM: number; ascentM?: number; durationS?: number; startTime?: number; utcOffsetMin?: number },
   fields: Record<DayCardField, boolean>,
 ): Cell[] {
   const stats: [string, CounterText | null][] = [
     [t('overlay.draw.stat.distance'), fields.distance ? splitUnit(formatDistance(figures.distanceM)) : null],
     [t('overlay.draw.stat.ascent'), fields.ascent && figures.ascentM !== undefined ? { value: formatNumber(figures.ascentM), unit: 'm' } : null],
     [t('overlay.draw.stat.duration'), fields.duration && figures.durationS !== undefined ? { value: formatDuration(figures.durationS), unit: '' } : null],
-    [t('overlay.draw.stat.start'), fields.start && figures.startTime !== undefined ? { value: formatClock(figures.startTime), unit: '' } : null],
+    [
+      t('overlay.draw.stat.start'),
+      fields.start && figures.startTime !== undefined ? { value: formatClock(figures.startTime, figures.utcOffsetMin), unit: '' } : null,
+    ],
   ]
   return stats.flatMap(([label, text]) => (text ? [makeCell(p, m, label, text, text)] : []))
 }
@@ -221,6 +224,8 @@ export interface StageCard {
   count: number
   /** recorded start (ms since epoch) */
   startTime?: number
+  /** `Track.utcOffsetMin` of the stage: the clock its start is read on */
+  utcOffsetMin?: number
   distanceM: number
   ascentM?: number
   startS: number
@@ -272,7 +277,7 @@ export function bilanStampAt(sequence: Sequence, time: OverlayTime): FilmText | 
     id: `stamp-${k}`,
     startS: starts[k],
     durationS: endS - starts[k],
-    text: stats.startTime === undefined ? name : formatLongDate(stats.startTime),
+    text: stats.startTime === undefined ? name : formatLongDate(stats.startTime, stage.track.utcOffsetMin),
     subtitle: stats.startTime === undefined ? undefined : name,
     anchor: 'bottom-left',
     size: 0.8,
@@ -639,11 +644,19 @@ export function formatElapsed(seconds: number): string {
   return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 }
 
-/** Recorded instant -> "12 juillet 2025" ("1er" for the first day) or "12 July 2025", browser time zone. */
-export function formatLongDate(ms: number): string {
-  const date = new Date(ms)
-  const day = date.getDate()
-  return t('overlay.draw.date', { day: day === 1 ? t('overlay.draw.firstDay') : day, month: formatDate(ms, { month: 'long' }), year: date.getFullYear() })
+/**
+ * Recorded instant -> "12 juillet 2025" ("1er" for the first day) or "12 July 2025": on the clock of the recording when
+ * its offset to UTC is given (`Track.utcOffsetMin`), else in the browser time zone.
+ */
+export function formatLongDate(ms: number, utcOffsetMin?: number): string {
+  const own = utcOffsetMin !== undefined
+  const date = new Date(own ? ms + utcOffsetMin * 60_000 : ms)
+  const day = own ? date.getUTCDate() : date.getDate()
+  return t('overlay.draw.date', {
+    day: day === 1 ? t('overlay.draw.firstDay') : day,
+    month: formatTrackDate(ms, { month: 'long' }, utcOffsetMin),
+    year: own ? date.getUTCFullYear() : date.getFullYear(),
+  })
 }
 
 export interface CounterText {
@@ -682,7 +695,7 @@ export function counterText(id: CounterId, frame: OverlayFrame): CounterText | n
     case 'slope':
       return frame.slopePct === undefined ? null : { value: formatNumber(frame.slopePct), unit: '%' }
     case 'clock':
-      return frame.clockMs === undefined ? null : { value: estimatedMark(frame.track) + formatClock(frame.clockMs), unit: '' }
+      return frame.clockMs === undefined ? null : { value: estimatedMark(frame.track) + formatClock(frame.clockMs, frame.track.stats.utcOffsetMin), unit: '' }
     case 'pace': {
       // stopped: the pace of a walker who does not move would be endless
       const pace = formatPace(frame.speedKmh)
@@ -714,13 +727,17 @@ function cumulText(id: CounterId, cumul: BilanCumul, track: OverlayTrack): Count
 }
 
 /** Widest text a counter takes during the flyover, so its cell keeps one width (digits measured as "0"). */
-function counterTemplate(id: CounterId, track: OverlayTrack): CounterText {
+export function counterTemplate(id: CounterId, track: OverlayTrack): CounterText {
   const s = track.stats
   switch (id) {
     case 'distance':
       return splitUnit(formatDistance(Math.max(s.distanceM, 999)))
-    case 'altitude':
-      return { value: formatNumber(s.maxEleM ?? 0), unit: 'm' }
+    case 'altitude': {
+      // near or below sea level the lowest point is the widest text (« −412 » against « 35 »)
+      const highest = formatNumber(s.maxEleM ?? 0)
+      const lowest = formatNumber(s.minEleM ?? 0)
+      return { value: lowest.length > highest.length ? lowest : highest, unit: 'm' }
+    }
     case 'ascent':
       return { value: formatNumber(s.ascentM ?? 0), unit: 'm' }
     case 'time':
@@ -1933,7 +1950,7 @@ export const cardTitle = (frame: OverlayFrame, card: TitleCardSettings | EndCard
 export function openingText(frame: OverlayFrame, settings: OverlaySettings): { title: string; subtitle: string } {
   const card = settings.title
   const start = frame.track.stats.startTime
-  const date = card.showDate && start !== undefined ? formatLongDate(start) : ''
+  const date = card.showDate && start !== undefined ? formatLongDate(start, frame.track.stats.utcOffsetMin) : ''
   return { title: cardTitle(frame, card), subtitle: [date, card.subtitle.trim()].filter(Boolean).join(' · ') }
 }
 
@@ -1961,7 +1978,7 @@ function stageVariables(card: StageCard): Record<string, string> {
     name: card.name,
     n: String(card.index + 1),
     count: String(card.count),
-    date: card.startTime !== undefined ? formatLongDate(card.startTime) : '',
+    date: card.startTime !== undefined ? formatLongDate(card.startTime, card.utcOffsetMin) : '',
     distance: formatDistance(card.distanceM),
     ascent: card.ascentM === undefined ? '' : `${formatNumber(card.ascentM)} m`,
   }
@@ -1989,8 +2006,9 @@ export function stageWidget(p: Painter, card: StageCard, opacity: number, maxWid
   }
   const m = cellMetrics(p, card.size)
   const { fields } = card
-  const cells = figureCells(p, m, { distanceM: card.distanceM, ascentM: card.ascentM, durationS: card.outingS, startTime: card.startTime }, fields)
-  const date = fields.date && card.startTime !== undefined ? formatLongDate(card.startTime) : ''
+  const { startTime, utcOffsetMin } = card
+  const cells = figureCells(p, m, { distanceM: card.distanceM, ascentM: card.ascentM, durationS: card.outingS, startTime, utcOffsetMin }, fields)
+  const date = fields.date && startTime !== undefined ? formatLongDate(startTime, utcOffsetMin) : ''
   const subtitle = [t('overlay.draw.stageOf', { n: card.index + 1, count: card.count }), date, fields.weather ? weatherSummaryLine(card.weather) : '']
     .filter(Boolean)
     .join(' · ')
@@ -2003,7 +2021,7 @@ export function stageWidget(p: Painter, card: StageCard, opacity: number, maxWid
  */
 export function dayWidget(p: Painter, card: DayCard, opacity: number): Widget {
   const { figures, fields } = card
-  const date = figures.startTime !== undefined ? formatLongDate(figures.startTime) : ''
+  const date = figures.startTime !== undefined ? formatLongDate(figures.startTime, figures.utcOffsetMin) : ''
   const title = fillTemplate(card.title ?? t('film.defaultDay'), { n: String(figures.n), count: String(figures.count), date })
   const m = cellMetrics(p, card.size)
   const cells = figureCells(p, m, figures, fields)
@@ -2043,7 +2061,10 @@ export function cardStats(s: OverlayTrack['stats'], figures: readonly CardFigure
     maxSpeed: s.maxSpeedKmh === undefined ? null : { value: formatNumber(s.maxSpeedKmh, 1), unit: 'km/h' },
     avgSpeed: timed === undefined || s.distanceM <= 0 ? null : { value: formatNumber((s.distanceM / timed) * 3.6, 1), unit: 'km/h' },
     avgPace: timed === undefined || s.distanceM <= 0 ? null : paceText((s.distanceM / timed) * 3.6),
-    date: s.startTime === undefined ? null : { value: formatDate(s.startTime, { day: '2-digit', month: '2-digit', year: 'numeric' }), unit: '' },
+    date:
+      s.startTime === undefined
+        ? null
+        : { value: formatTrackDate(s.startTime, { day: '2-digit', month: '2-digit', year: 'numeric' }, s.utcOffsetMin), unit: '' },
     outings: s.outings === undefined ? null : { value: String(s.outings), unit: '' },
   }
   return CARD_FIGURES.flatMap((id) => {

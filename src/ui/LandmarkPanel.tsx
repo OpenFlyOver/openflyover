@@ -719,9 +719,11 @@ export function LandmarkPanel() {
             return (
               <li key={row.id} className={PLACE} data-testid="place" data-hidden={row.hidden || undefined}>
                 <div className={`${PLACE_GO} [&>.field]:min-w-0 [&>.field]:flex-1`}>
-                  <button type="button" className={`cursor-pointer bg-chrome ${PLACE_BADGE}`} title={t('landmarks.poiGo')} onClick={() => seek(row.atM)}>
-                    {t('landmarks.poiBadge')}
-                  </button>
+                  <Tip text={t('landmarks.poiGo')}>
+                    <button type="button" className={`cursor-pointer bg-chrome ${PLACE_BADGE}`} onClick={() => seek(row.atM)}>
+                      {t('landmarks.poiBadge')}
+                    </button>
+                  </Tip>
                   <TextField
                     aria-label={t('landmarks.poiNameAria')}
                     placeholder={t('landmarks.poiNamePlaceholder')}

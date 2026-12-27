@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import sampleGpx from '../import/__fixtures__/tour-du-mont-blanc-j1.gpx?raw'
 import { parseGpx } from '../import/gpx'
 import { trackLegend } from '../flyover/trackColor'
+import { formatNumber } from '../ui/format'
 import { OPEN_METEO_SHORT, overlayFrameAt, prepareOverlayTrack, recordedAtProgress } from './data'
 import { closingProfileBox, drawOverlay } from './compose'
 import {
@@ -13,6 +14,7 @@ import {
   TEXT_OUT_S,
   cardOpacityAt,
   cardStats,
+  counterTemplate,
   counterText,
   drawValueTag,
   endCardMotion,
@@ -429,6 +431,35 @@ describe('formatting', () => {
     expect(formatElapsed(3909.7)).toBe('1:05:09')
     expect(formatLongDate(new Date(2025, 6, 12, 9).getTime())).toBe('12 juillet 2025')
     expect(formatLongDate(new Date(2025, 4, 1, 9).getTime())).toBe('1er mai 2025')
+  })
+
+  it('dates and clocks an outing on its own clock when the track says its offset to UTC', () => {
+    // 31 July 2025, 22:30 UTC: already 1 August, 9:30, in New Caledonia (UTC+11), still 31 July, 12:30, in Hawaii (UTC−10)
+    const ms = Date.UTC(2025, 6, 31, 22, 30)
+    expect(formatLongDate(ms, 660)).toBe('1er août 2025')
+    expect(formatLongDate(ms, -600)).toBe('31 juillet 2025')
+    const frame = overlayFrameAt(track, 0.5)
+    const at = (utcOffsetMin: number) => ({ ...frame, clockMs: ms, track: { ...track, stats: { ...track.stats, startTime: ms, utcOffsetMin } } })
+    expect(counterText('clock', at(660))?.value).toBe('9 h 30')
+    expect(counterText('clock', at(-600))?.value).toBe('12 h 30')
+    expect(cardStats(at(660).track.stats, ['date'])[0].text.value).toBe('01/08/2025')
+    expect(cardStats(at(-600).track.stats, ['date'])[0].text.value).toBe('31/07/2025')
+  })
+
+  it('keeps the width of the altitude counter for the widest altitude of the track, below sea level too', () => {
+    const between = (minEleM: number, maxEleM: number) => counterTemplate('altitude', { ...track, stats: { ...track.stats, minEleM, maxEleM } }).value
+    // the Dead Sea road: the lowest point takes more room than the highest
+    expect(between(-412, 35)).toBe(formatNumber(-412))
+    expect(between(-28, 4)).toBe(formatNumber(-28))
+    // as wide or narrower: the highest point, as always
+    expect(between(1035, 2478)).toBe(formatNumber(2478))
+    expect(between(-12, 340)).toBe(formatNumber(340))
+    expect(counterTemplate('altitude', { ...track, stats: { ...track.stats, minEleM: undefined, maxEleM: 870 } }).value).toBe(formatNumber(870))
+  })
+
+  it('carries the offset of the track to its figures', () => {
+    expect(prepareOverlayTrack({ ...sampleTrack, utcOffsetMin: 660 }).stats.utcOffsetMin).toBe(660)
+    expect('utcOffsetMin' in track.stats).toBe(false)
   })
 
   it('splits counters into value and unit, null when not recorded', () => {

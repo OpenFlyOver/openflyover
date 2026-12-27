@@ -363,6 +363,20 @@ describe('runOverpassQuery', () => {
 describe('fetchTrackFeatures', () => {
   beforeEach(() => clearOverpassMemoryCache())
 
+  it('two tracks of the same line share one query: removing the first does not cancel the landmarks of the second', async () => {
+    let release!: (r: Response) => void
+    const fetchMock = vi.fn(() => new Promise<Response>((resolve) => (release = resolve)))
+    const deps: OverpassDeps = { fetch: fetchMock as unknown as typeof fetch, sleep: async () => {}, storage: null, now: () => 0 }
+    const removed = new AbortController()
+    const first = fetchTrackFeatures(northTrack(3, 1000), removed.signal, deps)
+    const second = fetchTrackFeatures(northTrack(3, 1000), new AbortController().signal, deps)
+    removed.abort()
+    await expect(first).rejects.toMatchObject({ name: 'AbortError' })
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    release(json(RESPONSE))
+    expect(await second).toHaveLength(6)
+  })
+
   it('queries a track once (memory cache) and stores the result persistently', async () => {
     const storage = memoryStorage()
     const deps = makeDeps([json(RESPONSE)], storage)

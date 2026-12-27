@@ -25,6 +25,7 @@ export default {
   finalizingAria: 'Finalisation du fichier',
   finalizing: 'Finalisation…',
   cancelExport: '{percent} % · Annuler',
+  cancelExportConfirm: "Annuler l'export ?",
   exportTip: 'Exporter une vidéo ou une image',
   export: 'Exporter',
   'language.label': 'Langue',

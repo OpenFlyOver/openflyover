@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { FILE_VERSION_GZIP, FILE_VERSION_PLAIN, PROJECT_EXTENSION, PROJECT_MIME_TYPE, PROJECT_SIGNATURE, decodeProjectFile, encodeProjectFile } from './file'
+import {
+  FILE_VERSION_GZIP,
+  FILE_VERSION_PLAIN,
+  MAX_PROJECT_BYTES,
+  PROJECT_EXTENSION,
+  PROJECT_MIME_TYPE,
+  PROJECT_SIGNATURE,
+  decodeProjectFile,
+  encodeProjectFile,
+} from './file'
 
 const bytesOf = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer())
 const ascii = (bytes: Uint8Array) => String.fromCharCode(...bytes)
@@ -90,5 +99,13 @@ describe('encodeProjectFile / decodeProjectFile', () => {
     await expect(decodeProjectFile(truncated)).rejects.toThrow('endommagé')
     const header = asBlob(bytes.subarray(0, 8))
     await expect(decodeProjectFile(header)).rejects.toThrow('endommagé')
+  })
+
+  it('stops inflating a project past the limit, and says it is too big', async () => {
+    const bomb = await encodeProjectFile(`{"name":"${'a'.repeat(4 << 20)}"}`)
+    expect(bomb.size).toBeLessThan(64 * 1024)
+    await expect(decodeProjectFile(bomb, globalThis, 1 << 20)).rejects.toThrow('trop gros')
+    expect(await decodeProjectFile(bomb, globalThis, 8 << 20)).toHaveLength((4 << 20) + 11)
+    expect(MAX_PROJECT_BYTES).toBe(1024 ** 3)
   })
 })

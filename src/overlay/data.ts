@@ -73,6 +73,8 @@ export interface OverlayTrackStats {
   maxSpeedKmh?: number
   /** recorded time of the start (ms since epoch) */
   startTime?: number
+  /** `Track.utcOffsetMin`: the clock the dates and the times of the outing are read on (absent: this device's) */
+  utcOffsetMin?: number
   /** the times are estimated from a planned departure (`Track.timesEstimated`) */
   timesEstimated?: boolean
   /** weather of the outing, when its series is known */
@@ -265,6 +267,7 @@ export function prepareOverlayTrack(track: Track, weather?: WeatherSeries | null
       durationS: o.durationS ?? track.stats.durationS,
       maxSpeedKmh: o.maxSpeedKmh ?? maxOf(speed),
       startTime: track.stats.startTime,
+      ...(track.utcOffsetMin !== undefined && { utcOffsetMin: track.utcOffsetMin }),
       timesEstimated: track.timesEstimated,
       weather: weatherSeries && path.count > 0 ? summarizeOuting(weatherSeries, path) : undefined,
     },
@@ -494,6 +497,7 @@ export function stageCardAt(
     fields: own.fields ?? STAGE_CARD_FIELDS,
   }
   if (stats.startTime !== undefined) card.startTime = stats.startTime
+  if (stage.track.utcOffsetMin !== undefined) card.utcOffsetMin = stage.track.utcOffsetMin
   if (stats.maxEle !== undefined) card.ascentM = stats.ascentM
   if (stats.durationS !== undefined && stats.durationS > 0) card.outingS = stats.durationS
   if (region && bilan) {

@@ -50,8 +50,8 @@ const SIDE_COUNT = 4
 export interface TileMeshArrays {
   positions: Float32Array
   normals: Float32Array
-  uvs: Float32Array
-  index: Uint32Array
+  /** grid segments per tile edge: names the triangle list and texture coordinates, which every thread makes itself */
+  segments: number
   /** min / max of the (exaggerated) heights used, metres */
   minHeight: number
   maxHeight: number
@@ -71,32 +71,92 @@ export function buildTileGeometry(key: TileKey, grid: HeightGrid, frame: LocalFr
 /**
  * The triangle list and the texture coordinates of a tile mesh depend on its number of segments only: every tile of the
  * same size shares one copy of each, in memory and on the graphics card (about 140 kB a tile at 64 segments, so 400 MB
- * for the 3,000 tiles a dive from high up loaded). `disposeTileGeometry` keeps them when a tile goes.
+ * for the 3,000 tiles a dive from high up loaded). `disposeTileGeometry` keeps them when a tile goes. Each thread builds
+ * its own once per size (a worker needs the triangles for the normals): they are neither built nor handed over per tile.
  */
 const sharedLayouts = new Map<number, { index: BufferAttribute; uv: BufferAttribute }>()
 
-function sharedLayout(index: Uint32Array, uvs: Float32Array): { index: BufferAttribute; uv: BufferAttribute } {
+function sharedLayout(segments: number): { index: BufferAttribute; uv: BufferAttribute } {
+  const { edge, gridVertexCount, vertexCount, indexCount } = tileMeshLayout(segments)
   // the vertex count names the layout: (segments + 1)² + 4 (segments + 1)
-  let layout = sharedLayouts.get(uvs.length)
-  if (!layout || layout.index.count !== index.length) {
-    layout = { index: new BufferAttribute(index, 1), uv: new BufferAttribute(uvs, 2) }
-    sharedLayouts.set(uvs.length, layout)
+  let layout = sharedLayouts.get(vertexCount)
+  if (layout) return layout
+  const uvs = new Float32Array(vertexCount * 2)
+  const index = new Uint32Array(indexCount)
+  for (let j = 0; j < edge; j++) {
+    for (let i = 0; i < edge; i++) {
+      const vi = j * edge + i
+      uvs[vi * 2] = i / segments
+      uvs[vi * 2 + 1] = 1 - j / segments
+    }
   }
+  // --- grid indices: two triangles per cell, counter-clockwise seen from +Y ---
+  // Local axes: +X east, +Z south, so (NW, SW, NE) and (NE, SW, SE) wind CCW seen from above.
+  let k = 0
+  for (let j = 0; j < segments; j++) {
+    for (let i = 0; i < segments; i++) {
+      const nw = j * edge + i
+      const ne = nw + 1
+      const sw = nw + edge
+      const se = sw + 1
+      index[k++] = nw
+      index[k++] = sw
+      index[k++] = ne
+      index[k++] = ne
+      index[k++] = sw
+      index[k++] = se
+    }
+  }
+  // --- skirts ---
+  for (let side = 0; side < SIDE_COUNT; side++) {
+    const base = gridVertexCount + side * edge
+    for (let t = 0; t < edge; t++) {
+      const gridIndex = borderVertexIndex(side, t, segments, edge)
+      uvs[(base + t) * 2] = uvs[gridIndex * 2]
+      uvs[(base + t) * 2 + 1] = uvs[gridIndex * 2 + 1]
+    }
+    // Walking the border in increasing t, the triangle (e_t, e_t+1, s_t) faces outward for the
+    // north and east sides and inward for the south and west sides, which are therefore flipped.
+    const flip = side === 1 || side === 2
+    for (let t = 0; t < segments; t++) {
+      const e0 = borderVertexIndex(side, t, segments, edge)
+      const e1 = borderVertexIndex(side, t + 1, segments, edge)
+      const s0 = base + t
+      const s1 = s0 + 1
+      if (flip) {
+        index[k++] = e0
+        index[k++] = s0
+        index[k++] = e1
+        index[k++] = e1
+        index[k++] = s0
+        index[k++] = s1
+      } else {
+        index[k++] = e0
+        index[k++] = e1
+        index[k++] = s0
+        index[k++] = e1
+        index[k++] = s1
+        index[k++] = s0
+      }
+    }
+  }
+  layout = { index: new BufferAttribute(index, 1), uv: new BufferAttribute(uvs, 2) }
+  sharedLayouts.set(vertexCount, layout)
   return layout
 }
 
 /** Free a tile geometry, but not the triangle list and texture coordinates the other tiles share. */
 export function disposeTileGeometry(geometry: BufferGeometry): void {
-  const layout = sharedLayouts.get((geometry.getAttribute('uv') as BufferAttribute | undefined)?.array.length ?? -1)
+  const layout = sharedLayouts.get((geometry.getAttribute('uv') as BufferAttribute | undefined)?.count ?? -1)
   if (layout && geometry.index === layout.index) geometry.setIndex(null)
   if (layout && geometry.getAttribute('uv') === layout.uv) geometry.deleteAttribute('uv')
   geometry.dispose()
 }
 
 /** The `BufferGeometry` of mesh arrays (built here or in a worker), with its bounds. */
-export function geometryFromArrays({ positions, normals, uvs, index, minHeight, maxHeight }: TileMeshArrays): TileGeometryResult {
+export function geometryFromArrays({ positions, normals, segments, minHeight, maxHeight }: TileMeshArrays): TileGeometryResult {
   const geometry = new BufferGeometry()
-  const shared = sharedLayout(index, uvs)
+  const shared = sharedLayout(segments)
   geometry.setAttribute('position', new BufferAttribute(positions, 3))
   geometry.setAttribute('normal', new BufferAttribute(normals, 3))
   geometry.setAttribute('uv', shared.uv)
@@ -116,8 +176,7 @@ export function buildTileMesh(key: TileKey, grid: HeightGrid, frame: LocalFrame,
   const { edge, gridVertexCount, gridIndexCount } = layout
 
   const positions = new Float32Array(layout.vertexCount * 3)
-  const uvs = new Float32Array(layout.vertexCount * 2)
-  const index = new Uint32Array(layout.indexCount)
+  const index = sharedLayout(segments).index.array as Uint32Array
   /** exaggerated heights of the grid vertices, reused for the skirts */
   const heights = new Float64Array(gridVertexCount)
 
@@ -149,26 +208,6 @@ export function buildTileMesh(key: TileKey, grid: HeightGrid, frame: LocalFrame,
       positions[vi * 3] = p.x
       positions[vi * 3 + 1] = p.y
       positions[vi * 3 + 2] = p.z
-      uvs[vi * 2] = u
-      uvs[vi * 2 + 1] = 1 - v
-    }
-  }
-
-  // --- grid indices: two triangles per cell, counter-clockwise seen from +Y ---
-  // Local axes: +X east, +Z south, so (NW, SW, NE) and (NE, SW, SE) wind CCW seen from above.
-  let k = 0
-  for (let j = 0; j < segments; j++) {
-    for (let i = 0; i < segments; i++) {
-      const nw = j * edge + i
-      const ne = nw + 1
-      const sw = nw + edge
-      const se = sw + 1
-      index[k++] = nw
-      index[k++] = sw
-      index[k++] = ne
-      index[k++] = ne
-      index[k++] = sw
-      index[k++] = se
     }
   }
 
@@ -194,36 +233,10 @@ export function buildTileMesh(key: TileKey, grid: HeightGrid, frame: LocalFrame,
       normals[skirtIndex * 3] = normals[gridIndex * 3]
       normals[skirtIndex * 3 + 1] = normals[gridIndex * 3 + 1]
       normals[skirtIndex * 3 + 2] = normals[gridIndex * 3 + 2]
-      uvs[skirtIndex * 2] = uvs[gridIndex * 2]
-      uvs[skirtIndex * 2 + 1] = uvs[gridIndex * 2 + 1]
-    }
-    // Walking the border in increasing t, the triangle (e_t, e_t+1, s_t) faces outward for the
-    // north and east sides and inward for the south and west sides, which are therefore flipped.
-    const flip = side === 1 || side === 2
-    for (let t = 0; t < segments; t++) {
-      const e0 = borderVertexIndex(side, t, segments, edge)
-      const e1 = borderVertexIndex(side, t + 1, segments, edge)
-      const s0 = base + t
-      const s1 = s0 + 1
-      if (flip) {
-        index[k++] = e0
-        index[k++] = s0
-        index[k++] = e1
-        index[k++] = e1
-        index[k++] = s0
-        index[k++] = s1
-      } else {
-        index[k++] = e0
-        index[k++] = e1
-        index[k++] = s0
-        index[k++] = e1
-        index[k++] = s1
-        index[k++] = s0
-      }
     }
   }
 
-  return { positions, normals, uvs, index, minHeight, maxHeight }
+  return { positions, normals, segments, minHeight, maxHeight }
 }
 
 /**

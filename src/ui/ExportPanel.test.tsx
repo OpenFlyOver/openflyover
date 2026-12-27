@@ -10,12 +10,14 @@ import { buildTrack } from '../import/stats'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import { ExportPanel } from './ExportPanel'
 import { setPreferences } from './preferences'
+import { useToastStore } from './toast'
 
 // the video encoder and the folder picker of the device, as each test sets them
 const device = vi.hoisted(() => ({
   videoEncoder: 'webcodecs' as VideoEncoderKind,
   folders: true,
   share: null as ((file: File) => Promise<void>) | null,
+  reveal: null as ((path: string) => Promise<void>) | null,
   codec: undefined as CodecCandidate | null | undefined,
 }))
 // no encoder here: what the device answers, unless a test leaves the question to the real one
@@ -37,6 +39,7 @@ vi.mock('../platform', async (importOriginal) => {
         ...web,
         capabilities: { ...web.capabilities, videoEncoder: device.videoEncoder, isDesktop: device.folders, canStreamToDisk: device.folders },
         ...(device.share && { canShareFile: () => true, shareFile: device.share }),
+        ...(device.reveal && { revealFile: device.reveal }),
       }
     },
   }
@@ -55,6 +58,7 @@ afterEach(() => {
   device.videoEncoder = 'webcodecs'
   device.folders = true
   device.share = null
+  device.reveal = null
   device.codec = undefined
   useExportStore.getState().reset()
   document.body.innerHTML = ''
@@ -206,6 +210,16 @@ describe('ExportPanel, the film once exported', () => {
     await act(async () => done())
     expect(host.textContent).toContain('sortie.mp4')
     expect(shareButton(host)).toBeUndefined()
+  })
+
+  it('« Ouvrir le dossier » says so when the folder does not open', async () => {
+    device.reveal = vi.fn(async () => Promise.reject(new Error('no file manager')))
+    const { host } = await mount()
+    await act(async () => done())
+    await act(async () => useExportStore.setState((s) => ({ result: { ...s.result!, path: '/films/sortie.mp4' } })))
+    await act(async () => [...host.querySelectorAll('button')].find((b) => b.textContent === 'Ouvrir le dossier')!.click())
+    expect(device.reveal).toHaveBeenCalledWith('/films/sortie.mp4')
+    expect(useToastStore.getState().toasts.at(-1)).toMatchObject({ kind: 'error', text: "Impossible d'ouvrir le dossier." })
   })
 })
 

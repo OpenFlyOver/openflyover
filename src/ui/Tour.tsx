@@ -22,7 +22,7 @@ function boxOf(step: TourStep | undefined): Box | null {
 
 /**
  * The guided tour: a bubble that points at one part of the screen after the other. It starts by itself the first time a project is open
- * (never in an automated browser, on the home screen, nor over a film that plays),« Arrêter la visite » or Escape stops it at any step, and the help can start it again.
+ * (never in an automated browser, on the home screen, nor over a film that plays),« Arrêter la visite » or Escape stops it at any step and gives the focus back to where it was, and the help can start it again.
  */
 export function Tour() {
   const t = useT()
@@ -85,14 +85,22 @@ export function Tour() {
       <div
         ref={bubble}
         role="dialog"
-        aria-label={t('shell.tour.aria')}
+        aria-labelledby="tour-title"
+        aria-describedby="tour-body"
         className="tour-bubble"
         style={{ left: spot.left, top: spot.top, width: `min(${BUBBLE_WIDTH}px, calc(100vw - 24px))` }}
         data-testid="tour"
       >
-        <p className="type-hint">{t('shell.tour.step', { n: step + 1, total: steps.length })}</p>
-        <h2 className="mt-1 font-heading text-title font-semibold">{t(current.title)}</h2>
-        <p className="mt-2 text-body">{t((phone && current.bodyPhone) || current.body)}</p>
+        {/* the focus stays on « Suivant » from a step to the next: the new step is read out */}
+        <div aria-live="polite">
+          <p className="type-hint">{t('shell.tour.step', { n: step + 1, total: steps.length })}</p>
+          <h2 id="tour-title" className="mt-1 font-heading text-title font-semibold">
+            {t(current.title)}
+          </h2>
+          <p id="tour-body" className="mt-2 text-body">
+            {t((phone && current.bodyPhone) || current.body)}
+          </p>
+        </div>
         <div className="mt-4 flex items-center justify-between gap-2">
           <Button variant="icon" size="sm" onClick={stopTour}>
             {t('shell.tour.stop')}

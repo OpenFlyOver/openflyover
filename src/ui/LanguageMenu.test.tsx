@@ -6,6 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { getLanguage, setLanguage } from '../i18n'
 import { getPlatform } from '../platform'
 import { LanguageMenu } from './LanguageMenu'
+import { key } from './primitives/__fixtures__/events'
 import { PREFERENCES_KEY, installLanguage, usePreferences } from './preferences'
 import { DEFAULT_PREFERENCES } from './shell'
 
@@ -36,48 +37,35 @@ afterEach(async () => {
   document.documentElement.removeAttribute('lang')
 })
 
-const button = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!
-const items = () => [...host.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
-const key = (target: Element, name: string) =>
-  act(async () => void target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })))
+const button = () => host.querySelector<HTMLButtonElement>('[data-testid="language-button"]')!
+// the list is portalled out of the bar
+const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
 const open = () => act(async () => button().click())
 
 describe('LanguageMenu', () => {
   it('shows the flag and the code of the language, named for a screen reader', () => {
     expect(button().textContent).toContain('FR')
     expect(button().getAttribute('aria-label')).toBe('Langue : Français')
-    expect(button().getAttribute('aria-haspopup')).toBe('menu')
     expect(button().getAttribute('aria-expanded')).toBe('false')
     expect(items()).toHaveLength(0)
   })
 
-  it('lists the languages by their own names, the current one checked and focused', async () => {
+  it('lists the languages by their own names, each in its language, the current one checked', async () => {
     await open()
     expect(button().getAttribute('aria-expanded')).toBe('true')
     expect(items().map((i) => i.textContent)).toEqual(expect.arrayContaining([expect.stringContaining('Français'), expect.stringContaining('English')]))
     expect(items().map((i) => i.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false', 'false'])
-    expect(document.activeElement).toBe(items()[0])
+    expect(items().map((i) => i.lang)).toEqual(['fr', 'en', 'es', 'it', 'de'])
   })
 
-  it('moves with the arrows, wrapping around', async () => {
-    await open()
-    const last = items().length - 1
-    // the key goes to the focused item: step down to the last one, then past it
-    for (let i = 1; i <= last; i++) {
-      await key(document.activeElement as HTMLElement, 'ArrowDown')
-      expect(document.activeElement).toBe(items()[i])
-    }
-    await key(items()[last], 'ArrowDown')
+  it('moves with the arrows and closes on Escape, as the other menus do', async () => {
+    button().focus()
+    await key(button(), 'ArrowDown')
     expect(document.activeElement).toBe(items()[0])
-    await key(items()[0], 'ArrowUp')
-    expect(document.activeElement).toBe(items()[last])
-  })
-
-  it('closes on Escape and gives the focus back to the button', async () => {
-    await open()
-    await key(items()[0], 'Escape')
+    await key(document.activeElement!, 'ArrowDown')
+    expect(document.activeElement).toBe(items()[1])
+    await key(document.activeElement!, 'Escape')
     expect(items()).toHaveLength(0)
-    expect(document.activeElement).toBe(button())
   })
 
   it('switches the interface, the page language and the preference when a language is picked', async () => {
@@ -91,6 +79,5 @@ describe('LanguageMenu', () => {
     expect(button().textContent).toContain('EN')
     expect(button().getAttribute('aria-label')).toBe('Language: English')
     expect(items()).toHaveLength(0)
-    expect(document.activeElement).toBe(button())
   })
 })

@@ -122,7 +122,7 @@ export type CanEncodeAudio = typeof canEncodeAudio
 /** First audio codec of `container` the browser can encode for this soundtrack, or null. */
 export async function pickAudioCodec(
   container: VideoContainer,
-  audio: Pick<MixedAudio, 'sampleRate' | 'channels'>,
+  audio: { sampleRate: number; channels: { length: number } },
   canEncode?: CanEncodeAudio,
   bitrate = AUDIO_BITRATE,
 ): Promise<AudioCodec | null> {
@@ -137,6 +137,23 @@ export async function pickAudioCodec(
     }
   }
   return null
+}
+
+/**
+ * Audio codec the soundtrack of a film would get in `container`, asked before the export, when the mix is not made yet
+ * (`mix`: its sample rate and number of channels); null: the film would come out without its sound. ffmpeg (`native`)
+ * always encodes it.
+ */
+export async function soundCodecFor(
+  container: VideoContainer,
+  mix: { sampleRate: number; channels: number },
+  encoding?: VideoEncoding,
+  canEncode?: CanEncodeAudio,
+  native = getPlatform().capabilities.videoEncoder === 'native',
+): Promise<AudioCodec | null> {
+  if (native) return container === 'webm' ? 'opus' : 'aac'
+  const bitrate = encoding ? encoding.audioKbps * 1000 : AUDIO_BITRATE
+  return pickAudioCodec(container, { sampleRate: mix.sampleRate, channels: { length: mix.channels } }, canEncode, bitrate)
 }
 
 /**

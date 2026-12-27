@@ -52,7 +52,8 @@ function within(value: number, limit: number): boolean {
 /** `lon,lat[,alt]` (a `coordinates` tuple) or `lon lat [alt]` (a `gx:coord`); undefined when not a position. */
 function parsePosition(raw: string): TrackPoint | undefined {
   const parts = raw.trim().split(/[\s,]+/)
-  if (parts.length < 2) return undefined
+  // an empty part would count as 0: a tuple cut short is not a point on the equator
+  if (parts.length < 2 || parts[0] === '' || parts[1] === '') return undefined
   const [lon, lat] = [Number(parts[0]), Number(parts[1])]
   if (!within(lon, 180) || !within(lat, 90)) return undefined
   const point: TrackPoint = { lon, lat }
@@ -77,10 +78,15 @@ function trackPoints(track: Element): TrackPoint[] {
   return points
 }
 
-/** A `LineString`: `lon,lat,alt` tuples separated by white space. */
+/** A `LineString`: `lon,lat,alt` tuples separated by white space; some tools also write a blank around the commas of a tuple. */
 function lineStringPoints(line: Element): TrackPoint[] {
   const coordinates = textOf(childNamed(line, 'coordinates'))
-  return coordinates === '' ? [] : coordinates.split(/\s+/).flatMap((raw) => parsePosition(raw) ?? [])
+  return coordinates === ''
+    ? []
+    : coordinates
+        .replace(/\s*,\s*/g, ',')
+        .split(/\s+/)
+        .flatMap((raw) => parsePosition(raw) ?? [])
 }
 
 /**

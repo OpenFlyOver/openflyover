@@ -30,6 +30,8 @@ export function OfflinePanel() {
   const camera = useAppStore((s) => s.settings.camera)
   const { packs, job, usage } = useOfflineStore()
   const [corridorM, setCorridorM] = useState<number>(CORRIDOR_WIDTHS_M[0])
+  /** the pack whose « Supprimer » was pressed: it asks to confirm in place */
+  const [confirmingId, setConfirmingId] = useState<string | null>(null)
   const canStore = getPlatform().tileCache !== null
 
   const terrain = getTerrainSource(terrainSourceId)
@@ -77,6 +79,15 @@ export function OfflinePanel() {
     }
   }
 
+  const remove = async (packId: string) => {
+    setConfirmingId(null)
+    try {
+      await deletePack(packId)
+    } catch (err) {
+      showToast({ kind: 'error', text: errorMessage(err) })
+    }
+  }
+
   return (
     <section className="flex flex-col gap-3" aria-labelledby={`${id}-title`}>
       <p id={`${id}-title`} className="type-hint">
@@ -94,7 +105,7 @@ export function OfflinePanel() {
               <RadioGroup aria-label={t('offline.panel.corridor')} value={corridorM} onChange={(width) => setCorridorM(width)}>
                 {CORRIDOR_WIDTHS_M.map((width) => (
                   <Radio key={width} value={width}>
-                    {width / 1000} km
+                    {formatNumber(width / 1000)} km
                   </Radio>
                 ))}
               </RadioGroup>
@@ -129,7 +140,12 @@ export function OfflinePanel() {
 
           {job ? (
             <div className="field">
-              <progress className="h-2.5 w-full accent-brand" value={job.progress.done} max={Math.max(1, job.progress.total)} />
+              <progress
+                className="h-2.5 w-full accent-brand"
+                aria-label={t('offline.panel.progressAria')}
+                value={job.progress.done}
+                max={Math.max(1, job.progress.total)}
+              />
               <p className="type-hint">
                 {t(job.progress.state === 'paused' ? 'offline.panel.progressPaused' : 'offline.panel.progress', {
                   done: formatNumber(job.progress.done),
@@ -161,7 +177,7 @@ export function OfflinePanel() {
           {packs.length > 0 && (
             <ul className="grid gap-2">
               {packs.map((pack) => (
-                <li key={pack.id} className="flex items-center gap-2">
+                <li key={pack.id} className="flex flex-wrap items-center gap-2">
                   <span className="min-w-0 flex-1">
                     <span className="type-label block break-words">{pack.name}</span>
                     <span className="type-hint block">
@@ -172,9 +188,20 @@ export function OfflinePanel() {
                       })}
                     </span>
                   </span>
-                  <Button className="flex-none" onClick={() => void deletePack(pack.id)} disabled={job?.packId === pack.id}>
-                    {t('common.delete')}
-                  </Button>
+                  {confirmingId === pack.id ? (
+                    <span className="flex w-full flex-wrap gap-2">
+                      <Button size="sm" onClick={() => void remove(pack.id)}>
+                        {t('project.panel.deleteForever')}
+                      </Button>
+                      <Button size="sm" autoFocus onClick={() => setConfirmingId(null)}>
+                        {t('common.cancel')}
+                      </Button>
+                    </span>
+                  ) : (
+                    <Button className="flex-none" onClick={() => setConfirmingId(pack.id)} disabled={job?.packId === pack.id}>
+                      {t('common.delete')}
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>

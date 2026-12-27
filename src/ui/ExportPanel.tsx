@@ -20,7 +20,7 @@ import {
 import { currentReport } from '../export/guard'
 import { useQueueStore } from '../export/queue'
 import { copyText, showDiagnostic } from '../export/diagnostic'
-import { deviceBitrateCap, targetBitrate, type CodecCandidate } from '../export/encoder'
+import { deviceBitrateCap, soundCodecFor, targetBitrate, type CodecCandidate } from '../export/encoder'
 import { containerFor, encodableCodecs, exportCodec } from '../export/nativeEncoder'
 import { estimateRenderSeconds, lastFilm, layersRatio, rateFromHistory } from '../export/history'
 import { useExportHistory } from '../export/historyStore'
@@ -33,6 +33,7 @@ import { CLOUD_QUALITY_NAMES, QUALITY_NAMES, effectiveRender, isCustomised } fro
 import { t, t as translate, useT } from '../i18n'
 import type { MessageKey } from '../i18n'
 import { localDate } from '../film/days'
+import { MIX_CHANNELS, MIX_SAMPLE_RATE } from '../film/audio'
 import { LOUDNESS_TARGETS_LUFS } from '../film/loudness'
 import { clipHasSound } from '../film/model'
 import {
@@ -177,7 +178,7 @@ function download(url: string, fileName: string): void {
   if (sharesFiles())
     return void getPlatform()
       .saveUrl(url, { fileName })
-      .catch(() => undefined)
+      .catch(() => showToast({ kind: 'error', text: translate('export.panel.shareFailed') }))
   const link = document.createElement('a')
   link.href = url
   link.download = fileName
@@ -395,6 +396,19 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
     }
   }, [probeKey, width, height, video, overlayOnly])
   const codec = probe?.key === probeKey ? probe.codec : undefined
+  // a film with sound in a browser that cannot encode it: said before the render, not in the result
+  const soundContainer = codec && hasSound && !silent ? codec.container : null
+  const soundKey = soundContainer && `${soundContainer}/${video.audioKbps}`
+  const [soundless, setSoundless] = useState<string | null>(null)
+  useEffect(() => {
+    if (!soundContainer) return undefined
+    let alive = true
+    const mix = { sampleRate: MIX_SAMPLE_RATE, channels: MIX_CHANNELS }
+    void soundCodecFor(soundContainer, mix, videoEncoding(video)).then((found) => alive && setSoundless(found ? null : soundKey))
+    return () => {
+      alive = false
+    }
+  }, [soundContainer, soundKey, video])
   // the codec brings « Encodage » into the lower modes when it was chosen, or when the device cannot encode it (the alert then sends to it)
   const codecMatters = video.codec !== 'auto' && (video.codec !== 'avc' || (codec === null && !overlayOnly))
   // the codecs « Encodage » offers: those this device encodes at this size
@@ -912,6 +926,12 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
         </p>
       )}
 
+      {soundKey !== null && soundless === soundKey && (
+        <p className="type-hint" role="alert">
+          {t('export.panel.noSoundCodec')}
+        </p>
+      )}
+
       {!busy && (
         <div className="start-actions">
           <Button variant="primary" onClick={() => start()} disabled={!trackName || (!codec && !(sequence && !overlayOnly))}>
@@ -996,7 +1016,7 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
                 onClick={() =>
                   void getPlatform()
                     .revealFile?.(result.path!)
-                    .catch(() => undefined)
+                    .catch(() => showToast({ kind: 'error', text: t('export.panel.openFolderFailed') }))
                 }
               >
                 {t('export.panel.openFolder')}
