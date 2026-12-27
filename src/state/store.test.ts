@@ -3,7 +3,7 @@ import type { LonLatBounds, Track } from '../core/types'
 import { DEFAULT_OVERLAY } from '../overlay/settings'
 import { DEFAULT_IMAGERY_GRADING, IGN_IMAGERY_GRADING } from '../terrain/imageryGradingShader'
 import { loadCountryOutlines } from '../terrain/sources'
-import { computeFrameOrigin, resetAppStore, unionBounds, useAppStore } from './store'
+import { computeFrameOrigin, resetAppStore, settingsSelector, unionBounds, useAppStore } from './store'
 
 function makeTrack(id: string, bounds: LonLatBounds): Track {
   return {
@@ -413,5 +413,18 @@ describe('playback', () => {
     expect(useAppStore.getState().playback).toEqual({ playing: false, progress: 0.4, timeS: null, speed: 2 })
     s.removeTrack('fr')
     expect(useAppStore.getState().playback).toEqual({ playing: false, progress: 0, timeS: null, speed: 2 })
+  })
+
+  it('settingsSelector works its value out again only when the settings change, not when the playhead moves', () => {
+    const compute = vi.fn((settings: { exaggeration: number }) => settings.exaggeration > 1)
+    const selector = settingsSelector(compute)
+    expect(selector(useAppStore.getState())).toBe(false)
+    useAppStore.getState().setProgress(0.4)
+    useAppStore.getState().setProgress(0.5)
+    expect(selector(useAppStore.getState())).toBe(false)
+    expect(compute).toHaveBeenCalledTimes(1)
+    useAppStore.getState().setSetting('exaggeration', 2)
+    expect(selector(useAppStore.getState())).toBe(true)
+    expect(compute).toHaveBeenCalledTimes(2)
   })
 })

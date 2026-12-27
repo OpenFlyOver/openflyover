@@ -1,7 +1,8 @@
+import { useMemo } from 'react'
 import { t, useT } from '../i18n'
 import { modifiedSettings } from '../project/apply'
 import { resetSettings } from '../scene/usePacing'
-import { useAppStore } from '../state/store'
+import { settingsSelector, useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
 import { Icon } from './icons'
 import { dismissToast, showToast } from './toast'
@@ -44,7 +45,7 @@ export function resetWithUndo(keys: readonly (keyof Settings)[]): void {
  */
 export function ModifiedMarker({ keys, label, disabled = false, className }: Props) {
   const tr = useT()
-  const modified = useAppStore((s) => modifiedSettings(s.settings, keys).length > 0)
+  const modified = useAppStore(useMemo(() => settingsSelector((settings) => modifiedSettings(settings, keys).length > 0), [keys]))
   if (!modified) return null
   return (
     <div className={className ? `flex items-center ${className}` : 'flex items-center'}>

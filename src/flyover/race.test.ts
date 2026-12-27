@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { TrackPoint } from '../core/types'
 import { buildTrack } from '../import/stats'
 import { buildTrackPath, trackPathOf } from './path'
-import { arrivalTime, buildRace, isValidRace, positionAtDistance, positionAtTime, prepareRaceTrack, raceAt, raceTrackOf, rankRacers } from './race'
+import { arrivalTime, buildRace, isValidRace, positionAtDistance, positionAtTime, prepareRaceTrack, raceAt, raceAtOnce, raceTrackOf, rankRacers } from './race'
 import type { RaceSync, RaceTrack, Racer } from './race'
 import { smoothedTrackPath } from './smooth'
 
@@ -190,6 +190,13 @@ describe('raceAt — elapsed', () => {
     expect(racer(racers, 2).fraction).toBe(1)
     expect(racer(racers, 2).finished).toBe(true)
     expect(racer(racers, 1).finished).toBe(false)
+  })
+
+  it('raceAtOnce gives the racers of raceAt, worked out once per progress', () => {
+    const at = raceAtOnce(race)
+    for (const p of [0, 0.25, 0.5, 1, 1.5]) expect(at(p)).toEqual(raceAt(race, p))
+    expect(at(0.5)).toBe(at(0.5))
+    expect(at(0.25)).not.toBe(at(0.5))
   })
 
   it('gives the live time gap: positive behind, negative ahead', () => {

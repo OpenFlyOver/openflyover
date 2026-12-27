@@ -42,7 +42,7 @@ export function runTileJob(job: TileJob): TileResult {
 
 /** The buffers of a result, to hand over to the page instead of copying them. */
 export function resultBuffers({ grid, vertexGrid, mesh }: TileResult): ArrayBuffer[] {
-  const arrays = [grid.data, mesh.positions, mesh.normals, mesh.uvs, mesh.index]
+  const arrays = [grid.data, mesh.positions, mesh.normals]
   if (vertexGrid) arrays.push(vertexGrid.data)
   return arrays.map((array) => array.buffer as ArrayBuffer)
 }
@@ -60,6 +60,6 @@ export function runMeshJob(job: MeshJob): TileMeshArrays {
 }
 
 /** The buffers of a mesh, to hand over to the page. */
-export function meshBuffers({ positions, normals, uvs, index }: TileMeshArrays): ArrayBuffer[] {
-  return [positions, normals, uvs, index].map((array) => array.buffer as ArrayBuffer)
+export function meshBuffers({ positions, normals }: TileMeshArrays): ArrayBuffer[] {
+  return [positions, normals].map((array) => array.buffer as ArrayBuffer)
 }

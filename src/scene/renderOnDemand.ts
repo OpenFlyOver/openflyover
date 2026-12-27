@@ -121,8 +121,11 @@ export function previewCloudPass(still: number, settleFrames = CLOUD_SETTLE_FRAM
   return { upscale: false, alpha: 1 / Math.min(still, settleFrames), more: still < settleFrames }
 }
 
-/** Keys of the app store whose change does not touch the scene (`terrainStats` is written by the scene itself). */
-const QUIET_KEYS = new Set(['terrainStats', 'loading'])
+/**
+ * Keys of the app store whose change does not touch the scene (`terrainStats` is written by the scene itself; the others
+ * are read by the panels only: name and file of the project, its saved state, blocks picked on the timeline, export zone).
+ */
+const QUIET_KEYS = new Set(['terrainStats', 'loading', 'projectName', 'savedProject', 'projectFile', 'filmKeys', 'exportWorkArea', 'exportZoneAsked'])
 
 /** True when a change of the app store from `previous` to `state` may change the scene (any key but the quiet ones). */
 export function sceneChanged<T extends object>(state: T, previous: T): boolean {
