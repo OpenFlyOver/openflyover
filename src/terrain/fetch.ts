@@ -15,7 +15,7 @@ import { hostOf, maxRequestsFor } from './sources'
 export interface TileFetcherOptions {
   /** Maximum simultaneous network requests. Default 12. */
   concurrency?: number
-  /** Maximum decoded bitmaps kept in the LRU cache. Default 600. */
+  /** Maximum decoded bitmaps kept in the LRU cache, counted in 256 px tiles (a 512 px one counts for four). Default 600. */
   maxEntries?: number
   /** Pause before the first automatic retry, in milliseconds (×4 before each next one). Default 250. */
   retryDelayMs?: number
@@ -376,6 +376,9 @@ function decodeWithImageElement(blob: Blob): Promise<ImageBitmap> {
   })
 }
 
+/** Decoded bytes of a 256 px tile: the unit of the cache's budget. */
+const TILE_BYTES = 256 * 256 * 4
+
 function closeBitmap(bitmap: ImageBitmap): void {
   if (typeof bitmap.close === 'function') bitmap.close()
 }
@@ -477,6 +480,13 @@ export function createTileFetcher(options: TileFetcherOptions = {}): BlobTileFet
 
   /** Insertion order doubles as LRU order: the first key is the least recently used. */
   const cache = new Map<string, ImageBitmap>()
+  /**
+   * The cache is held in bytes, `maxEntries` tiles of 256 px: a 512 px tile (the relief) weighs 1 MB decoded, four times
+   * a 256 px one, and 600 of them were 600 MB. A bitmap never counts for less than a 256 px tile.
+   */
+  const maxBytes = maxEntries * TILE_BYTES
+  const weights = new Map<string, number>()
+  let cachedWeight = 0
   const requests = new Map<string, PendingRequest>()
   /**
    * One queue per server: each server takes `concurrency` requests at once, or its own `maxRequests` when that is lower
@@ -514,10 +524,16 @@ export function createTileFetcher(options: TileFetcherOptions = {}): BlobTileFet
     const previous = cache.get(url)
     if (previous && previous !== bitmap) closeBitmap(previous)
     touch(url, bitmap)
-    while (cache.size > maxEntries) {
+    const weight = Math.max(TILE_BYTES, bitmap.width * bitmap.height * 4 || 0)
+    cachedWeight += weight - (weights.get(url) ?? 0)
+    weights.set(url, weight)
+    // the bitmap just stored stays, even alone over the budget: its caller draws it next
+    while (cachedWeight > maxBytes && cache.size > 1) {
       const oldest = cache.keys().next().value as string
       const evicted = cache.get(oldest) as ImageBitmap
       cache.delete(oldest)
+      cachedWeight -= weights.get(oldest) ?? 0
+      weights.delete(oldest)
       closeBitmap(evicted)
     }
   }
@@ -690,6 +706,8 @@ export function createTileFetcher(options: TileFetcherOptions = {}): BlobTileFet
   function clear(): void {
     for (const bitmap of cache.values()) closeBitmap(bitmap)
     cache.clear()
+    weights.clear()
+    cachedWeight = 0
     for (const request of Array.from(requests.values())) {
       const wasQueued = request.state === 'queued'
       cancel(request)
