@@ -3,6 +3,16 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **An export is no longer cancelled by one stray click**: « 42 % · Annuler », in the top bar, first asks « Annuler l'export ? ». A second click
+  within four seconds cancels.
+- **A drawn route is no longer lost by Escape**: « Tracer un itinéraire » asks « Abandonner le tracé ? » before it closes, once a point is on
+  the map. « Continuer le tracé » keeps the drawing.
+- **An offline pack is no longer deleted in one click**: « Supprimer », in « Hors ligne », asks « Supprimer définitivement » or « Annuler ».
+  A deletion that fails says so, and the pack stays in the list.
+- **The keyboard keeps its place when a deletion asks to confirm**: in « Mes projets » and « Historique des exports », the focus goes to « Annuler ».
+
 ## 1.8.1 (December 2026)
 
 - **A font for the « Horizon » title**: « Police », under the title of the opening. It is the font of the title card.

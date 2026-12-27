@@ -30,6 +30,8 @@ export function OfflinePanel() {
   const camera = useAppStore((s) => s.settings.camera)
   const { packs, job, usage } = useOfflineStore()
   const [corridorM, setCorridorM] = useState<number>(CORRIDOR_WIDTHS_M[0])
+  /** the pack whose « Supprimer » was pressed: it asks to confirm in place */
+  const [confirmingId, setConfirmingId] = useState<string | null>(null)
   const canStore = getPlatform().tileCache !== null
 
   const terrain = getTerrainSource(terrainSourceId)
@@ -72,6 +74,15 @@ export function OfflinePanel() {
       } else if (result.state === 'failed') {
         showToast({ kind: 'error', text: t('offline.panel.stopped', { error: result.error ?? '' }) })
       }
+    } catch (err) {
+      showToast({ kind: 'error', text: errorMessage(err) })
+    }
+  }
+
+  const remove = async (packId: string) => {
+    setConfirmingId(null)
+    try {
+      await deletePack(packId)
     } catch (err) {
       showToast({ kind: 'error', text: errorMessage(err) })
     }
@@ -161,7 +172,7 @@ export function OfflinePanel() {
           {packs.length > 0 && (
             <ul className="grid gap-2">
               {packs.map((pack) => (
-                <li key={pack.id} className="flex items-center gap-2">
+                <li key={pack.id} className="flex flex-wrap items-center gap-2">
                   <span className="min-w-0 flex-1">
                     <span className="type-label block break-words">{pack.name}</span>
                     <span className="type-hint block">
@@ -172,9 +183,20 @@ export function OfflinePanel() {
                       })}
                     </span>
                   </span>
-                  <Button className="flex-none" onClick={() => void deletePack(pack.id)} disabled={job?.packId === pack.id}>
-                    {t('common.delete')}
-                  </Button>
+                  {confirmingId === pack.id ? (
+                    <span className="flex w-full flex-wrap gap-2">
+                      <Button size="sm" onClick={() => void remove(pack.id)}>
+                        {t('project.panel.deleteForever')}
+                      </Button>
+                      <Button size="sm" autoFocus onClick={() => setConfirmingId(null)}>
+                        {t('common.cancel')}
+                      </Button>
+                    </span>
+                  ) : (
+                    <Button className="flex-none" onClick={() => setConfirmingId(pack.id)} disabled={job?.packId === pack.id}>
+                      {t('common.delete')}
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
