@@ -39,6 +39,22 @@ export function importText(text: string, fileName: string, colorIndex = 0): Trac
   return assignColors(parseGpx(text, fileName), colorIndex)
 }
 
+/**
+ * Text of a GPX, KML or IGC file. Its encoding is the one of its byte order mark (UTF-8, UTF-16), else the one its XML
+ * declaration names (`encoding="ISO-8859-1"`, from older tools), else UTF-8, as for a name the browser does not know.
+ */
+async function readText(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const mark = (...head: number[]) => head.every((byte, i) => bytes[i] === byte)
+  const byMark = mark(0xef, 0xbb, 0xbf) ? 'utf-8' : mark(0xff, 0xfe) ? 'utf-16le' : mark(0xfe, 0xff) ? 'utf-16be' : undefined
+  const declared = /^\s*<\?xml[^>]*?\sencoding\s*=\s*["']([^"']+)["']/.exec(new TextDecoder('latin1').decode(bytes.subarray(0, 256)))?.[1]
+  try {
+    return new TextDecoder(byMark ?? declared ?? 'utf-8').decode(bytes)
+  } catch {
+    return new TextDecoder().decode(bytes)
+  }
+}
+
 /** A file that is not a track format the app reads: the message of the batch then lists those it reads, once (`importFiles`). */
 export class UnsupportedFormatError extends Error {}
 
@@ -54,7 +70,7 @@ export async function importFile(file: File, colorIndex = 0): Promise<Track[]> {
   }
   switch (extension) {
     case 'gpx':
-      return importText(await file.text(), file.name, colorIndex)
+      return importText(await readText(file), file.name, colorIndex)
     case 'fit': {
       // the FIT decoder is loaded on the first .fit file only
       const { parseFit } = await import('./fit')
@@ -63,12 +79,12 @@ export async function importFile(file: File, colorIndex = 0): Promise<Track[]> {
     case 'igc': {
       // the flight log of a paraglider, hang glider or glider: loaded on the first .igc file only
       const { parseIgc } = await import('./igc')
-      return assignColors(parseIgc(await file.text(), file.name), colorIndex)
+      return assignColors(parseIgc(await readText(file), file.name), colorIndex)
     }
     case 'kml': {
       // loaded on the first .kml or .kmz only
       const { parseKml } = await import('./kml')
-      return assignColors(parseKml(await file.text(), file.name), colorIndex)
+      return assignColors(parseKml(await readText(file), file.name), colorIndex)
     }
     case 'kmz': {
       const { parseKmz } = await import('./kmz')

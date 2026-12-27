@@ -73,6 +73,30 @@ describe('importFile', () => {
     await expect(importFile(heavy)).rejects.toThrow('« raid.gpx » trop lourd (65 Mo) : 64 Mo au plus.')
   })
 
+  it('reads a GPX in ISO-8859-1 by the encoding its XML declaration names', async () => {
+    const xml = `<?xml version="1.0" encoding="ISO-8859-1"?><gpx><trk><name>Montée d'été</name><trkseg><trkpt lat="45" lon="6"/></trkseg></trk></gpx>`
+    const latin1 = Uint8Array.from(xml, (c) => c.charCodeAt(0))
+    expect((await importFile(new File([latin1], 'a.gpx')))[0].name).toBe("Montée d'été")
+    // an encoding nobody knows: read as UTF-8
+    const unknown = `<?xml version="1.0" encoding="x-inconnu"?><gpx><trk><name>Été</name><trkseg><trkpt lat="45" lon="6"/></trkseg></trk></gpx>`
+    expect((await importFile(new File([unknown], 'b.gpx')))[0].name).toBe('Été')
+  })
+
+  it('reads a KML and an IGC in UTF-16, by their byte order mark', async () => {
+    const utf16 = (text: string, bigEndian: boolean) => {
+      const bytes = new Uint8Array(2 + text.length * 2)
+      const view = new DataView(bytes.buffer)
+      view.setUint16(0, 0xfeff, !bigEndian)
+      for (let i = 0; i < text.length; i++) view.setUint16(2 + i * 2, text.charCodeAt(i), !bigEndian)
+      return bytes
+    }
+    const kml = `<?xml version="1.0" encoding="UTF-16"?><kml><Placemark><name>Crête</name><LineString><coordinates>6,45,100 6.1,45.1,200</coordinates></LineString></Placemark></kml>`
+    expect((await importFile(new File([utf16(kml, false)], 'a.kml')))[0].name).toBe('Crête')
+    expect((await importFile(new File([utf16(kml, true)], 'b.kml')))[0].name).toBe('Crête')
+    const igc = ['AXYZ', 'HFDTE150921', 'B1123454553412N00652087EA01850019050000', 'B1123464553420N00652100EA01852019070000'].join('\n')
+    expect((await importFile(new File([utf16(igc, false)], 'vol.igc')))[0].stats.pointCount).toBe(2)
+  })
+
   it('propagates parser errors', async () => {
     await expect(importFile(new File(['<gpx></gpx>'], 'vide.gpx'))).rejects.toThrow(/Fichier GPX invalide/)
   })

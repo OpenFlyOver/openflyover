@@ -13,6 +13,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   opened without its landmarks. The track gets a new identifier when the project opens.
 - **A project file that inflates without end is refused**: a `.opnflvr` of a few kilobytes could fill the memory and freeze the page. Past
   1 GB once decompressed, the opening stops and says the project is too big.
+- **Accents of older GPX and KML files**: a file written in ISO-8859-1 or in UTF-16 keeps its accented names (« Montée », not « Mont�e »),
+  and a UTF-16 file is no longer refused as damaged. The encoding the file announces is followed.
 
 ## 1.8.1 (December 2026)
 
