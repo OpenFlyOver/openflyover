@@ -21,6 +21,47 @@ export interface NewsVersion {
 
 export const WHATS_NEW: readonly NewsVersion[] = [
   {
+    version: '1.9',
+    items: [
+      {
+        icon: 'satellite',
+        get title() {
+          return t('news.v19.imagery.title')
+        },
+        get text() {
+          return t('news.v19.imagery.text')
+        },
+      },
+      {
+        icon: 'circle-alert',
+        get title() {
+          return t('news.v19.confirm.title')
+        },
+        get text() {
+          return t('news.v19.confirm.text')
+        },
+      },
+      {
+        icon: 'gauge',
+        get title() {
+          return t('news.v19.clock.title')
+        },
+        get text() {
+          return t('news.v19.clock.text')
+        },
+      },
+      {
+        icon: 'upload',
+        get title() {
+          return t('news.v19.files.title')
+        },
+        get text() {
+          return t('news.v19.files.text')
+        },
+      },
+    ],
+  },
+  {
     version: '1.8',
     items: [
       {
