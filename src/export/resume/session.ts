@@ -23,6 +23,24 @@ export interface ResumeRun {
   codec?: string
   /** the stored packets a continued export hands to the muxer first */
   prior?: () => AsyncIterable<StoredPacket>
+  /** bytes of those stored packets (0 when nothing is continued) */
+  priorBytes: number
+}
+
+/** Slowest the stored packets are read back and muxed again, in bytes per second: far below a slow phone. */
+const REMUX_FLOOR_BYTES_PER_S = 5e6
+
+/** Time (ms) the muxer is given to take `bytes` of stored packets again, on top of the time to make the encoder. */
+export function remuxLimitMs(bytes: number): number {
+  return Math.ceil((bytes / REMUX_FLOOR_BYTES_PER_S) * 1000)
+}
+
+/**
+ * Whether a failed run keeps what is stored. A stored export whose encoder could not be made cannot be continued: it
+ * is deleted, unless the device only ran out of time (`stalled`), where the next « Reprendre » may well succeed.
+ */
+export function keepsStoredExport(run: Pick<ResumeRun, 'prior'> | null, encoderMade: boolean, stalled: boolean): boolean {
+  return !run?.prior || encoderMade || stalled
 }
 
 /**
@@ -46,6 +64,7 @@ export async function beginRun(
     startFrame: continued ? point! : 0,
     recorder,
     prior: packets,
+    priorBytes: continued?.bytes ?? 0,
     codec: continued?.codec,
     hooks: encoderHooks({ prior, onPacket: recorder.push }),
   }

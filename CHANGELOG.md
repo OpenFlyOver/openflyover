@@ -9,6 +9,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   from an « Image fixe » and from the first frames of the film. The export now waits for it, and for the logos.
 - **A film that would lose its sound says so before the render**: in a browser that cannot encode the music or the sound of the clips, the
   export panel now warns under the settings. Until now the film was rendered in full, then announced « sans le son ».
+- **« Reprendre » no longer loses a long export**: taking the stored frames of a large film again could exceed two minutes, and the export then
+  stopped and deleted them. The time allowed now grows with what is stored, and the frames are kept if it still runs out.
 
 ## 1.8.1 (December 2026)
 

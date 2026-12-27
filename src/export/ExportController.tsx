@@ -80,7 +80,7 @@ import { createSequenceEncoder, sequencePattern } from './sequenceEncoder'
 import { createGpuTimer, waitForGpu } from './gpuTimer'
 import { createFrameHandover } from './handover'
 import { mountResumeOffer } from '../ui/resumeBoot'
-import { beginRun, projectKey, type ResumeRun } from './resume/session'
+import { beginRun, keepsStoredExport, projectKey, remuxLimitMs, type ResumeRun } from './resume/session'
 import { openStorage } from './resume/storage'
 import { getPlatform } from '../platform'
 import { shadowSummary, timingsSummary } from './history'
@@ -883,7 +883,8 @@ async function openEncoder(
             resume: enc.resumeRun?.hooks,
             ...(enc.resumeRun?.codec && { encoding: { ...(request.encoding ?? DEFAULT_ENCODING), codec: enc.resumeRun.codec as VideoCodecChoice } }),
           }),
-          STEP_LIMIT_MS.encoder,
+          // a continued export hands its stored packets to the muxer first: the more is stored, the longer
+          STEP_LIMIT_MS.encoder + remuxLimitMs(enc.resumeRun?.priorBytes ?? 0),
           () => t('export.controller.stalledEncoder'),
           isCanceled,
         )
@@ -1321,8 +1322,10 @@ async function failRun(error: unknown, env: RunEnv, fixed: FixedView, enc: Encod
   enc.encoding?.catch(() => undefined)
   readGpuTimer()
   report(exportStore().frame, performance.now(), timings, true)
-  // stopped by the person, or a stored export that cannot be continued: nothing is kept; else (a failure) what was encoded stays
-  const kept = !isCanceled() && !(error instanceof ExportCanceledError) && !(enc.resumeRun?.prior && !enc.session)
+  // stopped by the person, or a stored export that cannot be continued: nothing is kept; else (a failure, or a device too
+  // slow to take the stored frames again) what was encoded stays
+  const kept =
+    !isCanceled() && !(error instanceof ExportCanceledError) && keepsStoredExport(enc.resumeRun, enc.session !== null, error instanceof ExportStalledError)
   await (kept ? enc.resumeRun?.recorder.settle() : enc.resumeRun?.recorder.discard())
   const resumeFrom = kept && enc.resumeRun ? await storedResumeFrame(projectKey() + fixed.key()).catch(() => null) : null
   await abandon(error, request, enc.session, isCanceled(), resumeFrom)
