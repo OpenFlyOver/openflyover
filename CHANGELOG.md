@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **A route service that stops answering no longer blocks the drawing**: in « Tracer un itinéraire », a leg waits 15 s at most, then goes to
+  the other service or stays a straight line, and the next legs are drawn.
+
 ## 1.8.1 (December 2026)
 
 - **A font for the « Horizon » title**: « Police », under the title of the opening. It is the font of the title card.
