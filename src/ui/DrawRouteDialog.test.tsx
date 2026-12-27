@@ -28,11 +28,11 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-async function openDialog() {
+async function openDialog(onClose = () => {}) {
   const host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)
-  await act(async () => root!.render(<DrawRouteDialog open onClose={() => {}} />))
+  await act(async () => root!.render(<DrawRouteDialog open onClose={onClose} />))
 }
 
 const button = (text: string) => [...document.querySelectorAll('button')].find((b) => b.textContent?.includes(text))
@@ -102,5 +102,36 @@ describe('DrawRouteDialog', () => {
 
     await act(async () => button('Annuler le dernier point')!.click())
     expect(button('Créer la trace')?.hasAttribute('disabled')).toBe(true)
+  })
+
+  it('asks before closing once a point is on the map: « Continuer le tracé » keeps it, « Abandonner le tracé » closes', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+    const onClose = vi.fn()
+    await openDialog(onClose)
+    const close = () => document.querySelector<HTMLButtonElement>('button[aria-label="Fermer"]')!
+    await act(async () => button('Ligne droite')!.click())
+    await clickMap(100, 100)
+    await clickMap(300, 200)
+
+    await act(async () => close().click())
+    expect(onClose).not.toHaveBeenCalled()
+    expect(document.body.textContent).toContain('Abandonner le tracé ?')
+    // the focus of a click made by a script waits for the next frame
+    await act(async () => new Promise<void>((done) => void requestAnimationFrame(() => done())))
+    expect(document.activeElement).toBe(button('Continuer le tracé'))
+
+    await act(async () => button('Continuer le tracé')!.click())
+    expect(button('Créer la trace')?.hasAttribute('disabled')).toBe(false)
+
+    await act(async () => close().click())
+    await act(async () => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Abandonner le tracé')!.click())
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes at once while the map is empty', async () => {
+    const onClose = vi.fn()
+    await openDialog(onClose)
+    await act(async () => document.querySelector<HTMLButtonElement>('button[aria-label="Fermer"]')!.click())
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 })

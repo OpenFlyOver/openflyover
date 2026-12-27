@@ -7,6 +7,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 - **An export is no longer cancelled by one stray click**: « 42 % · Annuler », in the top bar, first asks « Annuler l'export ? ». A second click
   within four seconds cancels.
+- **A drawn route is no longer lost by Escape**: « Tracer un itinéraire » asks « Abandonner le tracé ? » before it closes, once a point is on
+  the map. « Continuer le tracé » keeps the drawing.
 
 ## 1.8.1 (December 2026)
 
