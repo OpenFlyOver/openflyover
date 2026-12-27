@@ -15,6 +15,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   1 GB once decompressed, the opening stops and says the project is too big.
 - **Accents of older GPX and KML files**: a file written in ISO-8859-1 or in UTF-16 keeps its accented names (« Montée », not « Mont�e »),
   and a UTF-16 file is no longer refused as damaged. The encoding the file announces is followed.
+- **KML written with a blank after the commas**: « 6.1, 45.2, 100 » gave points on the equator and a track across half the globe. The
+  line is now read where it is.
 
 ## 1.8.1 (December 2026)
 
