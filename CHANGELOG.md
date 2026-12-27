@@ -19,6 +19,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   line is now read where it is.
 - **A FIT recording that was never closed opens**: a watch that ran out of battery leaves a file without its length. It was refused
   as invalid; its points are now read to the end of the file.
+- **Two copies of a track keep their landmarks**: with the same track imported twice, removing one while the landmarks were loading
+  left the other without any. Each track now waits for the answer on its own.
 
 ## 1.8.1 (December 2026)
 

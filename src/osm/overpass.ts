@@ -575,7 +575,10 @@ export async function fetchTrackFeatures(
   refresh = false,
   onStale?: (features: OsmFeature[]) => void,
 ): Promise<OsmFeature[]> {
-  const features = await cachedOverpassQuery(trackQuery(track), parseOverpass, signal, deps, refresh)
+  // two tracks of the same line ask the same query: shared, so that removing one does not cancel the answer of the other
+  const features = await (refresh
+    ? cachedOverpassQuery(trackQuery(track), parseOverpass, signal, deps, true)
+    : sharedOverpassQuery(trackQuery(track), parseOverpass, signal, deps))
   // an answer cached before the lakes kept their box (1.6 and earlier) ranks a pond as a lake: asked again, once
   if (refresh || !features.some((f) => f.kind === 'lake' && !f.area && !f.id.startsWith('node/'))) return features
   onStale?.(features)
