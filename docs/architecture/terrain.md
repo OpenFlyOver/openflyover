@@ -63,7 +63,8 @@ The terrain engine: elevation and imagery tiles, levels of detail, the mesh and 
    copied with `createImageBitmap` and handed over: the fetcher keeps its own, which its cache and the imagery may need
    again; the encoding, cleaning, tile key, origin of the local frame, which the worker makes again with
    `createLocalFrame`, and the `segments`, exaggeration and skirt depth of the mesh) and gets back the height grid and the
-   position, normal, uv and index arrays, transferred, not copied. The page keeps the grid (`sampleHeight`, height field)
+   position and normal arrays, transferred, not copied (the triangle list and the texture coordinates depend on `segments`
+   only: each thread makes them once per size). The page keeps the grid (`sampleHeight`, height field)
    and only builds the `BufferGeometry` from the arrays (`geometryFromArrays`) and its bounds. A tile loaded before the
    exaggeration changed comes back with the old mesh: the page then builds it again (as it always did for loaded tiles).
    **Self-check**: the first tile a worker builds in a session is also built by the page and the two are compared (every
