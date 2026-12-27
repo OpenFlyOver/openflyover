@@ -32,6 +32,11 @@ export interface TextFieldProps {
   inputClassName?: string
   'aria-label'?: string
   'aria-describedby'?: string
+  /** A field that drives a list under it (`role="combobox"`): the list it controls and the option the arrows are on. */
+  role?: 'combobox'
+  'aria-controls'?: string
+  'aria-expanded'?: boolean
+  'aria-activedescendant'?: string
   onFocus?(event: FocusEvent<HTMLInputElement>): void
   onBlur?(event: FocusEvent<HTMLInputElement>): void
   onKeyDown?(event: KeyboardEvent<HTMLInputElement>): void
@@ -49,13 +54,25 @@ export function TextField({
   className,
   labelClassName,
   inputClassName,
+  role,
+  'aria-controls': controls,
+  'aria-expanded': expanded,
+  'aria-activedescendant': activeDescendant,
   ...rest
 }: TextFieldProps) {
   return (
     <Titled title={title}>
       <HeroTextField {...rest} className={['field', className].filter(Boolean).join(' ')} value={value} onChange={onChange} isDisabled={disabled}>
         {label !== undefined && <HeroLabel className={['field__label', labelClassName].filter(Boolean).join(' ')}>{label}</HeroLabel>}
-        <HeroInput className={inputClassName} placeholder={placeholder} maxLength={maxLength} />
+        <HeroInput
+          className={inputClassName}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          role={role}
+          aria-controls={controls}
+          aria-expanded={expanded}
+          aria-activedescendant={activeDescendant}
+        />
       </HeroTextField>
     </Titled>
   )
