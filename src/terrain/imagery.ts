@@ -196,6 +196,8 @@ function probeWhite(bitmap: ImageBitmap): number {
   try {
     probe ??= createCanvas(BLANK_PROBE_PX, BLANK_PROBE_PX).getContext('2d', { willReadFrequently: true }) as Canvas2D
     probe.imageSmoothingEnabled = false
+    // the canvas is reused: without this a transparent tile would be read as the tile probed before it
+    probe.clearRect(0, 0, BLANK_PROBE_PX, BLANK_PROBE_PX)
     probe.drawImage(bitmap, 0, 0, BLANK_PROBE_PX, BLANK_PROBE_PX)
     const data = probe.getImageData(0, 0, BLANK_PROBE_PX, BLANK_PROBE_PX).data
     let count = 0

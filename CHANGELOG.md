@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **A transparent map tile is no longer read as the tile before it**: past the border of a regional source, a transparent tile could be taken for a white one, or a white one missed, after the tile checked just before.
+
 ## 1.8.1 (December 2026)
 
 - **A font for the « Horizon » title**: « Police », under the title of the opening. It is the font of the title card.
