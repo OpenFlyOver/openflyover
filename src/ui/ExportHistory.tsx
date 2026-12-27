@@ -120,40 +120,34 @@ export function ExportHistory() {
     <details className="group" data-testid="export-history" open={open}>
       <summary className="panel-bar cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <h2 className="panel-title flex-1">{t('export.history.title')}</h2>
-        {entries.length > 0 && <span className="type-hint">{entries.length}</span>}
+        <span className="type-hint">{entries.length}</span>
         <span className="flex text-text-2 transition-ui group-hover:text-text-1 group-[:not([open])]:-rotate-90">
           <Icon name="chevron-down" size={16} />
         </span>
       </summary>
       <div className="flex flex-col gap-3">
-        {entries.length === 0 ? (
-          <p className="type-hint">{t('export.history.empty')}</p>
+        <ul className="flex flex-col">
+          {entries.map((entry) => (
+            <Entry key={entry.id} entry={entry} busy={busy} />
+          ))}
+        </ul>
+        <p className="type-hint">{t('export.history.privacy')}</p>
+        {confirming ? (
+          <div className={ACTIONS}>
+            <Button
+              onClick={() => {
+                setConfirming(false)
+                clear()
+              }}
+            >
+              {t('export.history.clearConfirm')}
+            </Button>
+            <Button autoFocus onClick={() => setConfirming(false)}>
+              {t('common.cancel')}
+            </Button>
+          </div>
         ) : (
-          <>
-            <ul className="flex flex-col">
-              {entries.map((entry) => (
-                <Entry key={entry.id} entry={entry} busy={busy} />
-              ))}
-            </ul>
-            <p className="type-hint">{t('export.history.privacy')}</p>
-            {confirming ? (
-              <div className={ACTIONS}>
-                <Button
-                  onClick={() => {
-                    setConfirming(false)
-                    clear()
-                  }}
-                >
-                  {t('export.history.clearConfirm')}
-                </Button>
-                <Button autoFocus onClick={() => setConfirming(false)}>
-                  {t('common.cancel')}
-                </Button>
-              </div>
-            ) : (
-              <Button onClick={() => setConfirming(true)}>{t('export.history.clear')}</Button>
-            )}
-          </>
+          <Button onClick={() => setConfirming(true)}>{t('export.history.clear')}</Button>
         )}
       </div>
     </details>

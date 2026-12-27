@@ -105,7 +105,7 @@ export function OfflinePanel() {
               <RadioGroup aria-label={t('offline.panel.corridor')} value={corridorM} onChange={(width) => setCorridorM(width)}>
                 {CORRIDOR_WIDTHS_M.map((width) => (
                   <Radio key={width} value={width}>
-                    {width / 1000} km
+                    {formatNumber(width / 1000)} km
                   </Radio>
                 ))}
               </RadioGroup>
@@ -140,7 +140,12 @@ export function OfflinePanel() {
 
           {job ? (
             <div className="field">
-              <progress className="h-2.5 w-full accent-brand" value={job.progress.done} max={Math.max(1, job.progress.total)} />
+              <progress
+                className="h-2.5 w-full accent-brand"
+                aria-label={t('offline.panel.progressAria')}
+                value={job.progress.done}
+                max={Math.max(1, job.progress.total)}
+              />
               <p className="type-hint">
                 {t(job.progress.state === 'paused' ? 'offline.panel.progressPaused' : 'offline.panel.progress', {
                   done: formatNumber(job.progress.done),

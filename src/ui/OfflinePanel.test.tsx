@@ -48,6 +48,13 @@ describe('OfflinePanel', () => {
     expect(host.textContent).toContain('non téléchargeable')
   })
 
+  it('names the progress of a download for a screen reader', async () => {
+    useOfflineStore.setState({ job: { packId: 'pack', progress: { state: 'running', total: 10, done: 4, bytes: 0, missing: 0, failed: 0 } } })
+    const host = await mount()
+    expect(host.querySelector('progress')!.getAttribute('aria-label')).toBe('Téléchargement des images de carte')
+    useOfflineStore.setState({ job: null })
+  })
+
   it('asks before deleting a pack, and says so when the deletion fails', async () => {
     const pack = { id: 'p1', name: 'Tour du lac', createdAt: 0, terrainSourceId: 'mapterhorn', imagerySourceId: null, corridorM: 2000 }
     useOfflineStore.setState({ packs: [{ ...pack, tiles: 10, bytes: 1000, complete: true, prefixes: [] }] })

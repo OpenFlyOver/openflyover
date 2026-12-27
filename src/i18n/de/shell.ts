@@ -58,7 +58,6 @@ const messages: Messages['shell'] = {
   'blockTools.duplicate': 'Duplizieren',
   'blockTools.removeShot': 'Einstellung löschen',
   exportBusy: 'Ein Export läuft: Die Datei wurde nicht geöffnet.',
-  'tour.aria': 'Rundgang',
   'tour.step': '{n} von {total}',
   'tour.next': 'Weiter',
   'tour.back': 'Zurück',
