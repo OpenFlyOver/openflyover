@@ -5,6 +5,17 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **The picture of a card is there from the first frame**: a picture chosen for the opening or the closing card during the session could be missing
+  from an « Image fixe » and from the first frames of the film. The export now waits for it, and for the logos.
+- **A film that would lose its sound says so before the render**: in a browser that cannot encode the music or the sound of the clips, the
+  export panel now warns under the settings. Until now the film was rendered in full, then announced « sans le son ».
+- **« Reprendre » no longer loses a long export**: taking the stored frames of a large film again could exceed two minutes, and the export then
+  stopped and deleted them. The time allowed now grows with what is stored, and the frames are kept if it still runs out.
+- **The film shows the local time of the outing**: the « Heure de la journée » counter, the dates of the cards and of the poster and the start time of a stage
+  or a day followed the time zone of the computer. They now follow the track's own, when its file says it: an outing in Nepal rendered in France reads
+  the Nepalese time. Such a film changes when rendered in another time zone than the outing's; a track without it reads as before.
+- **The altitude counter keeps its width below sea level**: on a track near or under sea level, the counter grew and shrank as the altitude
+  went from « 35 » to « −412 ». Its width is now that of the widest altitude of the track.
 - **A route service that stops answering no longer blocks the drawing**: in « Tracer un itinéraire », a leg waits 15 s at most, then goes to
   the other service or stays a straight line, and the next legs are drawn.
 - **A project with a photo or a music named like an internal word opens and saves**: a media identifier such as « constructor » or

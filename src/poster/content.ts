@@ -19,7 +19,7 @@ import type { WeatherSummary } from '../weather/series'
 import { POSTER_FIGURES, POSTER_FIGURE_LABELS } from './settings'
 import type { PosterFigureId, PosterSettings } from './settings'
 import { t } from '../i18n'
-import { formatDate } from '../i18n/format'
+import { formatTrackDate } from '../i18n/format'
 
 /** Samples of the poster's elevation profile. */
 export const POSTER_PROFILE_SAMPLES = 400
@@ -143,16 +143,18 @@ export function posterStats(tracks: readonly Track[], race: boolean): TrackStats
 
 /** « 12 juillet 2026 », or « 3 juillet 2026 – 28 juillet 2026 » when the tracks span several days ('' without time). */
 function dateSpan(tracks: readonly Track[]): string {
-  const times = tracks.flatMap((t) => (t.stats.startTime === undefined ? [] : [t.stats.startTime]))
-  if (times.length === 0) return ''
-  const first = formatLongDate(Math.min(...times))
-  const last = formatLongDate(Math.max(...times))
+  // each outing on its own clock (`Track.utcOffsetMin`)
+  const starts = tracks.flatMap((t) => (t.stats.startTime === undefined ? [] : [{ ms: t.stats.startTime, offset: t.utcOffsetMin }]))
+  if (starts.length === 0) return ''
+  starts.sort((a, b) => a.ms - b.ms)
+  const first = formatLongDate(starts[0].ms, starts[0].offset)
+  const last = formatLongDate(starts[starts.length - 1].ms, starts[starts.length - 1].offset)
   return first === last ? first : `${first} – ${last}`
 }
 
 /** « 12/07/2026 »: short enough for a column of the list. */
-export function shortDate(ms: number): string {
-  return formatDate(ms, { day: '2-digit', month: '2-digit', year: 'numeric' })
+export function shortDate(ms: number, utcOffsetMin?: number): string {
+  return formatTrackDate(ms, { day: '2-digit', month: '2-digit', year: 'numeric' }, utcOffsetMin)
 }
 
 /** The line of a track in the list. */
@@ -163,7 +165,7 @@ export function trackLine(track: Track): PosterTrackLine {
     color: track.color,
     distance: formatDistance(stats.distanceM),
     ascent: stats.maxEle === undefined ? '' : `D+ ${formatNumber(Math.max(0, stats.ascentM))} m`,
-    date: stats.startTime === undefined ? '' : shortDate(stats.startTime),
+    date: stats.startTime === undefined ? '' : shortDate(stats.startTime, track.utcOffsetMin),
   }
 }
 

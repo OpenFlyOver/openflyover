@@ -44,17 +44,19 @@ export async function loadLogo(dataUrl: string): Promise<OverlayImage | null> {
 /**
  * The decoded logos of the overlay, kept in step with the images in the settings: `sync` reloads them when the list
  * of images changed (a logo that cannot be read is drawn without), `onReady` is called once they are decoded.
+ * `ready` resolves once the last list given is decoded (export, before the first frame).
  */
 export function createLogos(onReady: () => void = () => {}) {
   let sources: readonly string[] = []
   let decoded: (OverlayImage | null)[] = []
   let disposed = false
+  let loading: Promise<void> = Promise.resolve()
   return {
     sync(next: readonly string[]) {
       if (next.length === sources.length && next.every((source, i) => source === sources[i])) return
       sources = next
       decoded = []
-      Promise.all(next.map((source) => loadLogo(source).catch(() => null))).then((logos) => {
+      loading = Promise.all(next.map((source) => loadLogo(source).catch(() => null))).then((logos) => {
         if (disposed || sources !== next) return
         decoded = logos
         onReady()
@@ -62,6 +64,7 @@ export function createLogos(onReady: () => void = () => {}) {
     },
     /** by place in the list of logos (null: none or unreadable) */
     logos: (): OverlayAssets['logos'] => decoded,
+    ready: () => loading,
     dispose() {
       disposed = true
     },
@@ -74,15 +77,17 @@ const CARD_IMAGES_KEPT = 4
 /**
  * Pictures of the cards (`CardExtras.image`), decoded on first use: the returned lookup gives the picture of a data
  * URL once decoded (undefined meanwhile, or when unreadable) and calls `onReady` when one becomes available.
+ * `ready` resolves once the pictures asked for so far are decoded (export, before the first frame).
  */
-export function createCardImages(onReady: () => void = () => {}): (dataUrl: string) => OverlayImage | undefined {
+export function createCardImages(onReady: () => void = () => {}): ((dataUrl: string) => OverlayImage | undefined) & { ready(): Promise<void> } {
   // null: being decoded, or unreadable
   const decoded = new Map<string, OverlayImage | null>()
-  return (dataUrl) => {
+  const loading = new Set<Promise<void>>()
+  const lookup = (dataUrl: string) => {
     if (decoded.has(dataUrl)) return decoded.get(dataUrl) ?? undefined
     decoded.set(dataUrl, null)
     if (decoded.size > CARD_IMAGES_KEPT) decoded.delete(decoded.keys().next().value as string)
-    loadLogo(dataUrl)
+    const load = loadLogo(dataUrl)
       .then((image) => {
         if (!image || !decoded.has(dataUrl)) return
         decoded.set(dataUrl, image)
@@ -91,8 +96,15 @@ export function createCardImages(onReady: () => void = () => {}): (dataUrl: stri
       .catch(() => {
         // unreadable picture: the card is drawn without it
       })
+      .finally(() => loading.delete(load))
+    loading.add(load)
     return undefined
   }
+  return Object.assign(lookup, {
+    async ready() {
+      await Promise.all(loading)
+    },
+  })
 }
 
 /** Image file (PNG, JPEG, WebP, SVG…) -> PNG data URL at most LOGO_MAX_SIZE_PX on its longest side. */

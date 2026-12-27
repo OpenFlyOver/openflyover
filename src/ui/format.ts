@@ -118,8 +118,13 @@ export function formatDegrees(deg: number): string {
   return `${deg < 0 ? '−' : ''}${formatNumber(Math.abs(deg))}°`
 }
 
-/** Instant -> "14 h 32" (French) / "14:32" (English), in the browser time zone (as the timeline). */
-export function formatClock(ms: number): string {
-  const date = new Date(ms)
-  return t('format.clock', { hours: date.getHours(), minutes: String(date.getMinutes()).padStart(2, '0') })
+/**
+ * Instant -> "14 h 32" (French) / "14:32" (English): on the clock of the recording when its offset to UTC is given
+ * (`Track.utcOffsetMin`, minutes), else in the browser time zone (as the timeline).
+ */
+export function formatClock(ms: number, utcOffsetMin?: number): string {
+  const own = utcOffsetMin !== undefined
+  const date = new Date(own ? ms + utcOffsetMin * 60_000 : ms)
+  const [hours, minutes] = own ? [date.getUTCHours(), date.getUTCMinutes()] : [date.getHours(), date.getMinutes()]
+  return t('format.clock', { hours, minutes: String(minutes).padStart(2, '0') })
 }

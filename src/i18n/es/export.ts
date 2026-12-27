@@ -234,6 +234,7 @@ const messages: Messages['export'] = {
   'panel.noCodecAuto': 'Este navegador no puede codificar un vídeo de {width} × {height} píxeles: {hint}',
   'panel.noCodecAutoHint': 'elige una resolución menor.',
   'panel.noCodecChosen': 'Este dispositivo no puede codificar en {codec} a {width} × {height} píxeles: elige el códec «Automático».',
+  'panel.noSoundCodec': 'La película se exportará sin sonido: este navegador no puede codificarlo.',
   'panel.exportOverlay': 'Exportar los gráficos',
   'panel.exportVideo': 'Exportar el vídeo',
   'panel.exportImages': 'Exportar las imágenes',

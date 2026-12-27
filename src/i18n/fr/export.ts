@@ -228,6 +228,7 @@ export default {
   'panel.noCodecAuto': 'Ce navigateur ne sait pas encoder une vidéo de {width} × {height} pixels : {hint}',
   'panel.noCodecAutoHint': 'choisissez une résolution plus petite.',
   'panel.noCodecChosen': 'Cet appareil ne sait pas encoder en {codec} à {width} × {height} pixels : choisissez le codec « Automatique ».',
+  'panel.noSoundCodec': 'Le film sera exporté sans le son : ce navigateur ne sait pas l’encoder.',
   'panel.exportOverlay': "Exporter l'habillage",
   'panel.exportVideo': 'Exporter la vidéo',
   'panel.exportImages': 'Exporter les images',

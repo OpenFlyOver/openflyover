@@ -116,6 +116,13 @@ describe('formatClock', () => {
     expect(formatClock(new Date(2026, 9, 10, 8, 5).getTime())).toBe('8 h 05')
     expect(formatClock(new Date(2026, 9, 10, 14, 32).getTime())).toBe('14 h 32')
   })
+
+  it('reads the clock of the outing when the track says its offset to UTC, whatever the zone of this device', () => {
+    const ms = Date.UTC(2026, 9, 10, 22, 30)
+    expect(formatClock(ms, 120)).toBe('0 h 30')
+    expect(formatClock(ms, -480)).toBe('14 h 30')
+    expect(formatClock(ms, 0)).toBe('22 h 30')
+  })
 })
 
 describe('formatSpeedUp', () => {
