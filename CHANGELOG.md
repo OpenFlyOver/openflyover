@@ -6,6 +6,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 ## Unreleased
 
 - **« Rechercher un réglage » follows the arrows**: the result the arrows are on stays in view, and a screen reader reads it.
+- **The language menu behaves like the other menus**: Home, End and a typed letter move in it, it stays inside the window and the chosen language ends with a check.
 
 ## 1.8.1 (December 2026)
 
