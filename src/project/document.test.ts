@@ -590,6 +590,47 @@ describe('serializeProject / parseProject', () => {
   })
 })
 
+describe('parseProject and identifiers named like a member of Object', () => {
+  it('gives a new identifier to a track named like one', () => {
+    const d = doc()
+    const [first, second] = d.tracks as Record<string, unknown>[]
+    const loaded = parseProject(
+      JSON.stringify({
+        ...d,
+        tracks: [
+          { ...first, id: 'constructor' },
+          { ...second, id: '__proto__' },
+        ],
+      }),
+    )
+    expect(loaded.tracks.map((track) => track.name)).toEqual(['Trace a', 'Trace b'])
+    for (const track of loaded.tracks) expect(track.id in {}).toBe(false)
+  })
+
+  it('leaves such a medium out of the table, and drops the photos that point to one', () => {
+    const data = 'data:image/jpeg;base64,/9j/AAEC'
+    const picture = { data, thumb: data, width: 4, height: 3, name: 'lac.jpg' }
+    const photo = { id: 'media-1', startS: 8, durationS: 5, kind: 'image' as const, src: 'photo-1', ...MEDIA_DEFAULTS }
+    const media = [
+      photo,
+      { ...photo, id: 'media-2', src: 'constructor' },
+      { ...photo, id: 'media-3', src: 'data' },
+      { ...photo, id: 'media-4', src: '__proto__' },
+    ]
+    const d = JSON.parse(serializeProject({ ...STATE, settings: { ...SETTINGS, film: { ...SETTINGS.film, media } } }, 'x', { 'photo-1': picture })) as Record<
+      string,
+      unknown
+    >
+    const text = JSON.stringify(d).replace('"media":{', `"media":{"__proto__":${JSON.stringify(picture)},`)
+    expect(text).toContain('"__proto__"')
+    const loaded = parseProject(text)
+    expect(Object.keys(loaded.media)).toEqual(['photo-1'])
+    expect('data' in loaded.media).toBe(false)
+    expect(loaded.settings.film.media.map((m) => m.src)).toEqual(['photo-1'])
+    expect(loaded.warnings).toEqual(['3 médias sans fichier lisible dans le projet, retirés du film.'])
+  })
+})
+
 describe('parseProject errors', () => {
   const cases: [string, (d: Record<string, unknown>) => unknown, RegExp][] = [
     ['not JSON', () => '{', /pas un fichier de projet valide/],

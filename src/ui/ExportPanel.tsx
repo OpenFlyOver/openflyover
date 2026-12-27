@@ -178,7 +178,7 @@ function download(url: string, fileName: string): void {
   if (sharesFiles())
     return void getPlatform()
       .saveUrl(url, { fileName })
-      .catch(() => undefined)
+      .catch(() => showToast({ kind: 'error', text: translate('export.panel.shareFailed') }))
   const link = document.createElement('a')
   link.href = url
   link.download = fileName
@@ -1016,7 +1016,7 @@ function VideoExportPanel({ onClose, modes, hidden, extent, extract }: ModePanel
                 onClick={() =>
                   void getPlatform()
                     .revealFile?.(result.path!)
-                    .catch(() => undefined)
+                    .catch(() => showToast({ kind: 'error', text: t('export.panel.openFolderFailed') }))
                 }
               >
                 {t('export.panel.openFolder')}

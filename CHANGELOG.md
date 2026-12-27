@@ -16,6 +16,35 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   the Nepalese time. Such a film changes when rendered in another time zone than the outing's; a track without it reads as before.
 - **The altitude counter keeps its width below sea level**: on a track near or under sea level, the counter grew and shrank as the altitude
   went from « 35 » to « −412 ». Its width is now that of the widest altitude of the track.
+- **A route service that stops answering no longer blocks the drawing**: in « Tracer un itinéraire », a leg waits 15 s at most, then goes to
+  the other service or stays a straight line, and the next legs are drawn.
+- **A project with a photo or a music named like an internal word opens and saves**: a media identifier such as « constructor » or
+  « __proto__ », in a file written by another tool, was taken for a file that exists. Such a medium is now dropped with the usual warning.
+- **Landmarks load for a track named like an internal word**: a project file whose track identifier was « constructor » or « toString »
+  opened without its landmarks. The track gets a new identifier when the project opens.
+- **A project file that inflates without end is refused**: a `.opnflvr` of a few kilobytes could fill the memory and freeze the page. Past
+  1 GB once decompressed, the opening stops and says the project is too big.
+- **Accents of older GPX and KML files**: a file written in ISO-8859-1 or in UTF-16 keeps its accented names (« Montée », not « Mont�e »),
+  and a UTF-16 file is no longer refused as damaged. The encoding the file announces is followed.
+- **KML written with a blank after the commas**: « 6.1, 45.2, 100 » gave points on the equator and a track across half the globe. The
+  line is now read where it is.
+- **A FIT recording that was never closed opens**: a watch that ran out of battery leaves a file without its length. It was refused
+  as invalid; its points are now read to the end of the file.
+- **Two copies of a track keep their landmarks**: with the same track imported twice, removing one while the landmarks were loading
+  left the other without any. Each track now waits for the answer on its own.
+- **« Rechercher un réglage » follows the arrows**: the result the arrows are on stays in view, and a screen reader reads it.
+- **The language menu behaves like the other menus**: Home, End and a typed letter move in it, it stays inside the window and the chosen language ends with a check.
+- **The guided tour speaks**: a screen reader reads each step as it comes, and the focus goes back to where it was when the tour stops.
+- **The same tooltips everywhere**: the fold and lock buttons of a lane, the reset of the timeline options and the « Point » badge of a place show the tooltip of the app instead of the browser's.
+- **A failure is said**: a message tells when « Ouvrir le dossier » cannot open the folder of an exported film, when the share sheet of a phone refuses the file, and when the file picker of « Limites » fails.
+- **The download of « Hors ligne » has a name**: a screen reader says what its progress bar measures.
+- **An export is no longer cancelled by one stray click**: « 42 % · Annuler », in the top bar, first asks « Annuler l'export ? ». A second click
+  within four seconds cancels.
+- **A drawn route is no longer lost by Escape**: « Tracer un itinéraire » asks « Abandonner le tracé ? » before it closes, once a point is on
+  the map. « Continuer le tracé » keeps the drawing.
+- **An offline pack is no longer deleted in one click**: « Supprimer », in « Hors ligne », asks « Supprimer définitivement » or « Annuler ».
+  A deletion that fails says so, and the pack stays in the list.
+- **The keyboard keeps its place when a deletion asks to confirm**: in « Mes projets » and « Historique des exports », the focus goes to « Annuler ».
 
 ## 1.8.1 (December 2026)
 

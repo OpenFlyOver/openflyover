@@ -513,3 +513,19 @@ export function resetAppStore(): void {
     filmKeys: [],
   })
 }
+
+/**
+ * A selector of something worked out from the settings, worked out again only when they change: the store changes at
+ * each frame of the film (the playhead), and each change runs every selector of the panels.
+ */
+export function settingsSelector<T>(compute: (settings: Settings) => T): (state: Pick<AppState, 'settings'>) => T {
+  let settings: Settings | undefined
+  let value!: T
+  return (state) => {
+    if (state.settings !== settings) {
+      settings = state.settings
+      value = compute(settings)
+    }
+    return value
+  }
+}

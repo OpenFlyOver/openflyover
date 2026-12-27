@@ -269,7 +269,7 @@ function LibrarySection() {
                         >
                           {t('project.panel.deleteForever')}
                         </Button>
-                        <Button size="sm" className="px-2" onClick={() => setConfirmingId(null)}>
+                        <Button size="sm" className="px-2" autoFocus onClick={() => setConfirmingId(null)}>
                           {t('common.cancel')}
                         </Button>
                       </div>
@@ -420,7 +420,7 @@ function VersionSection() {
                           >
                             {t('project.panel.deleteForever')}
                           </Button>
-                          <Button size="sm" className="px-2" onClick={() => setConfirmingId(null)}>
+                          <Button size="sm" className="px-2" autoFocus onClick={() => setConfirmingId(null)}>
                             {t('common.cancel')}
                           </Button>
                         </>

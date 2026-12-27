@@ -1,3 +1,9 @@
 # Advisories cargo audit lets through, each with its reason. Remove an entry once the fix can be taken.
 [advisories]
-ignore = []
+ignore = [
+  # zbus 5.19.0, brought by tauri-plugin-opener 2.7.3 (its latest stable release; the fix starts at zbus 6.9.0).
+  # A local denial of service: a malformed message cuts the D-Bus connection. The app opens one short connection to
+  # the session bus, on Linux only, for « Ouvrir le dossier » after an export: at worst that button fails.
+  # Remove once tauri-plugin-opener depends on zbus >= 6.9.0.
+  "RUSTSEC-2026-0724",
+]

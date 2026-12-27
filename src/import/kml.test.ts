@@ -87,6 +87,14 @@ describe('parseKml', () => {
     expect(track.segments[0].points.map((p) => p.lon)).toEqual([6.1, 6.2])
   })
 
+  it('reads tuples written with a blank after the comma, and skips a tuple without latitude', () => {
+    const [track] = parseKml(wrap('<Placemark><LineString><coordinates>6.1, 45.2, 100\n6.2 ,45.3 ,110\n6.3,</coordinates></LineString></Placemark>'), 'a.kml')
+    expect(track.segments[0].points).toEqual([
+      { lon: 6.1, lat: 45.2, ele: 100 },
+      { lon: 6.2, lat: 45.3, ele: 110 },
+    ])
+  })
+
   it('names the problem: empty, malformed, not a KML, nothing to draw', () => {
     expect(() => parseKml('', 'a.kml')).toThrow(/KML invalide : fichier vide/)
     expect(() => parseKml('<kml><Document>', 'a.kml')).toThrow(/KML invalide : fichier abîmé/)

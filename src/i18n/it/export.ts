@@ -151,8 +151,6 @@ const messages: Messages['export'] = {
   'history.reuseHint': 'Ripristina formato, qualità e impostazioni della scena di questa esportazione. «Annulla» nel messaggio torna indietro.',
   'history.delete': 'Elimina',
   'history.title': 'Cronologia delle esportazioni',
-  'history.empty':
-    'Nessuna esportazione per ora. I film esportati (riusciti, annullati o non riusciti) compariranno qui con la loro durata e le loro impostazioni.',
   'history.privacy': 'Conservata su questo dispositivo: durate e impostazioni, né traccia, né posizione, né video.',
   'history.clearConfirm': 'Svuota definitivamente',
   'history.clear': 'Svuota la cronologia',
@@ -225,6 +223,7 @@ const messages: Messages['export'] = {
   'panel.nameTemplatePlaceholder': 'Nome della traccia',
   'panel.nameTemplateHint': 'Variabili: {project}, {track}, {format}, {resolution}, {fps}, {date}. Vuoto: il nome della traccia.',
   'panel.openFolder': 'Apri la cartella',
+  'panel.openFolderFailed': 'Impossibile aprire la cartella.',
   'panel.direct': 'Salvataggio diretto su disco',
   'panel.memoryDesktop': 'Oltre {limit}, il film tenuto in memoria può saturare la scheda: Chrome ed Edge lo scrivono direttamente su disco.',
   'panel.memoryOther': 'Oltre {limit}, il film tenuto in memoria può saturare la scheda: prova 720p o un film più breve.',
