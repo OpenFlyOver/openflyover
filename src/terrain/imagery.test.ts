@@ -178,8 +178,12 @@ class FakeContext {
   fillRect = vi.fn()
   /** the blank-tile probe reads back what it drew last: white for a bitmap flagged `white`, its first half for `partly` */
   lastDrawn: { white?: boolean; partly?: boolean } | undefined
-  drawImage = vi.fn((bitmap: { white?: boolean; partly?: boolean }, ..._rect: number[]) => {
-    this.lastDrawn = bitmap
+  clearRect = vi.fn(() => {
+    this.lastDrawn = undefined
+  })
+  /** a bitmap flagged `transparent` leaves the canvas as it was */
+  drawImage = vi.fn((bitmap: { white?: boolean; partly?: boolean; transparent?: boolean }, ..._rect: number[]) => {
+    if (!bitmap.transparent) this.lastDrawn = bitmap
   })
   getImageData = vi.fn((_x: number, _y: number, w: number, h: number) => {
     const data = new Uint8ClampedArray(w * h * 4).fill(this.lastDrawn?.white ? 255 : 90)
@@ -413,6 +417,19 @@ describe('loadImageryTexture', () => {
         ['10/530/370', '9/265/185', '8/132/92', '7/66/46', '6/33/23', '5/16/11', '4/8/5'].map((t) => `https://tiles.test/${t}.jpg`),
       )
       expect((texture.image as FakeOffscreenCanvas).ctx.drawImage).toHaveBeenCalledTimes(1)
+    })
+
+    it('a transparent tile is not judged on the white tile probed before it', async () => {
+      await load(
+        KEY,
+        covered(),
+        fakeFetcher((url) => Promise.resolve(bitmapFor(url, true))),
+        { zoomOffset: 0 },
+      )
+      const fetcher = fakeFetcher((url) => Promise.resolve({ ...bitmapFor(url), transparent: true } as unknown as ImageBitmap))
+      await load(KEY, covered(), fetcher, { zoomOffset: 0 })
+      // not taken for white: no climb to the coarser tiles
+      expect(fetcher.calls.map((c) => c.url)).toEqual(['https://tiles.test/10/530/370.jpg'])
     })
 
     it('dated photos: a blank tile is drawn from the fallback (the latest photos) at the same place', async () => {

@@ -5,6 +5,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **A transparent map tile is no longer read as the tile before it**: past the border of a regional source, a transparent tile could be taken for a white one, or a white one missed, after the tile checked just before.
 - **The IGN photos and Plan IGN in the French overseas territories**: a track in Réunion, Guadeloupe, Martinique, French Guiana, Mayotte, Saint-Pierre-et-Miquelon, Saint-Martin or Saint-Barthélemy starts on the IGN aerial photos, as in mainland France, and « Relief » opens on Plan IGN there. New Caledonia and Wallis and Futuna get the photos (no Plan IGN there). French Polynesia keeps Esri World Imagery: the IGN has no tiles there.
 - **The topographic map of Spain**: « IGN España — carte topographique », among the maps of « Fond de carte » for a track in Spain (the Mapa Topográfico Nacional, CC BY 4.0).
 - **The picture of a card is there from the first frame**: a picture chosen for the opening or the closing card during the session could be missing
