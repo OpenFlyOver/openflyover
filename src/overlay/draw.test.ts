@@ -431,6 +431,24 @@ describe('formatting', () => {
     expect(formatLongDate(new Date(2025, 4, 1, 9).getTime())).toBe('1er mai 2025')
   })
 
+  it('dates and clocks an outing on its own clock when the track says its offset to UTC', () => {
+    // 31 July 2025, 22:30 UTC: already 1 August, 9:30, in New Caledonia (UTC+11), still 31 July, 12:30, in Hawaii (UTC−10)
+    const ms = Date.UTC(2025, 6, 31, 22, 30)
+    expect(formatLongDate(ms, 660)).toBe('1er août 2025')
+    expect(formatLongDate(ms, -600)).toBe('31 juillet 2025')
+    const frame = overlayFrameAt(track, 0.5)
+    const at = (utcOffsetMin: number) => ({ ...frame, clockMs: ms, track: { ...track, stats: { ...track.stats, startTime: ms, utcOffsetMin } } })
+    expect(counterText('clock', at(660))?.value).toBe('9 h 30')
+    expect(counterText('clock', at(-600))?.value).toBe('12 h 30')
+    expect(cardStats(at(660).track.stats, ['date'])[0].text.value).toBe('01/08/2025')
+    expect(cardStats(at(-600).track.stats, ['date'])[0].text.value).toBe('31/07/2025')
+  })
+
+  it('carries the offset of the track to its figures', () => {
+    expect(prepareOverlayTrack({ ...sampleTrack, utcOffsetMin: 660 }).stats.utcOffsetMin).toBe(660)
+    expect('utcOffsetMin' in track.stats).toBe(false)
+  })
+
   it('splits counters into value and unit, null when not recorded', () => {
     const frame = overlayFrameAt(track, 0.5)
     expect(counterText('distance', frame)).toEqual({ value: expect.stringMatching(/^\d+,\d$/), unit: 'km' })

@@ -11,6 +11,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
   export panel now warns under the settings. Until now the film was rendered in full, then announced « sans le son ».
 - **« Reprendre » no longer loses a long export**: taking the stored frames of a large film again could exceed two minutes, and the export then
   stopped and deleted them. The time allowed now grows with what is stored, and the frames are kept if it still runs out.
+- **The film shows the local time of the outing**: the « Heure de la journée » counter, the dates of the cards and of the poster and the start time of a stage
+  or a day followed the time zone of the computer. They now follow the track's own, when its file says it: an outing in Nepal rendered in France reads
+  the Nepalese time. Such a film changes when rendered in another time zone than the outing's; a track without it reads as before.
 
 ## 1.8.1 (December 2026)
 

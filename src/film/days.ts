@@ -142,6 +142,8 @@ export interface DayFigures {
   date: string
   /** first recorded time of the day (ms since epoch) */
   startTime?: number
+  /** `Track.utcOffsetMin`: the clock that time is read on (absent: this device's) */
+  utcOffsetMin?: number
   distanceM: number
   /** climb of the day (absent without elevations) */
   ascentM?: number
@@ -154,14 +156,21 @@ export interface DayFigures {
  * Figures of each day of `days`: distance, climb (`ascent`: the cumulative ascent at each point of the path,
  * `cumulativeAscent`), time from its first to its last recorded point and the weather along it (`series`, when fetched).
  * A day is its timed points up to the next recording gap (as `trackDays`): the last point of an evening and the
- * first of the morning can stand at the same distance.
+ * first of the morning can stand at the same distance. `utcOffsetMin`: as given to `trackDays`.
  */
-export function dayFigures(path: TrackPath, days: readonly TrackDay[], ascent: ArrayLike<number> | undefined, series?: WeatherSeries | null): DayFigures[] {
+export function dayFigures(
+  path: TrackPath,
+  days: readonly TrackDay[],
+  ascent: ArrayLike<number> | undefined,
+  series?: WeatherSeries | null,
+  utcOffsetMin?: number,
+): DayFigures[] {
   const runs = dayRuns(path)
   return days.map((day, k) => {
     const { first, last } = runs[k] ?? { first: 0, last: 0 }
     const figures: DayFigures = { n: k + 1, count: days.length, date: day.date, distanceM: day.endM - day.startM }
     figures.startTime = path.time[first]
+    if (utcOffsetMin !== undefined) figures.utcOffsetMin = utcOffsetMin
     if (path.time[last] > path.time[first]) figures.durationS = (path.time[last] - path.time[first]) / 1000
     const gained = ascent ? ascent[last] - ascent[first] : Number.NaN
     if (Number.isFinite(gained)) figures.ascentM = Math.max(0, gained)

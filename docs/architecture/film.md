@@ -850,7 +850,9 @@ The film: timeline, keyframes, media and music, photos on the terrain, the autom
 - **Counters** (`COUNTER_IDS`): distance, altitude, D+, slope, elapsed time, time of day (`clock`), speed, pace (min/km
   from the speed, « – » below `PACE_MIN_KMH`), heart rate, power, temperature; each is left out when the track does not
   record it, and greyed out in the panel. The five stats `slope`, `clock`, `pace`, `power`, `temperature` are
-  filled in off in older projects by `withOverlayDefaults`.
+  filled in off in older projects by `withOverlayDefaults`. The time of day, the dates of the cards and the start time of
+  a stage or a day are read on the clock of the recording when the track says its offset to UTC (`Track.utcOffsetMin`,
+  carried in `OverlayTrackStats`, `StageCard` and `DayFigures`), so the film is the same on every device; else on this device's.
 - **Settings**: `settings.overlay` (`src/overlay/settings.ts`, disabled by default; the opening title and the closing card keep only their switch, a hint and a « Modifier » button in the « Habillage » panel (« Titres »): their other settings live in the inspector of their timeline block, `CardFields`, shared with the camera shot of the same end of the film: `card-title` and `opening` open one « Ouverture » inspector, `card-end` and `closing` one « Clôture » inspector): style (`editorial`, `broadcast`, `app`) and
   widgets — opening card, closing card, counters, profile, mini-map (optional north arrow), logo, free text,
   weather, ranking — each with `enabled`, `anchor`, `size`. Optional `markerColor` ('#rrggbb', '' or absent = the 3D marker's colour:
