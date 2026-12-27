@@ -14,6 +14,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **The film shows the local time of the outing**: the « Heure de la journée » counter, the dates of the cards and of the poster and the start time of a stage
   or a day followed the time zone of the computer. They now follow the track's own, when its file says it: an outing in Nepal rendered in France reads
   the Nepalese time. Such a film changes when rendered in another time zone than the outing's; a track without it reads as before.
+- **The altitude counter keeps its width below sea level**: on a track near or under sea level, the counter grew and shrank as the altitude
+  went from « 35 » to « −412 ». Its width is now that of the widest altitude of the track.
 
 ## 1.8.1 (December 2026)
 

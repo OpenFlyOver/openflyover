@@ -727,13 +727,17 @@ function cumulText(id: CounterId, cumul: BilanCumul, track: OverlayTrack): Count
 }
 
 /** Widest text a counter takes during the flyover, so its cell keeps one width (digits measured as "0"). */
-function counterTemplate(id: CounterId, track: OverlayTrack): CounterText {
+export function counterTemplate(id: CounterId, track: OverlayTrack): CounterText {
   const s = track.stats
   switch (id) {
     case 'distance':
       return splitUnit(formatDistance(Math.max(s.distanceM, 999)))
-    case 'altitude':
-      return { value: formatNumber(s.maxEleM ?? 0), unit: 'm' }
+    case 'altitude': {
+      // near or below sea level the lowest point is the widest text (« −412 » against « 35 »)
+      const highest = formatNumber(s.maxEleM ?? 0)
+      const lowest = formatNumber(s.minEleM ?? 0)
+      return { value: lowest.length > highest.length ? lowest : highest, unit: 'm' }
+    }
     case 'ascent':
       return { value: formatNumber(s.ascentM ?? 0), unit: 'm' }
     case 'time':

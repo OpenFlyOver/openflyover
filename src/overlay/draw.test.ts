@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import sampleGpx from '../import/__fixtures__/tour-du-mont-blanc-j1.gpx?raw'
 import { parseGpx } from '../import/gpx'
 import { trackLegend } from '../flyover/trackColor'
+import { formatNumber } from '../ui/format'
 import { OPEN_METEO_SHORT, overlayFrameAt, prepareOverlayTrack, recordedAtProgress } from './data'
 import { closingProfileBox, drawOverlay } from './compose'
 import {
@@ -13,6 +14,7 @@ import {
   TEXT_OUT_S,
   cardOpacityAt,
   cardStats,
+  counterTemplate,
   counterText,
   drawValueTag,
   endCardMotion,
@@ -442,6 +444,17 @@ describe('formatting', () => {
     expect(counterText('clock', at(-600))?.value).toBe('12 h 30')
     expect(cardStats(at(660).track.stats, ['date'])[0].text.value).toBe('01/08/2025')
     expect(cardStats(at(-600).track.stats, ['date'])[0].text.value).toBe('31/07/2025')
+  })
+
+  it('keeps the width of the altitude counter for the widest altitude of the track, below sea level too', () => {
+    const between = (minEleM: number, maxEleM: number) => counterTemplate('altitude', { ...track, stats: { ...track.stats, minEleM, maxEleM } }).value
+    // the Dead Sea road: the lowest point takes more room than the highest
+    expect(between(-412, 35)).toBe(formatNumber(-412))
+    expect(between(-28, 4)).toBe(formatNumber(-28))
+    // as wide or narrower: the highest point, as always
+    expect(between(1035, 2478)).toBe(formatNumber(2478))
+    expect(between(-12, 340)).toBe(formatNumber(340))
+    expect(counterTemplate('altitude', { ...track, stats: { ...track.stats, minEleM: undefined, maxEleM: 870 } }).value).toBe(formatNumber(870))
   })
 
   it('carries the offset of the track to its figures', () => {
