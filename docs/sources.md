@@ -9,7 +9,7 @@ sources were checked.
 |---|---|---|---|
 | Mapterhorn | terrain (default) | `tiles.mapterhorn.com` | "© Mapterhorn (données ouvertes, liste des sources : mapterhorn.com/attribution)" |
 | AWS Terrain Tiles | terrain | `s3.amazonaws.com/elevation-tiles-prod` | "Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM et autres sources ouvertes" |
-| IGN Géoplateforme | orthophotos and Plan IGN in France | `data.geopf.fr/wmts` | "© IGN — Géoplateforme (BD ORTHO, licence ouverte Etalab 2.0)", and variants per layer |
+| IGN Géoplateforme | orthophotos and Plan IGN in France, overseas territories included (§ IGN BD ORTHO) | `data.geopf.fr/wmts` | "© IGN — Géoplateforme (BD ORTHO, licence ouverte Etalab 2.0)", and variants per layer |
 | swisstopo | orthophotos and national map in Switzerland | `wmts.geo.admin.ch` | "© swisstopo (SWISSIMAGE, OGD)", "© swisstopo (carte nationale, OGD)" |
 | Esri World Imagery | world orthophotos (picked where no open national source covers the track, with a caution in the settings; see § Esri) | `services.arcgisonline.com` | "Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community" |
 | EOX Sentinel-2 cloudless 2016 | world satellite photos, 10 m (chosen by hand, for distant views; never picked by the import; see § EOX) | `tiles.maps.eox.at` | "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)" |
@@ -167,7 +167,7 @@ Zermatt (7.75, 46.02) → z12 = 2136/1456, z20 = 546861/372959; New York (−74.
 |---|---|---|---|---|---|---|---|---|
 | `mapterhorn` | `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp` | 0–17 (variable: 12 to 17 depending on the region) | **512 px** | Terrarium, lossless WebP (VP8L) | `*` | worldwide | open data (CC BY 4.0, OGL, public domain… 151 sources, `download.mapterhorn.com/attribution.json`); code BSD-3 | `© Mapterhorn` (tiles.json) + link `mapterhorn.com/attribution` |
 | `aws-terrarium` | `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` | 0–15 | 256 px | Terrarium, 8-bit RGB PNG | `*` | worldwide | public sources (USGS 3DEP/SRTM/GMTED2010, NOAA ETOPO1, EU-DEM Copernicus, ArcticDEM, CC BY NZ/AT/NO/AU/UK OGL…) — see `tilezen/joerd/docs/attribution.md` | "Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM…" |
-| `ign-ortho` | `https://data.geopf.fr/wmts?…LAYER=ORTHOIMAGERY.ORTHOPHOTOS&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg` | 0–19 (`PM_0_19`) | 256 px | JPEG | `*` | Metropolitan France + Corsica (box −5.6/41.2 → 10.0/51.3, **over-approximation**: the border strip inside the box returns a white 200 tile or a 404); z ≤ 12 available everywhere (low-resolution worldwide mosaic) | Etalab Open Licence 2.0 (BD ORTHO), terms of use `cartes.gouv.fr/cgu`, `Fees: none` | `© IGN — Géoplateforme (BD ORTHO)` |
+| `ign-ortho` | `https://data.geopf.fr/wmts?…LAYER=ORTHOIMAGERY.ORTHOPHOTOS&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg` | 0–19 (`PM_0_19`) | 256 px | JPEG | `*` | Metropolitan France + Corsica (box −5.6/41.2 → 10.0/51.3, **over-approximation**: the border strip inside the box returns a white 200 tile or a 404) and eleven boxes overseas (`alsoCovers`, § IGN BD ORTHO; z18 in New Caledonia, Wallis and Futuna and the interior of French Guiana); z ≤ 12 available everywhere (low-resolution worldwide mosaic) | Etalab Open Licence 2.0 (BD ORTHO), terms of use `cartes.gouv.fr/cgu`, `Fees: none` | `© IGN — Géoplateforme (BD ORTHO)` |
 | `swisstopo` | `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg` | 0–20 (`3857_20`) | 256 px | JPEG | `*` | box 5.140242/45.398181 → 11.47757/48.230651 (WGS84BoundingBox from the GetCapabilities); real tiles up to z20 over the whole box, but **much lower resolution outside Switzerland/Liechtenstein** | swisstopo OGD, free of charge, "fair use" (~20,000 users/day) | `© swisstopo` |
 | `arcgis-world-imagery` | `https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}` | 0–19 (the service declares 24 LODs, z0–23; above 19, a 200 placeholder is returned where there is no imagery) | 256 px | JPEG | `*` | worldwide | Esri Master Agreement; see § Esri | `Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community` (service `copyrightText` field) |
 | `eox-s2cloudless` | `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg` | 0–14 (10 m data; z15–18 upsampled, z19 → 404) | 256 px | JPEG | origin echoed | worldwide | CC BY 4.0 (2016) | `EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)` |
@@ -180,7 +180,7 @@ Zermatt (7.75, 46.02) → z12 = 2136/1456, z20 = 546861/372959; New York (−74.
 | `basemap-at` | `https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg` | 1–19 (z0 and z20 → 404) | 256 px | JPEG | `*` | Austria (box 9.5–17.2°E, 46.35–49.02°N; the border strips answer too, Italy and France 404) | CC BY 4.0 | `Datenquelle: basemap.at` |
 | `gsi-photo` | `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg` | 2–18 (z0, z1, z19 → 404; GSI documents z14–18 as the photo, coarser levels are a mosaic) | 256 px | JPEG | `*` | Japan (404 outside, no blank tile) | Public Data License 1.0 | `Source: GSI Japan (Geospatial Information Authority of Japan), GSI Tiles` |
 | `usgs-imagery` | `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}` | 0–16 (z17 → 404) | 256 px | JPEG (PNG at some low levels) | `*` | the States, Alaska (10 m SPOT), Hawaii, Puerto Rico; Canada answers with a near-blank 200 tile | public domain | `USDA, USGS The National Map: Orthoimagery` |
-| `ign-plan` | `https://data.geopf.fr/wmts?…LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&…&FORMAT=image/png` | 0–19 (`PM_0_19`) | 256 px | RGB PNG | `*` | France (same box as `ign-ortho`); 404 outside France from z13 | Etalab Open Licence 2.0 | `© IGN — Géoplateforme (Plan IGN)` |
+| `ign-plan` | `https://data.geopf.fr/wmts?…LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&…&FORMAT=image/png` | 0–19 (`PM_0_19`) | 256 px | RGB PNG | `*` | France (same box as `ign-ortho`) and eight boxes overseas (not Wallis and Futuna nor New Caledonia; z18 in Saint-Pierre-et-Miquelon); 404 outside France from z13 | Etalab Open Licence 2.0 | `© IGN — Géoplateforme (Plan IGN)` |
 | `swisstopo-carte` | `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg` | 0–19 (`3857_19`) | 256 px | JPEG | `*` | swisstopo box; outside Switzerland + border strip, **white tile** (668 B) from z16 | swisstopo OGD, "fair use" | `© swisstopo` |
 | `opentopomap` | `https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png` (`{s}` = a, b, c) | 0–17 (z18: "max zoom layer = 17" image without CORS) | 256 px | palette PNG | `*` | worldwide | ODbL data (OSM) + SRTM, rendering **CC BY-SA**; volunteer-run server, no bulk downloading | `Kartendaten: © OpenStreetMap-Mitwirkende, SRTM \| Kartendarstellung: © OpenTopoMap (CC-BY-SA)` (translated in the UI) |
 
@@ -216,8 +216,30 @@ All sources respond with a CORS header for the origin `http://127.0.0.1:5173`: *
   title "Photographies aériennes" (aerial photographs), `Format image/jpeg`, `TileMatrixSetLink PM_0_19` with `TileMatrixLimits` from 0 to **19** (z19: rows 58856–465431, columns 0–524287).
   The `PM` TileMatrixSet itself goes up to 21 (`TileWidth 256`), but the layer stops at 19.
 - Chamonix results: z12–z19 200 `image/jpeg`; z20 and z21 → 404 `text/xml`. Paris z12 and z19 200.
-- Coverage: New York z12 200 (worldwide mosaic), z13/14/15/16 → 404; Zermatt z12 200, z13–19 → 404. Hence the metropolitan France `coverage` box;
-  the overseas territories (DROM-COM; layer bbox −180/−80 → 180/80) are not included in the catalog's single box.
+- Coverage: New York z12 200 (worldwide mosaic), z13/14/15/16 → 404; Zermatt z12 200, z13–19 → 404. Hence the metropolitan France `coverage` box.
+- **Overseas territories (checked 2026-12-27, Origin `https://example.org`, every answer with `access-control-allow-origin: *`)**: the same two layers
+  serve them, so each territory is one more box of `ign-ortho` and `ign-plan` (`alsoCovers`; `FRANCE_ISLANDS` in `src/geo/outlines.ts`, French Guiana in
+  `sources.ts`): its extent in Natural Earth (1:10m) plus about 4 km. Tiles asked at z15, z18, z19 and z20 at each place (z20 → 404 everywhere):
+
+  | Territory (place asked) | Photos `ORTHOIMAGERY.ORTHOPHOTOS` | Plan IGN `PLANIGNV2` |
+  |---|---|---|
+  | Réunion (Saint-Denis 55.45°E 20.88°S) | 200 `image/jpeg` to z19 (16,287 B) | 200 `image/png` to z19 (29,237 B) |
+  | Guadeloupe (Pointe-à-Pitre; Marie-Galante, La Désirade, Les Saintes for the photos) | 200 to z19 | 200 to z19 |
+  | Martinique (Fort-de-France) | 200 to z19 | 200 to z19 |
+  | French Guiana (Cayenne, Saint-Georges, Saint-Laurent; Saül, Maripasoula, Camopi) | 200 to z19 on the coast; **z18** inland (z19 → 404 at Saül, Maripasoula, Camopi) | 200 to z19 (Cayenne, Saül) |
+  | Mayotte (Mamoudzou, Petite-Terre) | 200 to z19 | 200 to z19 |
+  | Saint-Pierre-et-Miquelon (Saint-Pierre, Miquelon, Langlade) | 200 to z19 | 200 to **z18** (z19 → 404) |
+  | Saint-Martin, French part (Marigot) | 200 to z19 | 200 to z19 |
+  | Saint-Barthélemy (Gustavia) | 200 to z19 | 200 to z19 |
+  | Wallis (Mata-Utu), Futuna and Alofi | 200 to **z18** (z19 → 404) | 404 at every zoom, z12 included |
+  | New Caledonia (Nouméa, Koné, Poum, Belep, Lifou, Ouvéa, Maré, Île des Pins) | 200 to **z18** (z19 → 404) | 404 at every zoom |
+  | French Polynesia (Papeete) | z12 200 (the worldwide mosaic), 404 from z13: **not added** | 404 at every zoom |
+
+  The catalogue keeps one `maxZoom` (19) per source: where the last level is z18, the z19 request answers 404 and the loader draws the z18 tile
+  (`coarser` in `imagery.ts`, as for any tile a regional source lacks). Around the boxes: Philipsburg (the Dutch part of Saint-Martin) answers the
+  white 1,651 B tile at z15 and 404 at z19, hence a box that stops at 18.05°N; Anguilla, Dominica and Saint Lucia answer 404. The automatic pick
+  (`defaultImageryFor`) and « Relief » (`mapCovers`) take a box for the outline of an island and a real outline for French Guiana, whose box would take in
+  the banks of Suriname and Brazil (§ Outlines). Not checked: the Terres australes, Clipperton and the Îles Éparses (not added).
 - **Border strip (review)**: inside the box but outside France, the server does not always answer 404: Courmayeur, Champex,
   Geneva and Basel receive at z13–z17 an **HTTP 200 `image/jpeg` of 1,651 B, entirely white** (md5 `cb33c7de`, identical everywhere),
   then 404 from z17–z19; Zermatt, Milan and Lugano receive 404 from z13. Basel still has a real tile at z13 (9,873 B) but white from z14 to z17.
@@ -413,7 +435,7 @@ inside its **outline**, `src/geo/countryOutlines.ts` (by source id; the box stay
 (public domain; countries at 1:50m, North Rhine-Westphalia and Bavaria from the 1:10m admin-1 layer, as the 1:50m one has no German Länder), exterior rings only, rings under about 20 km² dropped (150 km² for Japan,
 300 km² for the United States), simplified with the Douglas-Peucker algorithm (`shapely`, topology kept) to 0.015° (about 1.5 km), 0.018° for Spain, 0.03° for Japan, 0.04° for the United States, rounded to 0.001°, and
 1.5 km of margin when testing (`insideOutline`). Spain has its mainland, the Balearics and the Canaries; the Netherlands the European part; the United States the 48 States, Hawaii and Puerto Rico, **not Alaska**:
-its 10 m imagery is viewable only (§ USGS), so an Alaskan track gets Esri World Imagery. Regions (NRW, Bavaria) come before countries when both apply, as in the catalogue order. Size: 2,326 points,
+its 10 m imagery is viewable only (§ USGS), so an Alaskan track gets Esri World Imagery. Regions (NRW, Bavaria) come before countries when both apply, as in the catalogue order. France has its overseas territories since 27 December 2026: French Guiana from the Natural Earth 1:10m map units (simplified to 0.018°, 101 points), and the box of each island (`FRANCE_ISLANDS`, `FRANCE_ISLANDS_PHOTOS`), which holds no other land but, for Saint-Martin, the northern edge of the Dutch part. Size: 2,326 points,
 44 kB raw, 16 kB gzip, in a chunk loaded after the first import (it would take the first screen over its 600 kB budget): the first screen goes from 598.3 to 597.5 kB gzip, France and Switzerland included in the chunk.
 
 ### Sources not added (2026-12-10)
@@ -577,7 +599,7 @@ Visual check (headless Chromium, sample track Les Houches → Les Contamines): `
 4. **Esri**: never in an offline pack; credit "Powered by Esri" + data credits everywhere the credits are shown; picked only where no open national source covers the track (§ Esri).
 5. **swisstopo**: the coverage box includes a wide strip outside Switzerland where tiles exist up to z20 but are much blurrier;
    at Chamonix the imagery exists but is less detailed than BD ORTHO.
-6. **IGN outside metropolitan France**: the overseas territories (DROM-COM) are not covered by the single `coverage` box; multi-box coverage would require a change to `TileSourceBase` (frozen types).
+6. **IGN outside metropolitan France**: each overseas territory the service covers is one more box (`alsoCovers` of `TileSourceBase`, read by `sourceCovers` and `coverageIntersects`); French Polynesia has no tile.
 7. **The IGN box over-approximates France**: `sourceCovers(ign, …)` returns `true` for Courmayeur, Champex, Geneva, Basel or Zermatt, whereas
    the server returns a white tile (200) or a 404 there: a cross-border track (full Tour du Mont-Blanc, Genevois, Swiss Jura, Basel) chosen
    with IGN shows the coarser z12 picture there (`imagery.ts` replaces the white tile; blurry, not white), a 404 is still a gray patch. Since

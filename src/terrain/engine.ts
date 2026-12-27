@@ -46,7 +46,7 @@ import {
 } from './quadtree'
 import { applySnow } from './snowShader'
 import { applyImageryGrading } from './imageryGradingShader'
-import { buildTileUrl, hostOf } from './sources'
+import { buildTileUrl, coverageIntersects, hostOf } from './sources'
 import type { MeshJob, TileJob, TileResult } from './tileJob'
 import { buildMeshOffThread, buildTileOffThread } from './tileWorker'
 import { t } from '../i18n'
@@ -408,7 +408,7 @@ export function createTerrainEngine(options: TerrainEngineOptions, deps: Partial
       return { ...cropGrids(whole, 0, 0, crop, opts.segments), geometry }
     })
 
-    const wantsImagery = !imagery.coverage || imagery.worldwideMaxZoom !== undefined || boundsIntersect(imagery.coverage, node.bounds)
+    const wantsImagery = imagery.worldwideMaxZoom !== undefined || coverageIntersects(imagery, node.bounds)
     const offset = imageryOffsetOf(node)
     node.imageryOffset = offset
     // an imagery failure is a transient failure of the node too (below): the parent keeps its imagery meanwhile

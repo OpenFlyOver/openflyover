@@ -6,7 +6,8 @@
  * for Japan and the United States). The United States: the 48 States, Hawaii and Puerto Rico, not Alaska (the 10 m imagery of
  * Alaska is viewable only, see docs/sources.md).
  */
-import type { Outline } from './outlines'
+import type { LonLatBounds } from '../core/types'
+import { FRANCE_ISLANDS, FRANCE_ISLANDS_PHOTOS, type Outline } from './outlines'
 
 /** Switzerland and Liechtenstein (swisstopo). */
 const SWITZERLAND: Outline = [
@@ -125,7 +126,7 @@ const SWITZERLAND: Outline = [
   ],
 ]
 
-/** Metropolitan France and Corsica (IGN). */
+/** Metropolitan France and Corsica (IGN); the overseas territories are added below. */
 const FRANCE: Outline = [
   [
     [9.48, 42.805],
@@ -434,10 +435,127 @@ const FRANCE: Outline = [
   ],
 ]
 
+/** French Guiana (Natural Earth 1:10m, simplified to about 2 km): its box would take in the banks of Suriname and Brazil. */
+const FRENCH_GUIANA: Outline = [
+  [
+    [-54.112, 2.114],
+    [-54.148, 2.114],
+    [-54.194, 2.163],
+    [-54.314, 2.155],
+    [-54.374, 2.197],
+    [-54.477, 2.214],
+    [-54.546, 2.269],
+    [-54.526, 2.283],
+    [-54.544, 2.3],
+    [-54.615, 2.326],
+    [-54.532, 2.34],
+    [-54.493, 2.417],
+    [-54.423, 2.436],
+    [-54.376, 2.484],
+    [-54.17, 2.853],
+    [-54.191, 2.877],
+    [-54.163, 2.956],
+    [-54.191, 3.059],
+    [-54.177, 3.117],
+    [-54.211, 3.127],
+    [-54.019, 3.415],
+    [-53.989, 3.611],
+    [-54.018, 3.641],
+    [-54.05, 3.635],
+    [-54.126, 3.789],
+    [-54.241, 3.876],
+    [-54.354, 4.042],
+    [-54.339, 4.152],
+    [-54.407, 4.192],
+    [-54.394, 4.27],
+    [-54.451, 4.484],
+    [-54.423, 4.604],
+    [-54.435, 4.709],
+    [-54.479, 4.755],
+    [-54.487, 4.903],
+    [-54.451, 4.937],
+    [-54.449, 5.024],
+    [-54.311, 5.226],
+    [-54.08, 5.408],
+    [-53.944, 5.745],
+    [-53.81, 5.731],
+    [-53.495, 5.572],
+    [-53.277, 5.538],
+    [-53.23, 5.495],
+    [-53.208, 5.514],
+    [-53.29, 5.549],
+    [-53.271, 5.56],
+    [-52.965, 5.444],
+    [-52.783, 5.317],
+    [-52.526, 5.071],
+    [-52.402, 4.974],
+    [-52.389, 4.896],
+    [-52.324, 4.951],
+    [-52.264, 4.913],
+    [-52.34, 4.725],
+    [-52.3, 4.813],
+    [-52.232, 4.875],
+    [-51.996, 4.652],
+    [-51.951, 4.454],
+    [-51.962, 4.408],
+    [-52.046, 4.334],
+    [-51.937, 4.392],
+    [-51.909, 4.656],
+    [-51.865, 4.665],
+    [-51.802, 4.613],
+    [-51.731, 4.457],
+    [-51.738, 4.413],
+    [-51.69, 4.385],
+    [-51.715, 4.316],
+    [-51.649, 4.152],
+    [-51.683, 4.039],
+    [-51.783, 3.981],
+    [-51.835, 3.868],
+    [-51.988, 3.705],
+    [-52.013, 3.619],
+    [-52.228, 3.26],
+    [-52.279, 3.242],
+    [-52.355, 3.152],
+    [-52.352, 3.066],
+    [-52.422, 2.927],
+    [-52.409, 2.897],
+    [-52.455, 2.865],
+    [-52.543, 2.652],
+    [-52.576, 2.634],
+    [-52.552, 2.587],
+    [-52.59, 2.505],
+    [-52.708, 2.359],
+    [-52.981, 2.173],
+    [-53.113, 2.219],
+    [-53.269, 2.196],
+    [-53.234, 2.251],
+    [-53.344, 2.35],
+    [-53.462, 2.259],
+    [-53.532, 2.247],
+    [-53.742, 2.309],
+    [-53.737, 2.349],
+    [-53.765, 2.369],
+    [-53.901, 2.265],
+    [-53.933, 2.27],
+    [-53.964, 2.209],
+    [-54.077, 2.184],
+  ],
+]
+
+const ringOf = ({ west, south, east, north }: LonLatBounds) =>
+  [
+    [west, south],
+    [east, south],
+    [east, north],
+    [west, north],
+  ] as const
+/** France with the overseas territories that have Plan IGN (an island: its box). */
+const FRANCE_AND_OVERSEAS: Outline = [...FRANCE, ...FRENCH_GUIANA, ...FRANCE_ISLANDS.map(ringOf)]
+
 export const COUNTRY_OUTLINES: Readonly<Record<string, Outline>> = {
-  // France, and Switzerland with Liechtenstein: the same outlines for the photos and the maps
-  'ign-ortho': FRANCE,
-  'ign-plan': FRANCE,
+  // France (the photos reach three more territories than the map), and Switzerland with Liechtenstein: the same outlines for the photos and the maps
+  'ign-ortho': [...FRANCE_AND_OVERSEAS, ...FRANCE_ISLANDS_PHOTOS.map(ringOf)],
+  'ign-plan': FRANCE_AND_OVERSEAS,
   swisstopo: SWITZERLAND,
   'swisstopo-carte': SWITZERLAND,
   // Spain

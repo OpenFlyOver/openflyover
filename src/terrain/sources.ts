@@ -5,7 +5,8 @@
  */
 import { t } from '../i18n'
 import type { ImagerySource, LonLat, LonLatBounds, TerrainSource, TileKey, TileSourceBase } from '../core/types'
-import { insideOutline, type Outline } from '../geo/outlines'
+import { boundsIntersect } from '../geo/mercator'
+import { FRANCE_ISLANDS, FRANCE_ISLANDS_PHOTOS, insideOutline, type Outline } from '../geo/outlines'
 
 export const TERRAIN_SOURCES: TerrainSource[] = [
   {
@@ -46,6 +47,10 @@ export const TERRAIN_SOURCES: TerrainSource[] = [
 /** Metropolitan France + Corsica, shared by every IGN Géoplateforme layer (an over-approximation). */
 const FRANCE_BOX: LonLatBounds = { west: -5.6, south: 41.2, east: 10.0, north: 51.3 }
 
+/** French Guiana (its extent in Natural Earth plus about 4 km): the photos and Plan IGN, like the islands of FRANCE_ISLANDS. */
+const FRENCH_GUIANA_BOX: LonLatBounds = { west: -54.65, south: 2.08, east: -51.6, north: 5.8 }
+const FRANCE_OVERSEAS = [FRENCH_GUIANA_BOX, ...FRANCE_ISLANDS]
+
 export const IMAGERY_SOURCES: ImagerySource[] = [
   {
     kind: 'imagery',
@@ -64,8 +69,8 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
     // (Italy, Switzerland, Belgium... inside the box have no data). Tiles at z <= 12 exist
     // worldwide (low-res global mosaic); from z13 the server answers either 404 or HTTP 200 with
     // a plain WHITE 1.6 KB JPEG (border strip, e.g. Courmayeur, Genève, Basel) outside France.
-    // The DROM-COM are not inside this single box.
     coverage: FRANCE_BOX,
+    alsoCovers: [...FRANCE_OVERSEAS, ...FRANCE_ISLANDS_PHOTOS],
     worldwideMaxZoom: 12,
   },
   {
@@ -294,6 +299,7 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
     },
     // Detailed map over France only: 404 from z13 at Zermatt, 404 everywhere around New York.
     coverage: FRANCE_BOX,
+    alsoCovers: FRANCE_OVERSEAS,
   },
   {
     kind: 'imagery',
@@ -434,14 +440,20 @@ export function buildTileUrl(source: TileSourceBase, key: TileKey): string {
 }
 
 /**
- * True when the source's declared coverage box contains the whole `area` (a lon/lat box or a
+ * True when one of the source's declared coverage boxes (`coverage`, `alsoCovers`) contains the whole `area` (a lon/lat box or a
  * single point). A source without `coverage` is worldwide. Edge-inclusive; no antimeridian handling.
- * `coverage` is a single bounding box, so it can over-approximate (IGN's box includes a strip of
+ * A box can over-approximate (IGN's box includes a strip of
  * Italy/Switzerland with no data): a `true` here means "worth trying", a `false` means "do not bother".
  */
 export function sourceCovers(source: TileSourceBase, area: LonLatBounds | LonLat): boolean {
-  const c = source.coverage
-  if (!c) return true
+  if (!source.coverage) return true
   const box: LonLatBounds = 'west' in area ? area : { west: area.lon, east: area.lon, south: area.lat, north: area.lat }
-  return box.west >= c.west && box.east <= c.east && box.south >= c.south && box.north <= c.north
+  const contains = (c: LonLatBounds) => box.west >= c.west && box.east <= c.east && box.south >= c.south && box.north <= c.north
+  return contains(source.coverage) || (source.alsoCovers?.some(contains) ?? false)
+}
+
+/** True when `bounds` touches one of the source's coverage boxes (a worldwide source: always). */
+export function coverageIntersects(source: Pick<TileSourceBase, 'coverage' | 'alsoCovers'>, bounds: LonLatBounds): boolean {
+  if (!source.coverage) return true
+  return boundsIntersect(source.coverage, bounds) || (source.alsoCovers?.some((c) => boundsIntersect(c, bounds)) ?? false)
 }

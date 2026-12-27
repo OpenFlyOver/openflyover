@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The IGN photos and Plan IGN in the French overseas territories**: a track in Réunion, Guadeloupe, Martinique, French Guiana, Mayotte, Saint-Pierre-et-Miquelon, Saint-Martin or Saint-Barthélemy starts on the IGN aerial photos, as in mainland France, and « Relief » opens on Plan IGN there. New Caledonia and Wallis and Futuna get the photos (no Plan IGN there). French Polynesia keeps Esri World Imagery: the IGN has no tiles there.
+
 ## 1.8.1 (December 2026)
 
 - **A font for the « Horizon » title**: « Police », under the title of the opening. It is the font of the title card.
