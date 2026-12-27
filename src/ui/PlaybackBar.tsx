@@ -13,12 +13,13 @@ export function PlaybackBar() {
   const t = useT()
   const clock = useFilmClock()
   const hasTrack = useAppStore((s) => s.tracks.length > 0)
-  const playback = useAppStore((s) => s.playback)
+  const playing = useAppStore((s) => s.playback.playing)
+  const totalS = clock.totalTime()
+  // in tenths of a second, the step of the slider: the bar is not drawn again for each frame of the film
+  const timeS = useAppStore((s) => Math.floor(Math.min(s.playback.timeS ?? clock.timeAtProgress(s.playback.progress), totalS) * 10) / 10)
   const setPlaying = useAppStore((s) => s.setPlaying)
   const setProgress = useAppStore((s) => s.setProgress)
   if (!hasTrack) return null
-  const totalS = clock.totalTime()
-  const timeS = Math.min(playback.timeS ?? clock.timeAtProgress(playback.progress), totalS)
   // the end has no film time: the playback clock then starts again from the beginning
   const seek = (s: number) => setProgress(clock.progressAtTime(s), s < totalS ? s : null)
   return (
@@ -31,10 +32,10 @@ export function PlaybackBar() {
       <Button
         variant="icon"
         className="rounded-full"
-        onClick={() => setPlaying(!playback.playing)}
-        aria-label={playback.playing ? t('timeline.bar.pause') : t('timeline.bar.play')}
+        onClick={() => setPlaying(!playing)}
+        aria-label={playing ? t('timeline.bar.pause') : t('timeline.bar.play')}
       >
-        <Icon name={playback.playing ? 'pause' : 'play'} size={16} />
+        <Icon name={playing ? 'pause' : 'play'} size={16} />
       </Button>
       <span className="flex-none tabular-nums">
         <strong className="text-accent-light">{formatTimecode(timeS)}</strong> / {formatTimecode(totalS)}

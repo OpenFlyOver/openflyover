@@ -754,19 +754,20 @@ function decodeTrack(raw: unknown, index: number): Track {
   }
   const statsOverride = statsOverrideOf(raw.statsOverride)
   if (statsOverride) track.statsOverride = statsOverride
-  track.id = raw.id
+  // an identifier named like a member of every object (« constructor ») would read that member in the tables keyed by track: the new one is kept
+  if (!(raw.id in Object.prototype)) track.id = raw.id
   track.color = typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color : TRACK_COLORS[index % TRACK_COLORS.length]
   return track
 }
 
 /** The film without the photos, clips and music whose file is missing or unreadable; a warning for each kind dropped. */
 function dropMissingMedia(film: Settings['film'], media: MediaTable, warnings: string[]): Settings['film'] {
-  const kept = film.media.filter((m) => media[m.src])
+  const kept = film.media.filter((m) => Object.hasOwn(media, m.src))
   const removed = film.media.length - kept.length
   if (removed > 0) {
     warnings.push(t('project.doc.mediaDropped', { count: removed }))
   }
-  const music = film.audio.filter((a) => media[a.src])
+  const music = film.audio.filter((a) => Object.hasOwn(media, a.src))
   const silenced = film.audio.length - music.length
   if (silenced > 0) {
     warnings.push(t('project.doc.musicDropped', { count: silenced }))

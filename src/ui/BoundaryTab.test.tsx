@@ -17,6 +17,12 @@ vi.mock('../osm/boundarySearch', async (importOriginal) => ({
   searchBoundary: async () => server.named ?? Promise.reject(new Error('429')),
 }))
 
+// the file picker of the device refuses
+vi.mock('./projectActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./projectActions')>()),
+  pickFiles: async () => Promise.reject(new Error('Sélecteur indisponible')),
+}))
+
 beforeAll(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   HTMLCanvasElement.prototype.getContext = () => null
@@ -110,6 +116,13 @@ describe('« Limites »', () => {
     server.named = null
     await act(async () => button('Chercher').click())
     expect(host.textContent).toContain('La recherche n’a pas répondu')
+    act(() => root.unmount())
+  })
+
+  it('« Importer un fichier » says why when the file picker fails', async () => {
+    const { host, root, button } = await mount()
+    await act(async () => button('Importer un fichier').click())
+    expect(host.textContent).toContain('Sélecteur indisponible')
     act(() => root.unmount())
   })
 })

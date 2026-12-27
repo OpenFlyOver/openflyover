@@ -130,9 +130,11 @@ function FilmOptions({
           {modified && (
             <>
               <span className="h-px w-full bg-white/10" aria-hidden="true" />
-              <Button size="sm" title={t('timeline.options.resetTip')} onClick={() => resetWithUndo(['film'])}>
-                {t('timeline.options.reset')}
-              </Button>
+              <Tip text={t('timeline.options.resetTip')} side="top">
+                <Button size="sm" onClick={() => resetWithUndo(['film'])}>
+                  {t('timeline.options.reset')}
+                </Button>
+              </Tip>
             </>
           )}
         </div>

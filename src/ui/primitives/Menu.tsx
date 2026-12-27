@@ -16,6 +16,8 @@ export interface MenuItem {
   label: string
   /** drawn before the text */
   icon?: ReactNode
+  /** The language of the text when it is not the interface's (a language named in itself). */
+  lang?: string
   disabled?: boolean
   /** A line under the row, to set the rows after it apart (a group of the menu). */
   separator?: boolean
@@ -65,7 +67,15 @@ export function Menu({ label, items, trigger, point, onClose, placement = 'botto
       onAction={point ? () => onClose?.() : undefined}
     >
       {items.flatMap((item) => [
-        <Dropdown.Item key={item.id} id={item.id} textValue={item.label} isDisabled={item.disabled} className="overlay-item" onAction={item.onSelect}>
+        <Dropdown.Item
+          key={item.id}
+          id={item.id}
+          textValue={item.label}
+          lang={item.lang}
+          isDisabled={item.disabled}
+          className="overlay-item"
+          onAction={item.onSelect}
+        >
           {item.icon}
           {item.label}
           {item.selected && (

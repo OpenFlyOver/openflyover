@@ -140,9 +140,9 @@ export function BoundaryTab({ track, progress }: { track: Track; progress: numbe
     setSearching(false)
   }
   const importFile = async () => {
-    const [file] = await pickFiles({ filters: [{ name: t('landmarks.boundary.files'), extensions: ['geojson', 'json', 'gpx', 'kml'] }] })
-    if (!file) return
     try {
+      const [file] = await pickFiles({ filters: [{ name: t('landmarks.boundary.files'), extensions: ['geojson', 'json', 'gpx', 'kml'] }] })
+      if (!file) return
       add(await readBoundaryFile(file, area))
     } catch (error) {
       setNotice(errorMessage(error))

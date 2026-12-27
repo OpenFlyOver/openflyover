@@ -56,7 +56,6 @@ export default {
   'blockTools.duplicate': 'Dupliquer',
   'blockTools.removeShot': 'Supprimer le plan',
   exportBusy: "Un export est en cours : le fichier n'a pas été ouvert.",
-  'tour.aria': 'Visite guidée',
   'tour.step': '{n} sur {total}',
   'tour.next': 'Suivant',
   'tour.back': 'Précédent',

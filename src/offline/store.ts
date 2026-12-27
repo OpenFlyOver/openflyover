@@ -123,7 +123,8 @@ export function cancelPack(): void {
 
 export async function deletePack(id: string): Promise<void> {
   if (useOfflineStore.getState().job?.packId === id) return
-  getRegistry().remove(id)
+  // the tiles first: a pack whose tiles could not be deleted stays in the list, to try again
   await getPlatform().tileCache?.deletePack(id)
+  getRegistry().remove(id)
   await refresh()
 }

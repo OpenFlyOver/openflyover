@@ -37,6 +37,8 @@ const WINDOW_BUTTON = 'h-[calc(var(--topbar-h)-1px)] w-11.5 rounded-none'
 
 /** How long the save icon keeps the accent colour once the project is saved (ms). */
 const SAVED_FLASH_MS = 3000
+/** How long « Annuler l'export ? » waits for the second click. */
+const CANCEL_CONFIRM_MS = 4000
 
 /** `value` of the « Libre » option (no video aspect). */
 const FREE = 'free'
@@ -223,24 +225,39 @@ interface TopBarProps {
  * « Exporter ».
  */
 /**
- * « Annuler (n %) » while a film is exported. It reads the percentage itself: the bar around it (menus, formats, name)
- * is not drawn again at each percent of the film.
+ * « n % · Annuler » while a film is exported. It reads the percentage itself: the bar around it (menus, formats, name)
+ * is not drawn again at each percent of the film. A first click asks « Annuler l'export ? », a second one within a few
+ * seconds cancels: a stray click does not lose a long render.
  */
 function CancelExportButton({ batchRunning }: { batchRunning: boolean }) {
   const t = useT()
   const phase = useExportStore((s) => s.phase)
   const percent = useExportStore((s) => (s.frameCount > 0 ? Math.round((s.frame / s.frameCount) * 100) : 0))
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    if (!armed) return
+    const timer = setTimeout(() => setArmed(false), CANCEL_CONFIRM_MS)
+    return () => clearTimeout(timer)
+  }, [armed])
+  const cancel = () => {
+    if (!armed) return setArmed(true)
+    setArmed(false)
+    // between two films of a batch the export store is idle: the batch takes the cancel
+    if (batchRunning) useBatchStore.getState().cancel()
+    else useExportStore.getState().cancel()
+  }
+  const confirming = armed && phase !== 'finalizing'
   return (
     <Button
       variant="primary"
       className={EXPORT_BUTTON}
       data-testid="topbar-export"
-      // between two films of a batch the export store is idle: the batch takes the cancel
-      onClick={() => (batchRunning ? useBatchStore.getState().cancel() : useExportStore.getState().cancel())}
+      onClick={cancel}
+      onBlur={() => setArmed(false)}
       disabled={phase === 'finalizing'}
-      aria-label={phase === 'finalizing' ? t('topbar.finalizingAria') : t('topbar.cancelExportAria', { percent })}
+      aria-label={phase === 'finalizing' ? t('topbar.finalizingAria') : confirming ? undefined : t('topbar.cancelExportAria', { percent })}
     >
-      {phase === 'finalizing' ? t('topbar.finalizing') : t('topbar.cancelExport', { percent })}
+      {phase === 'finalizing' ? t('topbar.finalizing') : confirming ? t('topbar.cancelExportConfirm') : t('topbar.cancelExport', { percent })}
     </Button>
   )
 }
