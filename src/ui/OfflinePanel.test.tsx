@@ -4,12 +4,14 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { useOfflineStore } from '../offline/store'
 import { OfflinePanel } from './OfflinePanel'
+import { useToastStore } from './toast'
 
 // a device that stores tiles; the terrain source allowed offline or not, as each test sets it
 const terrain = vi.hoisted(() => ({ allowed: true }))
+const cache = vi.hoisted(() => ({ deletePack: vi.fn(async () => {}), size: async () => null }))
 vi.mock('../platform', async (importOriginal) => {
   const original = await importOriginal<typeof import('../platform')>()
-  return { ...original, getPlatform: () => ({ ...original.getPlatform(), tileCache: {} }) }
+  return { ...original, getPlatform: () => ({ ...original.getPlatform(), tileCache: cache }) }
 })
 vi.mock('../offline/policy', async (importOriginal) => {
   const original = await importOriginal<typeof import('../offline/policy')>()
@@ -25,6 +27,8 @@ beforeAll(() => {
 
 afterEach(() => {
   terrain.allowed = true
+  cache.deletePack.mockReset()
+  useOfflineStore.setState({ packs: [] })
   document.body.innerHTML = ''
 })
 
@@ -49,5 +53,23 @@ describe('OfflinePanel', () => {
     const host = await mount()
     expect(host.querySelector('progress')!.getAttribute('aria-label')).toBe('Téléchargement des images de carte')
     useOfflineStore.setState({ job: null })
+  it('asks before deleting a pack, and says so when the deletion fails', async () => {
+    const pack = { id: 'p1', name: 'Tour du lac', createdAt: 0, terrainSourceId: 'mapterhorn', imagerySourceId: null, corridorM: 2000 }
+    useOfflineStore.setState({ packs: [{ ...pack, tiles: 10, bytes: 1000, complete: true, prefixes: [] }] })
+    const host = await mount()
+    const button = (text: string) => [...host.querySelectorAll('button')].find((b) => b.textContent === text)
+
+    await act(async () => button('Supprimer')!.click())
+    expect(cache.deletePack).not.toHaveBeenCalled()
+    await act(async () => button('Annuler')!.click())
+    expect(button('Supprimer définitivement')).toBeUndefined()
+
+    cache.deletePack.mockRejectedValueOnce(new Error('disque plein'))
+    await act(async () => button('Supprimer')!.click())
+    await act(async () => button('Supprimer définitivement')!.click())
+    expect(cache.deletePack).toHaveBeenCalledWith('p1')
+    expect(useToastStore.getState().toasts.at(-1)).toMatchObject({ kind: 'error', text: 'disque plein' })
+    // the pack is still listed: the deletion can be tried again
+    expect(host.textContent).toContain('Tour du lac')
   })
 })

@@ -11,6 +11,13 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **The same tooltips everywhere**: the fold and lock buttons of a lane, the reset of the timeline options and the « Point » badge of a place show the tooltip of the app instead of the browser's.
 - **A failure is said**: a message tells when « Ouvrir le dossier » cannot open the folder of an exported film, when the share sheet of a phone refuses the file, and when the file picker of « Limites » fails.
 - **The download of « Hors ligne » has a name**: a screen reader says what its progress bar measures.
+- **An export is no longer cancelled by one stray click**: « 42 % · Annuler », in the top bar, first asks « Annuler l'export ? ». A second click
+  within four seconds cancels.
+- **A drawn route is no longer lost by Escape**: « Tracer un itinéraire » asks « Abandonner le tracé ? » before it closes, once a point is on
+  the map. « Continuer le tracé » keeps the drawing.
+- **An offline pack is no longer deleted in one click**: « Supprimer », in « Hors ligne », asks « Supprimer définitivement » or « Annuler ».
+  A deletion that fails says so, and the pack stays in the list.
+- **The keyboard keeps its place when a deletion asks to confirm**: in « Mes projets » and « Historique des exports », the focus goes to « Annuler ».
 
 ## 1.8.1 (December 2026)
 

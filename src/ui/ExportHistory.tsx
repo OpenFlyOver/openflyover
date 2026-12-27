@@ -142,7 +142,9 @@ export function ExportHistory() {
             >
               {t('export.history.clearConfirm')}
             </Button>
-            <Button onClick={() => setConfirming(false)}>{t('common.cancel')}</Button>
+            <Button autoFocus onClick={() => setConfirming(false)}>
+              {t('common.cancel')}
+            </Button>
           </div>
         ) : (
           <Button onClick={() => setConfirming(true)}>{t('export.history.clear')}</Button>
