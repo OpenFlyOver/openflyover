@@ -53,8 +53,12 @@ export function tourSeen(): boolean {
   return getPlatform().storage.get(TOUR_KEY) !== null
 }
 
+/** What had the focus when the tour started: the bubble takes it, and gives it back when the tour stops. */
+let focusBefore: Element | null = null
+
 /** Starts the tour at its first step (from the first launch or from the help). */
 export function startTour(): void {
+  focusBefore = document.activeElement
   useTour.setState({ open: true, step: 0, steps: availableSteps() })
 }
 
@@ -62,6 +66,8 @@ export function startTour(): void {
 export function stopTour(): void {
   getPlatform().storage.set(TOUR_KEY, 'seen')
   useTour.setState({ open: false, step: 0, steps: [] })
+  if (focusBefore instanceof HTMLElement && focusBefore.isConnected) focusBefore.focus()
+  focusBefore = null
 }
 
 export interface Box {
