@@ -225,6 +225,7 @@ const messages: Messages['export'] = {
   'panel.nameTemplatePlaceholder': 'Nome della traccia',
   'panel.nameTemplateHint': 'Variabili: {project}, {track}, {format}, {resolution}, {fps}, {date}. Vuoto: il nome della traccia.',
   'panel.openFolder': 'Apri la cartella',
+  'panel.openFolderFailed': 'Impossibile aprire la cartella.',
   'panel.direct': 'Salvataggio diretto su disco',
   'panel.memoryDesktop': 'Oltre {limit}, il film tenuto in memoria può saturare la scheda: Chrome ed Edge lo scrivono direttamente su disco.',
   'panel.memoryOther': 'Oltre {limit}, il film tenuto in memoria può saturare la scheda: prova 720p o un film più breve.',

@@ -222,6 +222,7 @@ const messages: Messages['export'] = {
   'panel.nameTemplatePlaceholder': 'Track name',
   'panel.nameTemplateHint': 'Variables: {project}, {track}, {format}, {resolution}, {fps}, {date}. Empty: the track name.',
   'panel.openFolder': 'Open the folder',
+  'panel.openFolderFailed': 'Could not open the folder.',
   'panel.direct': 'Saved directly to disk',
   'panel.memoryDesktop': 'Beyond {limit}, a film kept in memory can overload the tab: Chrome and Edge write it directly to disk.',
   'panel.memoryOther': 'Beyond {limit}, a film kept in memory can overload the tab: try 720p or a shorter film.',

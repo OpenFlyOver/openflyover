@@ -220,6 +220,7 @@ export default {
   'panel.nameTemplatePlaceholder': 'Nom de la trace',
   'panel.nameTemplateHint': 'Variables : {project}, {track}, {format}, {resolution}, {fps}, {date}. Vide : le nom de la trace.',
   'panel.openFolder': 'Ouvrir le dossier',
+  'panel.openFolderFailed': "Impossible d'ouvrir le dossier.",
   'panel.direct': 'Enregistrement direct sur le disque',
   'panel.memoryDesktop': "Au-delà de {limit}, le film gardé en mémoire peut saturer l'onglet : Chrome et Edge l'écrivent directement sur le disque.",
   'panel.memoryOther': "Au-delà de {limit}, le film gardé en mémoire peut saturer l'onglet : essayez 720p ou un film plus court.",

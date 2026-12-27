@@ -9,6 +9,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **The language menu behaves like the other menus**: Home, End and a typed letter move in it, it stays inside the window and the chosen language ends with a check.
 - **The guided tour speaks**: a screen reader reads each step as it comes, and the focus goes back to where it was when the tour stops.
 - **The same tooltips everywhere**: the fold and lock buttons of a lane, the reset of the timeline options and the « Point » badge of a place show the tooltip of the app instead of the browser's.
+- **A failure is said**: a message tells when « Ouvrir le dossier » cannot open the folder of an exported film, when the share sheet of a phone refuses the file, and when the file picker of « Limites » fails.
 
 ## 1.8.1 (December 2026)
 

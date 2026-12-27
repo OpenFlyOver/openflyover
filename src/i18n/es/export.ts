@@ -227,6 +227,7 @@ const messages: Messages['export'] = {
   'panel.nameTemplatePlaceholder': 'Nombre del track',
   'panel.nameTemplateHint': 'Variables: {project}, {track}, {format}, {resolution}, {fps}, {date}. Vacío: el nombre del track.',
   'panel.openFolder': 'Abrir la carpeta',
+  'panel.openFolderFailed': 'No se puede abrir la carpeta.',
   'panel.direct': 'Guardado directo en el disco',
   'panel.memoryDesktop': 'A partir de {limit}, la película guardada en memoria puede saturar la pestaña: Chrome y Edge la escriben directamente en el disco.',
   'panel.memoryOther': 'A partir de {limit}, la película guardada en memoria puede saturar la pestaña: prueba con 720p o una película más corta.',

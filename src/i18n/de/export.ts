@@ -226,6 +226,7 @@ const messages: Messages['export'] = {
   'panel.nameTemplatePlaceholder': 'Name des Tracks',
   'panel.nameTemplateHint': 'Variablen: {project}, {track}, {format}, {resolution}, {fps}, {date}. Leer: der Name des Tracks.',
   'panel.openFolder': 'Ordner öffnen',
+  'panel.openFolderFailed': 'Der Ordner kann nicht geöffnet werden.',
   'panel.direct': 'Direkt auf die Festplatte speichern',
   'panel.memoryDesktop': 'Ab {limit} kann der im Speicher gehaltene Film den Tab überlasten: Chrome und Edge schreiben ihn direkt auf die Festplatte.',
   'panel.memoryOther': 'Ab {limit} kann der im Speicher gehaltene Film den Tab überlasten: 720p oder einen kürzeren Film versuchen.',
