@@ -192,7 +192,13 @@ describe('App shell: the tabs in five groups', () => {
     // no question about the number of settings in front of the search
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     await act(async () => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })))
-    const results = () => [...document.querySelectorAll<HTMLElement>('[data-testid="settings-search-results"] button')]
+    const results = () => [...document.querySelectorAll<HTMLElement>('[data-testid="settings-search-results"] [role="option"]')]
+    // the field tells a screen reader which result the arrows are on
+    const field = document.querySelector<HTMLInputElement>('[role="combobox"]')!
+    expect(field.getAttribute('aria-activedescendant')).toBe(results()[0].id)
+    await act(async () => void field.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })))
+    expect(field.getAttribute('aria-activedescendant')).toBe(results()[1].id)
+    expect(results()[1].getAttribute('aria-selected')).toBe('true')
     await act(async () =>
       results()
         .find((b) => b.textContent?.startsWith('Soleil'))!

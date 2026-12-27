@@ -40,6 +40,7 @@ const messages: Messages['offline'] = {
   'panel.imageryBlocked': 'Luftbilder: {name}, nicht enthalten: bleibt online. {reason}',
   'panel.estimate': 'Schätzung: {tiles} Kartenbilder, etwa {size} (feines Detail bis Stufe {zoom}, für ein 1080p-Video).',
   'panel.tooBig': 'Zu viele Kartenbilder: einen schmaleren Korridor wählen.',
+  'panel.progressAria': 'Download der Kartenbilder',
   'panel.progress': '{done} / {total} Kartenbilder · {size}',
   'panel.progressPaused': '{done} / {total} Kartenbilder · {size} · pausiert',
   'panel.resume': 'Fortsetzen',

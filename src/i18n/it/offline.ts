@@ -42,6 +42,7 @@ const messages: Messages['offline'] = {
   'panel.imageryBlocked': 'Immagini: {name}, non incluse: restano online. {reason}',
   'panel.estimate': 'Stima: {tiles} immagini di mappa, circa {size} (dettaglio fine fino al livello {zoom}, per un video 1080p).',
   'panel.tooBig': 'Troppe immagini di mappa: scegli un corridoio più stretto.',
+  'panel.progressAria': 'Download delle immagini di mappa',
   'panel.progress': '{done} / {total} immagini di mappa · {size}',
   'panel.progressPaused': '{done} / {total} immagini di mappa · {size} · in pausa',
   'panel.resume': 'Riprendi',

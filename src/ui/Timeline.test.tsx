@@ -569,6 +569,8 @@ describe('Timeline', () => {
       expect(lane().hasAttribute('inert')).toBe(true)
       expect(lane().className).toContain('h-7')
       expect(tool('Déverrouiller la piste « Textes »')!.getAttribute('aria-pressed')).toBe('true')
+      // the tooltip is the app's (`Tip`), not the browser's
+      expect(tool('Déverrouiller la piste « Textes »')!.hasAttribute('title')).toBe(false)
       await act(async () => tool('Replier la piste « Textes »')!.click())
       expect(lane().className).toContain('h-4')
       expect(lane().className).not.toContain('h-7')
