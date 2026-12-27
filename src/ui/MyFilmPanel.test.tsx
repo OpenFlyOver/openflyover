@@ -99,4 +99,12 @@ describe('PlaybackBar', () => {
     await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Mettre en pause"]')!.click())
     expect(useAppStore.getState().playback.playing).toBe(false)
   })
+
+  it('shows the film time of the playhead, and nothing without a track', async () => {
+    const host = await mount(<PlaybackBar />)
+    await act(async () => useAppStore.getState().setProgress(0.5, 12.34))
+    expect(host.querySelector('strong')!.textContent).toBe('00:12')
+    await act(async () => resetAppStore())
+    expect(host.querySelector('[data-testid="playback-bar"]')).toBeNull()
+  })
 })
