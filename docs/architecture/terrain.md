@@ -35,7 +35,7 @@ The terrain engine: elevation and imagery tiles, levels of detail, the mesh and 
    Exact URLs, max zooms, encoding and CORS support are checked empirically (`docs/sources.md`); `sources.ts` is the single source of truth.
    A source without CORS goes through the Vite proxy (`/tiles/<id>/...`, see `vite.config.ts`).
 2. **Fetch** (`fetch.ts`): `fetch()` + `createImageBitmap`, priority queue, concurrency ~12, deduplication of in-flight requests,
-   LRU ~600 bitmaps of 256 px (200 on a phone or tablet, "Device budget"; held in bytes, so a 512 px relief tile counts for four), `AbortSignal` support, each request given up after 30 s (`TILE_REQUEST_TIMEOUT_MS`, `TileTimeoutError`: a stalled connection would hold its slot for minutes), 3 retries (250 ms, 1 s, 4 s, bypassing the HTTP cache) on network error, timeout, 5xx, 429
+   LRU ~600 bitmaps (200 on a phone or tablet, "Device budget"), `AbortSignal` support, each request given up after 30 s (`TILE_REQUEST_TIMEOUT_MS`, `TileTimeoutError`: a stalled connection would hold its slot for minutes), 3 retries (250 ms, 1 s, 4 s, bypassing the HTTP cache) on network error, timeout, 5xx, 429
    and 400 (the IGN Géoplateforme returned bursts of "Layer … unknown" as 400 for valid tiles, with a
    `max-age` of 21 days): a sub-tile that still fails makes its terrain tile's imagery incomplete (next item). Before the
    network, the copy from an offline pack when a pack contains the URL's source (see "Offline packs").

@@ -3,10 +3,6 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/OpenFlyOver/openflyover/releases) page (`docs/installers.md`).
 
-## Unreleased
-
-- **Less memory for the relief tiles**: the decoded tiles kept in memory are counted by their size, so the 512 px relief tiles hold four times less (up to 150 MB instead of 600 MB on a computer).
-
 ## 1.8.1 (December 2026)
 
 - **A font for the « Horizon » title**: « Police », under the title of the opening. It is the font of the title card.

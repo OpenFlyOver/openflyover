@@ -370,30 +370,6 @@ describe('createTileFetcher', () => {
     expect(bitmaps[0].close).toHaveBeenCalledTimes(1) // a was the oldest this time
   })
 
-  it('holds the cache in bytes: a 512 px bitmap counts for four of 256 px', async () => {
-    const fetcher = createTileFetcher({ maxEntries: 4, retryDelayMs: 0 })
-    for (const url of ['a', 'b', 'c', 'd']) await load(fetcher, url)
-    expect(fetcher.stats.cached).toBe(4) // 256 px tiles: as many as `maxEntries`, as before
-    expect(bitmaps.every((bitmap) => bitmap.close.mock.calls.length === 0)).toBe(true)
-
-    vi.mocked(createImageBitmap).mockImplementationOnce(async () => {
-      const bitmap: FakeBitmap = { width: 512, height: 512, close: vi.fn() }
-      bitmaps.push(bitmap)
-      return bitmap as unknown as ImageBitmap
-    })
-    const large = await load(fetcher, 'large')
-    expect(fetcher.stats.cached).toBe(1)
-    expect(fetcher.cachedBytes).toBe(4 * 256 * 256 * 4)
-    expect(bitmaps.slice(0, 4).every((bitmap) => bitmap.close.mock.calls.length === 1)).toBe(true)
-    expect(bitmaps[4].close).not.toHaveBeenCalled()
-    expect(await fetcher.fetchBitmap('large')).toBe(large) // still served from the cache
-
-    await load(fetcher, 'e') // over the budget with the large one, which goes: never the bitmap just stored
-    expect(fetcher.stats.cached).toBe(1)
-    expect(bitmaps[4].close).toHaveBeenCalledTimes(1)
-    expect(bitmaps[5].close).not.toHaveBeenCalled()
-  })
-
   it('retries once on a network error (TypeError)', async () => {
     const fetcher = createTileFetcher({ retryDelayMs: 0 })
     const promise = fetcher.fetchBitmap('u')
