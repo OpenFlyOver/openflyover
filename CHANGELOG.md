@@ -8,6 +8,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 - **« Rechercher un réglage » follows the arrows**: the result the arrows are on stays in view, and a screen reader reads it.
 - **The language menu behaves like the other menus**: Home, End and a typed letter move in it, it stays inside the window and the chosen language ends with a check.
 - **The guided tour speaks**: a screen reader reads each step as it comes, and the focus goes back to where it was when the tour stops.
+- **The same tooltips everywhere**: the fold and lock buttons of a lane, the reset of the timeline options and the « Point » badge of a place show the tooltip of the app instead of the browser's.
 
 ## 1.8.1 (December 2026)
 
