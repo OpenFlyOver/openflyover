@@ -4,7 +4,7 @@ import { createLocalFrame } from '../geo/ellipsoid'
 import { tileCenter } from '../geo/mercator'
 import { cleanDem } from './demClean'
 import { decodeDemPixels } from './dem'
-import { buildTileGeometry } from './mesh'
+import { buildTileGeometry, geometryFromArrays } from './mesh'
 import { resultBuffers, runTileJob, type TileJob, type TileResult } from './tileJob'
 
 const KEY: TileKey = { z: 12, x: 2126, y: 1457 }
@@ -76,8 +76,11 @@ describe('runTileJob', () => {
     expect(Array.from(received.grid.data).some(Number.isNaN)).toBe(true)
     expect(received.mesh.positions).toEqual(expected.geometry.getAttribute('position').array)
     expect(received.mesh.normals).toEqual(expected.geometry.getAttribute('normal').array)
-    expect(received.mesh.uvs).toEqual(expected.geometry.getAttribute('uv').array)
-    expect(received.mesh.index).toEqual(expected.geometry.getIndex()!.array)
+    // the triangle list and the texture coordinates are not handed over: the page has its own for that size
+    expect(Object.values(received.mesh).filter(ArrayBuffer.isView)).toEqual([received.mesh.positions, received.mesh.normals])
+    const attached = geometryFromArrays(received.mesh).geometry
+    expect(attached.getAttribute('uv')).toBe(expected.geometry.getAttribute('uv'))
+    expect(attached.getIndex()).toBe(expected.geometry.getIndex())
     expect(received.mesh.minHeight).toBe(expected.minHeight)
     expect(received.mesh.maxHeight).toBe(expected.maxHeight)
   })

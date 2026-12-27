@@ -13,7 +13,7 @@ import { useFrame } from '@react-three/fiber'
 import { Color, Vector3 } from 'three'
 import type { Group, Sprite } from 'three'
 import { pathHeightM, type HeightSampler } from '../flyover/flights'
-import { raceAt } from '../flyover/race'
+import { raceAtOnce } from '../flyover/race'
 import { useAppStore } from '../state/store'
 import {
   MODEL_BALLS,
@@ -91,7 +91,9 @@ export function RaceMarkers() {
     const timeS = playback.timeS ?? clock.timeAtProgress(playback.progress)
     const sampler: HeightSampler | null = engine ? (lon, lat) => engine.sampleHeight(lon, lat) : null
 
-    for (const racer of raceAt(race, playback.progress)) {
+    // of this frame only: every racer asks where it was at the same earlier instants
+    const racersAt = raceAtOnce(race)
+    for (const racer of racersAt(playback.progress)) {
       const marker = racer.index > 0 ? markers[racer.index - 1] : null
       const track = tracks[racer.index]
       if (!marker || !track) continue
@@ -100,7 +102,7 @@ export function RaceMarkers() {
       const position = frame.toLocal(racer.lon, racer.lat, height * settings.exaggeration + LINE_LIFT_M, marker.position)
       // where this racer was at an earlier film time, for the side its figure faced then (`figureHeading`)
       const distanceAt = (t: number) =>
-        t === timeS ? racer.distanceM : (raceAt(race, clock.progressAtTime(Math.max(0, t))).find((r) => r.index === racer.index)?.distanceM ?? racer.distanceM)
+        t === timeS ? racer.distanceM : (racersAt(clock.progressAtTime(Math.max(0, t))).find((r) => r.index === racer.index)?.distanceM ?? racer.distanceM)
       const heading =
         settings.marker.kind === 'figurine'
           ? figureHeading(path, distanceAt, timeS, position, frame, camera, pastViewAt(timeS - FIGURE_TURN_S), settings.exaggeration)

@@ -305,6 +305,19 @@ export function raceAt(race: Race, progress: number): Racer[] {
 }
 
 /**
+ * `raceAt` of one race, each progress worked out once: for a frame that asks where every racer was at the same earlier
+ * instants (the side its figure faced, `RaceMarkers`), N racers each asking for all N.
+ */
+export function raceAtOnce(race: Race): (progress: number) => Racer[] {
+  const seen = new Map<number, Racer[]>()
+  return (progress) => {
+    let racers = seen.get(progress)
+    if (!racers) seen.set(progress, (racers = raceAt(race, progress)))
+    return racers
+  }
+}
+
+/**
  * Leaderboard order: furthest fraction first, then (same point, e.g. all finished) smallest time gap or
  * largest distance gap, the lead counting 0, then track order.
  */

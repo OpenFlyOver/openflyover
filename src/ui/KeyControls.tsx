@@ -147,10 +147,12 @@ function textsOf(target: KeyTarget, on: boolean): Texts {
 /** The states of ◀ ◇ ▶ at the playhead, or at `fixedS`: the selectors change only when one does, not at each frame. */
 function useKeyState(clock: FilmClock, keys: readonly { timeS: number }[], fixedS?: number) {
   const timeOf = (s: AppState) => fixedS ?? Math.min(clock.totalTime(), s.playback.timeS ?? clock.timeAtProgress(s.playback.progress))
-  const prev = useAppStore((s) => keyState(keys, timeOf(s)).prev)
-  const next = useAppStore((s) => keyState(keys, timeOf(s)).next)
-  const on = useAppStore((s) => keyState(keys, timeOf(s)).on)
-  return { prev, next, on }
+  // one selector, the three states as bits: the keys are searched once per change of the store, not three times
+  const bits = useAppStore((s) => {
+    const state = keyState(keys, timeOf(s))
+    return (state.prev ? 1 : 0) | (state.next ? 2 : 0) | (state.on ? 4 : 0)
+  })
+  return { prev: (bits & 1) !== 0, next: (bits & 2) !== 0, on: (bits & 4) !== 0 }
 }
 
 /**

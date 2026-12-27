@@ -4,7 +4,7 @@
  * imports the line like a GPX route without times: its elevation is read from the terrain, the planned outing takes it from there.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import type { PointerEvent as ReactPointerEvent, RefObject } from 'react'
 import type { LonLat, LonLatBounds, TileFetcher } from '../core/types'
 import { cumulativeDistances } from '../geo/lonLat'
 import { assignColors } from '../import'
@@ -59,15 +59,39 @@ interface Leg {
 
 export function DrawRouteDialog({ open, onClose }: { open: boolean; onClose(): void }) {
   const t = useT()
+  // Escape, the backdrop or the cross with points on the map: « Abandonner le tracé ? » is asked in place, nothing is lost
+  const drawn = useRef(false)
+  const [asking, setAsking] = useState(false)
+  const close = () => {
+    drawn.current = false
+    setAsking(false)
+    onClose()
+  }
   // the body is mounted while open only: every opening starts from an empty drawing
   return (
-    <Modal open={open} onClose={onClose} title={t('track.draw.title')} closeLabel={t('common.close')} closeTip={t('common.closeEsc')}>
-      <DrawBody onDone={onClose} />
+    <Modal
+      open={open}
+      onClose={() => (drawn.current ? setAsking(true) : close())}
+      title={t('track.draw.title')}
+      closeLabel={t('common.close')}
+      closeTip={t('common.closeEsc')}
+    >
+      <DrawBody onDone={close} drawn={drawn} asking={asking} onKeep={() => setAsking(false)} />
     </Modal>
   )
 }
 
-function DrawBody({ onDone }: { onDone(): void }) {
+interface DrawBodyProps {
+  /** close the dialog, the drawing imported or given up */
+  onDone(): void
+  /** true while the map has points: closing then asks first */
+  drawn: RefObject<boolean>
+  /** « Abandonner le tracé ? » stands in for « Créer la trace » */
+  asking: boolean
+  onKeep(): void
+}
+
+function DrawBody({ onDone, drawn, asking, onKeep }: DrawBodyProps) {
   const t = useT()
   const tracks = useAppStore((s) => s.tracks)
   const [waypoints, setWaypoints] = useState<LonLat[]>([])
@@ -81,6 +105,7 @@ function DrawBody({ onDone }: { onDone(): void }) {
   const legsRef = useRef(legs)
   useEffect(() => {
     legsRef.current = legs
+    drawn.current = waypoints.length > 0
   })
   useEffect(() => () => legsRef.current.forEach((leg) => leg.abort.abort()), [])
 
@@ -170,12 +195,26 @@ function DrawBody({ onDone }: { onDone(): void }) {
       </div>
       {fellBack && <p className="type-hint">{t('track.draw.fallback')}</p>}
       <TextField label={t('track.draw.name')} value={name} onChange={setName} maxLength={80} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="type-hint">{t('track.draw.sources')}</p>
-        <Button variant="primary" onClick={create} disabled={points.length < 2 || busy}>
-          {t('track.draw.create')}
-        </Button>
-      </div>
+      {asking ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="type-hint" role="alert">
+            <strong>{t('track.draw.closeQuestion')}</strong>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button autoFocus onClick={onKeep}>
+              {t('track.draw.keep')}
+            </Button>
+            <Button onClick={onDone}>{t('track.draw.discard')}</Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="type-hint">{t('track.draw.sources')}</p>
+          <Button variant="primary" onClick={create} disabled={points.length < 2 || busy}>
+            {t('track.draw.create')}
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

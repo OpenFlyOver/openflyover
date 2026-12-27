@@ -72,6 +72,11 @@ describe('« Début du film »', () => {
     const path = (...lons: number[]) => trackPathOf(buildTrack({ name: 'x', source: 'gpx', segments: [{ points: lons.map((lon) => ({ lon, lat: 46.0 })) }] }))
     expect(mapCovers(path(6.6, 6.62, 6.64))).toBe(true)
     expect(mapCovers(path(6.9, 7.2, 7.5))).toBe(false)
+    // overseas, where Plan IGN is served (Réunion), not where only the photos are (New Caledonia)
+    const at = (lon: number, lat: number) =>
+      trackPathOf(buildTrack({ name: 'x', source: 'gpx', segments: [{ points: [0, 0.01, 0.02].map((d) => ({ lon: lon + d, lat })) }] }))
+    expect(mapCovers(at(55.48, -21.1))).toBe(true)
+    expect(mapCovers(at(166.45, -22.27))).toBe(false)
   })
 })
 

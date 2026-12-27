@@ -106,6 +106,13 @@ describe('parseFit', () => {
     expect(tracks[0].stats.pointCount).toBeLessThanOrEqual(3)
   })
 
+  it('reads a recording that was never closed: no data size in the header, with or without the end bytes', async () => {
+    const whole = buildFitActivity()
+    new DataView(whole).setUint32(4, 0, true)
+    expect((await parseFit(whole, 'ouvert.fit'))[0].stats.pointCount).toBe(3)
+    expect((await parseFit(whole.slice(0, whole.byteLength - 2), 'ouvert.fit'))[0].stats.pointCount).toBe(3)
+  })
+
   it('rejects buffers that are not FIT files', async () => {
     await expect(parseFit(new ArrayBuffer(4), 'x.fit')).rejects.toThrow(/^Fichier FIT invalide : /)
     const garbage = new Uint8Array(64).map((_, i) => (i * 37) & 0xff)

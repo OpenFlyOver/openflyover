@@ -125,6 +125,16 @@ describe('planImagerySubtiles', () => {
     expect(outside.canvasSize).toBe(512)
   })
 
+  it('inside another box of the source (`alsoCovers`: IGN overseas), the tiles themselves, not the coarse ones', () => {
+    const france = { west: -5.6, south: 41.2, east: 10.0, north: 51.3 }
+    const reunion = { west: 55.18, south: -21.42, east: 55.9, north: -20.82 }
+    const at = lonLatToTileFrac(55.48, -21.1, 14)
+    const key = { z: 14, x: Math.floor(at.x), y: Math.floor(at.y) }
+    const plan = planImagerySubtiles(key, source({ coverage: france, alsoCovers: [reunion], worldwideMaxZoom: 12 }), 1)
+    expect(plan.tiles.map((t) => t.key.z)).toEqual([15, 15, 15, 15])
+    expect(planImagerySubtiles(key, source({ coverage: france, alsoCovers: [reunion] }), 0).tiles).toHaveLength(1)
+  })
+
   it('outside the coverage, a source with coarse tiles the world over draws them (IGN to z12), cropped below it', () => {
     const france = { west: -5.6, south: 41.2, east: 10.0, north: 51.3 }
     const australia = lonLatToTileFrac(133, -25, 14)

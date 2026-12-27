@@ -170,6 +170,8 @@ export interface TileSourceBase {
   attribution: string
   /** where the source has data; undefined = worldwide */
   coverage?: LonLatBounds
+  /** other boxes with data, away from `coverage` (IGN: the French overseas territories) */
+  alsoCovers?: readonly LonLatBounds[]
   /** outside `coverage`, the coarse tiles it still has the world over, up to this zoom (IGN: z12); finer ones are cropped from them */
   worldwideMaxZoom?: number
   /**

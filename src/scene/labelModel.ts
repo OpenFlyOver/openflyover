@@ -344,6 +344,9 @@ export const LINE_OF_SIGHT_REFINE_STEPS = 8
 
 const GOLDEN = (Math.sqrt(5) - 1) / 2
 
+/** Scratch of `lineOfSightClearance`, called for each label on each frame: its first `samples + 1` values, written before they are read. */
+let sightValues = new Float64Array(LINE_OF_SIGHT_SAMPLES + 1)
+
 /**
  * Smallest clearance above the relief of the segment camera → anchor (Infinity when nothing is known),
  * ignoring the last `LINE_OF_SIGHT_SKIP_END_M` so the slope under the label does not hide it. `samples` points,
@@ -365,7 +368,8 @@ export function lineOfSightClearance(
   const tOf = (i: number) => (i / samples) ** spread * tMax
   const at = (t: number) => clearanceAt(from.x + dx * t, from.y + dy * t, from.z + dz * t) ?? Infinity
   // values[0] stands for the camera end: a bracket edge only, never a dip
-  const values = new Float64Array(samples + 1)
+  if (sightValues.length < samples + 1) sightValues = new Float64Array(samples + 1)
+  const values = sightValues
   values[0] = Infinity
   let min = Infinity
   for (let i = 1; i <= samples; i++) {

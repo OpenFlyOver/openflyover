@@ -10,7 +10,13 @@ vi.mock('./compose', async (importOriginal) => {
 })
 const decodedLogos = [{ image: {} as CanvasImageSource, width: 1, height: 1 }, null]
 const syncLogos = vi.fn()
-vi.mock('./assets', () => ({ createCardImages: () => () => undefined, createLogos: () => ({ sync: syncLogos, logos: () => decodedLogos, dispose: vi.fn() }) }))
+// the pictures of the cards asked for, and the end of their decoding (held by a test)
+const cardPictures = vi.fn((_dataUrl: string) => undefined)
+let picturesDecoded = Promise.resolve()
+vi.mock('./assets', () => ({
+  createCardImages: () => Object.assign(cardPictures, { ready: () => picturesDecoded }),
+  createLogos: () => ({ sync: syncLogos, logos: () => decodedLogos, ready: () => Promise.resolve(), dispose: vi.fn() }),
+}))
 
 const { drawOverlay } = await import('./compose')
 const { createOverlayDrawer } = await import('./exportOverlay')
@@ -166,6 +172,26 @@ describe('createOverlayDrawer', () => {
     setSetting('film', { ...useAppStore.getState().settings.film, junctionDefault: { kind: 'coupe', holdS: 0, card: false } })
     drawer.draw(ctx, { progress: 0.5, time: { ...time(5), junctions: [{ ...junction, kind: 'coupe' as const }] } }, 1920, 1080)
     expect(vi.mocked(drawOverlay).mock.lastCall?.[5]).toMatchObject({ dip: null, stage: null })
+    drawer.dispose()
+  })
+
+  it('is ready once a card picture chosen after it was made is decoded', async () => {
+    const drawer = createOverlayDrawer()
+    cardPictures.mockClear()
+    const { settings, setSetting } = useAppStore.getState()
+    setSetting('overlay', { ...settings.overlay, title: { ...settings.overlay.title, image: 'data:image/png;base64,AAAA' } })
+    let decoded = () => {}
+    picturesDecoded = new Promise((resolve) => (decoded = resolve))
+    let ready = false
+    const waiting = drawer.ready().then(() => (ready = true))
+    expect(cardPictures).toHaveBeenCalledWith('data:image/png;base64,AAAA')
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(ready).toBe(false)
+    decoded()
+    await waiting
+    expect(ready).toBe(true)
+    picturesDecoded = Promise.resolve()
     drawer.dispose()
   })
 

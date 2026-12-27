@@ -10,6 +10,7 @@ import {
   TERRAIN_SOURCES,
   WORLD_IMAGERY_ID,
   buildTileUrl,
+  coverageIntersects,
   defaultImageryFor,
   getImagerySource,
   getTerrainSource,
@@ -145,6 +146,22 @@ describe('sourceCovers', () => {
     expect(sourceCovers(swiss, { ...inside, north: c.north + 0.1 })).toBe(false)
   })
 
+  it('the French overseas territories are boxes of their own: the photos in all, Plan IGN where the service has it', () => {
+    const plan = getImagerySource('ign-plan')
+    const reunion = { lon: 55.48, lat: -21.1 } // Piton des Neiges
+    const noumea = { lon: 166.45, lat: -22.27 }
+    expect(sourceCovers(ign, reunion)).toBe(true)
+    expect(sourceCovers(plan, reunion)).toBe(true)
+    expect(sourceCovers(ign, noumea)).toBe(true)
+    expect(sourceCovers(plan, noumea)).toBe(false)
+    expect(sourceCovers(ign, { lon: -149.57, lat: -17.54 })).toBe(false) // Papeete: no tile
+    // a box from France to Réunion is in neither
+    expect(sourceCovers(ign, { west: 2, south: -21.1, east: 55.5, north: 45 })).toBe(false)
+    expect(coverageIntersects(ign, { west: 55, south: -22, east: 56, north: -20 })).toBe(true)
+    expect(coverageIntersects(ign, { west: 57, south: -21, east: 58, north: -20 })).toBe(false) // Mauritius
+    expect(coverageIntersects(esri, { west: 57, south: -21, east: 58, north: -20 })).toBe(true)
+  })
+
   it('documents the known over-approximation of the IGN box (border strip without data)', () => {
     // Courmayeur (Italy) is inside the metropolitan-France box but IGN serves a white tile there;
     // callers must treat `true` as "worth trying", see docs/sources.md.
@@ -194,6 +211,8 @@ describe('catalogue integrity (values verified 2026-10-05, see docs/sources.md)'
       'bayern-dop': 'https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/12/2126/1458',
       'pnoa-es':
         'https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix=12&TileRow=1458&TileCol=2126&format=image/jpeg',
+      'mtn-es':
+        'https://www.ign.es/wmts/mapa-raster?service=WMTS&request=GetTile&version=1.0.0&layer=MTN&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix=12&TileRow=1458&TileCol=2126&format=image/jpeg',
       'cuzk-ortofoto': 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/12/1458/2126',
       'pdok-luchtfoto': 'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/12/2126/1458.jpeg',
       'lu-ortho': 'https://wmts.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/12/2126/1458.jpeg',
@@ -224,6 +243,7 @@ describe('catalogue integrity (values verified 2026-10-05, see docs/sources.md)'
     expect(byId['nrw-dop']).toMatchObject({ minZoom: 5, maxZoom: 20 })
     expect(byId['bayern-dop']).toMatchObject({ minZoom: 0, maxZoom: 19 })
     expect(byId['pnoa-es']).toMatchObject({ minZoom: 0, maxZoom: 19 })
+    expect(byId['mtn-es']).toMatchObject({ minZoom: 0, maxZoom: 17, map: true })
     expect(byId['cuzk-ortofoto']).toMatchObject({ minZoom: 0, maxZoom: 20 })
     expect(byId['pdok-luchtfoto']).toMatchObject({ minZoom: 0, maxZoom: 20 })
     expect(byId['lu-ortho']).toMatchObject({ minZoom: 0, maxZoom: 19 })
@@ -267,7 +287,7 @@ describe('groupImagerySources (the imagery picker)', () => {
         'eox-s2cloudless',
         'arcgis-world-imagery',
       ],
-      maps: ['ign-plan', 'swisstopo-carte', 'opentopomap'],
+      maps: ['ign-plan', 'swisstopo-carte', 'mtn-es', 'opentopomap'],
     })
   })
 
@@ -287,7 +307,24 @@ describe('groupImagerySources (the imagery picker)', () => {
       'gsi-photo',
       'usgs-imagery',
       'swisstopo-carte',
+      'mtn-es',
     ])
+  })
+
+  it('in the French overseas territories: the IGN photos, and Plan IGN where the service has it (Réunion, not New Caledonia)', () => {
+    const reunion = ids({ lon: 55.48, lat: -21.1 })
+    expect(reunion.photos[0]).toBe('ign-ortho')
+    expect(reunion.maps).toEqual(['ign-plan', 'opentopomap'])
+    const noumea = ids({ lon: 166.45, lat: -22.27 })
+    expect(noumea.photos[0]).toBe('ign-ortho')
+    expect(noumea.maps).toEqual(['opentopomap'])
+  })
+
+  it('in Spain: the map of the IGN España first, and never the automatic pick (a map)', () => {
+    const aneto = { lon: 0.656, lat: 42.631 }
+    expect(ids(aneto).maps).toEqual(['mtn-es', 'opentopomap'])
+    expect(defaultImageryFor(aneto)).toBe('pnoa-es')
+    expect(ids({ lon: -8.6, lat: 41.15 }).maps).toEqual(['opentopomap']) // Porto
   })
 
   it('in Switzerland: swisstopo first (Geneva, Zermatt)', () => {
@@ -319,6 +356,17 @@ describe('defaultImageryFor (the photos picked for the country of the track)', (
     ['Fuji, Japan', at(138.731, 35.361), 'gsi-photo'],
     ['Yosemite, United States', at(-119.533, 37.746), 'usgs-imagery'],
     ['Maui, Hawaii', at(-156.25, 20.71), 'usgs-imagery'],
+    ['Piton des Neiges, Réunion', at(55.48, -21.1), 'ign-ortho'],
+    ['La Soufrière, Guadeloupe', at(-61.66, 16.04), 'ign-ortho'],
+    ['Montagne Pelée, Martinique', at(-61.17, 14.81), 'ign-ortho'],
+    ['Saül, French Guiana', at(-53.21, 3.62), 'ign-ortho'],
+    ['Mamoudzou, Mayotte', at(45.23, -12.78), 'ign-ortho'],
+    ['Miquelon', at(-56.38, 47.1), 'ign-ortho'],
+    ['Marigot, Saint-Martin', at(-63.08, 18.07), 'ign-ortho'],
+    ['Gustavia, Saint-Barthélemy', at(-62.85, 17.9), 'ign-ortho'],
+    ['Mata-Utu, Wallis', at(-176.17, -13.28), 'ign-ortho'],
+    ['Futuna', at(-178.12, -14.28), 'ign-ortho'],
+    ['Nouméa, New Caledonia', at(166.45, -22.27), 'ign-ortho'],
   ]
   it.each(PLACES)('%s', (_name, place, id) => {
     expect(defaultImageryFor(place)).toBe(id)
@@ -333,6 +381,11 @@ describe('defaultImageryFor (the photos picked for the country of the track)', (
       at(12.4, 41.9) /* Rome */,
       at(9.2, 45.46) /* Milan */,
       at(-8.6, 41.15) /* Porto */,
+      at(-149.57, -17.54) /* Papeete: the IGN has no tile in French Polynesia */,
+      at(-63.05, 18.02) /* Philipsburg, the Dutch part of Saint-Martin */,
+      at(-54.5, 5.3) /* Suriname, inside the box of French Guiana */,
+      at(-52.0, 3.0) /* Brazil, inside it too */,
+      at(-61.38, 15.41) /* Dominica, between Guadeloupe and Martinique */,
     ]) {
       expect(defaultImageryFor(place)).toBe('arcgis-world-imagery')
     }

@@ -108,27 +108,29 @@ export function LaneHeads({
               <span
                 className={`absolute right-1 ${lane.keys && !folded ? 'top-1' : 'top-1/2 -translate-y-1/2'} flex gap-0.5 ${folded || locked ? '' : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100'}`}
               >
-                <button
-                  type="button"
-                  className={LANE_TOOL}
-                  aria-pressed={folded}
-                  aria-label={t(folded ? 'timeline.lane.unfold' : 'timeline.lane.fold', { name: lane.name })}
-                  title={t(folded ? 'timeline.lane.unfold' : 'timeline.lane.fold', { name: lane.name })}
-                  onClick={() => toggleLaneState('folded', lane.id)}
-                >
-                  <Icon name={folded ? 'chevron-right' : 'chevron-down'} size={14} />
-                </button>
-                {!folded && (
+                <Tip text={t(folded ? 'timeline.lane.unfold' : 'timeline.lane.fold', { name: lane.name })} side="top">
                   <button
                     type="button"
                     className={LANE_TOOL}
-                    aria-pressed={locked}
-                    aria-label={t(locked ? 'timeline.lane.unlock' : 'timeline.lane.lock', { name: lane.name })}
-                    title={t(locked ? 'timeline.lane.unlock' : 'timeline.lane.lock', { name: lane.name })}
-                    onClick={() => toggleLaneState('locked', lane.id)}
+                    aria-pressed={folded}
+                    aria-label={t(folded ? 'timeline.lane.unfold' : 'timeline.lane.fold', { name: lane.name })}
+                    onClick={() => toggleLaneState('folded', lane.id)}
                   >
-                    <Icon name={locked ? 'lock' : 'lock-open'} size={14} />
+                    <Icon name={folded ? 'chevron-right' : 'chevron-down'} size={14} />
                   </button>
+                </Tip>
+                {!folded && (
+                  <Tip text={t(locked ? 'timeline.lane.unlock' : 'timeline.lane.lock', { name: lane.name })} side="top">
+                    <button
+                      type="button"
+                      className={LANE_TOOL}
+                      aria-pressed={locked}
+                      aria-label={t(locked ? 'timeline.lane.unlock' : 'timeline.lane.lock', { name: lane.name })}
+                      onClick={() => toggleLaneState('locked', lane.id)}
+                    >
+                      <Icon name={locked ? 'lock' : 'lock-open'} size={14} />
+                    </button>
+                  </Tip>
                 )}
               </span>
             )}

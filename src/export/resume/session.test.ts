@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { memoryStorage } from './memoryStorage'
 import { createRecorder } from './recorder'
 import { frameOf, type StoredPacket } from './resume'
-import { beginRun } from './session'
+import { beginRun, keepsStoredExport, remuxLimitMs } from './session'
 import { storedPackets } from './storage'
 
 const FPS = 24
@@ -112,5 +112,25 @@ describe('an export interrupted then resumed', () => {
     const frames: number[] = []
     for await (const p of storedPackets(storage, storage.manifest!)) frames.push(frameOf(p, FPS))
     expect(frames).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+  })
+
+  it('gives the muxer a time that grows with what is stored, and keeps the stored frames when it still ran out', async () => {
+    const storage = memoryStorage()
+    const first = await beginRun(storage, job, false)
+    first.recorder.setCodec('mp4', 'avc')
+    feed(first.recorder.push, 0, 14)
+    await first.recorder.settle()
+    const second = await beginRun(storage, job, true)
+    expect(second.priorBytes).toBe(storage.manifest!.bytes)
+    expect((await beginRun(memoryStorage(), job, true)).priorBytes).toBe(0)
+    // nothing stored: no extra time; 3 GB stored: several minutes more
+    expect(remuxLimitMs(0)).toBe(0)
+    expect(remuxLimitMs(3e9)).toBeGreaterThanOrEqual(5 * 60_000)
+    // a stored export whose encoder cannot be made is deleted, but not one the device was only too slow to read back
+    expect(keepsStoredExport(second, false, false)).toBe(false)
+    expect(keepsStoredExport(second, false, true)).toBe(true)
+    expect(keepsStoredExport(second, true, false)).toBe(true)
+    expect(keepsStoredExport(first, false, false)).toBe(true)
+    expect(keepsStoredExport(null, false, false)).toBe(true)
   })
 })

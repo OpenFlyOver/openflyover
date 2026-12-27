@@ -29,6 +29,7 @@ const messages: Messages['terrain'] = {
   'sources.ign-plan.name': 'IGN — Karte Plan IGN (Frankreich)',
   'sources.ign-plan.attribution': '© IGN — Géoplateforme (Plan IGN, offene Lizenz Etalab 2.0)',
   'sources.swisstopo-carte.name': 'swisstopo — Landeskarte (Schweiz)',
+  'sources.mtn-es.name': 'IGN España — topografische Karte (Spanien)',
   'sources.opentopomap.name': 'OpenTopoMap — Topokarte (weltweit)',
   'sources.opentopomap.attribution': 'Daten: © OpenStreetMap-Mitwirkende, SRTM | Darstellung: © OpenTopoMap (CC BY-SA)',
 }

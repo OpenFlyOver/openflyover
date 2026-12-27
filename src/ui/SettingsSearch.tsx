@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useT } from '../i18n'
 import { isSectionShown, searchSections, sectionSettings } from './searchSections'
@@ -46,6 +46,11 @@ export function SettingsSearch({
     reset()
     onPick(match)
   }
+  const activeId = results.length > 0 ? `settings-search-option-${active}` : undefined
+  // the arrows keep the focus in the field: the list follows the option they are on
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
+  }, [activeId])
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
@@ -67,7 +72,10 @@ export function SettingsSearch({
         autoFocus
         autoComplete="off"
         aria-label={t('shell.search.title')}
-        aria-describedby="settings-search-results"
+        role="combobox"
+        aria-controls="settings-search-results"
+        aria-expanded={results.length > 0}
+        aria-activedescendant={activeId}
         placeholder={t('shell.search.placeholder')}
         value={query}
         onChange={(value) => {
@@ -84,13 +92,19 @@ export function SettingsSearch({
         data-testid="settings-search-results"
       >
         {results.map((match, i) => (
-          <li key={`${match.tab}/${match.title}`} role="option" aria-selected={i === active}>
-            <button type="button" tabIndex={-1} className={OPTION} aria-selected={i === active} onClick={() => pick(match)} onMouseMove={() => setActive(i)}>
-              <span>{match.title}</span>
-              <span className="type-hint">
-                {match.needs && !isSectionShown(match.title) ? t('shell.search.availableIn', { mode: t(`shell.mode.${match.needs}`) }) : match.tabLabel}
-              </span>
-            </button>
+          <li
+            key={`${match.tab}/${match.title}`}
+            id={`settings-search-option-${i}`}
+            role="option"
+            aria-selected={i === active}
+            className={OPTION}
+            onClick={() => pick(match)}
+            onMouseMove={() => setActive(i)}
+          >
+            <span>{match.title}</span>
+            <span className="type-hint">
+              {match.needs && !isSectionShown(match.title) ? t('shell.search.availableIn', { mode: t(`shell.mode.${match.needs}`) }) : match.tabLabel}
+            </span>
           </li>
         ))}
       </ul>

@@ -31,6 +31,11 @@ describe('render on demand', () => {
     const before = { settings: {}, terrainStats: {}, loading: false }
     expect(sceneChanged({ ...before, terrainStats: { visibleTiles: 3 } }, before)).toBe(false)
     expect(sceneChanged({ ...before, loading: true }, before)).toBe(false)
+    // what only the panels read: typing the project's name or saving it draws nothing
+    const panels = { projectName: '', savedProject: {}, projectFile: null, filmKeys: [], exportWorkArea: false, exportZoneAsked: 0 }
+    const typed = { projectName: 'Tour', savedProject: {}, projectFile: {}, filmKeys: ['a'], exportWorkArea: true, exportZoneAsked: 1 }
+    expect(sceneChanged({ ...before, ...typed }, { ...before, ...panels })).toBe(false)
+    expect(sceneChanged({ ...before, ...typed, filmSelection: 'a' }, { ...before, ...panels, filmSelection: null })).toBe(true)
     expect(sceneChanged({ ...before, settings: { exaggeration: 2 } }, before)).toBe(true)
     expect(sceneChanged(before, before)).toBe(false)
   })

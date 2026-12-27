@@ -6,7 +6,7 @@ import type { Track, TrackPoint } from '../core/types'
 import { buildTrack } from '../import/stats'
 import { resetAppStore, useAppStore } from '../state/store'
 import { Tour } from './Tour'
-import { stopTour, useTour } from './tourSteps'
+import { startTour, stopTour, useTour } from './tourSteps'
 
 beforeAll(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -58,6 +58,23 @@ describe('Tour: first launch', () => {
     await act(async () => useAppStore.getState().setPlaying(false))
     await act(async () => vi.advanceTimersByTime(5000))
     expect(useTour.getState().open).toBe(true)
+    await act(async () => root.unmount())
+  })
+
+  it('names the bubble by its step, and gives the focus back when it stops', async () => {
+    const before = document.body.appendChild(document.createElement('button'))
+    before.focus()
+    const root = createRoot(document.body.appendChild(document.createElement('div')))
+    await act(async () => root.render(<Tour />))
+    await act(async () => startTour())
+    const bubble = document.querySelector<HTMLElement>('[data-testid="tour"]')!
+    const title = document.getElementById(bubble.getAttribute('aria-labelledby')!)!
+    expect(title.tagName).toBe('H2')
+    expect(document.getElementById(bubble.getAttribute('aria-describedby')!)).not.toBeNull()
+    expect(title.closest('[aria-live="polite"]')).not.toBeNull()
+    expect(bubble.contains(document.activeElement)).toBe(true)
+    await act(async () => stopTour())
+    expect(document.activeElement).toBe(before)
     await act(async () => root.unmount())
   })
 })
