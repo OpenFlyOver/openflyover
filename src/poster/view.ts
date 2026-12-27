@@ -9,10 +9,10 @@ import { clamp } from '../core/math'
 import type { LonLatBounds, TileFetcher, TileKey, TileSourceBase, Track } from '../core/types'
 import { buildTrackPath } from '../flyover/path'
 import type { TrackPath } from '../flyover/path'
-import { boundsIntersect, lonLatToTileFrac, tileBounds, tileXToLon, tileYToLat } from '../geo/mercator'
+import { lonLatToTileFrac, tileBounds, tileXToLon, tileYToLat } from '../geo/mercator'
 import { LABEL_KIND_ACCENTS, LABEL_PANEL_COLOR, endpointLabels } from '../scene/labelModel'
 import { POI_ICON_PATHS } from '../scene/poiIcons'
-import { buildTileUrl } from '../terrain/sources'
+import { buildTileUrl, coverageIntersects } from '../terrain/sources'
 import { t } from '../i18n'
 
 /** Share of the view's width and height left free around the tracks, on each side. */
@@ -55,7 +55,7 @@ export function planFlatMap(
   bounds: LonLatBounds,
   width: number,
   height: number,
-  source: Pick<TileSourceBase, 'tileSize' | 'minZoom' | 'maxZoom' | 'coverage'>,
+  source: Pick<TileSourceBase, 'tileSize' | 'minZoom' | 'maxZoom' | 'coverage' | 'alsoCovers'>,
   maxTiles = FLAT_MAP_MAX_TILES,
   margin = FLAT_MAP_MARGIN,
 ): FlatMapPlan {
@@ -87,7 +87,7 @@ export function planFlatMap(
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       const key = { z: zoom, x, y }
-      if (source.coverage && !boundsIntersect(tileBounds(key), source.coverage)) continue
+      if (!coverageIntersects(source, tileBounds(key))) continue
       const px = pixelX(x / n)
       const py = pixelY(y / n)
       tiles.push({ key, x: px, y: py, w: pixelX((x + 1) / n) - px, h: pixelY((y + 1) / n) - py })

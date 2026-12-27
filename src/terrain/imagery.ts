@@ -16,8 +16,8 @@ import { CanvasTexture, ClampToEdgeWrapping, LinearFilter, LinearMipmapLinearFil
 import type { Texture } from 'three'
 import { deviceBudget } from '../core/deviceBudget'
 import type { ImagerySource, LoadImageryOptions, LoadImageryTexture, TileFetcher, TileKey } from '../core/types'
-import { boundsIntersect, tileBounds, tileKeyString } from '../geo/mercator'
-import { buildTileUrl } from './sources'
+import { tileBounds, tileKeyString } from '../geo/mercator'
+import { buildTileUrl, coverageIntersects } from './sources'
 import { createCanvas } from './dem'
 import { TileFetchError, createAbortError, isAbortError } from './fetch'
 
@@ -91,7 +91,7 @@ export function planImagerySubtiles(key: TileKey, source: ImagerySource, zoomOff
       let subKey: TileKey = { z: sourceZ, x: col, y: row }
       // the part of the tile drawn, in units of tile `subKey`
       let f = 1
-      if (source.coverage && !boundsIntersect(tileBounds(subKey), source.coverage)) {
+      if (!coverageIntersects(source, tileBounds(subKey))) {
         const world = source.worldwideMaxZoom
         if (world === undefined || world < source.minZoom) continue
         if (sourceZ > world) {

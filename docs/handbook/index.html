@@ -2364,10 +2364,11 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)</code></pre></div>
     </div></li>
     <li><div><strong>Add the entry</strong> to <code>IMAGERY_SOURCES</code> or <code>TERRAIN_SOURCES</code> in <code>src/terrain/sources.ts</code>: address, zoom range, <code>coverage</code> box and <code>attribution</code>. Add <code>maxRequests</code> if the server is slow or asks for restraint.</div></li>
     <li><div><strong>Add its name</strong>, <code>sources.&lt;id&gt;.name</code>, to the five <code>src/i18n/&lt;lang&gt;/terrain.ts</code>.</div></li>
-    <li><div><strong>Allow the server</strong> in <code>src-tauri/tauri.conf.json</code>: add its address to both <code>img-src</code> and <code>connect-src</code>.</div></li>
+    <li><div><strong>Allow the server</strong> in <code>src-tauri/tauri.conf.json</code>: add its address to both <code>img-src</code> and <code>connect-src</code>. Copy the same change into the policy of <code>docs/deploying.md</code>.</div></li>
     <li><div><strong>State the offline rule</strong> in <code>OFFLINE_POLICIES</code> (<code>src/offline/policy.ts</code>). A source without an entry cannot be prepared for offline use.</div></li>
+    <li><div><strong>Credit it</strong>: add its short credit to <code>SOURCE_CREDITS</code> (<code>src/ui/mapStatus.ts</code>, the status bar) and the page that states its attribution to <code>SOURCE_PAGES</code> (<code>src/overlay/data.ts</code>, « Copier les crédits »).</div></li>
     <li><div><strong>Pick it by country</strong>, only if needed: add its outline to <code>src/geo/countryOutlines.ts</code>, which <code>defaultImageryFor</code> reads.</div></li>
-    <li><div><strong>Document it</strong> in <a href="../sources.md">docs/sources.md</a>: licence, attribution, date and result of your tests. Add the credit to the README.</div></li>
+    <li><div><strong>Document it</strong> in <a href="../sources.md">docs/sources.md</a>: licence, attribution, date and result of your tests. Add the credit to the README, and the source to the list of <code>docs/architecture/terrain.md</code>.</div></li>
   </ol>
   <p><strong>Verify.</strong> Run <code>npx vitest run src/terrain src/offline</code>. Import a track inside the area and one outside. Read the credit line in the view and in an exported film. Run <code>npm run tauri:dev</code>: a server missing from the list fails there.</p>
   <p><strong>To retire a source</strong>, delete its entry and add its id to <code>REMOVED_IMAGERY_SOURCES</code> in <code>src/project/document.ts</code>.</p>
@@ -2379,7 +2380,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)</code></pre></div>
     <li>Complete the table « Backup servers, source by source » of <code>docs/sources.md</code>.</li>
   </ol>
   <h4 class="mini">Another service (weather, places)</h4>
-  <p>Start from <code>src/weather/openMeteo.ts</code>. It builds the address, reads the answer, keeps it in a cache and reports errors in the user's language. Then do steps 4 and 7 above, with <code>connect-src</code> only.</p>
+  <p>Start from <code>src/weather/openMeteo.ts</code>. It builds the address, reads the answer, keeps it in a cache and reports errors in the user's language. Then do steps 4 and 8 above, with <code>connect-src</code> only.</p>
 
   <h3 class="sub" id="recipe-e2e">Add an end-to-end scenario</h3>
   <p>Add a scenario for a path through several parts of the app. A single function needs a unit test instead.</p>

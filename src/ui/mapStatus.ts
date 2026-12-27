@@ -213,6 +213,7 @@ export const SOURCE_CREDITS: Readonly<Record<string, readonly CreditItem[]>> = {
   'nrw-dop': [{ text: 'Geobasis NRW', href: 'https://www.govdata.de/dl-de/zero-2-0' }],
   'bayern-dop': [{ text: 'Bayerische Vermessungsverwaltung', href: 'https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html' }],
   'pnoa-es': [{ text: 'PNOA © IGN España', href: 'https://creativecommons.org/licenses/by/4.0/deed.es' }],
+  'mtn-es': [{ text: 'MTN © IGN España', href: 'https://creativecommons.org/licenses/by/4.0/deed.es' }],
   'cuzk-ortofoto': [
     {
       text: '© ČÚZK, 2025',

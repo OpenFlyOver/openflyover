@@ -111,12 +111,13 @@ All sources are open and keyless; the code declares them in `src/terrain/sources
 | Source | Used for | License |
 |---|---|---|
 | Mapterhorn, AWS Terrain Tiles | terrain | open data (CC BY 4.0, OGL, public domain…) |
-| IGN Géoplateforme | orthophotos and Plan IGN in France | Licence Ouverte Etalab 2.0 |
+| IGN Géoplateforme | orthophotos and Plan IGN in France, overseas territories included (no tiles in French Polynesia; no Plan IGN in New Caledonia nor Wallis and Futuna) | Licence Ouverte Etalab 2.0 |
 | swisstopo | orthophotos and national map in Switzerland | open data (OGD) |
 | Esri World Imagery | world orthophotos, used where no open source covers the track | Credited "Powered by Esri", never in offline packs. Esri keeps these photos for its customers: use them sparingly in OpenFlyover, which shows a caution when Esri is chosen. To get your own access to Esri's tiles, [create a free Esri account](https://location.arcgis.com/sign-up/) ([details](docs/sources.md)) |
 | EOX Sentinel-2 cloudless 2016 | world satellite photos (10 m), chosen by hand for distant views (the camera then switches to « Satellite ») | CC BY 4.0, credit EOX |
 | PNOA (IGN Spain), ČÚZK, PDOK, Luxembourg, Geobasis NRW, LDBV Bayern | aerial photos of Spain, Czechia, the Netherlands, Luxembourg, North Rhine-Westphalia, Bavaria | CC BY 4.0, CC0 or Datenlizenz Zero, credit each ([details](docs/sources.md)) |
 | basemap.at, GSI Japan, USGS The National Map | aerial photos of Austria, Japan, the United States | CC BY 4.0 (credit "Datenquelle: basemap.at"), Public Data License 1.0 (credit GSI), public domain (credit USGS) |
+| IGN Spain (Mapa Topográfico Nacional) | topographic map of Spain | CC BY 4.0, credit the IGN España |
 | OpenTopoMap | world topographic map | CC BY-SA |
 | Open-Meteo | historical weather and forecast | CC BY 4.0, **non-commercial** API |
 | IGN BD TOPO | summits on the horizon, in France | Etalab 2.0 open licence, credit IGN |
