@@ -38,6 +38,7 @@ export default {
   'panel.imageryBlocked': 'Imagerie : {name}, non incluse : elle reste en ligne. {reason}',
   'panel.estimate': 'Estimation : {tiles} images de carte, environ {size} (détail fin jusqu’au niveau {zoom}, pour une vidéo 1080p).',
   'panel.tooBig': 'Trop d’images de carte : choisissez un couloir plus étroit.',
+  'panel.progressAria': 'Téléchargement des images de carte',
   'panel.progress': '{done} / {total} images de carte · {size}',
   'panel.progressPaused': '{done} / {total} images de carte · {size} · en pause',
   'panel.resume': 'Reprendre',

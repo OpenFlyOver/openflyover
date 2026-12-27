@@ -2,6 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { useOfflineStore } from '../offline/store'
 import { OfflinePanel } from './OfflinePanel'
 
 // a device that stores tiles; the terrain source allowed offline or not, as each test sets it
@@ -41,5 +42,12 @@ describe('OfflinePanel', () => {
     const host = await mount()
     expect(host.textContent).not.toContain('Largeur du couloir')
     expect(host.textContent).toContain('non téléchargeable')
+  })
+
+  it('names the progress of a download for a screen reader', async () => {
+    useOfflineStore.setState({ job: { packId: 'pack', progress: { state: 'running', total: 10, done: 4, bytes: 0, missing: 0, failed: 0 } } })
+    const host = await mount()
+    expect(host.querySelector('progress')!.getAttribute('aria-label')).toBe('Téléchargement des images de carte')
+    useOfflineStore.setState({ job: null })
   })
 })
