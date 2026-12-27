@@ -482,11 +482,11 @@ details.callout[open] > summary { margin-bottom: 6px; }
 <div class="page">
 
 <header class="masthead">
-  <p class="eyebrow">Developer handbook, checked at version 1.8.1, December 2026</p>
+  <p class="eyebrow">Developer handbook, checked at version 1.9.0, December 2026</p>
   <h1>OpenFlyover, <em>from the inside</em></h1>
   <p class="lede">How the project is built, how it works, and how to change and release it. For a developer who has never written web code. Each notion is explained at first use, then located in this repository.</p>
   <div class="facts">
-    <span>v<b>1.8.1</b></span>
+    <span>v<b>1.9.0</b></span>
     <span>about <b>850</b> TypeScript files in <b>20</b> folders</span>
     <span>about <b>4,300</b> unit tests in about <b>250</b> files</span>
     <span><b>22</b> Rust tests</span>
@@ -1860,7 +1860,7 @@ git switch -c release/1.9.0</code></pre></div>
     <li><div class="stack">
       <p><strong>Put the new number in the five files.</strong> <code>npm version 1.9.0 --no-git-tag-version</code> changes <code>package.json</code> and <code>package-lock.json</code>. Edit the other three by hand: <code>src-tauri/tauri.conf.json</code>, <code>src-tauri/Cargo.toml</code>, and the <code>openflyover</code> entry of <code>src-tauri/Cargo.lock</code>.</p>
       <p>No check compares the five files. List the places that hold the new number:</p>
-      <div class="code"><figcaption>terminal</figcaption><pre><code>git grep -n "1\.8\.0" -- package.json package-lock.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock</code></pre></div>
+      <div class="code"><figcaption>terminal</figcaption><pre><code>git grep -n "1\.9\.0" -- package.json package-lock.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock</code></pre></div>
       <p>Each of the five files must appear, <code>package-lock.json</code> twice at its top. Other lines are packages that have the same number. Then run <code>cargo tree --locked</code> in <code>src-tauri/</code>. It fails if <code>Cargo.lock</code> and <code>Cargo.toml</code> disagree. Without Rust, the <code>rust</code> job of the pull request finds the same fault.</p>
     </div></li>
     <li><div><strong>Name the version in <code>CHANGELOG.md</code>.</strong> Rename <code>## Unreleased</code> to <code>## 1.9.0 (March 2027)</code>, with the current month.</div></li>
@@ -2472,7 +2472,7 @@ const setSetting = useAppStore((s) =&gt; s.setSetting)</code></pre></div>
 
 </main>
 
-<footer>OpenFlyover developer handbook. Code under the MIT licence. Checked against the repository at version 1.8.1 in December 2026 (React 19, three.js 0.187, Vite 8, Vitest 5, TypeScript 7, Tauri 2, Node 24). Where this page and the code disagree, the code wins: fix the page.</footer>
+<footer>OpenFlyover developer handbook. Code under the MIT licence. Checked against the repository at version 1.9.0 in December 2026 (React 19, three.js 0.187, Vite 8, Vitest 5, TypeScript 7, Tauri 2, Node 24). Where this page and the code disagree, the code wins: fix the page.</footer>
 </div>
 <script>
 // Contents: open on a wide screen, folded on a phone; the section in view is highlighted; a link closes the panel on a phone.

@@ -27,7 +27,8 @@ A project is saved as `<name>.opnflvr`, with the MIME type `application/x-opnflv
 
 Both file versions are read by every reader. A file with no signature is read as plain JSON text: that is the older
 `.openflyover.json` and the documents of « Mes projets ». The file version (the byte) is not the format version below:
-it only says how the JSON text is wrapped.
+it only says how the JSON text is wrapped. A file whose JSON text passes 1 GiB (`MAX_PROJECT_BYTES`) is refused as too big,
+while the gzip stream is read.
 
 ## The document (JSON)
 
